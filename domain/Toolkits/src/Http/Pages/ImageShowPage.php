@@ -10,6 +10,8 @@ use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Toolkits\Data\CatalogueGroupData;
+use Domain\Toolkits\Data\ImageLinksData;
 use Domain\Toolkits\Data\ImagePageData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
@@ -21,8 +23,11 @@ use Domain\Toolkits\Http\Support\ImagePageReader;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -40,7 +45,7 @@ final class ImageShowPage extends ImagesPageLayout
     public ImagePageReader $images;
 
     /**
-     * What the page shows and changes of the image, read again after each change of it, of a build or of the catalogue.
+     * What the page shows of the image, read again after each change of it, of a build or of the catalogue.
      */
     #[Computed]
     public LiveProp|ImagePageData $image {
@@ -49,6 +54,25 @@ final class ImageShowPage extends ImagesPageLayout
             ToolkitBuildEvent::class,
             ToolkitEntryEvent::class,
         ]);
+    }
+
+    /**
+     * The catalogue of toolkits to add to the image, the same for every image.
+     *
+     * @var LiveProp|list<CatalogueGroupData>
+     */
+    #[Computed]
+    #[DataCollectionOf(CatalogueGroupData::class)]
+    public LiveProp|array $imageCatalogue {
+        get => DataResolver::liveReadOf($this->images->readCatalogue(...), [ToolkitEntryEvent::class]);
+    }
+
+    /**
+     * Where the changes of the image are sent, and the mark of its menu.
+     */
+    #[Computed]
+    public ClosureLazy|ImageLinksData $imageLinks {
+        get => Lazy::closure(fn (): ImageLinksData => $this->images->linksOf($this->request->record()));
     }
 
     /**

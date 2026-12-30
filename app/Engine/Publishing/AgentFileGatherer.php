@@ -12,6 +12,7 @@ use App\Engine\Publishing\Contracts\ShippedFileSource;
 use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
+use App\Engine\States\CurrentWalk;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -20,7 +21,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class AgentFileGatherer
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private CurrentWalk $walk) {}
 
     /**
      * The agent's files by destination; refused when two claim one destination, also when they differ only in capitals,
@@ -30,6 +31,18 @@ final readonly class AgentFileGatherer
      * @return list<AgentFile>
      */
     public function filesFor(PublicationRequest $request): array
+    {
+        // What the sources read of the agent holds for all its files.
+        return $this->walk->alone(fn (): array => $this->gather($request));
+    }
+
+    /**
+     * The files of every source for the request.
+     *
+     * @param  PublicationRequest  $request
+     * @return list<AgentFile>
+     */
+    private function gather(PublicationRequest $request): array
     {
         $files = [];
         $yielding = [];

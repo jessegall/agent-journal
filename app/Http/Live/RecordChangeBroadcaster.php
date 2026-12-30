@@ -13,6 +13,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Str;
 
 /**
  * Sends one RecordsChanged broadcast for every event group a committed command changed, to the channels of all
@@ -30,7 +31,7 @@ final readonly class RecordChangeBroadcaster
     /**
      * The record a group names at its end.
      */
-    private const string NAMED_RECORD = '/@([a-z_]+):([0-9a-z]{26})$/';
+    private const string NAMED_RECORD = '/@(([a-z_]+):([0-9a-z]{26}))$/';
 
     public function __construct(
         private Dispatcher $events,
@@ -71,9 +72,14 @@ final readonly class RecordChangeBroadcaster
         }
 
         $userIds = $this->users->ids();
+        $told = [];
 
         foreach ($groups as $group) {
-            foreach (array_chunk($this->readersOf($group, $userIds), self::MOST_CHANNELS) as $readers) {
+            // One change names several groups of the same record, whose readers are worked out once.
+            $record = Str::match(self::NAMED_RECORD, $group);
+            $told[$record] ??= $this->readersOf($group, $userIds);
+
+            foreach (array_chunk($told[$record], self::MOST_CHANNELS) as $readers) {
                 $this->events->dispatch(new RecordsChanged($readers, $group, $this->raised->actionId));
             }
         }
@@ -92,7 +98,7 @@ final readonly class RecordChangeBroadcaster
             return $userIds;
         }
 
-        $record = new RecordReference($named[1], $named[2]);
+        $record = new RecordReference($named[2], $named[3]);
 
         if (! in_array($record->type, $this->records->viewerOnlyTypes(), true)) {
             return $userIds;

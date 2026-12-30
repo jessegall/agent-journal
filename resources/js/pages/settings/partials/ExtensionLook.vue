@@ -9,7 +9,7 @@ import { showToast } from "@shared/toasts";
 import { provideActionScope } from "@shared/usePageActions";
 import ExtensionAdds from "./ExtensionAdds.vue";
 import ExtensionRun from "./ExtensionRun.vue";
-import type { ExtensionLookData } from "@/generated/types/core";
+import type { ExtensionInstallData, ExtensionLookData } from "@/generated/types/core";
 
 /**
  * A version of an extension before the yes: where it comes from, whether it fits, what it brings, what it may do and
@@ -20,6 +20,7 @@ import type { ExtensionLookData } from "@/generated/types/core";
 
 const props = defineProps<{
     look: ExtensionLookData;
+    extensionInstall: ExtensionInstallData;
 }>();
 
 defineOptions({
@@ -29,25 +30,27 @@ defineOptions({
 // ----------[ Watchers ]----------
 
 watch(
-    () => props.look.installedHref,
+    () => props.extensionInstall.installedHref,
     (href) => href && router.visit(href),
 );
 
 watch(
-    () => props.look.stoppedNotice,
+    () => props.extensionInstall.stoppedNotice,
     (notice) => notice && leaveStopped(notice),
 );
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope(() => props.look.forms);
+provideActionScope(() => props.extensionInstall.forms);
 onMounted(openSetup);
 
 // ----------[ Methods ]----------
 
 /** The switch-over reloads this page whole, so a setup that waits opens without a change to watch. */
 function openSetup(): void {
-    if (props.look.opensSetup && props.look.installedHref) router.visit(props.look.installedHref);
+    const { opensSetup, installedHref } = props.extensionInstall;
+
+    if (opensSetup && installedHref) router.visit(installedHref);
 }
 
 function leaveStopped(notice: string): void {
@@ -59,8 +62,8 @@ function leaveStopped(notice: string): void {
 <template>
     <div class="max-w-225 px-settings pt-2 pb-8" data-extension-look>
         <BreadcrumbBack class="mb-4 -ml-2 hidden @2xl/page:flex" :label="look.backLabel" :href="look.backHref" />
-        <template v-if="look.run">
-            <ExtensionRun :run="look.run" :close-href="look.backHref" :copy-label="look.copyLabel" />
+        <template v-if="extensionInstall.run">
+            <ExtensionRun :run="extensionInstall.run" :close-href="look.backHref" :copy-label="look.copyLabel" />
         </template>
         <template v-else>
         <dl class="m-0 mb-7 flex flex-wrap gap-x-9 gap-y-3">
@@ -138,17 +141,17 @@ function leaveStopped(notice: string): void {
             {{ look.noteText }}
         </div>
         <div class="mt-6 flex items-center justify-end gap-2 border-t border-line pt-3">
-            <template v-if="look.notYet">
-                <p class="m-0 mr-auto text-field text-text-2">{{ look.notYet }}</p>
+            <template v-if="extensionInstall.notYet">
+                <p class="m-0 mr-auto text-field text-text-2">{{ extensionInstall.notYet }}</p>
             </template>
             <Link :href="look.backHref" class="flex h-9 items-center px-3 text-body text-text-2 hover:text-text">
                 {{ look.cancelLabel }}
             </Link>
-            <template v-if="look.install">
-                <PageActionButton :action="look.install" />
+            <template v-if="extensionInstall.install">
+                <PageActionButton :action="extensionInstall.install" />
             </template>
-            <template v-if="look.installedHref">
-                <Link :href="look.installedHref" class="flex h-9 items-center px-3 text-body text-text">
+            <template v-if="extensionInstall.installedHref">
+                <Link :href="extensionInstall.installedHref" class="flex h-9 items-center px-3 text-body text-text">
                     {{ look.installedLabel }}
                 </Link>
             </template>

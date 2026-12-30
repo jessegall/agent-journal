@@ -17,13 +17,16 @@ use Domain\Integrations\Tests\Support\PlaysPrivateJournal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(IntegrationShowPage::class)]
 final class IntegrationShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use PlaysPrivateJournal;
 
     public function test_a_waiting_account_shows_the_line_that_connects_it(): void
@@ -37,7 +40,10 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('detail.component.path', 'components/reader/AccountReader')
             ->missing('reader.state')
             ->where('reader.fields.0.value', static fn (string $value): bool => str_contains($value, $code))
-            ->where('reader.menu.groups.2.items.0.label', __('integrations.form.disconnect')));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.2.items.0.label', __('integrations.form.disconnect'))
+            )));
     }
 
     public function test_a_connected_account_shows_its_login_and_its_imports(): void
@@ -64,11 +70,14 @@ final class IntegrationShowPageTest extends EngineTestCase
                     IntegrationReadiness::ApprovalNeeded->label(),
                 ),
             )
-            ->where('reader.menu.groups.0.items.0.label', __('integrations.approve.action'))
-            ->where('reader.menu.groups.0.items.1.label', __('integrations.form.clone'))
-            ->where('reader.sections.0.title', 'Imports')
-            ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
-            ->where('reader.sections.0.lines.0.note', __('integrations.import_line.coming')));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', __('integrations.approve.action'))
+                    ->where('groups.0.items.1.label', __('integrations.form.clone'))
+            ))
+            ->where('recordAdditions.sections.0.title', 'Imports')
+            ->where('recordAdditions.sections.0.lines.0.text', self::READABLE_REPOSITORY)
+            ->where('recordAdditions.sections.0.lines.0.note', __('integrations.import_line.coming')));
     }
 
     public function test_clone_repository_opens_the_list_of_what_the_account_reads(): void
@@ -78,7 +87,7 @@ final class IntegrationShowPageTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
         $address = route('integrations.show', $account->id);
-        $menu = Arr::dot($this->get($address)->inertiaProps('reader.menu'));
+        $menu = Arr::dot($this->menuOn($this->get($address)));
         $chosen = route('setup.connect.github.account.choose', $account->id);
 
         $this->assertContains($chosen, $menu);

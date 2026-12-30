@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Data;
+namespace Acme\TestLibrary\Shelves\Data;
 
+use Acme\TestLibrary\Shelves\Models\Shelf;
 use App\Engine\Data\ExtensionIcon;
 use App\Http\Data\ListPageItemData;
-use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * A shelf as an item of its list.

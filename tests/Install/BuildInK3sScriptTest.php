@@ -81,11 +81,11 @@ final class BuildInK3sScriptTest extends EngineTestCase
         $this->assertStringContainsString('ionice 2 7', $calls);
         $this->assertStringContainsString('--oci-max-parallelism 1', $calls);
 
-        preg_match_all('/name=docker\.io\/journal\/(\w+):next/', $calls, $images);
+        preg_match_all('/name=docker\.io\/journal\/([\w-]+):next/', $calls, $images);
 
-        $this->assertSame(['app', 'credentials', 'web', 'hooks'], $images[1]);
-        $this->assertSame(4, substr_count($calls, '--opt cgroup-parent=journalbuild.slice'));
-        $this->assertSame(1, substr_count($calls, 'build-arg:BUILD_JOBS=1'));
+        $this->assertSame(['app', 'credentials', 'web', 'hooks', 'tunnel', 'artifact-viewer'], $images[1]);
+        $this->assertSame(6, substr_count($calls, '--opt cgroup-parent=journalbuild.slice'));
+        $this->assertSame(2, substr_count($calls, 'build-arg:BUILD_JOBS=1'));
     }
 
     #[TestWith([0, 'MemoryHigh=infinity'])]
@@ -114,9 +114,9 @@ final class BuildInK3sScriptTest extends EngineTestCase
 
         $calls = $this->build(2, 4_000_000);
 
-        preg_match_all('/name=docker\.io\/journal\/(\w+):next/', $calls, $images);
+        preg_match_all('/name=docker\.io\/journal\/([\w-]+):next/', $calls, $images);
 
-        $this->assertSame(['credentials', 'web'], $images[1]);
+        $this->assertSame(['credentials', 'web', 'tunnel', 'artifact-viewer'], $images[1]);
     }
 
     /**

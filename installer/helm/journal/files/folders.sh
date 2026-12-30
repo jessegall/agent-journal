@@ -15,6 +15,7 @@ make_folders() {
         mkdir -p "/work/$path"
     done
     mkdir -p /installation/reset /installation/resources /installation/github-cli /installation/requests /installation/reports /installation/tunnel-switch
+    install -d -o 65534 -g 65534 -m 0700 /work/tunnel-control
     # Both sockets stand where every pod of the journal reaches them; one left by the last start is not one to wait for.
     mkdir -p /installation/sockets/credentials /installation/sockets/agent-docker
     rm -f /installation/sockets/credentials/*.sock /installation/sockets/agent-docker/*.sock

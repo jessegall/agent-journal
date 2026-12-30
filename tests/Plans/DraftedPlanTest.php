@@ -22,8 +22,8 @@ final class DraftedPlanTest extends EngineTestCase
         $this->codexAccount('Work');
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.1.title', __('autofill.way.label'))
-            ->where('landing.ways.1.line', __('autofill.way.line'))
-            ->where('landing.ways.1.action.isDrafted', true));
+            ->where('landingCards.1.title', __('autofill.way.label'))
+            ->where('landingCards.1.line', __('autofill.way.line'))
+            ->where('landingCards.1.action.isDrafted', true));
     }
 }

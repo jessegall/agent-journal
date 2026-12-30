@@ -16,6 +16,7 @@ use Domain\Books\Events\BookChapterDeleted;
 use Domain\Books\Events\BookChapterMoved;
 use Domain\Books\Events\BookChapterPutBack;
 use Domain\Books\Events\BookChapterUpdated;
+use Domain\Books\Events\BookPagesDeleted;
 use Domain\Books\Models\Concerns\Api\BookChapterRelationApi;
 use Domain\Books\Models\Concerns\CanBePutBack;
 use Domain\Books\Models\Concerns\StandsInOrder;
@@ -150,8 +151,15 @@ final class BookChapter extends ChildModel
     {
         $this->markDeleted($actor);
 
-        foreach ($this->pages()->inPartsById() as $page) {
-            $page->removeBy($actor);
+        $pageIds = $this->pages()->textsOf('id');
+
+        if ($pageIds !== []) {
+            $this->pages()->update([
+                'deleted_at' => $this->deleted_at->get(),
+                'deleter_id' => $actor->actorId(),
+            ]);
+
+            $this->raise(new BookPagesDeleted($this->book_id, $pageIds));
         }
 
         $this->raise(new BookChapterDeleted($this->book_id, $this->id));

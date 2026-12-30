@@ -16,6 +16,7 @@ main() {
         remove_services
         forget_unfinished_update
         start_services
+        prepare_viewer_login
         prepare_database
     fi
     build_agent_images
@@ -24,6 +25,10 @@ main() {
 load_libraries() {
     # shellcheck disable=SC1091
     . scripts/lib/settings.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/random.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/artifact-viewer.sh
     # shellcheck disable=SC1091
     . scripts/lib/installation.sh
     # shellcheck disable=SC1091

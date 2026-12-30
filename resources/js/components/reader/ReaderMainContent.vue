@@ -12,7 +12,7 @@ import LinkedText from "@components/text/LinkedText.vue";
 import RichText from "@components/text/RichText.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { RecordReaderData } from "@generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 /**
  * What the reader shows in its main column: its notices, the section that comes first, its body with
@@ -22,7 +22,7 @@ import type { RecordReaderData } from "@generated/types/core";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
     isPartLeftOut?: boolean;
 }>();
 

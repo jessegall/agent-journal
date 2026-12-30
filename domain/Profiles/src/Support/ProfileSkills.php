@@ -31,7 +31,7 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
      */
     private const int LIMIT = 200;
 
-    public function __construct(private SkillsApi $skills) {}
+    public function __construct(private SkillsApi $skills, private AgentProfileReader $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -39,8 +39,8 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
     #[Override]
     public function skillIdsOf(string $actorId): array
     {
-        return Profile::query()->forAgent($actorId)->option()
-            ->map(fn (Profile $profile): array => $this->of($profile->id))
+        return $this->profiles->profileOf($actorId)
+            ->map($this->idsOf(...))
             ->getOrElse([]);
     }
 

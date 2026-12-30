@@ -178,6 +178,8 @@ final readonly class ArtifactDisk
         $kept = $this->keptPathOf($digest);
         $leaving = $this->pathOf(self::LEAVING.'/'.$digest);
 
+        $this->putBack($digest);
+
         if (! $this->files->exists($kept)) {
             return;
         }
@@ -193,6 +195,29 @@ final readonly class ArtifactDisk
         }
 
         $this->files->delete($leaving);
+    }
+
+    /**
+     * Puts back a kept file that a removal left aside halfway; a copy that was kept since makes the one aside go.
+     */
+    public function putBack(string $digest): void
+    {
+        $kept = $this->keptPathOf($digest);
+        $leaving = $this->pathOf(self::LEAVING.'/'.$digest);
+
+        if (! $this->files->exists($leaving)) {
+            return;
+        }
+
+        if ($this->files->exists($kept)) {
+            $this->files->delete($leaving);
+
+            return;
+        }
+
+        $this->files->ensureDirectoryExists(dirname($kept));
+
+        $this->files->move($leaving, $kept);
     }
 
     /**

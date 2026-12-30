@@ -17,15 +17,18 @@ use Domain\Tasks\Http\Pages\ChatTaskPage;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ChatTaskPage::class)]
 final class ChatTaskPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use RecordsNativeChildren;
     use SeedsInbox;
     use SeedsToolCalls;
@@ -157,7 +160,10 @@ final class ChatTaskPageTest extends EngineTestCase
                 ->where('panel.recordHref', $uri)
                 ->has('record.title')
                 ->has('record.state')
-                ->has('record.menu.groups.0.items')
+                ->where('record.contextMenu.mark', $this->opensMenu(
+                    static fn (AssertableJson $menu): AssertableJson => $menu
+                        ->has('groups.0.items')
+                ))
                 ->has('timeline.entries', 0));
     }
 

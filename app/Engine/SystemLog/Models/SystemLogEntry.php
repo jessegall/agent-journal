@@ -14,6 +14,7 @@ use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Events\SystemLogEntryRecorded;
+use App\Engine\SystemLog\Events\SystemLogFailureRecorded;
 use App\Engine\SystemLog\Resources\SystemLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -128,6 +129,10 @@ final class SystemLogEntry extends RootModel implements Prunable
         $entry->save();
 
         $entry->raise(new SystemLogEntryRecorded($entry->id));
+
+        if ($data->isFailure()) {
+            $entry->raise(new SystemLogFailureRecorded($entry->id));
+        }
 
         return $entry;
     }

@@ -220,9 +220,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function withdrawNotice(string $actorId, string $source): void
+    public function withdrawNotices(string $actorId, array $sources): void
     {
-        $this->commands->dispatch(new WithdrawAgentNoticeCommand($actorId, $source));
+        $this->commands->dispatch(new WithdrawAgentNoticeCommand($actorId, $sources));
     }
 
     // ----------[ Assignments ]----------

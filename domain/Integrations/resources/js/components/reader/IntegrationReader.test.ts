@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { RecordParts } from "@components/reader/shownRecord";
 import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { IntegrationOverviewData } from "@generated/types/integrations";
@@ -44,6 +45,7 @@ const overview: IntegrationOverviewData = {
 const show = (shown: IntegrationOverviewData) =>
     shallowMount(IntegrationReader, {
         props: {
+            ...({} as RecordParts),
             reader: { title: "Stock", fields: [{}], sections: [{}] } as unknown as RecordReaderData,
             overview: shown,
             chats: null,

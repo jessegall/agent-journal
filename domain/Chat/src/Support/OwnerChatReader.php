@@ -126,49 +126,20 @@ final class OwnerChatReader
     }
 
     /**
-     * Reads the main agent above each actor, by the id of the actor.
+     * Reads the main agent above each actor, by the id of the actor; every level above them comes with one question.
      *
      * @param  list<string>  $actorIds
      * @return array<string, AgentContract>
      */
     private function readMainAgents(array $actorIds): array
     {
-        $owners = $this->agents->findMany(AgentFilters::forActors($actorIds));
-        $known = $owners->all();
-        $missing = self::parentIdsMissingFrom($known);
+        $family = $this->agents->findMany(AgentFilters::withAncestors($actorIds), new EveryById())->all();
+        $owners = array_column($family, null, 'actorId');
 
-        while ($missing !== []) {
-            $parents = $this->agents->findMany(AgentFilters::all()->only($missing))->all();
-            $known = [...$known, ...$parents];
-            $missing = array_values(array_diff(self::parentIdsMissingFrom($known), $missing));
-        }
-
-        return $owners
-            ->mapWithKeys(static fn (AgentContract $agent): array => [
-                $agent->actorId => self::mainAgentAbove($agent, $known),
-            ])
-            ->all();
-    }
-
-    /**
-     * The parents of the agents that are not among them yet.
-     *
-     * @param  array<string, AgentContract>  $agents
-     * @return list<string>
-     */
-    private static function parentIdsMissingFrom(array $agents): array
-    {
-        $missing = [];
-
-        foreach ($agents as $agent) {
-            foreach ($agent->parentId as $parentId) {
-                if (! array_key_exists($parentId, $agents)) {
-                    $missing[$parentId] = $parentId;
-                }
-            }
-        }
-
-        return array_values($missing);
+        return array_map(
+            static fn (AgentContract $agent): AgentContract => self::mainAgentAbove($agent, $family),
+            array_intersect_key($owners, array_fill_keys($actorIds, true)),
+        );
     }
 
     /**

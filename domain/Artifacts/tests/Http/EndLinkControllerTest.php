@@ -53,5 +53,6 @@ final class EndLinkControllerTest extends EngineTestCase
         $this->post($route, ['generation' => 1], ['Sec-Fetch-Site' => 'same-origin'])->assertRedirect();
 
         $this->assertTrue($this->linkOf($this->artifactId)->secret_digest->isEmpty());
+        $this->assertDatabaseMissing('request_log_entries', ['path' => "/artifacts/{$this->artifactId}/links/end"]);
     }
 }

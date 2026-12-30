@@ -72,6 +72,27 @@ describe("The page of an artifact", () => {
         shown.unmount();
     });
 
+    it.each(["menu", "dialog", "alertdialog", "tablist", "listbox"])("leaves arrow keys to a %s", (role) => {
+        const shown = mounted(sheet(2));
+        const taker = document.createElement("div");
+        taker.setAttribute("role", role);
+        document.body.append(taker);
+        taker.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+
+        expect(visit).not.toHaveBeenCalled();
+        shown.unmount();
+    });
+
+    it("leaves the right arrow on the last screen, and both with Cmd or Alt", () => {
+        const shown = mounted(sheet(3));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", metaKey: true }));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true }));
+
+        expect(visit).not.toHaveBeenCalled();
+        shown.unmount();
+    });
+
     it("uses the arrow keys while the screen fills the window", async () => {
         const shown = mounted(sheet(2));
         await shown.get("[data-full-screen]").trigger("click");

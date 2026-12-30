@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Support;
 
 use App\Engine\Projects\PrivatePathRule;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -28,6 +29,12 @@ final class PrivatePathRuleTest extends EngineTestCase
     #[TestWith(['/Users/ada/.*'])]
     #[TestWith(['/Users/ada/*/config'])]
     #[TestWith(['/Users/ada/certificates/*.key'])]
+    #[TestWith(['/Users/ada/other/{.env,x}.local'])]
+    #[TestWith(['/Users/ada/backups/today.sql.gz'])]
+    #[TestWith(['/Users/ada/Library/Application Support/Google/Chrome/Default/Login Data'])]
+    #[TestWith(['/Users/ada/.zsh_history'])]
+    #[TestWith(['/Users/ada/.cargo/credentials.toml'])]
+    #[TestWith(['/Users/ada/.config/gh/hosts.yml'])]
     public function test_keys_sign_ins_and_patterns_that_could_stand_for_them_are_private(string $path): void
     {
         $this->assertTrue($this->app->make(PrivatePathRule::class)->matches($path), $path);
@@ -42,5 +49,19 @@ final class PrivatePathRuleTest extends EngineTestCase
     public function test_ordinary_files_and_the_folders_a_project_keeps_for_a_driver_are_not(string $path): void
     {
         $this->assertFalse($this->app->make(PrivatePathRule::class)->matches($path), $path);
+    }
+
+    public function test_the_private_names_are_those_of_the_program_in_rust(): void
+    {
+        $kept = File::json(base_path('tests/Fixtures/ToolCards/private-names.json'), JSON_THROW_ON_ERROR);
+
+        $this->assertSame($kept, [
+            'names' => PrivatePathRule::NAMES,
+            'beginnings' => PrivatePathRule::BEGINNINGS,
+            'endings' => PrivatePathRule::ENDINGS,
+            'paths' => PrivatePathRule::PATHS,
+            'signInHolders' => PrivatePathRule::SIGN_IN_HOLDERS,
+            'signInFolders' => PrivatePathRule::SIGN_IN_FOLDERS,
+        ]);
     }
 }

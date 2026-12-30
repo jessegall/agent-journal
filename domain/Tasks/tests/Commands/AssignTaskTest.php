@@ -12,13 +12,13 @@ use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
-use Domain\Tasks\Data\BlockTaskData;
-use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
@@ -101,7 +101,7 @@ final class AssignTaskTest extends EngineTestCase
         Event::listen(
             AgentNoticeWithdrawn::class,
             static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
-                $withdrawn[] = [$notice->actorId, $notice->source];
+                $withdrawn[] = [$notice->actorId, ...$notice->sources];
             },
         );
 

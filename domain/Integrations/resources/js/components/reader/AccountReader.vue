@@ -6,6 +6,7 @@ import AccountFacts from "./AccountFacts.vue";
 import AccountRequests from "./AccountRequests.vue";
 import UpdateQuestion from "./UpdateQuestion.vue";
 import UpdateSwitch from "./UpdateSwitch.vue";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * An account of a service the journal comes with: its facts and its imports, and for its user what it is in chats.
@@ -13,7 +14,7 @@ import UpdateSwitch from "./UpdateSwitch.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<IntegrationShowPage, "reader" | "chats">>();
+const props = defineProps<RecordParts & Pick<IntegrationShowPage, "reader" | "chats">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -21,7 +22,7 @@ defineOptions({
 </script>
 
 <template>
-    <RecordReader :reader="reader">
+    <RecordReader :reader="reader" v-bind="partsOf(props)">
         <template #main>
             <template v-if="chats">
                 <div class="flex flex-col gap-7 pt-5 pb-7">

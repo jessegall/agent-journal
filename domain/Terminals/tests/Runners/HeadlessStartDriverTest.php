@@ -27,7 +27,10 @@ use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
+use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\BesideRun;
 use Domain\Core\Agents\Dto\StartedAgent;
@@ -55,6 +58,7 @@ use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -286,6 +290,49 @@ final class HeadlessStartDriverTest extends EngineTestCase
             'Not signed in.',
             $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0],
         );
+    }
+
+    public function test_a_failed_copy_ends_the_start_and_allows_clean_up(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $run = DriverRun::query()->withToken($start->token)->sole();
+        $reason = 'Could not make the copy: permission denied.';
+
+        Log::shouldReceive('warning')->once()->with('A terminal agent stopped.', ['run' => $run->id, 'reason' => $reason]);
+
+        $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => $reason])->assertNoContent();
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($receipt->inboxId));
+        $this->assertSame($reason, $starts->sole()->failure->get()->reason);
+        $startId = $starts->sole()->id;
+
+        $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => $reason])->assertNoContent();
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($receipt->inboxId));
+        $this->assertSame($startId, $starts->sole()->id);
+        $this->assertTrue($run->refresh()->is_ended);
+        $this->assertStringContainsString($reason, $this->bodiesWrittenBy($receipt->inboxId, $child->actor_id)[0]);
+
+        $command = new CleanUpAgentCommand($child->id, CleanUpAgentData::new());
+        $cleaned = $this->asActor($parent->agent_actor_id, fn () => $this->dispatch($command));
+        $this->assertTrue($cleaned->isDismissed);
+    }
+
+    public function test_a_failed_copy_can_be_tried_again(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent, ['write']);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
+        $start = $this->startsOf($parent)[0];
+
+        $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => 'Copy failed.'])->assertNoContent();
+        $this->startAgain($chat);
+
+        $again = $this->startsOf($parent);
+        $this->assertCount(1, $again);
+        $this->assertNotSame($start->token, $again[0]->token);
     }
 
     public function test_a_child_whose_session_ended_first_still_writes_its_parent_why_it_stopped_once(): void
@@ -557,7 +604,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
         string $inside,
     ): void {
         $parent = $this->startedParent();
-        $receipt = $this->dispatchedBy($parent);
+        $receipt = $this->dispatchedBy($parent, ['read', 'shell']);
         $start = $this->startsOf($parent)[0];
         $agent = Agent::query()->findOrFail($receipt->agentId);
 
@@ -586,7 +633,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
         ])->assertOk()->getContent();
 
         $this->assertStringNotContainsString('outside your folder', $reply("cd {$folder}"));
-        $this->assertStringContainsString('outside your folder', $reply('cat /Users/ada/notes.txt'));
+        $this->assertStringContainsString('outside your folder', $reply('touch /Users/ada/notes.txt'));
     }
 
     public function test_a_child_reads_its_own_saved_output_and_what_a_message_to_it_names(): void

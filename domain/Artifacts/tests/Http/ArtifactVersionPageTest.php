@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Http;
 
 use Domain\Artifacts\Http\Pages\ArtifactVersionPage;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Tests\Support\ReadsListenedEvents;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ArtifactVersionPage::class)]
 final class ArtifactVersionPageTest extends EngineTestCase
 {
+    use ReadsListenedEvents;
     use SeedsAccounts;
     use ShowsScreens;
 
@@ -77,6 +79,15 @@ final class ArtifactVersionPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('artifacts.version', [$id, 1]))->assertOk();
+    }
+
+    public function test_a_page_that_stays_on_a_version_listens_for_no_newer_one(): void
+    {
+        [, $id] = $this->publishedScreen();
+
+        $address = route('artifacts.version', [$id, 1]);
+
+        $this->assertSame(['ArtifactScreenEvent'], $this->groupsListenedFor($address, 'sheet'));
     }
 
     /**

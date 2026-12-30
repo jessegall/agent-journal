@@ -5,22 +5,23 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Mcp;
 
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Engine\Drivers\Dto\AgentChoice;
-use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
+use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
-use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\StartChatData;
+use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\OnServer;
-use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -28,6 +29,7 @@ use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -35,9 +37,9 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StartChatTool::class)]
 final class StartChatToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
-    use CountsDatabaseQueries;
 
     private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
 
@@ -75,6 +77,24 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame('gpt-6-luna', $started->model->value);
     }
 
+    public function test_a_chat_start_with_nothing_remembered_stays_under_the_limit_of_the_tool(): void
+    {
+        $this->actor();
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+            Queue::fake();
+            $this->forgetSharedServices();
+
+            JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasNoErrors();
+        });
+
+        // The first turn of the new agent runs on a worker, so its queries are not those of this call.
+        Queue::assertPushed(DeliverMessage::class);
+    }
+
     public function test_member_selection_reads_users_once_for_one_or_many_members(): void
     {
         $user = $this->actor();
@@ -102,8 +122,8 @@ final class StartChatToolTest extends EngineTestCase
     {
         $owner = $this->actor();
         $agent = $this->agentIn($this->conversation());
-        $account = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
-        $this->dispatch(new ShareAccountCommand($account, false));
+        $accountId = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+        $this->dispatch(new ShareAccountCommand($accountId, false));
         $other = $this->newActor();
         $inbox = $this->openInbox('Many', [$other, $owner, $agent]);
         $this->workInRun($agent, $inbox->id);
@@ -122,8 +142,8 @@ final class StartChatToolTest extends EngineTestCase
     {
         $this->actor();
         $agent = $this->agentIn($this->conversation());
-        $account = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
-        $this->dispatch(new ShareAccountCommand($account, false));
+        $accountId = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+        $this->dispatch(new ShareAccountCommand($accountId, false));
         $other = $this->newActor();
         $this->asActor($other, fn (): string => $this->codexAccount('Other'));
         $inbox = $this->openInbox('Other', [$other, $agent]);

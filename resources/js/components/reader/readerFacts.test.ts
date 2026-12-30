@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { shownFieldsOf, titleLineOf } from "@components/reader/readerFacts";
 import { dateTime } from "@shared/format";
-import type { ReaderFieldData, RecordReaderData } from "@/generated/types/core";
+import type { ReaderFieldData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 const MADE_AT = "2026-12-12T09:05:00Z";
 const CHANGED_AT = "2026-12-24T13:20:00Z";
@@ -13,7 +14,7 @@ const field = (label: string, value: string, isTime = false): ReaderFieldData =>
     isCopyable: false,
 });
 
-function readerWith(titleLine?: string[]): RecordReaderData {
+function readerWith(titleLine?: string[]): ShownRecord {
     const fields = [
         field("Project", "Webshop"),
         field("Added by", "Wren"),
@@ -21,7 +22,7 @@ function readerWith(titleLine?: string[]): RecordReaderData {
         field("Changed", CHANGED_AT, true),
     ];
 
-    return { title: "Address", fields, titleLine } as RecordReaderData;
+    return { title: "Address", fields, titleLine } as ShownRecord;
 }
 
 describe("the fields of a small reader", () => {

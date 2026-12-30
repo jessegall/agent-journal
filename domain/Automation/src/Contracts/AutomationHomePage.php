@@ -57,7 +57,12 @@ interface AutomationHomePage
     public function readerComponent(): PageComponentData;
 
     /**
-     * The reader's data for an automation the viewer may see.
+     * The reader's data for an automation the viewer may see: what changes with the automation.
      */
     public function readerData(RecordReference $place, AutomationContract $automation): JournalData;
+
+    /**
+     * What stands around the automation in its reader and stays the same as it changes.
+     */
+    public function homeData(RecordReference $place, AutomationContract $automation): JournalData;
 }

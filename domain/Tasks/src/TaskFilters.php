@@ -44,6 +44,17 @@ final readonly class TaskFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the tasks that need a user, the user of the id among them when one is given.
+     *
+     * @param  Option<string>  $userId
+     * @return self
+     */
+    public function needingUser(Option $userId = new None()): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->needingUser($userId));
+    }
+
+    /**
      * Keeps the tasks whose title holds the words, and the one whose number they name; all of them without words.
      *
      * @param  Option<string>  $words

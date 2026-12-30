@@ -63,6 +63,10 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     ): Generator {
         $mounted = ProjectCheckout::findMountedFor($run->asResource());
 
+        if ($mounted->isEmpty() && $run->folder_key->isDefined()) {
+            throw ProjectRefused::noCheckout();
+        }
+
         $worksInProject = $run->working_folder->reject(WorkingFolderReader::SCRATCH_FOLDER)->isDefined();
 
         if ($data->mode->is(WorkspaceMode::Direct) && ! $worksInProject) {

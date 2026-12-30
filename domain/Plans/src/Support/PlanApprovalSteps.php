@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Engine\Actors\SignedInUserReader;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\UpdatePlanData;
@@ -17,7 +16,7 @@ use Domain\Plans\Models\Plan;
  */
 final readonly class PlanApprovalSteps
 {
-    public function __construct(private SignedInUserReader $signedIn, private CommandBus $commands) {}
+    public function __construct(private ApproverReader $approvers, private CommandBus $commands) {}
 
     /**
      * Sets a plan that waits or is approved back to draft, and gives back where it stood.
@@ -52,7 +51,7 @@ final readonly class PlanApprovalSteps
      */
     private function isAsked(PlanApproval $approval): bool
     {
-        return $approval->is(PlanApproval::OfSignedInUser) && $this->signedIn->actingId()->isDefined();
+        return $approval->is(PlanApproval::OfSignedInUser) && $this->approvers->signedInUser()->isDefined();
     }
 
     /**

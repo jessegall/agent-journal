@@ -20,7 +20,6 @@ return [
     'agent_store_panel.clear_question' => 'Clear the stored values of :agent?',
     'agent_store_panel.deleted_script' => 'A deleted script',
     'agent_store_panel.empty_line' => 'No stored values yet',
-    'agent_store_panel.title' => 'Stored values',
 
     // ----------[ Chain ]----------
 
@@ -336,7 +335,6 @@ return [
     'store_panel.owner_script' => 'This script',
     'store_panel.owner_shared' => 'Every script',
     'store_panel.shared_cleared' => 'Shared value cleared',
-    'store_panel.title' => 'Stored values',
 
     // ----------[ Test Case ]----------
 
@@ -377,7 +375,6 @@ return [
 
     'user_store_panel.clear_question' => 'Clear your stored values?',
     'user_store_panel.empty_line' => 'No stored values yet',
-    'user_store_panel.title' => 'Your stored values',
 
     // ----------[ Values ]----------
 

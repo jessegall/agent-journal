@@ -125,6 +125,7 @@ install.cluster_images_unloaded	The cluster cannot get the images. Set JOURNAL_I
 install.cluster_named	Installing in the cluster :context
 install.cluster_no_address	The cluster has no node address. Set a domain with JOURNAL_DOMAIN.
 install.cluster_no_dns	The cluster has no kube-dns service, which the agents need.
+install.cluster_no_openssl	openssl is needed for a cluster: install it and run again.
 install.cluster_no_room	Not enough memory in the cluster for :pod.
 install.cluster_part_stopping	:part keeps stopping. See: kubectl -n :namespace logs :pod -c :part --previous
 install.cluster_refused	The cluster refused namespace :namespace. Check your kubectl permissions.
@@ -168,11 +169,14 @@ install.replace_deletes	Replacing :folder deletes all agent work there, even unp
 install.replace_question	Delete all of it? Type yes:
 install.replace_unasked	Nothing was changed. To delete it all, set JOURNAL_REPLACE_STORAGE=yes.
 install.running	Agent Journal is running at :address
+install.session_domain	SESSION_DOMAIN in .env must be empty. Empty it and run again.
 install.setup_code	Your setup code is :code
 install.step_database	Starting
 install.step_downloading	Building
 install.step_installing	Installing
 install.step_preparing	Preparing
+install.viewer_no_login	The viewer of shared artifacts got no login in the database.
+install.viewer_not_prepared	The viewer of shared artifacts could not be set up. Check that you can write here.
 installation.no_range	No network addresses left. Remove a Docker network you no longer use.
 installation.volume	the Docker volume :volume
 launcher.address_unfollowed	the journal sent an address this command does not accept
@@ -398,12 +402,15 @@ update.service_memory_peak	:service (:role) used :peak bytes at peak. Limit :lim
 update.service_memory_samples	:service (:role): :idle bytes idle, :peak at peak, limit :limit.
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.
+update.session_domain	SESSION_DOMAIN in .env must be empty. Empty it and update again.
 update.shared_folders_failed	Could not create the journal's folders.
 update.stray_container_removed	Removed container :name, which is not part of the journal.
 update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
 update.updating	Updating :installed to :tip
 update.usage	Use: ./update.sh [--without-asking]. With --without-asking the update does not ask whether work is running, and agents at work lose what they are doing.
+update.viewer_no_login	The viewer of shared artifacts got no login in the database.
+update.viewer_not_prepared	The viewer of shared artifacts could not be set up.
 update.without_asking	To update anyway: ./update.sh --without-asking. Agents at work lose what they are doing.
 update.without_asking_now	Updating without asking about running work. Agents at work lose what they are doing.
 update.work_runs	Nothing changed: work is still running (:answer). Update again when done.

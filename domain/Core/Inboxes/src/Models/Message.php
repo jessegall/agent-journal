@@ -109,6 +109,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestUnreadPerReader(string $inboxId, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -1141,6 +1142,28 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $newestSeen = Inbox::query()->onlyNewestSeenMessages($actor);
 
         $query->fromSub($newestSeen, $this->getTable());
+    }
+
+    /**
+     * Keeps for each of the actors the newest message of the inbox it has not read.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function newestUnreadPerReader(Builder $query, string $inboxId, array $actorIds): void
+    {
+        $newest = new AwaitedReader()->newQuery()
+            ->where('inbox_id', $inboxId)
+            ->forActorIds($actorIds)
+            ->distinct('actor_id')
+            ->orderBy('actor_id')
+            ->latest()
+            ->latest('message_id')
+            ->select('message_id');
+
+        $query->whereIn('id', $newest);
     }
 
     /**

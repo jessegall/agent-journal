@@ -135,6 +135,7 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertContains(5, array_map(static fn (ContextUsage $usage): int => $usage->percent(), $events->contextUsages));
 
         $this->assertSame('fake-planType', $events->subscriptions[0]);
+        $this->assertSame('gpt-6-luna', $events->models[0]);
 
         $this->assertSame([10080, 69, 1797124613], [
             $limit->windowMinutes,
@@ -439,16 +440,16 @@ final class AppServerDriverTest extends EngineTestCase
         $launcher = $this->recordedCodex();
         $events = new EventRecorder();
         $driver = new AppServerDriver($launcher);
-        $actor = '01JACTORAAAAAAAAAAAAAAAAAA';
+        $actorId = '01JACTORAAAAAAAAAAAAAAAAAA';
 
         $driver
-            ->start(new DriverStartOptions($actor, Model::Luna, 'fake-cwd', 'unused'), $events)
+            ->start(new DriverStartOptions($actorId, Model::Luna, 'fake-cwd', 'unused'), $events)
             ->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
         $window = $events->contextUsages[0]->window;
 
         $sized = new DriverStartOptions(
-            $actor,
+            $actorId,
             Model::Luna,
             'fake-cwd',
             'unused',

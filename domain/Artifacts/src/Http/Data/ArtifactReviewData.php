@@ -21,6 +21,8 @@ final class ArtifactReviewData extends JournalData
      * @param  int  $version  the version the page reviews
      * @param  string  $prepareHref  where a review is started
      * @param  Option<ReleaseReviewData>  $copy  the review that is open, or the person's last that made no copy
+     * @param  Option<string>  $limitResetsAt  when a viewer limit that applies to this link resets
+     * @param  bool  $isEndedByUpdate  whether an update ended the last link
      */
     public function __construct(
         public readonly Option $address,
@@ -29,5 +31,7 @@ final class ArtifactReviewData extends JournalData
         public readonly int $version,
         public readonly string $prepareHref,
         public readonly Option $copy,
+        public readonly Option $limitResetsAt,
+        public readonly bool $isEndedByUpdate,
     ) {}
 }

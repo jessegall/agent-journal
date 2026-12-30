@@ -49,11 +49,15 @@ final readonly class ProcessOverviewSection implements OverviewSection
      */
     private static function lineOf(Process $process): string
     {
-        return __("core.overview.process.{$process->status->value}", [
+        $state = $process->isWaiting() ? 'waiting' : $process->status->value;
+
+        return __("core.overview.process.{$state}", [
             'number' => $process->number->getOrElse($process->id),
             'id' => $process->id,
             'name' => $process->name->getOrElse($process->command),
-            'since' => $process->started_at->getOrElse((string) $process->created_at),
+            'since' => $process->waiting_since
+                ->orElse($process->started_at)
+                ->getOrElse((string) $process->created_at),
         ]);
     }
 }

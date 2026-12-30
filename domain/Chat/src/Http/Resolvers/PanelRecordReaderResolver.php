@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
-use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Pages\Contracts\ReadableRecord;
-use App\Http\Support\ReaderDecorator;
+use App\Http\Support\RecordPartReader;
 use Domain\Chat\Http\Requests\ChatPanelRecordRequest;
 use Domain\Chat\Support\PanelItemSourceRegistry;
 use Override;
@@ -25,21 +25,16 @@ final readonly class PanelRecordReaderResolver implements PageResolver, PlacedRe
 {
     public function __construct(
         private ChatPanelRecordRequest $request,
-        private ReaderDecorator $decorator,
+        private RecordPartReader $parts,
         private PanelItemSourceRegistry $sources,
     ) {}
 
     /**
-     * The broadcasts that change what the domains add to the record's reader, each as it happens in the record where it
-     * can.
-     *
-     * @return list<string>
+     * The record the panel reads.
      */
-    public function extensionEvents(): array
+    public function record(): RootModel
     {
-        $groups = $this->decorator->reloadSignals($this->request->record());
-
-        return array_map(DataResolver::broadcastNameAt(?, $this->place()), $groups);
+        return $this->request->record();
     }
 
     /**
@@ -52,7 +47,7 @@ final readonly class PanelRecordReaderResolver implements PageResolver, PlacedRe
     }
 
     /**
-     * The record as its reader shows it, with its actions and what the domains add to it; not found when it shows none.
+     * What the record says of itself; not found when it shows nothing.
      */
     #[Override]
     public function resolve(): RecordReaderData
@@ -63,7 +58,7 @@ final readonly class PanelRecordReaderResolver implements PageResolver, PlacedRe
             throw new NotFoundHttpException();
         }
 
-        $reader = $this->decorator->applyTo($record->toRecordReader(), $record);
+        $reader = $this->parts->recordOf($record);
         $state = $this->sources->sourceOf($record::class)->readerStateOf($this->request->recordId());
 
         return $state->map($reader->withState(...))->getOrElse($reader);

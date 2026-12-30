@@ -7,7 +7,7 @@ namespace Domain\Instructions\Http\Layouts;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Publishing\Events\PublicationStandingEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
@@ -125,6 +125,15 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function reloadSignals(): array
     {
-        return [UserInstructionEvent::class, PublicationEvent::class];
+        return [UserInstructionEvent::class];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function actionReloadSignals(): array
+    {
+        return [PublicationStandingEvent::class];
     }
 }

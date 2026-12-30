@@ -6,8 +6,11 @@ namespace Domain\Profiles\Http\Requests\Concerns;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
+use Closure;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Support\ProfileGrantRegistry;
+use Domain\Toolkits\Contracts\ToolkitsApi;
+use Domain\Toolkits\ImageFilters;
 use Illuminate\Validation\Rule;
 
 /**
@@ -48,8 +51,20 @@ trait ValidatesProfileSettings
             'requirements' => ['sometimes', 'array'],
             'requirements.*.name' => ['required', 'string', 'max:60'],
             'requirements.*.command' => ['required', 'string', 'max:500'],
-            'toolkitImageId' => ['sometimes', 'nullable', 'string', 'max:26'],
+            'toolkitImageId' => ['sometimes', 'nullable', 'string', 'max:26', $this->existingImage(...)],
         ];
+    }
+
+    /**
+     * Refuses an image that does not exist.
+     */
+    private function existingImage(string $attribute, mixed $value, Closure $fail): void
+    {
+        $images = $this->makeApi(ToolkitsApi::class);
+
+        if (is_string($value) && ! $images->exists(ImageFilters::all()->only($value))) {
+            $fail(__('core.policy.unavailable'));
+        }
     }
 
     /**

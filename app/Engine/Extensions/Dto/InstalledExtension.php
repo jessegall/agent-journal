@@ -6,6 +6,7 @@ namespace App\Engine\Extensions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,7 +26,7 @@ final class InstalledExtension extends JournalDto
     /**
      * The class of a domain: that of an extension of one, or of one with several.
      */
-    private const string DOMAIN_PATTERN = '~^(Domain\\\\[A-Za-z0-9_]+|(?!Domain\\\\)[A-Za-z0-9_]+\\\\[A-Za-z0-9_]+)\\\\[A-Za-z0-9_]+Domain$~D';
+    private const string DOMAIN_PATTERN = '~^(Domain\\\\[A-Za-z0-9_]+|(?!Domain\\\\)(?:[A-Za-z0-9_]+\\\\){1,2}[A-Za-z0-9_]+)\\\\[A-Za-z0-9_]+Domain$~D';
 
     /**
      * @param  string  $package
@@ -97,7 +98,11 @@ final class InstalledExtension extends JournalDto
 
         foreach ($this->domains as $domain) {
             $namespace = Str::beforeLast($domain, '\\').'\\';
-            $source = DomainFolder::isListedOfExtension($domain) ? 'domain/'.explode('\\', $domain)[1].'/src' : 'src';
+            $source = 'src';
+
+            if (DomainFolder::isListedOfExtension($domain)) {
+                $source = 'domain/'.ExtensionRoot::ofDomainClass($domain)->domainOf($domain).'/src';
+            }
 
             $folders[$namespace] = base_path("vendor/{$this->package}/{$source}");
         }
@@ -113,7 +118,7 @@ final class InstalledExtension extends JournalDto
     public function extensionClass(): Option
     {
         return Option::fromValue(array_find($this->domains, DomainFolder::isListedOfExtension(...)))
-            ->map(DomainFolder::extensionClassOf(...));
+            ->map(static fn (string $domain): string => ExtensionRoot::ofDomainClass($domain)->extensionClass());
     }
 
     /**
@@ -129,7 +134,7 @@ final class InstalledExtension extends JournalDto
             return [];
         }
 
-        $namespace = Str::before($domain, '\\').'\\';
+        $namespace = ExtensionRoot::ofDomainClass($domain)->namespace;
 
         return [$namespace => base_path("vendor/{$this->package}/src")];
     }

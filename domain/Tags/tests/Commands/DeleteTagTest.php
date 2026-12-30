@@ -8,10 +8,12 @@ use Domain\Tags\Commands\DeleteTag\DeleteTagCommand;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(DeleteTagCommand::class)]
 final class DeleteTagTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsTags;
 
     public function test_the_records_stay_without_the_tag_and_its_page_leads_back_to_the_list(): void
@@ -23,7 +25,7 @@ final class DeleteTagTest extends EngineTestCase
         $prices = $this->tag('prices', $bookmark);
         $address = route('tags.show', $tag->id);
 
-        $groups = $this->get($address)->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get($address))['groups'];
         $delete = array_last($groups)['items'][0]['action']['page'];
 
         $this->assertSame(trans_choice('tags.actions.delete_line', 2), $delete['confirmLine']);

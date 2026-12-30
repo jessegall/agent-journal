@@ -19,6 +19,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -48,6 +49,21 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * The input that holds the file or folder a tool searches in.
      */
     private const string SEARCHED_PATH = 'path';
+
+    /**
+     * The input of a tool that lists files by a pattern, which may say where it begins.
+     */
+    private const string LISTING_PATTERN = 'pattern';
+
+    /**
+     * The tool that lists files by a pattern.
+     */
+    private const string LISTING_TOOL = 'Glob';
+
+    /**
+     * How a pattern that says where it begins starts.
+     */
+    private const array PATTERN_PLACES = ['/', '~/', '../'];
 
     /**
      * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
@@ -313,6 +329,20 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * The pattern of a listing, when it says where it begins.
+     *
+     * @param  HookPayload  $hook
+     * @return list<string>
+     */
+    private function placedPatternOf(HookPayload $hook): array
+    {
+        return array_values(array_filter(
+            [...$hook->toolInputText(self::LISTING_PATTERN)],
+            static fn (string $pattern): bool => Str::startsWith($pattern, self::PATTERN_PLACES),
+        ));
+    }
+
+    /**
      * The files the tool is about to change, from the root of the project; from the agent's own folder while the root is
      * not known.
      *
@@ -342,6 +372,10 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         }
 
         $paths = [...$hook->toolInputText(self::SEARCHED_PATH)];
+
+        if ($hook->toolName()->select(self::LISTING_TOOL)->isDefined()) {
+            array_push($paths, ...$this->placedPatternOf($hook));
+        }
 
         foreach ($this->detailKeysOf($hook->toolName()) as $key) {
             if (str_ends_with($key, self::FILE_INPUT_END)) {

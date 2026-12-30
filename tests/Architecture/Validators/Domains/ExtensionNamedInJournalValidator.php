@@ -102,8 +102,8 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
                         'a class and a table of an extension named in the journal are found',
                         ['tests/Fixtures/ExtensionNamedInJournal/Bad'],
                         [
-                            "tests/Fixtures/ExtensionNamedInJournal/Bad/Names.php:7\tTestLibrary\\Shelves\\ShelvesDomain names an extension",
-                            "tests/Fixtures/ExtensionNamedInJournal/Bad/Names.php:13\tTestLibrary\\Shelves\\ShelvesDomain names an extension",
+                            "tests/Fixtures/ExtensionNamedInJournal/Bad/Names.php:7\tAcme\\TestLibrary\\Shelves\\ShelvesDomain names an extension",
+                            "tests/Fixtures/ExtensionNamedInJournal/Bad/Names.php:13\tAcme\\TestLibrary\\Shelves\\ShelvesDomain names an extension",
                             "tests/Fixtures/ExtensionNamedInJournal/Bad/Names.php:18\ttest_library_loans names an extension",
                         ],
                     ),

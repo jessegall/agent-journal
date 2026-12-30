@@ -30,6 +30,7 @@ const file: ChatEditedFileData = {
     added: 4,
     removed: 4,
     editKey: "c1",
+    gitMove: null,
     contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 
@@ -49,6 +50,27 @@ describe("ChatFileEditList", () => {
     beforeEach(() => {
         window.sessionStorage.clear();
         reload.mockReset().mockImplementation((options: ReloadOptions) => deliver(options));
+    });
+
+    it("shows what one merge brought in as one closed row that opens to its files", async () => {
+        const brought = Array.from({ length: 40 }, (_, index): ChatEditedFileData => ({
+            ...file,
+            path: `brought-${index}.txt`,
+            displayPath: `brought-${index}.txt`,
+            editKey: `m${index}`,
+            gitMove: { type: "merge", call: "toolu-merge" },
+        }));
+        const view = mount(menuHosted(ChatFileEditList), {
+            props: { files: [file, ...brought], openByDefault: false, showsWholeFile: false },
+        });
+
+        expect(view.get("[data-chat-git-move-label]").text()).toBe("Merge · 40 files");
+        expect(view.findAll("[data-chat-edited-file]")).toHaveLength(1);
+
+        await view.get("[data-chat-git-move] [aria-expanded]").trigger("click");
+
+        expect(view.findAll("[data-chat-edited-file]")).toHaveLength(41);
+        expect(reload).not.toHaveBeenCalled();
     });
 
     it("shows the file and counts in a closed row and preserves a manual choice when the default changes", async () => {

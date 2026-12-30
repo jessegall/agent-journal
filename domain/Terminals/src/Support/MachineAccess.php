@@ -10,6 +10,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 
@@ -47,10 +48,12 @@ final readonly class MachineAccess
      */
     public function requirePrivateInbox(Actor $actor, string $ownerId, string $inboxId): void
     {
-        $members = $this->users->idsUnder($ownerId);
-        $filters = InboxFilters::forActor($actor)->only($inboxId)->withNobodyBut($members);
+        $filters = InboxFilters::forActor($actor)->only($inboxId)->withMembers();
+        $private = $this->inboxes->findFirst($filters)->filter(
+            fn (InboxContract $inbox): bool => $this->users->allUnder($ownerId, $inbox->memberActorIds()),
+        );
 
-        if (! $this->inboxes->exists($filters)) {
+        if ($private->isEmpty()) {
             throw MachineStartRefused::sharedChat();
         }
     }

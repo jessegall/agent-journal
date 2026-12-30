@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Commands\CreateShelf;
+namespace Acme\TestLibrary\Shelves\Commands\CreateShelf;
 
+use Acme\TestLibrary\Shelves\Data\CreateShelfData;
+use Acme\TestLibrary\Shelves\Resources\ShelfResource;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
-use TestLibrary\Shelves\Data\CreateShelfData;
-use TestLibrary\Shelves\Resources\ShelfResource;
 
 /**
  * Creates a shelf.

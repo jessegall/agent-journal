@@ -77,6 +77,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     public const array TOOL_TYPES = [
         'apply_patch' => ToolType::Write,
+        'view_image' => ToolType::Read,
         'Bash' => ToolType::Shell,
         'web_search' => ToolType::Web,
         self::WEB_TOOL => ToolType::Web,
@@ -89,6 +90,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     protected const array TOOL_DETAILS = [
         'Bash' => 'command',
+        'view_image' => 'path',
         'web_search' => 'query',
         'spawn_agent' => 'task_name',
         'collaborationspawn_agent' => 'task_name',

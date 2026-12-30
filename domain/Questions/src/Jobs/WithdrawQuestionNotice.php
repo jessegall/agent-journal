@@ -23,6 +23,6 @@ final readonly class WithdrawQuestionNotice implements Job
     {
         $record = RecordReference::to(Question::class, $this->questionId);
 
-        $agents->withdrawNotice($this->parentActorId, $record->toText());
+        $agents->withdrawNotices($this->parentActorId, [$record->toText()]);
     }
 }

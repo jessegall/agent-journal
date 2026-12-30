@@ -12,7 +12,7 @@ import type { ImageShowPage } from "@generated/types/toolkits";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<ImageShowPage, "image"> & { isSending: boolean }>();
+defineProps<Pick<ImageShowPage, "image"> & { buildHref: string; isSending: boolean }>();
 
 const emit = defineEmits<{
     send: [href: string];
@@ -50,7 +50,7 @@ const emit = defineEmits<{
     </template>
     <template v-else-if="image.changes.length === 0 && image.canBuild">
         <div>
-            <SecondaryButton size="small" :disabled="isSending" @click="emit('send', image.buildHref)">
+            <SecondaryButton size="small" :disabled="isSending" @click="emit('send', buildHref)">
                 {{ translate("toolkits.frontend.image_editor.rebuild") }}
             </SecondaryButton>
         </div>

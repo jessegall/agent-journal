@@ -75,11 +75,11 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects.0.folders.0.value', FolderMode::ProjectFolder->value)
-            ->where('form.projects.0.folders.0.note', __('projects.choices.folder.line'))
-            ->where('form.projects.0.folders.1.value', FolderMode::SeparateCopy->value)
-            ->where('form.projects.0.folders.1.note', __('projects.choices.copy.line'))
-            ->where('form.startSection.connectingHref', '/chats/new?connecting=1'));
+            ->where('projectOptions.projects.0.folders.0.value', FolderMode::ProjectFolder->value)
+            ->where('projectOptions.projects.0.folders.0.note', __('projects.choices.folder.line'))
+            ->where('projectOptions.projects.0.folders.1.value', FolderMode::SeparateCopy->value)
+            ->where('projectOptions.projects.0.folders.1.note', __('projects.choices.copy.line'))
+            ->where('startSection.connectingHref', '/chats/new?connecting=1'));
     }
 
     public function test_a_project_whose_folder_another_agent_writes_in_offers_no_project_folder(): void
@@ -96,7 +96,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->actorId(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects', fn (
+            ->where('projectOptions.projects', fn (
                 Collection $projects,
             ): bool => $this->isFolderOffered($projects, $busy->id) === false
                 && $this->isFolderOffered($projects, $free->id)));
@@ -124,17 +124,17 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $ready = $this->readyProject();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.projects', 3)
-            ->where('form.projects.0.option.value', $ready->id)
+            ->has('projectOptions.projects', 3)
+            ->where('projectOptions.projects.0.option.value', $ready->id)
             ->where(
-                'form.projects',
+                'projectOptions.projects',
                 fn (Collection $choices): bool => $choices->contains(
                     'option.dialog.key',
                     DialogReferenceData::to(NewProjectDialog::class)->key,
                 ) && $choices->contains('createHref', route('projects.new.store', absolute: false)),
             )
             ->where(
-                'form.projects',
+                'projectOptions.projects',
                 fn (Collection $choices): bool => $choices->contains(
                     'option.dialog.key',
                     DialogReferenceData::to(GithubProjectDialog::class)->key,
@@ -151,9 +151,9 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->sendReport($project, $code, "/Users/someone/it's mine");
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects.0.option.value', $project->id)
-            ->where('form.projects.0.option.isUnavailable', false)
-            ->where('form.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal"));
+            ->where('projectOptions.projects.0.option.value', $project->id)
+            ->where('projectOptions.projects.0.option.isUnavailable', false)
+            ->where('projectOptions.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal"));
     }
 
     public function test_the_item_for_a_local_project_gives_its_command_expiry_and_cancel_once_its_project_is_made(): void
@@ -161,19 +161,19 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startSection.component.owner', 'Projects')
-            ->where('form.startSection.component.path', 'components/LocalChatStart')
-            ->where('form.startSection.createHref', route('setup.connect.local.store'))
-            ->where('form.startSection.command', null));
+            ->where('startSection.component.owner', 'Projects')
+            ->where('startSection.component.path', 'components/LocalChatStart')
+            ->where('startSection.createHref', route('setup.connect.local.store'))
+            ->where('startSection.command', null));
 
         $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
 
         $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startSection.isConnecting', true)
-            ->where('form.startSection.command', str_contains(?, '?opens=1'))
-            ->where('form.startSection.expiresAt', fn (string $time): bool => $time !== '')
-            ->where('form.startSection.cancelHref', route('setup.connect.local.destroy'))
-            ->where('form.startSection.startedChatHref', null));
+            ->where('startSection.isConnecting', true)
+            ->where('startSection.command', str_contains(?, '?opens=1'))
+            ->where('startSection.expiresAt', fn (string $time): bool => $time !== '')
+            ->where('startSection.cancelHref', route('setup.connect.local.destroy'))
+            ->where('startSection.startedChatHref', null));
     }
 
     public function test_a_folder_on_the_users_machine_is_not_offered_over_the_home_network(): void
@@ -181,13 +181,13 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startSection.option.value', 'local-start'));
+            ->where('startSection.option.value', 'local-start'));
 
         $this->openHomeNetworkAt('https://journal.local');
         $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startSection.option', null));
+            ->where('startSection.option', null));
     }
 
     public function test_a_local_start_whose_command_ran_out_gives_a_new_one(): void
@@ -197,18 +197,18 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
 
         $this->get('/chats/new?connecting=1')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('form.startSection.renewal', null),
+            fn (AssertableInertia $page) => $page->where('startSection.renewal', null),
         );
 
         $this->travel(1)->hours();
 
-        $renewal = $this->get('/chats/new?connecting=1')->inertiaProps('form.startSection.renewal');
+        $renewal = $this->get('/chats/new?connecting=1')->inertiaProps('startSection.renewal');
 
         $this->post($renewal['href'])->assertRedirect();
 
         $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.startSection.command', str_contains(?, '?opens=1'))
-            ->where('form.startSection.renewal', null));
+            ->where('startSection.command', str_contains(?, '?opens=1'))
+            ->where('startSection.renewal', null));
     }
 
     public function test_a_chat_about_the_connected_project_opens_only_once_a_terminal_runs_in_it_after_the_start(): void
@@ -239,7 +239,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->dispatch(new CreateLinkCommand(RecordReference::to(Inbox::class, $oldInbox->id)->toText(), $target));
 
         $this->get('/chats/new')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('form.startSection.startedChatHref', null),
+            fn (AssertableInertia $page) => $page->where('startSection.startedChatHref', null),
         );
 
         $this->travel(1)->minute();
@@ -249,17 +249,17 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->beginTerminalRun($agent, $elsewhere->id);
 
         $this->get('/chats/new')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('form.startSection.startedChatHref', null),
+            fn (AssertableInertia $page) => $page->where('startSection.startedChatHref', null),
         );
 
         $this->beginTerminalRun($agent, $oldInbox->id);
 
         $this->get('/chats/new')->assertInertia(
             fn (AssertableInertia $page) => $page
-                ->where('form.startSection.startedChatHref', route('chats.show', $oldInbox->id))
-                ->reloadOnly('form', fn (AssertableInertia $reload) => $reload
+                ->where('startSection.startedChatHref', route('chats.show', $oldInbox->id))
+                ->reloadOnly('startSection', fn (AssertableInertia $reload) => $reload
                     ->missing('layout')
-                    ->where('form.startSection.startedChatHref', route('chats.show', $oldInbox->id))),
+                    ->where('startSection.startedChatHref', route('chats.show', $oldInbox->id))),
         );
     }
 

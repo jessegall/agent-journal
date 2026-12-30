@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Help\Contracts\HelpSource;
 use App\Engine\Options\Option;
@@ -182,7 +183,7 @@ final class HelpLibrary
 
         return Option::when(
             $isPart,
-            static fn (): string => app()->make(DomainFolder::extensionClassOf($domain::class))->title(),
+            static fn (): string => app()->make(ExtensionRoot::ofDomainClass($domain::class)->extensionClass())->title(),
         );
     }
 }

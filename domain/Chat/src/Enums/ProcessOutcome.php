@@ -17,7 +17,8 @@ use Carbon\CarbonInterface;
 use Domain\Chat\Data\RecordCardValueData;
 
 /**
- * What became of a command, as its card and its dialog both say it: it starts, runs or is being stopped, it was stopped,
+ * What became of a command, as its card and its dialog both say it: it starts, runs, waits for something elsewhere or is
+ * being stopped, it was stopped,
  * it ended without a known exit code, or it ended well or badly.
  */
 enum ProcessOutcome: string
@@ -27,6 +28,7 @@ enum ProcessOutcome: string
     case Queued = 'queued';
     case Starting = 'starting';
     case Running = 'running';
+    case Waiting = 'waiting';
     case Stopping = 'stopping';
     case Stopped = 'stopped';
     case Finished = 'finished';
@@ -42,6 +44,7 @@ enum ProcessOutcome: string
             ProcessStage::Queued => self::Queued,
             ProcessStage::Starting => self::Starting,
             ProcessStage::Running => self::Running,
+            ProcessStage::Waiting => self::Waiting,
             ProcessStage::Stopping => self::Stopping,
             ProcessStage::Stopped => self::Stopped,
             ProcessStage::Finished => self::ofExitCode($process->exitCode),
@@ -66,7 +69,7 @@ enum ProcessOutcome: string
      */
     public function isBusy(): bool
     {
-        return in_array($this, [self::Starting, self::Running, self::Stopping], true);
+        return in_array($this, [self::Starting, self::Running, self::Waiting, self::Stopping], true);
     }
 
     /**
@@ -78,6 +81,7 @@ enum ProcessOutcome: string
             self::Queued => __('chat.process_outcome.queued'),
             self::Starting => __('chat.process_outcome.starting'),
             self::Running => __('chat.process_outcome.running'),
+            self::Waiting => __('chat.process_outcome.waiting'),
             self::Stopping => __('chat.process_outcome.stopping'),
             self::Stopped => __('chat.process_outcome.stopped'),
             self::Finished => __('chat.process_outcome.finished'),
@@ -108,6 +112,7 @@ enum ProcessOutcome: string
     {
         return match ($this) {
             self::Queued => IconStatus::Open,
+            self::Waiting => IconStatus::Resting,
             self::Starting, self::Running, self::Stopping => IconStatus::Working,
             self::Stopped => IconStatus::Cancelled,
             self::Finished, self::Success => IconStatus::Done,
@@ -121,7 +126,7 @@ enum ProcessOutcome: string
     public function tone(): StateTone
     {
         return match ($this) {
-            self::Queued => StateTone::Waiting,
+            self::Queued, self::Waiting => StateTone::Waiting,
             self::Starting, self::Running, self::Stopping => StateTone::Busy,
             self::Success => StateTone::Good,
             self::Stopped, self::Finished => StateTone::Warn,
@@ -146,11 +151,12 @@ enum ProcessOutcome: string
             return $label;
         }
 
-        $startedAt = $process->startedAt->get();
+        $startedAt = $process->countsFrom()->get();
         $elapsedMs = $observation->elapsedMs($now);
 
         return match ($this) {
             self::Running => self::runningValueOf($observation, $startedAt),
+            self::Waiting => RecordCardValueData::waiting(__('chat.command_card.waiting'), $process->id),
             self::Stopping => RecordCardValueData::running($startedAt, __('chat.command_card.stopping')),
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),

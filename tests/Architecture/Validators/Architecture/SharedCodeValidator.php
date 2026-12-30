@@ -133,6 +133,20 @@ final readonly class SharedCodeValidator extends CodeValidator
      */
     public function findingsNear(array $own, array $journal): array
     {
+        foreach ([$own, $journal] as $index => $files) {
+            foreach ($files as $path => $shapes) {
+                foreach ($shapes as $key => $shape) {
+                    $files[$path][$key]['name'] = "{$path}:{$shape['location']} {$shape['name']}";
+                }
+            }
+
+            if ($index === 0) {
+                $own = $files;
+            } else {
+                $journal = $files;
+            }
+        }
+
         [$ownClasses, $ownMethods] = self::classesAndMethodsOf($own);
         [$classes, $methods] = self::classesAndMethodsOf($own + $journal);
 

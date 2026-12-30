@@ -9,8 +9,8 @@ use App\Engine\Data\ExtensionIcon;
 use App\Http\Data\ListPageItemData;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
-use TestLibrary\Loans\LoansDomain;
-use TestLibrary\Shelves\ShelvesDomain;
+use Acme\TestLibrary\Loans\LoansDomain;
+use Acme\TestLibrary\Shelves\ShelvesDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

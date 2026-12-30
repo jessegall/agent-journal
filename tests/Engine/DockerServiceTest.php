@@ -20,6 +20,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -302,14 +303,18 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'forcerm=true'));
     }
 
-    public function test_a_build_that_fails_inside_a_successful_response_fails(): void
+    public function test_a_build_that_fails_inside_a_successful_response_fails_and_is_logged_as_an_error(): void
     {
         Http::fake([
             'docker/build*' => Http::response($this->recording('build-failed-inside.jsonl')),
             'docker/images/*' => Http::response($this->recording('image-missing.json'), 404),
         ]);
 
+        $log = Log::spy();
+
         $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
+
+        $log->shouldHaveReceived('error')->once();
     }
 
     public function test_a_build_whose_response_stops_inside_a_line_fails(): void

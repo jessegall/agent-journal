@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * The review of a frozen copy of an artifact changed.
  */
-final readonly class ArtifactReviewChanged implements ArtifactEvent
+final readonly class ArtifactReviewChanged implements ArtifactHeaderEvent, ArtifactReviewEvent
 {
     /**
      * @param  string  $artifactId

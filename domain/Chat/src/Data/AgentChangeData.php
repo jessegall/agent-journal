@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\AgentChangeState;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,6 +35,7 @@ final class AgentChangeData extends JournalData
         public readonly Option $mark = new None(),
         public readonly Option $label = new None(),
         public readonly Option $action = new None(),
+        #[LiteralTypeScriptType('string | null')]
         public readonly Option $usedUpUntil = new None(),
     ) {}
 

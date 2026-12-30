@@ -32,11 +32,11 @@ final class TagLineExtensionTest extends EngineTestCase
         $address = route('tasks.show', Str::after($task, ':'));
 
         $page = $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.titleExtensions.0.tags', 2)
-            ->where('reader.titleExtensions.0.tags.0.name', 'stock')
-            ->where('reader.titleExtensions.0.tags.1.href', route('tags.show', $prices->id)));
+            ->has('recordMarks.0.tags', 2)
+            ->where('recordMarks.0.tags.0.name', 'stock')
+            ->where('recordMarks.0.tags.1.href', route('tags.show', $prices->id)));
 
-        $line = $page->inertiaProps('reader.titleExtensions.0');
+        $line = $page->inertiaProps('recordMarks.0');
 
         $this->from($address)
             ->post($line['addHref'], [
@@ -74,7 +74,7 @@ final class TagLineExtensionTest extends EngineTestCase
         $this->switchOff(TagsDomain::class);
 
         $this->get(route('tasks.show', Str::after($task, ':')))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('reader.titleExtensions')
+            ->where('recordMarks', [])
             ->has('results.items', 1)
             ->where('filters.groups', fn ($groups): bool => ! $groups->contains('title', __('tags.filter.title'))));
     }

@@ -324,6 +324,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
                 "journal/credentials:{$this->commit}",
                 "journal/web:{$this->commit}",
                 "journal/hooks:{$this->commit}",
+                "journal/tunnel:{$this->commit}",
+                "journal/artifact-viewer:{$this->commit}",
             ],
             $world->images(),
         );

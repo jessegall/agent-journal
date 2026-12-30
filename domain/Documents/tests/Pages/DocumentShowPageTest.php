@@ -36,7 +36,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('title', $document->title)
             ->where('text.title', $document->title)
             ->where('text.body', self::FIRST_BODY)
-            ->where('text.contextMenu.mark', "record/document:{$document->id}")
+            ->where('textFields.contextMenu.mark', "record/document:{$document->id}")
             ->where('text.primaryAction', null)
             ->where('breadcrumbs.0.href', route('documents.index'))
             ->where('panels.0.key', ChildScreen::of(DocumentHistoryPage::class)->key)

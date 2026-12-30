@@ -62,7 +62,7 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
             ->has('extensions.installed', 1)
             ->where('extensions.installed.0.name', 'Box Labels')
             ->has('extensions.kept', 0)
-            ->where('extensions.fetch', null)
+            ->where('extensionFetch', null)
             ->etc());
     }
 
@@ -216,8 +216,8 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
         $this->app->make(ExtensionFetchNotes::class)->missing($owner->actorId(), $link);
 
         $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('extensions.fetch.state', 'missing')
-            ->has('extensions.fetch.accounts', 0)
+            ->where('extensionFetch.state', 'missing')
+            ->has('extensionFetch.accounts', 0)
             ->etc());
     }
 
@@ -240,9 +240,9 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
             'asked' => 'second',
         ];
 
-        $fetch = $this->press($shown, 'post', $shown['props']['extensions']['fetchUrl'], $values)
+        $fetch = $this->press($shown, 'post', $shown['props']['extensionField']['fetchUrl'], $values)
             ->assertOk()
-            ->json('props.extensions.fetch');
+            ->json('props.extensionFetch');
 
         $this->assertSame(['looking', 'second', null], [$fetch['state'], $fetch['asked'], $fetch['href']]);
 

@@ -16,10 +16,12 @@ use Domain\Memory\Tests\Support\SeedsMemories;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(MemoryShowPage::class)]
 final class MemoryShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsAccounts;
     use SeedsMemories;
 
@@ -36,7 +38,7 @@ final class MemoryShowPageTest extends EngineTestCase
             ->where('reader.fields.0.value', MemoryStatus::Active->label())
             ->where('reader.fields.1.value', '9')
             ->missing('reader.body')
-            ->missing('reader.sectionPart.readerNote'));
+            ->missing('recordComments.sectionPart.readerNote'));
     }
 
     public function test_a_memory_an_agent_wrote_opens_that_agent(): void
@@ -53,7 +55,7 @@ final class MemoryShowPageTest extends EngineTestCase
             ),
         );
 
-        $groups = $this->get("/memories/{$memory->id}")->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get("/memories/{$memory->id}"))['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $label = __('agents.addressed_record.open_label');
         $open = array_find($items, static fn (array $item): bool => $item['label'] === $label);

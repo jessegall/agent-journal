@@ -2,6 +2,7 @@
 #   tokens: what the context holds after the last answer since it was compacted: its input, cache-read and cache-written
 #           tokens. At how many it is full the status line tells, or the size a headless one was started with.
 #   scheduled: the ids of prompts Claude Code sent itself on a schedule, such as a cron job, which nobody typed.
+#   model:  the model that wrote the last answer.
 #   texts:  what the last answer says so far, each text with its id and how many milliseconds ago it was written, as Claude
 #           itself reports a text only once the whole answer ends, which is after its first tools.
 #   shownMessages: the ids of the messages of the journal a hook gave the agent: Claude writes the words of a hook down only
@@ -14,6 +15,7 @@ def age: .timestamp? // ""
 | ([.[$compacted + 1:][] | select(.type == "assistant" and (.isSidechain | not)) | .message.usage? | select(. != null)]
     | last) as $usage
 | ($answers | last | .message.id) as $id
+| ([$answers[] | .message.model | strings | select(startswith("<") | not)] | last) as $model
 | [$answers[]
     | select($id != null and .message.id == $id)
     | .uuid as $uuid
@@ -29,6 +31,7 @@ def age: .timestamp? // ""
     tokens: (if $usage == null then null
         else ($usage.input_tokens // 0) + ($usage.cache_creation_input_tokens // 0) + ($usage.cache_read_input_tokens // 0)
         end),
+    model: $model,
     texts: (if $texts == [] then null else $texts end),
     scheduled: (if $scheduled == [] then null else $scheduled end),
     shownMessages: (if $shown == [] then null else ($shown | unique) end)

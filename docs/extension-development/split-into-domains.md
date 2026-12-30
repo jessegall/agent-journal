@@ -35,8 +35,10 @@ acme/library/
 
 The vendor name is free. Write every name out in full.
 
-The namespace starts with the name of your extension. A name the journal or a library already has as the first part of a
-namespace is refused. A package that still starts with `Extension\` is brought over in one run, with the same name twice:
+The namespace is the name of your extension. Put your maker's name in front, `Acme\Library\`, when the plain name may be
+a namespace of someone else; `php tools/refactor rename-extension Library 'Acme\Library' --package-folder=…` does that.
+A namespace the journal or a library already has is refused. Keys, routes and tables come from the name alone, so a
+journal refuses a second extension of the same name, whoever made it. A package that still starts with `Extension\` is brought over in one run, with the same name twice:
 
 ```sh
 php tools/refactor rename-extension acme/library acme/library --apply

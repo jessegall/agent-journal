@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * An artifact got a new version.
  */
-final readonly class ArtifactPublished implements ArtifactEvent
+final readonly class ArtifactPublished implements ArtifactHeaderEvent, ArtifactVersionEvent
 {
     /**
      * @param  string  $artifactId

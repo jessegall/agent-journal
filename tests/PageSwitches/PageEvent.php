@@ -120,6 +120,7 @@ final readonly class PageEvent
 
         return match (true) {
             $type === 'page' && str_starts_with($address, 'books/') => 'book_page',
+            $type === 'entry' && str_starts_with($address, 'toolkits/') => 'toolkit',
             $type === 'record' => Str::singular(basename(dirname($address))),
             default => $type,
         };

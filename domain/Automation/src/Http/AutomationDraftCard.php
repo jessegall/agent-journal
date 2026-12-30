@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Automation\Data\AutomationDraftCardData;
 use Domain\Automation\Events\AutomationDraftEvent;
@@ -31,10 +32,12 @@ final readonly class AutomationDraftCard extends RecordCard
     #[Override]
     public function cardsOf(array $recordIds): array
     {
+        $drafts = AutomationDraft::query()->findMany($recordIds);
+        $found = $this->reader->findEach($drafts);
         $cards = [];
 
-        foreach (AutomationDraft::query()->findMany($recordIds) as $draft) {
-            $cards[$draft->id] = $this->reader->findData($draft)
+        foreach ($drafts as $draft) {
+            $cards[$draft->id] = Option::fromArraysValue($found, $draft->id)
                 ->map(AutomationDraftCardData::of(...))
                 ->getOrCall(static fn (): AutomationDraftCardData => AutomationDraftCardData::hidden($draft));
         }

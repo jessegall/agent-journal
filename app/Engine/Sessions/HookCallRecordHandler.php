@@ -12,10 +12,15 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\SensitiveToolReader;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Dto\ObservedHookCall;
+use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Dto\CreateProcessData;
@@ -34,6 +39,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
         private DriverRegistry $drivers,
         private SensitiveToolReader $sensitiveTools,
         private RunWorkReader $work,
+        private ShellLineReader $lines,
     ) {}
 
     /**
@@ -62,7 +68,10 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
             Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcessData::of($hookCall->id, $shell));
         }
 
-        $run->recordFileChanges($this->changesOf($run, $call), $hookCall->native_key);
+        $changes = $this->changesOf($run, $call);
+        $gitMove = $this->gitMoveOf($call, $changes);
+
+        $run->recordFileChanges($changes, $hookCall->native_key, $gitMove);
 
         if ($this->isEndedBy($run, $call)) {
             $run->end();
@@ -114,6 +123,22 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
             RunLifetime::Session => true,
             RunLifetime::Work => ! $this->work->hasWorkLeft($run),
         };
+    }
+
+    /**
+     * The Git command that brought in what the shell call changed; none for any other change.
+     *
+     * @param  HookCall  $call
+     * @param  RecordFileChangesData  $changes
+     * @return Option<GitMove>
+     */
+    private function gitMoveOf(HookCall $call, RecordFileChangesData $changes): Option
+    {
+        $command = $call->shellCall->map(static fn (ShellCall $shell): string => $shell->command);
+
+        return $changes->call->flatMap(fn (string $id): Option => $command
+            ->flatMap(fn (string $line): Option => GitMoveReader::read($this->lines, $line))
+            ->map(static fn (GitMoveType $type): GitMove => new GitMove($type, $id)));
     }
 
     /**

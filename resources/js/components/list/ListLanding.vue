@@ -3,7 +3,7 @@ import { computed } from "vue";
 import LandingLines from "@components/list/LandingLines.vue";
 import WayCards from "@components/list/WayCards.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import type { ListLandingData } from "@/generated/types/core";
+import type { ListLandingData, WayData } from "@/generated/types/core";
 
 /**
  * What shows beside a list while none of its records is chosen: a line of counts, a card for every way to add, then
@@ -15,6 +15,7 @@ import type { ListLandingData } from "@/generated/types/core";
 
 const props = defineProps<{
     landing: ListLandingData;
+    cards: readonly WayData[];
 }>();
 
 // ----------[ Computed ]----------
@@ -30,8 +31,8 @@ const drawnComponent = computed(() => (props.landing.component ? pageComponent(p
             <template v-if="landing.line">
                 <p class="text-body text-text-3 tabular-nums" data-list-landing-line>{{ landing.line }}</p>
             </template>
-            <template v-if="landing.ways.length > 0">
-                <WayCards :ways="landing.ways" />
+            <template v-if="cards.length > 0">
+                <WayCards :ways="cards" />
             </template>
             <template v-for="section in landing.sections" :key="section.title">
                 <LandingLines :section="section" />

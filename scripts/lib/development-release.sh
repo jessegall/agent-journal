@@ -2,22 +2,45 @@
 # Prepares and switches between the per-commit checkouts of a development journal.
 
 # Builds the services whose images hold code of their own from the installed checkout and starts those that changed anew.
+# The running front door goes on where it can, as every page waits while its container is made:
+#   renew_built_services <checkout> [checkout before]
 renew_built_services() {
-    local checkout=$1 services service key started=
+    local checkout=$1 before=${2:-} services service key started=
     services=$(development_compose "$checkout" config --services) || return 1
     set --
     for service in $services; do
         case $service in
-            credentials|hooks|web) set -- "$@" "$service" ;;
+            web)
+                set -- "$@" "$service"
+                is_same_front_door "$checkout" "$before" || started="$started $service"
+                ;;
+            credentials|hooks|tunnel|artifact-viewer)
+                set -- "$@" "$service"
+                started="$started $service"
+                ;;
             # Connections run the image of the hooks and signals share the network of the front door, so both start anew.
             connections|signals) started="$started $service" ;;
         esac
     done
     [ "$#" -gt 0 ] || return 0
     key=$(read_github_key) || key=
-    JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build "$@" &&
-        candidate_compose "$checkout" up -d --no-deps --no-build "$@" $started
+    JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build "$@" || return 1
+    [ -n "$started" ] || return 0
+    # The names of the services are words of their own.
+    # shellcheck disable=SC2086
+    candidate_compose "$checkout" up -d --no-deps --no-build $started
 }
+
+# Whether the running front door can go on in the new checkout: the same base image, and the same journal.definition label
+# in its Dockerfile. Its settings are loaded while it runs. Raise the label when a page needs the new definition of web.
+is_same_front_door() {
+    local new old
+    [ -n "$2" ] || return 1
+    new=$(print_front_door "$1") && old=$(print_front_door "$2") && [ "$new" = "$old" ]
+}
+
+# Prints what a front door has to be made anew for.
+print_front_door() { grep '^FROM \|^LABEL journal.definition=' "$1/.docker/web/Dockerfile"; }
 
 # Compares service names and starts the additions on their candidate definitions, leaving running containers alone.
 start_added_services() {
@@ -119,9 +142,15 @@ stage_development_release() {
         release_step build prepare_development_checkout "$source" "$target" "$commit" || return 1
         touch "$work/prepared" || return 1
     fi
+    release_step build prepare_development_viewer "$target" || return 1
     release_step build start_development_app || return 1
     release_step install migrate_development_release || return 1
     printf '%s\n' "$commit" > "$work/commit.new" && mv -f "$work/commit.new" "$work/commit"
+}
+
+# Gives the viewer its password and settings before the new app starts, which reads the viewer's number.
+prepare_development_viewer() {
+    write_viewer_password && switch_viewer_service_on && write_viewer_build "$1"
 }
 
 # Starts an additional app with the candidate's checkout and waits for that container's health check.
@@ -136,8 +165,9 @@ start_development_app() {
     next=$(other_app "$old" "$apps") || return 1
     host=$(app_hostname "$next") || return 1
     log_development_overlap "$old" "$next"
-    docker compose exec -T -e "JOURNAL_APP_HOST=$host" web caddy adapt \
-        --config - --adapter caddyfile --validate < "$target/.docker/web/Caddyfile" >/dev/null || return 1
+    print_door_settings "$target/.docker/web" |
+        docker compose exec -T -e "JOURNAL_APP_HOST=$host" web caddy adapt \
+            --config - --adapter caddyfile --validate >/dev/null || return 1
     printf '%s\n' "$next" > "$work/candidate"
 }
 
@@ -170,6 +200,7 @@ migrate_development_release() {
     candidate=$(cat "$work/candidate")
     if ! docker exec "$candidate" php artisan migrate:status --pending=1; then
         back_up_development_database || return 1
+        prepare_viewer_login || return 1
     fi
     if docker exec "$candidate" php artisan journal:migrations-can-roll; then
         print_text update.rolling
@@ -189,7 +220,10 @@ back_up_development_database() {
     [ ! -f "$work/backup" ] || return 0
     mkdir -p backups || return 1
     file=backups/$(date +%Y%m%d-%H%M%S)-$installed.sql
-    docker compose exec -T postgres sh -c 'pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB"' > "$file" || {
+    # The options are words of their own.
+    # shellcheck disable=SC2086
+    docker compose exec -T postgres sh -c 'pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" "$@"' sh \
+        $DUMP_WITHOUT_LINKS > "$file" || {
         rm -f "$file"
         return 1
     }
@@ -223,8 +257,26 @@ finish_development_release() {
 
 # Reloads the front door with the candidate's configuration and the selected app address.
 point_development_door() {
-    docker compose exec -T -e "JOURNAL_APP_HOST=$1" web caddy reload \
-        --address "unix/$FRONT_DOOR_SOCKET" --config - --adapter caddyfile < "$target/.docker/web/Caddyfile"
+    print_door_settings "$target/.docker/web" |
+        docker compose exec -T -e "JOURNAL_APP_HOST=$1" web caddy reload \
+            --address "unix/$FRONT_DOOR_SOCKET" --config - --adapter caddyfile
+}
+
+# Prints the settings of the front door with each file they import in its place: the running door has only its own files.
+#   print_door_settings <folder of the settings>
+print_door_settings() {
+    local line
+    while IFS= read -r line || [ -n "$line" ]; do
+        case $line in
+            'import '*)
+                if [ -f "$1/${line#import }" ]; then
+                    cat "$1/${line#import }"
+                    continue
+                fi
+                ;;
+        esac
+        printf '%s\n' "$line"
+    done < "$1/Caddyfile"
 }
 
 # Moves the normal workers after pages and tools use the new checkout.
@@ -236,7 +288,7 @@ start_development_workers() {
     fi
     start_added_services "$target" "$installed" || return 1
     # The new server answers already, so an image that does not build leaves the update standing.
-    renew_built_services "$target" || :
+    renew_built_services "$target" "$source" || :
 }
 
 # Replaces the dispatcher only after its current turns have all finished.
@@ -289,6 +341,7 @@ reject_development_release() {
     if [ -f "$work/held" ]; then
         docker exec "$old" php artisan up || return 1
     fi
+    write_viewer_build "$source"
     write_status "$updates" "$installed" "$commit" no failed install "$started" "$commit" "$(date +%s)"
     report_development_release "$old"
     rm -f "$request"

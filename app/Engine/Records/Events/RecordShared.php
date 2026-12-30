@@ -11,10 +11,17 @@ use App\Engine\Records\Dto\Audience;
  */
 final readonly class RecordShared implements RecordShareEvent
 {
+    /**
+     * @var list<string>
+     */
+    public array $audiences;
+
     public function __construct(
         public string $shareId,
         public string $record,
         public string $sharerId,
         public Audience $audience,
-    ) {}
+    ) {
+        $this->audiences = [$audience->toText()];
+    }
 }

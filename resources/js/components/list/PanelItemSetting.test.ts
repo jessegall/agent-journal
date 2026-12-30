@@ -34,6 +34,7 @@ const SETTING: PanelItemSettingData = {
 const VALUES: ReaderSettingData = {
     title: "Priority",
     mark: "priority",
+    lockedBy: null,
     isSwitch: false,
     choices: ["High", "Low"].map((label, index) => ({
         label,

@@ -8,12 +8,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Closure;
 use Domain\Chat\Data\StartedAgentCallData;
 use Domain\Chat\Data\StartedAgentData;
+use Domain\Chat\Data\StartedAgentNowData;
 use Domain\Chat\Http\Pages\StartedAgentOverviewPage;
 use Domain\Chat\Http\Pages\StartedAgentPage;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
@@ -64,11 +66,22 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
     public StartedAgentCallResolver $openedCall;
 
     /**
-     * The head of the child agent, kept current as its agent's status changes.
+     * The head of the child agent, kept current as its agent or its turn changes, and not at each of its steps.
      */
     #[Computed]
     public LiveProp|StartedAgentData $child {
         get => DataResolver::liveReadWithLateEvents($this->children->resolve(...), $this->headEvents(...));
+    }
+
+    /**
+     * What the child agent does now, kept current at each of its steps; none once it is done.
+     *
+     * @var LiveProp|Option<StartedAgentNowData>
+     */
+    #[Computed]
+    #[TypeScriptType(Option::class.'<'.StartedAgentNowData::class.'>')]
+    public LiveProp|Option $childNow {
+        get => $this->liveOfChild($this->children->now(...));
     }
 
     /**
@@ -163,18 +176,28 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     private function headEvents(): array
     {
-        $ofHost = DataResolver::broadcastNameAt(AgentEvent::class, $this->worker());
+        $ofWorker = DataResolver::broadcastNamesAt([AgentEvent::class, DriverRunStateEvent::class], [$this->worker()]);
 
-        return array_values(array_unique([...$this->childEvents(), $ofHost]));
+        return array_values(array_unique([...$this->standingEvents(), ...$ofWorker]));
     }
 
     /**
-     * What changes what the child agent does or how it stands. One the driver started itself neither starts nor waits by
-     * itself: its host does.
+     * What changes what the child agent does or how it stands.
      *
      * @return list<string>
      */
     private function childEvents(): array
+    {
+        return [...$this->standingEvents(), ...$this->workEvents()];
+    }
+
+    /**
+     * What changes how the child agent stands. One the driver started itself neither starts nor waits by itself: its
+     * host does.
+     *
+     * @return list<string>
+     */
+    private function standingEvents(): array
     {
         $agent = $this->childRequest->record();
         $child = RecordReference::toActor($agent->actorId);
@@ -183,7 +206,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
             ? [AgentEvent::class]
             : [AgentEvent::class, AgentStartEvent::class, AgentWaitChangeEvent::class];
 
-        return [...DataResolver::broadcastNamesAt($ofChild, [$child]), ...$this->workEvents()];
+        return DataResolver::broadcastNamesAt($ofChild, [$child]);
     }
 
     /**

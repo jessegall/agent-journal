@@ -17,8 +17,8 @@ final class NewChatLandingWayTest extends EngineTestCase
         $this->actor();
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('landing.ways', 2)
-            ->where('landing.ways.1.action.href', route('chats.new'))
-            ->where('landing.ways.1.title', __('chat.actions.label')));
+            ->has('landingCards', 2)
+            ->where('landingCards.1.action.href', route('chats.new'))
+            ->where('landingCards.1.title', __('chat.actions.label')));
     }
 }

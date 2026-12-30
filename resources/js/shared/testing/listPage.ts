@@ -10,6 +10,7 @@ import type {
     ListResultsData,
     ListSectionData,
     PageLinkData,
+    WayData,
 } from "@/generated/types/core";
 
 /** What a test gives to build the four props of a list page. */
@@ -27,6 +28,7 @@ export type ListPageGiven = Partial<ListFrameData> & {
     filters?: PageLinkData[];
     search?: ListSearchData;
     landing?: ListLandingData;
+    landingCards?: WayData[];
 };
 
 /** The props of a list page as its page object sends them, with only what a test cares about given. */
@@ -36,6 +38,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
     filters: ListFiltersData;
     selectedKey: string | null;
     landing: ListLandingData | null;
+    landingCards: WayData[];
     detail: ListDetailData | null;
 } {
     const items = given.items ?? [];
@@ -80,6 +83,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
         },
         selectedKey: given.selectedKey ?? null,
         landing: given.landing ?? null,
+        landingCards: given.landingCards ?? [],
         detail: given.slotComponent
             ? { component: given.slotComponent, isListHidden: given.isListHidden ?? false }
             : null,

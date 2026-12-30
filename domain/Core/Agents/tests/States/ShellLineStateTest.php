@@ -286,17 +286,17 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($earlier));
 
-        $first = $this->terminalRunOf($child, 'first');
-        $start = new HookCall('UserPromptSubmit', ['cwd' => self::FOLDER], ToolType::Other);
+        $firstRunId = $this->terminalRunOf($child, 'first');
+        $call = new HookCall('UserPromptSubmit', ['cwd' => self::FOLDER], ToolType::Other);
 
-        $this->dispatch(new ReceiveHookCallCommand($first, $start));
-        $this->dispatch(new EndDriverRunCommand($first));
+        $this->dispatch(new ReceiveHookCallCommand($firstRunId, $call));
+        $this->dispatch(new EndDriverRunCommand($firstRunId));
 
-        $second = $this->terminalRunOf($child, 'second');
+        $secondRunId = $this->terminalRunOf($child, 'second');
 
-        $this->dispatch(new ReceiveHookCallCommand($second, new HookCall('UserPromptSubmit', [], ToolType::Other)));
+        $this->dispatch(new ReceiveHookCallCommand($secondRunId, new HookCall('UserPromptSubmit', [], ToolType::Other)));
 
-        $this->assertTrue(ToolCard::query()->forActor($child)->sole()->holdsFor($second));
+        $this->assertTrue(ToolCard::query()->forActor($child)->sole()->holdsFor($secondRunId));
         $this->assertSame(['/Users/ada/plans'], $this->foldersNamedTo($child));
     }
 
@@ -525,7 +525,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         [$child] = $this->childWithRun();
 
-        $reply = $this->processRequestOf($child->actorId(), 'cat ../notes.md', self::FOLDER.'/app/Models');
+        $reply = $this->processRequestOf($child->actorId(), 'touch ../notes.md', self::FOLDER.'/app/Models');
 
         $this->assertSame(HookDecision::Deny, $reply->decision);
     }

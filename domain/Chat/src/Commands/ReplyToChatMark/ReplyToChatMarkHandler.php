@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\ReplyToChatMark;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
@@ -16,19 +16,22 @@ final readonly class ReplyToChatMarkHandler extends CommandHandler
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Writes the reply and records it on the mark in one transaction; a mark that holds a reply is left alone.
-     *
-     * @param  ReplyToChatMarkCommand  $command
-     * @return Option<ChatMark>
+     * Writes the reply and records it on the marks in one transaction; a mark that holds a reply is left alone.
      */
-    public function handle(ReplyToChatMarkCommand $command): Option
+    public function handle(ReplyToChatMarkCommand $command): void
     {
-        $mark = ChatMark::query()->inInbox($command->inboxId)->forRecord($command->record)->option();
+        $subjects = array_map(static fn (RecordReference $record): string => $record->toText(), $command->records);
+        $marks = ChatMark::query()->inInbox($command->inboxId)->forRecords($subjects)->get();
+        $unanswered = $marks->reject(static fn (ChatMark $mark): bool => $mark->holdsReply());
 
-        foreach ($mark->filterNot(static fn (ChatMark $shown): bool => $shown->holdsReply()) as $unanswered) {
-            $unanswered->assignReplyMessage($this->inboxes->send($command->inboxId, $command->data->body));
+        if ($unanswered->isEmpty()) {
+            return;
         }
 
-        return $mark;
+        $reply = $this->inboxes->send($command->inboxId, $command->data->body);
+
+        foreach ($unanswered as $mark) {
+            $mark->assignReplyMessage($reply);
+        }
     }
 }

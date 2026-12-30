@@ -13,6 +13,7 @@ import type {
     ChatEditedFileData,
     StartedAgentData,
     ChatTerminalLineData,
+    StartedAgentNowData,
     StartedAgentActivityData,
     StartedAgentOverviewData,
     TalkMessageData,
@@ -36,6 +37,7 @@ import AgentTalk from "@domain/chat/components/talk/AgentTalk.vue";
 const props = withDefaults(
     defineProps<{
         child: StartedAgentData;
+        now?: StartedAgentNowData | null;
         tabs: ChildScreenTabData[];
         activeTab: string;
         overview?: StartedAgentOverviewData;
@@ -45,6 +47,7 @@ const props = withDefaults(
         commands?: ChatTerminalLineData[];
     }>(),
     {
+        now: null,
         messages: () => [],
         activity: () => [],
         files: () => [],
@@ -87,7 +90,7 @@ useTabScroll(
             <template v-if="child.stop"><PageActionButton :action="child.stop" data-started-agent-stop /></template>
         </template>
         <template #main>
-            <template v-if="child.now"><StartedAgentNow :now="child.now" /></template>
+            <template v-if="now"><StartedAgentNow :now="now" /></template>
             <div
                 ref="root"
                 class="mt-3 flex min-w-0 flex-1 flex-col [--started-agent-tabs-height:2.625rem] pointer-coarse:[--started-agent-tabs-height:3.375rem]"

@@ -11,14 +11,18 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -90,6 +94,22 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->where('processes.items.1.iconStatus', IconStatus::Open->value)
             ->where('processes.openedId', null)
             ->where('processes.hasOlder', false)
+            ->etc());
+    }
+
+    public function test_one_that_waits_elsewhere_says_waiting_without_a_clock(): void
+    {
+        $id = $this->startAs(CreateBackgroundProcessData::new('elsewhere', 'make', isExternal: true));
+        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, microtime(true));
+        $this->dispatch(new RecordShellSegmentSignalCommand($id, $data));
+
+        $this->dispatch(new RecordProcessWaitCommand($id, true));
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.items.0.state.words', __('core.engine.shell.process_observation.waiting'))
+            ->where('processes.items.0.state.tone', StateTone::Waiting->value)
+            ->where('processes.items.0.state.runningSince', null)
+            ->where('processes.items.0.iconStatus', IconStatus::Resting->value)
             ->etc());
     }
 
@@ -187,13 +207,13 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         Queue::fake([DeliverNotice::class]);
 
         $memory = UsedMemoryData::from(['bytes' => 200 * 1024 ** 2, 'isIncomplete' => false]);
-        $ended = FinishProcessData::new(exitCode: 0, memory: new Some($memory));
+        $data = FinishProcessData::new(exitCode: 0, memory: new Some($memory));
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('outputOf')->andReturn(new None());
         $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
 
-        $this->dispatch(new FinishProcessCommand($this->start('ended'), $ended));
+        $this->dispatch(new FinishProcessCommand($this->start('ended'), $data));
         $this->start('running');
         $this->start('next');
 

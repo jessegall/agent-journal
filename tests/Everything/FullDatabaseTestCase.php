@@ -115,7 +115,12 @@ abstract class FullDatabaseTestCase extends PageTestCase
     {
         $user = User::query()->findOrFail($this->recordIds[self::VIEWER]);
 
-        config(['app.env' => 'local', 'projects.host_folder' => '/Users/someone/projects']);
+        config([
+            'app.env' => 'local',
+            'projects.host_folder' => '/Users/someone/projects',
+            'journal.accounts.root' => storage_path('framework/testing/accounts'),
+            'projects.transfers_folder' => storage_path('framework/testing/transfers'),
+        ]);
 
         $kept = json_decode($this->recordIds[self::SECRETS], true, flags: JSON_THROW_ON_ERROR);
 

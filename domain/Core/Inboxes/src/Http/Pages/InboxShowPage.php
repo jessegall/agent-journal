@@ -14,6 +14,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrollListData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
@@ -40,6 +41,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class InboxShowPage extends InboxesPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(InboxRequest::class)]
     public InboxRequest $request;

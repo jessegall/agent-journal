@@ -15,6 +15,7 @@ use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
 use Domain\Artifacts\Http\Middleware\KeepScreenPageApart;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Tests\Support\ReadsListenedEvents;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ArtifactShowPage::class)]
 final class ArtifactShowPageTest extends EngineTestCase
 {
+    use ReadsListenedEvents;
     use CountsDatabaseQueries;
     use SeedsAccounts;
     use ShowsScreens;
@@ -223,5 +225,21 @@ final class ArtifactShowPageTest extends EngineTestCase
     private function policyOf(TestResponse $response): array
     {
         return explode('; ', (string) $response->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_its_screens_listen_for_new_screens_and_versions_and_a_design_system_for_choices(): void
+    {
+        [, $id] = $this->publishedScreen();
+
+        $system = $this->artifactOf($this->actor(), 'Tokens', ArtifactType::System)->id;
+        $screens = ['ArtifactScreenEvent', 'ArtifactVersionEvent'];
+
+        $this->assertSame($screens, $this->groupsListenedFor(route('artifacts.show', $id), 'sheet'));
+        $this->assertSame([], $this->groupsListenedFor(route('artifacts.show', $id), 'system'));
+
+        $this->assertSame(
+            [...$screens, 'ArtifactChoiceEvent'],
+            $this->groupsListenedFor(route('artifacts.show', $system), 'system'),
+        );
     }
 }

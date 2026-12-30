@@ -16,8 +16,6 @@ final readonly class DeleteCommentsOfRecordHandler extends CommandHandler
      */
     public function handle(DeleteCommentsOfRecordCommand $command): void
     {
-        foreach (Comment::query()->onRecord($command->record)->inPartsById() as $comment) {
-            $comment->delete();
-        }
+        Comment::deleteOnRecord($command->record);
     }
 }

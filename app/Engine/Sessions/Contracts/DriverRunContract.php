@@ -120,6 +120,13 @@ interface DriverRunContract extends ApiRecord
     public Option $contextWindow { get; }
 
     /**
+     * The model its driver last said it works on, by the driver's name of it; none while it said none.
+     *
+     * @var Option<string>
+     */
+    public Option $reportedModel { get; }
+
+    /**
      * The machine whose queue its programs wait in; none when its machine is not known.
      *
      * @var Option<string>

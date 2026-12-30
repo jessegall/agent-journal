@@ -1,6 +1,7 @@
 # What Codex reported last among the rollout's last lines; nothing when they hold none of it.
 #   tokens, window: what its context holds since it was compacted (its last turn's total, never the session's running
 #                   total) and the model's window.
+#   model:  the model of its newest turn.
 #   effort: how hard the model of its newest turn thinks.
 #   limits, subscription: the limits of the subscription, with its name.
 #   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how many
@@ -29,6 +30,7 @@ failed_patches as $failures
 | ([$counts[].info | select(. != null)] | last | .model_context_window) as $window
 | ([$counts[].rate_limits | select(. != null)] | last) as $limits
 | ([.[] | select(.type == "turn_context") | .payload.effort // empty] | last) as $effort
+| ([.[] | select(.type == "turn_context") | .payload.model // empty] | last) as $model
 | (reduce (.[] | select(.type == "response_item") | .payload + {age: age}) as $item ([];
     if ($item.type | endswith("_output")) or ($item.type == "message" and $item.role == "user") then []
     elif $item.type == "message" and $item.role == "assistant" and $item.id != null
@@ -48,6 +50,7 @@ failed_patches as $failures
       ]
   } end)
   + (if $effort == null then {} else {effort: $effort} end)
+  + (if $model == null then {} else {model: $model} end)
   + (if $texts == [] then {} else {texts: $texts} end)
   + (if $failures == [] then {} else {toolFailures: $failures} end)
   + (if $shown == [] then {} else {shownMessages: ($shown | unique)} end)

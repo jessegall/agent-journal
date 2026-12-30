@@ -24,6 +24,7 @@ use Domain\Automation\Data\AutomationLandingData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Events\AutomationDraftsEvent;
 use Domain\Automation\Http\Resolvers\AutomationStartReader;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListItemReader;
@@ -163,12 +164,30 @@ abstract class AutomationsPageLayout extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function hasCards(): bool
+    {
+        return false;
+    }
+
+    /**
      * The start of a new automation: a box for a wish, and the examples.
      */
     #[Override]
     final protected function landing(): Option
     {
         return new Some(AutomationLandingData::from(['start' => $this->starts->read()]));
+    }
+
+    /**
+     * None: the examples are always the same, and no automation changes where a new one can start.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
     }
 
     /**
@@ -213,7 +232,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [...parent::resultReloadSignals(), AutomationDraftEvent::class];
+        return [...parent::resultReloadSignals(), AutomationDraftEvent::class, AutomationDraftsEvent::class];
     }
 
     /**

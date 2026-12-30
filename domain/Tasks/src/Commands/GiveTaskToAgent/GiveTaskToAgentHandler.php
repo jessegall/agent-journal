@@ -10,7 +10,9 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskReceivers;
@@ -30,7 +32,7 @@ final readonly class GiveTaskToAgentHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $child
      * @param  Actor  $actor
-     * @return Generator<int, TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<int, TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices, mixed, Task>
      */
     public function handle(GiveTaskToAgentCommand $command, Task $task, Actor $child, Actor $actor): Generator
     {

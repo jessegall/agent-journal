@@ -28,6 +28,10 @@ main() {
         hand_over_to_candidate "$work" "$folder"
     fi
     drop_lock_at_exit "$lock"
+    if ! has_host_only_session; then
+        clear_work "$work"
+        fail "$(print_text update.session_domain)"
+    fi
     if runs_in_cluster "$folder"; then
         with_cluster_settings run_cluster_update "$folder" "$work" "$lock" "$installed"
         exit 0
@@ -40,6 +44,8 @@ main() {
     allow_live_origins
     run_as_production
     write_setup_code
+    write_front_door_ipv6
+    prepare_viewer || abort_update "$work" "$(print_text update.viewer_not_prepared)"
     PATH=$(add_tools "$(provide_jq "$work")")
     fit_service_memory
     docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
@@ -48,6 +54,7 @@ main() {
     mark_phase "$lock" "check $tip"
     verify_release "$work"
     keep_plugin_releases . || abort_update "$work" "$(print_text update.releases_not_kept)"
+    prepare_viewer_login || abort_update "$work" "$(print_text update.viewer_no_login)"
     if can_roll_release "$work"; then
         print_text update.rolling
         mark_phase "$lock" "start $tip"
@@ -222,7 +229,7 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation github-key release lock docker-removal image-cleanup dumps build \
+    for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup dumps build \
         cluster-journal cluster-update rolling-release service-memory jq folder-access extension-files extension-copy \
         extension-tables extension-change journal-records; do
         # shellcheck disable=SC1090
@@ -330,6 +337,7 @@ restore_previous() {
         mv -- "$1/previous/$entry" .
     done
     rm -rf "$1/previous"
+    write_viewer_build
 }
 
 # Prints the names in a folder that belong to a release and not to the installation's owner.
@@ -440,7 +448,10 @@ write_backup() {
     file=$1/$stamp-$2.sql
     mkdir -p "$1"
     print_text update.backing_up file "$file"
-    docker compose exec -T postgres pg_dump -U "$(read_database_user)" -d "$(read_database_name)" > "$file" ||
+    # The options are words of their own.
+    # shellcheck disable=SC2086
+    docker compose exec -T postgres pg_dump -U "$(read_database_user)" -d "$(read_database_name)" \
+        $DUMP_WITHOUT_LINKS > "$file" ||
         { rm -f "$file"; return 1; }
     pack_dump "$file"
     [ ! -f "$file.gz" ] || file=$file.gz

@@ -42,6 +42,22 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for waiting for the answer to a message another actor wrote.
+     */
+    public static function strangeMessage(int $number): self
+    {
+        return new self('task.strange_message', __('tasks.refused.strange_message', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for waiting for the answer to a message that asks for none.
+     */
+    public static function messageAsksNothing(int $number): self
+    {
+        return new self('task.message_asks_nothing', __('tasks.refused.message_asks_nothing', ['number' => $number]));
+    }
+
+    /**
      * The refusal for changing a task another actor has.
      */
     public static function heldByAnother(string $label, string $holder): self

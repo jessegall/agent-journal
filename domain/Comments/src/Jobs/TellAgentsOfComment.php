@@ -23,7 +23,7 @@ final readonly class TellAgentsOfComment implements Job
     public function handle(CommandBus $commands): void
     {
         foreach (Comment::findById($this->commentId) as $comment) {
-            $commands->dispatch(new TellAgentsOfCommentsCommand($comment->record));
+            $commands->dispatch(new TellAgentsOfCommentsCommand([$comment->record]));
         }
     }
 }

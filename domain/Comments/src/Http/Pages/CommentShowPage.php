@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Comments\Http\Layouts\CommentsPageLayout;
@@ -30,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CommentShowPage extends CommentsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(CommentRequest::class)]
     public CommentRequest $request;

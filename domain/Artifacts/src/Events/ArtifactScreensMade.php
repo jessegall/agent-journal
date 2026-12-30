@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * The screens of a version are all made or given up.
  */
-final readonly class ArtifactScreensMade implements ArtifactEvent
+final readonly class ArtifactScreensMade implements ArtifactEvent, ArtifactScreenEvent
 {
     /**
      * @param  string  $artifactId

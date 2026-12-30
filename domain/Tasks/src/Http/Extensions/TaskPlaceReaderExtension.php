@@ -7,7 +7,8 @@ namespace Domain\Tasks\Http\Extensions;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
 use App\Http\Pages\Contracts\PlacedReaderExtension;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
@@ -31,17 +32,26 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Additions;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if (! $record->isOf(Task::class)) {
-            return $reader;
+            return $added;
         }
 
         foreach (Task::query()->with('holder')->whereKey($record->id)->option() as $task) {
-            return self::withProjectOf($this->withHolderOf($reader, $task), $task);
+            return self::withProjectOf($this->withHolderOf($added, $task), $task);
         }
 
-        return $reader;
+        return $added;
     }
 
     /**
@@ -82,15 +92,15 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
     }
 
     /**
-     * The reader with who has the task: an agent as a link to its page, and that it waits when its terminal is closed.
+     * The part with who has the task: an agent as a link to its page, and that it waits when its terminal is closed.
      */
-    private function withHolderOf(RecordReaderData $reader, Task $task): RecordReaderData
+    private function withHolderOf(ReaderAdditionData $added, Task $task): ReaderAdditionData
     {
         $label = __('tasks.creation_forms.label.holder');
 
         foreach ($task->holder_actor_id as $holderId) {
             foreach ($this->agentOf($holderId) as $agent) {
-                $linked = $reader->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
+                $linked = $added->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
 
                 if ($this->isWaitingFor($holderId, $task)) {
                     return $linked->withSubtitle(__('tasks.holder.waits_for_terminal'));
@@ -100,7 +110,7 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
             }
         }
 
-        return $reader->withField($label, $task->holderName());
+        return $added->withField($label, $task->holderName());
     }
 
     /**
@@ -124,18 +134,18 @@ final readonly class TaskPlaceReaderExtension implements PlacedReaderExtension
     }
 
     /**
-     * The reader with the project the task is for, that it has none, or that nobody chose one yet.
+     * The part with the project the task is for, that it has none, or that nobody chose one yet.
      */
-    private static function withProjectOf(RecordReaderData $reader, Task $task): RecordReaderData
+    private static function withProjectOf(ReaderAdditionData $added, Task $task): ReaderAdditionData
     {
         $label = __('tasks.creation_forms.label.project');
 
         return $task->findProjectName()
-            ->map(static fn (ProjectName $project): RecordReaderData => $reader->withLinkedField(
+            ->map(static fn (ProjectName $project): ReaderAdditionData => $added->withLinkedField(
                 $label,
                 $project->name,
                 route('projects.show', $project->id),
             ))
-            ->getOrCall(static fn (): RecordReaderData => $reader->withField($label, $task->projectName()));
+            ->getOrCall(static fn (): ReaderAdditionData => $added->withField($label, $task->projectName()));
     }
 }

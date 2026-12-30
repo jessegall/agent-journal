@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves;
+namespace Acme\TestLibrary\Shelves;
 
+use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
+use Acme\TestLibrary\Shelves\Http\Pages\ShelvesIndexPage;
+use Acme\TestLibrary\Shelves\Http\ShelfRows;
+use Acme\TestLibrary\Shelves\Models\Shelf;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
@@ -11,10 +15,6 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use Override;
-use TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
-use TestLibrary\Shelves\Http\Pages\ShelvesIndexPage;
-use TestLibrary\Shelves\Http\ShelfRows;
-use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * Shelves of the test library.

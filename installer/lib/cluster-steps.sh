@@ -115,7 +115,7 @@ prepare_cluster_values() {
     dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
     profile=$(find_pod_profile "$2" "$registry/app:$commit")
     [ -z "${JOURNAL_DOMAIN:-}" ] || certificate=$(find_certificate_values "$release")
-    jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
+    jq -n --arg viewer_build "$(print_viewer_build "$release")" --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$5" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \

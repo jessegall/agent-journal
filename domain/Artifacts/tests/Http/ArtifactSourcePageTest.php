@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Http;
 
 use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
+use Domain\Artifacts\Tests\Support\ReadsListenedEvents;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +17,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ArtifactSourcePage::class)]
 final class ArtifactSourcePageTest extends EngineTestCase
 {
+    use ReadsListenedEvents;
     use SeedsAccounts;
     use ShowsScreens;
 
@@ -61,5 +63,14 @@ final class ArtifactSourcePageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('artifacts.source', [$id, 1]))->assertOk();
+    }
+
+    public function test_the_source_listens_only_for_what_happens_to_screens(): void
+    {
+        [, $id] = $this->publishedScreen();
+
+        $address = route('artifacts.source', [$id, 1]);
+
+        $this->assertSame(['ArtifactScreenEvent'], $this->groupsListenedFor($address, 'source'));
     }
 }

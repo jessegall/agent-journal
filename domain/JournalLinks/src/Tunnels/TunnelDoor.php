@@ -13,7 +13,7 @@ final readonly class TunnelDoor
     /**
      * Where the program of a tunnel finds it, on the network of the journal's own services.
      */
-    public const string ADDRESS = 'web:'.self::PORT;
+    public const string ADDRESS = 'tunnel-door:'.self::PORT;
 
     public const int PORT = 54707;
 }

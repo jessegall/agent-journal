@@ -10,6 +10,7 @@ import type {
     ChatEditedFileData,
     ChatFileEditData,
     StartedAgentData,
+    StartedAgentNowData,
     ChatTerminalLineData,
     StartedAgentActivityData,
     StartedAgentOverviewData,
@@ -95,7 +96,6 @@ const SUBAGENT: StartedAgentData = {
         notices: [],
     },
     stop: null,
-    now: null,
 };
 
 const OVERVIEW: StartedAgentOverviewData = {
@@ -114,6 +114,7 @@ const CHANGED: ChatEditedFileData[] = [
         added: 3,
         removed: 1,
         editKey: EDIT.key,
+        gitMove: null,
         contextMenu: null,
     },
 ];
@@ -134,11 +135,12 @@ const TAB_DATA = {
 function draw(
     overview: Partial<StartedAgentOverviewData> = {},
     activeTab = "overview",
-    now: StartedAgentData["now"] = null,
+    now: StartedAgentNowData | null = null,
 ) {
     return mount(menuHosted(StartedAgentReader), {
         props: {
-            child: { ...SUBAGENT, now },
+            child: SUBAGENT,
+            now,
             tabs: TABS,
             activeTab,
             overview: { ...OVERVIEW, ...overview },
@@ -205,10 +207,7 @@ it("shows what it does as the agent's own line with elapsed time and removes the
         expect(status.get("[data-agent-elapsed]").text()).toBe("3 s");
 
         await view.setProps({
-            child: {
-                ...SUBAGENT,
-                now: { ...now, label: "Thinking", line: null, runningSince: null },
-            },
+            now: { ...now, label: "Thinking", line: null, runningSince: null },
         });
         expect(status.find("[data-agent-elapsed]").exists()).toBe(false);
 

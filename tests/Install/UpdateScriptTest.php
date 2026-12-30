@@ -26,6 +26,10 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const int READABLE_BY_OTHERS = 0004;
 
+    private const string DUMP = 'compose exec -T postgres pg_dump -U journal -d journal'
+        .' --exclude-table-data=public.artifact_links --exclude-table-data=public.artifact_link_lease'
+        .' --exclude-table-data=public.artifact_releases --exclude-table-data=public.artifact_release_screens';
+
     private const string DOCKER_VERSION_LOOK = 'info --format {{.ServerVersion}}';
 
     /**
@@ -274,7 +278,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $dump = array_search('compose exec -T postgres pg_dump -U journal -d journal', $calls, true);
+        $dump = array_search(self::DUMP, $calls, true);
         $migrate = array_search(self::NEW_RELEASE_MIGRATE, $calls, true);
         $restart = array_search(self::COMPOSE_UP, $calls, true);
         $stopped = array_search(self::WRITERS_STOPPED, $calls, true);
@@ -368,6 +372,41 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame("kept\n", file_get_contents($this->folder().'/projects/atlas/notes.txt'));
+    }
+
+    public function test_an_update_gives_the_viewer_its_login_before_the_migration(): void
+    {
+        $this->installation();
+
+        $before = count($this->docker()->calls());
+
+        $this->repository()->write('database/migrations/2026_12_11_000000_create_widgets_table.php', "<?php\n");
+        $this->repository()->publish();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $calls = array_slice($this->docker()->calls(), $before);
+        $login = array_search('compose exec -T postgres psql -q -X -v ON_ERROR_STOP=1 -U journal -d postgres', $calls, true);
+
+        $this->assertIsInt($login);
+        $this->assertGreaterThan($login, array_search(self::NEW_RELEASE_MIGRATE, $calls, true));
+        $this->assertFileExists($this->folder().'/storage/installation/artifact-viewer-password');
+        $this->assertStringContainsString('COMPOSE_PROFILES=artifact-sharing', file_get_contents($this->folder().'/.env'));
+    }
+
+    public function test_an_update_with_a_cookie_for_a_whole_domain_changes_nothing(): void
+    {
+        $this->installation();
+        file_put_contents($this->folder().'/.env', "SESSION_DOMAIN=.example.com\n", FILE_APPEND);
+        $before = $this->commitFile();
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame($before, $this->commitFile());
     }
 
     public function test_an_update_lets_a_journal_on_a_server_take_live_updates_from_any_address_it_is_reached_at(): void
@@ -1180,6 +1219,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->repository
             ->addProjectFiles([
                 '.env.example',
+                'compose.domain.yaml',
                 'scripts/lib',
                 'installer',
                 'resources/terminal/lib/texts.sh',
@@ -1234,6 +1274,39 @@ final class UpdateScriptTest extends EngineTestCase
         $this->repository()->remove('services/web/old.txt')->write('services/web/new.txt', "new\n");
 
         return $this->repository()->publish();
+    }
+
+    public function test_updating_a_served_domain_keeps_the_agent_address_and_data_when_enabling_ipv6(): void
+    {
+        $this->installation();
+        $folder = $this->folder();
+        $settingsFile = "{$folder}/.env";
+        $settings = "\nJOURNAL_DOMAIN=journal.example.com\nCOMPOSE_FILE=compose.yaml:compose.domain.yaml\n";
+        File::append($settingsFile, $settings);
+        File::put("{$folder}/storage/kept.txt", 'data');
+        $before = File::get($settingsFile);
+        preg_match_all('/^JOURNAL_DOCKER_(?:JOURNAL_ADDRESS|SUBNET)=.+$/m', $before, $agentNetwork);
+
+        $docker = $this->docker();
+        $docker->respond(['network', 'create', '--ipv6', '@ANY@'], "ipv6-check\n");
+        $docker->respond(['network', 'rm', 'ipv6-check'], "ipv6-check\n");
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $after = File::get($settingsFile);
+        $compose = Yaml::parseFile("{$folder}/compose.domain.yaml");
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString("JOURNAL_WEB_IPV6=true\n", $after);
+        $this->assertCount(2, $agentNetwork[0]);
+        foreach ($agentNetwork[0] as $setting) {
+            $this->assertStringContainsString($setting."\n", $after);
+        }
+
+        $this->assertSame('data', File::get("{$folder}/storage/kept.txt"));
+        $this->assertContains('network rm ipv6-check', $docker->calls());
+        $this->assertSame('${JOURNAL_WEB_IPV6:-false}', $compose['networks']['front-door']['enable_ipv6']);
+        $this->assertSame(2, $compose['services']['web']['networks']['front-door']['gw_priority']);
     }
 
     public function test_an_update_by_hand_without_asking_ends_well_with_an_app_that_never_answers(): void

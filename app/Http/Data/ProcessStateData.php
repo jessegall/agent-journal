@@ -23,7 +23,7 @@ final class ProcessStateData extends JournalData
     /**
      * @param  string  $words
      * @param  StateTone  $tone
-     * @param  Option<string>  $runningSince  when it started, for one that runs
+     * @param  Option<string>  $runningSince  the moment its time counts from, for one that runs
      * @param  Option<int>  $elapsedMs  how long it ran, for one that ended by itself
      * @param  Option<ProcessProgressData>  $progress  how far one that runs is with its work, when it prints that
      */
@@ -43,7 +43,7 @@ final class ProcessStateData extends JournalData
         $words = $observation->statusLabel($now);
 
         return match ($observation->stage()) {
-            ProcessStage::Queued => new self($words, StateTone::Waiting),
+            ProcessStage::Queued, ProcessStage::Waiting => new self($words, StateTone::Waiting),
             ProcessStage::Starting, ProcessStage::Stopping => new self($words, StateTone::Busy),
             ProcessStage::Running => self::ofRunning($observation),
             ProcessStage::Stopped => self::ofStopped($observation, $words),
@@ -61,7 +61,7 @@ final class ProcessStateData extends JournalData
         return new self(
             __('core.engine.shell.process_observation.running'),
             StateTone::Busy,
-            $observation->process->startedAt,
+            $observation->process->countsFrom(),
             progress: $observation->progress->map(ProcessProgressData::ofProgress(...)),
         );
     }

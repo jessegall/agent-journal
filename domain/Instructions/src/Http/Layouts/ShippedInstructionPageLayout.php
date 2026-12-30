@@ -12,6 +12,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\ShippedPartData;
 use App\Http\Data\ShippedStateData;
@@ -76,7 +77,7 @@ abstract class ShippedInstructionPageLayout extends EditorPageLayout
             'authorName' => $piece->section->label(),
             'authorLine' => __('instructions.shipped.about'),
             'saveHref' => $this->saveHref(),
-            'isTitleFixed' => true,
+            'fields' => EditorFieldsData::from(['isTitleFixed' => true]),
         ]);
     }
 

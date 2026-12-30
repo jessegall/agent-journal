@@ -144,6 +144,8 @@ return [
     'chat_start_refused.key_reused' => 'This key started a chat with other choices before. Use a new key for another chat.',
     'chat_start_refused.machines_unavailable' => 'Connected machines are unavailable.',
     'chat_start_refused.machine_needs_project' => 'Choose a project and open its folder on the machine.',
+    'chat_start_refused.worktree_needs_project' => 'Choose a project for the separate copy.',
+    'chat_start_refused.worktree_needs_server' => 'Choose the server to start the chat in a separate copy.',
     'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
     'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
 
@@ -169,6 +171,7 @@ return [
     'command_card.stopped' => 'Stopped · :time',
     'command_card.stopped_at' => 'Stopped at :percentage% · :time',
     'command_card.stopping' => 'Stopping · :time',
+    'command_card.waiting' => 'Waiting',
 
     // ----------[ Conversation ]----------
 
@@ -364,6 +367,12 @@ return [
     'frontend.list.file_edit.loading' => 'Loading',
     'frontend.list.file_edit.no_lines' => 'Lines not kept',
     'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
+    'frontend.list.git_move.checkout' => '{1} Checkout · 1 file|[2,*] Checkout · :count files',
+    'frontend.list.git_move.cherry_pick' => '{1} Cherry-pick · 1 file|[2,*] Cherry-pick · :count files',
+    'frontend.list.git_move.merge' => '{1} Merge · 1 file|[2,*] Merge · :count files',
+    'frontend.list.git_move.pull' => '{1} Pull · 1 file|[2,*] Pull · :count files',
+    'frontend.list.git_move.rebase' => '{1} Rebase · 1 file|[2,*] Rebase · :count files',
+    'frontend.list.git_move.stash' => '{1} Stash · 1 file|[2,*] Stash · :count files',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.list.mark_group.steps' => ':count steps',
@@ -420,7 +429,7 @@ return [
     'frontend.open_chat.undock' => 'Undock',
     'frontend.panel.settings.branch' => 'Branch',
     'frontend.panel.settings.notifies_when_behind' => 'Notify when out of date',
-    'frontend.panel.settings.read_outside' => 'Read other folders',
+    'frontend.panel.settings.read_outside' => 'Read other folders, never keys or private files',
     'frontend.panel.settings.started_agents' => 'Subagents',
     'frontend.pins.close' => 'Unpin: :text',
     'frontend.pins.label' => 'Pinned',
@@ -669,6 +678,7 @@ return [
     'process_outcome.finished' => 'Stopped · Result unknown',
     'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
+    'process_outcome.waiting' => 'Waiting',
     'process_outcome.starting' => 'Starting',
     'process_outcome.stopped' => 'Stopped',
     'process_outcome.stopping' => 'Stopping',

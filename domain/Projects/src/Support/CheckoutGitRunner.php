@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -542,6 +543,7 @@ final readonly class CheckoutGitRunner
             'agent' => $this->actorId->getOrElse(null),
             'exitCode' => $result->exitCode->getOrElse(null),
             'printed' => Str::limit($result->printed(), self::LOGGED_CHARACTERS),
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
         ]);
 
         if ($triesLeft === 1) {

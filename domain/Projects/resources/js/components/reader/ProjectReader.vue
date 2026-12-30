@@ -15,6 +15,7 @@ import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import type { RecordReaderData } from "@generated/types/core";
 import type { ProjectShowPage } from "@generated/types/projects";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * A project beside its list: the record reader with the state of the project under its title, then what is wrong, its
@@ -23,7 +24,7 @@ import type { ProjectShowPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline" | "copySettings">>();
+const props = defineProps<RecordParts & Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline" | "copySettings">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -77,7 +78,7 @@ function showPresence(): void {
 </script>
 
 <template>
-    <RecordReader :reader="titled" is-main-first>
+    <RecordReader :reader="titled" v-bind="partsOf(props)" is-main-first>
         <template #main>
             <div class="pt-4 pb-7" data-project-sections>
                 <template v-if="sections.tabs.length > 0">

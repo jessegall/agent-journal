@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Projects\Contracts\WorkspaceMode;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Contracts\NewAgentSetup;
@@ -42,6 +43,7 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<string>  $requestKey  the key under which the same request gives the same chat; none for one that
      *                                      always starts a chat
      * @param  Option<AgentChoice>  $agentChoice
+     * @param  Option<WorkspaceMode>  $workspace
      */
     public function __construct(
         #[Target(Account::class)]
@@ -58,5 +60,6 @@ final readonly class CreateChatCommand extends ChatCommand
         public bool $accountWasChosen = true,
         public Option $requestKey = new None(),
         public Option $agentChoice = new None(),
+        public Option $workspace = new None(),
     ) {}
 }

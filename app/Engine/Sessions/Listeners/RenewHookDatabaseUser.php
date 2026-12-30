@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Listeners;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Sessions\Models\Support\HookDatabaseUser;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
@@ -33,6 +34,7 @@ final readonly class RenewHookDatabaseUser
             // The message of the exception itself holds the statement, and so the password.
             Log::warning('The program for hooks has no user of the database, so the app answers its hooks.', [
                 'code' => $refused->getCode(),
+                RecordSystemLogEntryData::COULD_NOT_WORK => true,
             ]);
         }
     }

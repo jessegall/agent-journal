@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Scoped;
 interface CommentsApi extends DomainApi
 {
     /**
-     * Tells the agents that work on the record of the newest comment of each open talk on it, unless they know it.
+     * Tells the agents that work on each record of the newest comment of each open talk on it, unless they know it.
      */
-    public function tellAgentsOf(RecordReference $record): void;
+    public function tellAgentsOf(RecordReference ...$records): void;
 }

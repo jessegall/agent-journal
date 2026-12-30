@@ -22,6 +22,7 @@ use App\Engine\Publishing\Events\AgentPublicationVersionSelected;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Events\PublicationDeliveryFailed;
 use App\Engine\Publishing\Events\PublicationDeliveryRequested;
+use App\Engine\Publishing\Events\PublicationStandingChanged;
 use App\Engine\Publishing\Models\Concerns\Api\AgentPublicationRelationApi;
 use App\Engine\Publishing\Resources\AgentPublicationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -110,6 +111,8 @@ final class AgentPublication extends RootModel
      */
     public function createVersion(PublicationDelivery $delivery, CreatePublicationVersionData $data): void
     {
+        $wasBehind = $this->isBehind();
+
         $isOlderDelivery = $delivery->requestNumber !== $this->requested_number;
 
         if ($isOlderDelivery) {
@@ -132,6 +135,7 @@ final class AgentPublication extends RootModel
         $this->save();
 
         $this->raise(new AgentPublicationVersionSelected($this->actor_id, $version->number));
+        $this->raiseStandingAfter($wasBehind);
     }
 
     /**
@@ -145,11 +149,14 @@ final class AgentPublication extends RootModel
             return;
         }
 
+        $wasBehind = $this->isBehind();
+
         $this->fillFromData($data);
 
         $this->save();
 
         $this->raise(new PublicationCompared($this->actor_id, $this->isBehind()));
+        $this->raiseStandingAfter($wasBehind);
     }
 
     /**
@@ -180,6 +187,16 @@ final class AgentPublication extends RootModel
         $this->save();
 
         $this->raise(new PublicationDeliveryFailed($this->actor_id, $data->requestNumber));
+    }
+
+    /**
+     * Raises that the agent fell behind or caught up, when it did.
+     */
+    private function raiseStandingAfter(bool $wasBehind): void
+    {
+        if ($this->isBehind() !== $wasBehind) {
+            $this->raise(new PublicationStandingChanged($this->actor_id, $this->isBehind()));
+        }
     }
 
     // ----------[ Relations ]----------

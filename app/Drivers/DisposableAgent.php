@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
@@ -241,6 +242,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
                 'account' => $account->id,
                 'attempt' => $attemptId,
                 'reason' => $failure->value,
+                RecordSystemLogEntryData::COULD_NOT_WORK => true,
             ]);
         }
     }

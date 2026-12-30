@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * Lets the child agents of an agent read outside their folder when a chat of that agent has the setting on.
+ * Lets the child agents of an agent read outside their folder, unless a chat of that agent has the setting off.
  */
 final readonly class ChatReachRule implements OutsideReachRule
 {
@@ -24,9 +24,9 @@ final readonly class ChatReachRule implements OutsideReachRule
     #[Override]
     public function letsReadOutside(string $mainActorId): bool
     {
-        $openIds = ChatSettings::query()->lettingReadOutside()->pluck('inbox_id')->all();
+        $closedIds = ChatSettings::query()->keepingInFolder()->pluck('inbox_id')->all();
         $actor = $this->actors->actorOf($mainActorId);
 
-        return $openIds !== [] && $this->inboxes->exists(InboxFilters::forActor($actor)->only(...$openIds));
+        return $closedIds === [] || ! $this->inboxes->exists(InboxFilters::forActor($actor)->only(...$closedIds));
     }
 }

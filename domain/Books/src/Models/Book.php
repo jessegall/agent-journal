@@ -36,6 +36,8 @@ use Domain\Books\Events\BookDeleted;
 use Domain\Books\Events\BookEvent;
 use Domain\Books\Events\BookMoved;
 use Domain\Books\Events\BookPageEvent;
+use Domain\Books\Events\BookPagesDeleted;
+use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Events\BookUpdated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Concerns\Api\BookRelationApi;
@@ -108,7 +110,7 @@ use Override;
 #[SequenceNumber('number')]
 #[FoundAs(Icon::Books, 'books.search.book')]
 #[Searchable('title', 'summary')]
-#[ReloadSignal(BookEvent::class, BookPageEvent::class)]
+#[ReloadSignal(BookEvent::class, BookPageEvent::class, BookPagesEvent::class)]
 #[Mentionable(['book'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
@@ -226,11 +228,12 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     #[Override]
     public function delete(): bool
     {
-        foreach ($this->pagesWithDeleted()->inPartsById() as $page) {
-            $page->delete();
-        }
-
+        $pageIds = BookPage::deleteFilesIn($this);
         $deleted = (bool) parent::delete();
+
+        if ($pageIds !== []) {
+            $this->raise(new BookPagesDeleted($this->id, $pageIds));
+        }
 
         $this->raise(new BookDeleted($this->id, $this->number));
 

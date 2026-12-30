@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * The title or the summary of an artifact changed.
  */
-final readonly class ArtifactRenamed implements ArtifactEvent
+final readonly class ArtifactRenamed implements ArtifactHeaderEvent
 {
     /**
      * @param  string  $artifactId

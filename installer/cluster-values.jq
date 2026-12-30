@@ -24,7 +24,7 @@ def service_memory($divisor; $minimum; $maximum):
 # What each of the smaller parts sets aside, also where no share of the room is given.
 def small_requests:
   {worker: "128Mi", scheduler: "128Mi", long: "128Mi", agents: "256Mi", credentials: "64Mi", fileEdits: "32Mi",
-   connections: "32Mi"}
+   connections: "32Mi", viewer: "32Mi", viewerDoor: "16Mi"}
   | map_values({requests: {memory: .}});
 
 # What all pods set aside together in mebibytes while an update runs: its app, web server, hooks and live connection stand
@@ -32,7 +32,7 @@ def small_requests:
 def set_aside:
   map_values(.requests.memory // "0Mi" | mebibytes)
   | . as $each
-  | [3 * .app, 2 * (.web + .signals + .hooks + .reverb), .postgres, .redis, .fileEdits, .connections, .agents, .credentials, .scheduler,
+  | [3 * .app, 2 * (.web + .signals + .hooks + .reverb), .postgres, .redis, .fileEdits, .connections, .viewer, 3 * .viewerDoor, .agents, .credentials, .scheduler,
      2 * .coreWorker, .turns, .background,
      ($workers[] | split("-")[0] | if . == "long" then $each.long else $each.worker end)]
   | add;
@@ -64,6 +64,7 @@ def service_resources($background):
 (if $room.cpu > 0 and $room.memory > 0 then hook_budget($room.cpu / 1000) else hook_budget(8) end) as $background
 | {
   commit: $commit,
+  viewerBuild: $viewer_build,
   hookWorkers: $background.workers,
   name: $name,
   address: $address,
@@ -71,7 +72,9 @@ def service_resources($background):
     app: "\($registry)/app:\($commit)",
     credentials: "\($registry)/credentials:\($commit)",
     web: "\($registry)/web:\($commit)",
-    hooks: "\($registry)/hooks:\($commit)"
+    hooks: "\($registry)/hooks:\($commit)",
+    tunnel: "\($registry)/tunnel:\($commit)",
+    viewer: "\($registry)/artifact-viewer:\($commit)"
   },
   ingress: (if $domain == "" then {} else {host: $domain} + $certificate end),
   webNodePort: (if $domain == "" then ($port | tonumber) else "" end),

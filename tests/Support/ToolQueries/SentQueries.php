@@ -33,6 +33,13 @@ final class SentQueries
      */
     private array $faults = [];
 
+    /**
+     * Where each query was asked, by the query.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $places = [];
+
     public function __construct(Dispatcher $events)
     {
         $events->listen(QueryExecuted::class, $this->takeSent(...));
@@ -53,12 +60,14 @@ final class SentQueries
         $this->isCalling = true;
         $this->sent = [];
         $this->asked = [];
+        $this->places = [];
 
         try {
             return $call();
         } finally {
             $this->isCalling = false;
-            $this->faults = [...$this->faults, ...new ToolQueryLimit($tool)->faultsOf($this->sent, $this->asked)];
+            $faults = new ToolQueryLimit($tool)->faultsOf($this->sent, $this->asked);
+            $this->faults = [...$this->faults, ...array_map($this->withPlaces(...), $faults)];
         }
     }
 
@@ -75,15 +84,55 @@ final class SentQueries
         if ($this->isCalling) {
             $this->sent[] = self::withoutLists($query->sql);
 
-            $this->asked[] = self::withoutLists($query->sql);
+            $this->noteAsked($query->sql);
         }
     }
 
     private function takeRemembered(QueryRemembered $query): void
     {
         if ($this->isCalling) {
-            $this->asked[] = self::withoutLists($query->sql);
+            $this->noteAsked($query->sql);
         }
+    }
+
+    private function noteAsked(string $sql): void
+    {
+        $query = self::withoutLists($sql);
+
+        $this->asked[] = $query;
+        $this->places[$query][] = self::placeOfCaller();
+    }
+
+    /**
+     * The fault with the places its query was asked at, one on each line.
+     */
+    private function withPlaces(string $fault): string
+    {
+        foreach ($this->places as $query => $places) {
+            if (str_ends_with($fault, ": {$query}")) {
+                return $fault."\n  ".implode("\n  ", $places);
+            }
+        }
+
+        return $fault;
+    }
+
+    /**
+     * The five nearest places in a domain or in the engine outside its query builder that led to the query.
+     */
+    private static function placeOfCaller(): string
+    {
+        $found = [];
+
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $file = Str::after($frame['file'] ?? '', base_path().'/');
+
+            if (Str::startsWith($file, ['app/', 'domain/']) && ! Str::contains($file, ['ModelQuery', 'LimitedConnection'])) {
+                $found[] = $file.':'.($frame['line'] ?? 0);
+            }
+        }
+
+        return implode(' < ', array_slice($found, 0, 5));
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Layouts\ReadingPageLayout;
 use Domain\Books\Events\BookEvent;
 use Domain\Books\Events\BookPageEvent;
+use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Http\Support\BookReader;
 use Domain\Books\Models\Book;
 use Override;
@@ -41,7 +42,7 @@ abstract class BookReadingPageLayout extends ReadingPageLayout
     #[Override]
     final protected function readingSignals(): array
     {
-        return [BookEvent::class, BookPageEvent::class];
+        return [BookEvent::class, BookPageEvent::class, BookPagesEvent::class];
     }
 
     /**

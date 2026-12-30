@@ -12,7 +12,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\TitleExtensionReader;
 use Closure;
-use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactHeaderEvent;
 use Domain\Artifacts\Http\Data\ArtifactHeadData;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Requests\ArtifactRequest;
@@ -53,7 +53,7 @@ abstract class ArtifactPageLayout extends PageObject implements Screen
     public LiveProp|ClosureLazy|ArtifactHeadData $head {
         get => $this->followed(
             fn (): ArtifactHeadData => $this->reader->headOf($this->request->record()),
-            [ArtifactEvent::class],
+            [ArtifactHeaderEvent::class],
         );
     }
 
@@ -79,7 +79,7 @@ abstract class ArtifactPageLayout extends PageObject implements Screen
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|ArtifactLineData $line {
-        get => $this->followed($this->readLine(...), [ArtifactEvent::class]);
+        get => $this->followed($this->readLine(...), [ArtifactHeaderEvent::class]);
     }
 
     /**

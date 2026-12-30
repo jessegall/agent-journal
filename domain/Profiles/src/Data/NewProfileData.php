@@ -17,6 +17,8 @@ final class NewProfileData extends JournalData
 {
     /**
      * @param  ProfileAgentData  $agent
+     * @param  string  $model
+     * @param  string  $effort
      * @param  ProfileAccessData  $access
      * @param  list<ProfileChoiceData>  $placeholders
      * @param  string  $createHref
@@ -27,6 +29,8 @@ final class NewProfileData extends JournalData
      */
     public function __construct(
         public readonly ProfileAgentData $agent,
+        public readonly string $model,
+        public readonly string $effort,
         public readonly ProfileAccessData $access,
         #[DataCollectionOf(ProfileChoiceData::class)]
         public readonly array $placeholders,

@@ -27,6 +27,6 @@ final class GithubRepositoriesInNewChatTest extends EngineTestCase
         $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects', fn (Collection $ways): bool => $ways->contains('menu.mark', $mark)));
+            ->where('projectOptions.projects', fn (Collection $ways): bool => $ways->contains('menu.mark', $mark)));
     }
 }

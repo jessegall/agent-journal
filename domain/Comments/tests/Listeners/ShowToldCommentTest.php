@@ -43,15 +43,15 @@ final class ShowToldCommentTest extends EngineTestCase
         $second = $this->agentActor();
         $chat = $this->openInbox('Talk', [$user, $agent, $second]);
         $other = $this->openInbox('Other', [$this->newActor(), $agent]);
-        $record = $this->bookmarkOf($agent);
+        $source = $this->bookmarkOf($agent);
 
-        $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
+        $this->dispatch(new CreateLinkCommand($source, "inbox:{$chat->id}"));
 
         Event::fake([RecordsChanged::class]);
 
-        $comment = $this->commentOf($user, $record);
+        $comment = $this->commentOf($user, $source);
 
-        $this->dispatch(new TellAgentsOfCommentsCommand($record));
+        $this->dispatch(new TellAgentsOfCommentsCommand([$source]));
 
         $mark = ChatMark::query()->inInbox($chat->id)->sole();
 
@@ -71,12 +71,12 @@ final class ShowToldCommentTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $chat = $this->openInbox('Talk', [$user, $agent]);
-        $record = $this->bookmarkOf($agent);
+        $source = $this->bookmarkOf($agent);
 
-        $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
+        $this->dispatch(new CreateLinkCommand($source, "inbox:{$chat->id}"));
 
         $page = $this->get(route('chats.show', $chat->id));
-        $comment = $this->commentOf($user, $record);
+        $comment = $this->commentOf($user, $source);
 
         $this->assertStringContainsString(
             '.ChatEvent',

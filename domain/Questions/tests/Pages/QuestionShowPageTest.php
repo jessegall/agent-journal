@@ -9,13 +9,16 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\Support\SeedsQuestions;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(QuestionShowPage::class)]
 final class QuestionShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsQuestions;
 
     public function test_the_question_shows_beside_the_list(): void
@@ -30,7 +33,10 @@ final class QuestionShowPageTest extends EngineTestCase
             ->where('reader.title', 'Which database?')
             ->where('reader.meta', __('questions.from_question.with_meta', ['number' => $question->number]))
             ->where('reader.fields.0.label', __('questions.reader.asked'))
-            ->where('reader.menu.groups.0.items.0.label', __('questions.actions.answer'))
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', __('questions.actions.answer'))
+            ))
             ->where('question.context', 'Postgres or SQLite.')
             ->where('question.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
     }

@@ -6,7 +6,7 @@ namespace Domain\Automation\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
+use Domain\Automation\Commands\DeleteDraftsInPlace\DeleteDraftsInPlaceCommand;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -19,14 +19,14 @@ final readonly class DeleteDraftsOfInbox
     public function __construct(private CommandBus $bus) {}
 
     /**
-     * Deletes each draft that stood in the chat.
+     * Deletes the drafts that stood in the chat together.
      */
     public function handle(InboxDeleted $event): void
     {
         $home = RecordReference::to(Inbox::class, $event->inboxId);
 
-        foreach (AutomationDraft::query()->in($home)->lazyById(100) as $draft) {
-            $this->bus->dispatch(new DeleteAutomationDraftCommand($draft->id));
+        if (AutomationDraft::query()->in($home)->exists()) {
+            $this->bus->dispatch(new DeleteDraftsInPlaceCommand($home->toText()));
         }
     }
 }

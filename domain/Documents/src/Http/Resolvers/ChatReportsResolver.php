@@ -14,10 +14,8 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\PanelListEntry;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Events\StartedAgentAddedEvent;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -44,7 +42,7 @@ final readonly class ChatReportsResolver implements PageResolver
     public function __construct(
         private ChatReportsRequest $chat,
         private InboxesApi $inboxes,
-        private AgentsApi $agents,
+        private ChatAgents $chatAgents,
         private PanelListReader $lists,
     ) {}
 
@@ -113,9 +111,9 @@ final readonly class ChatReportsResolver implements PageResolver
         return once(function (): array {
             $inboxId = $this->chat->recordId();
             $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-            $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
+            $startedIds = $this->chatAgents->idsStartedIn($inboxId, new ActorIds());
 
-            return array_values(array_unique([...$memberIds, ...$this->agents->findMany($filters, new ActorIds())]));
+            return array_values(array_unique([...$memberIds, ...$startedIds]));
         });
     }
 }

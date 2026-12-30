@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\ProcessActivityData;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -26,6 +27,7 @@ final readonly class ProcessActivityReader
         private ProcessMachineResolver $machines,
         private ShellSegmentReader $segments,
         private ProcessorTimeCache $times,
+        private ProcessProgressReader $progress,
     ) {}
 
     /**
@@ -49,7 +51,7 @@ final readonly class ProcessActivityReader
      */
     public function isIdleFor(Process $process, int $minutes): bool
     {
-        $isLeftAlone = $process->isMovedByDriver() || $process->isMeantToWait();
+        $isLeftAlone = $process->isMovedByDriver() || $process->isMeantToWait() || $process->isWaiting();
 
         if ($isLeftAlone || ! $process->review()->hasRunFor($minutes)) {
             return false;
@@ -80,6 +82,7 @@ final readonly class ProcessActivityReader
     {
         return $this->machines->at($process->location())
             ->output()
+            ->map($this->progress->withoutSequences(...))
             ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
             ->map(static fn (array $lines): string => trim((string) array_last($lines)))
             ->filter(filled(...))

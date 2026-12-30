@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\AffectedTests;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Extensions\TakenRoots;
 use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
@@ -22,7 +23,7 @@ final readonly class ExtensionPackage
     /**
      * The namespace of an extension: that of its one domain, or that under which its domains stand.
      */
-    private const string NAMESPACE_PATTERN = '/^(?:(?:Domain|Extension)\\\\)?[A-Z][A-Za-z0-9]*\\\\$/D';
+    private const string NAMESPACE_PATTERN = '/^(?:[A-Z][A-Za-z0-9]*\\\\){1,2}$/D';
 
     /**
      * @param  string  $namespace  the one all its classes stand under: that of its domain, or of an extension of several
@@ -75,8 +76,8 @@ final readonly class ExtensionPackage
                 $found = new self($name, $absolute, $namespace, $retained, $words);
                 $taken = new TakenRoots(new Filesystem());
 
-                if ($found->holdsSeveral() && $taken->isTaken(rtrim($namespace, '\\'), $name, $root)) {
-                    throw new RuntimeException('The namespace '.rtrim($namespace, '\\').' is already in use. Give the extension another name.');
+                if ($found->holdsSeveral() && $taken->isTaken($namespace, $name, $root)) {
+                    throw new RuntimeException('The namespace '.rtrim($namespace, '\\').' is already in use. Put a maker in front of it, or rename the extension.');
                 }
 
                 return $found;
@@ -166,7 +167,7 @@ final readonly class ExtensionPackage
     public function domains(): array
     {
         if (! $this->holdsSeveral()) {
-            return [explode('\\', $this->namespace)[1]];
+            return [basename(str_replace('\\', '/', $this->namespace))];
         }
 
         $folders = glob("{$this->path}/domain/*/src", GLOB_ONLYDIR) ?: [];
@@ -250,7 +251,7 @@ final readonly class ExtensionPackage
      */
     public function typeModules(): array
     {
-        $first = $this->holdsSeveral() ? explode('\\', $this->namespace)[0] : '';
+        $first = $this->holdsSeveral() ? ExtensionRoot::of($this->namespace)->name : '';
 
         return array_map(
             static fn (string $domain): string => 'generated/types/'.strtolower($first.$domain),

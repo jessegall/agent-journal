@@ -14,20 +14,29 @@ use Domain\Artifacts\Models\ArtifactVersion;
 final readonly class GiveBackStillScreensHandler extends CommandHandler
 {
     /**
-     * Gives them back, and says when a version is done as its last screens are given up.
+     * Gives them back, and says when a version is done or was remade as its last screens are given up.
      */
     public function handle(GiveBackStillScreensCommand $command): void
     {
-        $ended = ArtifactScreen::giveBack($command->screenIds);
+        ['first' => $first, 'again' => $again] = ArtifactScreen::giveBack($command->screenIds);
 
-        if ($ended === []) {
-            return;
+        foreach ($this->versionsOf($again) as $version) {
+            $version->root->announceRemade($version);
         }
 
-        foreach (ArtifactVersion::queryUnder(Artifact::query())->whereKey($ended)->get() as $version) {
+        foreach ($this->versionsOf($first) as $version) {
             if (! ArtifactScreen::query()->pendingFor($version->actor_id)->where('version_id', $version->id)->exists()) {
                 $version->root->announceScreens($version);
             }
         }
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return iterable<ArtifactVersion>
+     */
+    private function versionsOf(array $ids): iterable
+    {
+        return $ids === [] ? [] : ArtifactVersion::queryUnder(Artifact::query())->whereKey($ids)->get();
     }
 }

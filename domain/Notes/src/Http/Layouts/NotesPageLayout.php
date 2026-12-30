@@ -160,6 +160,15 @@ abstract class NotesPageLayout extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function cardReloadSignals(): array
+    {
+        return [NoteEvent::class];
+    }
+
+    /**
      * The card for a new note; none on a page without notes, where a button stands in the middle.
      */
     #[Override]

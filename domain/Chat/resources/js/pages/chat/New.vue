@@ -21,7 +21,10 @@ import NewChatRepository from "./partials/NewChatRepository.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ChatNewPage, "layout" | "panel" | "form">>();
+const props =
+    defineProps<
+        Pick<ChatNewPage, "layout" | "panel" | "form" | "projectOptions" | "startSection" | "machineOptions">
+    >();
 
 defineOptions({
     inheritAttrs: false,
@@ -37,13 +40,13 @@ const CHAT_FIELDS = defineComponent({
 // ----------[ Composables ]----------
 
 const dialog = useDialog();
-const chat = useNewChat(() => props.form);
+const chat = useNewChat(() => ({ ...props.form, ...props.projectOptions, machines: props.machineOptions }));
 const { values, account, project, repository, refusal, isAwaitingProject } = chat;
 
 // ----------[ Computed ]----------
 
-const startSection = computed(() =>
-    props.form.startSection ? pageComponent(props.form.startSection.component) : CHAT_FIELDS,
+const startFields = computed(() =>
+    props.startSection ? pageComponent(props.startSection.component) : CHAT_FIELDS,
 );
 
 const startCommand = computed(() => project.value?.startCommand ?? null);
@@ -79,7 +82,7 @@ function addAccount(): void {
             class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
             data-new-chat-page
         >
-            <component :is="startSection" :section="form.startSection">
+            <component :is="startFields" :section="startSection">
                 <template #default="{ option, choose }">
                     <NewChatComposer
                         v-model:body="values.body"
@@ -90,7 +93,7 @@ function addAccount(): void {
                         @send="chat.send"
                     >
                         <ProjectMenu
-                            :projects="form.projects"
+                            :projects="projectOptions.projects"
                             :extra="option"
                             :chosen="values.project"
                             :folder="values.folder"
@@ -112,8 +115,8 @@ function addAccount(): void {
                             @add-account="addAccount"
                         />
                         <MachineMenu
-                            v-if="form.machines.length > 0"
-                            :machines="form.machines"
+                            v-if="machineOptions.length > 0"
+                            :machines="machineOptions"
                             :chosen="values.machine"
                             :account="account"
                             :has-project="values.project !== ''"

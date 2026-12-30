@@ -14,6 +14,7 @@ use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Finds the GitHub account of the chat an agent works for, as the owner of the account chose it there.
@@ -114,7 +115,9 @@ final readonly class ChatGithubAccountReader
             }
         }
 
-        return array_values(array_filter($accounts, $this->chatAccounts->isOnIn($chats->limitingIds, ?)));
+        $offered = new Collection(array_values($accounts));
+
+        return $this->chatAccounts->onAmong($chats->limitingIds, $offered)->values()->all();
     }
 
     /**
@@ -135,13 +138,12 @@ final readonly class ChatGithubAccountReader
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
 
-        return IntegrationAccount::query()
+        $accounts = IntegrationAccount::query()
             ->forOwners($memberIds)
             ->forProvider(IntegrationManifestData::GITHUB)
             ->newestNumberFirst()
-            ->get()
-            ->filter($this->chatAccounts->isOnIn([$chatId], ?))
-            ->values()
-            ->all();
+            ->get();
+
+        return $this->chatAccounts->onAmong([$chatId], $accounts)->values()->all();
     }
 }

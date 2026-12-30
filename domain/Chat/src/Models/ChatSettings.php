@@ -25,7 +25,7 @@ use Override;
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
- * @method static \App\Engine\Domains\ModelQuery<static> lettingReadOutside()
+ * @method static \App\Engine\Domains\ModelQuery<static> keepingInFolder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -47,7 +47,7 @@ final class ChatSettings extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'lets_read_outside' => false,
+        'lets_read_outside' => true,
         'notifies_when_behind' => true,
     ];
 
@@ -157,14 +157,14 @@ final class ChatSettings extends RootModel
     }
 
     /**
-     * Keeps those that let child agents read outside their folder.
+     * Keeps those that hold child agents in their folder, also for reading.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function lettingReadOutside(Builder $query): void
+    protected function keepingInFolder(Builder $query): void
     {
-        $query->where('lets_read_outside', true);
+        $query->where('lets_read_outside', false);
     }
 
     /**

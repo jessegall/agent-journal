@@ -30,14 +30,17 @@ use Domain\Tasks\Jobs\OpenTaskAtTime;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsInbox;
     use SeedsTasks;
 
@@ -156,11 +159,14 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.meta', __('tasks.from_task.with_meta', ['number' => $task->number]))
             ->where('reader.title', 'Fix the socket')
             ->where('reader.state.label', __('tasks.status.label.open'))
-            ->where('reader.menu.groups.0.items.0.label', 'Start')
-            ->where(
-                'reader.menu.groups.0.items.0.action.page.href',
-                ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]),
-            )
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', 'Start')
+                    ->where(
+                        'groups.0.items.0.action.page.href',
+                        ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]),
+                    )
+            ))
             ->where('reader.icon', 'todos')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('It drops.'))
             ->where('timeline.title', __('tasks.reader_log'))
@@ -169,11 +175,11 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('timeline.hasImportant', false)
             ->has('reader.facts', 0)
             ->where('reader.hasFoldedBody', true)
-            ->has('reader.settings.0.choices', 4)
-            ->where('reader.settings.0.mark', 'priority')
-            ->where('reader.settings.0.choices.0.label', __('tasks.priority.label.critical'))
-            ->where('reader.settings.0.choices.2.isCurrent', true)
-            ->where('reader.settings.1.choices.4.line', __('tasks.complexity.line.5'))
+            ->has('recordSettings.0.choices', 4)
+            ->where('recordSettings.0.mark', 'priority')
+            ->where('recordSettings.0.choices.0.label', __('tasks.priority.label.critical'))
+            ->where('recordSettings.0.choices.2.isCurrent', true)
+            ->where('recordSettings.1.choices.4.line', __('tasks.complexity.line.5'))
             ->where('reader.fields.0.label', __('tasks.reader.added'))
             ->where('reader.fields.1.label', __('tasks.reader.changed')));
     }
@@ -257,7 +263,7 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
-        $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
+        $forms = $this->menuOn($this->get("/tasks/{$task->id}"))['forms'];
 
         $finish = array_find(
             $forms,
@@ -281,7 +287,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->actor();
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
-        $delete = array_last($this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.groups'));
+        $delete = array_last($this->menuOn($this->get("/tasks/{$task->id}"))['groups']);
 
         $this->assertSame(MenuGroupData::DELETE, $delete['key']);
         $this->assertSame(__('tasks.actions.delete_question'), $delete['items'][0]['action']['page']['confirm']);

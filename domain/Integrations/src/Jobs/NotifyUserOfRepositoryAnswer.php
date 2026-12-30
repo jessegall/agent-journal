@@ -22,18 +22,16 @@ final readonly class NotifyUserOfRepositoryAnswer implements Job
     public function __construct(public string $requestId) {}
 
     /**
-     * Sends it to who asked; nothing when an agent was refused, as its chat holds the answer.
+     * Sends it to who asked.
      */
     public function handle(NotificationsApi $notifications, ActorNameReader $names): void
     {
         foreach (RepositoryRequest::findById($this->requestId) as $request) {
-            if ($request->is_for_others) {
-                $title = __('integrations.repository_request.told', [
-                    'name' => $names->nameOrGone($request->account->owner_actor_id),
-                ]);
+            $title = __('integrations.repository_request.told', [
+                'name' => $names->nameOrGone($request->account->owner_actor_id),
+            ]);
 
-                $notifications->create($title, $request->answerText(), $request->actor_id);
-            }
+            $notifications->create($title, $request->answerText(), $request->actor_id);
         }
     }
 }

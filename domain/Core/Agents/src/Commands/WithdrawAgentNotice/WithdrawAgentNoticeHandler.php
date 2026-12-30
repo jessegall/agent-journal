@@ -13,13 +13,13 @@ use Generator;
 final readonly class WithdrawAgentNoticeHandler extends CommandHandler
 {
     /**
-     * Raises that the notice was taken back, for the state that holds it.
+     * Raises that the notices were taken back, for the state that holds them.
      *
      * @param  WithdrawAgentNoticeCommand  $command
      * @return Generator<mixed, AgentNoticeWithdrawn>
      */
     public function handle(WithdrawAgentNoticeCommand $command): Generator
     {
-        yield new AgentNoticeWithdrawn($command->actorId, $command->source);
+        yield new AgentNoticeWithdrawn($command->actorId, $command->sources);
     }
 }

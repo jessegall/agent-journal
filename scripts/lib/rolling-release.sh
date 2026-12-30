@@ -26,7 +26,7 @@ unchanged_rollout_services() {
     [ "$before" = "$after" ] || return 1
 
     while read -r service image; do
-        case $service in web|hooks) ;; *) continue ;; esac
+        case $service in web|hooks|tunnel|artifact-viewer) ;; *) continue ;; esac
         images=$(docker image inspect --format '{{.Id}}' "$image:previous" "$image") || return 1
         set -- $images
         [ "$#" -eq 2 ] && [ "$1" = "$2" ] || return 1
@@ -74,7 +74,7 @@ rolling_workers() {
     services=$(docker compose config --services) || return 1
     for service in $services; do
         case $service in
-            queue|turns|signal-listener|background|scheduler|images|copies|long|checks|signins|credentials)
+            queue|turns|signal-listener|background|scheduler|images|copies|long|checks|signins|credentials|tunnel|artifact-viewer)
                 printf '%s\n' "$service" ;;
         esac
     done

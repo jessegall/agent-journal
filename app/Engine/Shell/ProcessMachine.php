@@ -40,9 +40,9 @@ final readonly class ProcessMachine
     /**
      * Starts the process with its command; false when the machine did not take it.
      */
-    public function start(string $command, string $token): bool
+    public function start(string $command, string $token, bool $isExternal): bool
     {
-        $start = new ProcessStartOptions($this->processId, $this->actorId, $this->runId, $command, $token);
+        $start = new ProcessStartOptions($this->processId, $this->actorId, $this->runId, $command, $token, $isExternal);
 
         return $this->launcher->start($start);
     }

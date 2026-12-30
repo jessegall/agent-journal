@@ -18,6 +18,7 @@ use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -88,6 +89,7 @@ use Override;
 #[Searchable('text')]
 #[SequenceNumber('number')]
 #[ReloadSignal(MemoryEvent::class)]
+#[LeadingActionSignal]
 #[Mentionable(['memory'], ['number' => ColumnMatch::Number])]
 final class Memory extends RootModel implements
     ActionableRecord,

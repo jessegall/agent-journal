@@ -3,9 +3,9 @@ import { inject, ref } from "vue";
 import CardTerminal from "@components/terminal/CardTerminal.vue";
 import PrintedCommand from "@components/terminal/PrintedCommand.vue";
 import { useProcessLines } from "@shared/processProgress";
+import { recordCardOpenKey } from "@shared/recordCardOpen";
 import { translate } from "@shared/translate";
 import type { CommandCardData } from "@generated/types/chat";
-import { recordCardOpenKey } from "../components/display/recordCardOpen";
 
 /**
  * What stands under a command's title on its card: a small terminal from edge to edge with the command and the end of

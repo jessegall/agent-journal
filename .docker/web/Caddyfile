@@ -12,6 +12,11 @@
 			wrap console
 			fields {
 				request>uri delete
+				request>headers delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>host delete
 			}
 		}
 	}
@@ -26,6 +31,7 @@
 	servers :80 {
 	}
 	servers :443 {
+		strict_sni_host
 	}
 
 	# Where agents call the journal, a request takes a quarter of an hour at most to send, and half an hour until its
@@ -40,6 +46,8 @@
 		}
 	}
 }
+
+import ArtifactViewCaddyfile
 
 # The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
 (no_worker) {
@@ -115,6 +123,8 @@
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
 	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /settings/extensions/versions/*/install /settings/extensions/*/uninstall /settings/extensions/*/delete-data /settings/machines/line /machines/connect /machines/next /machines/service/state /machines/service/reports /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /artifacts/*/releases /artifacts/*/releases/*/labels /artifacts/*/releases/*/screens/*/file /artifacts/*/links /artifacts/*/versions/*/share /journal-links /journal-links/* /journal-tunnels/* /artifact-screens /artifact-screens/*
 	log_skip @secret
+	@private_release path /artifacts/*/releases/* /artifacts/*/links/end
+	log_skip @private_release
 	@connect_line path /install/* /settings/machines/line /machines/connect /machines/next /machines/connect
 	log_skip @connect_line
 
@@ -198,6 +208,7 @@
 		method POST PUT PATCH DELETE
 		not header Content-Length *
 		not path /plugins/*/checks/*/files /file-edits
+		not path /view /view/*
 	}
 	request_body @unsized {
 		max_size 1MiB
@@ -208,6 +219,7 @@
 			not path /plugins/*/checks/*/files
 		}
 		not path /file-edits /connect
+		not path /view /view/*
 	}
 	forward_auth @large {
 		dynamic a {$JOURNAL_APP_HOST:app} 54706 {
@@ -222,6 +234,15 @@
 # The journal's own port, plain HTTP, which the installer publishes. A tunnel of the owner leads here too, so it has the
 # pages and nothing of what only agents call for Git: the app would read all somebody sends before it refuses that.
 :54700 {
+	@artifact_proxy {
+		remote_ip {$JOURNAL_ARTIFACT_HTTPS_PROXY:192.0.2.1}
+		header X-Forwarded-Proto https
+	}
+	route @artifact_proxy {
+		import artifact_view direct {remote_host}
+	}
+	import artifact_plain
+	import artifact_errors
 	import no_worker
 	import connect
 	import connect_away
@@ -294,6 +315,8 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
+	import artifact_view tunnel {remote_host}
+	import artifact_errors
 	import no_worker
 	log_skip
 	request_header -Cookie
@@ -326,6 +349,12 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
 # the domain's certificate. Without a domain, compose gives an unused port inside the container (JOURNAL_SITE).
 {$JOURNAL_SITE} {
+	@artifact_https protocol https
+	route @artifact_https {
+		import artifact_view direct {remote_host}
+	}
+	import artifact_plain
+	import artifact_errors
 	import no_worker
 	import connect
 	import connect_away

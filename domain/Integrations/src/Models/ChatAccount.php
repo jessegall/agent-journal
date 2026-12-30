@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
-use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -34,6 +33,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> chosenByUser()
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -49,6 +49,11 @@ use Override;
 final class ChatAccount extends RootModel
 {
     use ChatAccountRelationApi;
+
+    /**
+     * The most chats written with one statement, well below the 65,535 values Postgres takes in one.
+     */
+    private const int ROWS_IN_ONE_INSERT = 5000;
 
     /**
      * @return array<string, mixed>
@@ -93,7 +98,7 @@ final class ChatAccount extends RootModel
      */
     public static function createUnchosen(IntegrationAccount $account, array $inboxIds): void
     {
-        foreach (array_chunk($inboxIds, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($inboxIds, self::ROWS_IN_ONE_INSERT) as $part) {
             $kept = array_map(static fn (string $inboxId): array => [
                 'inbox_id' => $inboxId,
                 'account_id' => $account->id,
@@ -162,6 +167,18 @@ final class ChatAccount extends RootModel
     protected function forAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
+    }
+
+    /**
+     * What is set for any of the accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function forAccounts(Builder $query, array $accountIds): void
+    {
+        $query->whereIn('account_id', $accountIds);
     }
 
     /**

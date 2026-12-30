@@ -92,7 +92,7 @@ trait MakesWholeJournal
             $connection,
             [...GrowingTables::names(), 'projects'],
             [...array_values($this->centralIds()), $host, $hostId, $this->viewer()->actorId()],
-            array_values(User::query()->pluck('id')->all()),
+            User::query()->pluck('id')->values()->all(),
         )->copy(self::COPIES, self::TOGETHER);
 
         $shapes = new JournalShapes($connection);
@@ -100,6 +100,14 @@ trait MakesWholeJournal
         $shapes->form($hostId, $this->recordIds['tasks/{task}']);
         $shapes->giveRecordsTo($host, self::ownedTables(), $this->notedIds());
         $shapes->decideProposalsOf($host);
+
+        $artifactId = $this->recordIds['artifacts/{artifact}'];
+
+        $this->noteInput('RestoreArtifactVersionCommand', [
+            'target' => $artifactId,
+            'version' => 1,
+            'basedOn' => $shapes->catchUpArtifacts($artifactId),
+        ]);
 
         $this->noteScript(json_decode($this->recordIds['input:ApproveScriptCommand'], true)['target']);
 
@@ -251,7 +259,7 @@ trait MakesWholeJournal
         yield $this->tagEvents($event);
         yield $this->taskEvents($event);
         yield $this->projectEvents($event);
-        yield $this->notificationEvents();
+        yield $this->notificationEvents($event);
         yield $this->dialogDraftEvents();
         yield $this->healthEvents();
         yield $this->machineEvents();

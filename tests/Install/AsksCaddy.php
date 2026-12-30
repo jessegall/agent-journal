@@ -133,6 +133,7 @@ trait AsksCaddy
             'JOURNAL_SITE' => self::OWN_NAME.':54443',
             'JOURNAL_HOST' => self::OWN_NAME,
             'JOURNAL_REDIRECTED_SCHEME' => 'http',
+            'JOURNAL_ARTIFACT_VIEWER_RULES' => base_path('.docker/web/ArtifactViewCaddyfile'),
         ];
         $adapted = Process::env($settings)
             ->run(['frankenphp', 'adapt', '--config', base_path($file), '--adapter', 'caddyfile']);

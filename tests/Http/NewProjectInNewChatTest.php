@@ -33,7 +33,7 @@ final class NewProjectInNewChatTest extends EngineTestCase
 
         $this->get(route('chats.new'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
-                'form.projects',
+                'projectOptions.projects',
                 fn (Collection $choices): bool => $choices->contains(
                     'option.dialog.key',
                     DialogReferenceData::to(NewProjectDialog::class)->key,

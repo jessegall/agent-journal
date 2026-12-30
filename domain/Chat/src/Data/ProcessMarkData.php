@@ -28,6 +28,7 @@ final class ProcessMarkData extends JournalData
      * @param  int  $elapsedMs
      * @param  Option<int>  $exitCode  none while it runs, and when its driver did not report one
      * @param  bool  $isRunning
+     * @param  bool  $isWaiting  whether it waits for something elsewhere, so its time stands still
      */
     public function __construct(
         public readonly string $processId,
@@ -39,6 +40,7 @@ final class ProcessMarkData extends JournalData
         public readonly int $elapsedMs,
         public readonly Option $exitCode,
         public readonly bool $isRunning,
+        public readonly bool $isWaiting,
     ) {}
 
     /**
@@ -62,6 +64,7 @@ final class ProcessMarkData extends JournalData
             $observation->elapsedMs($now),
             $process->exitCode,
             $observation->isRunning(),
+            $process->waitingSince->isDefined(),
         );
     }
 }

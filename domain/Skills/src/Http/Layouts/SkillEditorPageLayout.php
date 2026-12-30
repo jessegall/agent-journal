@@ -6,7 +6,7 @@ namespace Domain\Skills\Http\Layouts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Publishing\Events\PublicationStandingEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
@@ -120,6 +120,15 @@ abstract class SkillEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function reloadSignals(): array
     {
-        return [SkillEvent::class, PublicationEvent::class];
+        return [SkillEvent::class];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function actionReloadSignals(): array
+    {
+        return [PublicationStandingEvent::class];
     }
 }

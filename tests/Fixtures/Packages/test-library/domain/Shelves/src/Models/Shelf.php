@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Models;
+namespace Acme\TestLibrary\Shelves\Models;
 
+use Acme\TestLibrary\Shelves\Data\CreateShelfData;
+use Acme\TestLibrary\Shelves\Data\ShelfListItemData;
+use Acme\TestLibrary\Shelves\Events\ShelfCreated;
+use Acme\TestLibrary\Shelves\Events\ShelfEvent;
+use Acme\TestLibrary\Shelves\Resources\ShelfResource;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -15,11 +20,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use TestLibrary\Shelves\Data\CreateShelfData;
-use TestLibrary\Shelves\Data\ShelfListItemData;
-use TestLibrary\Shelves\Events\ShelfCreated;
-use TestLibrary\Shelves\Events\ShelfEvent;
-use TestLibrary\Shelves\Resources\ShelfResource;
 
 /**
  * A shelf.

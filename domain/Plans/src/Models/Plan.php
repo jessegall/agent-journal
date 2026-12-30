@@ -26,6 +26,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -85,6 +86,7 @@ use Override;
  * @property ClearableOption<string> $approved_by_actor_id
  * @property ClearableOption<string> $created_in_inbox_id
  * @property string $main_actor_id
+ * @property ClearableOption<string> $approval_id
  * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
  * @property-read Collection<int, Phase> $phases
@@ -117,6 +119,7 @@ use Override;
 #[Dialog(AddPhaseTaskDialog::class)]
 #[FoundAs(Icon::Flag, 'plans.search.plan')]
 #[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
+#[LeadingActionSignal(PlanEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [
@@ -149,6 +152,13 @@ final class Plan extends RootModel implements
     protected $attributes = ['status' => PlanStatus::Draft];
 
     /**
+     * Which yes given ahead approved the plan stays inside the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['approval_id'];
+
+    /**
      * The counts read for this instance of the plan.
      */
     private PlanProgressData $taskProgress;
@@ -170,6 +180,7 @@ final class Plan extends RootModel implements
             'status' => PlanStatus::class,
             'brief' => ClearableOption::class,
             'approved_by_actor_id' => ClearableOption::class,
+            'approval_id' => ClearableOption::class,
             'created_in_inbox_id' => ClearableOption::class,
         ];
     }
@@ -238,6 +249,7 @@ final class Plan extends RootModel implements
 
         if ($this->status->is(PlanStatus::Draft)) {
             $this->approved_by_actor_id->clear();
+            $this->approval_id->clear();
         }
 
         $this->save();
@@ -257,6 +269,32 @@ final class Plan extends RootModel implements
     public function keepApprover(Actor $actor): void
     {
         $this->approved_by_actor_id = new Some($actor->actorId());
+        $this->approval_id->clear();
+    }
+
+    /**
+     * Keeps the user whose yes given ahead approves the plan, saved with the next change of it.
+     */
+    public function keepAheadApprover(Actor $user, string $approvalId): void
+    {
+        $this->approved_by_actor_id = new Some($user->actorId());
+        $this->approval_id = new Some($approvalId);
+    }
+
+    /**
+     * Has an approved or started plan wait for a user again, approved by nobody.
+     */
+    public function holdForApproval(): void
+    {
+        $previousStatus = $this->status;
+
+        $this->status = PlanStatus::AwaitingApproval;
+        $this->approved_by_actor_id->clear();
+        $this->approval_id->clear();
+
+        $this->save();
+
+        $this->raise(new PlanUpdated($this->id, $this->main_actor_id, $this->status, $previousStatus));
     }
 
     /**

@@ -152,6 +152,15 @@ final class BooksIndexPage extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function hasCards(): bool
+    {
+        return false;
+    }
+
+    /**
      * No landing page: the list takes the whole width, as a book opens on a screen of its own.
      *
      * @return Option<ListLandingData>
@@ -160,6 +169,17 @@ final class BooksIndexPage extends ListPageLayout
     protected function landing(): Option
     {
         return new None();
+    }
+
+    /**
+     * None: there is no landing page to read again.
+     *
+     * @return list<class-string>
+     */
+    #[Override]
+    protected function landingReloadSignals(): array
+    {
+        return [];
     }
 
     /**

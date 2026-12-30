@@ -159,6 +159,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
             'ArtifactFile',
+            'ArtifactFileRemoval',
             'ArtifactRelease',
             'ToolCard',
             'DriverImageUse',

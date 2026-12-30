@@ -38,7 +38,7 @@ final readonly class ValuePart
     private function reason(int $mostUnchangedBytes): string
     {
         if ($this->happenings !== []) {
-            $wish = $this->bytesUnchanged > $mostUnchangedBytes ? ' (bring only the items that changed)' : '';
+            $wish = $this->bytesUnchanged > $mostUnchangedBytes ? ' (too much of it stays the same)' : '';
 
             return implode('; ', $this->happenings).$wish;
         }

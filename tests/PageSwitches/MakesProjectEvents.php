@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
@@ -11,6 +12,8 @@ use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Data\FetchExtensionData;
+use App\Engine\Extensions\Models\Extension;
+use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -38,6 +41,8 @@ use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Jobs\PrepareProjectRepository;
+use Domain\Projects\Jobs\StorageJob;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Generator;
@@ -90,19 +95,19 @@ trait MakesProjectEvents
     }
 
     /**
-     * A plugin that is switched on and off for a project with a linked folder.
+     * A plugin that is switched on and off for the project of the page, or for a new one with a linked folder.
      *
      * @return Generator<int, string>
      */
-    private function pluginChoiceEvents(): Generator
+    private function pluginChoiceEvents(PageEvent $event): Generator
     {
-        [$project, $code] = $this->waitingProjectWithoutFolder($this->viewer());
+        $pageProject = $event->idOf('project');
 
-        $folder = LinkProjectFolderData::new($code, 'laptop', "/Users/someone/linked-{$this->made}");
+        foreach ($pageProject as $onPage) {
+            $this->linkFolderTo($onPage);
+        }
 
-        $this->dispatch(new LinkProjectFolderCommand($project->id, $folder));
-
-        $projectId = $project->id;
+        $projectId = $pageProject->getOrCall($this->projectWithLinkedFolder(...));
 
         $this->useImportFolders();
 
@@ -117,6 +122,33 @@ trait MakesProjectEvents
         $this->dispatch(new SwitchPluginOffCommand($release->pluginId, $projectId, 1));
 
         yield 'a plugin is switched off for a project';
+    }
+
+    /**
+     * Links a folder on a machine to the project.
+     */
+    private function linkFolderTo(string $projectId): void
+    {
+        $this->dispatch(new CreateProjectLinkCommand($projectId));
+
+        $code = $this->linkOf(Project::query()->findOrFail($projectId))->oneTimeCode()->get();
+        $data = LinkProjectFolderData::new($code, 'laptop', "/Users/someone/page-{$this->made}");
+
+        $this->dispatch(new LinkProjectFolderCommand($projectId, $data));
+    }
+
+    /**
+     * The id of a new project with a linked folder.
+     */
+    private function projectWithLinkedFolder(): string
+    {
+        [$project, $code] = $this->waitingProjectWithoutFolder($this->viewer());
+
+        $data = LinkProjectFolderData::new($code, 'laptop', "/Users/someone/linked-{$this->made}");
+
+        $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
+
+        return $project->id;
     }
 
     /**
@@ -145,8 +177,12 @@ trait MakesProjectEvents
         // A project whose files are on a machine gets no repository, so one that starts its own is made.
         $projectId = $this->publishableProject()->id;
 
-        // Its repository is prepared by a queued job, which the test runs itself.
-        $this->app->call([Queue::pushed(PrepareProjectRepository::class)->last(), 'handle']);
+        // Its repository is prepared by a queued job, which the test runs itself; one that is kept for later is made here.
+        $pushed = Queue::pushed(PrepareProjectRepository::class)->last();
+
+        // The screens of an artifact made earlier run in a container of their own, which this job is not.
+        $this->app->forgetInstance(ShortLivedContainerRunner::class);
+        $this->app->call([$pushed ?? $this->preparationOf($projectId), 'handle']);
 
         $this->fakeGithub();
 
@@ -156,11 +192,21 @@ trait MakesProjectEvents
 
         yield 'a repository is asked for';
 
-        $made = UpdateRepositoryPublicationData::new(RepositoryPublicationStatus::Published, 'acme/website');
+        $madeData = UpdateRepositoryPublicationData::new(RepositoryPublicationStatus::Published, 'acme/website');
 
-        $this->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $made));
+        $this->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $madeData));
 
         yield 'a repository is made';
+    }
+
+    /**
+     * The job that prepares the repository of the project.
+     */
+    private function preparationOf(string $projectId): StorageJob
+    {
+        $project = Project::query()->findOrFail($projectId);
+
+        return $project->operations()->latest('id')->firstOrFail()->jobOf($project);
     }
 
     /**
@@ -262,6 +308,49 @@ trait MakesProjectEvents
 
         $this->endUpdate();
         config(['app.env' => 'local']);
+    }
+
+    /**
+     * The version of the page is asked to be installed, and that install is stopped.
+     *
+     * @return Generator<int, string>
+     */
+    private function extensionInstallEvents(PageEvent $event): Generator
+    {
+        $this->endUpdate();
+        config(['app.env' => 'testing', 'journal.updates.host_updater' => true]);
+
+        $versionId = $event->idOf('version')->getOrCall(
+            fn (): string => $this->keptVersion("asked-{$this->made}")->id,
+        );
+
+        $this->dispatch(new InstallExtensionCommand($versionId));
+
+        yield 'the version is asked to be installed';
+
+        $this->dispatch(new StopExtensionInstallCommand(PendingExtensionChange::query()->orderByDesc('id')->value('id')));
+
+        yield 'the install of the version is stopped';
+
+        $this->endUpdate();
+        config(['app.env' => 'local']);
+    }
+
+    /**
+     * A new version of the extension of the page is found.
+     *
+     * @param  PageEvent  $event
+     * @return Generator<int, string>
+     */
+    private function extensionRecordEvents(PageEvent $event): Generator
+    {
+        $extensionId = $event->idOf('extension')->getOrCall(
+            fn (): string => ExtensionVersion::query()->findOrFail($event->idOf('version')->get())->extension_id,
+        );
+
+        $this->keptVersion(Extension::query()->findOrFail($extensionId)->key, digest: "newer-{$this->made}");
+
+        yield 'a new version of the extension is found';
     }
 
     /**

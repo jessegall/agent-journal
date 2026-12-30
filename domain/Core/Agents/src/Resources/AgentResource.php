@@ -60,6 +60,10 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<int>  $usedCompactWindow  the window its driver last reported; none when it never did
      * @param  bool  $isChoiceByHand
      * @param  bool  $takesNewTasks
+     * @param  bool  $startsAgents
+     * @param  bool  $answersChildQuestions
+     * @param  Option<string>  $reportedModel  the model its driver last said it works on
+     * @param  bool  $hearsJournalErrors
      * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -96,6 +100,11 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $usedCompactWindow,
         public readonly bool $isChoiceByHand,
         public readonly bool $takesNewTasks,
+        public readonly bool $startsAgents,
+        public readonly bool $answersChildQuestions,
+        #[Hidden]
+        public readonly Option $reportedModel,
+        public readonly bool $hearsJournalErrors,
         #[RelatedResourceOf(AgentAssignment::class)]
         public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]
@@ -124,6 +133,18 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
     public function name(): string
     {
         return $this->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function modelLabel(): string
+    {
+        $provider = $this->driver::provider();
+        $models = new $provider()->models();
+
+        return $this->reportedModel->flatMap($models->reportedLabelOf(...))->getOrElse($this->model->label());
     }
 
     /**

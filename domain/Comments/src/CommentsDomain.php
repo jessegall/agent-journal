@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordsDeletedEvent;
 use App\Engine\Records\Events\RecordTypesDeleted;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -107,6 +108,7 @@ final readonly class CommentsDomain implements Domain
             CommentCreated::class => [ShowAnswerInChat::class],
             CommentTold::class => [ShowToldComment::class],
             RecordDeletedEvent::class => [RemoveLinesOfClosedRecord::class, DeleteCommentsOfDeletedRecord::class],
+            RecordsDeletedEvent::class => [RemoveLinesOfClosedRecord::class, DeleteCommentsOfDeletedRecord::class],
             RecordTypesDeleted::class => [DeleteCommentsOfDeletedTypes::class],
         ];
     }

@@ -16,6 +16,7 @@ use Domain\Automation\Data\HandAutomationDraftData;
 use Domain\Automation\Data\MoveAutomationDraftData;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Models\AutomationDraft;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 
@@ -86,5 +87,26 @@ trait MakesDraftEvents
         $this->dispatch(new TurnOnAutomationDraftCommand($tried, $version));
 
         yield 'a draft is turned on';
+    }
+
+    /**
+     * A chat that holds drafts is deleted, which takes them along.
+     *
+     * @return Generator<int, string>
+     */
+    private function automationDraftsEvents(PageEvent $event): Generator
+    {
+        $draftId = $event->idOf('draft')->getOrCall($this->automationDraft(...));
+        $agent = $this->agentOn($this->codexAccount("Keeper {$this->made}"));
+        $chat = $this->openInbox("Drafts {$this->made}", [$this->viewer(), $agent]);
+        $place = RecordReference::to(Inbox::class, $chat->id)->toText();
+
+        $this->dispatch(new MoveAutomationDraftCommand($draftId, MoveAutomationDraftData::new($place)));
+
+        yield 'a draft is moved to a new chat';
+
+        $this->dispatch(new DeleteInboxCommand($chat->id));
+
+        yield 'the chat of a draft is deleted';
     }
 }

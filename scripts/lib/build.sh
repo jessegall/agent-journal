@@ -88,7 +88,7 @@ clear_unused_k3s_images() {
     [ "$(id -u)" -eq 0 ] || root=sudo
     $root k3s ctr images ls -q 2> /dev/null | while read -r image; do
         case $image in
-            "$1/app:"* | "$1/credentials:"* | "$1/web:"* | "$1/hooks:"*) ;;
+            "$1/app:"* | "$1/credentials:"* | "$1/web:"* | "$1/hooks:"* | "$1/tunnel:"*) ;;
             *) continue ;;
         esac
         case ${image##*:} in

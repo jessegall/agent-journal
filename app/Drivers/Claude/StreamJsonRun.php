@@ -110,6 +110,8 @@ final class StreamJsonRun extends JsonLinesRun
                 $newestMessage = new Some($event);
             }
 
+            $event->runningModel()->forAll($this->events->nameModel(...));
+
             if ($event->isAssistant()) {
                 $this->deliverTexts($event);
             }

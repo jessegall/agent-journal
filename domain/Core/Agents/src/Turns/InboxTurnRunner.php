@@ -22,6 +22,7 @@ use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
@@ -195,6 +196,7 @@ final readonly class InboxTurnRunner
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
         $delivery = $this->deliveryOf($actorId, $inboxId, $settings, $versions);
+        $beganAt = CarbonImmutable::now();
 
         try {
             $counted = $settings->countingFor($this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn));
@@ -222,8 +224,12 @@ final readonly class InboxTurnRunner
 
         $this->starts->finish($actorId, $inboxId);
 
+        $isWaiting = false;
+
         if ($this->assignments->activeWorkOf($inboxId, $actorId)->isDefined()) {
             $newestId = $this->answered->answeredBy($inboxId, $actorId);
+            // Its words answer nothing only while it waits for a command, whose end puts it back to work.
+            $isWaiting = $newestId->isEmpty();
         }
 
         foreach ($reply as $whole) {
@@ -232,6 +238,14 @@ final readonly class InboxTurnRunner
             }
 
             $reply = $whole->withoutNothingNew();
+
+            // What a child agent says while it waits is no report, so only words with a reply command go out.
+            if ($isWaiting && ! $this->texts->isAddressed($reply)) {
+                $this->texts->withdraw($reply->origin);
+
+                return;
+            }
+
             $origin = new Some($reply->origin);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
             $isUnasked = $isAfterAnswer || $newestId->isEmpty();
@@ -256,7 +270,7 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            if (! $this->texts->isAddressed($reply) && $this->hasAnswered($inboxId, $newestId, $actor)) {
+            if (! $this->texts->isAddressed($reply) && $this->hasAnswered($inboxId, $actor, $beganAt, $newestId)) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -337,15 +351,20 @@ final readonly class InboxTurnRunner
      * its closing words would be a second answer.
      *
      * @param  string  $inboxId
-     * @param  Option<string>  $messageId
      * @param  Actor  $agent
+     * @param  CarbonImmutable  $beganAt  when the turn began; an answer of an earlier turn is not its report
+     * @param  Option<string>  $messageId
      * @return bool
      */
-    private function hasAnswered(string $inboxId, Option $messageId, Actor $agent): bool
-    {
+    private function hasAnswered(
+        string $inboxId,
+        Actor $agent,
+        CarbonImmutable $beganAt,
+        Option $messageId = new None(),
+    ): bool {
         foreach ($messageId as $answeredId) {
             return $this->inboxes->messageExists(
-                MessageFilters::inInbox($inboxId)->answering($answeredId)->writtenBy($agent),
+                MessageFilters::inInbox($inboxId)->answering($answeredId)->writtenBy($agent)->since($beganAt),
             );
         }
 

@@ -25,6 +25,7 @@ use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\ScanCache;
 use WeakReference;
 
 /**
@@ -47,6 +48,7 @@ final class CodebaseTree
         'bootstrap',
         'lang',
         'tools',
+        'packages',
     ];
 
     /**
@@ -294,7 +296,9 @@ final class CodebaseTree
             }
 
             $known = $this->readFileAt($path);
-            $code = $known === null ? ParsedFile::fromPath($path)->code : $known->code;
+            $code = $known === null
+                ? ScanCache::cachedCode($path)->getOrCall(static fn (): string => ParsedFile::fromPath($path)->code)
+                : $known->code;
 
             if (! self::mentions($code, $mentioning)) {
                 continue;

@@ -57,6 +57,66 @@ final class HeadlessScriptTest extends EngineTestCase
         esac
         SH;
 
+    public function test_a_copy_failure_passes_the_shell_reason_to_the_end_report(): void
+    {
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            load_start_values() { START_DRIVER=sh; START_BRANCH=work; START_START_BRANCH=main; }
+            prepare_subagent_folder() { printf 'git: permission denied\n' >&2; return 1; }
+            print_text() { printf 'Copy failed.'; }
+            start_value() { printf 'token'; }
+            end_chat_run() { printf 'reported: %s\n' "$2"; }
+            JOURNAL_SERVER_FOLDER="$2"
+            start_subagent unused
+            SH;
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), sys_get_temp_dir()]);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertSame("reported: Copy failed. git: permission denied\n", $result->output());
+        $this->assertStringContainsString('git: permission denied', $result->errorOutput());
+    }
+
+    #[TestWith(['leftover'])]
+    #[TestWith(['incomplete'])]
+    public function test_a_copy_is_finished_before_it_takes_its_place(string $case): void
+    {
+        $folder = sys_get_temp_dir().'/headless-copy-'.Str::random(8);
+        File::ensureDirectoryExists($folder);
+        $script = <<<'SH'
+            export HOME="$1"
+            JOURNAL_PROJECT_ROOT="$HOME/project" COPIES="$HOME/copies"
+            mkdir -p "$JOURNAL_PROJECT_ROOT" "$COPIES/work-ada" && cd "$JOURNAL_PROJECT_ROOT" || exit 1
+            git init -q -b main && git config user.email ada@example.com && git config user.name Ada
+            printf 'whole\n' > tracked && git add tracked && git commit -qm one
+            . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
+            prepare_clean_copy() { return 1; }
+            copy_terminal_guides() { :; }
+            add_extra_files() { :; }
+            copy="$COPIES/work-ada/project"
+            if [ "$3" = leftover ]; then
+                git worktree add --no-checkout -qb work/ada "$copy.preparing" HEAD || exit 1
+                printf 'leftover\n' > "$copy.preparing/leftover"
+                result=$(prepare_subagent_folder work/ada main) || exit 1
+                [ "$result" = "$copy" ] && [ "$(cat "$copy/tracked")" = whole ] || exit 1
+                [ ! -e "$copy.preparing" ] && [ ! -e "$copy/leftover" ] || exit 1
+                [ "$(git -C "$copy" branch --show-current)" = work/ada ] || exit 1
+            else
+                mkdir "$copy" && printf 'keep\n' > "$copy/mine"
+                if prepare_subagent_folder work/ada main; then exit 1; fi
+                [ "$(cat "$copy/mine")" = keep ] || exit 1
+            fi
+            SH;
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path(), $case]);
+        File::deleteDirectory($folder);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+
+        if ($case === 'incomplete') {
+            $this->assertStringContainsString('not a complete separate copy', $result->errorOutput());
+        }
+    }
+
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_every_line_is_a_turn_on_one_session_and_a_stopped_turn_is_no_failure(): void
     {

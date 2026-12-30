@@ -6,20 +6,26 @@ namespace App\Http\Pages\Contracts;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
 
 /**
- * What one domain adds to the reader of any record, such as a list below its text.
+ * What one domain adds to the page of any record, such as a list below its text.
  */
 interface ReaderExtension
 {
     /**
-     * The record's reader with this domain's part added.
+     * The part of the page this adds to, which is read again without the others.
      */
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData;
+    public function part(): ReaderPart;
 
     /**
-     * The event groups that change what this domain adds to the record's reader; none when it adds nothing to the record.
+     * The part with what this domain adds for the record.
+     */
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData;
+
+    /**
+     * The event groups that change what this domain adds for the record; none when it adds nothing.
      *
      * @param  RecordReference  $record
      * @return list<class-string<BusMessage>>

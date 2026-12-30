@@ -7,6 +7,7 @@ namespace Domain\Automation\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Ids;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Records\Attributes\ForRecord;
 use Domain\Automation\Contracts\ListsPlaceWriters;
 use Domain\Automation\Contracts\ListsReadablePlaces;
@@ -24,7 +25,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatPlaceAccess implements ListsPlaceWriters, ListsReadablePlaces
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private PageMemory $page) {}
 
     /**
      * {@inheritDoc}
@@ -32,7 +33,7 @@ final readonly class ChatPlaceAccess implements ListsPlaceWriters, ListsReadable
     #[Override]
     public function mayRead(Actor $actor, string $recordId): bool
     {
-        return $this->inboxes->exists(InboxFilters::visibleTo($actor)->only($recordId));
+        return $this->isAmong(InboxFilters::visibleTo($actor), $actor, $recordId, 'read');
     }
 
     /**
@@ -50,7 +51,18 @@ final readonly class ChatPlaceAccess implements ListsPlaceWriters, ListsReadable
     #[Override]
     public function mayWrite(Actor $actor, string $recordId): bool
     {
-        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($recordId));
+        return $this->isAmong(InboxFilters::writableBy($actor), $actor, $recordId, 'write');
+    }
+
+    /**
+     * Whether the chat is among those the actor may use this way, asked once for all automations of a page.
+     */
+    private function isAmong(InboxFilters $chats, Actor $actor, string $recordId, string $use): bool
+    {
+        return $this->page->remember(
+            self::class."{$use} {$actor->actorId()} {$recordId}",
+            fn (): bool => $this->inboxes->exists($chats->only($recordId)),
+        );
     }
 
     /**

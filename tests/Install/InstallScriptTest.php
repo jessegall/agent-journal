@@ -7,6 +7,7 @@ namespace Tests\Install;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -537,11 +538,20 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame(0600, fileperms("{$folder}/.env") & 0777);
     }
 
-    public function test_a_server_install_that_serves_its_domain_is_reached_there_and_responds_on_the_web_ports(): void
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_server_install_that_serves_its_domain_uses_ipv6_when_docker_supports_it(bool $hasIpv6): void
     {
         $docker = $this->installedDocker();
         $host = gethostbyname(gethostname());
         $port = (string) $this->freePort();
+
+        if ($hasIpv6) {
+            $docker->respond(['network', 'create', '--ipv6', '@ANY@'], "ipv6-check\n");
+            $docker->respond(['network', 'rm', 'ipv6-check'], "ipv6-check\n");
+        } else {
+            $docker->respond(['network', 'create', '--ipv6', '@ANY@'], exit: 1);
+        }
 
         $environment = [
             'APP_PORT' => $port,
@@ -558,6 +568,8 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('JOURNAL_DOMAIN=journal.example.com', $settings);
         $this->assertStringContainsString('APP_BIND=127.0.0.1', $settings);
         $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:compose.domain.yaml', $settings);
+        $this->assertStringContainsString($hasIpv6 ? "JOURNAL_WEB_IPV6=true\n" : "JOURNAL_WEB_IPV6=false\n", $settings);
+        $this->assertSame($hasIpv6, in_array('network rm ipv6-check', $docker->calls(), true));
 
         $code = $this->settings($docker)['JOURNAL_SETUP_CODE'];
 
@@ -584,6 +596,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('APP_URL=https://journal.example.com', $settings);
         $this->assertStringNotContainsString('compose.domain.yaml', $settings);
+        $this->assertStringNotContainsString('JOURNAL_WEB_IPV6', $settings);
     }
 
     public function test_a_server_address_that_points_elsewhere_is_refused_before_anything_is_written(): void

@@ -5,8 +5,9 @@ use serde::Deserialize;
 use shell::{Dialect, Outcome, ShellLine};
 
 use crate::places::{from_root, is_in};
-use crate::private::is_private;
+use crate::private::{holds_sign_ins, is_private, is_sign_in};
 use crate::tool::{ToolType, ToolUse};
+use crate::walk::{is_folder_name, walks};
 use crate::words::{Command, commands_of};
 
 /// The first folders of a path on the machine. An argument that starts elsewhere, such as a search pattern like
@@ -26,6 +27,9 @@ const FOLDER_COMMANDS: [&str; 15] =
 
 /// The commands that run the command after them.
 const CARRIERS: [&str; 9] = ["sudo", "env", "command", "time", "timeout", "nice", "nohup", "xargs", "git"];
+
+/// The tool that searches the contents of the files in a folder.
+const SEARCH_TOOL: &str = "Grep";
 
 /// The programs that run containers, whose arguments name paths of the machine and paths in a container.
 const CONTAINER_PROGRAMS: [&str; 3] = ["docker", "docker-compose", "podman"];
@@ -50,8 +54,6 @@ pub struct Reach {
     pub folder: String,
     /// The folder its run started in, where its processes run.
     start_folder: String,
-    /// Where the copies of projects stand on a machine, each in a folder of its branch and of its project.
-    copies_folder: String,
     /// The home folder of its user.
     home: String,
     /// The folders outside its own that it may use as well, such as those of the caches of its tools.
@@ -73,6 +75,10 @@ pub struct Outside {
     pub only_reads: bool,
     /// Each path as it was named.
     pub named: Vec<String>,
+    /// Whether one of them is private by its whole path.
+    pub has_private: bool,
+    /// The folders whose whole contents the tool would go through where that is not allowed.
+    pub walked: Vec<String>,
     /// The runs whose saved output the tool uses, by the name that stands for it: it is open when the run is the agent's.
     pub outputs: Vec<(String, String)>,
 }
@@ -94,7 +100,6 @@ impl Reach {
         let reach = Self {
             start_folder: folder.clone(),
             folder,
-            copies_folder: String::new(),
             home: String::new(),
             open_folders: Vec::new(),
             named_folders: Vec::new(),
@@ -140,26 +145,50 @@ impl Reach {
 
         let current = tool.folder.as_deref()?;
 
-        // One that stands outside its folder may use the copy of a project it stands in, or else only that place.
-        if !is_in(&self.folder, current) {
-            let folder = self.copy_around(current).unwrap_or_else(|| current.to_owned());
-
-            return Self { folder, ..self.clone() }.outside_of(tool, is_read_only);
-        }
-
-        match tool.sort {
+        let mut outside = match tool.sort {
             ToolType::Shell => {
                 let line = ShellLine::read(field_of(tool, "command")?, Dialect::Bash);
 
-                Some(self.outside_of_line(&line, current, is_read_only))
+                self.outside_of_line(&line, current, is_read_only)
             }
             ToolType::Read | ToolType::Write => {
                 let only_reads = tool.sort == ToolType::Read;
+                let mut outside = self.outside_of_files(&files_of(tool), current, only_reads);
 
-                Some(self.outside_of_files(&files_of(tool), current, only_reads))
+                if only_reads && tool.name.as_deref() == Some(SEARCH_TOOL) {
+                    self.walk_of_search(tool, current, &mut outside);
+                }
+
+                outside
             }
-            _ => None,
+            _ => return None,
+        };
+
+        // The folder a tool stands in is a path like any other.
+        let using = Use { reach: self, only_reads: outside.only_reads };
+        using.add(&mut outside, current, &from_root(current));
+
+        Some(outside)
+    }
+
+    /// Adds the folder a search tool goes through, when that is not allowed.
+    fn walk_of_search(&self, tool: &ToolUse, current: &str, outside: &mut Outside) {
+        let named = field_of(tool, "path").map(str::trim).filter(|path| !path.is_empty());
+        let written = named.unwrap_or(current);
+        let path = self.path_of_file(written, current);
+
+        if !is_folder_name(&path) {
+            return;
         }
+
+        Use { reach: self, only_reads: true }.walk(outside, written, &path);
+    }
+
+    /// The full path of a file a tool names, one without it read from the folder the agent stands in.
+    fn path_of_file(&self, file: &str, current: &str) -> String {
+        let is_whole = file.starts_with('/') || self.is_from_home(file);
+
+        if is_whole { self.whole_of(file) } else { from_root(&format!("{current}/{file}")) }
     }
 
     /// The paths of the line outside, as the line wrote them. Of a command that runs in such a folder outside, each word
@@ -176,14 +205,38 @@ impl Reach {
             return outside;
         }
 
-        for command in commands_of(line, current) {
-            let folder = self.whole_of(&command.folder);
-            let runs_outside = !self.may_use(&folder) && using.may_be_open(&folder);
+        let commands = commands_of(line, current);
+        let is_handed_on = commands.iter().any(|command| is_among(&["xargs"], command.program.as_deref()));
 
-            for word in path_words_of(&command) {
+        for command in &commands {
+            let folder = self.whole_of(&command.folder);
+            let is_open_to_read = using.may_be_open(&folder) || (only_reads && self.reads_outside);
+            let holds_private = !is_in(&self.folder, &folder) && holds_sign_ins(&folder);
+            let runs_outside = holds_private || (!self.may_use(&folder) && is_open_to_read);
+            let words = path_words_of(command);
+            let arguments = words.len() - command.targets.iter().flatten().count();
+            let mut roots = Vec::new();
+
+            for (place, word) in words.into_iter().enumerate() {
                 if let Some(path) = self.path_in(word, &command.folder, runs_outside) {
                     using.add(&mut outside, word, &path);
+
+                    if place < arguments {
+                        roots.push((word, path));
+                    }
                 }
+            }
+
+            if !walks(command, is_handed_on) {
+                continue;
+            }
+
+            if roots.is_empty() {
+                roots.push((command.folder.as_str(), folder));
+            }
+
+            for (name, path) in roots {
+                using.walk(&mut outside, name, &path);
             }
         }
 
@@ -196,10 +249,7 @@ impl Reach {
         let mut outside = Outside { only_reads, ..Outside::default() };
 
         for file in files {
-            let is_whole = file.starts_with('/') || is_from_home(file);
-            let path = if is_whole { self.whole_of(file) } else { from_root(&format!("{current}/{file}")) };
-
-            using.add(&mut outside, file, &path);
+            using.add(&mut outside, file, &self.path_of_file(file, current));
         }
 
         outside
@@ -208,15 +258,16 @@ impl Reach {
     /// Whether the tool is refused: it reaches something outside, and does more than read what is not private there.
     pub fn refuses(&self, outside: &Outside) -> bool {
         let is_private = |name: &String| is_private(name, &self.driver_folders);
-        let may_read = outside.only_reads && self.reads_outside && !outside.named.iter().any(is_private);
+        let has_private = outside.has_private || outside.named.iter().any(is_private);
+        let may_read = outside.only_reads && self.reads_outside && !has_private;
 
-        !outside.named.is_empty() && !may_read
+        !outside.walked.is_empty() || (!outside.named.is_empty() && !may_read)
     }
 
     /// The paths in the home folder that stand in the text of a line that is not split, such as one with a loop. A path
     /// elsewhere often belongs to a container or to the text of a script there.
     fn written_in<'line>(&self, source: &'line str) -> Vec<&'line str> {
-        let homes = ["~/".to_owned(), format!("{}/", self.home)];
+        let homes = ["~/".to_owned(), format!("~{}/", self.user()), format!("{}/", self.home)];
         let mut found = Vec::new();
 
         for home in &homes {
@@ -238,20 +289,14 @@ impl Reach {
         found.into_iter().map(|(_, path)| path).collect()
     }
 
-    /// The copy of a project the folder is or lies in; none outside the copies.
-    fn copy_around(&self, folder: &str) -> Option<String> {
-        let (home, inside) = folder.split_once(&format!("/{}/", self.copies_folder))?;
-        let (branch, rest) = inside.split_once('/')?;
-        let project = rest.split('/').next().filter(|project| !project.is_empty())?;
-
-        Some(format!("{home}/{}/{branch}/{project}", self.copies_folder))
-    }
-
     /// The full path a word names, the value of an option such as `--cwd=/x` included; none for a word that is no path.
     fn path_in(&self, word: &str, folder: &str, runs_outside: bool) -> Option<String> {
         let value = if word.starts_with('-') { word.split_once('=').map_or(word, |(_, value)| value) } else { word };
 
-        if is_from_home(value) || is_on_machine(value) {
+        // A brace can stand for a path from the home folder.
+        let is_braced = ["{~/", ",~/"].iter().any(|start| value.contains(start));
+
+        if is_braced || self.is_from_home(value) || self.is_on_machine(value) {
             return Some(self.whole_of(value));
         }
 
@@ -260,10 +305,63 @@ impl Reach {
 
     /// The path with its home folder and its steps up worked out.
     fn whole_of(&self, path: &str) -> String {
-        match path.strip_prefix('~') {
-            Some(rest) if is_from_home(path) => from_root(&format!("{}{rest}", self.home)),
+        let whole = match path.strip_prefix('~') {
+            Some(rest) if self.is_from_home(path) => {
+                let (user, inside) = rest.split_once('/').unwrap_or((rest, ""));
+                let home = if user.is_empty() || user == self.user() {
+                    self.home.clone()
+                } else {
+                    let homes = self.home.rsplit_once('/').map_or("", |(homes, _)| homes);
+
+                    format!("{homes}/{user}")
+                };
+
+                from_root(&format!("{home}/{inside}"))
+            }
             _ => from_root(path),
+        };
+
+        self.with_own_home(whole)
+    }
+
+    /// The path with its home folder written as the machine does, as another spelling opens the same files.
+    fn with_own_home(&self, path: String) -> String {
+        match path.get(..self.home.len()) {
+            Some(start) if start.eq_ignore_ascii_case(&self.home) && is_in(start, &path) => {
+                format!("{}{}", self.home, path.get(self.home.len()..).unwrap_or_default())
+            }
+            _ => path,
         }
+    }
+
+    /// The name of the user of the home folder.
+    fn user(&self) -> &str {
+        self.home.rsplit('/').next().unwrap_or_default()
+    }
+
+    /// Whether the path starts at a home folder, as ~ and ~ada do.
+    fn is_from_home(&self, path: &str) -> bool {
+        let Some(rest) = path.strip_prefix('~') else {
+            return false;
+        };
+        let user = rest.split('/').next().unwrap_or_default();
+        let is_name = user.starts_with(|sign: char| sign.is_alphabetic() || sign == '_');
+
+        user.is_empty() || user == self.user() || (is_name && rest.contains('/'))
+    }
+
+    /// Whether the path starts at the root of the machine, in one of the folders that stand there.
+    fn is_on_machine(&self, path: &str) -> bool {
+        if path == "/" {
+            return true;
+        }
+
+        let Some(rest) = path.strip_prefix('/') else {
+            return false;
+        };
+        let first = rest.split('/').find(|step| !step.is_empty() && *step != ".").unwrap_or_default();
+
+        MACHINE_ROOTS.contains(&first) || is_in(&self.home.to_lowercase(), &from_root(path).to_lowercase())
     }
 
     /// Whether the agent may use the path as its own.
@@ -285,14 +383,36 @@ impl Reach {
 impl Use<'_> {
     /// Adds the path under its name when it lies outside and is not open.
     fn add(self, outside: &mut Outside, name: &str, path: &str) {
-        if self.reach.may_use(path) || self.is_named(path) {
+        // A sign-in stays closed also in a folder that is open.
+        let is_sign_in = !is_in(&self.reach.folder, path) && is_sign_in(path);
+
+        if !is_sign_in && (self.reach.may_use(path) || self.is_named(path)) {
             return;
         }
 
         if let Some(run) = self.reach.run_of(path) {
             outside.outputs.push((name.to_owned(), run));
-        } else if !outside.named.iter().any(|known| known == name) {
+
+            return;
+        }
+
+        outside.has_private |= is_sign_in || is_private(path, &self.reach.driver_folders);
+
+        if !outside.named.iter().any(|known| known == name) {
             outside.named.push(name.to_owned());
+        }
+    }
+
+    /// Adds the folder a tool goes through, when it may not see all that stands in it.
+    fn walk(self, outside: &mut Outside, name: &str, path: &str) {
+        if is_in(&self.reach.folder, path) || self.reach.run_of(path).is_some() {
+            return;
+        }
+
+        let is_allowed = !holds_sign_ins(path) && (self.reach.may_use(path) || self.is_named(path));
+
+        if !is_allowed && !outside.walked.iter().any(|known| known == name) {
+            outside.walked.push(name.to_owned());
         }
     }
 
@@ -457,20 +577,6 @@ fn is_among(names: &[&str], command: Option<&str>) -> bool {
 
         names.contains(&name)
     })
-}
-
-fn is_from_home(path: &str) -> bool {
-    path == "~" || path.starts_with("~/")
-}
-
-/// Whether the path starts at the root of the machine, in one of the folders that stand there.
-fn is_on_machine(path: &str) -> bool {
-    path == "/"
-        || path.strip_prefix('/').is_some_and(|rest| {
-            let first = rest.trim_start_matches('/').split('/').next().unwrap_or_default();
-
-            MACHINE_ROOTS.contains(&first)
-        })
 }
 
 fn goes_up(path: &str) -> bool {

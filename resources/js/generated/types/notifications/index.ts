@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type AutomatedNoticeData = {
 readonly text: string,
 };
@@ -72,11 +72,8 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleExtensions?: ReaderTitleExtensionData[],
 readonly image: string | null,
 };
 export type NotificationResource = {
@@ -92,9 +89,16 @@ readonly updatedAt: string,
 };
 export type NotificationShowPage = {
 reader: RecordReaderData,
+recordSettings: ReaderSettingData[],
+recordActions: ReaderActionsData,
+recordOwners: ReaderAdditionData,
+recordAdditions: ReaderAdditionData,
+recordMarks: ReaderTitleExtensionData[],
+recordComments: ReaderAdditionData,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -108,6 +112,7 @@ export type NotificationsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -120,6 +125,7 @@ export type NotificationsPageLayout = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,

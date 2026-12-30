@@ -3,7 +3,12 @@ import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import type { ArtifactHeadData, ArtifactLineData, ArtifactReviewData, ReleaseWordsData } from "@generated/types/artifacts";
+import type {
+    ArtifactHeadData,
+    ArtifactLineData,
+    ArtifactReviewData,
+    ReleaseWordsData,
+} from "@generated/types/artifacts";
 import type { ReaderTitleExtensionData } from "@generated/types/core";
 import { dateTime } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -67,7 +72,13 @@ function prepare(replaces: string | null = null): void {
                     <p v-if="review.linkEndsAt" class="m-0 text-text-2">
                         {{ translate("artifacts.frontend.review.link_ends", { date: dateTime(review.linkEndsAt) }) }}
                     </p>
+                    <p v-else-if="review.isEndedByUpdate" class="m-0 text-text-2" data-link-ended-by-update>
+                        {{ translate("artifacts.frontend.review.ended_by_update") }}
+                    </p>
                     <p v-else class="m-0 text-text-2">{{ translate("artifacts.frontend.review.no_link") }}</p>
+                    <p v-if="review.limitResetsAt" class="m-0 text-text-2">
+                        {{ translate("artifacts.frontend.review.limit", { date: dateTime(review.limitResetsAt) }) }}
+                    </p>
                 </div>
                 <template v-if="review.address">
                     <template v-if="own?.state === 'ready'">

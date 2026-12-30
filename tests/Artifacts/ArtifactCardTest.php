@@ -12,7 +12,7 @@ use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Tests\Support\SeedsArtifacts;
+use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Http\Resolvers\DockItemCardReader;
@@ -30,6 +30,7 @@ use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TagUseReader;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -38,8 +39,8 @@ use Tests\Support\EngineTestCase;
 final class ArtifactCardTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use PublishesArtifacts;
     use SeedsAccounts;
-    use SeedsArtifacts;
     use SeedsDockItems;
     use SeedsInbox;
 
@@ -47,6 +48,8 @@ final class ArtifactCardTest extends EngineTestCase
 
     public function test_a_second_person_in_the_chat_gets_it_without_being_shared(): void
     {
+        Storage::fake('artifacts');
+
         $first = $this->actor();
         $agent = $this->agentActor();
         $second = $this->newActor();
@@ -55,6 +58,8 @@ final class ArtifactCardTest extends EngineTestCase
 
         $artifact = $this->artifactOf($agent, self::TITLE);
         $record = RecordReference::to(Artifact::class, $artifact->id);
+
+        $this->publishScreen($agent, $artifact->id, 0);
 
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record->toText()], ['checkout'])));
 
@@ -71,6 +76,27 @@ final class ArtifactCardTest extends EngineTestCase
 
         $this->assertStringNotContainsString($artifact->id, $line);
         $this->assertSame(0, Notification::query()->count());
+    }
+
+    public function test_it_is_docked_with_its_first_version_and_not_again_with_the_next(): void
+    {
+        Storage::fake('artifacts');
+
+        $agent = $this->agentActor();
+        $inboxId = $this->openInbox('Shop', [$this->actor(), $agent])->id;
+        $this->workInRun($agent, $inboxId);
+
+        $artifactId = $this->artifactOf($agent, self::TITLE)->id;
+
+        $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
+
+        $this->publishScreen($agent, $artifactId, 0);
+
+        $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
+
+        $this->publishScreen($agent, $artifactId, 1);
+
+        $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
     }
 
     public function test_twenty_cards_are_read_with_the_queries_of_one(): void
@@ -90,6 +116,43 @@ final class ArtifactCardTest extends EngineTestCase
 
         $this->assertCount(20, $cards->cardsOf($records));
         $this->assertSame(count($one), count($all));
+    }
+
+    public function test_a_card_folds_open_to_previews_once_the_artifact_has_a_version(): void
+    {
+        Storage::fake('artifacts');
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $empty = $this->artifactOf($agent, 'Empty')->id;
+        $published = $this->artifactOf($agent, 'Screens')->id;
+
+        $this->publishScreen($agent, $published, 0);
+
+        $cards = $this->app->make(RecordCardRegistry::class)->cardsOf([
+            RecordReference::to(Artifact::class, $empty),
+            RecordReference::to(Artifact::class, $published),
+        ]);
+        $byTitle = array_column(array_map(static fn ($card): array => $card->toArray(), $cards), null, 'title');
+
+        $this->assertArrayNotHasKey('body', $byTitle['Empty']);
+        $this->assertSame('exports/ArtifactCardBody', $byTitle['Screens']['body']['path']);
+        $this->assertSame($published, $byTitle['Screens']['artifactId']);
+    }
+
+    /**
+     * Publishes a next version of one screen.
+     */
+    private function publishScreen(Actor $agent, string $artifactId, int $basedOn): void
+    {
+        $this->publish($agent, $artifactId, $basedOn, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => "<h1>Orders {$basedOn}</h1>",
+            ],
+        ]);
     }
 
     /**

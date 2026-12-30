@@ -1,5 +1,5 @@
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
 wordsOffers: WordsOfferData[],
@@ -922,6 +922,7 @@ addHref: string,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,

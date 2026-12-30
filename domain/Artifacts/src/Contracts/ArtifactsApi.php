@@ -25,7 +25,7 @@ interface ArtifactsApi extends DomainApi
     /**
      * The links the filters keep, each as the id of its artifact, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  ArtifactLinkFilters  $filters
      * @param  ResultFormat<TResult>  $format

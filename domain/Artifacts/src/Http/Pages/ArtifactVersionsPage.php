@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Http\Data\EditorVersionData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactHeaderEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
 use Domain\Artifacts\Http\Middleware\KeepScreenPageApart;
@@ -41,7 +41,7 @@ final class ArtifactVersionsPage extends ArtifactPageLayout
     public LiveProp|ClosureLazy|array $versions {
         get => $this->followed(
             fn (): array => $this->reader->versionsOf($this->request->record()),
-            [ArtifactEvent::class],
+            [ArtifactHeaderEvent::class],
         );
     }
 

@@ -50,6 +50,7 @@ start_copy() {
         "CREATE DATABASE \"$database\" OWNER \"$user\" TEMPLATE template0" \
         "CREATE DATABASE \"${database}_shell\" OWNER \"$user\" TEMPLATE template0" || return 1
     add_hooks_user "$COPY_ADMIN" "$database" "$(print_try_name db)" || return 1
+    add_viewer_users "$COPY_ADMIN" "$(print_try_name db)" || return 1
     print_dump "$backup" |
         docker exec -i "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" > /dev/null ||
         return 1

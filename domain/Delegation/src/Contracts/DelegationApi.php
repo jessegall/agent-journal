@@ -42,4 +42,28 @@ interface DelegationApi extends DomainApi
         Option $task = new None(),
         Option $requestKey = new None(),
     ): DispatchedAgentData;
+
+    /**
+     * Dispatches work from an event or job using the named parent's permissions, account access and place.
+     *
+     * @param  string  $parentActorId
+     * @param  string  $profileId
+     * @param  string  $role
+     * @param  string  $work
+     * @param  string  $requestKey  a stable key that finds the first dispatch for this parent, across runs
+     * @param  Option<string>  $model
+     * @param  Option<string>  $effort
+     * @param  Option<string>  $task
+     * @return DispatchedAgentData
+     */
+    public function dispatchFor(
+        string $parentActorId,
+        string $profileId,
+        string $role,
+        string $work,
+        string $requestKey,
+        Option $model = new None(),
+        Option $effort = new None(),
+        Option $task = new None(),
+    ): DispatchedAgentData;
 }

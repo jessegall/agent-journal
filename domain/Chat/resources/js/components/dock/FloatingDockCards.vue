@@ -5,7 +5,7 @@ import { usePage } from "@inertiajs/vue3";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
-import { useTabReads } from "../../composables/useTabReads";
+import { useTabReads } from "@shared/useTabReads";
 import type { DockItemData, FloatingDockItemsPropsData } from "@generated/types/chat";
 import { useMediaMatch } from "@shared/useMediaMatch";
 

@@ -47,7 +47,7 @@ final readonly class RecordFinder
     /**
      * The names that stand for words in a form, though an address names a record so too.
      */
-    private const array WORDS = ['text', 'value'];
+    private const array WORDS = ['start', 'text', 'value'];
 
     /**
      * What stands before the name of a command, a tool or an endpoint where a valid input for it is noted.

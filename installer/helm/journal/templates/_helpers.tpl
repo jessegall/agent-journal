@@ -42,6 +42,8 @@ priorityClassName: {{ . | quote }}
 {{/* Every connection between the journal's own pods: from, to and port, each allowed at both ends. */}}
 {{- define "journal.connections" -}}
 {{- $connections := list
+  (dict "name" "web-viewer" "from" "web" "to" "artifact-viewer" "port" 54718)
+  (dict "name" "viewer-postgres" "from" "artifact-viewer" "to" "postgres" "port" 5432)
   (dict "name" "web-journal" "from" "web" "to" "journal" "port" 54706)
   (dict "name" "web-app" "from" "web" "to" "app" "port" 54706)
   (dict "name" "web-hooks" "from" "web" "to" "hooks" "port" 54711)
@@ -62,7 +64,7 @@ priorityClassName: {{ . | quote }}
   (dict "name" "app-redis" "from" "app" "to" "redis" "port" 6379)
   (dict "name" "web-reverb" "from" "web" "to" "reverb" "port" 54705)
   (dict "name" "journal-web" "from" "journal" "to" "web" "port" 54700)
-  (dict "name" "journal-tunnel" "from" "journal" "to" "web" "port" 54707)
+  (dict "name" "tunnel-web" "from" "tunnel" "to" "web" "port" 54707)
   (dict "name" "journal-signals" "from" "journal" "to" "web" "port" 6379)
   (dict "name" "journal-reverb" "from" "journal" "to" "reverb" "port" 54705)
   (dict "name" "journal-postgres" "from" "journal" "to" "postgres" "port" 5432)
@@ -151,6 +153,7 @@ priorityClassName: {{ . | quote }}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
     {{- if eq .name "background" }}
     - {name: installation-data, subPath: tunnel-switch, mountPath: /app/storage/installation/tunnel-switch}
+    - {name: work-data, subPath: tunnel-control, mountPath: /run/journal-tunnel, readOnly: true}
     {{- end }}
     {{- if eq .name "signal-listener" }}
     - {name: signals-key, mountPath: /run/journal-signals, readOnly: true}
@@ -209,6 +212,8 @@ priorityClassName: {{ . | quote }}
     {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" "artifact-releases" }}
     - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
     {{- end }}
+    # When a link reaches a limit of the viewer, which the app shows.
+    - {name: work-data, subPath: artifact-viewer, mountPath: /srv/journal/artifact-viewer, readOnly: true}
 {{- end }}
 
 {{/* The runtime pod answers while the app deployment starts. After handover only the ready new release answers. */}}

@@ -73,6 +73,33 @@ final class ModelQuestionsTest extends EngineTestCase
         $this->assertDatabaseHas('task_logs', ['text' => $line]);
     }
 
+    public function test_a_task_reference_keeps_its_type_when_the_agent_assigns_it(): void
+    {
+        [$parent, $child] = $this->familyOn('gpt-6.2-sol');
+        $task = $this->taskOf($parent, 'Read the routes', 2);
+        $id = (string) Str::freezeUlids();
+        $arguments = [
+            'task' => "task:{$task->id}",
+            'holder' => $child->id,
+        ];
+
+        $this->asActor($parent, static fn () => JournalServer::tool(AssignTaskTool::class, $arguments)
+            ->assertHasNoErrors()
+            ->assertSee("\"confirm\":\"{$id}\""));
+
+        Str::createUlidsNormally();
+
+        $this->asActor($parent, static fn () => JournalServer::tool(ConfirmTool::class, [
+            'id' => $id,
+            'answer' => self::REASON,
+        ])->assertHasNoErrors());
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'holder_actor_id' => $child->actorId,
+        ]);
+    }
+
     public function test_a_model_of_claude_asks_the_same_way(): void
     {
         [$parent, $child] = $this->familyOn('gpt-6-luna', $this->claudeAgentOn('opus'));
@@ -168,10 +195,10 @@ final class ModelQuestionsTest extends EngineTestCase
     {
         Queue::fake();
 
-        $account = $this->heldAccount(new ClaudeAccountProvider(), 'Claude');
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Claude');
         $data = CreateAgentData::new(driver: TerminalDriver::class, model: $model, effort: 'low');
 
-        return $this->dispatch(new CreateAgentCommand($account, $data));
+        return $this->dispatch(new CreateAgentCommand($accountId, $data));
     }
 
     /**

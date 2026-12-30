@@ -40,7 +40,7 @@ interface InboxesApi extends ResourceApi
     /**
      * The members the filters keep, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  InboxMemberFilters  $filters
      * @param  ResultFormat<TResult>  $format
@@ -98,7 +98,7 @@ interface InboxesApi extends ResourceApi
     /**
      * The messages with what they say, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  MessageFilters  $filters
      * @param  ResultFormat<TResult>  $format
@@ -216,7 +216,7 @@ interface InboxesApi extends ResourceApi
     /**
      * The files that fit the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  UploadFilters  $filters
      * @param  ResultFormat<TResult>  $format

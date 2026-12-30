@@ -4,50 +4,34 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
-use App\Engine\Options\Option;
-use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListSearchData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\SystemLogData;
-use App\Http\Data\SystemLogItemData;
 use App\Http\Filters\SystemLogFilter;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\ListPageAddress;
 use Override;
 
 /**
- * The newest entries of the system log that the filter and the search leave.
+ * The filters and the search of the system log, and its words.
  *
  * @implements PageResolver<SystemLogData>
  */
-#[ReadsWholeTable('a settings page that searches a log pruned to a set number of rows', ['system_log_entries'])]
 final readonly class SystemLogDataResolver implements PageResolver
 {
-    /**
-     * How many entries the section shows.
-     */
-    private const int SHOWN_ENTRIES = 200;
-
     public function __construct(private ListPageAddress $list) {}
 
     /**
-     * The entries, the one logged last first.
+     * What stands around the entries, for the address the page is at.
      */
     #[Override]
     public function resolve(): SystemLogData
     {
-        $query = SystemLogEntry::query()->newestFirst()->containingWords($this->list->searchWords());
-
-        $this->chosenFilter()->filter($query);
-
-        $items = $query->limit(self::SHOWN_ENTRIES)->get()->map(self::itemOf(...));
         $isNarrowed = $this->list->listValues() !== [];
         $emptyText = $isNarrowed ? 'no_match' : 'empty_text';
 
         return SystemLogData::from([
-            'items' => $items->values()->all(),
             'filters' => $this->filters(),
             'severityLabel' => __('core.pages.settings.system_log.severity_label'),
             'messageLabel' => __('core.pages.settings.system_log.message_label'),
@@ -55,24 +39,6 @@ final readonly class SystemLogDataResolver implements PageResolver
             'timeLabel' => __('core.pages.settings.system_log.time_label'),
             'emptyText' => __("core.pages.settings.system_log.{$emptyText}"),
         ]);
-    }
-
-    /**
-     * The entry as a line of the log.
-     */
-    private static function itemOf(SystemLogEntry $entry): SystemLogItemData
-    {
-        return SystemLogItemData::from($entry->asResource());
-    }
-
-    /**
-     * The filter the address names, or the one that shows everything.
-     */
-    private function chosenFilter(): SystemLogFilter
-    {
-        return $this->list->filterValue()
-            ->flatMap(static fn (string $value): Option => Option::fromValue(SystemLogFilter::tryFrom($value)))
-            ->getOrElse(SystemLogFilter::All);
     }
 
     /**
@@ -98,6 +64,6 @@ final readonly class SystemLogDataResolver implements PageResolver
     {
         $href = $this->list->linkWith([ListPageAddress::FILTER => $filter->value]);
 
-        return PageLinkData::of($filter->label(), $href, $this->chosenFilter()->is($filter));
+        return PageLinkData::of($filter->label(), $href, SystemLogFilter::chosenAt($this->list)->is($filter));
     }
 }

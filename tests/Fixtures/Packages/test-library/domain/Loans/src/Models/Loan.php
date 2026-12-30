@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans\Models;
+namespace Acme\TestLibrary\Loans\Models;
 
+use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Data\LoanListItemData;
+use Acme\TestLibrary\Loans\Events\LoanCreated;
+use Acme\TestLibrary\Loans\Events\LoanEvent;
+use Acme\TestLibrary\Loans\Resources\LoanResource;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
@@ -15,11 +20,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use TestLibrary\Loans\Data\CreateLoanData;
-use TestLibrary\Loans\Data\LoanListItemData;
-use TestLibrary\Loans\Events\LoanCreated;
-use TestLibrary\Loans\Events\LoanEvent;
-use TestLibrary\Loans\Resources\LoanResource;
 
 /**
  * A loan.

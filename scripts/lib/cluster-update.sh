@@ -21,7 +21,7 @@ run_cluster_update() {
     key=$(read_github_key) || key=
     build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
-    write_connection_keys "$namespace" "$work" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    { write_connection_keys "$namespace" "$work" && write_viewer_keys "$namespace" "$work"; } || fail "$(print_text install.cluster_refused namespace "$namespace")"
     values=$(prepare_cluster_values "$release" "$namespace" "$registry" "$commit" "$address")
     keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
     # Without its database the journal runs no work and cannot say so.
@@ -113,6 +113,7 @@ restore_cluster_dump() {
     {
         print_empty_schema
         print_dump "$2"
+        print_link_clearing
     } | ask_cluster_database "$1" -q -1 > /dev/null
 }
 
@@ -121,6 +122,7 @@ print_empty_schema() {
     cat << 'SQL'
 SET lock_timeout = '60s';
 SET client_min_messages = warning;
+DROP SCHEMA IF EXISTS artifact_viewer CASCADE;
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public AUTHORIZATION pg_database_owner;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -149,7 +151,8 @@ keep_cluster_service_images() {
     [ -n "$keep" ] || return 0
     printf '%s\n' "$keep" > "$4"
 
-    if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile installer/helm/journal/files/Caddyfile; then
+    if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile .docker/web/ArtifactViewCaddyfile \
+        .docker/web/artifact-view.html installer/helm/journal/files/Caddyfile; then
         web=$(printf '%s\n' "$keep" | jq -r '.web // empty')
     fi
     if cluster_files_match "$1" .docker/app/Dockerfile composer.lock config/reverb.php routes/channels.php; then
@@ -225,7 +228,9 @@ back_up_cluster_database() {
     file=$2/$(date +%Y%m%d-%H%M%S)-$3.sql
     mkdir -p "$2" || return 1
     print_text update.backing_up file "$file"
-    kubectl -n "$1" exec postgres-0 -- pg_dump -U postgres -d journal > "$file" || {
+    # The options are words of their own.
+    # shellcheck disable=SC2086
+    kubectl -n "$1" exec postgres-0 -- pg_dump -U postgres -d journal $DUMP_WITHOUT_LINKS > "$file" || {
         rm -f -- "$file"
         return 1
     }
@@ -413,7 +418,7 @@ abort_cluster_update() {
 #   remove_cluster_images <commit> <registry> <context>
 remove_cluster_images() {
     local image tag previous=${5:-}
-    for image in app credentials web hooks; do
+    for image in app credentials web hooks tunnel artifact-viewer; do
         tag=$2/$image:$1
         keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
     done

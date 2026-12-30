@@ -141,8 +141,10 @@ final readonly class HookProtocol extends JsonHookProtocol
         'MultiEdit' => ToolType::Write,
         'NotebookEdit' => ToolType::Write,
         'Bash' => ToolType::Shell,
+        'Monitor' => ToolType::Shell,
         'Task' => ToolType::Agent,
         'Agent' => ToolType::Agent,
+        'Workflow' => ToolType::Agent,
         'Skill' => ToolType::Skill,
     ];
 
@@ -151,6 +153,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     protected const array TOOL_DETAILS = [
         'Bash' => 'command',
+        'Monitor' => 'command',
         'Read' => 'file_path',
         'Write' => 'file_path',
         'Edit' => 'file_path',

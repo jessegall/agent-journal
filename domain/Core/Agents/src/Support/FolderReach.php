@@ -7,8 +7,11 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\PrivatePathRule;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
+use App\Engine\Shell\Scripts\ScriptPath;
 use Closure;
 
 /**
@@ -67,8 +70,17 @@ final readonly class FolderReach
     ) {}
 
     /**
-     * The reach of a child agent whose shell stands in the folder: the whole folder it works in, or only this one when
-     * it lies outside that.
+     * The option of git that names the folder it runs in.
+     */
+    private const string GIT_FOLDER = '-C';
+
+    /**
+     * The command that gives names to another one.
+     */
+    private const string HANDS_ON = 'xargs';
+
+    /**
+     * The reach of a child agent whose shell stands in the folder: the whole folder it works in, wherever that is.
      *
      * @param  string  $currentFolder
      * @param  list<string>  $driverCaches
@@ -77,9 +89,7 @@ final readonly class FolderReach
      */
     public static function from(string $currentFolder, array $driverCaches = [], Option $workFolder = new None()): self
     {
-        $folder = $workFolder
-            ->filter(self::contains(?, $currentFolder))
-            ->getOrElse($currentFolder);
+        $folder = $workFolder->getOrElse($currentFolder);
 
         return new self($folder, $currentFolder, $driverCaches);
     }
@@ -96,31 +106,36 @@ final readonly class FolderReach
 
     /**
      * The paths of the line outside the folder, as the line wrote them, without those the child agent may read there.
-     * Of a command that runs in such a folder outside, each word is read as a path in it.
+     * Of a command that runs in such a folder outside, each word is read as a path in it. A private path is
+     * named whole.
      *
      * @param  ShellLine  $line
      * @param  Closure(string): bool  $isReadable  whether the child agent may read the full path outside
+     * @param  Closure(string): bool  $isPrivate  whether a full path is private
+     * @param  bool  $readsAll  whether the line only reads and the child agent may read everything that is not private
      * @return list<string>
      */
-    public function outsideOf(ShellLine $line, Closure $isReadable): array
+    public function outsideOf(ShellLine $line, Closure $isReadable, Closure $isPrivate, bool $readsAll = false): array
     {
         if ($line->outcome->is(LineOutcome::Unsupported)) {
-            return $this->writtenOutside($line->source, $isReadable);
+            return $this->writtenOutside($line->source, $isReadable, $isPrivate);
         }
 
         $outside = [];
-        $resolved = LineVariableResolver::resolve($line);
-        $folders = LineFolderReader::read($resolved, $this->currentFolder);
 
-        foreach ($resolved->segments as $index => $segment) {
-            $words = PathWordReader::read($segment);
-            $outside = [...$outside, ...$this->outsideAmong($words, $folders[$index], $isReadable)];
+        foreach ($this->commandsOf($line) as [$words, $folder]) {
+            $found = $this->outsideAmong($words, $folder, $isReadable, $readsAll, $isPrivate);
+            $outside = [...$outside, ...$found];
         }
 
         // What stands after a group of commands opens before the group runs, in a folder the line stood in by then.
+        $resolved = LineVariableResolver::resolve($line);
+        $folders = LineFolderReader::read($resolved, $this->currentFolder);
+
         foreach (PathWordReader::targetsOf($resolved->compoundRedirects) as $target) {
             foreach (array_unique([$this->currentFolder, ...$folders]) as $folder) {
-                $outside = [...$outside, ...$this->outsideAmong([$target], $folder, $isReadable)];
+                $found = $this->outsideAmong([$target], $folder, $isReadable, $readsAll, $isPrivate);
+                $outside = [...$outside, ...$found];
             }
         }
 
@@ -128,22 +143,208 @@ final readonly class FolderReach
     }
 
     /**
-     * The files outside the folder, as they were named, without those the child agent may open there. One without a
-     * full path is read from the folder the child agent stands in.
+     * The folders whose whole contents a command of the line would go through, where that is not allowed.
+     *
+     * @param  ShellLine  $line
+     * @param  Closure(string): bool  $isReadable
+     * @param  bool  $readsAll
+     * @return list<string>
+     */
+    public function walkedOutside(ShellLine $line, Closure $isReadable, bool $readsAll): array
+    {
+        if ($line->outcome->is(LineOutcome::Unsupported)) {
+            return [];
+        }
+
+        $resolved = LineVariableResolver::resolve($line);
+        $isHandedOn = array_any(
+            $resolved->segments,
+            static fn (CommandSegment $segment): bool => $segment->programName()->select(self::HANDS_ON)->isDefined(),
+        );
+        $walked = [];
+
+        foreach ($this->commandsOf($line) as [$words, $folder, $segment]) {
+            if (! FolderWalkReader::walks($segment, $isHandedOn)) {
+                continue;
+            }
+
+            array_push($walked, ...$this->walkedBy($words, $folder, $isReadable, $readsAll));
+        }
+
+        return array_values(array_unique($walked));
+    }
+
+    /**
+     * The path as it was named, when going through it is not allowed; empty when it is.
+     *
+     * @param  string  $name
+     * @param  string  $path  the full path
+     * @param  Closure(string): bool  $isReadable
+     * @return list<string>
+     */
+    public function walkOf(string $name, string $path, Closure $isReadable): array
+    {
+        if (self::contains($this->folder, $path)) {
+            return [];
+        }
+
+        $isAllowed = ! PrivatePathRule::holdsSignIns($path) && ($this->mayReach($path) || $isReadable($path));
+
+        return $isAllowed ? [] : [$name];
+    }
+
+    /**
+     * Whether the folder a tool stands in is closed to the child agent, as any other path may be.
+     *
+     * @param  string  $folder
+     * @param  Closure(string): bool  $isOpen
+     * @return bool
+     */
+    public function isClosedFolder(string $folder, Closure $isOpen): bool
+    {
+        return $this->isClosed($this->wholeOf($folder), $isOpen);
+    }
+
+    /**
+     * The full path of a file a tool names, one without it read from the folder the child agent stands in.
+     */
+    public function pathOf(string $file): string
+    {
+        $isWhole = str_starts_with($file, '/') || $this->isFromHome($file);
+
+        return $this->wholeOf($isWhole ? $file : "{$this->currentFolder}/{$file}");
+    }
+
+    /**
+     * The files outside the folder, as they were named, without those the child agent may open there. A private one is
+     * named whole too, and so is the folder the child agent stands in when that lies outside.
      *
      * @param  list<string>  $files
      * @param  Closure(string): bool  $isOpen  whether the child agent may open the full path outside
+     * @param  Closure(string): bool  $isPrivate  whether a full path is private
      * @return list<string>
      */
-    public function filesOutside(array $files, Closure $isOpen): array
+    public function filesOutside(array $files, Closure $isOpen, Closure $isPrivate): array
     {
-        return array_values(array_filter($files, function (string $file) use ($isOpen): bool {
-            $isWhole = str_starts_with($file, '/') || self::isFromHome($file);
-            $named = $isWhole ? $file : "{$this->currentFolder}/{$file}";
-            $path = $this->wholeOf($named);
+        $outside = [];
 
-            return ! $this->mayReach($path) && ! $isOpen($path);
-        }));
+        foreach ([...$files, $this->currentFolder] as $file) {
+            $path = $this->pathOf($file);
+
+            if ($this->isClosed($path, $isOpen)) {
+                array_push($outside, ...$this->namesOf($file, $path, $isPrivate));
+            }
+        }
+
+        return array_values(array_unique($outside));
+    }
+
+    /**
+     * The words of each command of the line with the folder it runs in; a git with -C runs what follows in that folder.
+     *
+     * @param  ShellLine  $line
+     * @return list<array{list<string>, string, CommandSegment}>
+     */
+    private function commandsOf(ShellLine $line): array
+    {
+        $resolved = LineVariableResolver::resolve($line);
+        $folders = LineFolderReader::read($resolved, $this->currentFolder);
+        $commands = [];
+
+        foreach ($resolved->segments as $index => $segment) {
+            $words = PathWordReader::read($segment);
+            $folder = $folders[$index];
+            $place = array_search(self::GIT_FOLDER, $words, true);
+
+            if ($segment->programName()->select('git')->isEmpty() || $place === false || ! isset($words[$place + 1])) {
+                $commands[] = [$words, $folder, $segment];
+
+                continue;
+            }
+
+            $inside = ScriptPath::from($words[$place + 1], new Some($folder));
+            $commands[] = [array_slice($words, 0, $place + 2), $folder, $segment];
+            $commands[] = [array_slice($words, $place + 2), $inside, $segment];
+        }
+
+        return $commands;
+    }
+
+    /**
+     * The folders one command goes through where that is not allowed: each path it names, or else the one it runs in.
+     *
+     * @param  list<string>  $words
+     * @param  string  $folder
+     * @param  Closure(string): bool  $isReadable
+     * @param  bool  $readsAll
+     * @return list<string>
+     */
+    private function walkedBy(array $words, string $folder, Closure $isReadable, bool $readsAll): array
+    {
+        $runsOutside = $this->runsOutside($folder, $isReadable, $readsAll);
+        $walked = [];
+        $isNamed = false;
+
+        foreach ($words as $word) {
+            foreach ($this->pathIn($word, $folder, $runsOutside) as $path) {
+                $isNamed = true;
+                array_push($walked, ...$this->walkOf($word, $path, $isReadable));
+            }
+        }
+
+        if ($isNamed) {
+            return $walked;
+        }
+
+        return $this->walkOf($folder, $this->wholeOf($folder), $isReadable);
+    }
+
+    /**
+     * Whether each word of a command in the folder is read as a path in it, as the folder lies outside.
+     *
+     * @param  string  $folder
+     * @param  Closure(string): bool  $isReadable
+     * @param  bool  $readsAll
+     * @return bool
+     */
+    private function runsOutside(string $folder, Closure $isReadable, bool $readsAll): bool
+    {
+        $path = $this->wholeOf($folder);
+
+        if (! self::contains($this->folder, $path) && PrivatePathRule::holdsSignIns($path)) {
+            return true;
+        }
+
+        return ! $this->mayReach($path) && ($readsAll || $isReadable($path));
+    }
+
+    /**
+     * Whether the full path is closed to the child agent: outside what it may reach, or a sign-in outside its folder.
+     *
+     * @param  string  $path
+     * @param  Closure(string): bool  $isOpen
+     * @return bool
+     */
+    private function isClosed(string $path, Closure $isOpen): bool
+    {
+        if (self::contains($this->folder, $path)) {
+            return false;
+        }
+
+        return PrivatePathRule::isSignIn($path) || (! $this->mayReach($path) && ! $isOpen($path));
+    }
+
+    /**
+     * The word that named a closed path, with the path itself when only that shows it is private.
+     *
+     * @param  string  $word
+     * @param  string  $path
+     * @param  Closure(string): bool  $isPrivate
+     * @return list<string>
+     */
+    private function namesOf(string $word, string $path, Closure $isPrivate): array
+    {
+        return $isPrivate($path) && ! $isPrivate($word) ? [$word, $path] : [$word];
     }
 
     /**
@@ -152,18 +353,27 @@ final readonly class FolderReach
      *
      * @param  string  $source
      * @param  Closure(string): bool  $isReadable
+     * @param  Closure(string): bool  $isPrivate
      * @return list<string>
      */
-    private function writtenOutside(string $source, Closure $isReadable): array
+    private function writtenOutside(string $source, Closure $isReadable, Closure $isPrivate): array
     {
         $home = preg_quote($this->home(), '#');
+        $user = preg_quote($this->user(), '#');
 
-        preg_match_all("#(?<![^\\s'\"=:;|&<>(])(?:~|{$home})/[^\\s'\"`;|&<>()$]+#", $source, $found);
+        preg_match_all("#(?<![^\\s'\"=:;|&<>(])(?:~(?:{$user})?|{$home})/[^\\s'\"`;|&<>()$]+#", $source, $found);
 
-        return array_values(array_unique(array_filter(
-            $found[0],
-            fn (string $path): bool => ! $this->mayReach($this->wholeOf($path)) && ! $isReadable($this->wholeOf($path)),
-        )));
+        $outside = [];
+
+        foreach ($found[0] as $word) {
+            $path = $this->wholeOf($word);
+
+            if ($this->isClosed($path, $isReadable)) {
+                array_push($outside, ...$this->namesOf($word, $path, $isPrivate));
+            }
+        }
+
+        return array_values(array_unique($outside));
     }
 
     /**
@@ -172,18 +382,24 @@ final readonly class FolderReach
      * @param  list<string>  $words
      * @param  string  $folder  the folder the command runs in
      * @param  Closure(string): bool  $isReadable
+     * @param  bool  $readsAll
+     * @param  Closure(string): bool  $isPrivate
      * @return list<string>
      */
-    private function outsideAmong(array $words, string $folder, Closure $isReadable): array
-    {
-        $wholeFolder = $this->wholeOf($folder);
-        $runsOutside = ! $this->mayReach($wholeFolder) && $isReadable($wholeFolder);
+    private function outsideAmong(
+        array $words,
+        string $folder,
+        Closure $isReadable,
+        bool $readsAll,
+        Closure $isPrivate,
+    ): array {
+        $runsOutside = $this->runsOutside($folder, $isReadable, $readsAll);
         $outside = [];
 
         foreach ($words as $word) {
             foreach ($this->pathIn($word, $folder, $runsOutside) as $path) {
-                if (! $this->mayReach($path) && ! $isReadable($path)) {
-                    $outside[] = $word;
+                if ($this->isClosed($path, $isReadable)) {
+                    array_push($outside, ...$this->namesOf($word, $path, $isPrivate));
                 }
             }
         }
@@ -207,14 +423,10 @@ final readonly class FolderReach
             $value = substr($word, strpos($word, '=') + 1);
         }
 
-        if (self::isFromHome($value)) {
-            return new Some($this->wholeOf($value));
-        }
+        // A brace can stand for a path from the home folder.
+        $isBraced = str_contains($value, '{~/') || str_contains($value, ',~/');
 
-        $isComputerPath = str_starts_with($value, '/')
-            && ($value === '/' || in_array(explode('/', ltrim($value, '/'))[0], self::COMPUTER_ROOTS, true));
-
-        if ($isComputerPath) {
+        if ($isBraced || $this->isFromHome($value) || $this->isOnMachine($value)) {
             return new Some($this->wholeOf($value));
         }
 
@@ -228,11 +440,46 @@ final readonly class FolderReach
     }
 
     /**
-     * Whether the path starts at the home folder, as ~ does.
+     * Whether the path starts at the root of the machine, in one of the folders that stand there.
      */
-    private static function isFromHome(string $path): bool
+    private function isOnMachine(string $path): bool
     {
-        return $path === '~' || str_starts_with($path, '~/');
+        if ($path === '/') {
+            return true;
+        }
+
+        if (! str_starts_with($path, '/')) {
+            return false;
+        }
+
+        $steps = array_filter(explode('/', $path), static fn (string $step): bool => $step !== '' && $step !== '.');
+        $first = array_first($steps) ?? '';
+        $isHome = self::contains(strtolower($this->home()), strtolower(self::normalized($path)));
+
+        return in_array($first, self::COMPUTER_ROOTS, true) || $isHome;
+    }
+
+    /**
+     * Whether the path starts at a home folder, as ~ and ~ada do.
+     */
+    private function isFromHome(string $path): bool
+    {
+        if (! str_starts_with($path, '~')) {
+            return false;
+        }
+
+        $user = explode('/', substr($path, 1), 2)[0];
+        $isName = preg_match('/^[\p{L}_]/u', $user) === 1;
+
+        return $user === '' || $user === $this->user() || ($isName && str_contains($path, '/'));
+    }
+
+    /**
+     * The name of the user of the home folder.
+     */
+    private function user(): string
+    {
+        return basename($this->home());
     }
 
     /**
@@ -248,11 +495,29 @@ final readonly class FolderReach
      */
     public function wholeOf(string $path): string
     {
-        if (self::isFromHome($path)) {
-            return self::normalized($this->home().substr($path, 1));
+        if (! $this->isFromHome($path)) {
+            return $this->withOwnHome(self::normalized($path));
         }
 
-        return self::normalized($path);
+        [$user, $inside] = array_pad(explode('/', substr($path, 1), 2), 2, '');
+        $isOwn = $user === '' || $user === $this->user();
+        $home = $isOwn ? $this->home() : dirname($this->home())."/{$user}";
+
+        return $this->withOwnHome(self::normalized("{$home}/{$inside}"));
+    }
+
+    /**
+     * The path with its home folder written as the machine does, as another spelling opens the same files.
+     */
+    private function withOwnHome(string $path): string
+    {
+        $home = $this->home();
+
+        if (! self::contains(strtolower($home), strtolower($path))) {
+            return $path;
+        }
+
+        return $home.substr($path, strlen($home));
     }
 
     /**

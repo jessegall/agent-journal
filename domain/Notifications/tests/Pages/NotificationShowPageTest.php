@@ -7,13 +7,16 @@ namespace Domain\Notifications\Tests\Pages;
 use App\Http\Support\SafeMarkdown;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(NotificationShowPage::class)]
 final class NotificationShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsNotifications;
 
     public function test_the_notification_shows_beside_the_list_with_the_name_of_who_it_is_for(): void
@@ -29,7 +32,10 @@ final class NotificationShowPageTest extends EngineTestCase
             ->missing('reader.state')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf($notification->text))
             ->where('reader.fields', [])
-            ->where('reader.menu.groups.0.items.0.label', __('notifications.action.label.mark_read')));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', __('notifications.action.label.mark_read'))
+            )));
     }
 
     public function test_an_unknown_notification_is_not_found(): void

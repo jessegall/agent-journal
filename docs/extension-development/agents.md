@@ -12,6 +12,25 @@ An agent is an AI program, such as Claude Code, that works through the journal. 
 
 Start with a tool. Add the rest when you see that agents need it.
 
+## A chat in a separate copy
+
+Pass `project: new Some($projectId)` and `workspace: new Some(WorkspaceMode::Worktree)`
+to `ChatApi::createChat` for an agent on the server. Import `WorkspaceMode` from `Domain\Projects\Enums`.
+The agent gets its own Git worktree. A worktree request requires a project.
+
+Read the agent's copy with `ProjectsApi::findCheckouts(ProjectCheckoutFilters::forActor($chat->agentActorId))`.
+Each checkout gives its `branch` as an option and its `status`, including `Ready` and `Ended`.
+
+Call `ProjectsApi::endCheckout($projectId, $checkoutId)` when the work is done. It returns the ended checkout.
+Cleanup keeps the worktree while it contains unmerged commits or new files.
+
+## Dispatch work from an event or job
+
+Call `DelegationApi::dispatchFor($parentActorId, $profileId, $role, $work, $requestKey)`.
+Use the same key on retry to receive the same child and inbox. The parent must be allowed to dispatch work.
+The child uses the parent's live run or its last saved run to find the place and folder. A reader shares the
+folder and a writer starts a new branch at the parent's commit. The child's reply goes to their shared inbox.
+
 ## A tool that changes something
 
 The tool names a command, and which of its values the agent may give. The journal does the rest: it checks the values,

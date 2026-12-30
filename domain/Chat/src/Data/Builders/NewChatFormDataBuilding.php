@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
-use Domain\Chat\Data\NewChatStartSectionData;
 
 /**
  * Builds a NewChatFormData one value at a time; written by data-builder, do not edit by hand.
@@ -33,28 +32,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function name(mixed $name): self
     {
         return $this->with('name', $name);
-    }
-
-    /**
-     * The builder with the projects set.
-     *
-     * @param  array<mixed>  $projects
-     * @return self
-     */
-    public function projects(array $projects): self
-    {
-        return $this->with('projects', $projects);
-    }
-
-    /**
-     * The builder with the repositories set.
-     *
-     * @param  array<mixed>  $repositories
-     * @return self
-     */
-    public function repositories(array $repositories): self
-    {
-        return $this->with('repositories', $repositories);
     }
 
     /**
@@ -91,17 +68,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the start section set.
-     *
-     * @param  Option<NewChatStartSectionData>|NewChatStartSectionData  $startSection
-     * @return self
-     */
-    public function startSection(mixed $startSection): self
-    {
-        return $this->with('startSection', $startSection);
-    }
-
-    /**
      * The builder with the entries set.
      *
      * @param  array<mixed>  $entries
@@ -132,17 +98,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function sendHref(string $sendHref): self
     {
         return $this->with('sendHref', $sendHref);
-    }
-
-    /**
-     * The builder with the machines set.
-     *
-     * @param  array<mixed>  $machines
-     * @return self
-     */
-    public function machines(array $machines): self
-    {
-        return $this->with('machines', $machines);
     }
 
     /**

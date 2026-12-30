@@ -27,6 +27,11 @@ final readonly class ProcessProgressReader
     private const array STATES_WITH_PERCENTAGE = ['1', '2', '4'];
 
     /**
+     * The state of a program that waits, when it comes without a percentage; with one it pauses a bar.
+     */
+    private const string STATE_WAITING = '4';
+
+    /**
      * The state that takes the bar away.
      */
     private const string STATE_GONE = '0';
@@ -44,11 +49,13 @@ final readonly class ProcessProgressReader
      */
     public function progressIn(string $output): Option
     {
-        if (preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER) > 0) {
+        preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER);
+
+        if (array_any($sequences, self::hasPercentage(...))) {
             return self::progressOfSequences($sequences);
         }
 
-        $lines = preg_split('/[\r\n]+/', $output, flags: PREG_SPLIT_NO_EMPTY) ?: [];
+        $lines = preg_split('/[\r\n]+/', self::workOf($output), flags: PREG_SPLIT_NO_EMPTY) ?: [];
 
         foreach (self::formats() as $format) {
             $percentages = $format->percentagesIn($lines);
@@ -70,6 +77,20 @@ final readonly class ProcessProgressReader
     }
 
     /**
+     * Whether the last sequence says the program waits for something elsewhere; none for output without a sequence.
+     *
+     * @return Option<bool>
+     */
+    public function waitIn(string $output): Option
+    {
+        if (preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER) === 0) {
+            return new None();
+        }
+
+        return new Some(self::isWait(array_last($sequences)));
+    }
+
+    /**
      * The output without the sequences, for who reads it.
      */
     public function withoutSequences(string $output): string
@@ -87,17 +108,71 @@ final readonly class ProcessProgressReader
     {
         $percentages = [];
 
-        foreach ($sequences as $sequence) {
-            if (in_array($sequence[1], self::STATES_WITH_PERCENTAGE, strict: true) && isset($sequence[2])) {
-                $percentages[] = min(100, (int) $sequence[2]);
-            }
+        foreach (array_filter($sequences, self::hasPercentage(...)) as $sequence) {
+            $percentages[] = min(100, (int) $sequence[2]);
         }
 
-        if ($percentages === [] || array_last($sequences)[1] === self::STATE_GONE) {
+        if (array_last($sequences)[1] === self::STATE_GONE) {
             return new None();
         }
 
         return new Some(self::progressOf($percentages));
+    }
+
+    /**
+     * Whether the sequence says how far the command is.
+     *
+     * @param  array<int, string>  $sequence
+     * @return bool
+     */
+    private static function hasPercentage(array $sequence): bool
+    {
+        return in_array($sequence[1], self::STATES_WITH_PERCENTAGE, strict: true) && isset($sequence[2]);
+    }
+
+    /**
+     * Whether the sequence says the program waits.
+     *
+     * @param  array<int, string>  $sequence
+     * @return bool
+     */
+    private static function isWait(array $sequence): bool
+    {
+        return $sequence[1] === self::STATE_WAITING && ! isset($sequence[2]);
+    }
+
+    /**
+     * The output of the work alone: without what was printed while it waited, and without anything before it went on for
+     * the first time.
+     */
+    private static function workOf(string $output): string
+    {
+        preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        $work = '';
+        $from = 0;
+        $isWaiting = false;
+        $hasBegun = false;
+
+        foreach ($sequences as $sequence) {
+            [$found, $at] = $sequence[0];
+            $work .= $isWaiting ? '' : substr($output, $from, $at - $from);
+            $waits = $sequence[1][0] === self::STATE_WAITING && ! isset($sequence[2]);
+
+            if ($isWaiting && ! $waits && ! $hasBegun) {
+                $work = '';
+                $hasBegun = true;
+            }
+
+            $isWaiting = $waits;
+            $from = $at + strlen($found);
+        }
+
+        if (! $isWaiting) {
+            return $work.substr($output, $from);
+        }
+
+        return $hasBegun ? $work : '';
     }
 
     /**

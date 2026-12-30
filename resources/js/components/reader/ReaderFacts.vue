@@ -8,7 +8,7 @@ import ReaderLines from "@components/reader/ReaderLines.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import TextOutline from "@components/reader/TextOutline.vue";
 import { translate } from "@shared/translate";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 /**
  * The facts of a record: whose it is, its outline, its settings, its fields and its fact sections, in a slim column under
@@ -18,7 +18,7 @@ import type { RecordReaderData } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
     isWide?: boolean;
 }>();
 </script>

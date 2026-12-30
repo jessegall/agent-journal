@@ -3,7 +3,9 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
+import type { AgentSwitchesData } from "@generated/types/agents";
 import type { AgentMenuHeadingData, ChatAgentData, ChatAgentUsageData } from "@generated/types/chat";
+import AgentSwitches from "../menu/AgentSwitches.vue";
 import ChatAgentHeading from "./ChatAgentHeading.vue";
 import ChatAgentUsage from "./ChatAgentUsage.vue";
 
@@ -18,6 +20,7 @@ defineProps<{
     agent: ChatAgentData;
     headings: AgentMenuHeadingData[];
     usage: ChatAgentUsageData | null;
+    switches: AgentSwitchesData | null;
 }>();
 </script>
 
@@ -46,5 +49,8 @@ defineProps<{
                 <ReaderSettingSelect :setting="setting" />
             </template>
         </div>
+    </template>
+    <template v-if="switches">
+        <AgentSwitches :switches="switches" />
     </template>
 </template>

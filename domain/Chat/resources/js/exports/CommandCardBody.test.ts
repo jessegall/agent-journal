@@ -18,7 +18,7 @@ vi.mock("@shared/echo", async () => (await import("@shared/testing/shownProcesse
 vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "ada" }));
 
 const { default: CommandCardBody } = await import("./CommandCardBody.vue");
-const { recordCardOpenKey } = await import("../components/display/recordCardOpen");
+const { recordCardOpenKey } = await import("@shared/recordCardOpen");
 
 const card = {
     label: "Command",

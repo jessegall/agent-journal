@@ -10,7 +10,9 @@ use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
 use Generator;
 
@@ -29,7 +31,7 @@ final readonly class TaskGiver
      * @param  list<Task>  $tasks
      * @param  string  $name  who gets them, such as the id of an agent, or anyone
      * @param  Actor  $giver
-     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice, mixed, void>
+     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices, mixed, void>
      */
     public function give(array $tasks, string $name, Actor $giver): Generator
     {
@@ -50,12 +52,15 @@ final readonly class TaskGiver
 
         $source = new Some($giver);
         $given = [];
+        $followUps = new TaskFollowUps();
 
         foreach ($changed as $task) {
-            yield from $this->handOver($task, $receiver, $source);
+            $this->handOverWith($followUps, $task, $receiver, $source);
 
             $given[] = $task->id;
         }
+
+        yield from $followUps->jobs();
 
         foreach ($receiver as $holder) {
             yield from NotifyTaskChange::forTasks($given, $holder->actorId(), $giver->actorId(), TaskNews::Given);

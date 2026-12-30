@@ -61,7 +61,7 @@ const coordinator = {
 };
 
 function openMenu(shown: object, profile: object = coordinator) {
-    const menu = { label: "Agent menu", agent: { ...agent, ...shown }, headings: [profile] };
+    const menu = { label: "Agent menu", agent: { ...agent, ...shown }, headings: [profile], switches: null };
     const page = mount(hosted(ChatAgentMenu), { props: { menu, usage: null }, attachTo: document.body });
 
     void page.get("[data-agent-menu-trigger]").trigger("click");

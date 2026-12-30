@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Data\ArtifactSourceData;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
@@ -49,7 +49,7 @@ final class ArtifactSourcePage extends ArtifactPageLayout
     public LiveProp|ClosureLazy|ArtifactSourceData $source {
         get => $this->followed(
             fn (): ArtifactSourceData => $this->sources->sourceOf($this->sourceRequest),
-            [ArtifactEvent::class],
+            [ArtifactScreenEvent::class],
         );
     }
 

@@ -25,6 +25,7 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -44,13 +45,23 @@ final class AutomationShowPage extends AutomationsPageLayout
     public AutomationHistoryReader $history;
 
     /**
-     * The selected place's reader props.
+     * The automation as its reader shows it, read again as it changes.
      *
      * @var LiveProp|array<string, mixed>
      */
     #[Computed]
     public LiveProp|array $automationReader {
         get => DataResolver::liveReadInRecord($this->readerData(...), [AutomationEvent::class], $this->shownAutomation());
+    }
+
+    /**
+     * What stands around the automation in its reader and stays the same as it changes.
+     *
+     * @var ClosureLazy|array<string, mixed>
+     */
+    #[Computed]
+    public ClosureLazy|array $automationHome {
+        get => DataResolver::lazyReadOf($this->homeData(...));
     }
 
     /**
@@ -112,6 +123,18 @@ final class AutomationShowPage extends AutomationsPageLayout
         $data = $this->homePage()->readerData($record->homeReference(), $record->asResource());
 
         return $data->toArray();
+    }
+
+    /**
+     * What the automation's home gives around it.
+     *
+     * @return array<string, mixed>
+     */
+    private function homeData(): array
+    {
+        $record = $this->request->record();
+
+        return $this->homePage()->homeData($record->homeReference(), $record->asResource())->toArray();
     }
 
     /**

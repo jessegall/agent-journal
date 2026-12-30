@@ -16,15 +16,82 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class PrivatePathRule
 {
     /**
-     * A part of a path that is private wherever it stands, or a pattern that could stand for one. One that ends in the
-     * extension of an ordinary file, such as *.md, stands for none.
+     * The names that are private wherever they stand in a path; the program in Rust has the same lists.
      */
-    private const string PRIVATE_PART = '~(?:^|/)(?:'
-        .'\.(?:ssh|aws|gnupg|kube|docker|netrc|npmrc|pgpass|git-credentials|credentials[^/]*|journal)'
-        .'|\.env(?!\.example)[^/]*|Keychains|auth\.json|id_(?:rsa|dsa|ecdsa|ed25519)[^/]*'
-        .'|[^/]+\.(?:pem|key|p12|pfx)|\.[^/]*[*?\[{][^/]*'
-        .'|(?![^/]+\.\w+(?:/|$))[*?\[{][^/]*'
-        .')(?:/|$)~i';
+    public const array NAMES = [
+        '.ssh',
+        '.aws',
+        '.gnupg',
+        '.kube',
+        '.docker',
+        '.netrc',
+        '.npmrc',
+        '.pgpass',
+        '.git-credentials',
+        '.journal',
+        'keychains',
+        'auth.json',
+        '.pypirc',
+        '.azure',
+        '.terraform.d',
+        '.vault-token',
+        '.password-store',
+        '.zsh_history',
+        '.zsh_sessions',
+        '.bash_history',
+        '.psql_history',
+        '.mysql_history',
+        'cookies',
+        'logins.json',
+        'login data',
+        'firefox',
+        '.mozilla',
+        'chrome',
+        'chromium',
+    ];
+
+    /**
+     * How a private name begins, whatever comes after it.
+     */
+    public const array BEGINNINGS = ['.credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'];
+
+    /**
+     * How the name of a file with a key or a dump of a database ends.
+     */
+    public const array ENDINGS = [
+        '.pem',
+        '.key',
+        '.p12',
+        '.pfx',
+        '.sql',
+        '.dump',
+        '.sql.gz',
+        '.sql.bz2',
+        '.sql.zst',
+        '.dump.gz',
+    ];
+
+    /**
+     * The folders and files that are private where their names follow each other.
+     */
+    public const array PATHS = [
+        '.cargo/credentials',
+        '.cargo/credentials.toml',
+        '.gem/credentials',
+        '.config/gh',
+        '.config/gcloud',
+        '.config/journal',
+    ];
+
+    /**
+     * The folders in a home folder that hold a sign-in next to what a program keeps there.
+     */
+    public const array SIGN_IN_HOLDERS = ['.config', '.claude', '.codex', '.composer'];
+
+    /**
+     * The folders in a home folder whose whole contents are a sign-in.
+     */
+    public const array SIGN_IN_FOLDERS = ['.config/gh', '.config/gcloud', '.config/journal'];
 
     /**
      * The start of a path in a home folder, as a shell line or a text writes it.
@@ -38,7 +105,60 @@ final readonly class PrivatePathRule
      */
     public function matches(string $path): bool
     {
-        return preg_match(self::PRIVATE_PART, $path) === 1 || $this->isOfDriver($path);
+        return preg_match(self::privatePart(), $path) === 1 || $this->isOfDriver($path);
+    }
+
+    /**
+     * Whether the path in a home folder is a sign-in, which stays closed also in a folder that is open.
+     */
+    public static function isSignIn(string $path): bool
+    {
+        $folders = self::alternatives(self::SIGN_IN_FOLDERS);
+        $pattern = '~^'.self::HOME."/(?:(?:{$folders})(?:/|$)|(?:.*/)?(?:auth\\.json|\\.credentials[^/]*)$)~i";
+
+        return preg_match($pattern, $path) === 1;
+    }
+
+    /**
+     * Whether going through the folder would reach a sign-in.
+     */
+    public static function holdsSignIns(string $folder): bool
+    {
+        $holders = self::alternatives(self::SIGN_IN_HOLDERS);
+
+        return self::isSignIn($folder) || preg_match('~^'.self::HOME."/(?:{$holders})/?$~i", $folder) === 1;
+    }
+
+    /**
+     * A part of a path that is private wherever it stands, or a pattern that could stand for one. One that ends in the
+     * extension of an ordinary file, such as *.md, stands for none.
+     */
+    private static function privatePart(): string
+    {
+        $names = self::alternatives([...self::NAMES, ...self::PATHS]);
+        $beginnings = self::alternatives(self::BEGINNINGS);
+        $endings = self::alternatives(self::ENDINGS);
+
+        return '~(?:^|/)(?:'
+            ."(?:{$names})"
+            .'|\.env(?!\.example)[^/]*'
+            ."|(?:{$beginnings})[^/]*"
+            ."|[^/]+(?:{$endings})"
+            .'|\.[^/]*[*?\[{][^/]*'
+            .'|[^/]*\{[^/]*'
+            .'|(?![^/]+\.\w+(?:/|$))[*?\[][^/]*'
+            .')(?:/|$)~i';
+    }
+
+    /**
+     * The names as the alternatives of a pattern.
+     *
+     * @param  list<string>  $names
+     * @return string
+     */
+    private static function alternatives(array $names): string
+    {
+        return implode('|', array_map(static fn (string $name): string => preg_quote($name, '~'), $names));
     }
 
     /**

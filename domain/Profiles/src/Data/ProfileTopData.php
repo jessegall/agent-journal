@@ -20,7 +20,6 @@ final class ProfileTopData extends JournalData
      * @param  string  $brief
      * @param  string  $briefHtml
      * @param  string  $agentsLabel
-     * @param  string  $agentsHref
      */
     public function __construct(
         public readonly string $name,
@@ -28,6 +27,5 @@ final class ProfileTopData extends JournalData
         public readonly string $brief,
         public readonly string $briefHtml,
         public readonly string $agentsLabel,
-        public readonly string $agentsHref,
     ) {}
 }

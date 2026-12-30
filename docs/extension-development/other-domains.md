@@ -169,6 +169,29 @@ $plan = $this->plans->write(
 [`PlanNotesReading`](../../tests/Fixtures/Packages/test-extension/src/Commands/PlanNotesReading/PlanNotesReadingHandler.php)
 of the small extension does it.
 
+### Say yes before a plan is written
+
+A user who starts something may approve the plan an agent writes for it later. Keep the id you get:
+
+```php
+$approvalId = $this->plans->approveAhead($record);     // in the request of the user's button
+$ahead = new Some(new ApprovedAhead($approvalId, $record));
+$this->plans->write($agentActorId, $title, $brief, $projectId, $phases, ahead: $ahead);
+$this->plans->withdrawApproval($approvalId);          // in the request of the user's button
+```
+
+- **Only a signed-in user says yes**, by their own action: a post, such as a button. A job, a tool, an automation and
+  opening a page are refused. A user, a job or an automation takes it back, never an agent.
+- **It holds for one plan:** the first written with it, by an agent that may change the record. A record without a
+  policy takes no plan. Pass the project of the record, never one an agent names.
+- **`addPhases` and `addTasks` take `ahead:` too.** An approved plan stays approved while the yes stands.
+- **Taken back or the record deleted:** the plan waits for a user again, also once it started. No next task starts; what
+  runs may finish. A yes of a user who is gone approves nothing more.
+- **The plan says whose yes it was and when.** The record is linked when it is searchable and has a page.
+
+[`AllowNotesReading`](../../tests/Fixtures/Packages/test-extension/src/Commands/AllowNotesReading/AllowNotesReadingHandler.php)
+of the small extension does it.
+
 ### Where a task stands
 
 A task has `endedAt` once it is completed or cancelled, and `waitingSince` while it is blocked. Two more facts are read

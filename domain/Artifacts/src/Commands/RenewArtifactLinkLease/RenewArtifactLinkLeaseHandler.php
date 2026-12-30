@@ -19,7 +19,8 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
     public function __construct(private LinkEnder $ender) {}
 
     /**
-     * Renews the lease unless the address changed since it was read, and ends the links of the address it had before.
+     * Renews the lease unless the address changed since it was read. Ends the links of an address it replaces, and every
+     * link and review made by another writer.
      *
      * @param  RenewArtifactLinkLeaseCommand  $command
      * @return Generator<int, RemoveReleaseFolder>
@@ -27,10 +28,27 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
     public function handle(RenewArtifactLinkLeaseCommand $command): Generator
     {
         $before = ArtifactLinkLease::lastOrigin();
-        $renewed = ArtifactLinkLease::renew($command->address, $command->rules, $command->seconds, $command->revision);
+        $rulesBefore = ArtifactLinkLease::lastRules();
+        $renewed = ArtifactLinkLease::renew(
+            $command->address,
+            $command->rules,
+            $command->viewerBuild,
+            $command->seconds,
+            $command->revision,
+        );
+
+        if (! $renewed) {
+            return;
+        }
+
+        if ($rulesBefore->filter(static fn (string $rules): bool => $rules !== $command->rules)->isDefined()) {
+            yield from $this->ender->end(ArtifactLink::query(), LinkEndReason::Updated);
+            yield from $this->ender->discardReviews();
+        }
+
         $isReplaced = $before->filter(static fn (string $origin): bool => $origin !== $command->address->origin);
 
-        if (! $renewed || $isReplaced->isEmpty()) {
+        if ($isReplaced->isEmpty()) {
             return;
         }
 

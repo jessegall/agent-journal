@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Http\Pages;
+namespace Acme\TestLibrary\Shelves\Http\Pages;
 
+use Acme\TestLibrary\Shelves\Http\Requests\ShelvesIndexRequest;
+use Acme\TestLibrary\Shelves\Models\Shelf;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
@@ -13,8 +15,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use TestLibrary\Shelves\Http\Requests\ShelvesIndexRequest;
-use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * Every shelf, the newest first.

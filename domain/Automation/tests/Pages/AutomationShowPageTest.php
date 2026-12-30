@@ -40,10 +40,10 @@ final class AutomationShowPageTest extends EngineTestCase
         $page = $this->get($url)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('selectedKey', $automation->id)
             ->where('automationReader.automation.id', $automation->id)
-            ->where('automationReader.openChat.href', route('chats.show', $chat->id))
-            ->where('automationReader.automations.canChange', true)
-            ->where('automationReader.readerLabel', "Automation {$automation->number}")
-            ->where('automationReader.limits.title', CreateAutomationData::TITLE_LIMIT)
+            ->where('automationHome.openChat.href', route('chats.show', $chat->id))
+            ->where('automationReader.canChange', true)
+            ->where('automationHome.readerLabel', "Automation {$automation->number}")
+            ->where('automationHome.limits.title', CreateAutomationData::TITLE_LIMIT)
             ->where('automationReader.automation.when', '“Ready”')
             ->where('automationHistory.runs', []));
 

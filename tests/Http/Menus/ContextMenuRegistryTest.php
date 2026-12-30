@@ -14,10 +14,13 @@ use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
 use Tests\Fixtures\MenuExtensions\PinsDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ContextMenuRegistry::class)]
 final class ContextMenuRegistryTest extends EngineTestCase
 {
+    use OpensRecordMenus;
+
     public function test_what_a_domain_adds_stands_in_the_list_menu_and_the_reader_before_delete(): void
     {
         $this->enablePins();
@@ -35,7 +38,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $this->assertSame([PinRecordMenuExtension::GROUP, 'share', MenuGroupData::DELETE], array_slice($keys, -3));
         $this->assertNotContains('message-pins', $keys);
 
-        $readerKeys = array_column($this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.groups'), 'key');
+        $readerKeys = array_column($this->menuOn($this->get("/tasks/{$task->id}"))['groups'], 'key');
         $actual = array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP]));
 
         $this->assertSame(

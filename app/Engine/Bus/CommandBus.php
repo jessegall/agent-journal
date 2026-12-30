@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\Actors\RunningJobs;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
@@ -580,8 +581,25 @@ final class CommandBus implements Contracts\CommandBus
     {
         match (true) {
             $message instanceof Command => $this->run($message),
-            $message instanceof ShouldQueue, $message instanceof Contracts\Job => $this->jobs->dispatch($message),
+            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
+            $message instanceof Contracts\Job => $this->runAsJob($message),
             default => $this->events->dispatch($message),
         };
+    }
+
+    /**
+     * Runs a job that is not queued, counted among the jobs that run.
+     */
+    private function runAsJob(Contracts\Job $job): void
+    {
+        $running = $this->container->make(RunningJobs::class);
+
+        $running->begin();
+
+        try {
+            $this->jobs->dispatch($job);
+        } finally {
+            $running->end();
+        }
     }
 }

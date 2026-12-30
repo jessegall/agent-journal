@@ -12,14 +12,18 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Resources\ScriptResource;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Mockery;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ScriptTestPage::class)]
 final class ScriptTestPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
+
     public function test_a_script_without_a_run_sends_none(): void
     {
         $script = $this->script();
@@ -108,8 +112,11 @@ final class ScriptTestPageTest extends EngineTestCase
         $script = $this->script();
 
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups.0.items.0.label', __('scripts.actions.test'))
-            ->where('reader.menu.groups.0.items.0.action.page.href', route('scripts.test', $script->id))
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', __('scripts.actions.test'))
+                    ->where('groups.0.items.0.action.page.href', route('scripts.test', $script->id))
+            ))
             ->etc());
 
         $case = [
@@ -124,8 +131,11 @@ final class ScriptTestPageTest extends EngineTestCase
         $this->dispatch(new CreateScriptTestRunCommand($script->id, $data));
 
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups.0.items.0.label', __('scripts.actions.run_tests'))
-            ->where('reader.menu.groups.0.items.0.action.page.href', route('scripts.test-runs.store', $script->id))
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', __('scripts.actions.run_tests'))
+                    ->where('groups.0.items.0.action.page.href', route('scripts.test-runs.store', $script->id))
+            ))
             ->etc());
     }
 

@@ -14,11 +14,13 @@ use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AnswerWaitingMessagesCommand::class)]
 final class AnswerWaitingMessagesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsOutsiders;
 
@@ -44,6 +46,34 @@ final class AnswerWaitingMessagesTest extends EngineTestCase
             ReplyToMessage::class,
             static fn (ReplyToMessage $reply): bool => $reply->messageId === $newestId,
         );
+    }
+
+    public function test_each_agent_answers_its_newest_message_and_all_are_looked_up_together(): void
+    {
+        $account = $this->codexAccount('Reader');
+        $agents = array_map(fn (): Actor => $this->agentOn($account), range(1, 3));
+        $outsider = $this->outsider();
+        $inboxId = $this->sharedInbox($outsider, $this->actor(), ...$agents)->id;
+
+        $this->writeAs($outsider, $inboxId);
+
+        $ofLastId = $this->writeAs($outsider, $inboxId);
+        $ofOthersId = $this->writeAs($agents[2], $inboxId);
+
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $command = new AnswerWaitingMessagesCommand($inboxId);
+        $queries = $this->queriesOn('messages', fn (): mixed => $this->dispatch($command));
+
+        $this->assertCount(1, $queries);
+
+        $answered = Queue::pushed(ReplyToMessage::class)->pluck('messageId', 'actorId')->all();
+
+        $this->assertEqualsCanonicalizing([
+            $agents[0]->actorId() => $ofOthersId,
+            $agents[1]->actorId() => $ofOthersId,
+            $agents[2]->actorId() => $ofLastId,
+        ], $answered);
     }
 
     /**

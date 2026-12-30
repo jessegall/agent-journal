@@ -59,8 +59,8 @@ final class ChatNewPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects', [])
-            ->where('form.startSection', null));
+            ->where('projectOptions.projects', [])
+            ->where('startSection', null));
     }
 
     public function test_it_opens_with_what_the_newest_chat_runs_on(): void

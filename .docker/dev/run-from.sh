@@ -7,11 +7,14 @@ set -eu
 project=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$project/scripts/lib/development-release.sh"
 . "$project/scripts/lib/settings.sh"
+. "$project/scripts/lib/random.sh"
+. "$project/scripts/lib/artifact-viewer.sh"
 
 main() {
-    local folder releases checkout
+    local folder releases checkout before
     folder=${2:-$HOME/.local/share/journal/running/$(basename "$project")}
     cd "$project"
+    before=$(read_setting JOURNAL_SOURCE_FOLDER) || return 1
     case "${1:-}" in
         checkout)
             releases=$folder.releases
@@ -31,6 +34,11 @@ main() {
         *) show_usage "$0" ;;
     esac
     cd "$project"
+    if [ "$1" = checkout ] && [ -n "$before" ] && [ -n "$(docker compose ps --quiet --status running app)" ]; then
+        # The pages go on: the next update starts the new server beside this one and moves the other services.
+        docker compose up --detach --no-deps updater
+        return
+    fi
     docker compose up --detach --remove-orphans
 }
 

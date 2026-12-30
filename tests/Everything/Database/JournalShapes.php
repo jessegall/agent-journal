@@ -81,6 +81,23 @@ final readonly class JournalShapes
     }
 
     /**
+     * Lets each artifact stand at the newest version there is of it, as copies of versions run ahead of it, and gives the
+     * number of the one with the id.
+     */
+    public function catchUpArtifacts(string $artifactId): int
+    {
+        $newest = $this->connection->table('artifact_versions')
+            ->selectRaw('max(number)')
+            ->whereColumn('artifact_id', 'artifacts.id');
+
+        $this->connection->table('artifacts')
+            ->whereIn('id', $this->connection->table('artifact_versions')->select('artifact_id'))
+            ->update(['version' => $newest]);
+
+        return (int) $this->connection->table('artifacts')->where('id', $artifactId)->value('version');
+    }
+
+    /**
      * Gives the actor some records of each table, as if it had made them: an agent changes only what is its own. A
      * table in which an actor has one record at most is left alone.
      *

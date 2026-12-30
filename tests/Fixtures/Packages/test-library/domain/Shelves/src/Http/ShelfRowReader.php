@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Http;
+namespace Acme\TestLibrary\Shelves\Http;
 
+use Acme\TestLibrary\Shelves\Models\Shelf;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\NavigationRow;
-use TestLibrary\Shelves\Models\Shelf;
 
 /**
  * Reads the side navigation rows for a viewer's shelves.

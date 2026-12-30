@@ -8,9 +8,9 @@
     },
     "autoload": {
         "psr-4": {
-            "TestLibrary\\": "src/",
-            "TestLibrary\\Shelves\\": "domain/Shelves/src/",
-            "TestLibrary\\Loans\\": "domain/Loans/src/"
+            "Acme\\TestLibrary\\": "src/",
+            "Acme\\TestLibrary\\Shelves\\": "domain/Shelves/src/",
+            "Acme\\TestLibrary\\Loans\\": "domain/Loans/src/"
         }
     }
 }

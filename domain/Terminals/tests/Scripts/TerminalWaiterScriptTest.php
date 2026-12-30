@@ -14,12 +14,14 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
+use Tests\Support\Terminal\CountsPrograms;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 
 #[TestSubject('domain/Terminals/resources/terminal/wait-for-work.sh')]
 final class TerminalWaiterScriptTest extends EngineTestCase
 {
     use BundlesWaiter;
+    use CountsPrograms;
     use KeepsRecordedRequests;
 
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
@@ -64,6 +66,34 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame("1\n", File::get("{$folder}/asked-before"));
         $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, '/hooks/journal/processes')->count());
         $this->assertGreaterThanOrEqual(2, $signals->count());
+    }
+
+    public function test_reading_an_answer_and_naming_what_lives_starts_no_program(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        File::ensureDirectoryExists("{$folder}/chat/processes");
+        File::put("{$folder}/chat/container-memory", "42\n");
+        File::put("{$folder}/chat/processes/ended.log.exit", '');
+        File::put("{$folder}/chat/processes/left.log.left", '');
+        $signal = str_repeat('a', 64).':7';
+        $headers = "journal-work-signal: {$signal}\r\nJournal-Poll-Processes: yes\r\nJournal-Container-Memory: 42\r\n";
+        File::put("{$folder}/headers", $headers);
+
+        $waiter = $this->waiterIn($folder, 'codex');
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
+
+        $script = 'echo $$ > "$2/chat/processes/running.log.runner"; . "$2/functions.sh"; '
+            .'take_signal_offer "$2/headers"; asks_fast_polls "$2/headers" && echo fast; '
+            .'take_interrupt "$2/headers" "$2/chat"; keep_container_memory "$2/headers" "$2/chat"; '
+            .'echo "$signal"; live_processes "$2/chat"';
+
+        $result = Process::env(['PATH' => $this->countingPathIn($folder)])
+            ->run(['sh', '-c', $script, $waiter, 'sh', $folder]);
+
+        $printed = explode("\n", rtrim($result->output()));
+
+        $this->assertSame(['fast', $signal, 'ids=ended,running,left'], $printed, $result->errorOutput());
+        $this->assertSame([], $this->startedIn($folder)->pluck('name')->unique()->values()->all());
     }
 
     public function test_an_idle_waiter_holds_at_most_three_questions_in_a_minute(): void

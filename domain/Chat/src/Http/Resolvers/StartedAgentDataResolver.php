@@ -28,7 +28,6 @@ use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\WorkMessageContent;
-use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
@@ -37,7 +36,7 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * Reads the head of the child agent open in the panel beside a chat: what it is and what it does now.
+ * Reads the head of the child agent open in the panel beside a chat, and what it does now.
  *
  * @implements PageResolver<StartedAgentData>
  */
@@ -72,7 +71,6 @@ final readonly class StartedAgentDataResolver implements PageResolver
         $progress = $this->request->progress();
 
         $parentName = $this->parentNameOf($agent);
-        $run = $this->runOf($agent, $progress);
         $runsOn = $this->runsOn($agent);
         $origin = self::originOf($parentName);
 
@@ -81,24 +79,20 @@ final readonly class StartedAgentDataResolver implements PageResolver
             name: $agent->name,
             parentName: $parentName,
             reader: StartedAgentReaderData::ofChild($agent, $progress, $origin, $runsOn),
-            stop: $this->stopOf($run->filter($this->mayStop(...))),
-            now: $this->nowOf($agent, $progress, $run),
+            stop: $this->stopOf($this->run()->filter($this->mayStop(...))),
         );
     }
 
     /**
-     * What the child agent is doing or waiting for, with its last activity when idle.
+     * What the child agent is doing or waiting for, with its last activity when idle; none once it is done.
      *
-     * @param  AgentContract  $agent
-     * @param  WorkProgress  $progress
-     * @param  Option<DriverRunContract>  $run
      * @return Option<StartedAgentNowData>
      */
-    private function nowOf(
-        AgentContract $agent,
-        WorkProgress $progress,
-        Option $run = new None(),
-    ): Option {
+    public function now(): Option
+    {
+        $agent = $this->request->record();
+        $progress = $this->request->progress();
+
         if ($progress->isFinished()) {
             return new None();
         }
@@ -134,7 +128,7 @@ final readonly class StartedAgentDataResolver implements PageResolver
             return new Some(new StartedAgentNowData($progress->status, $progress->label(), $line, $text));
         }
 
-        return $newest->filter(self::isCurrentTool(?, $agent, $run))
+        return $newest->filter(self::isCurrentTool(?, $agent, $this->run()))
             ->map($this->activities->nowOf(?, $text))
             ->orElse(new Some(new StartedAgentNowData(
                 $progress->status,
@@ -162,14 +156,26 @@ final readonly class StartedAgentDataResolver implements PageResolver
     }
 
     /**
-     * The child agent's own current run, when the journal can stop it.
+     * The child agent's own current run, when the journal can stop it; looked up once for its head and for
+     * what it does now.
      *
-     * @param  AgentContract  $agent
-     * @param  WorkProgress  $progress
      * @return Option<DriverRunContract>
      */
-    private function runOf(AgentContract $agent, WorkProgress $progress): Option
+    private function run(): Option
     {
+        return once($this->findRun(...));
+    }
+
+    /**
+     * Finds the child agent's own current run; none for one its driver runs or one that is still.
+     *
+     * @return Option<DriverRunContract>
+     */
+    private function findRun(): Option
+    {
+        $agent = $this->request->record();
+        $progress = $this->request->progress();
+
         if ($agent->isNative || ! $progress->isRunning()) {
             return new None();
         }

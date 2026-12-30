@@ -1,0 +1,24 @@
+# Beside the front door: the socket its routes pass the views to, which this sends on to the viewer's pod.
+{
+	admin off
+	auto_https off
+}
+
+http:// {
+	bind {$VIEWER_SOCKET:unix//run/artifact-viewer/viewer.sock|0666}
+	log_skip
+	reverse_proxy {$VIEWER_DOOR:https://artifact-viewer:54718} {
+		header_up Host artifact-viewer
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		transport http {
+			tls_client_auth {$VIEWER_KEYS:/run/viewer-tls}/link.crt {$VIEWER_KEYS:/run/viewer-tls}/link.key
+			tls_trust_pool file {$VIEWER_KEYS:/run/viewer-tls}/door.crt
+			tls_server_name artifact-viewer
+			compression off
+			keepalive off
+			dial_timeout 1s
+		}
+	}
+}

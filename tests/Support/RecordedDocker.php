@@ -56,6 +56,7 @@ final class RecordedDocker
         'nice',
         'nproc',
         'od',
+        'openssl',
         'pgrep',
         'readlink',
         'rm',

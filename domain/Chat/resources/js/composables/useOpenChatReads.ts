@@ -2,7 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import { computed, watch, type ComputedRef } from "vue";
 import { keepWithTab } from "@shared/tabProps";
 import type { OpenChatData, OpenChatsPropsData, OpenConversationData } from "@generated/types/chat";
-import { useTabReads } from "./useTabReads";
+import { useTabReads } from "@shared/useTabReads";
 
 const CHATS = "openChats";
 const CONVERSATIONS = "openConversations";

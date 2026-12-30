@@ -4,6 +4,7 @@ import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import type { TaskShowPage } from "@generated/types/tasks";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * A task beside its list: the record reader, with the messages it comes from and its log by day in its main column.
@@ -11,7 +12,7 @@ import type { TaskShowPage } from "@generated/types/tasks";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<TaskShowPage, "reader" | "messages" | "timeline">>();
+const props = defineProps<RecordParts & Pick<TaskShowPage, "reader" | "messages" | "timeline">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -19,7 +20,7 @@ defineOptions({
 </script>
 
 <template>
-    <RecordReader :reader="reader">
+    <RecordReader :reader="reader" v-bind="partsOf(props)">
         <template #main>
             <template v-if="messages.lines.length > 0">
                 <TitledSection :title="messages.title" :level="3" compact is-inset class="pb-6.5" data-task-messages>

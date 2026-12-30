@@ -1,7 +1,8 @@
 -- Gives the journal three roles of its own on a fresh or existing server, run as the bootstrap superuser, as often as
 -- needed: journal_migrate owns the databases and changes their tables, journal reads and writes their rows only, and
 -- journal_hooks is for the program that answers hooks (rust/hooks), which gets its few rights with the migrations.
--- Variables: migrate_password, runtime_password and app_key.
+-- The viewer of shared artifacts logs in as artifact_viewer, and artifact_viewer_owner owns the one read it may call.
+-- Variables: migrate_password, runtime_password, app_key and viewer_password.
 
 SELECT 'CREATE ROLE journal_migrate LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'journal_migrate')\gexec
 SELECT 'CREATE ROLE journal LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'journal')\gexec
@@ -11,6 +12,13 @@ ALTER ROLE journal NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'runtime_passwo
 -- The program makes the same password from the key of the journal (rust/hooks/src/databases.rs).
 SELECT encode(sha256(convert_to('hooks-database:' || :'app_key', 'UTF8')), 'hex') AS hooks_password \gset
 ALTER ROLE journal_hooks NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD :'hooks_password';
+
+SELECT 'CREATE ROLE artifact_viewer_owner NOLOGIN'
+    WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'artifact_viewer_owner')\gexec
+SELECT 'CREATE ROLE artifact_viewer LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'artifact_viewer')\gexec
+ALTER ROLE artifact_viewer NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 4 PASSWORD :'viewer_password';
+-- The migrator hands the read to its owner, which only a member of that role may.
+GRANT artifact_viewer_owner TO journal_migrate;
 
 SELECT 'CREATE DATABASE journal OWNER journal_migrate' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'journal')\gexec
 SELECT 'CREATE DATABASE journal_shell OWNER journal_migrate' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'journal_shell')\gexec

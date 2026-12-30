@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 
+use hooks::private::{BEGINNINGS, KEY_ENDINGS, NAMES, PATHS as PRIVATE_PATHS, SIGN_IN_FOLDERS, SIGN_IN_HOLDERS};
 use hooks::reach::Reach;
 use hooks::tool::ToolUse;
 use serde_json::{Value, json};
@@ -14,6 +15,7 @@ use shell::{Dialect, LearnedShapes, Outcome, Rules, ShellLine};
 const COMMANDS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Engine/Fixtures/ShellCorpus/cases.jsonl");
 const PATHS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/paths.json");
 const RULES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/shell/classification-rules.json");
+const PRIVATE_NAMES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/private-names.json");
 const FOLDER: &str = "/Users/ada/copies/builder/project";
 
 /// Where the agent of the kept paths may go.
@@ -178,7 +180,7 @@ fn an_agent_that_may_read_outside_reads_all_but_what_is_private() {
 }
 
 #[test]
-fn an_agent_that_stands_in_another_copy_may_use_that_copy_alone() {
+fn an_agent_that_stands_elsewhere_keeps_its_own_folder() {
     let named_from = |folder: &str, path: &str| {
         let tool: ToolUse = serde_json::from_value(
             json!({ "name": "Edit", "type": "write", "folder": folder, "input": { "path": path } }),
@@ -189,12 +191,134 @@ fn an_agent_that_stands_in_another_copy_may_use_that_copy_alone() {
     };
     let copy = "/Users/ada/copies/other/project";
 
-    assert!(named_from(&format!("{copy}/domain"), &format!("{copy}/app/User.php")).is_empty());
-    assert_eq!(
-        named_from(&format!("{copy}/domain"), "/Users/ada/copies/third/a.php"),
-        ["/Users/ada/copies/third/a.php"]
-    );
-    assert_eq!(named_from("/Users/ada/notes", "/Users/ada/a.md"), ["/Users/ada/a.md"]);
+    assert!(named_from(&format!("{FOLDER}/domain"), &format!("{FOLDER}/app/User.php")).is_empty());
+    assert_eq!(named_from(copy, "a.php"), ["a.php", copy]);
+    assert_eq!(named_from("/Users/ada", "a.md"), ["a.md", "/Users/ada"]);
+}
+
+/// Whether a shell line run in the folder of the agent is refused.
+fn is_refused(source: &str, only_reads: bool) -> bool {
+    let reach = reach(true);
+    let line = ShellLine::read(source, Dialect::Bash);
+
+    reach.refuses(&reach.outside_of_line(&line, FOLDER, only_reads))
+}
+
+#[test]
+fn a_private_file_stays_closed_however_it_is_reached() {
+    let refused = [
+        "cd ~ && cat .ssh/config",
+        "cd ~/other && cat .env",
+        "cd ~ && head -c 100 Library/Keychains/login.keychain-db",
+        "pushd ~ && cat .ssh/config",
+        "git -C ~ diff --no-index /dev/null .ssh/config",
+        "cat ~/other/{.env,x}.local",
+        "cat ~/{.ssh/config,a.md}",
+        "cat {~/.ssh/config,a.md}",
+        "cat ~/other/dump.sql",
+        "zcat ~/backups/a.sql.gz",
+        "cat ~/.zsh_history",
+        "cat ~/.cargo/credentials.toml",
+        "cat ~/.config/gh/hosts.yml",
+        "cat ~/.claude/.credentials.json",
+        "cat ~/.codex/auth.json",
+        "cd ~/.config && cat gh/hosts.yml",
+        "cat ~/.config/journal/machine/token",
+        "cat /users/ada/.ssh/config",
+        "cat /./Users/ada/.ssh/config",
+        "cat ~ada/.ssh/config",
+    ];
+
+    for source in refused {
+        assert!(is_refused(source, true), "{source}");
+    }
+
+    assert!(is_refused("touch ~ada/x", false));
+    assert!(is_refused("touch /./Users/ada/x", false));
+}
+
+#[test]
+fn a_whole_folder_outside_is_not_searched() {
+    let refused = [
+        "grep -r PRIVATE ~",
+        "grep -rn KEY ~/other",
+        "rg --hidden KEY ~",
+        "rg KEY ~ -g .env",
+        "find ~ -name id_rsa -exec cat {} +",
+        "find ~ -name '*.txt' | xargs cat",
+        "diff -r ~ /tmp/empty",
+        "cd ~ && grep -r KEY projects",
+        "grep -r token ~/.config",
+    ];
+
+    for source in refused {
+        assert!(is_refused(source, true), "{source}");
+    }
+}
+
+#[test]
+fn ordinary_reading_stays_open() {
+    let allowed = [
+        "cat ~/other/README.md",
+        "cd ~/other && cat README.md",
+        "cd ~/other && git log --oneline -5",
+        "ls ~/other",
+        "rg KEY ~/other",
+        "grep -n foo ~/other/src/a.php",
+        "grep -rn foo .",
+        "grep -rn foo src 2>/dev/null",
+        "rg --hidden foo .",
+        "find . -name '*.rs' -exec grep -n x {} +",
+        "diff -r src tests",
+        "cat .env",
+        "cat config/{app,auth}.php",
+        "cat auth.json",
+        "git -C app log",
+        "cd app && grep -r foo ..",
+        "grep -r foo ~/.cache/x",
+    ];
+
+    for source in allowed {
+        assert!(!is_refused(source, true), "{source}");
+    }
+}
+
+#[test]
+fn a_tool_that_stands_outside_reads_and_changes_nothing_there() {
+    let reach = reach(true);
+    let refused = |command: &str, only_reads: bool| {
+        let tool: ToolUse = serde_json::from_value(
+            json!({ "name": "Bash", "type": "shell", "folder": "/Users/ada", "input": { "command": command } }),
+        )
+        .unwrap();
+
+        reach.refuses(&reach.outside_of(&tool, only_reads).unwrap())
+    };
+
+    assert!(refused("rm -r other", false));
+    assert!(refused("touch notes.md", false));
+    assert!(refused("cat .ssh/config", true));
+    assert!(!refused("cat README.md", true));
+}
+
+#[test]
+fn a_search_tool_goes_through_no_folder_outside() {
+    let reach = reach(true);
+    let refused = |path: &str| {
+        let tool: ToolUse = serde_json::from_value(json!({
+            "name": "Grep", "type": "read", "folder": FOLDER,
+            "input": { "path": path, "pattern": "KEY", "glob": ".env" },
+        }))
+        .unwrap();
+
+        reach.refuses(&reach.outside_of(&tool, true).unwrap())
+    };
+
+    assert!(refused("/Users/ada"));
+    assert!(refused("/Users/ada/other"));
+    assert!(!refused("/Users/ada/other/README.md"));
+    assert!(!refused(FOLDER));
+    assert!(!refused("app"));
 }
 
 #[test]
@@ -208,4 +332,23 @@ fn the_saved_output_of_a_run_is_told_apart() {
 
     assert_eq!(outside.outputs, [(path.to_owned(), "01mas77avnvekewp2ap3tvqpt7".to_owned())]);
     assert!(outside.named.is_empty());
+}
+
+/// PHP holds its lists against the same file (Domain\Core\Agents\Tests\Support\PrivatePathRuleTest).
+#[test]
+fn the_private_names_are_those_of_php() {
+    let kept: BTreeMap<String, Vec<String>> =
+        serde_json::from_str(&fs::read_to_string(PRIVATE_NAMES).unwrap()).unwrap();
+    let here: [(&str, &[&str]); 6] = [
+        ("names", &NAMES),
+        ("beginnings", &BEGINNINGS),
+        ("endings", &KEY_ENDINGS),
+        ("paths", &PRIVATE_PATHS),
+        ("signInHolders", &SIGN_IN_HOLDERS),
+        ("signInFolders", &SIGN_IN_FOLDERS),
+    ];
+
+    for (list, names) in here {
+        assert_eq!(kept[list], names, "{list}");
+    }
 }

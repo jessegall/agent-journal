@@ -9,7 +9,9 @@ use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Events\SystemLogEntryRecorded;
+use App\Engine\SystemLog\Events\SystemLogFailureRecorded;
 use App\Engine\SystemLog\Models\SystemLogEntry;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -70,6 +72,26 @@ final class RecordSystemLogEntryTest extends EngineTestCase
         $this->record('Key (id)=(01maxrhhb26r8ghyqgjryyxt5a) exists in "actor_frames", try 1', exception: $fault);
 
         $this->assertSame([1, 2], SystemLogEntry::query()->orderBy('times_logged')->pluck('times_logged')->all());
+    }
+
+    #[TestWith([LogSeverity::Error, null, true])]
+    #[TestWith([LogSeverity::Warning, '{"couldNotWork":true}', true])]
+    #[TestWith([LogSeverity::Warning, '{"seconds":3}', false])]
+    #[TestWith([LogSeverity::Notice, null, false])]
+    public function test_an_error_and_a_warning_that_says_something_could_not_work_are_told_as_failures(
+        LogSeverity $severity,
+        string|null $data,
+        bool $isFailure,
+    ): void {
+        $this->recordEvents();
+
+        $this->dispatch(new RecordSystemLogEntryCommand(RecordSystemLogEntryData::new($severity, 'It did.', data: $data)));
+
+        if ($isFailure) {
+            $this->assertRaised(SystemLogFailureRecorded::class);
+        } else {
+            $this->assertNotRaised(SystemLogFailureRecorded::class);
+        }
     }
 
     private function record(

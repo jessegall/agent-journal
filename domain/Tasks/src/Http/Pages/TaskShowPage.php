@@ -11,6 +11,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Tasks\Data\TimelineData;
@@ -36,6 +37,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TaskShowPage extends TasksPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(TaskRequest::class)]
     public TaskRequest $request;

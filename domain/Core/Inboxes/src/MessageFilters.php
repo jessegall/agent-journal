@@ -125,6 +125,19 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps of the inbox, for each of the actors, the newest message it has not read.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $actorIds
+     */
+    public static function newestUnreadPerReader(string $inboxId, array $actorIds): self
+    {
+        return self::inInbox($inboxId)->where(
+            static fn (ModelQuery $query): ModelQuery => $query->newestUnreadPerReader($inboxId, $actorIds),
+        );
+    }
+
+    /**
      * Keeps the messages the actor wrote that hold the text as it stands.
      */
     public function writtenWith(string $actorId, string $text): self
@@ -207,6 +220,14 @@ final readonly class MessageFilters extends ResourceFilters
     public function withReactions(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('reactions'));
+    }
+
+    /**
+     * Gives each message with who still has to read it.
+     */
+    public function withAwaitedReaders(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('awaitedReaders'));
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\RecordMenu;
@@ -64,21 +65,25 @@ final readonly class EditorTextReader
         $saveHref = $saveCommand->map(ReaderActionAddress::of(?, $text->id, ReaderActionAddress::QUIET));
         $titleName = TextColumns::of($text)->title;
 
+        $fields = EditorFieldsData::from([
+            'titleLimit' => $saveCommand->flatMap($this->limits->limitIn(?, $titleName)),
+            'filesHref' => route('texts.files.add', [$reference->type, $reference->id]),
+            'contextMenu' => RecordMenu::referenceOf($text),
+            'placeholders' => $placeholders,
+        ]);
+
         return EditorTextData::builder()
             ->key($text->id)
             ->title($text->writtenTitle())
             ->shownTitle($text->shownTitle())
             ->titleName($titleName)
-            ->titleLimit($saveCommand->flatMap($this->limits->limitIn(?, $titleName)))
             ->body($text->writtenBody())
             ->textVersion($text->textVersion())
             ->authorName($this->writerNameOf($text, $writerId))
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
             ->saveHref($saveHref)
-            ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
-            ->contextMenu(RecordMenu::referenceOf($text))
-            ->placeholders($placeholders)
+            ->fields($fields)
             ->recordNames($this->numbers->namesIn($text->writtenBody()))
             ->primaryAction($primaryAction)
             ->previousBody($previousBody)

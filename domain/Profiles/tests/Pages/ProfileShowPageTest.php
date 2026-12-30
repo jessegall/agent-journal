@@ -43,10 +43,12 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsAccounts;
     use SeedsAddressRequests;
     use SeedsAssignments;
@@ -66,19 +68,19 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.top.brief', 'Write the code the task asks for.')
             ->where('profile.top.briefHtml', fn (string $html): bool => str_contains($html, 'Write the code'))
             ->where('profile.top.agentsLabel', trans_choice('profiles.profile_page.agents', 0))
-            ->where('profile.top.agentsHref', route('profiles.agents', $profile->id))
+            ->where('profileOptions.agentsHref', route('profiles.agents', $profile->id))
             ->where('profile.isEditable', true)
             ->where('profile.resetModels', null)
             ->where('profile.resetSkills', null)
-            ->where('profile.updateHref', route('profiles.update', $profile->id))
-            ->where('profile.image.value', '')
-            ->where('profile.image.options.0.value', '')
-            ->where('profile.image.options.0.label', __('profiles.image.base'))
-            ->where('profile.image.imagesHref', route('toolkits.images.index'))
+            ->where('profileOptions.updateHref', route('profiles.update', $profile->id))
+            ->where('profileImage.value', '')
+            ->where('profileImage.options.0.value', '')
+            ->where('profileImage.options.0.label', __('profiles.image.base'))
+            ->where('profileImage.imagesHref', route('toolkits.images.index'))
             ->where('profile.requirements', [])
             ->where('tab', 'overview')
             ->where('profile.top.description', null)
-            ->has('profile.agent.drivers')
+            ->has('profileAgent.drivers')
             ->etc());
     }
 
@@ -127,10 +129,10 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => $image->id]);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('profile.image.value', $image->id)
-            ->where('profile.image.options.0.value', $image->id)
-            ->where('profile.image.options.0.label', 'Web tools')
-            ->where('profile.image.options.0.state.label', __('toolkits.image_states.not_built'))
+            ->where('profileImage.value', $image->id)
+            ->where('profileImage.options.0.value', $image->id)
+            ->where('profileImage.options.0.label', 'Web tools')
+            ->where('profileImage.options.0.state.label', __('toolkits.image_states.not_built'))
             ->etc());
 
         $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => '']);
@@ -149,9 +151,8 @@ final class ProfileShowPageTest extends EngineTestCase
             && $driver['efforts'] !== [];
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('profile.agent.driver', 'claude')
-            ->where('profile.agent.model', 'sonnet')
-            ->where('profile.agent.drivers', fn (Collection $drivers): bool => $drivers->contains($isClaude))
+            ->where('profileAgent.driver', 'claude')
+            ->where('profileAgent.drivers', fn (Collection $drivers): bool => $drivers->contains($isClaude))
             ->etc());
     }
 
@@ -163,7 +164,7 @@ final class ProfileShowPageTest extends EngineTestCase
             // Each request reads the accounts anew.
             $this->app->forgetScopedInstances();
 
-            return array_column($this->get("/profiles/{$profile->id}")->inertiaProps('profile.agent.drivers'), 'value');
+            return array_column($this->get("/profiles/{$profile->id}")->inertiaProps('profileAgent.drivers'), 'value');
         };
 
         $this->assertSame([], $drivers());
@@ -180,20 +181,20 @@ final class ProfileShowPageTest extends EngineTestCase
     public function test_a_preferred_driver_without_usage_says_so_and_the_other_runs_instead(): void
     {
         $profile = $this->profile();
-        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
 
         $this->codexAccount('Work');
 
         $resetsAt = CarbonImmutable::now()->addDay()->getTimestamp();
         $data = RecordUsageLimitsData::new([UsageLimitData::ofReport(300, 100, $resetsAt)]);
 
-        $this->dispatch(new RecordUsageLimitsCommand($claude, $data));
+        $this->dispatch(new RecordUsageLimitsCommand($accountId, $data));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('profile.agent.drivers.0.runsNow', false)
-            ->where('profile.agent.drivers.0.usedUp', fn (string $words): bool => $words !== '')
-            ->where('profile.agent.drivers.1.usedUp', null)
-            ->where('profile.agent.drivers.1.runsNow', true));
+            ->where('profileAgent.drivers.0.runsNow', false)
+            ->where('profileAgent.drivers.0.usedUp', fn (string $words): bool => $words !== '')
+            ->where('profileAgent.drivers.1.usedUp', null)
+            ->where('profileAgent.drivers.1.runsNow', true));
     }
 
     public function test_what_the_profile_allows_shows_with_everything_it_could_allow(): void
@@ -222,9 +223,10 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.access.journalTools', [])
             ->where('profile.access.canStartAgents', true)
             ->where('profile.requirements.0.command', 'composer test')
-            ->where('profile.choices.tools', fn (Collection $tools): bool => $tools->pluck('label', 'value')->get('web') === 'Web'
+            ->where('profileOptions.choices.tools', fn (Collection $tools): bool => $tools
+                ->pluck('label', 'value')->get('web') === 'Web'
                 && $tools->pluck('value')->doesntContain('journal'))
-            ->where('profile.choices.journalTools', fn (Collection $tools): bool => $tools->pluck('value')
+            ->where('profileOptions.choices.journalTools', fn (Collection $tools): bool => $tools->pluck('value')
                 ->contains('messages_create'))
             ->etc());
     }
@@ -234,9 +236,9 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->profile();
 
         $response = $this->get("/profiles/{$profile->id}");
-        $items = array_merge(...array_column($response->inertiaProps('reader.menu.groups'), 'items'));
+        $items = array_merge(...array_column($this->menuOn($response)['groups'], 'items'));
 
-        $forms = array_column($response->inertiaProps('reader.menu.forms'), 'url');
+        $forms = array_column($this->menuOn($response)['forms'], 'url');
 
         $this->assertNotContains(route('profiles.update', $profile->id), $forms);
         $this->assertContains(__('core.frontend.words.delete'), array_column($items, 'label'));
@@ -312,7 +314,7 @@ final class ProfileShowPageTest extends EngineTestCase
     public function test_the_profile_offers_duplicate_and_its_agents(): void
     {
         $profile = $this->profile();
-        $groups = $this->get("/profiles/{$profile->id}")->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get("/profiles/{$profile->id}"))['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $duplicateLabel = __('profiles.actions.duplicate');
         $agentsLabel = __('profiles.actions.show_agents');
@@ -332,18 +334,18 @@ final class ProfileShowPageTest extends EngineTestCase
         $question = __('profiles.actions.delete_question', ['name' => $profile->name]);
 
         $menuOf = fn (string $id): string => json_encode(
-            $this->get("/profiles/{$id}")->inertiaProps('reader.menu'),
+            $this->menuOn($this->get("/profiles/{$id}")),
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         );
 
         $this->assertStringContainsString($question, $menuOf($profile->id));
 
-        $shippedData = CreateProfileData::new(...[
+        $data = CreateProfileData::new(...[
             ...$this->values(),
             'name' => 'Coordinator',
         ]);
 
-        $this->dispatch(new WriteShippedProfileCommand(Profile::DEFAULT_KEY, $shippedData));
+        $this->dispatch(new WriteShippedProfileCommand(Profile::DEFAULT_KEY, $data));
 
         $shipped = Profile::query()->where('name', 'Coordinator')->sole();
 
@@ -450,15 +452,15 @@ final class ProfileShowPageTest extends EngineTestCase
         $uri = "/profiles/{$this->profileId}";
 
         $page = $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('profile.addressRequests', 1)
-            ->where('profile.addressRequests.0.addresses', ['203.0.113.7:22'])
-            ->where('profile.addressRequests.0.reason', $request->reason)
-            ->where('profile.addressRequests.0.deny.label', __('profiles.address_request.deny')));
+            ->has('addressRequests', 1)
+            ->where('addressRequests.0.addresses', ['203.0.113.7:22'])
+            ->where('addressRequests.0.reason', $request->reason)
+            ->where('addressRequests.0.deny.label', __('profiles.address_request.deny')));
 
-        $this->post($page->inertiaProps('profile.addressRequests.0.allow.href'))->assertSessionHasNoErrors();
+        $this->post($page->inertiaProps('addressRequests.0.allow.href'))->assertSessionHasNoErrors();
 
         $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('profile.addressRequests', [])
+            ->where('addressRequests', [])
             ->where('profile.access.addresses.0.address', '203.0.113.7'));
     }
 
@@ -469,9 +471,9 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->actingAs($this->newActor())
             ->get("/profiles/{$this->profileId}")
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('profile.addressRequests', 1)
-                ->where('profile.addressRequests.0.allow', null)
-                ->where('profile.addressRequests.0.deny', null));
+                ->has('addressRequests', 1)
+                ->where('addressRequests.0.allow', null)
+                ->where('addressRequests.0.deny', null));
     }
 
     /**

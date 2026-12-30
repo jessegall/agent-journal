@@ -11,22 +11,17 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanRefused;
-use Domain\Plans\Jobs\NotifyPlanStatus;
-use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Support\PlanTaskStartChooser;
-use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Contracts\TasksApi;
+use Domain\Plans\Support\PlanStatusFollowUps;
 use Generator;
 
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
     public function __construct(
-        private TasksApi $tasks,
         private CurrentActor $current,
         private UserActorType $users,
-        private PlanTaskStartChooser $starter,
+        private PlanStatusFollowUps $followUps,
     ) {}
 
     /**
@@ -49,30 +44,7 @@ final readonly class UpdatePlanHandler extends CommandHandler
 
         $plan->updateWith($data);
 
-        // A plan whose work began before it had to be approved goes on at once.
-        if (
-            $plan->status->is(PlanStatus::Approved)
-            && $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing)->isDefined()
-        ) {
-            $plan->updateWith(UpdatePlanData::fromPlanStatus(PlanStatus::Started));
-        }
-
-        if ($plan->status->isEnded()) {
-            $this->starter->leaveToChoice($previousStatus, $plan->taskIds());
-        }
-
-        yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);
-
-        if ($data->status === PlanStatus::Approved) {
-            $this->tasks->handOut();
-        }
-
-        if (
-            $plan->status->isNot($previousStatus)
-            && $plan->status->isOneOf(PlanStatus::Approved, PlanStatus::Started)
-        ) {
-            yield new NotifyPlanStatus($command->planId, $plan->status);
-        }
+        yield from $this->followUps->after($plan, $previousStatus, $data->status === PlanStatus::Approved);
 
         return $plan;
     }

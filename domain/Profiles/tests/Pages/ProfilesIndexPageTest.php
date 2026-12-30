@@ -51,7 +51,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
     {
         $this->profile();
 
-        $claude = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Home');
 
         $this->heldAccount(new CodexAccountProvider(), 'Work');
 
@@ -61,7 +61,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $resetsAt = CarbonImmutable::now()->addDay()->getTimestamp();
         $data = RecordUsageLimitsData::new([UsageLimitData::ofReport(300, 100, $resetsAt)]);
 
-        $this->dispatch(new RecordUsageLimitsCommand($claude, $data));
+        $this->dispatch(new RecordUsageLimitsCommand($accountId, $data));
 
         // The next request reads the accounts anew.
         $this->app->forgetScopedInstances();
@@ -88,7 +88,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.0.line', __('profiles.landing.way_line'))
+            ->where('landingCards.0.line', __('profiles.landing.way_line'))
             ->where('frame.actions.primary.href', route('profiles.new'))
             ->where('frame.actions.primary.dialog', null)
             ->where('frame.forms', []));

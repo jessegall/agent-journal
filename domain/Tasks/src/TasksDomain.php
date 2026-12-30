@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Presence\Events\ActorPresenceSigned;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordsDeletedEvent;
 use App\Engine\Records\Events\RecordSettledEvent;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -32,6 +33,8 @@ use Domain\Core\Agents\Events\AgentTakesTasksAgain;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\DelegationDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -99,6 +102,7 @@ use Domain\Tasks\Jobs\RunTaskChecks;
 use Domain\Tasks\Listeners\FollowTaskCheck;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\OpenTasksWaitingForAgent;
+use Domain\Tasks\Listeners\OpenTasksWaitingForMessage;
 use Domain\Tasks\Listeners\OpenTasksWaitingForRecord;
 use Domain\Tasks\Listeners\ReleaseTasksOfAgentAway;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
@@ -135,6 +139,7 @@ use Domain\Tasks\Support\TaskEndedSource;
 use Domain\Tasks\Support\TaskWorkers;
 use Domain\Tasks\Support\Waits\AgentWaitSource;
 use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
+use Domain\Tasks\Support\Waits\MessageWaitSource;
 use Domain\Tasks\Support\Waits\ProcessWaitSource;
 use Domain\Tasks\Support\Waits\TaskChecks;
 use Domain\Tasks\Support\Waits\TaskEndWaitSource;
@@ -233,6 +238,7 @@ use Override;
         TaskEndWaitSource::class,
         ProcessWaitSource::class,
         AgentWaitSource::class,
+        MessageWaitSource::class,
         TaskChecks::class,
         ApprovedTaskChecks::class,
         OpenTaskOnCheck::class,
@@ -297,9 +303,19 @@ final readonly class TasksDomain implements Domain
                 OpenTasksWaitingForAgent::class,
                 SettleAgentAtTurnEnd::class,
             ],
-            InboxArchived::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
-            InboxDeleted::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
+            InboxArchived::class => [
+                ReturnTasksOfEndedWork::class,
+                OpenTasksWaitingForAgent::class,
+                OpenTasksWaitingForMessage::class,
+            ],
+            InboxDeleted::class => [
+                ReturnTasksOfEndedWork::class,
+                OpenTasksWaitingForAgent::class,
+                OpenTasksWaitingForMessage::class,
+            ],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
+            MessageCreated::class => [OpenTasksWaitingForMessage::class],
+            MessageDeleted::class => [OpenTasksWaitingForMessage::class],
             ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],
             ActorPresenceWentOffline::class => [ReleaseTasksOfAgentAway::class],
@@ -308,6 +324,7 @@ final readonly class TasksDomain implements Domain
             AgentTakesTasksAgain::class => [SettleAgentAtTurnEnd::class],
             RecordSettledEvent::class => [OpenTasksWaitingForRecord::class],
             RecordDeletedEvent::class => [OpenTasksWaitingForRecord::class],
+            RecordsDeletedEvent::class => [OpenTasksWaitingForRecord::class],
         ];
     }
 

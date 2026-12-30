@@ -85,7 +85,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The folders whose files a member rename searches.
      */
-    private const array SEARCHED = ['app', 'domain', 'tests', 'tools', 'routes', 'bootstrap', 'config', 'database'];
+    private const array SEARCHED = ['app', 'domain', 'tests', 'tools', 'routes', 'bootstrap', 'config', 'database', 'packages'];
 
     /**
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
@@ -107,6 +107,7 @@ final readonly class RenameMembersStep implements RefactorStep
     #[AllowsEveryFile('a rename reaches any file that spells a renamed name or holds its scope')]
     public function __invoke(CodebaseTree $tree): void
     {
+        $root = $tree->isPackage() ? $tree->root() : $this->root;
         $names = $this->renamedNames();
         $scopedPaths = $this->scopedPaths();
         $all = [];
@@ -115,11 +116,11 @@ final readonly class RenameMembersStep implements RefactorStep
         // The whole project's trees do not fit in memory: each file is read once and let go, unless it spells a name
         // the renames change or holds the scope of one.
         foreach ($tree->files() as $file) {
-            $path = substr($file->path, strlen($this->root) + 1);
+            $path = substr($file->path, strlen($root) + 1);
 
             $read = ['statements' => $file->statements];
 
-            if (self::isSearched($path)) {
+            if ($tree->isPackage() || self::isSearched($path)) {
                 $indexes[$path] = self::typeIndex([$path => $read]);
             }
 
@@ -132,7 +133,7 @@ final readonly class RenameMembersStep implements RefactorStep
         ksort($indexes);
 
         $index = array_merge(...array_values($indexes));
-        $searched = array_filter($all, self::isSearched(...), ARRAY_FILTER_USE_KEY);
+        $searched = $tree->isPackage() ? $all : array_filter($all, self::isSearched(...), ARRAY_FILTER_USE_KEY);
         $named = array_intersect_key(self::nameIndex($searched), array_flip($names));
         $editsByFile = [];
 
@@ -140,9 +141,7 @@ final readonly class RenameMembersStep implements RefactorStep
             try {
                 $changes = $this->renameMember($all, $searched, $index, $named, $rename);
             } catch (RuntimeException $refusal) {
-                fwrite(STDERR, 'Refused '.implode(' ', $rename).': '.$refusal->getMessage()."\n");
-
-                continue;
+                throw new RuntimeException('Refused '.implode(' ', $rename).': '.$refusal->getMessage(), 0, $refusal);
             }
 
             foreach ($changes['edits'] as $path => $edits) {
@@ -155,7 +154,7 @@ final readonly class RenameMembersStep implements RefactorStep
         // Every edit spells an old name, so only the files that spell one are read again. The edits go into the tree,
         // never into the text, so a step after this one can still change the tree.
         foreach ($tree->files($names) as $file) {
-            $edits = $editsByFile[substr($file->path, strlen($this->root) + 1)] ?? null;
+            $edits = $editsByFile[substr($file->path, strlen($root) + 1)] ?? null;
 
             if ($edits !== null) {
                 self::editTree($file, $edits);

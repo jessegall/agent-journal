@@ -39,6 +39,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
             'process' => $start->processId,
             'command' => $start->command,
             'key' => $start->token,
+            'isExternal' => $start->isExternal,
         ]);
 
         $this->queue->addStart($start->runId, $data);

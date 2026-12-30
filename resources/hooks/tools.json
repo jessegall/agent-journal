@@ -13,8 +13,10 @@
             "MultiEdit": "write",
             "NotebookEdit": "write",
             "Bash": "shell",
+            "Monitor": "shell",
             "Task": "subagent",
             "Agent": "subagent",
+            "Workflow": "subagent",
             "Skill": "skill"
         },
         "fileFields": {
@@ -28,6 +30,7 @@
     "codex": {
         "types": {
             "apply_patch": "write",
+            "view_image": "read",
             "Bash": "shell",
             "web_search": "web",
             "webrun": "web",

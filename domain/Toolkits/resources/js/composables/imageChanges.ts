@@ -2,11 +2,8 @@ import type { RequestPayload } from "@inertiajs/core";
 import { computed, ref, type ComputedRef, type Ref } from "vue";
 import { createChangeQueue, useSaveStatus } from "@shared/savedChange";
 
-const RELOADED_PROPS = ["image", "results"];
-
 /**
- * Sends a change of an open image at once and reads the image and the list again; a refused change comes back as the
- * error.
+ * Sends a change of an open image at once and takes back what it changed; a refused change comes back as the error.
  */
 export function useImageChange(): {
     isSending: ComputedRef<boolean>;
@@ -21,7 +18,7 @@ export function useImageChange(): {
         error.value = null;
 
         sendChange({
-            request: () => ({ href, data: change, only: RELOADED_PROPS }),
+            request: () => ({ href, data: change }),
             show,
             take: () => {
                 onDone();

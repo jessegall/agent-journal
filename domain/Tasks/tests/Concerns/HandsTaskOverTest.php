@@ -24,6 +24,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
@@ -77,6 +78,27 @@ final class HandsTaskOverTest extends EngineTestCase
 
         Bus::assertDispatched(TellWorkerOfComments::class, $toldBefore + 1);
         Bus::assertDispatched(fn (TellWorkerOfComments $job): bool => $job->taskId === $taskId);
+    }
+
+    public function test_tasks_that_change_hands_together_tell_the_new_holder_of_their_comments_in_one_job(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+        Bus::fake([TellWorkersOfComments::class]);
+        $this->app->forgetInstance(CommandBus::class);
+
+        $user = $this->actor();
+        $giver = $this->agentActor();
+        $receiver = $this->agentOn($giver->accountId);
+        $create = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', holder: $giver->id));
+        $taskIds = $this->asActor($user, fn (): array => [
+            $this->dispatch($create)->id,
+            $this->dispatch($create)->id,
+        ]);
+
+        $this->dispatch(new ReturnTasksCommand($giver->actorId(), $receiver->actorId()));
+
+        Bus::assertDispatchedTimes(TellWorkersOfComments::class, 1);
+        Bus::assertDispatched(fn (TellWorkersOfComments $job): bool => $job->taskIds === $taskIds);
     }
 
     /**

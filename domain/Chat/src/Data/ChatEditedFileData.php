@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
@@ -15,7 +16,8 @@ use Illuminate\Support\Collection;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The file edit row with its path, counts, and the key and time of its most recent edit.
+ * The file edit row with its path, counts, the key and time of its most recent edit, and the Git command that brought
+ * it in.
  */
 #[TypeScript]
 final class ChatEditedFileData extends JournalData implements Contextual
@@ -32,6 +34,7 @@ final class ChatEditedFileData extends JournalData implements Contextual
      * @param  int  $removed
      * @param  string  $editKey
      * @param  string  $editedAt
+     * @param  Option<ChatGitMoveData>  $gitMove
      * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
@@ -41,6 +44,7 @@ final class ChatEditedFileData extends JournalData implements Contextual
         public readonly int $removed,
         public readonly string $editKey,
         public readonly string $editedAt,
+        public readonly Option $gitMove = new None(),
         public readonly Option $contextMenu = new None(),
     ) {}
 
@@ -63,7 +67,20 @@ final class ChatEditedFileData extends JournalData implements Contextual
             (int) $changes->sum('removed'),
             $newest->id,
             $newest->createdAt->toIso8601String(),
+            self::gitMoveOf($newest),
         );
+    }
+
+    /**
+     * The Git command that brought the change in; none for one the agent made.
+     *
+     * @param  DriverRunFileChangeResource  $change
+     * @return Option<ChatGitMoveData>
+     */
+    private static function gitMoveOf(DriverRunFileChangeResource $change): Option
+    {
+        return $change->gitMoveType->flatMap(static fn (GitMoveType $type): Option => $change->gitMoveCall
+            ->map(static fn (string $call): ChatGitMoveData => new ChatGitMoveData($type, $call)));
     }
 
     /**

@@ -12,8 +12,11 @@ use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskFollowUps;
 use Domain\Tasks\Support\TaskProjectFinder;
 use Generator;
 
@@ -29,26 +32,30 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
      *
      * @param  MoveTasksOfProjectCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
+     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices>
      */
     public function handle(MoveTasksOfProjectCommand $command, Actor $actor): Generator
     {
         $destination = $this->projects->besides($command->destination, $command->projectId);
 
+        $followUps = new TaskFollowUps();
+
         foreach (Task::query()->ofProject($command->projectId)->inPartsById() as $task) {
             $wasInHand = $task->status->isWorkedOn();
 
             if ($task->moveTo($destination)) {
-                yield from WithdrawTaskNotice::whenStarted($task);
+                $followUps->withdraw(WithdrawTaskNotice::whenStarted($task));
             }
 
             if ($task->holder_actor_id->isEmpty() && ! $task->hasEnded()) {
-                yield from $this->handOver($task, new Some($actor));
+                $this->handOverWith($followUps, $task, new Some($actor));
             }
 
             foreach ($task->holder_actor_id->filter(static fn (): bool => $wasInHand) as $holderId) {
                 yield new NotifyTaskChange($task->id, $holderId, $actor->actorId(), TaskNews::Moved);
             }
         }
+
+        yield from $followUps->jobs();
     }
 }

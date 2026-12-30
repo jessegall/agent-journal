@@ -113,7 +113,7 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     {
         return __('chat.agent_compaction.largest', [
             'size' => self::sizeOf($window),
-            'model' => $agent->model->label(),
+            'model' => $agent->modelLabel(),
         ]);
     }
 

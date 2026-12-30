@@ -1,0 +1,10 @@
+{
+    "name": "acme/archive",
+    "autoload": {
+        "psr-4": {
+            "Archive\\": "src/",
+            "Archive\\Shelves\\": "domain/Shelves/src/",
+            "Archive\\Loans\\": "domain/Loans/src/"
+        }
+    }
+}

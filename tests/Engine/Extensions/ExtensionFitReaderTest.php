@@ -111,6 +111,25 @@ final class ExtensionFitReaderTest extends EngineTestCase
         $this->assertSame([], $this->refusalsOf(LibraryPackage::files(needs: ['Loans' => ['Shelves']])));
     }
 
+    public function test_an_extension_whose_namespace_begins_with_its_maker_fits(): void
+    {
+        $files = array_map(
+            static fn (string $code): string => strtr($code, [
+                'namespace Library' => 'namespace Acme\\Library',
+                '[\\Library\\' => '[\\Acme\\Library\\',
+                ', \\Library\\' => ', \\Acme\\Library\\',
+            ]),
+            LibraryPackage::files(needs: ['Loans' => ['Shelves']]),
+        );
+        $files['composer.json'] = (string) json_encode([
+            'name' => 'acme/library',
+            'require' => ['php' => '^8.6'],
+            'autoload' => ['psr-4' => ['Acme\\Library\\' => 'src/']],
+        ]);
+
+        $this->assertSame([], $this->refusalsOf($files));
+    }
+
     public function test_an_extension_of_several_domains_may_not_take_a_namespace_in_use(): void
     {
         $files = [];

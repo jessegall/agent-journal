@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Everything\Database;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
+use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -15,6 +21,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\InstallationName;
 use App\Mcp\JournalServer;
 use Closure;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
@@ -32,6 +39,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
@@ -193,14 +201,16 @@ trait MakesRecordsInRareStates
 
         $this->replaceService($account, $this->weatherDraft($specification, new Some($account)));
 
-        $serviceId = $this->serviceOf($account)->id;
+        $service = $this->serviceOf($account);
 
-        $this->noteInput('TryServiceAgainCommand', ['target' => $serviceId]);
-
+        $this->noteInput('TryServiceAgainCommand', ['target' => $service->id]);
         $this->recordIds['integrations/{integration}/versions/{version}/undo#{integration}'] = $account->id;
-        $this->recordIds['integrations/{integration}/versions/{version}/undo#{version}'] = '1';
+        $this->recordIds['integrations/{integration}/versions/{version}/undo#{version}'] = (string) $service->version;
 
-        $this->noteInput('RestoreIntegrationDefinitionCommand', ['target' => $serviceId, 'version' => 1]);
+        $this->noteInput('RestoreIntegrationDefinitionCommand', [
+            'target' => $service->id,
+            'version' => $service->version,
+        ]);
     }
 
     private function proposeService(): void
@@ -222,7 +232,6 @@ trait MakesRecordsInRareStates
         $this->recordIds['integrations/proposals/{proposal}/review#{proposal}'] = $proposalId;
 
         $this->noteInput('RefuseIntegrationProposalCommand', ['target' => $proposalId]);
-
         $this->noteInput('integration_proposals_create', [
             'openapi' => $this->weatherSpecification(),
             'reason' => 'Look up the weather',
@@ -233,7 +242,6 @@ trait MakesRecordsInRareStates
     {
         // What stands here talks to GitHub, whose address the services took the place of.
         $this->setUpSeedsIntegrations();
-
         $this->fakeGithub();
 
         $account = IntegrationAccount::query()->findOrFail($this->recordIds['integrations/{integration}']);
@@ -244,7 +252,6 @@ trait MakesRecordsInRareStates
         );
 
         $this->noteInput('ChooseProjectGithubAccountCommand', ['target' => $account->id, 'project' => $projectId]);
-
         $this->noteInput('AddChatRepositoryCommand', [
             'target' => $account->id,
             'inboxId' => $this->recordIds['chats/{inbox}'],
@@ -258,7 +265,6 @@ trait MakesRecordsInRareStates
         $systemId = $this->systemOf($viewer);
 
         $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($systemId)));
-
         $this->publishNewRules($viewer, $systemId, 1);
 
         // The container that draws an artifact stands in for every other one until it is taken away.
@@ -266,12 +272,6 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('ApproveDesignSystemRulesCommand', ['target' => $systemId, 'version' => 1]);
         $this->noteInput('UseDesignSystemVersionCommand', ['target' => $systemId]);
-
-        $this->noteInput('RestoreArtifactVersionCommand', [
-            'target' => $this->recordIds['artifacts/{artifact}'],
-            'version' => 1,
-            'basedOn' => 2,
-        ]);
     }
 
     private function proposeInstruction(): void
@@ -313,6 +313,7 @@ trait MakesRecordsInRareStates
             'storage' => $copy->id,
             'agreedDigest' => 'of-the-notes',
         ]);
+        $this->noteInput('CreateProjectCheckoutCommand', ['target' => $project->id]);
     }
 
     private function loseFolder(): void
@@ -348,7 +349,6 @@ trait MakesRecordsInRareStates
             'target' => $project->id,
             'storage' => $restored->storage_id,
         ]);
-
         $this->noteInput('RestoreProjectBackupCommand', ['target' => $project->id, 'backup' => $backup->id]);
     }
 
@@ -390,7 +390,6 @@ trait MakesRecordsInRareStates
         $start = $this->startOnMachine($this->onlineMachine('Laptop 1'), $parent);
 
         $this->onlineMachine('Laptop 2');
-
         $this->asActor($parent->actorId, fn () => $this->dispatch($start));
 
         $agentId = MachineAgent::query()->latest('id')->firstOrFail()->id;
@@ -440,7 +439,6 @@ trait MakesRecordsInRareStates
             TurnDeliveryStatus::Waiting,
             new Some('The folder is not ready.'),
         );
-
         $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $observation));
 
         $this->noteInput('ResumeTurnDeliveryCommand', ['target' => $delivery->id, 'version' => 1]);
@@ -485,7 +483,7 @@ trait MakesRecordsInRareStates
     }
 
     /**
-     * An automation that writes in its chat once somebody writes the word, as a form and a tool send it.
+     * An automation that writes in its chat once somebody said the word, as a form and a tool send it.
      *
      * @return array<string, mixed>
      */
@@ -518,7 +516,6 @@ trait MakesRecordsInRareStates
             "inbox:{$this->recordIds['chats/{inbox}']}",
             ['title' => 'Release watch'],
         );
-
         $draftId = $this->dispatch(new CreateAutomationDraftCommand($data))->id;
 
         $this->noteInput('HandAutomationDraftCommand', ['target' => $draftId, 'timezone' => 'Europe/London']);
@@ -528,10 +525,8 @@ trait MakesRecordsInRareStates
     {
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\n"
             ."ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Hi\"\nEND\n";
-
         $data = CreateScriptData::new(name: 'For every agent', source: $source);
         $propose = fn () => $this->dispatch(new CreateScriptCommand(None::create(), $data));
-
         $this->noteScript($this->asActor($this->agentActor(), $propose)->id);
     }
 
@@ -556,7 +551,6 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('JoinTagsCommand', ['target' => $ids[1], 'into' => $ids[0]]);
         $this->noteInput('UntagRecordsCommand', ['records' => [$record], 'names' => ['release']]);
-
         $this->noteInput('HandOverRecordsOfCommand', [
             'type' => 'document',
             'owner' => $this->chatAgent()->actorId(),
@@ -571,7 +565,6 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('CreateToolkitEntryCommand', ['name' => 'Scripts', 'contents' => ['python']]);
         $this->noteInput('ArchiveToolkitEntryCommand', ['target' => $toolkit->id]);
-
         $this->noteInput('UpdateToolkitEntryCommand', [
             'target' => $toolkit->id,
             'version' => 1,
@@ -614,13 +607,11 @@ trait MakesRecordsInRareStates
         ]);
 
         $this->noteInput('SearchFoldersAgainCommand', ['target' => $moved->pluginId, 'project' => $moved->projectId]);
-
         $this->noteInput('SwitchPluginOffCommand', [
             'target' => $moved->pluginId,
             'project' => $moved->projectId,
             'seenRevision' => $moved->grantRevision,
         ]);
-
         $this->noteInput('plugin_checks_create', ['plugin' => $moved->pluginId, 'project' => $moved->projectId]);
 
         $update = 'plugins/{plugin}/projects/{project}/update/{release}';
@@ -628,9 +619,8 @@ trait MakesRecordsInRareStates
         $this->recordIds["{$update}#{plugin}"] = $moved->pluginId;
         $this->recordIds["{$update}#{project}"] = $moved->projectId;
         $this->recordIds["{$update}#{release}"] = $first->id;
-
         $this->noteInput("POST {$update}", [
-            'reviewedDigest' => $first->digest,
+            'digest' => $first->digest,
             'seenRevision' => $moved->grantRevision,
         ]);
 
@@ -640,13 +630,11 @@ trait MakesRecordsInRareStates
         $this->noteInput('project_plugins_compare', [...$choiceOfProject, 'release' => $first->id]);
         $this->noteInput('project_plugins_restore', $seen);
         $this->noteInput('project_plugin_access_update', [...$seen, 'managersMayUpdate' => true]);
-
         $this->noteInput('project_plugins_update', [
             ...$seen,
             'release' => $first->id,
             'reviewedDigest' => $first->digest,
         ]);
-
         $this->noteInput('project_plugin_settings_update', [
             ...$seen,
             'settings' => (object) [],
@@ -675,7 +663,6 @@ trait MakesRecordsInRareStates
                 'dashboard' => ['title' => 'Words', 'command' => ['sh', 'tools/dashboard.sh', '{input}']],
             ],
         );
-
         $choice = $this->switchedOnFor($this->projectWithCheckout(), $release);
         $button = ['type' => 'button', 'label' => 'Explain', 'tool' => 'explain', 'fields' => ['rule' => 'twin']];
 
@@ -686,7 +673,6 @@ trait MakesRecordsInRareStates
         ])));
 
         $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
-
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
 
         $this->noteInput('PressDashboardButtonCommand', [
@@ -716,7 +702,6 @@ trait MakesRecordsInRareStates
         $choice = $this->switchedOnFor($this->projectWithCheckout(), $release);
         $account = Account::query()->findOrFail($this->codexAccount('Reviewer'));
         $models = $account->provider->models();
-
         $data = ProjectPluginReviewData::new(
             true,
             $account->id,
@@ -734,7 +719,6 @@ trait MakesRecordsInRareStates
             'findings_count' => 1,
             'coverage' => ['checked' => ['inline-note'], 'files' => ['src/Order.php'], 'isComplete' => true],
         ];
-
         $findings = [['path' => 'src/Order.php', 'line' => 11, 'rule' => 'inline-note', 'text' => '/** A state. */']];
         $waiting = $this->checkRunOf($choice, $values, $findings);
         $reviewed = $this->checkRunOf($choice, $values, $findings);
@@ -774,13 +758,11 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('ApprovePluginProposalCommand', ['target' => $proposal->id, 'seenRevision' => 0]);
         $this->noteInput('plugin_releases_create', ['source' => 'shipped', 'location' => 'code-commandments']);
-
         $this->noteInput('plugin_releases_approve', [
             'plugin' => $release->plugin_id,
             'release' => $release->id,
             'reviewedDigest' => $release->digest,
         ]);
-
         $this->noteInput('plugin_proposals_create', [
             'source' => 'git',
             'location' => 'https://git.example/plugins/another.git',
@@ -831,21 +813,101 @@ trait MakesRecordsInRareStates
         $this->noteInput('POST setup/github/account', [...$next, 'token' => self::FAKE_TOKEN]);
         $this->noteInput('POST join/{user}', ['password' => 'Secret-words-2027']);
         $this->noteInput('POST automation-choices', [...$place, ...self::sayingReady()]);
-        $this->noteInput('POST automation-checks/preview', [...$place, 'trial' => (string) Str::uuid()]);
-
         $this->noteInput('POST automation-sentences', [
             ...$place,
             'sentence' => 'Write a summary each morning.',
             'timezone' => 'Europe/London',
         ]);
 
-        $this->noteInput('POST chats', ['body' => 'Look at the tests.']);
+        $this->noteChoices();
+
+        $this->noteInput('POST users/{user}/role', ['owner' => true]);
+        $this->noteInput('POST credentials/seal', ['owner' => 'made-up', 'secret' => self::FAKE_TOKEN]);
+        $this->noteInput('POST profiles/{profile}', ['name' => 'Another name']);
+        $this->noteInput('POST setups/{setup}', ['change' => 'skip']);
+        $this->noteInput('POST integrations/services/{source}/read/{integration?}', [
+            'spec' => $this->weatherSpecification(),
+        ]);
+
+        $this->recordIds['integrations/services/{source}/read/{integration?}#{integration?}'] = '';
+        $this->recordIds['profiles/{profile}#{profile}'] = $this->profile(['access' => []])->id;
+        $this->recordIds['chat-cards/{card}'] = 'subagents';
+        $this->recordIds['hooks/{provider}'] = new ClaudeAccountProvider()->key();
+        $this->recordIds['chats/{inbox}/messages/{message}'] = $this->messageIn($this->recordIds['chats/{inbox}']);
+        $this->recordIds['accounts/logins/{login}'] = $this->waitingLogin();
+
+        foreach (['DeleteAccountCommand', 'ShareAccountCommand', 'UpdateAccountCommand'] as $command) {
+            $this->recordIds["actions/{$command}/{target}"] = $this->codexAccount("For {$command}");
+        }
+
+        $notificationId = $this->notificationFor($this->viewer()->actorId())->id;
+
+        $this->recordIds['actions/UpdateNotificationCommand/{target}'] = $notificationId;
+
+        $this->noteInput('POST hooks/{provider}', [
+            'session_id' => 'made-up',
+            'hook_event_name' => 'UserPromptSubmit',
+            'prompt' => 'Go on.',
+        ]);
+
+        $this->recordIds['settings/{setting}'] = InstallationName::SETTING;
+        $this->recordIds['setups/{setup}'] = 'welcome';
+        $this->recordIds['integrations/services/{source}'] = 'openapi';
+
+        $this->recordIds['uploads/texts/{type}/{record}#{type}'] = 'document';
+        $this->recordIds['uploads/texts/{type}/{record}#{record}'] = $this->recordIds['documents/{document}'];
+
+        foreach (['users/{user}/role', 'users/{user}/delete'] as $address) {
+            $this->recordIds["{$address}#{user}"] = $this->newActor()->actorId();
+        }
+    }
+
+    /**
+     * A message in the chat to react to, by its id.
+     */
+    private function messageIn(string $inboxId): string
+    {
+        return $this->domain(InboxesApi::class)->send($inboxId, 'The design is ready.')->id;
+    }
+
+    /**
+     * A sign-in to an account that waits for its code, by its id.
+     */
+    private function waitingLogin(): string
+    {
+        $start = new StartAccountLoginCommand(StartAccountLoginData::new(new ClaudeAccountProvider()));
+
+        $loginId = Queue::fakeFor(fn (): string => $this->dispatch($start)->id, [RunAccountLogin::class]);
+        $challenge = LoginChallengeData::new('https://claude.ai/oauth/authorize?z-FAKE');
+
+        $this->dispatch(new ShowAccountLoginChallengeCommand($loginId, $challenge));
+
+        return $loginId;
+    }
+
+    private function noteChoices(): void
+    {
+        $provider = new CodexAccountProvider();
+        $choice = [
+            'model' => $provider->models()->everyday()->key(),
+            'effort' => $provider->models()->defaultEffort()->key(),
+        ];
+
+        $this->noteInput('POST chats', [
+            ...$choice,
+            'body' => 'Look at the tests.',
+            'account' => $this->codexAccount('For chats'),
+        ]);
+        $this->noteInput('POST profiles', [
+            ...$choice,
+            'driver' => $provider->key(),
+            'choices' => [[...$choice, 'driver' => $provider->key()]],
+        ]);
     }
 
     private function failRepositoryImport(): void
     {
         $this->setUpSeedsIntegrations();
-
         $this->fakeGithub();
 
         // The jobs of the import are played here, and those of every record after it go to a worker again.

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Plans;
+use Domain\Plans\Dto\ApprovedAhead;
 use Domain\Plans\Dto\PlannedPhase;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
@@ -32,6 +36,7 @@ interface PlansApi extends ResourceApi
      * @param  string  $projectId  the project its tasks are for
      * @param  list<PlannedPhase>  $phases
      * @param  PlanApproval  $approval
+     * @param  Option<ApprovedAhead>  $ahead
      * @return PlanContract
      */
     public function write(
@@ -41,6 +46,7 @@ interface PlansApi extends ResourceApi
         string $projectId,
         array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract;
 
     /**
@@ -50,6 +56,7 @@ interface PlansApi extends ResourceApi
      * @param  string  $projectId
      * @param  list<PlannedPhase>  $phases
      * @param  PlanApproval  $approval
+     * @param  Option<ApprovedAhead>  $ahead
      * @return PlanContract
      */
     public function addPhases(
@@ -57,6 +64,7 @@ interface PlansApi extends ResourceApi
         string $projectId,
         array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract;
 
     /**
@@ -67,6 +75,7 @@ interface PlansApi extends ResourceApi
      * @param  string  $projectId
      * @param  list<PlannedTask>  $tasks
      * @param  PlanApproval  $approval
+     * @param  Option<ApprovedAhead>  $ahead
      * @return PlanContract
      */
     public function addTasks(
@@ -75,5 +84,17 @@ interface PlansApi extends ResourceApi
         string $projectId,
         array $tasks,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract;
+
+    /**
+     * Keeps the signed-in user's yes to a plan about the record that is not written yet, and gives its id; asked twice it
+     * gives the same while no plan used it.
+     */
+    public function approveAhead(RecordReference $subject): string;
+
+    /**
+     * Takes back a yes given ahead, as the signed-in user; the plan it approved waits for a user at its next change.
+     */
+    public function withdrawApproval(string $approvalId): void;
 }

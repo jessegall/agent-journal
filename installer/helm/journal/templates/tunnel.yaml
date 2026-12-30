@@ -1,0 +1,41 @@
+{{- if has .Values.stage (list "serve" "beside" "update") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tunnel}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {journal-role: tunnel}
+  template:
+    metadata:
+      labels: {journal-role: tunnel}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      nodeSelector: {{ .Values.nodeSelector | toJson }}
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {journal-role: journal}}
+      volumes:
+        - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
+        - {name: scratch, emptyDir: {medium: Memory, sizeLimit: 16Mi}}
+      containers:
+        - name: tunnel
+          image: {{ .Values.images.tunnel | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          volumeMounts:
+            - {name: work-data, subPath: tunnel-control, mountPath: /run/journal-tunnel}
+            - {name: scratch, mountPath: /tmp}
+          readinessProbe:
+            exec: {command: ["test", "-S", "/run/journal-tunnel/control.sock"]}
+{{- end }}

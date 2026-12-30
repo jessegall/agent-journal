@@ -60,14 +60,14 @@ final readonly class ConnectedServerSource implements GitServerSource
     {
         $lentIds = array_column($this->chatAccounts->lentIn([$chatId]), 'id');
 
-        return IntegrationAccount::query()
+        $accounts = IntegrationAccount::query()
             ->onGitServers()
             ->forOwnersOrIds($this->memberIdsOf($chatId), $lentIds)
-            ->get()
-            ->filter(fn (IntegrationAccount $found): bool => in_array($found->id, $lentIds, true)
-                || $this->chatAccounts->isOnIn([$chatId], $found))
-            ->values()
-            ->all();
+            ->get();
+
+        $onIds = $this->chatAccounts->onAmong([$chatId], $accounts)->pluck('id')->all();
+
+        return $accounts->whereIn('id', [...$lentIds, ...$onIds])->values()->all();
     }
 
     /**

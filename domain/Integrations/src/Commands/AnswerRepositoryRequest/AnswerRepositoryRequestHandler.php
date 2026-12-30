@@ -13,7 +13,7 @@ use Domain\Integrations\Data\AnswerRepositoryRequestData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Jobs\NotifyUserOfRepositoryAnswer;
-use Domain\Integrations\Jobs\WriteRepositoryAnswer;
+use Domain\Integrations\Jobs\WriteRepositoryAnswers;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Models\RepositoryRequest;
@@ -31,7 +31,7 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
      * @param  RepositoryRequest  $request
      * @param  Actor  $actor
      * @param  AnswerRepositoryRequestData  $data
-     * @return Generator<mixed, NotifyUserOfRepositoryAnswer|WriteRepositoryAnswer, mixed, RepositoryRequest>
+     * @return Generator<mixed, NotifyUserOfRepositoryAnswer|WriteRepositoryAnswers, mixed, RepositoryRequest>
      */
     public function handle(RepositoryRequest $request, Actor $actor, AnswerRepositoryRequestData $data): Generator
     {
@@ -42,7 +42,10 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
         }
 
         if (! $request->isWaiting()) {
-            yield new WriteRepositoryAnswer($request->id);
+            yield new WriteRepositoryAnswers([$request->id]);
+        }
+
+        if (! $request->isWaiting() && $request->is_for_others) {
             yield new NotifyUserOfRepositoryAnswer($request->id);
         }
 

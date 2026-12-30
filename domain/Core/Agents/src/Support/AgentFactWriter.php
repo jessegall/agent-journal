@@ -28,7 +28,7 @@ final class AgentFactWriter
             self::programOf($agent),
             AgentLocation::of($agent)->label(),
             ...DriverHost::of($agent)->map(static fn (DriverHost $host): string => $host->label()),
-            $agent->model->label(),
+            $agent->modelLabel(),
             $agent->effort->label(),
         ]);
     }

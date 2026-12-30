@@ -30,7 +30,7 @@ final class CommentsOnChatDocumentTest extends EngineTestCase
         [$chatId, $recordId] = $this->dockedChat();
 
         $uri = route('chats.documents.show', ['inbox' => $chatId, 'record' => $recordId]);
-        $sendHref = $this->get($uri)->inertiaProps('record.textPart.comments.sendHref');
+        $sendHref = $this->get($uri)->inertiaProps('recordComments.textPart.comments.sendHref');
 
         $this->from($uri)->post($sendHref, [
             'text' => 'Which one?',
@@ -40,15 +40,15 @@ final class CommentsOnChatDocumentTest extends EngineTestCase
             'quoteStart' => 8,
         ])->assertRedirect($uri);
 
-        $comment = $this->get($uri)->inertiaProps('record.textPart.comments.comments.0');
+        $comment = $this->get($uri)->inertiaProps('recordComments.textPart.comments.comments.0');
 
         $this->assertSame(['Text', 'It is a', 8], [$comment['quote'], $comment['quoteBefore'], $comment['quoteStart']]);
 
         $this->from($uri)->post($comment['resolveHref']);
-        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('record.textPart.count', 0));
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('recordComments.textPart.count', 0));
 
         $this->from($uri)->post($comment['reopenHref']);
-        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('record.textPart.count', 1));
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page->where('recordComments.textPart.count', 1));
     }
 
     /**

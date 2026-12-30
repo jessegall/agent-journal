@@ -44,6 +44,14 @@ final readonly class HandOutTasks implements Job, ShouldQueue
     }
 
     /**
+     * What tells one hand-out from another: its project and who has the task.
+     */
+    public function key(): string
+    {
+        return "{$this->projectId->getOrElse('')} {$this->holderId->getOrElse('')}";
+    }
+
+    /**
      * Queues one hand-out for each agent that can take work.
      */
     public function handle(

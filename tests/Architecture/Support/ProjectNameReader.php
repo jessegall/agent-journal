@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use Tests\Architecture\Validators\Wording\FrontendNamesValidator;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
 use Tests\Support\ScanCache\DeprecatedFile;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -37,6 +38,7 @@ final class ProjectNameReader
         'database',
         'config',
         'routes',
+        'packages',
     ];
 
     /**
@@ -51,10 +53,18 @@ final class ProjectNameReader
      * @param  list<string>  $frontendRoots
      * @return list<DeclaredName>
      */
-    public static function projectNames(array $paths, array $frontendRoots = []): array
+    public static function projectNames(
+        array $paths,
+        array $frontendRoots = [],
+        string $packageRoot = '',
+        bool $keepsCode = false,
+    ): array
     {
-        $root = dirname(__DIR__, 3);
-        $files = self::projectFiles($paths);
+        $root = $packageRoot === '' ? dirname(__DIR__, 3) : $packageRoot;
+        $files = $packageRoot === '' ? self::projectFiles($paths) : array_map(
+            fn (string $path): string => self::projectPath($path, $root),
+            DomainFileReader::extensionFiles($root),
+        );
         $skipsOldCode = ! array_any($paths, str_contains(?, self::DEPRECATED_FOLDER));
         $php = [];
         $frontend = [];
@@ -92,7 +102,10 @@ final class ProjectNameReader
         foreach (array_chunk($php, 256) as $batch) {
             array_push($phpNames, ...ScanCache::findings($phpScan, $batch));
 
-            ScanCache::forget();
+            if (! $keepsCode) {
+                ScanCache::forget();
+            }
+
         }
 
         $names = DeclaredNameReader::withTraitOverrides($phpNames);
@@ -101,11 +114,17 @@ final class ProjectNameReader
 
         array_push($names, ...ScanCache::findings($frontendScan, array_values($frontendFiles)));
 
-        ScanCache::forget();
+        if (! $keepsCode) {
+            ScanCache::forget();
+        }
+
 
         array_push($names, ...ScanCache::findings($shellScan, $shell), ...self::fileNames($files));
 
-        ScanCache::forget();
+        if (! $keepsCode) {
+            ScanCache::forget();
+        }
+
 
         return $names;
     }

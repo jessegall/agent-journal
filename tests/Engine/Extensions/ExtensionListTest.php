@@ -39,6 +39,9 @@ final class ExtensionListTest extends EngineTestCase
         .'"Library\\\\Shelves\\\\ShelvesDomain",'
         .'"Library\\\\Loans\\\\LoansDomain"],"version":"v1","commit":"abc"}';
 
+    private const string OF_A_MAKER = '{"package":"acme/library","domains":['
+        .'"Acme\\\\Library\\\\Shelves\\\\ShelvesDomain"],"version":"v1","commit":"abc"}';
+
     private const string LEFT_OUT = '{"package":"acme/old","domain":"Domain\\\\Old\\\\OldDomain",'
         .'"version":"v1","commit":"abc","leftOut":"Needs a newer journal"}';
 
@@ -62,6 +65,18 @@ final class ExtensionListTest extends EngineTestCase
             ['Domain\\BoxLabels\\' => base_path('vendor/acme/box-labels/src')],
             $active[1]->domainFolders(),
         );
+    }
+
+    public function test_the_folders_of_one_whose_namespace_begins_with_its_maker(): void
+    {
+        $active = $this->listWith([self::OF_A_MAKER])->active();
+
+        $this->assertSame(
+            ['Acme\\Library\\Shelves\\' => base_path('vendor/acme/library/domain/Shelves/src')],
+            $active[0]->domainFolders(),
+        );
+        $this->assertSame(['Acme\\Library\\' => base_path('vendor/acme/library/src')], $active[0]->extensionFolders());
+        $this->assertSame('Acme\\Library\\LibraryExtension', $active[0]->extensionClass()->get());
     }
 
     public function test_one_the_build_left_out_takes_no_part(): void

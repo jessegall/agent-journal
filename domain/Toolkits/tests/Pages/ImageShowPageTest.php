@@ -66,18 +66,17 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.state.label', __('toolkits.image_states.not_built'))
             ->where('image.facts', __('toolkits.images_page.not_built'))
             ->where('image.usedBy', [])
-            ->where('image.toolkits.0.key', 'php-toolkit')
-            ->where('image.toolkits.0.commands', 'php  composer')
+            ->where('image.toolkitKeys', ['php-toolkit'])
             ->where('image.changes', [__('toolkits.images_page.added', ['name' => 'PHP'])])
             ->where('image.builtKeys', [])
             ->where('image.canBuild', true)
-            ->where('image.updateHref', ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
-            ->where('image.buildHref', ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
-            ->where('image.saveToolHref', ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
-            ->where('image.testToolHref', ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
+            ->where('imageLinks.updateHref', ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
+            ->where('imageLinks.buildHref', ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
+            ->where('imageLinks.saveToolHref', ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
+            ->where('imageLinks.testToolHref', ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
             ->where('image.failedTool', null)
             ->where('image.test', null)
-            ->where('image.catalogue', static function (Collection $groups): bool {
+            ->where('imageCatalogue', static function (Collection $groups): bool {
                 $labels = $groups->pluck('label')->all();
                 $php = collect($groups->first()['toolkits'])->firstWhere('key', 'php-toolkit');
 
@@ -87,7 +86,7 @@ final class ImageShowPageTest extends EngineTestCase
                     __('toolkits.groups.cloud'),
                     __('toolkits.groups.build'),
                     __('toolkits.groups.containers'),
-                ] && $php['isAdded'] === true;
+                ] && $php['commands'] === 'php  composer';
             })
             ->etc());
     }
@@ -141,7 +140,7 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.test.state.label', __('toolkits.test_states.running'))
             ->where('image.test.isRunning', true)
             ->where('image.test.output', null)
-            ->where('image.toolkits', [])
+            ->where('image.toolkitKeys', [])
             ->etc());
     }
 

@@ -67,8 +67,8 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->restartDomains();
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('landing.ways', 1)
-            ->where('landing.ways.0.title', __('plans.landing.write.label')));
+            ->has('landingCards', 1)
+            ->where('landingCards.0.title', __('plans.landing.write.label')));
     }
 
     public function test_the_page_offers_a_new_plan_and_sends_its_form(): void
@@ -85,8 +85,8 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.0.name', 'title')
             ->where('frame.forms.0.fields.1.name', 'brief')
             ->where('frame.empty.title', __('plans.empty_notice.title'))
-            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
-            ->where('landing.ways.0.line', __('plans.landing.write.line')));
+            ->where('landingCards.0.action.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
+            ->where('landingCards.0.line', __('plans.landing.write.line')));
     }
 
     public function test_sending_the_new_plan_form_creates_the_plan_and_opens_it(): void

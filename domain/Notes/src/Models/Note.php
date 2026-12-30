@@ -23,6 +23,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -91,6 +92,7 @@ use Override;
 #[FoundAs(Icon::Note, 'notes.search.note')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NoteEvent::class)]
+#[LeadingActionSignal]
 #[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Mentionable(['note'], [
     'number' => ColumnMatch::Number,

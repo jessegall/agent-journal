@@ -26,6 +26,7 @@ use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunModelReported;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -54,6 +55,7 @@ use Domain\Core\Agents\Commands\ObserveNativeAgent\ObserveNativeAgentCommand;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
+use Domain\Core\Agents\Commands\RecordAgentModel\RecordAgentModelCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
@@ -68,6 +70,7 @@ use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
@@ -119,6 +122,7 @@ use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Listeners\RecordCopySize;
 use Domain\Core\Agents\Listeners\RecordNativeAgentMessage;
 use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
+use Domain\Core\Agents\Listeners\RecordRunModel;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\RenewQuestionedCards;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
@@ -145,9 +149,11 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\GivenWorkState;
+use Domain\Core\Agents\States\JournalErrorsState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\LostCopyState;
+use Domain\Core\Agents\States\NoStartsState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -194,12 +200,14 @@ use Override;
         RetireAgentCommand::class,
         ObserveNativeAgentCommand::class,
         RecordAgentBranchCommand::class,
+        RecordAgentModelCommand::class,
         RecordCopyLagCommand::class,
         RecordCopySizeCommand::class,
         CleanUpFreeAgentsCommand::class,
         CreateAgentCommand::class,
         StartAgentCommand::class,
         UpdateAgentCommand::class,
+        SwitchAgentAbilitiesCommand::class,
         DeleteAgentCommand::class,
         InterruptQuietAgentCommand::class,
         MoveAgentsToAccountCommand::class,
@@ -248,6 +256,8 @@ use Override;
         ReadOverviewState::class,
         LoadedToolsState::class,
         LostCopyState::class,
+        NoStartsState::class,
+        JournalErrorsState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
         SilentAgentsState::class,
@@ -374,6 +384,7 @@ final readonly class AgentsDomain implements Domain
             MessageCreated::class => [RecordAssignmentMessage::class, KeepTextBeforeMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
+            DriverRunModelReported::class => [RecordRunModel::class],
             HealthAlertShown::class => [NoticeHealthAlert::class],
             RecordShared::class => [NoticeSharedRecord::class],
             RecordTransferred::class => [NoticeSharedRecord::class],

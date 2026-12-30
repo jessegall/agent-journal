@@ -81,12 +81,13 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
         $this->assertContains(
-            "save journal/app:$commit journal/credentials:$commit journal/web:$commit journal/hooks:$commit",
+            "save journal/app:$commit journal/credentials:$commit journal/web:$commit journal/hooks:$commit"
+                ." journal/tunnel:$commit journal/artifact-viewer:$commit",
             $this->withoutRegistry($calls),
         );
 
         $this->assertContains('k3s ctr images import -', $calls);
-        $this->assertCount(4, preg_grep('/^k3s ctr images label .+ io\.cri-containerd\.pinned=pinned$/', $calls) ?: []);
+        $this->assertCount(6, preg_grep('/^k3s ctr images label .+ io\.cri-containerd\.pinned=pinned$/', $calls) ?: []);
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
         $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
@@ -208,7 +209,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     public static function nodeMemory(): array
     {
         return [
-            'small node' => ['4Gi', '327Mi', '163Mi', '512Mi', '512Mi'],
+            'small node' => ['4Gi', '323Mi', '161Mi', '512Mi', '512Mi'],
             'large node' => ['32Gi', '2048Mi', '1024Mi', '2048Mi', '1024Mi'],
         ];
     }
@@ -664,7 +665,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         return array_map(
             static fn (string $name): string => "journal/{$name}:{$commit}",
-            ['app', 'credentials', 'web', 'hooks'],
+            ['app', 'credentials', 'web', 'hooks', 'tunnel', 'artifact-viewer'],
         );
     }
 

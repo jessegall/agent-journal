@@ -15,13 +15,13 @@ use Illuminate\Container\Attributes\Scoped;
 final class NextTimesRequest extends AutomationTimeRequest
 {
     /**
-     * The checked time; a form that is not filled in yet is refused at its fields.
+     * The checked time; a form that is not filled in yet or names another trigger is refused at its fields.
      */
     public function trigger(): TimeTriggerData
     {
         return TimeTriggerData::validateAndCreate([
-            ...$this->all(),
             'type' => TriggerType::Time->value,
+            ...$this->all(),
         ]);
     }
 }

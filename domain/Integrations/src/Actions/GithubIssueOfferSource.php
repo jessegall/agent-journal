@@ -19,6 +19,7 @@ use Domain\Integrations\Enums\BodyFormat;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatGithubAccountReader;
+use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
@@ -50,7 +51,9 @@ final readonly class GithubIssueOfferSource implements ActionOfferSource
     #[Override]
     public function offersTo(string $actorId, TurnChats $chats): array
     {
-        return array_map(self::offerOf(...), $this->accounts->accountsFor($chats));
+        $accounts = new Collection($this->accounts->accountsFor($chats));
+
+        return $accounts->loadMissing('describedService')->toBase()->map(self::offerOf(...))->values()->all();
     }
 
     /**

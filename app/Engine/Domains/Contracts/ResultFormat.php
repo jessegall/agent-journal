@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 /**
  * How much of each record a find gives back. It decides what is read as well.
  *
- * @template-covariant TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+ * @template-covariant TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
  */
 interface ResultFormat
 {

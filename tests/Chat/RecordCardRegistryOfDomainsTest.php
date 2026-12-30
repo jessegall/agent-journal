@@ -40,7 +40,8 @@ final class RecordCardRegistryOfDomainsTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf([$open, $settled]);
 
-        $this->assertCount(1, DB::getQueryLog());
+        // The questions, and the names of those who answered them.
+        $this->assertCount(2, DB::getQueryLog());
         $this->assertInstanceOf(QuestionCardData::class, $cards[$open->toText()]);
         $this->assertSame(RecordCardStatus::Waiting, $cards[$open->toText()]->status);
         $this->assertSame(RecordCardStatus::Ended, $cards[$settled->toText()]->status);

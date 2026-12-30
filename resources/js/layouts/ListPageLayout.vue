@@ -16,6 +16,7 @@ import type {
     ListPageItemData,
     ListResultsData,
     PageActionData,
+    WayData,
 } from "@/generated/types/core";
 import { listPageMenu } from "@shared/listPageMenu";
 import { provideActionScope } from "@shared/usePageActions";
@@ -44,6 +45,7 @@ const props = defineProps<{
     pageProps?: Record<string, unknown>;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
+    landingCards?: readonly WayData[];
 }>();
 
 defineOptions({
@@ -65,6 +67,7 @@ const PAGING_ONLY = ["results"];
 const searchWords = ref(props.filters.search?.words ?? "");
 const phoneTab = ref("reader");
 const lastLanding = shallowRef(props.landing ?? null);
+const lastCards = shallowRef(props.landingCards ?? []);
 
 // ----------[ Composables ]----------
 
@@ -135,8 +138,13 @@ const emptyAction = computed(() => (hasReader.value ? undefined : primary.value)
 // ----------[ Watchers ]----------
 
 watch(
-    () => props.landing,
-    (landing) => (lastLanding.value = landing ?? (slotComponent.value ? lastLanding.value : null)),
+    () => [props.landing, props.landingCards] as const,
+    ([landing, cards]) => {
+        if (!landing && slotComponent.value) return;
+
+        lastLanding.value = landing ?? null;
+        lastCards.value = cards ?? [];
+    },
 );
 
 watch(
@@ -233,7 +241,7 @@ function search(words: string): void {
                         <ListPageEmpty
                             :notice="frame.empty"
                             :action="emptyAction"
-                            :ways="isBlank ? lastLanding?.ways : undefined"
+                            :ways="isBlank ? lastCards : undefined"
                             :note="frame.note"
                             :centred="isBlank"
                         />
@@ -250,7 +258,7 @@ function search(words: string): void {
                     <component :is="slotComponent" v-bind="pageProps" />
                 </template>
                 <template v-else-if="lastLanding">
-                    <ListLanding :landing="lastLanding" />
+                    <ListLanding :landing="lastLanding" :cards="lastCards" />
                 </template>
             </LoadingFade>
         </template>

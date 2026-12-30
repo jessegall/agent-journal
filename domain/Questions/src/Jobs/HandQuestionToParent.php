@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Questions\Data\QuestionChoiceData;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Support\ChildQuestionAccess;
 
 /**
  * Gives the parent of the agent that asked a question the whole question, also when the parent is idle.
@@ -21,8 +22,12 @@ final readonly class HandQuestionToParent implements Job
     /**
      * Gives the notice of the question while it is open; a newer notice of it replaces one not shown yet.
      */
-    public function handle(AgentsApi $agents, ActorNameReader $names): void
+    public function handle(AgentsApi $agents, ActorNameReader $names, ChildQuestionAccess $access): void
     {
+        if (! $access->isOpenTo($this->parentActorId)) {
+            return;
+        }
+
         foreach (Question::query()->open()->whereKey($this->questionId)->option() as $question) {
             $line = self::promptFor($question, $names->nameOf($question->actor_id));
 

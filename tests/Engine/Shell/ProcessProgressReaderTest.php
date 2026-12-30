@@ -48,6 +48,26 @@ final class ProcessProgressReaderTest extends EngineTestCase
         $this->assertSame([50, 1], self::readingOf("#7 [4/12] RUN a\n#8 [6/12] RUN b\n#7 [5/12] RUN c\n"));
     }
 
+    public function test_a_program_says_it_waits_and_that_its_work_goes_on(): void
+    {
+        $reader = new ProcessProgressReader();
+
+        $this->assertTrue($reader->waitIn("queued\n\e]9;4;4\x07")->get());
+        $this->assertFalse($reader->waitIn("\e]9;4;4\x07\e]9;4;0\x07")->get());
+        $this->assertFalse($reader->waitIn("\e]9;4;4;40\x07")->get(), 'With a percentage the bar pauses.');
+        $this->assertTrue($reader->waitIn('just output')->isEmpty());
+    }
+
+    public function test_sequences_without_a_percentage_leave_the_lines_to_be_read_from_the_start_of_the_work(): void
+    {
+        $waiting = "\e]9;4;4\x07waiting 1/5\nwaiting 2/5\n";
+        $work = "\e]9;4;0\x07.....   61 / 1079 (  5%)\n.....  122 / 1079 ( 11%)\n";
+
+        $this->assertSame([11, 1], self::readingOf($waiting.$work));
+        $this->assertTrue(new ProcessProgressReader()->progressIn($waiting)->isEmpty());
+        $this->assertSame([11, 1], self::readingOf($waiting.$work.$waiting));
+    }
+
     public function test_who_reads_the_output_sees_no_sequence(): void
     {
         $this->assertSame('judges done', new ProcessProgressReader()->withoutSequences("judges \e]9;4;1;45\x07done"));

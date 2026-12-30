@@ -7,6 +7,8 @@ namespace Tests\Everything\Database;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Support\JoinLink;
 use App\Models\User;
@@ -15,9 +17,11 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Integrations\Models\ServiceIcon;
 use Domain\Projects\Commands\AllowFolderAgents\AllowFolderAgentsCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
+use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\WritesRecords;
@@ -68,11 +72,11 @@ trait MakesOutsideCallers
             CreateTerminalChatData::new(Str::lower(Str::random())),
         ));
 
-        $inboxId = $this->recordIds['chats/{inbox}'];
+        $recordId = $this->recordIds['chats/{inbox}'];
 
         $this->dispatch(new CreateDriverRunCommand(
-            $this->agentIn($inboxId)->actorId(),
-            $inboxId,
+            $this->agentIn($recordId)->actorId(),
+            $recordId,
             DriverRun::hashOf(self::AGENT_TOKEN),
             driver: new ClaudeAccountProvider()->agentDriver(),
             workingFolder: None::create(),
@@ -91,6 +95,32 @@ trait MakesOutsideCallers
         $this->recordIds[self::FOLDER_AGENTS_KEY] = $this->linkOf($linked)->agentsKey()->get();
         $this->recordIds['projects/transfers/{transfer}'] = $this->transferOf($linked, 'README')->id;
 
+        // Noted, so it stays with its owner when the agent that calls gets records of its own.
+        $this->recordIds['linked-project'] = $linked->id;
+
+        // The folder acts as the owner of its project, so the chat it goes on with is theirs.
+        $register = new RegisterTerminalSessionCommand(
+            $linked->id,
+            TerminalAgentData::new('Closed in its folder', 'haiku', 'low'),
+            DriverRun::hashOf(Str::random()),
+            new ClaudeAccountProvider(),
+            CreateTerminalChatData::new(Str::lower(Str::random())),
+        );
+        $closed = $this->asActor($linked->actor_id, fn (): DriverRunContract => $this->dispatch($register));
+
+        $this->dispatch(new EndDriverRunCommand($closed->id));
+
+        $list = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
+        $previewed = $this->previewedTransferOf($linked, $list, $list);
+
+        $this->recordIds['projects/transfers/{transfer}/files#{transfer}'] = $previewed->id;
+        $this->noteInput('POST projects/transfers/{transfer}/files', [
+            'digest' => ListedFolder::fromPrinted($list)->digest,
+            'paths' => "README\n",
+        ]);
+
+        $this->recordIds['terminal/chats/{chat}'] = TerminalChat::query()->forRun($closed->id)->firstOrFail()->id;
+
         [, $projectCode] = $this->waitingProjectWithoutFolder($viewer);
 
         $this->recordIds['install/{code}'] = $projectCode;
@@ -103,13 +133,13 @@ trait MakesOutsideCallers
         $this->recordIds['records/{type}'] = 'document';
         $this->recordIds['records/{type}/{id}'] = $this->recordIds['documents/{document}'];
         $this->recordIds['settings/domains/{domain}'] = 'scripts';
-        $this->recordIds['chats/{inbox}/uploads/{upload}'] = $this->fileIn($inboxId);
+        $this->recordIds['chats/{inbox}/uploads/{upload}'] = $this->fileIn($recordId);
         $this->noteInput('uploads_read', [
-            'inbox' => $inboxId,
+            'inbox' => $recordId,
             'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
         ]);
         $this->noteInput('ShareUploadCommand', [
-            'target' => $inboxId,
+            'target' => $recordId,
             'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
         ]);
         $this->recordIds['{fallbackPlaceholder}'] = self::NOWHERE;

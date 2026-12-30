@@ -4,7 +4,7 @@ import CompareView from "@components/editor/CompareView.vue";
 import TextEditor from "@components/editor/TextEditor.vue";
 import { useTextSaving } from "@components/editor/useTextSaving";
 import PageOutline from "@components/reading/PageOutline.vue";
-import type { EditorTextData, ReadingArticleData } from "@generated/types/core";
+import type { EditorFieldsData, EditorTextData, ReadingArticleData } from "@generated/types/core";
 import { useReadingPage } from "@/composables/readingPage";
 import { useViewer } from "@/composables/useViewer";
 import { pageSaving } from "../../pageSaving";
@@ -18,6 +18,7 @@ import { pageSaving } from "../../pageSaving";
 
 const props = defineProps<{
     text: EditorTextData;
+    textFields: EditorFieldsData;
     article: ReadingArticleData;
 }>();
 
@@ -62,11 +63,11 @@ function nameOnPage(shown: string | null): void {
                 v-model:body="body"
                 class="mx-0!"
                 is-reading
-                :title-placeholder="text.titlePlaceholder"
-                :title-limit="text.titleLimit"
-                :body-placeholder="text.bodyPlaceholder"
+                :title-placeholder="textFields.titlePlaceholder"
+                :title-limit="textFields.titleLimit"
+                :body-placeholder="textFields.bodyPlaceholder"
                 :record-names="text.recordNames"
-                :files-href="text.filesHref"
+                :files-href="textFields.filesHref"
             >
                 <template v-if="article.chapter" #above>
                     <p class="m-0 mb-2.5 text-body leading-5 font-medium text-text-2 max-[760px]:hidden">

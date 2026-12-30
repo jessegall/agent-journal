@@ -71,6 +71,13 @@ final class TurnCollector implements DriverListener
      */
     private Option $failedTools;
 
+    /**
+     * What keeps the model of the run, once it is opened.
+     *
+     * @var Option<RunModelRecorder>
+     */
+    private Option $models;
+
     private bool $isCompleted = false;
 
     /**
@@ -108,6 +115,7 @@ final class TurnCollector implements DriverListener
         $this->subscription = None::create();
         $this->contextPercent = None::create();
         $this->failedTools = None::create();
+        $this->models = None::create();
         $this->ended = new EndedTurn();
     }
 
@@ -168,10 +176,17 @@ final class TurnCollector implements DriverListener
      * @param  RunOrigin  $origin
      * @param  list<TurnTextReceiver>  $receivers
      * @param  Option<FailedToolRecorder>  $failedTools
+     * @param  Option<RunModelRecorder>  $models
      */
-    public function openRun(RunOrigin $origin, array $receivers, Option $failedTools = new None()): void
+    public function openRun(
+        RunOrigin $origin,
+        array $receivers,
+        Option $failedTools = new None(),
+        Option $models = new None(),
+    ): void
     {
         $this->failedTools = $failedTools;
+        $this->models = $models;
         $this->origin = Some::create($origin);
         $this->texts = Some::create(new TurnTextStream($origin, $receivers));
     }
@@ -227,6 +242,15 @@ final class TurnCollector implements DriverListener
     public function fillContext(ContextUsage $usage): void
     {
         $this->contextPercent = new Some($usage->compactedAt($this->compactWindow)->percent());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nameModel(string $model): void
+    {
+        $this->models->forAll(static fn (RunModelRecorder $recorder) => $recorder->record($model));
     }
 
     /**

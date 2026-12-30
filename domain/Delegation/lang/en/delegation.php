@@ -59,6 +59,7 @@ return [
     'refused.assignment_gone' => 'The subagent of this request was deleted.',
     'refused.jobs_count' => 'One call starts 1 to :limit subagents, and this one names :count. Call again with the rest.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
+    'refused.no_run_history' => 'The parent has no saved run. Start a turn with it before dispatching work.',
     'refused.tasks' => 'Tasks are turned off in this journal. Leave out task and say in work what is to be done.',
     'refused.terminal_away' => 'The journal cannot reach your terminal now, so no subagent can start in it. Try again in a minute.',
     'refused.machine_image' => 'Choose a machine or an image.',

@@ -46,11 +46,11 @@ final class TaskPlacePagesTest extends EngineTestCase
 
         $this->get(route('tasks.show', $task->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.meta', "Task WEB-{$task->number}")
-            ->where('reader.fields.2.label', 'Assignee')
-            ->where('reader.fields.2.value', $agent->name)
-            ->where('reader.fields.2.href', route('agents.show', $agent->id))
-            ->where('reader.fields.3.value', 'Website')
-            ->where('reader.fields.3.href', route('projects.show', $project->id)));
+            ->where('recordAdditions.fields.0.label', 'Assignee')
+            ->where('recordAdditions.fields.0.value', $agent->name)
+            ->where('recordAdditions.fields.0.href', route('agents.show', $agent->id))
+            ->where('recordAdditions.fields.1.value', 'Website')
+            ->where('recordAdditions.fields.1.href', route('projects.show', $project->id)));
     }
 
     public function test_the_list_is_narrowed_to_a_holder_and_a_project(): void

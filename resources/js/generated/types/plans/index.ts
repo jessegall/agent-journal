@@ -1,8 +1,21 @@
-import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+export type AheadApprovalResource = {
+readonly id: string,
+};
+export type ApprovedAhead = {
+readonly approvalId: string,
+readonly subject: undefined,
+};
 export type ChatPlanPage = {
 phases: PlanPhasesData,
 record: RecordReaderData,
+recordSettings: ReaderSettingData[],
+recordActions: ReaderActionsData,
+recordOwners: ReaderAdditionData,
+recordAdditions: ReaderAdditionData,
+recordMarks: ReaderTitleExtensionData[],
+recordComments: ReaderAdditionData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
@@ -115,6 +128,7 @@ export type PlanCardData = {
 readonly progress: PlanProgressData,
 readonly currentTask: string | null,
 readonly nextTask: string | null,
+readonly yes: PlanYesData | null,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon | `${string}:${string}`,
@@ -230,11 +244,8 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleExtensions?: ReaderTitleExtensionData[],
 readonly image: string | null,
 };
 export type PlanResource = {
@@ -255,9 +266,16 @@ readonly phases: PhaseResource[] | null,
 export type PlanShowPage = {
 reader: RecordReaderData,
 phases: PlanPhasesData,
+recordSettings: ReaderSettingData[],
+recordActions: ReaderActionsData,
+recordOwners: ReaderAdditionData,
+recordAdditions: ReaderAdditionData,
+recordMarks: ReaderTitleExtensionData[],
+recordComments: ReaderAdditionData,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -276,6 +294,7 @@ export type PlanTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -283,6 +302,15 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type PlanYesData = {
+readonly label: string,
+readonly approvedAt: string,
+readonly recordLabel: string,
+readonly title: string | null,
+readonly href: string | null,
+readonly takenBackLabel: string,
+readonly withdrawnAt: string | null,
 };
 export type PlannedPhase = {
 readonly title: string,
@@ -303,6 +331,7 @@ export type PlansIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -315,6 +344,7 @@ export type PlansPageLayout = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,

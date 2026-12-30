@@ -50,6 +50,6 @@ final readonly class WithdrawTaskNotice implements Job
     {
         $record = RecordReference::to(Task::class, $this->taskId);
 
-        $agents->withdrawNotice($this->holderId, $record->toText());
+        $agents->withdrawNotices($this->holderId, [$record->toText()]);
     }
 }

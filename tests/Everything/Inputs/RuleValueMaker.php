@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rules\File;
 use Illuminate\Validation\Rules\In;
 use ReflectionProperty;
 use Throwable;
@@ -119,7 +120,7 @@ final readonly class RuleValueMaker
 
         return match (true) {
             in_array('boolean', $words, true) => [true, false],
-            in_array('file', $words, true) => [
+            in_array('file', $words, true) || array_any($rules, self::takesFile(...)) => [
                 UploadedFile::fake()->createWithContent('made-up.md', '# Made up words'),
                 UploadedFile::fake()->createWithContent('made-up.txt', 'Made up words'),
             ],
@@ -135,6 +136,14 @@ final readonly class RuleValueMaker
                 ...self::TEXTS,
             ],
         };
+    }
+
+    /**
+     * Whether the rule is that of a file.
+     */
+    private static function takesFile(mixed $rule): bool
+    {
+        return $rule instanceof File;
     }
 
     /**

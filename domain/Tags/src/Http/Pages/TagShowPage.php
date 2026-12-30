@@ -9,6 +9,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Tags\Data\TagGroupData;
@@ -35,6 +36,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TagShowPage extends TagsPageLayout
 {
     use SelectsRecord;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(TagRequest::class)]
     public TagRequest $request;

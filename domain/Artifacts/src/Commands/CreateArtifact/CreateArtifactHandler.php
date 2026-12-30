@@ -15,10 +15,8 @@ use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
-use Domain\Artifacts\Jobs\DockNewArtifact;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Support\DesignSystemsInForce;
-use Generator;
 
 #[Handles(CreateArtifactCommand::class)]
 final readonly class CreateArtifactHandler extends CommandHandler
@@ -29,14 +27,14 @@ final readonly class CreateArtifactHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes the artifact for the actor and the user the actor works for, and docks its card.
+     * Makes the artifact for the actor and the user the actor works for.
      *
      * @param  CreateArtifactCommand  $command
      * @param  Actor  $actor
      * @param  CreateArtifactData  $data
-     * @return Generator<int, DockNewArtifact, mixed, Artifact>
+     * @return Artifact
      */
-    public function handle(CreateArtifactCommand $command, Actor $actor, CreateArtifactData $data): Generator
+    public function handle(CreateArtifactCommand $command, Actor $actor, CreateArtifactData $data): Artifact
     {
         $userId = $this->users->userIdOf($actor->actorId());
         $artifact = Artifact::create($actor, $userId, $data);
@@ -46,8 +44,6 @@ final readonly class CreateArtifactHandler extends CommandHandler
 
             $artifact->tieTo($found->system, $tie);
         }
-
-        yield new DockNewArtifact($artifact->id);
 
         return $artifact;
     }

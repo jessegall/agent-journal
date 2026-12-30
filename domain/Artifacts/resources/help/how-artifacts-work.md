@@ -29,6 +29,11 @@ Every publish is a new version that never changes. Open an older one from Histor
 
 Only who may open an artifact sees what an agent's tools about it were given and answered; others read just what the tool did. What an agent writes to files or says in a chat stays visible to the members of that chat.
 
+## Restoring a whole machine
+
+The backups the journal makes hold no links. A snapshot of the whole machine does: restored, it opens links you ended
+since. Keep it off the network until you have ended every link under **Share**.
+
 ## Design systems
 
 A design system is a zip with a `README.md` with its rules, `tokens.json` with colours and sizes, one `bundle.css`, a

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans\Resources;
+namespace Acme\TestLibrary\Loans\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;

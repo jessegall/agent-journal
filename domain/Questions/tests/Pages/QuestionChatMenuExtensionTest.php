@@ -8,10 +8,12 @@ use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(QuestionChatMenuExtension::class)]
 final class QuestionChatMenuExtensionTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsChatQuestions;
 
     public function test_a_question_put_in_a_chat_opens_that_chat_with_its_questions(): void
@@ -42,7 +44,7 @@ final class QuestionChatMenuExtensionTest extends EngineTestCase
      */
     private function openChatOf(string $questionId): array|null
     {
-        $groups = $this->get("/questions/{$questionId}")->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get("/questions/{$questionId}"))['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $label = __('questions.chat_menu_extension.open_chat');
 

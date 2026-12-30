@@ -3,7 +3,10 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { forgetStored, keepStored, keepStoredJson, readStored, readStoredJson } from "@shared/browserStorage";
 import { forgetFiles, keepFiles, readFiles } from "@shared/fileStorage";
 import { randomName } from "@shared/randomName";
-import type { NewChatFormData } from "@generated/types/chat";
+import type { ChatMachineData, NewChatFormData, NewChatProjectsData } from "@generated/types/chat";
+
+/** What a new chat can start with: its form, with the projects and the machines to choose from. */
+export type NewChatForm = NewChatFormData & NewChatProjectsData & { readonly machines: ChatMachineData[] };
 import { ownKey } from "../ownKeys";
 
 const DRAFT_KEY = "new-chat-message";
@@ -20,7 +23,7 @@ interface SentRequest {
  * What a new chat starts with: its message and files, which are there again after a reload until they are sent, and what
  * the chat runs on.
  */
-export function useNewChat(form: () => NewChatFormData) {
+export function useNewChat(form: () => NewChatForm) {
     const { start, name } = form();
 
     const values = useForm({

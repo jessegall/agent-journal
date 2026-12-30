@@ -11,6 +11,7 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
@@ -24,10 +25,18 @@ use Illuminate\Support\Str;
 
 /**
  * Notifies an agent of the questions its child agents ask the user, which it may answer itself, and how they ended.
+ * It is told nothing while a user has that switched off.
  */
 #[State(AgentActorType::class, 'questions.root', isRoot: true)]
 final class QuestionsRootState extends ActorState
 {
+    /**
+     * The most open questions whose notice is taken back or given again at once.
+     */
+    private const int MOST_HANDED = 20;
+
+    public bool $isSwitchedOff = false;
+
     public function __construct(
         private readonly ActorNameReader $names,
         private readonly StateBuilder $states,
@@ -50,6 +59,36 @@ final class QuestionsRootState extends ActorState
     }
 
     /**
+     * Takes back the notices once a user switches them off, and hands the open questions over once they are on again.
+     *
+     * @param  AgentAbilitiesSwitched  $event
+     * @return Generator<mixed, HandQuestionToParent|WithdrawQuestionNotice>
+     */
+    #[ForActor('actorId')]
+    public function onAgentAbilitiesSwitched(AgentAbilitiesSwitched $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        $isSwitchedOff = ! $event->answersChildQuestions;
+
+        if ($isSwitchedOff === $this->isSwitchedOff) {
+            return;
+        }
+
+        $this->isSwitchedOff = $isSwitchedOff;
+
+        $open = Question::query()->askedBelow($this->actorId)->newestOpenFirst(self::MOST_HANDED)->get();
+
+        foreach ($open as $question) {
+            yield $isSwitchedOff
+                ? new WithdrawQuestionNotice($question->id, $this->actorId)
+                : new HandQuestionToParent($question->id, $this->actorId);
+        }
+    }
+
+    /**
      * Takes the question back and says how it was answered.
      *
      * @param  QuestionAnswered  $event
@@ -58,7 +97,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionAnswered(QuestionAnswered $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId))) {
+        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || $this->isSwitchedOff) {
             return;
         }
 
@@ -85,7 +124,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionUpdated(QuestionUpdated $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen) {
+        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen || $this->isSwitchedOff) {
             return;
         }
 
@@ -120,7 +159,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionDeleted(QuestionDeleted $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen) {
+        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen || $this->isSwitchedOff) {
             return;
         }
 

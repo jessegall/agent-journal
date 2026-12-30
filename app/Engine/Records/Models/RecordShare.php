@@ -99,9 +99,27 @@ final class RecordShare extends RootModel
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new RecordShareEnded($this->id, $this->record()->toText()));
+        $this->raise(new RecordShareEnded($this->record()->toText(), [$this->audience()->toText()]));
 
         return $deleted;
+    }
+
+    /**
+     * Ends the shares of one record together.
+     *
+     * @param  list<self>  $shares
+     */
+    public static function endTogether(array $shares): void
+    {
+        foreach (array_slice($shares, 0, 1) as $first) {
+            $record = $first->record();
+            $ids = array_map(static fn (self $share): string => $share->id, $shares);
+            $audiences = array_map(static fn (self $share): string => $share->audience()->toText(), $shares);
+
+            self::query()->ofRecord($record)->whereKey($ids)->delete();
+
+            $first->raise(new RecordShareEnded($record->toText(), $audiences));
+        }
     }
 
     // ----------[ Getters ]----------

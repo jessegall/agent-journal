@@ -7,7 +7,9 @@ namespace Domain\Comments\Listeners;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\DeletedRecords;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordsDeletedEvent;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -24,30 +26,23 @@ final readonly class RemoveLinesOfClosedRecord
     /**
      * Removes the lines; nothing for a record everybody may know of.
      */
-    public function handle(RecordDeletedEvent $event): void
+    public function handle(RecordDeletedEvent|RecordsDeletedEvent $event): void
     {
-        $record = $event->deletedRecord();
+        $closedTypes = $this->types->viewerOnlyTypes();
 
-        if (! in_array($record->type, $this->types->viewerOnlyTypes(), true)) {
-            return;
+        $closed = array_values(array_filter(
+            DeletedRecords::of($event),
+            static fn (RecordReference $record): bool => in_array($record->type, $closedTypes, true),
+        ));
+
+        foreach (array_chunk($closed, QueryLimit::MOST_RECORDS) as $records) {
+            $texts = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+            $commentIds = Comment::query()->onRecords($texts)->textsOf('id');
+            $references = array_map(RecordReference::to(Comment::class, ?), $commentIds);
+
+            foreach (array_chunk([...$records, ...$references], QueryLimit::MOST_RECORDS) as $gone) {
+                $this->chats->removeDeletedRecordMarks($gone);
+            }
         }
-
-        $this->chats->removeDeletedRecordMarks([$record]);
-
-        $comments = Comment::query()->onRecord($record->toText())->select('id')->inPartsById();
-
-        foreach ($comments->chunk(QueryLimit::MOST_RECORDS) as $part) {
-            $references = iterator_to_array($part->map(self::referenceOf(...)), false);
-
-            $this->chats->removeDeletedRecordMarks($references);
-        }
-    }
-
-    /**
-     * The reference of the comment.
-     */
-    private static function referenceOf(Comment $comment): RecordReference
-    {
-        return RecordReference::to(Comment::class, $comment->id);
     }
 }

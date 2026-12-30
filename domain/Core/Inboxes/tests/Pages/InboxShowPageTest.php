@@ -11,14 +11,17 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Mockery;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsInbox;
 
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
@@ -36,8 +39,11 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('detail.component.owner', 'Core/Inboxes')
             ->where('detail.component.path', 'components/reader/InboxReader')
             ->where('reader.title', 'Team')
-            ->where('reader.menu.groups', self::hasNoWriteItem(?))
-            ->where('reader.menu.groups', self::endsInDelete(?))
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups', self::hasNoWriteItem(?))
+                    ->where('groups', self::endsInDelete(?))
+            ))
             ->has('reader.sections', 0)
             ->where('members.title', 'Members')
             ->has('members.lines', 1)
@@ -102,7 +108,7 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inbox = $this->openInbox('Team', [$actor]);
-        $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
+        $forms = $this->menuOn($this->get(route('inboxes.show', $inbox->id)))['forms'];
 
         $rename = array_find(
             $forms,

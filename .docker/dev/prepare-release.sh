@@ -9,6 +9,7 @@ main() {
     sh .docker/dev/page-files.sh build "$1"
     sh .docker/dev/page-files.sh serve
     php artisan data:cache-structures
+    php artisan journal:record-build-values
 }
 
 main "$@"

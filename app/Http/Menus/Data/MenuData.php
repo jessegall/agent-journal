@@ -7,8 +7,11 @@ namespace App\Http\Menus\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderActionsData;
 use App\Http\Data\ReaderSettingData;
+use App\Http\Menus\Actions\PageMenuActionData;
 use App\Http\Menus\Exceptions\MenuRefused;
 use Carbon\CarbonInterface;
 use Closure;
@@ -233,6 +236,34 @@ final class MenuData extends JournalData implements ActionOffer
         $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
 
         return $this->withLeadingItems([...$this->leadingItems(), $item])->withFormKept($form);
+    }
+
+    /**
+     * The leading actions of the record with only the forms they open, for its header to draw as buttons.
+     */
+    public function leadingActions(): ReaderActionsData
+    {
+        $actions = [];
+
+        foreach ($this->leadingItems() as $item) {
+            foreach ($item->action as $action) {
+                if ($action instanceof PageMenuActionData) {
+                    $actions[] = $action->page;
+                }
+            }
+        }
+
+        $opens = static fn (CreationFormData $form): bool => array_any(
+            $actions,
+            static fn (PageActionData $action): bool => $action->dialog
+                ->filter(static fn (DialogReferenceData $dialog): bool => $dialog->key === $form->dialog->key)
+                ->isDefined(),
+        );
+
+        return ReaderActionsData::from([
+            'actions' => $actions,
+            'forms' => array_values(array_filter($this->forms, $opens)),
+        ]);
     }
 
     /**

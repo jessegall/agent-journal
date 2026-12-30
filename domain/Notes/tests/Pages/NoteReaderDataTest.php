@@ -40,10 +40,10 @@ final class NoteReaderDataTest extends EngineTestCase
         $this->dispatch(new ShareRecordCommand("note:{$note->id}", Audience::ofActor($other->actorId)));
 
         $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.pills.0.value', 'Spring stock')
-            ->where('reader.pills.0.detail', $writer->name)
-            ->has('reader.pills.0.actions', 3)
-            ->where('reader.pills.1.title', 'Shared')
-            ->where('reader.pills.1.value', $other->name));
+            ->where('recordOwners.pills.0.value', 'Spring stock')
+            ->where('recordOwners.pills.0.detail', $writer->name)
+            ->has('recordOwners.pills.0.actions', 3)
+            ->where('recordOwners.pills.1.title', 'Shared')
+            ->where('recordOwners.pills.1.value', $other->name));
     }
 }

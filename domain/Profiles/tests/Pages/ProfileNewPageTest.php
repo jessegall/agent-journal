@@ -32,8 +32,8 @@ final class ProfileNewPageTest extends EngineTestCase
             ->where('newProfile.createHref', route('profiles.store'))
             ->has('newProfile.agent.drivers', 1)
             ->where('newProfile.agent.driver', $codex->key())
-            ->where('newProfile.agent.model', $codex->models()->all()[0]->key())
-            ->where('newProfile.agent.effort', $codex->models()->defaultEffort()->key())
+            ->where('newProfile.model', $codex->models()->all()[0]->key())
+            ->where('newProfile.effort', $codex->models()->defaultEffort()->key())
             ->where('newProfile.access.canStartAgents', false)
             ->where(
                 'newProfile.placeholders',

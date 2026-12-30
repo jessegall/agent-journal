@@ -6,9 +6,10 @@ namespace Domain\Integrations\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
-use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Events\IntegrationAccountEvent;
@@ -17,6 +18,7 @@ use Domain\Integrations\Http\Requests\IntegrationListRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationListResolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Inertia\LiveProp;
+use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,11 +30,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/integrations/{integration}/lists/{tool}', 'integrations.list')]
 final class IntegrationListPage extends IntegrationAccountPageLayout
 {
-    use HasRecordReader;
+    use SelectsRecord;
 
     /**
      * The list's items, or what keeps it from being read.
      */
     #[DataResolver(IntegrationListResolver::class, reloadSignals: [IntegrationAccountEvent::class])]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function slotComponent(): Option
+    {
+        return self::recordReader();
+    }
 }

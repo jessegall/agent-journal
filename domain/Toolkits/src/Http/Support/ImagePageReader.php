@@ -19,6 +19,7 @@ use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Data\CatalogueGroupData;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ImageLinksData;
 use Domain\Toolkits\Data\ImagePageData;
 use Domain\Toolkits\Data\ImageTestData;
 use Domain\Toolkits\Data\ImageToolData;
@@ -38,27 +39,19 @@ use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Illuminate\Support\Carbon;
 
 /**
- * Reads what the page of an image shows and changes in place, with the catalogue of toolkits to add to it.
+ * Reads what the page of an image shows, the catalogue of toolkits to add to it, and where its changes are sent.
  */
 final readonly class ImagePageReader
 {
     public function __construct(private CatalogueEntrySource $catalogue, private ToolkitChoiceReader $choices) {}
 
     /**
-     * The page of the image.
+     * What the page shows of the image.
      */
     public function read(ToolkitImage $image): ImagePageData
     {
-        $entries = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
-        $listed = array_values($entries->all());
-        $tree = $this->catalogue->treeOf($listed);
-        $toolkits = [];
-
-        foreach ($entries as $entry) {
-            $toolkits[$entry->key] = self::toolkitOf($entry->frozen(), $tree, $image);
-        }
-
-        $held = array_values(array_intersect_key($toolkits, array_flip($image->toolkits)));
+        $listed = self::offeredToolkits();
+        $names = array_column($listed, 'name', 'key');
         $failed = $image->failedBuild();
 
         $state = ReaderStateData::from([
@@ -73,28 +66,77 @@ final readonly class ImagePageReader
             ->state($state)
             ->facts(self::factsOf($image))
             ->usedBy($this->choices->usersOfImage($image->id))
-            ->toolkits($held)
-            ->changes(self::changesOf($image, $toolkits))
+            ->toolkitKeys(array_keys(array_intersect_key($names, array_flip($image->toolkits))))
+            ->changes(self::changesOf($image, $names))
             ->builtKeys($image->builtKeys())
             ->canBuild($image->toolkits !== [] && $image->status->isNot(ImageStatus::Building))
             ->isBuilding($image->status->is(ImageStatus::Building))
-            ->catalogue(self::groupsOf($toolkits, $listed))
-            ->updateHref(ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
-            ->buildHref(ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
-            ->saveToolHref(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
-            ->testToolHref(ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
-            ->contextMenu(RecordMenu::referenceTo(RecordReference::of($image)))
             ->failure($failed->map(self::problemTextOf(...)))
             ->retryHref($failed->map(self::retryHrefOf(?, $image, $pins)))
-            ->failedTool(self::failedToolOf($failed, $image, $listed, $tree))
+            ->failedTool($this->failedToolOf($failed, $image, $listed))
             ->test(self::testOf($image))
             ->build();
     }
 
     /**
-     * The toolkit as the page shows it, with whether the image holds it.
+     * The groups of the catalogue in their order, each with its toolkits by name; a group without any is left out.
+     *
+     * @return list<CatalogueGroupData>
      */
-    private static function toolkitOf(FrozenEntryData $toolkit, EntryTree $tree, ToolkitImage $image): ImageToolkitData
+    public function readCatalogue(): array
+    {
+        $listed = self::offeredToolkits();
+        $tree = $this->catalogue->treeOf($listed);
+        $grouped = [];
+
+        foreach ($listed as $entry) {
+            $grouped[self::groupOf($entry)->value][] = self::toolkitOf($entry->frozen(), $tree);
+        }
+
+        $groups = [];
+
+        foreach (ToolkitGroup::cases() as $group) {
+            foreach (Option::fromArraysValue($grouped, $group->value) as $members) {
+                $groups[] = CatalogueGroupData::from([
+                    'label' => $group->label(),
+                    'toolkits' => $members,
+                ]);
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Where the changes of the image are sent, and the mark of its menu.
+     */
+    public function linksOf(ToolkitImage $image): ImageLinksData
+    {
+        return ImageLinksData::from([
+            'updateHref' => ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id),
+            'buildHref' => ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id),
+            'saveToolHref' => ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id),
+            'testToolHref' => ReaderActionAddress::of(TestCustomToolCommand::class, $image->id),
+            'contextMenu' => RecordMenu::referenceTo(RecordReference::of($image)),
+        ]);
+    }
+
+    /**
+     * The toolkits an image can hold, by name.
+     *
+     * @return list<ToolkitEntry>
+     */
+    private static function offeredToolkits(): array
+    {
+        $entries = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
+
+        return $entries->values()->all();
+    }
+
+    /**
+     * The toolkit as the page shows it.
+     */
+    private static function toolkitOf(FrozenEntryData $toolkit, EntryTree $tree): ImageToolkitData
     {
         $tools = [];
 
@@ -108,7 +150,6 @@ final readonly class ImagePageReader
             'commands' => implode('  ', $tree->commandsUnder($toolkit)),
             'tools' => $tools,
             'isCustom' => $toolkit->origin->is(EntryOrigin::Local),
-            'isAdded' => in_array($toolkit->reference->key, $image->toolkits, true),
         ]);
     }
 
@@ -165,69 +206,26 @@ final readonly class ImagePageReader
     }
 
     /**
-     * Each toolkit added or taken out since the last Build, by its name.
+     * Each toolkit added or taken out since the last Build, by its name; by its key for one no longer offered.
      *
      * @param  ToolkitImage  $image
-     * @param  array<string, ImageToolkitData>  $toolkits
+     * @param  array<string, string>  $names
      * @return list<string>
      */
-    private static function changesOf(ToolkitImage $image, array $toolkits): array
+    private static function changesOf(ToolkitImage $image, array $names): array
     {
         $built = $image->builtKeys();
         $changes = [];
 
         foreach (array_diff($image->toolkits, $built) as $key) {
-            $changes[] = __('toolkits.images_page.added', ['name' => self::nameOf($key, $toolkits)]);
+            $changes[] = __('toolkits.images_page.added', ['name' => $names[$key] ?? $key]);
         }
 
         foreach (array_diff($built, $image->toolkits) as $key) {
-            $changes[] = __('toolkits.images_page.removed', ['name' => self::nameOf($key, $toolkits)]);
+            $changes[] = __('toolkits.images_page.removed', ['name' => $names[$key] ?? $key]);
         }
 
         return $changes;
-    }
-
-    /**
-     * The name of the toolkit of the key; its key for one no longer offered.
-     *
-     * @param  string  $key
-     * @param  array<string, ImageToolkitData>  $toolkits
-     * @return string
-     */
-    private static function nameOf(string $key, array $toolkits): string
-    {
-        return Option::fromArraysValue($toolkits, $key)
-            ->map(static fn (ImageToolkitData $toolkit): string => $toolkit->name)
-            ->getOrElse($key);
-    }
-
-    /**
-     * The groups of the catalogue in their order, each with its toolkits by name; a group without any is left out.
-     *
-     * @param  array<string, ImageToolkitData>  $toolkits
-     * @param  list<ToolkitEntry>  $entries
-     * @return list<CatalogueGroupData>
-     */
-    private static function groupsOf(array $toolkits, array $entries): array
-    {
-        $grouped = [];
-
-        foreach ($entries as $entry) {
-            $grouped[self::groupOf($entry)->value][] = $toolkits[$entry->key];
-        }
-
-        $groups = [];
-
-        foreach (ToolkitGroup::cases() as $group) {
-            foreach (Option::fromArraysValue($grouped, $group->value) as $members) {
-                $groups[] = CatalogueGroupData::from([
-                    'label' => $group->label(),
-                    'toolkits' => $members,
-                ]);
-            }
-        }
-
-        return $groups;
     }
 
     /**
@@ -269,15 +267,15 @@ final readonly class ImagePageReader
      * @param  Option<ToolkitBuild>  $failed
      * @param  ToolkitImage  $image
      * @param  list<ToolkitEntry>  $entries
-     * @param  EntryTree  $tree
      * @return Option<CustomToolData>
      */
-    private static function failedToolOf(Option $failed, ToolkitImage $image, array $entries, EntryTree $tree): Option
+    private function failedToolOf(Option $failed, ToolkitImage $image, array $entries): Option
     {
         if ($failed->isEmpty()) {
             return new None();
         }
 
+        $tree = $this->catalogue->treeOf($entries);
         $built = array_flip($image->builtKeys());
         $drafts = [];
 

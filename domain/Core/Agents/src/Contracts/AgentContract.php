@@ -72,6 +72,18 @@ interface AgentContract extends Actor, ApiRecord
     public DriverModel $model { get; }
 
     /**
+     * What a screen calls the model it works on: with the version once its driver said it, else the chosen model.
+     */
+    public function modelLabel(): string;
+
+    /**
+     * The model its driver last said it works on, by the driver's name of it; none while it said none.
+     *
+     * @var Option<string>
+     */
+    public Option $reportedModel { get; }
+
+    /**
      * How hard the model thinks.
      */
     public DriverEffort $effort { get; }
@@ -127,6 +139,21 @@ interface AgentContract extends Actor, ApiRecord
     public bool $worksInAgentContainer { get; }
 
     public bool $isDismissed { get; }
+
+    /**
+     * Whether a user lets it start agents.
+     */
+    public bool $startsAgents { get; }
+
+    /**
+     * Whether a user lets it answer the questions of the agents it started.
+     */
+    public bool $answersChildQuestions { get; }
+
+    /**
+     * Whether a user lets it hear of new errors of the journal.
+     */
+    public bool $hearsJournalErrors { get; }
 
     /**
      * Whether a page offers its model and effort to choose: not for a child agent of a driver, nor for a driver that

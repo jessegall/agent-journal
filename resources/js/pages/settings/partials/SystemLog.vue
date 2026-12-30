@@ -20,6 +20,7 @@ import type { SystemLogData, SystemLogItemData } from "@/generated/types/core";
 
 const props = defineProps<{
     systemLog: SystemLogData;
+    logEntries: SystemLogItemData[];
 }>();
 
 defineOptions({
@@ -27,6 +28,9 @@ defineOptions({
 });
 
 const SEARCH_DELAY = 300;
+
+/** What a search or a filter changes. */
+const SEARCHED_PROPS = ["systemLog", "logEntries"];
 
 // ----------[ State ]----------
 
@@ -69,7 +73,7 @@ function search(searched: string): void {
     readPropsAt(
         field.href,
         { [field.parameter]: searched || undefined },
-        { preserveScroll: true, only: ["systemLog"] },
+        { preserveScroll: true, only: SEARCHED_PROPS },
     );
 }
 </script>
@@ -86,12 +90,12 @@ function search(searched: string): void {
                 data-system-log-search
                 @search="search"
             />
-            <FilterMenu :filters="systemLog.filters" :only="['systemLog']" />
+            <FilterMenu :filters="systemLog.filters" :only="SEARCHED_PROPS" />
         </div>
-        <template v-if="systemLog.items.length > 0">
+        <template v-if="logEntries.length > 0">
             <DataTable
                 :columns="columns"
-                :items="systemLog.items"
+                :items="logEntries"
                 :item-key="keyOf"
                 :item-href="hrefOf"
                 :is-open="isOpen"

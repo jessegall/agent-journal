@@ -29,6 +29,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * Docker for the journal: decides what to request from the Docker Engine API and sends it through the DockerClient.
@@ -47,7 +48,11 @@ final readonly class DockerService implements Contracts\DockerService
      */
     private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
 
-    public function __construct(private DockerClient $client, private ImageBuildLog $builds) {}
+    public function __construct(
+        private DockerClient $client,
+        private ImageBuildLog $builds,
+        private LoggerInterface $log,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -63,10 +68,16 @@ final readonly class DockerService implements Contracts\DockerService
 
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
 
-        ExecutionLimit::during(
-            self::BUILD_SECONDS_LIMIT,
-            fn () => $this->buildWithOutput($image, $deadline, self::discard(...)),
-        );
+        try {
+            ExecutionLimit::during(
+                self::BUILD_SECONDS_LIMIT,
+                fn () => $this->buildWithOutput($image, $deadline, self::discard(...)),
+            );
+        } catch (ImageBuildFailed $failure) {
+            $this->log->error($failure->getMessage());
+
+            throw $failure;
+        }
 
         foreach ($replacedImage as $replaced) {
             $this->client->removeNamelessImage($replaced->id);

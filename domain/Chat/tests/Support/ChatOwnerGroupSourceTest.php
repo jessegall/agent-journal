@@ -12,11 +12,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatOwnerGroupSource::class)]
 final class ChatOwnerGroupSourceTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
 
     public function test_an_agent_without_a_chat_stands_with_the_others_that_have_none(): void
@@ -48,6 +50,20 @@ final class ChatOwnerGroupSourceTest extends EngineTestCase
         $this->assertSame(OwnerGroupRank::Chat, $group->rank);
         $this->assertFalse($group->isNamedOnRecords($parent->actorId));
         $this->assertTrue($group->isNamedOnRecords($child->actorId));
+    }
+
+    public function test_the_agents_above_an_agent_come_with_one_question_however_many_levels(): void
+    {
+        $user = $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $deepest = $this->childOf($this->childOf($child));
+
+        $this->chatOf($user, 'Spring stock', $parent);
+
+        $queries = $this->queriesOn('agents', fn (): mixed => $this->groupsOf($deepest));
+        $byId = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"agents"."id" in'));
+
+        $this->assertSame([], $byId);
     }
 
     public function test_an_agent_with_more_chats_stands_under_the_one_written_in_last(): void

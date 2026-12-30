@@ -11,6 +11,7 @@ use App\Http\Attributes\Dialog;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\ProjectCopySettingsData;
@@ -40,6 +41,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProjectShowPage extends ProjectsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(ProjectRequest::class)]
     public ProjectRequest $request;

@@ -7,6 +7,7 @@ namespace Domain\Automation\Http\Resolvers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -36,6 +37,7 @@ use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -73,15 +75,63 @@ final readonly class AutomationDraftReader
      */
     public function findData(AutomationDraft $draft): Option
     {
-        $labels = $this->homes->openedPlaces($this->current->actor(), [$draft->place]);
+        return Option::fromArraysValue($this->findEach(new Collection([$draft])), $draft->id);
+    }
 
-        return Option::fromArraysValue($labels, $draft->place)->map($this->dataIn($draft, ?));
+    /**
+     * Each of the drafts for the viewer, by its id; one whose chat they may not see is left out.
+     *
+     * @param  Collection<int, AutomationDraft>  $drafts
+     * @return array<string, AutomationDraftData>
+     */
+    public function findEach(Collection $drafts): array
+    {
+        $places = $drafts->map(static fn (AutomationDraft $draft): string => $draft->place)->unique();
+        $labels = $this->homes->openedPlaces($this->current->actor(), $places->values()->all());
+        $editorMarks = $this->editors->marksOf($drafts);
+        $chatMarks = [];
+        $found = [];
+
+        foreach ($drafts as $draft) {
+            $place = $draft->place;
+
+            if (array_key_exists($place, $labels)) {
+                $chatMarks[$place] ??= $this->chatMarkOf($draft->homeReference());
+
+                $marks = [
+                    'chatMark' => $chatMarks[$place],
+                    'editorMark' => Option::fromArraysValue($editorMarks, $draft->id),
+                ];
+
+                $found[$draft->id] = $this->dataIn($draft, $labels[$place], $marks);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The mark of the agent that works in the chat; none for a chat without one.
+     *
+     * @param  RecordReference  $home
+     * @return Option<DriverMarkData>
+     */
+    private function chatMarkOf(RecordReference $home): Option
+    {
+        return $this->homes->forType($home->type)->flatMap(
+            static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
+        );
     }
 
     /**
      * The draft in the chat, without its fields when it names a chat or a folder the viewer may not see.
+     *
+     * @param  AutomationDraft  $draft
+     * @param  string  $chat
+     * @param  array{chatMark: Option<DriverMarkData>, editorMark: Option<DriverMarkData>}  $marks
+     * @return AutomationDraftData
      */
-    private function dataIn(AutomationDraft $draft, string $chat): AutomationDraftData
+    private function dataIn(AutomationDraft $draft, string $chat, array $marks): AutomationDraftData
     {
         $viewer = $this->current->actor();
         $definition = $draft->definition();
@@ -95,11 +145,8 @@ final readonly class AutomationDraftReader
         $frame = [
             ...self::frameOf($draft, $chat, $left),
             'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $missing),
-            'chatMark' => $this->homes->forType($home->type)->flatMap(
-                static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
-            ),
-            'editorMark' => $this->editors->markOf($draft),
-            'ask' => $this->askOf($draft, $viewer),
+            ...$marks,
+            'ask' => $this->askOf($draft, $viewer, $marks['chatMark']),
             'isWriting' => $left !== [] && $this->editors->isWriting($draft),
             'recipient' => $this->actors->nameOrGone($draft->actor_id),
             'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $missing),
@@ -135,22 +182,19 @@ final readonly class AutomationDraftReader
      *
      * @param  AutomationDraft  $draft
      * @param  Actor  $viewer
+     * @param  Option<DriverMarkData>  $chatMark
      * @return Option<DraftAskData>
      */
-    private function askOf(AutomationDraft $draft, Actor $viewer): Option
+    private function askOf(AutomationDraft $draft, Actor $viewer, Option $chatMark = new None()): Option
     {
-        $home = $draft->homeReference();
-
         if ($draft->agent_actor_id->isDefined() || ! $this->access->mayChange($viewer, $draft)) {
             return new None();
         }
 
-        return $this->homes->forType($home->type)
-            ->flatMap(static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home))
-            ->map(static fn (): DraftAskData => DraftAskData::from([
-                'href' => self::quietly(HandAutomationDraftCommand::class, $draft),
-                'inboxId' => $home->id,
-            ]));
+        return $chatMark->map(static fn (): DraftAskData => DraftAskData::from([
+            'href' => self::quietly(HandAutomationDraftCommand::class, $draft),
+            'inboxId' => $draft->homeReference()->id,
+        ]));
     }
 
     /**

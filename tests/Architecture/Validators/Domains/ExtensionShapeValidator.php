@@ -47,7 +47,7 @@ final readonly class ExtensionShapeValidator extends CodeValidator
             foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
                 $name = $class->namespacedName?->toString() ?? '';
 
-                if (! str_starts_with($name, "{$place->name}\\")) {
+                if (! str_starts_with($name, $place->namespace->namespace)) {
                     continue;
                 }
 
@@ -155,15 +155,15 @@ final readonly class ExtensionShapeValidator extends CodeValidator
         }
 
         foreach ($listed as $class) {
-            $folder = explode('\\', $class)[1] ?? '';
+            $folder = $place->namespace->partsBelow($class)[0] ?? '';
 
-            if ($class !== "{$place->name}\\{$folder}\\{$folder}Domain" || ! in_array($folder, $folders, true)) {
+            if ($class !== $place->namespace->domainClass($folder) || ! in_array($folder, $folders, true)) {
                 $faults[] = "{$at}\t{$class} is listed but has no folder under domain/ of its name";
             }
         }
 
         foreach ($folders as $folder) {
-            if (! in_array("{$place->name}\\{$folder}\\{$folder}Domain", $listed, true)) {
+            if (! in_array($place->namespace->domainClass($folder), $listed, true)) {
                 $faults[] = "{$at}\tdomain/{$folder} is not listed in domains()";
             }
         }

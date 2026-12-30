@@ -25,8 +25,8 @@ final readonly class RecordStillScreensHandler extends CommandHandler
     private const int PUBLISH_MILLISECOND_LIMIT = 100_000;
 
     /**
-     * Records each, gives up a version that took too long, says when a version is done and asks for the next ones of the
-     * actor.
+     * Records each, gives up a version that took too long, says when a version is done or screens were remade and asks
+     * for the next ones of the actor.
      *
      * @param  RecordStillScreensCommand  $command
      * @return Generator<int, MakeStillScreens>
@@ -75,9 +75,15 @@ final readonly class RecordStillScreensHandler extends CommandHandler
                 ArtifactScreen::giveUp($made->id, ScreenFault::TookTooLong->value);
             }
 
+            if ($isRemake) {
+                $made->root->announceRemade($made);
+
+                continue;
+            }
+
             $pending = ArtifactScreen::query()->pendingFor($made->actor_id)->where('version_id', $made->id);
 
-            if (! $isRemake && ! $pending->exists()) {
+            if (! $pending->exists()) {
                 $made->root->announceScreens($made);
             }
         }

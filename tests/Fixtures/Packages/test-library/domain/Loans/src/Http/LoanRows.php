@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans\Http;
+namespace Acme\TestLibrary\Loans\Http;
 
+use Acme\TestLibrary\Loans\Events\LoanEvent;
+use Acme\TestLibrary\Loans\Models\Loan;
+use Acme\TestLibrary\Shelves\Http\ShelfRows;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Contracts\NavigationRowAddition;
@@ -11,9 +14,6 @@ use App\Engine\Domains\NavigationRow;
 use App\Engine\Domains\NavigationRowAdditions;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Override;
-use TestLibrary\Loans\Events\LoanEvent;
-use TestLibrary\Loans\Models\Loan;
-use TestLibrary\Shelves\Http\ShelfRows;
 
 /**
  * The books lent from each shelf, as rows under its row and a number behind it.

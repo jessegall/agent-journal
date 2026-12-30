@@ -1,0 +1,88 @@
+{{- if has .Values.stage (list "serve" "beside" "update") }}
+# Shows the frozen copies of shared artifacts (rust/artifact-viewer). It reads their files and nothing else of the
+# journal, has one user of the database that may call one read, and is reached by the front door alone.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: artifact-viewer}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {journal-role: artifact-viewer}}
+  template:
+    metadata:
+      labels: {journal-role: artifact-viewer}
+      annotations:
+        journal-commit: {{ .Values.commit | quote }}
+        journal-door: {{ .Files.Get "files/ViewerDoorCaddyfile" | sha256sum }}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
+      nodeSelector: {{ .Values.nodeSelector | toJson }}
+      # It shares the volume of the runtime pod, which only pods on one node can.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {journal-role: journal}}
+      volumes:
+        - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
+        - {name: socket, emptyDir: {}}
+        - {name: password, secret: {secretName: journal-viewer}}
+        - {name: keys, secret: {secretName: journal-viewer-door}}
+        - {name: door, configMap: {name: journal-viewer}}
+      initContainers:
+        # The counters belong to the viewer's user, and start empty once.
+        - name: prepare
+          image: {{ .Values.images.app | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - >-
+              mkdir -p /work/artifact-viewer /work/artifact-releases && cd /work/artifact-viewer &&
+              { [ -s totals ] || echo '{}' > totals; } && chown -R 65534:65534 .
+          volumeMounts:
+            - {name: work-data, mountPath: /work}
+      containers:
+        - name: viewer
+          image: {{ .Values.images.viewer | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.viewer | toJson }}
+          env:
+            - {name: VIEWER_DATABASE_HOST, value: postgres}
+            - {name: VIEWER_DATABASE, value: journal}
+            - {name: VIEWER_PASSWORD_FILE, value: /run/viewer/password}
+            - {name: VIEWER_RELEASES, value: /srv/journal/artifact-releases}
+            - {name: VIEWER_COUNTERS, value: /data}
+            - {name: VIEWER_SOCKET, value: /run/artifact-viewer/viewer.sock}
+            - {name: VIEWER_BUILD, value: {{ .Values.viewerBuild | quote }}}
+            - {name: VIEWER_PERIOD_START, value: "0"}
+            - {name: VIEWER_PERIOD_SECONDS, value: "2592000"}
+            - {name: VIEWER_PERIOD_REQUESTS, value: "15000"}
+            - {name: VIEWER_PERIOD_BYTES, value: "750000000"}
+          volumeMounts:
+            - {name: work-data, subPath: artifact-releases, mountPath: /srv/journal/artifact-releases, readOnly: true}
+            - {name: work-data, subPath: artifact-viewer, mountPath: /data}
+            - {name: socket, mountPath: /run/artifact-viewer}
+            - {name: password, mountPath: /run/viewer, readOnly: true}
+        - name: door
+          image: {{ .Values.images.web | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["caddy", "run", "--config", "/etc/viewer/DoorCaddyfile", "--adapter", "caddyfile"]
+          ports: [{containerPort: 54718}]
+          resources: {{ .Values.resources.viewerDoor | toJson }}
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          readinessProbe: {tcpSocket: {port: 54718}}
+          volumeMounts:
+            - {name: socket, mountPath: /run/artifact-viewer}
+            - {name: keys, mountPath: /run/viewer-tls, readOnly: true}
+            - {name: door, mountPath: /etc/viewer, readOnly: true}
+{{- end }}

@@ -37,4 +37,13 @@ final readonly class AgentUsers implements ActorUserSource
             static fn (): array => Agent::query()->ownedBy($userId)->textsOf('actor_id'),
         );
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorIdsUnder(string $userId, array $actorIds): array
+    {
+        return Agent::query()->ownedBy($userId)->whereIn('actor_id', $actorIds)->textsOf('actor_id');
+    }
 }

@@ -6,7 +6,7 @@ namespace App\Http\Pages\Concerns;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Publishing\Events\PublicationStandingEvent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Publishing\Contracts\PublicationReviewReader;
@@ -52,7 +52,7 @@ trait HasPublicationReview
     #[Override]
     final protected function pendingActionReloadSignals(): array
     {
-        return [PublicationEvent::class];
+        return [PublicationStandingEvent::class];
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Extensions\Dto\ExtensionReading;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
@@ -62,7 +63,9 @@ final readonly class ExtensionFitReader
     {
         $paths = array_keys($sources);
         $refusals = [...$this->pathRefusals($paths), ...$this->screenRefusals($paths)];
-        $named = $reading->facts->package->flatMap(ExtensionName::of(?));
+        $named = $reading->facts->package
+            ->flatMap(ExtensionName::of(?))
+            ->map(static fn (ExtensionName $name): ExtensionName => $name->listing($reading->facts->domains));
 
         foreach ($named as $name) {
             return [...$refusals, ...$this->namedRefusals($name, $reading, $address, $paths)];
@@ -217,7 +220,7 @@ final readonly class ExtensionFitReader
 
         foreach ($domains as $domain) {
             $called = DomainFolder::listedNameOf($domain);
-            $folder = explode('\\', $domain)[1];
+            $folder = ExtensionRoot::ofDomainClass($domain)->domainOf($domain);
 
             $own["domain/{$folder}/"] = [Str::kebab($called), Str::snake($called)];
         }
@@ -410,11 +413,11 @@ final readonly class ExtensionFitReader
     {
         $isOfSeveral = array_any($reading->facts->domains, DomainFolder::isListedOfExtension(...));
 
-        if (! $isOfSeveral || ! $this->roots->isTaken($name->studly(), $name->package, base_path())) {
+        if (! $isOfSeveral || ! $this->roots->isTaken($name->bundleNamespace(), $name->package, base_path())) {
             return [];
         }
 
-        return [self::refusal(ExtensionRefusalType::NamespaceTaken, $name->studly())];
+        return [self::refusal(ExtensionRefusalType::NamespaceTaken, rtrim($name->bundleNamespace(), '\\'))];
     }
 
     /**

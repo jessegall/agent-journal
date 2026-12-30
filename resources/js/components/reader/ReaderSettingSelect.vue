@@ -44,7 +44,15 @@ function choose(label: string): void {
 <template>
     <SettingLine :label="setting.title" :data-agent-setting="setting.title.toLowerCase()">
         <template v-if="setting.isSwitch">
-            <Toggle :label="setting.title" :model-value="isOn" @update:model-value="turn" />
+            <template v-if="setting.lockedBy">
+                <span class="shrink-0 text-small text-text-3" data-setting-lock>{{ setting.lockedBy }}</span>
+            </template>
+            <Toggle
+                :label="setting.title"
+                :model-value="isOn"
+                :disabled="Boolean(setting.lockedBy)"
+                @update:model-value="turn"
+            />
         </template>
         <template v-else>
             <span class="flex items-center">

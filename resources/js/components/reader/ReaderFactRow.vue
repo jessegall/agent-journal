@@ -14,7 +14,7 @@ import { SHOWN_ON_TOP, useDetailsPlace } from "@components/reader/detailsPlace";
 import { READER_BUTTON, shownFieldsOf } from "@components/reader/readerFacts";
 import { useCurrentHeading } from "@/composables/useCurrentHeading";
 import { translate } from "@shared/translate";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 /**
  * The facts of a record above its text, in a slim reader or where the viewer wants them there: whose it is, each
@@ -25,7 +25,7 @@ import type { RecordReaderData } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
 }>();
 
 const INDENTS = ["", "pl-3.5", "pl-7", "pl-10.5"];

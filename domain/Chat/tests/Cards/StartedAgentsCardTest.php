@@ -17,12 +17,15 @@ use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\WorkStandings;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +41,7 @@ final class StartedAgentsCardTest extends EngineTestCase
     use OpensCards;
     use ReadsPanelLists;
     use RecordsNativeChildren;
+    use SeedsAccounts;
     use SeedsInbox;
     use SeedsToolCalls;
 
@@ -52,6 +56,23 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertSame([], $card['items']['items']);
         $this->assertSame(['items'], array_keys($this->cardIn($chat->id, StartedAgentsCard::class, 'items')));
         $this->assertSame(__('chat.pages.started_agents.empty_notice.title'), $card['panel']['emptyNotice']['title']);
+    }
+
+    public function test_the_card_offers_the_switch_only_while_its_agent_starts_none(): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->openInbox('Talk', [$this->actor(), $agent]);
+        $found = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get();
+
+        $this->assertNull($this->cardIn($chat->id, StartedAgentsCard::class)['startSwitch']);
+
+        $data = SwitchAgentAbilitiesData::new(startsAgents: false);
+        $this->dispatch(new SwitchAgentAbilitiesCommand($found->id, $data));
+
+        $switch = $this->cardIn($chat->id, StartedAgentsCard::class)['startSwitch'];
+
+        $this->assertSame(__('agents.switches.starts'), $switch['title']);
     }
 
     public function test_the_address_of_the_card_opens_the_chat_with_the_card_open(): void
@@ -143,14 +164,14 @@ final class StartedAgentsCardTest extends EngineTestCase
         $subject = InboxSubject::of($chat->id);
         $data = AssignmentReceiptData::new($subject, hash('sha256', 'request'), hash('sha256', 'Read the routes.'));
         $command = new AssignAgentCommand($host->id, $child->id, $work->id, 'Read the routes.', $data);
-        $wait = new AgentWaitStarted($child->actorId(), 'process', 'Tests', new Some($work->id));
+        $event = new AgentWaitStarted($child->actorId(), 'process', 'Tests', new Some($work->id));
 
         $this->asActor($host, fn () => $this->dispatch($command));
 
         $starting = $this->cardIn($chat->id, StartedAgentsCard::class)['items']['items'][0];
         $this->assertSame(IconStatus::Open->value, $starting['iconStatus']);
 
-        $this->dispatch(new ListenEventCommand($child->actorId(), $wait));
+        $this->dispatch(new ListenEventCommand($child->actorId(), $event));
 
         $waiting = $this->cardIn($chat->id, StartedAgentsCard::class)['items']['items'][0];
         $this->assertSame(IconStatus::Resting->value, $waiting['iconStatus']);

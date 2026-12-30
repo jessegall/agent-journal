@@ -14,6 +14,7 @@ import type { ImageToolkitData } from "@generated/types/toolkits";
 
 const props = defineProps<{
     toolkit: ImageToolkitData;
+    isAdded: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -34,7 +35,7 @@ function lift(event: DragEvent): void {
 <template>
     <div
         class="flex flex-col rounded-control px-2 py-1.5 hover:bg-hover"
-        :draggable="!toolkit.isAdded"
+        :draggable="!isAdded"
         :data-catalogue-toolkit="toolkit.key"
         @dragstart="lift"
     >
@@ -43,7 +44,7 @@ function lift(event: DragEvent): void {
                 <span class="block truncate text-field text-text">{{ toolkit.name }}</span>
                 <span class="block truncate text-small text-text-3">{{ toolkit.commands }}</span>
             </BaseButton>
-            <template v-if="toolkit.isAdded">
+            <template v-if="isAdded">
                 <span class="text-small text-text-3">
                     {{ translate("toolkits.frontend.image_editor.added") }}
                 </span>

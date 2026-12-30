@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Cards;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 use App\Mcp\JournalServer;
 use Domain\Automation\Actions\SendMessage;
@@ -12,6 +13,7 @@ use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\ReadsAutomationsCard;
@@ -254,6 +256,43 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertCount(2, $drafts['items']);
         $this->assertCount(2, $drafts['drafts']);
         $this->assertCount(1, $queries);
+    }
+
+    public function test_the_card_asks_no_more_for_five_drafts_than_for_two(): void
+    {
+        $agents = array_map(fn (): Actor => $this->agentActor(), range(1, 5));
+        $chat = $this->inboxWith($this->actor(), ...$agents);
+        $place = "inbox:{$chat->id}";
+        $draft = fn (): AutomationDraft => $this->draftIn($place, self::completeFields());
+        $makeDraft = function (Actor $agent) use ($chat, $draft): void {
+            $this->workInRun($agent, $chat->id);
+            $this->asActor($agent, $draft);
+        };
+
+        array_map($makeDraft, array_slice($agents, 0, 2));
+
+        $two = $this->countedQueries($chat->id);
+
+        array_map($makeDraft, array_slice($agents, 2));
+
+        $this->assertCount(5, $this->draftsIn($chat->id)['drafts']);
+        $this->assertSame($two, $this->countedQueries($chat->id));
+    }
+
+    /**
+     * How many queries the drafts of the card send for agents, their accounts and the chat.
+     *
+     * @return array<string, int>
+     */
+    private function countedQueries(string $home): array
+    {
+        $counts = [];
+
+        foreach (['agents', 'accounts', 'inboxes', 'inbox_members'] as $table) {
+            $counts[$table] = count($this->queriesOn($table, fn (): array => $this->draftsIn($home)));
+        }
+
+        return $counts;
     }
 
     /**

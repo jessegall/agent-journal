@@ -85,6 +85,52 @@ trait MakesBookEvents
     }
 
     /**
+     * A chapter with a page is made and deleted, which deletes its pages with it.
+     *
+     * @return Generator<int, string>
+     */
+    private function bookPagesEvents(PageEvent $event): Generator
+    {
+        $pageId = $event->idOf('book_page');
+
+        // The pages of a book that is opened on one of them are deleted with its chapter.
+        if ($pageId->isDefined()) {
+            yield from $this->chapterOfPageEvents($pageId->get());
+
+            return;
+        }
+
+        $bookId = $event->idOf('book')->getOrCall($this->book(...));
+
+        $this->dispatch(new CreateBookChapterCommand($bookId, BookChapterData::new('Spares')));
+
+        $chapterId = Book::query()->findOrFail($bookId)->chapters()->get()->sortBy('id')->last()->id;
+        $data = CreateBookPageData::new('A spare', 'More.');
+
+        $this->dispatch(new CreateBookPageCommand($bookId, $chapterId, $data));
+
+        yield 'a chapter with a page is made';
+
+        $this->dispatch(new DeleteBookChapterCommand($bookId, $chapterId));
+
+        yield 'a chapter with a page is deleted';
+    }
+
+    /**
+     * The chapter of the page is deleted, and the page with it.
+     *
+     * @return Generator<int, string>
+     */
+    private function chapterOfPageEvents(string $pageId): Generator
+    {
+        $page = BookPage::query()->findOrFail($pageId);
+
+        $this->dispatch(new DeleteBookChapterCommand($page->book_id, $page->chapter_id));
+
+        yield 'the chapter of the page is deleted';
+    }
+
+    /**
      * A page of a book that is written, moved, read, restored and deleted.
      *
      * @return Generator<int, string>
@@ -100,15 +146,15 @@ trait MakesBookEvents
 
         yield 'a page gets another title';
 
-        $body = UpdateBookPageData::new(body: 'It fits after all.');
+        $bodyData = UpdateBookPageData::new(body: 'It fits after all.');
 
-        $this->dispatch(new UpdateBookPageCommand($pageId, $body, isNewRevision: true));
+        $this->dispatch(new UpdateBookPageCommand($pageId, $bodyData, isNewRevision: true));
 
         yield 'a page gets another text';
 
-        $written = UpdateBookPageData::new(status: BookPageStatus::Written);
+        $writtenData = UpdateBookPageData::new(status: BookPageStatus::Written);
 
-        $this->dispatch(new UpdateBookPageCommand($pageId, $written));
+        $this->dispatch(new UpdateBookPageCommand($pageId, $writtenData));
 
         yield 'a page is written';
 

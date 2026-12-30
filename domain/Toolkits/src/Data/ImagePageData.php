@@ -8,14 +8,12 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
-use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Toolkits\Data\Builders\ImagePageDataBuilder;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the page of an image shows and changes in place: its state, the records that use it, its toolkits and what
- * changed since its last Build, its last test of a tool, the catalogue to add from, and where each change is sent.
+ * What the page of an image shows of it: its state, the records that use it, its toolkits and what changed since its
+ * last Build, and its last test of a tool.
  */
 #[Buildable]
 #[TypeScript]
@@ -28,17 +26,11 @@ final class ImagePageData extends JournalData
      * @param  ReaderStateData  $state
      * @param  string  $facts
      * @param  list<string>  $usedBy
-     * @param  list<ImageToolkitData>  $toolkits
+     * @param  list<string>  $toolkitKeys  the keys of its toolkits, by their names
      * @param  list<string>  $changes  each toolkit added or taken out since the last Build, as + or − and its name
      * @param  list<string>  $builtKeys  the keys of the toolkits of the last Build, which Undo puts back
      * @param  bool  $canBuild
      * @param  bool  $isBuilding
-     * @param  list<CatalogueGroupData>  $catalogue
-     * @param  string  $updateHref
-     * @param  string  $buildHref
-     * @param  string  $saveToolHref
-     * @param  string  $testToolHref
-     * @param  MenuReferenceData  $contextMenu
      * @param  Option<string>  $failure
      * @param  Option<string>  $retryHref
      * @param  Option<CustomToolData>  $failedTool  the custom tool to edit after the failed build
@@ -49,19 +41,11 @@ final class ImagePageData extends JournalData
         public readonly ReaderStateData $state,
         public readonly string $facts,
         public readonly array $usedBy,
-        #[DataCollectionOf(ImageToolkitData::class)]
-        public readonly array $toolkits,
+        public readonly array $toolkitKeys,
         public readonly array $changes,
         public readonly array $builtKeys,
         public readonly bool $canBuild,
         public readonly bool $isBuilding,
-        #[DataCollectionOf(CatalogueGroupData::class)]
-        public readonly array $catalogue,
-        public readonly string $updateHref,
-        public readonly string $buildHref,
-        public readonly string $saveToolHref,
-        public readonly string $testToolHref,
-        public readonly MenuReferenceData $contextMenu,
         public readonly Option $failure,
         public readonly Option $retryHref,
         public readonly Option $failedTool,

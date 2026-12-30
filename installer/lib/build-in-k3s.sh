@@ -43,6 +43,9 @@ main() {
     build_image "$release" "$registry" "$commit" credentials app --opt target=credentials
     build_image "$release" "$registry" "$commit" web web
     build_image "$release" "$registry" "$commit" hooks hooks ${JOBS:+--opt "build-arg:BUILD_JOBS=$JOBS"}
+    build_image "$release" "$registry" "$commit" tunnel app --opt target=tunnel
+    build_image "$release" "$registry" "$commit" artifact-viewer hooks --opt target=artifact-viewer \
+        ${JOBS:+--opt "build-arg:BUILD_JOBS=$JOBS"}
     run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
 }
 

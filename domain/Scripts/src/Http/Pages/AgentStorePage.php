@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageActionData;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -20,6 +21,7 @@ use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,5 +46,13 @@ final class AgentStorePage extends AgentPanelPageLayout
             $this->storePanel->resolve(...),
             $this->storePanel->reloadEvents(...),
         );
+    }
+
+    /**
+     * Clear store, which asks first.
+     */
+    #[Computed]
+    public ClosureLazy|PageActionData $clearStore {
+        get => DataResolver::lazyReadOf($this->storePanel->clearAction(...));
     }
 }

@@ -36,6 +36,7 @@ final readonly class ProcessObservation
      * @param  Option<ProcessProgress>  $progress  how far it is or was; none for one that does not print that
      * @param  Option<ProcessLane>  $lane  where it runs or waits; none for one that ended
      * @param  Option<ProcessMemory>  $memory  the most it held, or what it needs while it waits; none when nobody knows
+     * @param  Option<bool>  $waitSignal  whether its output says it waits for something elsewhere; none when it says nothing
      */
     public function __construct(
         public ProcessResource $process,
@@ -49,6 +50,7 @@ final readonly class ProcessObservation
         public Option $progress = new None(),
         public Option $lane = new None(),
         public Option $memory = new None(),
+        public Option $waitSignal = new None(),
     ) {}
 
     /**
@@ -160,14 +162,17 @@ final readonly class ProcessObservation
     }
 
     /**
-     * How long the process ran: until now while it runs, and until it last changed once it ended.
+     * How long the process ran: until now while it runs, until it began to wait while it waits, and until it last changed
+     * once it ended.
      */
     public function elapsedMs(CarbonInterface $now): int
     {
-        $end = $this->isRunning() ? $now : $this->process->updatedAt;
+        $end = $this->process->waitingSince
+            ->map(static fn (string $since): CarbonInterface => Carbon::parse($since))
+            ->getOrElse($this->isRunning() ? $now : $this->process->updatedAt);
 
-        foreach ($this->process->startedAt as $startedAt) {
-            return (int) max(0, Carbon::parse($startedAt)->diffInMilliseconds($end));
+        foreach ($this->process->countsFrom() as $from) {
+            return (int) max(0, Carbon::parse($from)->diffInMilliseconds($end));
         }
 
         return 0;
@@ -192,6 +197,7 @@ final readonly class ProcessObservation
             ProcessStage::Queued => $this->queuedLabel(),
             ProcessStage::Starting => __('core.engine.shell.process_observation.starting'),
             ProcessStage::Running => $this->runningLabel($now),
+            ProcessStage::Waiting => __('core.engine.shell.process_observation.waiting'),
             ProcessStage::Stopping => __('core.engine.shell.process_observation.stopping'),
             ProcessStage::Finished => $this->finishedLabel(),
             ProcessStage::Stopped => $this->stoppedLabel(),

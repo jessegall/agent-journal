@@ -13,7 +13,9 @@ use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\NextTaskReader;
 use Generator;
@@ -29,7 +31,7 @@ final readonly class StartNextTaskHandler extends CommandHandler
      * Starts the task the agent can start next, taking it first when nobody has it, and gives it back; none when nothing is left for the agent where it works.
      *
      * @param  StartNextTaskCommand  $command
-     * @return Generator<int, TellWorkerOfComments|WithdrawTaskNotice, mixed, Option<Task>>
+     * @return Generator<int, TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices, mixed, Option<Task>>
      */
     public function handle(StartNextTaskCommand $command): Generator
     {

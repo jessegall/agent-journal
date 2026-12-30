@@ -1,7 +1,9 @@
 //! Which paths hold something private, such as a key, the same as PHP says (App\Engine\Projects\PrivatePathRule).
 
+use crate::places::is_in;
+
 /// The names that are private wherever they stand in a path, in lower case.
-const NAMES: [&str; 12] = [
+pub const NAMES: [&str; 29] = [
     ".ssh",
     ".aws",
     ".gnupg",
@@ -14,13 +16,47 @@ const NAMES: [&str; 12] = [
     ".journal",
     "keychains",
     "auth.json",
+    ".pypirc",
+    ".azure",
+    ".terraform.d",
+    ".vault-token",
+    ".password-store",
+    ".zsh_history",
+    ".zsh_sessions",
+    ".bash_history",
+    ".psql_history",
+    ".mysql_history",
+    "cookies",
+    "logins.json",
+    "login data",
+    "firefox",
+    ".mozilla",
+    "chrome",
+    "chromium",
 ];
 
-/// How a private name begins, whatever comes after it.
-const BEGINNINGS: [&str; 5] = [".credentials", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"];
+/// The folders and files that are private where their names follow each other.
+pub const PATHS: [&str; 6] = [
+    ".cargo/credentials",
+    ".cargo/credentials.toml",
+    ".gem/credentials",
+    ".config/gh",
+    ".config/gcloud",
+    ".config/journal",
+];
 
-/// How the name of a file with a key ends.
-const KEY_ENDINGS: [&str; 4] = [".pem", ".key", ".p12", ".pfx"];
+/// The folders in a home folder that hold a sign-in next to what a program keeps there.
+pub const SIGN_IN_HOLDERS: [&str; 4] = [".config", ".claude", ".codex", ".composer"];
+
+/// The folders in a home folder whose whole contents are a sign-in.
+pub const SIGN_IN_FOLDERS: [&str; 3] = [".config/gh", ".config/gcloud", ".config/journal"];
+
+/// How a private name begins, whatever comes after it.
+pub const BEGINNINGS: [&str; 5] = [".credentials", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"];
+
+/// How the name of a file with a key or a dump of a database ends.
+pub const KEY_ENDINGS: [&str; 10] =
+    [".pem", ".key", ".p12", ".pfx", ".sql", ".dump", ".sql.gz", ".sql.bz2", ".sql.zst", ".dump.gz"];
 
 /// The signs of a pattern, which could stand for something private.
 const PATTERN_SIGNS: [char; 4] = ['*', '?', '[', '{'];
@@ -28,7 +64,30 @@ const PATTERN_SIGNS: [char; 4] = ['*', '?', '[', '{'];
 /// Whether a part of the path is private or could stand for something private, or whether it lies in the folder a driver
 /// keeps in a home folder.
 pub fn is_private(path: &str, driver_folders: &[String]) -> bool {
-    path.split('/').any(is_private_part) || is_of_driver(path, driver_folders)
+    let lower = path.to_lowercase();
+    let is_path = PATHS.iter().any(|known| format!("/{lower}/").contains(&format!("/{known}/")));
+
+    is_path || path.split('/').any(is_private_part) || is_of_driver(path, driver_folders)
+}
+
+/// Whether the path in a home folder is a sign-in, which stays closed also in a folder that is open.
+pub fn is_sign_in(path: &str) -> bool {
+    let path = path.to_lowercase();
+    let Some(inside) = inside_home(&path) else {
+        return false;
+    };
+    let name = inside.rsplit('/').next().unwrap_or_default();
+
+    name == "auth.json"
+        || name.starts_with(".credentials")
+        || SIGN_IN_FOLDERS.iter().any(|folder| is_in(folder, inside))
+}
+
+/// Whether going through the folder would reach a sign-in.
+pub fn holds_sign_ins(folder: &str) -> bool {
+    let lower = folder.to_lowercase();
+
+    is_sign_in(folder) || inside_home(&lower).is_some_and(|inside| SIGN_IN_HOLDERS.contains(&inside))
 }
 
 fn is_private_part(part: &str) -> bool {
@@ -40,6 +99,7 @@ fn is_private_part(part: &str) -> bool {
         || BEGINNINGS.iter().any(|start| name.starts_with(start))
         || is_key
         || is_environment
+        || name.contains('{')
         || (name.contains(PATTERN_SIGNS) && (name.starts_with('.') || !names_extension(&name)))
 }
 

@@ -14,6 +14,7 @@ use Domain\Projects;
 use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectBundleFilters;
+use Domain\Projects\ProjectCheckoutFilters;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
@@ -57,6 +58,26 @@ interface ProjectsApi extends ResourceApi
     ): Option;
 
     /**
+     * Ends the checkout and returns its ended record. Cleanup keeps worktrees with unmerged commits or new files.
+     */
+    public function endCheckout(string $projectId, string $checkoutId): ProjectCheckoutContract;
+
+    /**
+     * Finds checkouts for a bounded selection, in the requested format.
+     *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
+     *
+     * @param  ProjectCheckoutFilters  $filters
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant ProjectCheckoutContract>
+     *     : ($format is Paginated ? LengthAwarePaginator<int, covariant ProjectCheckoutContract> : TResult))
+     */
+    public function findCheckouts(
+        ProjectCheckoutFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
+
+    /**
      * Creates a project named after the repository at the remote, on the branch, with the work of filling it.
      */
     public function startImport(string $remote, string $branch): ImportOperation;
@@ -84,7 +105,7 @@ interface ProjectsApi extends ResourceApi
     /**
      * Finds branch bundles for a bounded selection, in the requested format.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  ProjectBundleFilters  $filters
      * @param  ResultFormat<TResult>  $format

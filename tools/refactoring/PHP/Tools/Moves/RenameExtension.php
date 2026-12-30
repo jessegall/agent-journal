@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Moves;
 
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Extensions\Reading\ExtensionReader;
@@ -43,6 +44,10 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  * installed anywhere:
  *
  *   php tools/refactor rename-extension acme/test-lib acme/test-library [--never-installed]
+ *
+ * Given two roots instead, such as TestLibrary and Acme\TestLibrary, only the namespace changes:
+ *
+ *   php tools/refactor rename-extension TestLibrary 'Acme\TestLibrary' --package-folder=../test-library
  */
 final class RenameExtension extends RefactorTool implements ArgumentReceiver, NamesItsPackage
 {
@@ -95,11 +100,18 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
      */
     private array $names = [];
 
-    public function __construct(
-        private readonly ExtensionName $old,
-        private readonly ExtensionName $new,
-        private readonly bool $isNeverInstalled = false,
-    ) {}
+    /**
+     * The names before and after; of two roots they are read from the extension's composer.json.
+     */
+    private ExtensionName $old;
+
+    private ExtensionName $new;
+
+    /**
+     * @param  list<string>  $written  the two package names, or the old and the new root
+     * @param  bool  $isNeverInstalled
+     */
+    public function __construct(private readonly array $written, private readonly bool $isNeverInstalled = false) {}
 
     /**
      * {@inheritDoc}
@@ -107,9 +119,19 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        [$old, $new] = self::namesIn($arguments);
+        $written = self::namesIn($arguments);
 
-        return new self(self::nameOf($old), self::nameOf($new), in_array(self::NEVER_INSTALLED, $arguments, true));
+        if (self::isOfRoots($written)) {
+            [$old, $new] = array_map(ExtensionRoot::of(...), $written);
+
+            if ($old->name !== $new->name) {
+                throw ExtensionRenameRefused::otherName($written[0], $written[1]);
+            }
+        } else {
+            array_map(self::nameOf(...), $written);
+        }
+
+        return new self($written, in_array(self::NEVER_INSTALLED, $arguments, true));
     }
 
     /**
@@ -118,7 +140,9 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     #[Override]
     public static function packageNamedIn(array $arguments): string
     {
-        return self::namesIn($arguments)[0];
+        $written = self::namesIn($arguments);
+
+        return self::isOfRoots($written) ? '' : $written[0];
     }
 
     /**
@@ -128,6 +152,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     protected function steps(): array
     {
         return [
+            $this->nameExtension(...),
             $this->leaveFormerRoot(...),
             $this->readFacts(...),
             $this->moveClasses(...),
@@ -140,14 +165,43 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     }
 
     /**
-     * Takes a package whose namespaces start with Extension\<Name>\ to <Name>\, before anything reads it.
+     * Reads the names before and after, with the root composer.json declares for the extension.
      */
-    private function leaveFormerRoot(CodebaseTree $tree): void
+    private function nameExtension(CodebaseTree $tree): void
     {
         if (! $tree->isPackage()) {
             throw ExtensionRenameRefused::onProject();
         }
 
+        $composer = json_decode($tree->textFile($tree->root().'/composer.json')->committedCode(), true, flags: JSON_THROW_ON_ERROR);
+        $namespaces = array_keys($composer['autoload']['psr-4'] ?? []);
+
+        if (self::isOfRoots($this->written)) {
+            [$old, $new] = array_map(ExtensionRoot::of(...), $this->written);
+            $package = self::nameOf($composer['name'] ?? '');
+            $this->old = $package->declaring($namespaces);
+            $this->new = $package->declaring([$new->namespace]);
+
+            if ($this->old->bundleNamespace() !== $old->namespace) {
+                throw ExtensionRenameRefused::rootNotDeclared($old->namespace);
+            }
+
+            if ($this->new->bundleNamespace() !== $new->namespace) {
+                throw ExtensionRenameRefused::otherName($old->namespace, $new->namespace);
+            }
+
+            return;
+        }
+
+        $this->old = self::nameOf($this->written[0])->declaring($namespaces);
+        $this->new = self::nameOf($this->written[1])->byMakerOf($this->old);
+    }
+
+    /**
+     * Takes a package whose namespaces start with Extension\<Name>\ to <Name>\, before anything reads it.
+     */
+    private function leaveFormerRoot(CodebaseTree $tree): void
+    {
         $root = $this->old->bundleNamespace();
         $forms = ExtensionNameForms::between($this->old, $this->old);
 
@@ -156,10 +210,6 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
 
     private function readFacts(CodebaseTree $tree): void
     {
-        if (! $tree->isPackage()) {
-            throw ExtensionRenameRefused::onProject();
-        }
-
         $files = [];
 
         foreach (DomainFileReader::extensionFiles($tree->root()) as $path) {
@@ -370,7 +420,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             $php[$file->readPath] = $file;
         }
 
-        $frontend = [];
+        $moves = [];
         $others = [];
 
         foreach (DomainFileReader::extensionFiles($tree->root()) as $read) {
@@ -389,7 +439,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             if (isset($php[$read])) {
                 $file->moveTo("{$tree->root()}/{$renamed}");
             } elseif (array_any(self::FRONTEND, static fn (string $end): bool => str_ends_with($path, $end))) {
-                $frontend[$path] = $renamed;
+                $moves[$path] = $renamed;
             } else {
                 $others[$renamed] = $file;
             }
@@ -398,7 +448,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         $oldModule = '@generated/types/'.strtolower($this->old->studly());
         $newModule = '@generated/types/'.strtolower($this->new->studly());
 
-        new MoveFrontend($frontend, $tree->root(), [$oldModule => $newModule])->moveFiles($tree);
+        new MoveFrontend($moves, $tree->root(), [$oldModule => $newModule])->moveFiles($tree);
 
         foreach ($others as $renamed => $file) {
             $tree->textFile("{$tree->root()}/{$renamed}")->rewriteText($file->committedCode());
@@ -605,6 +655,16 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         return [$names[0], $names[1]];
     }
 
+    /**
+     * Whether the two words are namespace roots: a package name has a slash, a root none.
+     *
+     * @param  array{string, string}  $written
+     */
+    private static function isOfRoots(array $written): bool
+    {
+        return ! str_contains($written[0], '/') && ! str_contains($written[1], '/');
+    }
+
     private static function nameOf(string $package): ExtensionName
     {
         return ExtensionName::of($package)->getOrThrow(ExtensionRenameRefused::noPackageName($package));
@@ -643,6 +703,21 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
                         'an extension of several domains changes its namespaces, classes and each domain\'s files',
                         RenameExtension::fromArguments(['acme/library', 'acme/archive']),
                         'tests/Fixtures/RefactorTools/BundleRename',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'two classes of one short name and an imported namespace follow the new root',
+                        RenameExtension::fromArguments(['acme/library', 'acme/archive']),
+                        'tests/Fixtures/RefactorTools/Namesakes',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'a root of one part takes a maker: classes, strings, composer.json and texts, and no name in the journal',
+                        RenameExtension::fromArguments(['Library', 'Acme\\Library']),
+                        'tests/Fixtures/RefactorTools/MakerRoot',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'a rename of a package keeps the maker of its root',
+                        RenameExtension::fromArguments(['acme/library', 'acme/archive']),
+                        'tests/Fixtures/RefactorTools/MakerRename',
                     ),
                 ];
             }
@@ -703,6 +778,13 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
                     ExtensionName::of('acme/box-labels')->getOrThrow(new RuntimeException()),
                 );
 
+            }
+
+            public function test_a_new_root_of_another_name_is_refused(): void
+            {
+                $this->expectException(ExtensionRenameRefused::class);
+
+                RenameExtension::fromArguments(['Library', 'Acme\\Archive']);
             }
 
             public function test_the_editor_folder_is_not_part_of_the_extension_tree(): void

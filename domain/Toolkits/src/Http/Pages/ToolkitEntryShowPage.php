@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Http\Pages;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Http\Layouts\ToolkitCataloguePageLayout;
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(ToolkitShowRequest::class)]
     public ToolkitShowRequest $request;

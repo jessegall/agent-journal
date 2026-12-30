@@ -47,10 +47,8 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $count = $script->storeValueCountFor($this->current->actor());
 
         return ScriptStorePanelData::from([
-            'title' => __('scripts.store_panel.title'),
             'emptyLine' => __('scripts.store_panel.empty_line'),
             'moreLine' => ScriptStorePanelData::moreLineOf($count - $values->count()),
-            'clear' => $this->clearActionOf($script),
             'items' => [...$this->itemsOf($values->values()->all()), ...$this->sharedItemsOf($script)],
         ]);
     }
@@ -58,14 +56,14 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     /**
      * Clear store, which confirms first and reads only the store again.
      */
-    private function clearActionOf(Script $script): PageActionData
+    public function clearAction(): PageActionData
     {
         $notice = __('scripts.store_panel.cleared');
 
         $clear = PageActionData::ofCommand(
             __('scripts.store_panel.clear_label'),
             DeleteScriptStoreValuesCommand::class,
-            $script->id,
+            $this->request->record()->id,
             ['notice' => $notice],
         );
 

@@ -128,13 +128,56 @@ write_cluster_keys() {
     write_cluster_key "$namespace" "$folder" journal-signals "password=$signals_password" \
         "signals.conf=user journal on >$signals_password ~signals -@all +xread +xdel" &&
     write_cluster_key "$namespace" "$folder" journal-credentials "INTEGRATION_CREDENTIALS_KEY=$(random_base64 32)" &&
-    write_connection_keys "$namespace" "$folder"
+    write_connection_keys "$namespace" "$folder" &&
+    write_viewer_keys "$namespace" "$folder"
 }
 
 # The two secrets by which PHP and the connection service know each other, also for a cluster installed before there was
 # one: what is there already stays.
 write_connection_keys() {
     write_cluster_key "$1" "$2" journal-connections "to-service=$(random_hex 32)" "to-journal=$(random_hex 32)"
+}
+
+# The password the viewer of shared artifacts logs in with, and the two certificates by which the front door and its
+# pod know each other, each pod with its own key alone. What is there already stays.
+write_viewer_keys() {
+    write_cluster_key "$1" "$2" journal-viewer "password=$(random_hex 32)" || return 1
+    ! has_cluster_secret "$1" journal-viewer-door || ! has_cluster_secret "$1" journal-viewer-link || return 0
+    command -v openssl > /dev/null 2>&1 || { print_text install.cluster_no_openssl >&2 && return 1; }
+    make_viewer_certificates "$2" &&
+        kubectl --request-timeout=15s -n "$1" delete secret --ignore-not-found journal-viewer-door journal-viewer-link \
+            > /dev/null &&
+        write_certificate_secret "$1" journal-viewer-door "$2" door.crt door.key link.crt &&
+        write_certificate_secret "$1" journal-viewer-link "$2" link.crt link.key door.crt
+    set -- "$2" "$?"
+    rm -f -- "$1/door.key" "$1/link.key" "$1/door.crt" "$1/link.crt"
+    return "$2"
+}
+
+has_cluster_secret() {
+    kubectl --request-timeout=15s -n "$1" get secret "$2" > /dev/null 2>&1
+}
+
+# A certificate for each side, signed by itself, which the other side alone trusts: make_viewer_certificates <folder>
+make_viewer_certificates() {
+    local side name
+    for side in door link; do
+        name=artifact-viewer
+        [ "$side" = door ] || name=artifact-viewer-link
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 36500 -subj "/CN=$name" \
+            -addext "subjectAltName=DNS:$name" -keyout "$1/$side.key" -out "$1/$side.crt" 2> /dev/null || return 1
+    done
+}
+
+# One Secret from the files named: write_certificate_secret <namespace> <name> <folder> <file>...
+write_certificate_secret() {
+    local namespace=$1 name=$2 folder=$3 file
+    shift 3
+    for file in "$@"; do
+        set -- "$@" "--from-file=$file=$folder/$file"
+        shift
+    done
+    kubectl --request-timeout=15s -n "$namespace" create secret generic "$name" "$@" > /dev/null
 }
 
 # The code the first account is made with, as the journal's keys hold it; nothing for keys made before there was one.
@@ -320,7 +363,10 @@ build_cluster_images() {
             --secret id=github_key,env=JOURNAL_GITHUB_KEY -t "$registry/credentials:$commit" "$release" &&
         docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release" &&
         docker build -f "$release/.docker/hooks/Dockerfile" ${jobs:+--build-arg "BUILD_JOBS=$jobs"} \
-            -t "$registry/hooks:$commit" "$release"
+            -t "$registry/hooks:$commit" "$release" &&
+        docker build -f "$release/.docker/app/Dockerfile" --target tunnel -t "$registry/tunnel:$commit" "$release" &&
+        docker build -f "$release/.docker/hooks/Dockerfile" ${jobs:+--build-arg "BUILD_JOBS=$jobs"} \
+            --target artifact-viewer -t "$registry/artifact-viewer:$commit" "$release"
 }
 
 # Gives the cluster the images: pushed to the registry the install names, or loaded into the single-node cluster on
@@ -329,7 +375,7 @@ deliver_cluster_images() {
     local registry=$1 commit=$2 context=$3 image
     ! builds_without_docker "$context" || return 0
     if [ -n "${JOURNAL_IMAGE_REGISTRY:-}" ]; then
-        for image in app credentials web hooks; do
+        for image in app credentials web hooks tunnel artifact-viewer; do
             docker push "$registry/$image:$commit" || return 1
         done
         return 0
@@ -361,16 +407,16 @@ clear_image_cache() {
 }
 
 load_cluster_images() {
-    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" --name "$3"
+    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" --name "$3"
 }
 
 load_into_k3d() {
-    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" -c "$3"
+    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" -c "$3"
 }
 
 load_into_minikube() {
     local image
-    for image in app credentials web hooks; do
+    for image in app credentials web hooks tunnel artifact-viewer; do
         minikube image load "$1/$image:$2" || return 1
     done
 }
@@ -381,9 +427,10 @@ load_into_k3s() {
     local root='' image
     command -v k3s > /dev/null 2>&1 || return 1
     [ "$(id -u)" -eq 0 ] || root=sudo
-    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" | $root k3s ctr images import - > /dev/null ||
+    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" |
+        $root k3s ctr images import - > /dev/null ||
         return 1
-    for image in app credentials web hooks; do
+    for image in app credentials web hooks tunnel artifact-viewer; do
         $root k3s ctr images label "$1/$image:$2" io.cri-containerd.pinned=pinned > /dev/null || return 1
     done
 }

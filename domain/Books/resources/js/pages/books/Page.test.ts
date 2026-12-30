@@ -2,7 +2,7 @@
 import { shallowMount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ReadingArticleData, RecordReaderData } from "@generated/types/core";
+import type { ReadingArticleData, ReaderAdditionData } from "@generated/types/core";
 import type { BookPageDeletionData, BookPageStateData } from "@generated/types/books";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -35,7 +35,7 @@ function pageProps(deletion: BookPageDeletionData | null) {
         readHref: "/books/b1/p1/read",
     } as unknown as BookPageStateData;
 
-    return { article: {} as ReadingArticleData, record: {} as RecordReaderData, pageState };
+    return { article: {} as ReadingArticleData, recordComments: {} as ReaderAdditionData, pageState };
 }
 
 beforeEach(() => {

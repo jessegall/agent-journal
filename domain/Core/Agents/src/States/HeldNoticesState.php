@@ -217,7 +217,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Lets go of a notice that was taken back.
+     * Lets go of the notices that were taken back.
      *
      * @param  AgentNoticeWithdrawn  $event
      * @return list<never>
@@ -226,7 +226,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     public function onAgentNoticeWithdrawn(AgentNoticeWithdrawn $event): array
     {
         if ($event->actorId === $this->actorId) {
-            $this->forget($event->source);
+            array_map($this->forget(...), $event->sources);
         }
 
         return [];

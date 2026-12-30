@@ -9,7 +9,7 @@ import ReaderFactRow from "@components/reader/ReaderFactRow.vue";
 import ReaderFacts from "@components/reader/ReaderFacts.vue";
 import RecordTitle from "@components/reader/RecordTitle.vue";
 import ReaderMainContent from "@components/reader/ReaderMainContent.vue";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 /**
  * What a record says, in two columns: its whole title, what is wrong with it, its text and its sections when it has any, and what its
@@ -21,7 +21,7 @@ import type { RecordReaderData } from "@/generated/types/core";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
     hasTitle?: boolean;
     isMainFirst?: boolean;
 }>();

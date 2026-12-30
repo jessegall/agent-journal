@@ -8,6 +8,12 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -105,6 +111,51 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $props) => $props->where('items.0.added', 2));
+    }
+
+    #[TestWith(['git merge -q --no-edit other', 'merge'], 'a merge')]
+    #[TestWith(['git -C /repo cherry-pick 1a2b | tail -3', 'cherry_pick'], 'a cherry-pick behind an option')]
+    #[TestWith(['cd /repo && git stash apply', 'stash'], 'a stash put back')]
+    #[TestWith(['git commit -am done', null], 'a commit')]
+    #[TestWith(['git merge other && sed -i s/a/b/ walk.txt', null], 'a merge beside an edit')]
+    public function test_the_files_a_git_command_brings_in_are_marked_with_it(string $command, ?string $type): void
+    {
+        $actor = $this->actor();
+        $chat = $this->openInbox('Talk', [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+        $paths = array_map(static fn (int $number): string => self::RUN_FOLDER."/brought-{$number}.txt", range(1, 40));
+
+        $this->finishGit($runId, 'toolu-git', $command, ['bashEditDiff' => ['changedFiles' => $paths]]);
+
+        $items = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items');
+        $moves = array_unique(array_map(static fn (array $item): ?string => $item['gitMove']['type'] ?? null, $items));
+
+        $this->assertCount(40, $items);
+        $this->assertSame([$type], array_values($moves));
+    }
+
+    public function test_a_report_that_came_first_is_marked_by_the_finished_git_command(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->openInbox('Talk', [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+        $input = ['command' => 'git checkout other -- walk.txt'];
+        $report = [
+            'call' => 'toolu-checkout',
+            'folder' => self::RUN_FOLDER,
+            'changes' => [['path' => 'walk.txt', 'type' => 'create', 'added' => 0, 'removed' => 0, 'entries' => []]],
+        ];
+
+        $this->withToken('token')->postJson('/file-changes', $report)->assertNoContent();
+        $this->finishGit($runId, 'toolu-checkout', $input['command'], ['bashEditDiff' => [
+            'changedFiles' => [self::RUN_FOLDER.'/walk.txt'],
+        ]]);
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $props) => $props
+                ->has('items', 1)
+                ->where('items.0.gitMove.type', 'checkout')
+                ->where('items.0.gitMove.call', 'toolu-checkout'));
     }
 
     public function test_the_panel_sends_only_the_requested_files_lines_on_a_partial_reload(): void
@@ -377,5 +428,22 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('fileEditDetails.0.editKey', $key)
             ->where('fileEditDetails.0.path', 'shared.md')
             ->has('fileEditDetails.0.edits.0.entries', 1));
+    }
+
+    /**
+     * Records the finished hook of a shell command as Claude sends it, with the command it ran.
+     *
+     * @param  string  $runId
+     * @param  string  $toolCallId
+     * @param  string  $command
+     * @param  array<string, mixed>  $response
+     */
+    private function finishGit(string $runId, string $toolCallId, string $command, array $response): void
+    {
+        $payload = ['tool_use_id' => $toolCallId, 'tool_input' => ['command' => $command], 'tool_response' => $response];
+        $shell = new ShellCall($command, toolCallId: new Some($toolCallId));
+        $call = new HookCall('PostToolUse', $payload, ToolType::Shell, shellCall: new Some($shell));
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 }

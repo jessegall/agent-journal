@@ -7,6 +7,7 @@ namespace Domain\Secrets\Http\Pages;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Secrets\Http\Layouts\SecretsPageLayout;
@@ -29,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SecretShowPage extends SecretsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(SecretRequest::class)]
     public SecretRequest $request;

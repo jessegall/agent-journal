@@ -11,15 +11,18 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\Contracts\WorkspaceMode;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\StartedChatData;
 use Domain\Chat\Dto\ChatStartRequest;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Support\ChatAgentSetup;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
+use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use App\Engine\Drivers\Dto\AgentChoice;
@@ -39,6 +42,7 @@ final readonly class CreateChatHandler extends CommandHandler
         private ChatMachineChoices $machines,
         private CurrentActor $current,
         private ChatStartReceipts $receipts,
+        private ProjectChoiceReader $projects,
     ) {}
 
     /**
@@ -81,9 +85,19 @@ final readonly class CreateChatHandler extends CommandHandler
         $choice = $command->agentChoice->getOrElse($default);
         $setup = new ChatAgentSetup($this->choices, $command->choices, $choice->driver, $data, $command->setup);
         $accountId = Option::when($command->accountWasChosen, static fn (): string => $account->id);
+        $place = $this->placeFor($command);
+
+        if ($command->workspace->filter(static fn (WorkspaceMode $mode): bool => $mode->isWorktree())->isDefined()) {
+            $project = $command->project->getOrThrow(ChatStartRefused::worktreeNeedsProject());
+            $this->projects->requireOffered($project);
+
+            if (! $place instanceof OnServer) {
+                throw ChatStartRefused::worktreeNeedsServer();
+            }
+        }
 
         $started = $this->agents->start(
-            $this->placeFor($command),
+            $place,
             $choice,
             $data->label,
             $accountId,
@@ -125,6 +139,7 @@ final readonly class CreateChatHandler extends CommandHandler
                 $command->data->folder,
                 $command->data->isRepositoryOpened,
                 $command->machine->isDefined(),
+                $command->workspace,
             );
         }
 

@@ -48,7 +48,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $record = $this->bookmarkOf($agent);
         $comment = $this->commentOf($user, $record);
 
-        $this->dispatch(new TellAgentsOfCommentsCommand($record));
+        $this->dispatch(new TellAgentsOfCommentsCommand([$record]));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($comment));
 
@@ -56,6 +56,23 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->inboxId === $chat->id
             && $job->source === "comment:{$comment->id}");
+    }
+
+    public function test_of_several_records_each_comment_reaches_its_agent_and_one_without_is_passed_over(): void
+    {
+        $user = $this->actor();
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $this->openInbox('One', $user, $first);
+        $this->openInbox('Two', $user, $second);
+        $records = [$this->bookmarkOf($first), $this->bookmarkOf($user), $this->bookmarkOf($second)];
+        $one = $this->commentOf($user, $records[0]);
+        $other = $this->commentOf($user, $records[2]);
+
+        $this->dispatch(new TellAgentsOfCommentsCommand($records));
+
+        $this->assertSame([$first->actorId()], $this->toldOf($one));
+        $this->assertSame([$second->actorId()], $this->toldOf($other));
     }
 
     public function test_the_agent_of_a_chat_the_record_is_linked_to_is_told(): void

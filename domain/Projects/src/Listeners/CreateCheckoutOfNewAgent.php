@@ -18,6 +18,7 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 
 /**
@@ -70,13 +71,17 @@ final readonly class CreateCheckoutOfNewAgent
      */
     private function giveFolder(ChatStartedInProject $event): void
     {
-        if (Project::query()->allowingFolderAgents()->whereKey($event->project)->exists()) {
+        $wantsWorktree = $event->workspace->select(WorkspaceMode::Worktree)->isDefined();
+
+        if (! $wantsWorktree && Project::query()->allowingFolderAgents()->whereKey($event->project)->exists()) {
             $this->commands->dispatch(new AddProjectFolderAgentCommand($event->project));
 
             return;
         }
 
-        $mode = $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
+        $mode = $wantsWorktree
+            ? FolderMode::Worktree
+            : $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
         $data = CreateProjectCheckoutData::fromFolderMode($mode);
         $inboxId = new Some($event->inboxId);
 

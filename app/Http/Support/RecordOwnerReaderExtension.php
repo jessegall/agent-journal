@@ -11,8 +11,9 @@ use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Records\Events\RecordShareEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
 use App\Http\Dto\OwnerGroup;
+use App\Http\Enums\ReaderPart;
 use App\Http\Menus\RecordShareMenuExtension;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Override;
@@ -33,14 +34,23 @@ final readonly class RecordOwnerReaderExtension implements ReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Owners;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if ($this->sharing->actionsFor($record) === []) {
-            return $reader;
+            return $added;
         }
 
         $group = $this->pills->groupOf($record);
-        $shown = $reader->withPills($this->pills->pillsOf($record, $group));
+        $shown = $added->withPills($this->pills->pillsOf($record, $group));
 
         if (! $this->isLeftBehind($record, $group)) {
             return $shown;

@@ -95,7 +95,8 @@ final class ReadingPass
 
         $name = Arr::get($composer, 'name');
 
-        $package = self::nameOf($name);
+        $namespaces = array_map(strval(...), array_keys((array) Arr::get($composer, 'autoload.psr-4')));
+        $package = self::nameOf($name)->map(static fn (ExtensionName $found): ExtensionName => $found->declaring($namespaces));
 
         $extension = $package->flatMap(fn (ExtensionName $found): Option => $this->classOf(
             $found->extensionClass(),

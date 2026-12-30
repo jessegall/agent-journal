@@ -6,7 +6,7 @@ namespace Domain\Comments\Tests\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Data\RecordCommentsData;
 use Domain\Comments\Enums\CommentDelivery;
@@ -88,7 +88,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $filters = AgentFilters::forActors($this->agentActor()->actorId());
         $record = "agent:{$this->domain(AgentsApi::class)->findFirst($filters)->get()->id}";
         $extension = $this->app->make(CommentsReaderExtension::class);
-        $reader = RecordReaderData::titled('An agent');
+        $reader = ReaderAdditionData::from();
 
         $this->assertSame($reader, $extension->addTo($reader, RecordReference::fromText($record)));
 
@@ -103,7 +103,7 @@ final class CommentsReaderExtensionTest extends EngineTestCase
     private function sectionOf(string $record): RecordCommentsData
     {
         $reader = $this->app->make(CommentsReaderExtension::class)
-            ->addTo(RecordReaderData::titled('A record'), RecordReference::fromText($record));
+            ->addTo(ReaderAdditionData::from(), RecordReference::fromText($record));
 
         $this->assertInstanceOf(RecordCommentsData::class, $reader->sectionPart);
 

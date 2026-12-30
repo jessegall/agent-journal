@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Override;
+use Symfony\Component\Process\Process as RunningProcess;
+use Symfony\Component\Yaml\Yaml;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+/**
+ * Covers the viewer of shared artifacts in a cluster: who may reach it, and what it is given.
+ */
+#[TestSubject('installer/helm/journal/templates/viewer.yaml')]
+final class ClusterViewerTest extends EngineTestCase
+{
+    private const string CHART = 'installer/helm/journal/';
+
+    private string $folder;
+
+    /**
+     * @var list<RunningProcess>
+     */
+    private array $doors = [];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->folder = sys_get_temp_dir().'/viewer-'.Str::random(8);
+        File::ensureDirectoryExists($this->folder);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        foreach ($this->doors as $door) {
+            $door->stop();
+        }
+
+        File::deleteDirectory($this->folder);
+
+        parent::tearDown();
+    }
+
+    public function test_the_front_door_alone_reaches_the_viewers_socket(): void
+    {
+        $script = '. "$1/installer/lib/cluster.sh"; make_viewer_certificates "$2"';
+        Process::run(['/bin/sh', '-c', $script, 'keys', base_path(), $this->folder])->throw();
+
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+        $port = Str::afterLast((string) stream_socket_get_name($listener, false), ':');
+        fclose($listener);
+
+        $viewer = stream_socket_server("unix://{$this->folder}/viewer.sock");
+        $this->assertIsResource($viewer);
+        $this->startDoor('ViewerDoorCaddyfile', [
+            'VIEWER_DOOR_PORT' => $port,
+            'VIEWER_KEYS' => $this->folder,
+            'VIEWER_SOCKET' => "unix/{$this->folder}/viewer.sock",
+        ]);
+        $this->startDoor('ViewerLinkCaddyfile', [
+            'VIEWER_KEYS' => $this->folder,
+            'VIEWER_SOCKET' => "unix/{$this->folder}/link.sock|0666",
+            'VIEWER_DOOR' => "https://127.0.0.1:{$port}",
+        ]);
+
+        $asked = new RunningProcess([
+            'curl', '--silent', '--max-time', '5', '--unix-socket', "{$this->folder}/link.sock",
+            '-H', 'Journal-View-Host: journal.example', '--data', 'ticket=fixture', 'http://journal.example/view/screen',
+        ]);
+        $asked->start();
+        $connection = stream_socket_accept($viewer, 5);
+        $this->assertIsResource($connection, $this->errorsOfDoors());
+        stream_set_timeout($connection, 5);
+        $request = '';
+
+        while (($line = fgets($connection)) !== false && $line !== "\r\n") {
+            $request .= $line;
+        }
+
+        fwrite($connection, "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 5\r\n\r\nshown");
+        fclose($connection);
+        $asked->wait();
+
+        $this->assertSame('shown', $asked->getOutput(), $this->errorsOfDoors());
+        $this->assertStringStartsWith('POST /view/screen HTTP/1.1', $request);
+        $this->assertStringContainsString('Journal-View-Host: journal.example', $request);
+
+        $address = "artifact-viewer:{$port}";
+        $without = ['curl', '--silent', '--max-time', '5', '--resolve', "{$address}:127.0.0.1", '--cacert', "{$this->folder}/door.crt"];
+
+        $this->assertFalse(Process::run([...$without, "https://{$address}/view/screen"])->successful());
+        $this->assertNotSame('shown', Process::run([...$without, "http://{$address}/view/screen"])->output());
+    }
+
+    public function test_the_viewer_is_reached_from_the_front_door_and_reaches_the_database_alone(): void
+    {
+        $helpers = File::get(base_path(self::CHART.'templates/_helpers.tpl'));
+
+        preg_match_all('/"from" "([\w-]+)" "to" "([\w-]+)" "port" (\d+)/', $helpers, $edges, PREG_SET_ORDER);
+
+        $viewer = array_values(array_filter(
+            array_map(static fn (array $edge): string => "{$edge[1]}>{$edge[2]}:{$edge[3]}", $edges),
+            static fn (string $edge): bool => str_contains($edge, 'artifact-viewer'),
+        ));
+
+        $this->assertSame(['web>artifact-viewer:54718', 'artifact-viewer>postgres:5432'], $viewer);
+    }
+
+    public function test_one_viewer_runs_with_its_own_password_and_no_key_of_the_journal(): void
+    {
+        $chart = File::get(base_path(self::CHART.'templates/viewer.yaml'));
+
+        $this->assertStringContainsString('replicas: 1', $chart);
+        $this->assertStringContainsString('{maxSurge: 0, maxUnavailable: 1}', $chart);
+        $this->assertStringContainsString('secretName: journal-viewer}', $chart);
+
+        foreach (['APP_KEY', 'DB_PASSWORD', 'envFrom', 'journal.php', 'journal-app'] as $kept) {
+            $this->assertStringNotContainsString($kept, $chart);
+        }
+
+        $limits = Yaml::parseFile(base_path(self::CHART.'values.yaml'))['resources']['viewer']['limits'];
+
+        $this->assertSame(['cpu' => '1', 'memory' => '512Mi'], $limits);
+        $this->assertStringContainsString(
+            "-v viewer_password=\"\$VIEWER_PASSWORD\"",
+            File::get(base_path(self::CHART.'templates/provision.yaml')),
+        );
+    }
+
+    public function test_every_way_an_image_reaches_a_cluster_takes_the_viewers(): void
+    {
+        $cluster = File::get(base_path('installer/lib/cluster.sh'));
+
+        $this->assertSame(
+            substr_count($cluster, '"$1/tunnel:$2"'),
+            substr_count($cluster, '"$1/artifact-viewer:$2"'),
+        );
+        $this->assertSame(3, substr_count($cluster, 'for image in app credentials web hooks tunnel artifact-viewer'));
+        $this->assertStringContainsString('--target artifact-viewer', $cluster);
+        $this->assertStringContainsString(
+            '--opt target=artifact-viewer',
+            File::get(base_path('installer/lib/build-in-k3s.sh')),
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $settings
+     */
+    private function startDoor(string $file, array $settings): void
+    {
+        $door = new RunningProcess(
+            ['frankenphp', 'run', '--config', base_path(self::CHART.'files/'.$file), '--adapter', 'caddyfile'],
+            null,
+            $settings,
+            timeout: 30,
+        );
+        $door->start();
+        $this->doors[] = $door;
+
+        $started = $door->waitUntil(
+            static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+        );
+
+        $this->assertTrue($started, $door->getErrorOutput());
+    }
+
+    private function errorsOfDoors(): string
+    {
+        return implode("\n", array_map(static fn (RunningProcess $door): string => $door->getErrorOutput(), $this->doors));
+    }
+}

@@ -28,7 +28,7 @@ final class TunnelKeeperTest extends EngineTestCase
 
     private const string ADDRESS = 'https://journal-abc.tunler.example';
 
-    private const string UP = '06:01:00 tunnel up: '.self::ADDRESS.' -> web:54707';
+    private const string UP = '06:01:00 tunnel up: '.self::ADDRESS.' -> tunnel-door:54707';
 
     protected function setUp(): void
     {
@@ -117,12 +117,16 @@ final class TunnelKeeperTest extends EngineTestCase
 
         $keeper->run();
 
-        Process::assertRan(static fn (PendingProcess $process): bool => (
-            ! str_contains(implode(' ', $process->command), 'the-key')
-            && $process->environment['TUNLER_SECRET'] === 'the-key'
-            && $process->environment['APP_KEY'] === false
-            && $process->quietly
-        ));
+        Process::assertRan(static function (PendingProcess $process): bool {
+            $launch = json_decode($process->input, true, flags: JSON_THROW_ON_ERROR);
+
+            return $process->command === [PHP_BINARY, base_path('.docker/app/tunnel-client.php')]
+                && $launch['command'][0] === '/opt/sharing/bin/tunler'
+                && in_array('tunnel-door:54707', $launch['command'], true)
+                && $launch['environment'] === ['TUNLER_HOST' => 'tunler.example', 'TUNLER_SECRET' => 'the-key']
+                && $process->environment['APP_KEY'] === false
+                && $process->quietly;
+        });
     }
 
     public function test_a_tunnel_that_is_closed_and_chosen_again_starts_its_program_again(): void
@@ -188,6 +192,25 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
 
         Process::assertRanTimes(static fn (): bool => true, 2);
+    }
+
+    public function test_replacing_the_background_worker_reopens_the_same_named_tunnel(): void
+    {
+        $provider = Process::describe()->output(self::UP)->runsFor(20);
+        $keeper = $this->keeperOf($provider);
+        $tunnel = $this->chosenTunnel('tunler');
+        $name = $tunnel->name;
+        $keeper->run();
+        $keeper->run();
+
+        $keeper->stop();
+        $replacement = $this->keeperOf($provider);
+        $replacement->run();
+        $replacement->run();
+
+        $tunnel->refresh();
+        $this->assertSame($name, $tunnel->name);
+        $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
     }
 
     public function test_try_again_does_not_wait_for_that_minute(): void

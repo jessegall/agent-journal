@@ -35,16 +35,9 @@ final class ExtensionLookData extends JournalData
      * @param  Option<string>  $menuNote
      * @param  string  $noteTitle
      * @param  string  $noteText
-     * @param  Option<PageActionData>  $install  none while it cannot be installed
      * @param  string  $cancelLabel
-     * @param  list<CreationFormData>  $forms
-     * @param  Option<ExtensionRunData>  $run  while it installs or after it failed
-     * @param  Option<string>  $installedHref  the page of the extension once this version runs
-     * @param  bool  $opensSetup  whether the address once it runs is a setup that waits, opened at once
      * @param  string  $installedLabel
      * @param  string  $copyLabel
-     * @param  Option<string>  $notYet  why this journal cannot install extensions
-     * @param  Option<string>  $stoppedNotice  once a stop is done
      */
     public function __construct(
         public readonly string $backLabel,
@@ -70,16 +63,8 @@ final class ExtensionLookData extends JournalData
         public readonly Option $menuNote,
         public readonly string $noteTitle,
         public readonly string $noteText,
-        public readonly Option $install,
         public readonly string $cancelLabel,
-        #[DataCollectionOf(CreationFormData::class)]
-        public readonly array $forms,
-        public readonly Option $run,
-        public readonly Option $installedHref,
-        public readonly bool $opensSetup,
         public readonly string $installedLabel,
         public readonly string $copyLabel,
-        public readonly Option $notYet,
-        public readonly Option $stoppedNotice,
     ) {}
 }

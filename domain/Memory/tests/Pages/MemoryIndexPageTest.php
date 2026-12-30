@@ -48,7 +48,7 @@ final class MemoryIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('memories.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways', [])
+            ->where('landingCards', [])
             ->missing('frame.actions.primary')
             ->where('frame.forms', []));
 
@@ -61,9 +61,9 @@ final class MemoryIndexPageTest extends EngineTestCase
 
         $permanent = $this->memory();
         $active = $this->memory();
-        $promotion = UpdateMemoryData::new(status: MemoryStatus::Permanent);
+        $data = UpdateMemoryData::new(status: MemoryStatus::Permanent);
 
-        $this->dispatch(new UpdateMemoryCommand($permanent->id, $promotion));
+        $this->dispatch(new UpdateMemoryCommand($permanent->id, $data));
 
         $this->get('/memories')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $permanent->id)

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Fixtures;
 
-use TestLibrary\Shelves\ShelvesDomain;
+use Acme\TestLibrary\Shelves\ShelvesDomain;
 
 final class Names
 {

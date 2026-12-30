@@ -41,6 +41,15 @@ final readonly class AppServerMessage
     private const array THREAD_ID = ['result', 'thread', 'id'];
 
     /**
+     * The model the answer to the start or resume of a thread names.
+     */
+    private const array OPENED_MODEL = ['result', 'model'];
+
+    private const string MODEL_REROUTED = 'model/rerouted';
+
+    private const array REROUTED_MODEL = ['params', 'toModel'];
+
+    /**
      * The thread an event is about.
      */
     private const array EVENT_THREAD_ID = ['params', 'threadId'];
@@ -186,6 +195,21 @@ final readonly class AppServerMessage
     public function threadId(): Option
     {
         return $this->line->text(...self::THREAD_ID);
+    }
+
+    /**
+     * The model the message says the thread works on: the one a thread opened with, or the one a request was sent on to;
+     * none for any other message.
+     *
+     * @return Option<string>
+     */
+    public function runningModel(): Option
+    {
+        if ($this->line->isTextAt(self::MODEL_REROUTED, self::METHOD)) {
+            return $this->line->text(...self::REROUTED_MODEL);
+        }
+
+        return $this->line->text(...self::OPENED_MODEL);
     }
 
     /**

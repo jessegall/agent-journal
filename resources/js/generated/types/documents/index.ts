@@ -1,8 +1,14 @@
-import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, EditorVersionData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, EditorFieldsData, ShippedStateData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, EditorVersionData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
 record: RecordReaderData,
+recordSettings: ReaderSettingData[],
+recordActions: ReaderActionsData,
+recordOwners: ReaderAdditionData,
+recordAdditions: ReaderAdditionData,
+recordMarks: ReaderTitleExtensionData[],
+recordComments: ReaderAdditionData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
@@ -130,6 +136,7 @@ readonly toLine: number,
 export type DocumentCommentsPage = {
 comments: CommentPanelData,
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -143,6 +150,7 @@ hasTopBar: boolean,
 export type DocumentDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -155,6 +163,7 @@ hasTopBar: boolean,
 };
 export type DocumentEditorPageLayout = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -168,6 +177,7 @@ hasTopBar: boolean,
 export type DocumentHistoryPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -232,6 +242,7 @@ readonly tag: string | null,
 };
 export type DocumentPanelPageLayout = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -267,11 +278,8 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleExtensions?: ReaderTitleExtensionData[],
 readonly image: string | null,
 };
 export type DocumentReadingData = {
@@ -310,6 +318,7 @@ readonly savedAt: string,
 export type DocumentRevisionPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -335,6 +344,7 @@ readonly root: DocumentResource | null,
 export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole' | 'revisions';
 export type DocumentShowPage = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -351,6 +361,7 @@ export type DocumentsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -363,6 +374,7 @@ export type DocumentsPageLayout = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,

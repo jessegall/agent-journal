@@ -23,6 +23,7 @@ use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationLimitsData;
 use Domain\Automation\Data\AutomationStartPlaceData;
+use Domain\Automation\Data\ChatAutomationHomeData;
 use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\ChatDomain;
@@ -136,17 +137,26 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     #[Override]
     public function readerData(RecordReference $place, AutomationContract $automation): ChatAutomationReaderData
     {
-        $inbox = $this->inboxes->findById($place->id)->getOrThrow(new NotFoundHttpException());
         $data = $this->reader->dataFor($place, new Collection([$automation->id => $automation]));
+
+        return ChatAutomationReaderData::from([
+            'automation' => $data->items[0],
+            'shownText' => $data->items[0]->text->map($this->numbers->textOf(...)),
+            'canChange' => $data->canChange,
+        ]);
+    }
+
+    #[Override]
+    public function homeData(RecordReference $place, AutomationContract $automation): ChatAutomationHomeData
+    {
+        $inbox = $this->inboxes->findById($place->id)->getOrThrow(new NotFoundHttpException());
         $names = $this->names->namesOf([$automation->actorId]);
         $maker = $names[$automation->actorId] ?? __('automation.page.unknown_maker');
         $isMine = $this->current->actor()->actorId() === $automation->actorId;
         $chat = route('chats.show', $inbox->id);
 
-        return ChatAutomationReaderData::from([
-            'automations' => $data,
-            'automation' => $data->items[0],
-            'shownText' => $data->items[0]->text->map($this->numbers->textOf(...)),
+        return ChatAutomationHomeData::from([
+            'place' => $place->toText(),
             'chat' => $inbox->label,
             'chatMark' => $this->agentMarkOf($place),
             'readerLabel' => __('automation.page.record', ['number' => $automation->number]),

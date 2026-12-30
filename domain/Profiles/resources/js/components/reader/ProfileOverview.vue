@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { index as accounts } from "@generated/routes/accounts";
-import type { ProfilePageData } from "@generated/types/profiles";
+import type { ProfileAgentData, ProfileImageData, ProfilePageData } from "@generated/types/profiles";
 import ProfileChecks from "./ProfileChecks.vue";
 import ProfileImage from "./ProfileImage.vue";
 import ProfileModels from "./ProfileModels.vue";
@@ -14,14 +14,16 @@ import ProfileSkills from "./ProfileSkills.vue";
 
 defineProps<{
     profile: ProfilePageData;
+    agent: ProfileAgentData;
+    image: ProfileImageData;
 }>();
 </script>
 
 <template>
     <div class="mx-6 divide-y divide-line">
-        <ProfileModels :agent="profile.agent" :accounts-href="accounts.url()" :reset="profile.resetModels" />
+        <ProfileModels :agent="agent" :accounts-href="accounts.url()" :reset="profile.resetModels" />
         <ProfileSkills :skills="profile.skills" :reset="profile.resetSkills" />
         <ProfileChecks :requirements="profile.requirements" />
-        <ProfileImage :image="profile.image" />
+        <ProfileImage :image="image" />
     </div>
 </template>

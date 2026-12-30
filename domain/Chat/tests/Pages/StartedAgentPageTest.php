@@ -86,9 +86,9 @@ final class StartedAgentPageTest extends EngineTestCase
             ->where('child.reader.facts.1', static fn (string $facts): bool => str_contains($facts, $runsOn))
             ->where('child.reader.state.label', WorkStatus::Running->label())
             ->where('child.reader.contextMenu.mark', StartedAgentMenu::reference($child->id)->mark)
-            ->where('child.now.status', WorkStatus::Running->value)
-            ->where('child.now.label', __('chat.agent_bar.thinking_label'))
-            ->where('child.now.runningSince', null)
+            ->where('childNow.status', WorkStatus::Running->value)
+            ->where('childNow.label', __('chat.agent_bar.thinking_label'))
+            ->where('childNow.runningSince', null)
             ->where('childOverview.reportHtml', null)
             ->where('child.stop', null)
             ->where('childOverview.work', self::RECORDED_WORK)
@@ -185,15 +185,15 @@ final class StartedAgentPageTest extends EngineTestCase
         $this->play($run, 'codex', 'shell command', changes: $changes);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('child.now.label', __('chat.agent_bar.working_label'))
-            ->where('child.now.line', static fn (string $line): bool => ! str_contains($line, 'echo hello'))
-            ->where('child.now.runningSince', is_string(?)));
+            ->where('childNow.label', __('chat.agent_bar.working_label'))
+            ->where('childNow.line', static fn (string $line): bool => ! str_contains($line, 'echo hello'))
+            ->where('childNow.runningSince', is_string(?)));
 
         $this->play($run, 'codex', 'tool finished', changes: $changes);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('child.now.label', __('chat.agent_bar.thinking_label'))
-            ->where('child.now.runningSince', null));
+            ->where('childNow.label', __('chat.agent_bar.thinking_label'))
+            ->where('childNow.runningSince', null));
     }
 
     public function test_a_finished_child_shows_what_it_wrote_as_its_result(): void
@@ -206,7 +206,7 @@ final class StartedAgentPageTest extends EngineTestCase
         $this->open($chatId, $this->newestChildIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('child.reader.state.label', WorkStatus::Finished->label())
             ->where('childOverview.reportHtml', SafeMarkdown::htmlOf('two'))
-            ->where('child.now', null));
+            ->where('childNow', null));
     }
 
     public function test_an_interrupted_child_says_why_it_has_no_result(): void
@@ -219,9 +219,9 @@ final class StartedAgentPageTest extends EngineTestCase
 
         $this->open($chatId, $this->newestChildIn($chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('child.reader.state.label', WorkStatus::Interrupted->label())
-            ->where('child.now.status', WorkStatus::Interrupted->value)
-            ->where('child.now.label', WorkStatus::Interrupted->label())
-            ->where('child.now.line', __('chat.pages.started_agents.interrupted_reason')));
+            ->where('childNow.status', WorkStatus::Interrupted->value)
+            ->where('childNow.label', WorkStatus::Interrupted->label())
+            ->where('childNow.line', __('chat.pages.started_agents.interrupted_reason')));
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records subagent messages and tool calls and renders their child page together.')]

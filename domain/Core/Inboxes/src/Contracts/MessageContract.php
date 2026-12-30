@@ -60,6 +60,15 @@ interface MessageContract extends MessageHeader
     public function awaitsOthers(): bool;
 
     /**
+     * The actors who still have to read it.
+     *
+     * @return list<string>
+     *
+     * @throws RelationNotSelected when who still has to read it was not selected
+     */
+    public function awaitedReaderIds(): array;
+
+    /**
      * The message this one replies to; none when it replies to none, or to one that is gone.
      *
      * @return Option<MessageContract>

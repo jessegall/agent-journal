@@ -74,4 +74,76 @@ final class PlanRefused extends DomainRefusal
             'number' => $number,
         ]));
     }
+
+    /**
+     * The refusal for a yes given or taken back by anyone but the signed-in user.
+     */
+    public static function onlyUsersDecide(): self
+    {
+        return new self('plan.only_users_decide', __('plans.refused.only_users_decide'));
+    }
+
+    /**
+     * The refusal for a yes about a record the user does not see.
+     */
+    public static function approvalRecordMissing(): self
+    {
+        return new self('plan.approval_record_missing', __('plans.refused.approval_record_missing'));
+    }
+
+    /**
+     * The refusal for a yes nobody gave.
+     */
+    public static function approvalUnknown(): self
+    {
+        return new self('plan.approval_unknown', __('plans.refused.approval_unknown'));
+    }
+
+    /**
+     * The refusal for a yes that was taken back.
+     */
+    public static function approvalWithdrawn(): self
+    {
+        return new self('plan.approval_withdrawn', __('plans.refused.approval_withdrawn'));
+    }
+
+    /**
+     * The refusal for a yes that does not belong to this plan.
+     */
+    public static function approvalUsed(): self
+    {
+        return new self('plan.approval_used', __('plans.refused.approval_used'));
+    }
+
+    /**
+     * The refusal for a yes about another record.
+     */
+    public static function approvalOfAnotherRecord(): self
+    {
+        return new self('plan.approval_of_another_record', __('plans.refused.approval_of_another_record'));
+    }
+
+    /**
+     * The refusal for an agent that may not work on the record of the yes.
+     */
+    public static function approvalNotForAgent(): self
+    {
+        return new self('plan.approval_not_for_agent', __('plans.refused.approval_not_for_agent'));
+    }
+
+    /**
+     * The refusal for an agent that takes a yes back.
+     */
+    public static function onlyUsersTakeBack(): self
+    {
+        return new self('plan.only_users_take_back', __('plans.refused.only_users_take_back'));
+    }
+
+    /**
+     * The refusal for a yes of a user who is gone.
+     */
+    public static function approvalGiverGone(): self
+    {
+        return new self('plan.approval_giver_gone', __('plans.refused.approval_giver_gone'));
+    }
 }

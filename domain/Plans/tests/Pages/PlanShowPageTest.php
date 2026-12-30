@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Contracts\PlansApi;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
+use Domain\Plans\Data\PlanCardData;
+use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\Pages\PlanShowPage;
+use Domain\Plans\Models\Plan;
+use Domain\Plans\Tests\Support\SeedsApprovals;
 use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -22,13 +30,17 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsTasks;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
+    use SeedsApprovals;
     use SeedsPlans;
     use SeedsTasks;
     use StartsPlans;
@@ -62,10 +74,48 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.isCurrent', false)
             ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
-            ->where(
-                'reader.menu',
-                static fn (mixed $menu): bool => ! str_contains((string) json_encode($menu), 'Approve'),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu->where(
+                    'groups',
+                    static fn (mixed $groups): bool => ! str_contains((string) json_encode($groups), 'Approve'),
+                ),
+            )));
+    }
+
+    public function test_a_plan_approved_by_a_yes_given_ahead_says_whose_it_was_and_links_the_record(): void
+    {
+        $record = $this->record();
+        $plan = $this->written($this->agent, $this->yesTo($record));
+        $this->signedIn($this->user);
+        $name = $this->app->make(ActorNameReader::class)->nameOf($this->user->actorId());
+        $label = __('plans.yes.approved_ahead_by', ['name' => $name]);
+        $title = '#'.Plan::query()->findOrFail($record->id)->number.' Ship it';
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.0.label', $label)
+            ->where('reader.fields.0.isTime', true)
+            ->where('reader.fields.1.label', __('plans.yes.with'))
+            ->where('reader.fields.1.value', $title)
+            ->where('reader.fields.1.href', route('plans.show', $record->id)));
+
+        $card = PlanCardData::fromPlan(Plan::query()->findOrFail($plan->id));
+
+        $this->assertSame($label, $card->yes->get()->label);
+        $this->assertTrue($card->yes->get()->withdrawnAt->isEmpty());
+        $this->assertSame(route('plans.show', $record->id), $card->yes->get()->href->get());
+    }
+
+    public function test_an_ended_plan_says_when_its_yes_was_taken_back(): void
+    {
+        $yes = $this->yesTo($this->record());
+        $plan = $this->written($this->agent, $yes);
+        $this->signedIn($this->user);
+        $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Completed)));
+        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.2.label', __('plans.yes.taken_back'))
+            ->where('reader.fields.2.isTime', true));
     }
 
     public function test_a_record_the_brief_or_a_goal_names_by_its_id_is_a_link_with_its_number(): void
@@ -170,7 +220,7 @@ final class PlanShowPageTest extends EngineTestCase
     public function test_the_plan_offers_its_tasks_in_the_tasks_list(): void
     {
         $plan = $this->plan();
-        $groups = $this->get("/plans/{$plan->id}")->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get("/plans/{$plan->id}"))['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $label = __('plans.actions.show_tasks');
         $show = array_find($items, static fn (array $item): bool => $item['label'] === $label);

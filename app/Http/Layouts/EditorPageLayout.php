@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\ReaderTitleExtensionData;
 use App\Http\Data\ShippedStateData;
@@ -47,11 +48,19 @@ abstract class EditorPageLayout extends PageObject implements Screen
     public LiveProp|ClosureLazy|EditorTextData $text {
         get {
             if ($this->reloadSignals() === []) {
-                return Lazy::closure($this->textOf(...));
+                return Lazy::closure($this->readText(...));
             }
 
-            return DataResolver::liveReadWithLateEvents($this->textOf(...), $this->textEvents(...));
+            return DataResolver::liveReadWithLateEvents($this->readText(...), $this->textAndActionEvents(...));
         }
+    }
+
+    /**
+     * What stands around the text and stays the same while it is written.
+     */
+    #[Computed]
+    public ClosureLazy|EditorFieldsData $textFields {
+        get => Lazy::closure(fn (): EditorFieldsData => $this->readText()->fields);
     }
 
     /**
@@ -148,6 +157,14 @@ abstract class EditorPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The text, which its values read once.
+     */
+    private function readText(): EditorTextData
+    {
+        return once($this->textOf(...));
+    }
+
+    /**
      * The text the page shows.
      */
     abstract protected function textOf(): EditorTextData;
@@ -177,6 +194,28 @@ abstract class EditorPageLayout extends PageObject implements Screen
      * @return list<class-string>
      */
     abstract protected function reloadSignals(): array;
+
+    /**
+     * The event groups that change only the actions beside the text, wherever they happen.
+     *
+     * @return list<class-string>
+     */
+    protected function actionReloadSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * The names of the events after which the text or an action beside it says something else.
+     *
+     * @return list<string>
+     */
+    private function textAndActionEvents(): array
+    {
+        $actions = array_map(DataResolver::broadcastNameOf(...), $this->actionReloadSignals());
+
+        return [...$this->textEvents(), ...$actions];
+    }
 
     /**
      * The records whose text the page shows, which is read again only for events in these; none for a text without one.

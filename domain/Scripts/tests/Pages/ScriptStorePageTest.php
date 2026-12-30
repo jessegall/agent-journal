@@ -77,16 +77,16 @@ final class ScriptStorePageTest extends EngineTestCase
             ->has('store.items', 3)
             ->where('store.items.2.name', 'reviews')
             ->where(
-                'store.clear.href',
+                'clearStore.href',
                 ReaderActionAddress::of(
                     DeleteScriptStoreValuesCommand::class,
                     $script->id,
                     ['notice' => __('scripts.store_panel.cleared')],
                 ),
             )
-            ->where('store.clear.isDangerous', true)
-            ->where('store.clear.only', ['store'])
-            ->has('store.clear.confirm')
+            ->where('clearStore.isDangerous', true)
+            ->where('clearStore.only', ['store'])
+            ->has('clearStore.confirm')
             ->where(
                 'store.items.2.clear.href',
                 ReaderActionAddress::of(

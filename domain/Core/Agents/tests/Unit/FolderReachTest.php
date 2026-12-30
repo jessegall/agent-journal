@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Unit;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\Support\FolderReach;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -118,7 +119,7 @@ final class FolderReachTest extends EngineTestCase
     #[TestWith([self::FOLDER.'/domain/Plugins', self::FOLDER, self::FOLDER])]
     #[TestWith([self::FOLDER, null, self::FOLDER])]
     #[TestWith(['/Users/ada/project/src', '/Users/ada/project', '/Users/ada/project'])]
-    #[TestWith(['/Users/ada/project-two', '/Users/ada/project', '/Users/ada/project-two'])]
+    #[TestWith(['/Users/ada/project-two', '/Users/ada/project', '/Users/ada/project'])]
     #[TestWith(['/Users/ada/project', null, '/Users/ada/project'])]
     public function test_a_shell_that_went_into_a_folder_of_its_own_keeps_the_whole(
         string $currentFolder,
@@ -129,7 +130,7 @@ final class FolderReachTest extends EngineTestCase
         $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}");
 
         $this->assertSame($folder, $reach->folder);
-        $this->assertSame([], $reach->outsideOf($back, self::readsNothing(...)));
+        $this->assertSame([], $reach->outsideOf($back, self::readsNothing(...), self::readsNothing(...)));
     }
 
     public function test_a_way_up_is_read_from_where_the_shell_stands(): void
@@ -137,6 +138,7 @@ final class FolderReachTest extends EngineTestCase
         $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', workFolder: new Some(self::FOLDER));
         $read = fn (string $command): array => $reach->outsideOf(
             $this->app->make(ShellLineReader::class)->read($command),
+            self::readsNothing(...),
             self::readsNothing(...),
         );
 
@@ -161,7 +163,85 @@ final class FolderReachTest extends EngineTestCase
 
         $line = $this->app->make(ShellLineReader::class)->read($command);
 
-        $this->assertSame($outside, FolderReach::from(self::FOLDER)->outsideOf($line, $isReadable));
+        $found = FolderReach::from(self::FOLDER)->outsideOf($line, $isReadable, self::readsNothing(...));
+
+        $this->assertSame($outside, $found);
+    }
+
+    /**
+     * @param  string  $command
+     */
+    #[TestWith(['cd ~ && cat .ssh/config'])]
+    #[TestWith(['cd ~/other && cat .env'])]
+    #[TestWith(['pushd ~ && cat .ssh/config'])]
+    #[TestWith(['git -C ~ diff --no-index /dev/null .ssh/config'])]
+    #[TestWith(['cat ~/{.ssh/config,a.md}'])]
+    #[TestWith(['cat ~/.config/gh/hosts.yml'])]
+    #[TestWith(['cd ~/.config && cat gh/hosts.yml'])]
+    #[TestWith(['cat ~/.claude/.credentials.json'])]
+    #[TestWith(['cat /users/ada/.ssh/config'])]
+    #[TestWith(['cat /./Users/ada/.ssh/config'])]
+    #[TestWith(['cat ~ada/.ssh/config'])]
+    public function test_a_private_file_stays_closed_however_it_is_reached(string $command): void
+    {
+        $private = $this->app->make(PrivatePathRule::class);
+        $reach = $this->reachWithCaches();
+        $line = $this->app->make(ShellLineReader::class)->read($command);
+        $outside = $reach->outsideOf($line, self::readsNothing(...), $private->matches(...), true);
+
+        $this->assertTrue(array_any($outside, $private->matches(...)), $command);
+    }
+
+    /**
+     * @param  string  $command
+     */
+    #[TestWith(['grep -r PRIVATE ~'])]
+    #[TestWith(['rg --hidden KEY ~'])]
+    #[TestWith(['rg KEY ~ -g .env'])]
+    #[TestWith(["find ~ -name id_rsa -exec cat {} +"])]
+    #[TestWith(["find ~ -name '*.txt' | xargs cat"])]
+    #[TestWith(['diff -r ~ /tmp/empty'])]
+    #[TestWith(['cd ~ && grep -r KEY projects'])]
+    #[TestWith(['grep -r token ~/.config'])]
+    public function test_a_whole_folder_outside_is_not_searched(string $command): void
+    {
+        $line = $this->app->make(ShellLineReader::class)->read($command);
+
+        $this->assertNotSame([], $this->reachWithCaches()->walkedOutside($line, self::readsNothing(...), true));
+    }
+
+    /**
+     * @param  string  $command
+     */
+    #[TestWith(['cat ~/other/README.md'])]
+    #[TestWith(['cd ~/other && cat README.md'])]
+    #[TestWith(['ls ~/other'])]
+    #[TestWith(['rg KEY ~/other'])]
+    #[TestWith(['grep -rn foo .'])]
+    #[TestWith(['grep -rn foo src 2>/dev/null'])]
+    #[TestWith(["find . -name '*.php' -exec grep -n x {} +"])]
+    #[TestWith(['cat .env'])]
+    #[TestWith(['cat config/{app,auth}.php'])]
+    #[TestWith(['git -C app log'])]
+    public function test_ordinary_reading_stays_open(string $command): void
+    {
+        $private = $this->app->make(PrivatePathRule::class);
+        $reach = $this->reachWithCaches();
+        $line = $this->app->make(ShellLineReader::class)->read($command);
+        $outside = $reach->outsideOf($line, self::readsNothing(...), $private->matches(...), true);
+
+        $this->assertFalse(array_any($outside, $private->matches(...)), $command);
+        $this->assertSame([], $reach->walkedOutside($line, self::readsNothing(...), true), $command);
+    }
+
+    /**
+     * The reach of a child agent whose tools keep their caches in its home folder.
+     */
+    private function reachWithCaches(): FolderReach
+    {
+        $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
+
+        return new FolderReach(self::FOLDER, self::FOLDER, $caches);
     }
 
     /**
@@ -182,6 +262,7 @@ final class FolderReachTest extends EngineTestCase
 
         $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
 
-        return new FolderReach(self::FOLDER, self::FOLDER, $caches)->outsideOf($line, self::readsNothing(...));
+        return new FolderReach(self::FOLDER, self::FOLDER, $caches)
+            ->outsideOf($line, self::readsNothing(...), self::readsNothing(...));
     }
 }

@@ -16,13 +16,13 @@ final class LetAgentsReadOutsideTest extends EngineTestCase
 {
     use SeedsInbox;
 
-    public function test_the_chat_allows_it_and_takes_it_back(): void
+    public function test_a_chat_allows_it_from_the_start_and_takes_it_back(): void
     {
         $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
-        $this->assertFalse(ChatSettings::ofChat($chatId)->lets_read_outside);
+        $this->assertTrue(ChatSettings::ofChat($chatId)->lets_read_outside);
 
-        foreach ([true, false] as $isAllowed) {
+        foreach ([false, true] as $isAllowed) {
             $this->recordEvents();
 
             $this->dispatch(new LetAgentsReadOutsideCommand($chatId, $isAllowed));

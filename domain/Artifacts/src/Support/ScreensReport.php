@@ -24,10 +24,9 @@ final readonly class ScreensReport
      */
     public function noticeOf(ArtifactScreensMade $event): array
     {
-        $artifact = Artifact::query()->whereKey($event->artifactId)->first();
         $version = ArtifactVersion::queryUnder(Artifact::query())->whereKey($event->versionId)->first();
 
-        if ($artifact === null || $version === null) {
+        if ($version === null) {
             return [];
         }
 
@@ -37,7 +36,7 @@ final readonly class ScreensReport
             return [];
         }
 
-        $reference = RecordReference::of($artifact)->toText();
+        $reference = RecordReference::to(Artifact::class, $event->artifactId)->toText();
 
         return [ScreensNotice::of($event, $reference, $version->number, $screens)];
     }

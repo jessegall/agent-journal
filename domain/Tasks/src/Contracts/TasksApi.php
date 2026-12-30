@@ -32,9 +32,12 @@ interface TasksApi extends ResourceApi
     public function create(string $title, string $brief, string $holderActorId, string $projectId): TaskContract;
 
     /**
-     * Chooses whether the journal starts an open task by itself or leaves that to somebody.
+     * Chooses whether the journal starts the open ones of the tasks by itself or leaves that to somebody.
+     *
+     * @param  list<string>  $taskIds
+     * @param  TaskStart  $start
      */
-    public function chooseStart(string $taskId, TaskStart $start): void;
+    public function chooseStart(array $taskIds, TaskStart $start): void;
 
     /**
      * Gives a task to the named actor or to anyone.

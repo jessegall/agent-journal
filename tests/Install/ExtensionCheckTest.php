@@ -11,6 +11,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
+use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
@@ -35,6 +36,31 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TestSubject('tests/bin/extension.php')]
 final class ExtensionCheckTest extends EngineTestCase
 {
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_shared_code_findings_name_both_extension_and_journal_locations(): void
+    {
+        $shelf = File::get(base_path('tests/Fixtures/SharedCode/BookShelf.php'));
+        $store = File::get(base_path('tests/Fixtures/SharedCode/LampStore.php'));
+        $finder = File::get(base_path('app/Engine/Domains/DomainRegistry.php'));
+        $findings = $this->findingsOfPlanted([SharedCodeValidator::class], [
+            'src/BookShelf.php' => $shelf,
+            'src/LampStore.php' => $store,
+            'src/DomainRegistry.php' => $finder,
+        ]);
+
+        $this->assertArrayHasKey(SharedCodeValidator::class, $findings);
+        $groups = $findings[SharedCodeValidator::class];
+        $methods = array_values(array_filter($groups, static fn (string $group): bool => str_contains($group, 'BookShelf::widest')));
+        $journal = array_values(array_filter($groups, static fn (string $group): bool => str_contains($group, 'DomainRegistry::presentDomains')));
+
+        $this->assertCount(1, $methods);
+        $this->assertStringContainsString('src/BookShelf.php:12', $methods[0]);
+        $this->assertStringContainsString('src/LampStore.php:29', $methods[0]);
+        $this->assertCount(1, $journal, implode("\n", $groups));
+        $this->assertStringContainsString('src/DomainRegistry.php:443', $journal[0]);
+        $this->assertStringContainsString('app/Engine/Domains/DomainRegistry.php:443', $journal[0]);
+    }
+
     #[TimeLimit(seconds: 120, reason: 'It runs the checker, type systems and the fixture’s own test suites.')]
     public function test_the_example_extension_passes_its_own_checks(): void
     {

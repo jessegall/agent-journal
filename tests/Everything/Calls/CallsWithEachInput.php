@@ -179,6 +179,10 @@ trait CallsWithEachInput
             return implode(' ', Arr::flatten($errors instanceof ViewErrorBag ? $errors->all() : (array) $errors));
         }
 
+        if ($response->isRedirect(route('login')) && request()->routeIs('setup.*')) {
+            return 'sent to the page to sign in';
+        }
+
         return $response->status() < 400 ? '' : "{$response->status()} ".self::failureIn($response);
     }
 

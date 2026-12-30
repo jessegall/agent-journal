@@ -44,6 +44,8 @@ final class ProcessResource extends JournalResource
      * @param  Option<StopReason>  $stopReason
      * @param  ProcessSource  $source
      * @param  Option<string>  $lookedAt
+     * @param  Option<string>  $waitingSince
+     * @param  Option<string>  $countedFrom
      */
     public function __construct(
         public readonly string $id,
@@ -67,7 +69,19 @@ final class ProcessResource extends JournalResource
         public readonly Option $stopReason,
         public readonly ProcessSource $source,
         public readonly Option $lookedAt,
+        public readonly Option $waitingSince,
+        public readonly Option $countedFrom,
     ) {}
+
+    /**
+     * The moment its time counts from: its start, moved up by as long as it waited for something elsewhere.
+     *
+     * @return Option<string>
+     */
+    public function countsFrom(): Option
+    {
+        return $this->countedFrom->orElse($this->startedAt);
+    }
 
     /**
      * The same process with this output; none for a process that printed nothing.

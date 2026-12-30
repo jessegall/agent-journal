@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\ExpectedMemory;
 use App\Engine\Shell\Dto\ProcessMemory;
@@ -107,6 +108,26 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(StateTone::Busy, $runningCard->value->tone);
     }
 
+    public function test_a_command_that_waits_elsewhere_says_waiting_without_a_clock(): void
+    {
+        $chatId = $this->workingChat();
+        $run = $this->workInRun($this->current()->actor(), $chatId);
+        $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
+
+        $this->dispatch(new RecordProcessWaitCommand($process->id, true));
+
+        $card = $this->cardOfProcess($process->id);
+
+        $this->assertSame([IconStatus::Resting, ProcessOutcome::Waiting->label()], [
+            $card->iconStatus->get(),
+            $card->badge->label,
+        ]);
+
+        $this->assertSame(StateTone::Waiting, $card->value?->tone);
+        $this->assertSame(__('chat.command_card.waiting'), $card->value->text->get());
+        $this->assertTrue($card->value->runningSince->isEmpty());
+    }
+
     #[TestWith([StopReason::Requested, 'core.engine.shell.stop_reason.requested'])]
     #[TestWith([StopReason::AgentStopped, 'core.engine.shell.stop_reason.agent_stopped'])]
     #[TestWith([StopReason::Driver, 'core.engine.shell.stop_reason.driver'])]
@@ -181,12 +202,12 @@ final class CommandCardTest extends EngineTestCase
     public function test_a_queued_command_says_whose_commands_run_and_for_how_long(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
-        $holders = [new QueueSlotHolder('Ada', 'suite', 12, 9), new QueueSlotHolder('Grace', 'build', 14, 3)];
+        $slotHolders = [new QueueSlotHolder('Ada', 'suite', 12, 9), new QueueSlotHolder('Grace', 'build', 14, 3)];
 
-        $observation = new ProcessObservation($queued->process, $queued->requestId, 2, $holders);
+        $observation = new ProcessObservation($queued->process, $queued->requestId, 2, $slotHolders);
         $card = CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
 
-        $processes = "{$holders[0]->shortLabel()}, {$holders[1]->shortLabel()}";
+        $processes = "{$slotHolders[0]->shortLabel()}, {$slotHolders[1]->shortLabel()}";
 
         $this->assertSame(__('chat.command_card.running_now', ['processes' => $processes]), $card->emptyText);
     }

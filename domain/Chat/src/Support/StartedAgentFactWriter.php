@@ -77,7 +77,7 @@ final class StartedAgentFactWriter
      */
     private static function modelOf(AgentContract $agent): array
     {
-        return [$agent->model->label(), $agent->effort->label()];
+        return [$agent->modelLabel(), $agent->effort->label()];
     }
 
     /**

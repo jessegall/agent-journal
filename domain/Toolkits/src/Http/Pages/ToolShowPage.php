@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Http\Layouts\ToolsPageLayout;
@@ -27,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ToolShowPage extends ToolsPageLayout
 {
     use SelectsRecord;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(ToolkitToolShowRequest::class)]
     public ToolkitToolShowRequest $request;

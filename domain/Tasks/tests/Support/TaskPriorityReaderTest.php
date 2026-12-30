@@ -69,9 +69,10 @@ final class TaskPriorityReaderTest extends EngineTestCase
 
         $this->decide($task->id, TaskPriority::Normal);
 
-        $reader = $this->get("/tasks/{$task->id}")->viewData('page')['props']['reader'];
+        $props = $this->get("/tasks/{$task->id}")->viewData('page')['props'];
+        $reader = $props['reader'];
 
-        $this->assertCount(1, $reader['settings']);
+        $this->assertCount(1, $props['recordSettings']);
         $this->assertSame(__('tasks.priority.label.normal'), $reader['pills'][0]['value']);
         $this->assertSame('lock', $reader['pills'][0]['icon']);
         $this->assertStringContainsString('/decider', $reader['pills'][0]['actions'][0]['href']);

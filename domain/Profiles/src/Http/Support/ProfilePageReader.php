@@ -26,6 +26,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Contracts\ProfileSkillReader;
+use Domain\Profiles\Data\AddressRequestData;
 use Domain\Profiles\Data\DriverChoiceData;
 use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Data\ProfileAccessChoicesData;
@@ -37,6 +38,7 @@ use Domain\Profiles\Data\ProfileDriverData;
 use Domain\Profiles\Data\ProfileGrantChoicesData;
 use Domain\Profiles\Data\ProfileImageChoiceData;
 use Domain\Profiles\Data\ProfileImageData;
+use Domain\Profiles\Data\ProfileOptionsData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Data\ProfileTopData;
@@ -73,29 +75,43 @@ final readonly class ProfilePageReader
     ) {}
 
     /**
-     * The page of the profile.
+     * What the page shows of the profile itself.
      */
     public function read(Profile $profile): ProfilePageData
     {
         return ProfilePageData::from([
             'top' => $this->topOf($profile),
-            'agent' => $this->agentOf($profile),
-            'image' => $this->imageOf($profile->toolkit_image_id),
             'access' => $profile->access,
-            'addressRequests' => $this->addressRequests->read(
-                $this->current->actor(),
-                $profile->allWaitingAddressRequests(),
-            ),
-            'choices' => $this->choices($profile->access),
-            'placeholders' => $this->placeholders(),
             'requirements' => $profile->requirements->items(),
             'isEditable' => ! $profile->isRemoved(),
-            'updateHref' => route('profiles.update', $profile->id),
             'skills' => $this->skillsOf($profile),
             'resetModels' => ProfileActionsData::resetOf($profile, 'choices'),
             'resetSkills' => ProfileActionsData::resetOf($profile, 'skills'),
             'shipped' => $this->shippedOf($profile),
         ]);
+    }
+
+    /**
+     * What the form offers whatever the profile holds.
+     */
+    public function optionsOf(Profile $profile): ProfileOptionsData
+    {
+        return ProfileOptionsData::from([
+            'choices' => $this->choices($profile->access),
+            'placeholders' => $this->placeholders(),
+            'updateHref' => route('profiles.update', $profile->id),
+            'agentsHref' => route('profiles.agents', $profile->id),
+        ]);
+    }
+
+    /**
+     * The addresses agents requested for the profile that wait for a user.
+     *
+     * @return list<AddressRequestData>
+     */
+    public function addressRequestsOf(Profile $profile): array
+    {
+        return $this->addressRequests->read($this->current->actor(), $profile->allWaitingAddressRequests());
     }
 
     /**
@@ -136,7 +152,7 @@ final readonly class ProfilePageReader
     public function readNew(string $createHref, Option $startsFrom = new None()): NewProfileData
     {
         $values = [
-            'agent' => $this->agentOfNew(),
+            ...$this->startOfNew(),
             'access' => ProfileAccessData::ofNewProfile(),
             'placeholders' => $this->placeholders(),
             'createHref' => $createHref,
@@ -165,6 +181,8 @@ final readonly class ProfilePageReader
 
         return [
             'agent' => $agent,
+            'model' => $profile->model,
+            'effort' => $profile->effort,
             'access' => $profile->access,
             'name' => $profile->name,
             'description' => $profile->description->getOrElse(WrittenText::EMPTY_TEXT),
@@ -187,20 +205,24 @@ final readonly class ProfilePageReader
 
     /**
      * What a new profile runs on: what the first driver starts with.
+     *
+     * @return array<string, mixed>
      */
-    private function agentOfNew(): ProfileAgentData
+    private function startOfNew(): array
     {
         $drivers = array_map(self::offeredDriverOf(...), $this->runsOn->providers());
 
         // Without a driver of the user the profile still has one to start on once an account is there.
         $first = $drivers[0] ?? self::offeredDriverOf($this->providers->named()[0]);
 
-        return ProfileAgentData::from([
-            'driver' => $first->value,
+        return [
+            'agent' => ProfileAgentData::from([
+                'driver' => $first->value,
+                'drivers' => $drivers,
+            ]),
             'model' => $first->models[0]->value,
             'effort' => $first->defaultEffort,
-            'drivers' => $drivers,
-        ]);
+        ];
     }
 
     /**
@@ -233,7 +255,6 @@ final readonly class ProfilePageReader
             'brief' => $profile->brief,
             'briefHtml' => SafeMarkdown::htmlOf($profile->brief),
             'agentsLabel' => $this->agentsLabelOf($profile),
-            'agentsHref' => route('profiles.agents', $profile->id),
         ]);
     }
 
@@ -265,7 +286,7 @@ final readonly class ProfilePageReader
     /**
      * What the profile runs on: a row for each driver there is, with the choice the profile has for it.
      */
-    private function agentOf(Profile $profile): ProfileAgentData
+    public function agentOf(Profile $profile): ProfileAgentData
     {
         $choices = [];
 
@@ -284,8 +305,6 @@ final readonly class ProfilePageReader
 
         return ProfileAgentData::from([
             'driver' => $profile->driver->key(),
-            'model' => $profile->model,
-            'effort' => $profile->effort,
             'drivers' => $drivers,
         ]);
     }
@@ -428,12 +447,9 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * The image picked, as a pick of every image; images are made on the Toolkits page.
-     *
-     * @param  Option<string>  $picked
-     * @return ProfileImageData
+     * The image the profile picked, as a pick of every image; images are made on the Toolkits page.
      */
-    private function imageOf(Option $picked = new None()): ProfileImageData
+    public function imageOf(Profile $profile): ProfileImageData
     {
         $images = $this->toolkits->findMany(ImageFilters::all()->limit(self::IMAGE_LIMIT))->all();
         $choices = ProfileImageChoiceData::collect(array_values($images));
@@ -441,7 +457,7 @@ final readonly class ProfilePageReader
         $bare = ProfileImageChoiceData::bare();
 
         return ProfileImageData::from([
-            'value' => $picked->getOrElse($bare->value),
+            'value' => $profile->toolkit_image_id->getOrElse($bare->value),
             'options' => [...$choices, $bare],
             'imagesHref' => route('toolkits.images.index'),
         ]);

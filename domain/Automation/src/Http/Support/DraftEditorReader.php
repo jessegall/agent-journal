@@ -13,6 +13,7 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Illuminate\Support\Collection;
 
 /**
  * Reads which agent changed a draft last, and whether one writes in it now.
@@ -26,16 +27,32 @@ final readonly class DraftEditorReader
     ) {}
 
     /**
-     * The mark of the agent that changed the draft last; none when a user did.
+     * The mark of the agent that changed each of the drafts last, by the id of the draft; a draft a user changed last is
+     * left out.
      *
-     * @param  AutomationDraft  $draft
-     * @return Option<DriverMarkData>
+     * @param  Collection<int, AutomationDraft>  $drafts
+     * @return array<string, DriverMarkData>
      */
-    public function markOf(AutomationDraft $draft): Option
+    public function marksOf(Collection $drafts): array
     {
-        return $draft->editor_actor_id
-            ->flatMap(fn (string $id): Option => $this->agents->findFirst(AgentFilters::forActors([$id])))
-            ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));
+        $editorIds = $drafts->flatMap(static fn (AutomationDraft $draft): array => [...$draft->editor_actor_id]);
+
+        if ($editorIds->isEmpty()) {
+            return [];
+        }
+
+        $agents = $this->agents->findMany(AgentFilters::forActors($editorIds->unique()->values()->all()))
+            ->keyBy(static fn (AgentContract $agent): string => $agent->actorId);
+
+        $marks = [];
+
+        foreach ($drafts as $draft) {
+            foreach ($draft->editor_actor_id->flatMap(Option::fromArraysValue($agents, ?)) as $agent) {
+                $marks[$draft->id] = $this->drivers->markOf($agent->driver);
+            }
+        }
+
+        return $marks;
     }
 
     /**

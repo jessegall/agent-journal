@@ -13,6 +13,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use Closure;
 use Illuminate\Support\Str;
@@ -50,6 +52,32 @@ final readonly class ToolCommandInput implements CommandInput
     public function dataOf(string $class): Data
     {
         return $class::from($this->request);
+    }
+
+    /**
+     * The arguments with each record or actor id resolved as the command takes it.
+     *
+     * @param  class-string  $command
+     * @return array<string, mixed>
+     */
+    public function resolvedArguments(string $command): array
+    {
+        $parameters = Reflector::of($command)->constructor()
+            ->map(static fn (ReflectedMethod $constructor): array => $constructor->parameters())
+            ->getOrElse([]);
+        $arguments = $this->request->all();
+
+        foreach ($parameters as $parameter) {
+            $argument = CommandBuilder::argumentOf($parameter->name());
+
+            if (! array_key_exists($argument, $arguments) || $this->idReaderOf($parameter, $argument)->isEmpty()) {
+                continue;
+            }
+
+            $arguments[$argument] = $this->valueFor($parameter);
+        }
+
+        return $arguments;
     }
 
     /**

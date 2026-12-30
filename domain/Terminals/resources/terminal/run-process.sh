@@ -1,11 +1,15 @@
 #!/bin/sh
 # Runs a process of a terminal chat's agent in its project folder, and reports its start, its output and its exit code
 # with the key of the process, which it reads from the input so no other program sees it:
-#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder>
+#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder> [<runs elsewhere>]
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
 MISSING_FOLDER_CODE=126
+# The most seconds between two looks at the output while nothing is printed, and the fewest between two looks at the
+# memory of a command whose work runs on another machine.
+QUIET_SECONDS=10
+ELSEWHERE_SECONDS=60
 BUNDLE=$(cd "$(dirname "$0")" && pwd)
 export JOURNAL_BUNDLE="$BUNDLE"
 
@@ -18,7 +22,7 @@ export JOURNAL_BUNDLE="$BUNDLE"
 . "$BUNDLE/lib/signed-request.sh"
 
 main() {
-    local origin folder process root key log pid measurer poster code start_report
+    local origin folder process root key log pid watcher code start_report
     origin=$1
     folder=$2
     process=$3
@@ -54,26 +58,20 @@ main() {
     printf '%s\n' "$pid" > "$log.pid"
     # A stop that came while the command started finds it now.
     [ ! -f "$log.stop" ] || kill -TERM "$pid" 2> /dev/null
-    # Beside the output, as Docker may take long to say what runs in a container.
-    (
-        trap - HUP TERM
-        keep_most_memory "$JOURNAL_COMMANDS_FOLDER" "$process" "$pid" "$log.memory"
-    ) > /dev/null 2>&1 < /dev/null &
-    measurer=$!
-    # Beside this script too, which itself waits for the command and so sees its end at once.
-    post_output_while_running "$origin" "$process" "$key" "$pid" "$log" > /dev/null 2>&1 < /dev/null &
-    poster=$!
+    # Beside this script, which itself waits for the command and so sees its end at once.
+    watch_while_running "$origin" "$process" "$key" "$pid" "$log" "${6:-false}" > /dev/null 2>&1 < /dev/null &
+    watcher=$!
     wait "$pid"
     code=$?
-    kill "$measurer" "$poster" 2> /dev/null
-    wait "$poster" 2> /dev/null
+    kill "$watcher" 2> /dev/null
+    wait "$watcher" 2> /dev/null
     [ ! -f "$log.started" ] || start_report=
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
     post_end "$origin" "$process" "$key" "$log" "$code"
     rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop" "$log.memory" "$log.memory.next" \
-        "$log.started"
+        "$log.memory.built" "$log.looked" "$log.started"
 }
 
 log_file() {
@@ -125,24 +123,87 @@ run_in_group() {
     exec "$@"
 }
 
-# What the command printed goes to the journal every two seconds, only when it grew since it last went, and then only what
-# is new. A file says that the journal took the start, as this runs beside the script that sends the end.
-post_output_while_running() {
-    local sent=0 size
+# While the command runs, what it prints goes to the journal and the memory it holds is noted. It looks every two seconds
+# while the command prints and less often the longer it is quiet. A file says that the journal took the start, as this
+# runs beside the script that sends the end.
+#   watch_while_running <address> <process id> <key> <first program> <file of the output> <runs elsewhere>
+watch_while_running() {
+    local sent=0 pause=2 elapsed=0 due=0 is_owed=no is_open=no looker='' shortest=1 looks
     trap - HUP TERM
-    # The start just went, and a short command is over before its first look.
-    while sleep 2 && kill -0 "$4" 2> /dev/null; do
+    [ "$6" != true ] || shortest=$ELSEWHERE_SECONDS
+    looks=$(print_looks_folder "$JOURNAL_COMMANDS_FOLDER")
+    MEMORY_USER=$(id -u)
+    start_memory_pace
+    : > "$5.looked"
+    while kill -0 "$4" 2> /dev/null; do
+        look_at_memory "$2" "$4" "$5"
+        sleep "$pause"
+        elapsed=$((elapsed + pause))
+        # The start just went, and a short command is over before its first look.
+        kill -0 "$4" 2> /dev/null || break
         if [ -n "$start_report" ]; then
             post_start "$1" "$2" "$3"
             [ -n "$start_report" ] || : > "$5.started"
         fi
-        # A Mac prints the count behind spaces.
-        size=$(($(wc -c < "$5")))
-        if [ "$size" != "$sent" ]; then
-            if post_added_output "$1" "$2" "$3" "$5" "$sent" "$size" ||
-                post_output "$1" "$2" "$3" "$5" "$size"; then sent=$size; fi
+        # The file is there once the command started.
+        if [ "$is_open" = no ] && [ -f "$5" ]; then
+            exec 3< "$5"
+            is_open=yes
+        fi
+        if [ "$is_open" = yes ] && has_grown; then
+            pause=2
+            post_grown_output "$1" "$2" "$3" "$5"
+        else
+            [ "$pause" -ge "$QUIET_SECONDS" ] || pause=$((pause + 2))
+            [ "$is_owed" = no ] || post_grown_output "$1" "$2" "$3" "$5"
         fi
     done
+}
+
+# Whether something was printed since the last look, asked of the shell alone. What is new is read away, which takes a
+# program only when there is something.
+has_grown() {
+    local line=''
+    IFS= read -r line <&3 || [ -n "$line" ] || return 1
+    cat <&3 > /dev/null
+}
+
+# Sends what is new of the output, and owes it when the journal did not take it: post_grown_output <address> <id> <key>
+# <file>. The size sent and what is owed are those of the watch.
+post_grown_output() {
+    local size
+    # A Mac prints the count behind spaces.
+    size=$(($(wc -c < "$4")))
+    [ "$size" != "$sent" ] || return 0
+    is_owed=yes
+    if post_added_output "$1" "$2" "$3" "$4" "$sent" "$size" || post_output "$1" "$2" "$3" "$4" "$size"; then
+        sent=$size
+        is_owed=no
+    fi
+}
+
+# Looks at the memory when its time has come, beside the output, as Docker may take long to say what runs in a
+# container. The times are those of the watch: look_at_memory <process id> <first program> <file of the output>
+look_at_memory() {
+    local is_again=no
+    if [ -n "$looker" ]; then
+        ! kill -0 "$looker" 2> /dev/null || return 0
+        if wait "$looker"; then
+            count_missed_look 0 "$looks"
+        else
+            # Another command was making the list: this one reads it at the next round.
+            is_again=yes
+            count_missed_look 2 "$looks"
+        fi
+        looker=
+    fi
+    if [ "$is_again" = no ]; then
+        [ "$elapsed" -ge "$due" ] || return 0
+        pace_memory "$3.memory" "$shortest"
+        due=$((elapsed + MEMORY_PAUSE))
+    fi
+    record_memory "$JOURNAL_COMMANDS_FOLDER" "$1" "$2" "$3.memory" "$looks" "$3.looked" &
+    looker=$!
 }
 
 # The start goes again with each look at the output until the journal took it, as it may be away for an update.
@@ -210,8 +271,10 @@ is_taken() {
 # The status code of a report, or 000 when the journal was not reached. The most memory the command held goes with it.
 #   post_status <address> <key> <body> <type of the body> [<file of that memory>] [<where new output begins>] [<size>]
 post_status() {
+    local memory=''
+    { read -r memory < "${5:-}"; } 2> /dev/null || :
     send_signed "$2" --max-time 10 --connect-timeout 5 --header "Content-Type: $4" --data-binary "$3" \
-        --header "Journal-Memory: $(cat "${5:-}" 2> /dev/null)" --header "Journal-Output-From: ${6:-}" \
+        --header "Journal-Memory: $memory" --header "Journal-Output-From: ${6:-}" \
         --header "Journal-Output-Size: ${7:-}" \
         --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }

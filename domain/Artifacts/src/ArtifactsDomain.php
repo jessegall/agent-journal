@@ -13,11 +13,13 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
 use Domain\Artifacts\Commands\ChooseProjectDesignSystem\ChooseProjectDesignSystemCommand;
 use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
@@ -38,9 +40,11 @@ use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseComma
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
+use Domain\Artifacts\Data\ArtifactPreviewsPropsData;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Http\ArtifactCommentsLink;
 use Domain\Artifacts\Http\Pages\ArtifactCommentsPage;
@@ -68,6 +72,7 @@ use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Domain\Artifacts\Support\ProjectNames;
+use Domain\Artifacts\Support\StillRules;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -104,6 +109,8 @@ use Override;
         RemakeStillScreenCommand::class,
         TryStillScreenAgainCommand::class,
         RemoveArtifactFilesCommand::class,
+        DeferArtifactFileRemovalCommand::class,
+        SettleArtifactFileRemovalsCommand::class,
         ClaimStillScreensCommand::class,
         RecordStillScreensCommand::class,
         GiveBackStillScreensCommand::class,
@@ -124,6 +131,7 @@ use Override;
     ],
     states: [ArtifactsRootState::class],
     extensions: [
+        StillRules::class,
         ArtifactVersion::class,
         SweepArtifactFiles::class,
         ResumeStillScreens::class,
@@ -137,7 +145,7 @@ use Override;
         SweepArtifactLinks::class,
     ],
 )]
-final readonly class ArtifactsDomain implements Domain
+final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -204,6 +212,12 @@ final readonly class ArtifactsDomain implements Domain
                 __('artifacts.settings.unit.versions'),
             ),
         ];
+    }
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return [ArtifactPreviewsPropsData::class];
     }
 
     #[Override]

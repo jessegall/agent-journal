@@ -24,7 +24,23 @@ final class ExtensionRenameRefused extends RuntimeException
      */
     public static function namesMissing(): self
     {
-        return new self('Name the extension and its new name: rename-extension vendor/old vendor/new.');
+        return new self('Name the extension and its new name (vendor/old vendor/new), or its root and new root.');
+    }
+
+    /**
+     * A root of one extension name and a new root of another, which only a rename of the package can give.
+     */
+    public static function otherName(string $old, string $new): self
+    {
+        return new self("{$old} and {$new} end in two names: rename the package first, then add the maker.");
+    }
+
+    /**
+     * A root that the extension's composer.json does not declare for its name.
+     */
+    public static function rootNotDeclared(string $root): self
+    {
+        return new self("composer.json of the extension declares no namespace {$root}.");
     }
 
     /**

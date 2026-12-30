@@ -119,6 +119,22 @@ final class TasksApiTest extends EngineTestCase
         $this->assertCount(49, $this->placesOf(...$ids));
     }
 
+    public function test_the_tasks_that_wait_for_a_user_are_told_apart_from_those_that_wait_for_a_task(): void
+    {
+        $agent = $this->agentActor();
+        $forUserTaskId = $this->taskOf($agent);
+        $forTaskTaskId = $this->taskOf($agent);
+        $open = $this->taskOf($agent);
+
+        $this->dispatch(new BlockTaskCommand($forUserTaskId, BlockTaskData::new('Waits for the key.')));
+        $this->dispatch(new BlockTaskCommand($forTaskTaskId, BlockTaskData::new('Follows.', waitsFor: ["task:{$open}"])));
+
+        $filters = TaskFilters::all()->only($forUserTaskId, $forTaskTaskId, $open)->needingUser();
+        $found = $this->domain(Contracts\TasksApi::class)->findMany($filters);
+
+        $this->assertSame([$forUserTaskId], $found->pluck('id')->values()->all());
+    }
+
     /**
      * @param  string  ...$ids
      * @return array<string, int>

@@ -11,7 +11,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
+use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Events\RecordShareEvent;
+use App\Engine\Records\Events\RecordTransferEvent;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Data\CreationFormData;
@@ -59,6 +62,7 @@ use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
@@ -158,6 +162,17 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The cards of the landing page, one for each way to add a record; none while the landing page is not seen.
+     *
+     * @var LiveProp|list<WayData>
+     */
+    #[Computed, DiffersPerPage]
+    #[DataCollectionOf(WayData::class)]
+    public LiveProp|array $landingCards {
+        get => DataResolver::liveReadWithLateSignals($this->shownCards(...), $this->shownCardSignals(...));
+    }
+
+    /**
      * The list's filters and its address without one, read again on a list whose records change what the filters say.
      */
     #[Computed]
@@ -253,17 +268,35 @@ abstract class ListPageLayout extends PageObject implements Screen
     abstract protected function query(): ListSource;
 
     /**
-     * The event groups that change the list's items: those its records name, and for records that belong to somebody the
-     * one of their shares, unless the page lists them its own way.
+     * The event groups that change the list's items: those its records name, and for records that belong to somebody every
+     * share of a list in groups, which says with whom each record is shared, and otherwise every change of hands, unless
+     * the page lists them its own way.
      *
      * @return list<class-string>
      */
     protected function resultReloadSignals(): array
     {
         $query = $this->listQuery();
-        $sharing = $query->ownerColumn()->isDefined() ? [RecordShareEvent::class] : [];
+        $groups = $query->reloadSignals($this->reloadSignals);
 
-        return [...$query->reloadSignals($this->reloadSignals), ...$sharing];
+        if ($query->ownerColumn()->isEmpty()) {
+            return $groups;
+        }
+
+        return [...$groups, $this->isGroupedByOwner() ? RecordShareEvent::class : RecordTransferEvent::class];
+    }
+
+    /**
+     * Those a share with changes which records the list holds, beside what a list in groups says of them: what the agent of
+     * the chosen group belongs to.
+     *
+     * @return list<Audience>
+     */
+    protected function shareAudiences(): array
+    {
+        return $this->chosenOwners()
+            ->map(static fn (ChosenOwnerGroup $chosen): array => $chosen->audiences())
+            ->getOrElse([]);
     }
 
     /**
@@ -273,7 +306,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function resultReloadEvents(): array
     {
-        return array_map(DataResolver::broadcastNameOf(...), $this->resultReloadSignals());
+        return $this->eventsOf($this->resultReloadSignals());
     }
 
     /**
@@ -298,13 +331,17 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The event groups that change the landing page: those of the list, unless the page names fewer.
+     * The event groups that change the landing page: those of the list, unless the page names fewer. It says of no record
+     * with whom it is shared, so of the shares only a change of hands counts.
      *
      * @return list<class-string>
      */
     protected function landingReloadSignals(): array
     {
-        return $this->resultReloadSignals();
+        return array_map(
+            static fn (string $group): string => $group === RecordShareEvent::class ? RecordTransferEvent::class : $group,
+            $this->resultReloadSignals(),
+        );
     }
 
     /**
@@ -314,7 +351,39 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function landingReloadEvents(): array
     {
-        return array_map(DataResolver::broadcastNameOf(...), $this->landingReloadSignals());
+        return $this->eventsOf($this->landingReloadSignals());
+    }
+
+    /**
+     * Whether a record of the list can change hands, so it stands under another owner.
+     */
+    protected function hasTransfers(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The names under which the groups reach the page, with for a list that hears a change of hands alone each share with
+     * those who change which records it holds.
+     *
+     * @param  list<class-string>  $groups
+     * @return list<string>
+     */
+    private function eventsOf(array $groups): array
+    {
+        $listened = $this->hasTransfers() ? $groups : array_values(array_diff($groups, [RecordTransferEvent::class]));
+        $events = array_map(DataResolver::broadcastNameOf(...), $listened);
+
+        if (! in_array(RecordTransferEvent::class, $groups, true)) {
+            return $events;
+        }
+
+        $places = array_map(
+            static fn (Audience $audience): RecordReference => RecordReference::fromText($audience->toText()),
+            $this->shareAudiences(),
+        );
+
+        return [...$events, ...DataResolver::broadcastNamesAt([RecordShareEvent::class], $places)];
     }
 
     /**
@@ -448,8 +517,62 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The landing page beside the list while none of its records is chosen, also while it has none: its line, its
-     * ways to add, those other domains add, and its sections; none for a page whose items open elsewhere.
+     * The ways to add a record, with that of a draft and those other domains add.
+     *
+     * @return list<WayData>
+     */
+    private function shownCards(): array
+    {
+        if (! $this->showsCards()) {
+            return [];
+        }
+
+        return [
+            ...$this->ways(),
+            ...$this->dialogDrafts->wayOf($this->actions()),
+            ...$this->landingWays->waysOf($this),
+        ];
+    }
+
+    /**
+     * The event groups that change those cards; none while they are not seen.
+     *
+     * @return list<class-string>
+     */
+    private function shownCardSignals(): array
+    {
+        return $this->showsCards() ? $this->cardReloadSignals() : [];
+    }
+
+    /**
+     * Whether the cards are seen: nothing of its own stands beside the list, and its landing page has them.
+     */
+    private function showsCards(): bool
+    {
+        return $this->slotComponent()->isEmpty() && $this->hasCards();
+    }
+
+    /**
+     * Whether the landing page has cards; not for a page with another landing page or none.
+     */
+    protected function hasCards(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The event groups that change the cards; none for a page whose cards stay the same.
+     *
+     * @return list<class-string>
+     */
+    protected function cardReloadSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * The landing page beside the list while none of its records is chosen, also while it has none: its line and its
+     * sections; none for a page whose items open elsewhere.
      *
      * @return Option<ListLandingData>
      */
@@ -461,11 +584,6 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $landing = ListLandingData::from([
             'line' => $line,
-            'ways' => [
-                ...$this->ways(),
-                ...$this->dialogDrafts->wayOf($this->actions()),
-                ...$this->landingWays->waysOf($this),
-            ],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
 

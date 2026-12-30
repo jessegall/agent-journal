@@ -30,6 +30,7 @@ use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentLinked;
+use Domain\Core\Agents\Events\AgentModelReported;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\WorkMessageCreated;
@@ -110,6 +111,11 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
     public static function shownBy(object $event): Option
     {
         if (self::isNativeWorkShownSeparately($event)) {
+            return new None();
+        }
+
+        // An agent that was started in no chat shows its model on no row of started work.
+        if ($event instanceof AgentModelReported && ! $event->hasOrigin) {
             return new None();
         }
 

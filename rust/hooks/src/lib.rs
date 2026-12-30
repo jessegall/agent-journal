@@ -13,7 +13,7 @@ mod line_report;
 mod lint;
 mod pauses;
 mod places;
-mod private;
+pub mod private;
 mod push;
 pub mod reach;
 mod read;
@@ -26,6 +26,7 @@ mod subscription;
 mod terminal_work;
 pub mod tool;
 mod waiting;
+mod walk;
 mod whole_line;
 pub mod words;
 

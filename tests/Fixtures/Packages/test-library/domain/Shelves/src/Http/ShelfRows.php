@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Http;
+namespace Acme\TestLibrary\Shelves\Http;
 
+use Acme\TestLibrary\Shelves\Events\ShelfEvent;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Override;
-use TestLibrary\Shelves\Events\ShelfEvent;
 
 /**
  * A row in the side navigation for each shelf of the viewer.

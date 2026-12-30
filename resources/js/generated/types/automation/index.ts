@@ -1,4 +1,4 @@
-import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, WayData, ReaderSectionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, ChainData } from '../core';
+import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, ChainData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type ActionData = {
 readonly key: string,
@@ -153,7 +153,6 @@ readonly image: string | null,
 export type AutomationLandingData = {
 readonly start: AutomationStartData,
 readonly line?: string,
-readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
 readonly component?: PageComponentData,
 };
@@ -193,6 +192,7 @@ start: AutomationStartData,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -278,10 +278,12 @@ readonly automation: AutomationResource | null,
 };
 export type AutomationShowPage = {
 automationReader: Record<string, any>,
+automationHome: Record<string, any>,
 automationHistory: AutomationHistoryData,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -313,6 +315,7 @@ export type AutomationsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -325,6 +328,7 @@ export type AutomationsPageLayout = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -401,15 +405,8 @@ readonly value: string,
 readonly label: string,
 readonly icon: Icon,
 };
-export type ChatAutomationPlaceData = {
-readonly value: string,
-readonly label: string,
+export type ChatAutomationHomeData = {
 readonly place: string,
-};
-export type ChatAutomationReaderData = {
-readonly automations: ChatAutomationsData,
-readonly automation: ChatAutomationData,
-readonly shownText: string | null,
 readonly chat: string,
 readonly chatMark: DriverMarkData | null,
 readonly readerLabel: string,
@@ -417,6 +414,16 @@ readonly menuLabel: string,
 readonly openChat: PageActionData,
 readonly maker: string,
 readonly limits: AutomationLimitsData,
+};
+export type ChatAutomationPlaceData = {
+readonly value: string,
+readonly label: string,
+readonly place: string,
+};
+export type ChatAutomationReaderData = {
+readonly automation: ChatAutomationData,
+readonly shownText: string | null,
+readonly canChange: boolean,
 };
 export type ChatAutomationRunData = {
 readonly id: string,

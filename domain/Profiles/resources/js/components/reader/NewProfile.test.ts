@@ -56,10 +56,10 @@ function newProfile(): NewProfileData {
     const effort = { value: "high", label: "High" };
 
     return {
+        model: "opus",
+        effort: "high",
         agent: {
             driver: "claude",
-            model: "opus",
-            effort: "high",
             drivers: [
                 {
                     value: "claude",

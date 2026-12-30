@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Tasks;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
 use Domain\Comments\Data\TextCommentsData;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -33,7 +33,7 @@ final class TaskOfDocumentTextTest extends EngineTestCase
         $document = $this->dispatch(new CreateDocumentCommand($data));
 
         $record = RecordReference::to(Document::class, $document->id);
-        $reader = $this->app->make(CommentsReaderExtension::class)->addTo(RecordReaderData::titled('Notes'), $record);
+        $reader = $this->app->make(CommentsReaderExtension::class)->addTo(ReaderAdditionData::from(), $record);
 
         $this->assertInstanceOf(TextCommentsData::class, $reader->textPart);
         $this->assertEquals([TextTaskOfferData::onRecord($record)], $reader->textPart->offers);

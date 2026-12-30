@@ -60,15 +60,18 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
     use AllowsFolderAgents;
     use EndsStorageWork;
+    use OpensRecordMenus;
     use SeedsDockerWriters;
     use SeedsTransfers;
 
@@ -79,23 +82,26 @@ final class ProjectShowPageTest extends EngineTestCase
         $empty = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups.0.items',
-                fn (Collection $leading): bool => $leading->doesntContain('label', __('projects.actions.connect')),
-            )
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict(
-                    DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
-                ),
-            )
-            ->where(
-                'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->contains(
-                    'action.page.href',
-                    route('projects.link', $empty->id),
-                ),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups.0.items',
+                        fn (Collection $leading): bool => $leading->doesntContain('label', __('projects.actions.connect')),
+                    )
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict(
+                            DialogReferenceData::to(RequestFolderAccessCommand::class)->key,
+                        ),
+                    )
+                    ->where(
+                        'groups.1.items',
+                        fn (Collection $actions): bool => $actions->contains(
+                            'action.page.href',
+                            route('projects.link', $empty->id),
+                        ),
+                    )
+            )));
     }
 
     public function test_a_folder_waiting_for_access_shows_the_line_to_run_and_cancel(): void
@@ -115,10 +121,13 @@ final class ProjectShowPageTest extends EngineTestCase
                 'sections.notices',
                 fn (Collection $notices): bool => $notices->contains('text', __('projects.reader.run_on_server')),
             )
-            ->where(
-                'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->contains('label', __('projects.actions.cancel_access')),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups.1.items',
+                        fn (Collection $actions): bool => $actions->contains('label', __('projects.actions.cancel_access')),
+                    )
+            )));
     }
 
     public function test_the_folder_field_reads_folders_only_when_its_picker_opens(): void
@@ -128,8 +137,11 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Empty')));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.forms.0.fields.0.type', 'component')
-            ->where('reader.menu.forms.0.fields.0.component.path', 'components/form/FolderField')
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('forms.0.fields.0.type', 'component')
+                    ->where('forms.0.fields.0.component.path', 'components/form/FolderField')
+            ))
             ->missing('folderListing')
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload->has('folderListing.path')));
     }
@@ -180,10 +192,13 @@ final class ProjectShowPageTest extends EngineTestCase
                 && $row['actions'][0]['label'] === __('projects.actions.restore')
                 && $row['actions'][0]['confirm'] === __('projects.actions.restore_question')
                 && str_contains($row['actions'][0]['href'], $backup->id)))
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up')),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up')),
+                    )
+            )));
     }
 
     public function test_a_project_whose_files_are_a_volume_offers_back_up(): void
@@ -210,10 +225,13 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->assertSame($backup->project_id, $project->id);
 
         $this->get("/projects/{$restored->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up')),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up')),
+                    )
+            )));
     }
 
     public function test_a_copy_offers_delete_whose_dialog_reads_what_would_be_lost_with_that_copy_only_when_it_opens(): void
@@ -422,20 +440,26 @@ final class ProjectShowPageTest extends EngineTestCase
         $useLabel = __('projects.actions.use_files', ['files' => $restored->label()]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(
-                __('projects.actions.move'),
-            )
-                && $groups->flatten()->containsStrict($useLabel)));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(
+                        __('projects.actions.move'),
+                    )
+                        && $groups->flatten()->containsStrict($useLabel))
+            )));
 
         $this->recordReady($restored);
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(
-                __('projects.actions.move'),
-            )
-                && $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups', fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(
+                        __('projects.actions.move'),
+                    )
+                        && $groups->flatten()->containsStrict(__('projects.actions.back_up')))
+            )));
     }
 
     public function test_a_folder_connected_beside_files_in_use_is_used_once_it_is_chosen(): void
@@ -462,10 +486,13 @@ final class ProjectShowPageTest extends EngineTestCase
         $useLabel = __('projects.actions.use_files', ['files' => 'borealis']);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict($useLabel),
-            )
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict($useLabel),
+                    )
+            ))
             ->where('sections.files.places.0.location', $used->location));
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $folder->id));
@@ -475,10 +502,13 @@ final class ProjectShowPageTest extends EngineTestCase
         $usePrevious = __('projects.actions.use_files', ['files' => basename($used->location)]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict($usePrevious),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict($usePrevious),
+                    )
+            )));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void

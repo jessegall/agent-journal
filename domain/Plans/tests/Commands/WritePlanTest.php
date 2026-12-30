@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\CauseChain;
+use App\Engine\Bus\Data\ChainData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
@@ -65,6 +67,16 @@ final class WritePlanTest extends EngineTestCase
 
         $this->actor();
         $this->current()->actAs($other);
+
+        $this->assertNotApproved($this->written($agent, PlanApproval::OfSignedInUser));
+    }
+
+    public function test_the_yes_of_the_signed_in_user_is_not_taken_from_an_automation(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->actor();
+        $this->app->make(CauseChain::class)->follow(ChainData::startedBy('run', 'automation:one'));
 
         $this->assertNotApproved($this->written($agent, PlanApproval::OfSignedInUser));
     }

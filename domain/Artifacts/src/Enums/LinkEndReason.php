@@ -13,4 +13,5 @@ enum LinkEndReason: string
     case Expired = 'expired';
     case AddressLeft = 'address-left';
     case AccountGone = 'account-gone';
+    case Updated = 'updated';
 }

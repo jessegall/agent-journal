@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use Carbon\CarbonImmutable;
+use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Events\ArtifactFileReserved;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
@@ -257,13 +258,19 @@ final class ArtifactFile extends RootModel
     }
 
     /**
-     * Gives back the room of those of the files that still belong to no version.
+     * Gives back the room of those of the files that still belong to no version, and gives their digests.
      *
      * @param  list<string>  $ids
+     * @return list<string>
      */
-    public static function release(array $ids): void
+    public static function release(array $ids): array
     {
-        self::query()->whereKey($ids)->whereNull('version_id')->delete();
+        $unused = self::query()->whereKey($ids)->whereNull('version_id');
+        $digests = (clone $unused)->textsOf('digest');
+
+        $unused->delete();
+
+        return array_values(array_unique($digests));
     }
 
     /**
@@ -406,7 +413,7 @@ final class ArtifactFile extends RootModel
     }
 
     /**
-     * Limits the files to the room the actor holds for the artifact, those of an upload first.
+     * Limits the files to the room the actor holds for the artifact.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -416,7 +423,7 @@ final class ArtifactFile extends RootModel
     protected function reservedBy(Builder $query, Actor $actor, string $artifactId): void
     {
         $query->whereNull('version_id')->where('artifact_id', $artifactId)->where('actor_id', $actor->actorId())
-            ->orderByRaw('upload_id nulls last')->orderBy('id');
+            ->orderBy('id');
     }
 
     /**

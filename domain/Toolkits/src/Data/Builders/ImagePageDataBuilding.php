@@ -9,7 +9,6 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
-use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Data\ImagePageData;
 use Domain\Toolkits\Data\ImageTestData;
@@ -23,16 +22,7 @@ final class ImagePageDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'name',
-        'state',
-        'facts',
-        'updateHref',
-        'buildHref',
-        'saveToolHref',
-        'testToolHref',
-        'contextMenu',
-    ];
+    private const array REQUIRED = ['name', 'state', 'facts'];
 
     /**
      * The builder with the name set.
@@ -79,14 +69,14 @@ final class ImagePageDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the toolkits set.
+     * The builder with the toolkit keys set.
      *
-     * @param  array<mixed>  $toolkits
+     * @param  list<string>  $toolkitKeys
      * @return self
      */
-    public function toolkits(array $toolkits): self
+    public function toolkitKeys(array $toolkitKeys): self
     {
-        return $this->with('toolkits', $toolkits);
+        return $this->with('toolkitKeys', $toolkitKeys);
     }
 
     /**
@@ -131,72 +121,6 @@ final class ImagePageDataBuilding extends ValueBuilding
     public function isBuilding(bool $isBuilding): self
     {
         return $this->with('isBuilding', $isBuilding);
-    }
-
-    /**
-     * The builder with the catalogue set.
-     *
-     * @param  array<mixed>  $catalogue
-     * @return self
-     */
-    public function catalogue(array $catalogue): self
-    {
-        return $this->with('catalogue', $catalogue);
-    }
-
-    /**
-     * The builder with the update href set.
-     *
-     * @param  string  $updateHref
-     * @return self
-     */
-    public function updateHref(string $updateHref): self
-    {
-        return $this->with('updateHref', $updateHref);
-    }
-
-    /**
-     * The builder with the build href set.
-     *
-     * @param  string  $buildHref
-     * @return self
-     */
-    public function buildHref(string $buildHref): self
-    {
-        return $this->with('buildHref', $buildHref);
-    }
-
-    /**
-     * The builder with the save tool href set.
-     *
-     * @param  string  $saveToolHref
-     * @return self
-     */
-    public function saveToolHref(string $saveToolHref): self
-    {
-        return $this->with('saveToolHref', $saveToolHref);
-    }
-
-    /**
-     * The builder with the test tool href set.
-     *
-     * @param  string  $testToolHref
-     * @return self
-     */
-    public function testToolHref(string $testToolHref): self
-    {
-        return $this->with('testToolHref', $testToolHref);
-    }
-
-    /**
-     * The builder with the context menu set.
-     *
-     * @param  MenuReferenceData  $contextMenu
-     * @return self
-     */
-    public function contextMenu(MenuReferenceData $contextMenu): self
-    {
-        return $this->with('contextMenu', $contextMenu);
     }
 
     /**

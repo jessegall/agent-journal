@@ -24,7 +24,9 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentBarReader;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ViewerSwitches;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Data\AgentSwitchesData;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
@@ -49,6 +51,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly PageActionAccess $access,
         private readonly CurrentActor $current,
         private readonly ChatAgentBarReader $bars,
+        private readonly ViewerSwitches $switches,
     ) {}
 
     /**
@@ -73,6 +76,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         return $this->agentInChat()->map(fn (AgentContract $agent): ChatAgentMenuData => new ChatAgentMenuData(
             $this->chatAgentOf($agent),
             $this->headingsOf($agent),
+            $this->switches->offeredFor($agent),
         ));
     }
 
@@ -123,7 +127,7 @@ final class ChatAgentBarDataResolver implements PageResolver
 
         $line = __($lineKey, [
             'driver' => $mark->label,
-            'model' => $agent->model->label(),
+            'model' => $agent->modelLabel(),
         ]);
 
         $contextMenu = RecordMenu::referenceTo(RecordReference::to(Agent::class, $agent->id));

@@ -364,7 +364,7 @@ final class ExtensionVerdicts
      */
     private static function nameIn(string $namespace): string
     {
-        return explode('\\', $namespace)[1];
+        return basename(str_replace('\\', '/', trim($namespace, '\\')));
     }
 
     /**

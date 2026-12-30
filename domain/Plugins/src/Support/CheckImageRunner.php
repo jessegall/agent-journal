@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
@@ -127,7 +128,7 @@ final readonly class CheckImageRunner
 
             return true;
         } catch (ImageFetchFailed $failure) {
-            $this->log->warning($failure->getMessage());
+            $this->log->warning($failure->getMessage(), [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
 
             return false;
         }

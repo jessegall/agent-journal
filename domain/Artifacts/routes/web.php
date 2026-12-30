@@ -6,6 +6,7 @@ use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Support\SensitiveRoute;
 use App\Http\Support\WalledRoute;
 use Domain\Artifacts\Http\Controllers\CheckDesignSystemController;
@@ -17,8 +18,8 @@ use Domain\Artifacts\Http\Controllers\PrepareReleaseController;
 use Domain\Artifacts\Http\Controllers\RelabelReleaseController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseFileController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseScreenController;
-use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
+use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
 
@@ -48,7 +49,7 @@ Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifact
     ->name('artifacts.download');
 
 // Sharing by a link. End is not marked sensitive, so it waits through an update in place of being refused.
-Route::middleware(AnswerOwnPageOnly::class)->group(static function (): void {
+Route::middleware(AnswerOwnPageOnly::class)->withoutMiddleware(ServedRequestRecorder::class)->group(static function (): void {
     Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.create');

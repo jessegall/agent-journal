@@ -4,7 +4,7 @@ import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
-import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData } from "@/generated/types/core";
+import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData, WayData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
 import { rememberAsked } from "@shared/askedActions";
 
@@ -83,7 +83,6 @@ const notices = {
 } as const;
 
 const landing: ListLandingData = {
-    ways: [],
     sections: [{ title: "Working now", lines: [{ text: "Ada" }], count: 1 }],
 };
 
@@ -244,6 +243,19 @@ describe("ListPageLayout", () => {
         expect(view.find('button[aria-label="Search agents"]').exists()).toBe(false);
     });
 
+    it("shows a card for each way to add, beside the list and in the middle while it holds nothing", () => {
+        const action = { label: "New agent", icon: null, href: "/agents/new" } as unknown as WayData["action"];
+        const landingCards: WayData[] = [{ icon: "agents", title: "New agent", line: "Starts a chat", action }];
+        const filled = { ...notices, items: [...rows], landing, landingCards };
+        const beside = mount(hosted(ListPage), { props: listPageLayout(filled) });
+        const blank = mount(hosted(ListPage), {
+            props: listPageLayout({ ...notices, isBlank: true, landing, landingCards }),
+        });
+
+        expect(beside.get("[data-list-landing]").text()).toContain("Starts a chat");
+        expect(blank.get("[data-list-page-empty]").text()).toContain("Starts a chat");
+    });
+
     it("shows the page's note also when there is nothing to list", () => {
         const note = "Cleaning up: Atlas.";
         const view = mount(hosted(ListPage), {
@@ -255,7 +267,7 @@ describe("ListPageLayout", () => {
 
     it("draws the named component beside an empty list, with the page's own props", async () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
-        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const pageProps = { landing: { ...landing, line: "3 to review" }, cards: [] };
         const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
@@ -268,7 +280,7 @@ describe("ListPageLayout", () => {
 
     it("closes the reader as soon as a visit back to the list alone starts", async () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
-        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const pageProps = { landing: { ...landing, line: "3 to review" }, cards: [] };
         const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, items: [...rows], landing, slotComponent }), pageProps },
         });
@@ -295,7 +307,7 @@ describe("ListPageLayout", () => {
 
     it("closes the reader as soon as its own record is asked to be deleted", async () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
-        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const pageProps = { landing: { ...landing, line: "3 to review" }, cards: [] };
         const view = mount(hosted(ListPage), {
             props: {
                 ...listPageLayout({ ...notices, items: [...rows], landing, slotComponent, selectedKey: "agent" }),
@@ -317,7 +329,7 @@ describe("ListPageLayout", () => {
 
     it("keeps the start panel it was sent for the moment a record closes, and the reader when it was sent none", async () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
-        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const pageProps = { landing: { ...landing, line: "3 to review" }, cards: [] };
         const list = { ...notices, items: [...rows] };
         const opened = { ...listPageLayout({ ...list, slotComponent, selectedKey: "agent" }), pageProps };
         const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: "agent" };

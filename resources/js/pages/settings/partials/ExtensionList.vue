@@ -8,7 +8,7 @@ import Spinner from "@components/feedback/Spinner.vue";
 import Input from "@components/form/Input.vue";
 import Icon from "@components/icon/Icon.vue";
 import ExtensionRow from "./ExtensionRow.vue";
-import type { ExtensionListData } from "@/generated/types/core";
+import type { ExtensionFetchData, ExtensionFieldData, ExtensionListData } from "@/generated/types/core";
 
 /**
  * The list of extensions: the field a link is pasted in with how the look at it stands, what is installed and what data
@@ -19,6 +19,8 @@ import type { ExtensionListData } from "@/generated/types/core";
 
 const props = defineProps<{
     extensions: ExtensionListData;
+    extensionFetch: ExtensionFetchData | null;
+    extensionField: ExtensionFieldData;
 }>();
 
 defineOptions({
@@ -33,7 +35,7 @@ const awaited = ref("");
 // ----------[ Watchers ]----------
 
 watch(
-    () => props.extensions.fetch,
+    () => props.extensionFetch,
     () => openFound(),
 );
 
@@ -45,7 +47,7 @@ function look(link: string = form.link): void {
     form.link = link;
     form.asked = newActionId();
     awaited.value = form.asked;
-    form.post(props.extensions.fetchUrl, { preserveScroll: true, preserveState: true });
+    form.post(props.extensionField.fetchUrl, { preserveScroll: true, preserveState: true });
 }
 
 function lookAtPaste(event: ClipboardEvent): void {
@@ -58,7 +60,7 @@ function lookAtPaste(event: ClipboardEvent): void {
 }
 
 function openFound(): void {
-    const fetch = props.extensions.fetch;
+    const fetch = props.extensionFetch;
 
     if (fetch?.state !== "found" || !fetch.href || fetch.asked !== awaited.value) return;
 
@@ -79,38 +81,38 @@ function openFound(): void {
                 v-model="form.link"
                 bare
                 class="flex-1 text-empty"
-                :placeholder="extensions.placeholder"
-                :aria-label="extensions.fieldLabel"
+                :placeholder="extensionField.placeholder"
+                :aria-label="extensionField.fieldLabel"
                 spellcheck="false"
                 autocomplete="off"
                 @paste="lookAtPaste"
             />
-            <template v-if="form.processing || extensions.fetch?.state === 'looking'">
+            <template v-if="form.processing || extensionFetch?.state === 'looking'">
                 <Spinner size="md" class="mr-3.5" />
             </template>
-            <template v-else-if="extensions.fetch?.state === 'missing'">
-                <SecondaryButton type="submit" size="large">{{ extensions.againLabel }}</SecondaryButton>
+            <template v-else-if="extensionFetch?.state === 'missing'">
+                <SecondaryButton type="submit" size="large">{{ extensionField.againLabel }}</SecondaryButton>
             </template>
             <template v-else>
                 <PrimaryButton type="submit" size="large" :disabled="!form.link">
-                    {{ extensions.reviewLabel }}
+                    {{ extensionField.reviewLabel }}
                 </PrimaryButton>
             </template>
         </form>
         <template v-if="form.errors.link">
             <p class="pt-2 pl-3.5 text-small text-danger" role="alert">{{ form.errors.link }}</p>
         </template>
-        <template v-else-if="extensions.fetch?.state === 'looking'">
-            <p class="pt-2 pl-3.5 text-small text-text-3" aria-live="polite">{{ extensions.fetch.title }}</p>
+        <template v-else-if="extensionFetch?.state === 'looking'">
+            <p class="pt-2 pl-3.5 text-small text-text-3" aria-live="polite">{{ extensionFetch.title }}</p>
         </template>
-        <template v-else-if="extensions.fetch?.state === 'missing'">
+        <template v-else-if="extensionFetch?.state === 'missing'">
             <section class="flex flex-col gap-3 pt-6" aria-live="polite" data-extension-missing>
                 <div>
-                    <h3 class="m-0 text-body font-semibold text-text">{{ extensions.fetch.title }}</h3>
-                    <p class="m-0 text-field text-text-3">{{ extensions.fetch.text }}</p>
+                    <h3 class="m-0 text-body font-semibold text-text">{{ extensionFetch.title }}</h3>
+                    <p class="m-0 text-field text-text-3">{{ extensionFetch.text }}</p>
                 </div>
                 <div class="border-t border-line empty:hidden">
-                    <template v-for="account in extensions.fetch.accounts" :key="account.name">
+                    <template v-for="account in extensionFetch.accounts" :key="account.name">
                         <div class="flex min-h-12 items-center gap-3 border-b border-line">
                             <Icon name="close" :size="14" class="text-danger" />
                             <span class="min-w-0 flex-1">
@@ -120,20 +122,20 @@ function openFound(): void {
                         </div>
                     </template>
                 </div>
-                <template v-if="extensions.fetch.connectHref">
+                <template v-if="extensionFetch.connectHref">
                     <div>
-                        <PrimaryButton :href="extensions.fetch.connectHref" size="large">
-                            {{ extensions.fetch.connectLabel }}
+                        <PrimaryButton :href="extensionFetch.connectHref" size="large">
+                            {{ extensionFetch.connectLabel }}
                         </PrimaryButton>
                     </div>
                 </template>
-                <p class="m-0 text-field text-text-3">{{ extensions.fetch.againText }}</p>
+                <p class="m-0 text-field text-text-3">{{ extensionFetch.againText }}</p>
             </section>
         </template>
         <template v-else>
             <p class="flex flex-wrap items-center gap-x-1 pt-2 pl-3.5 text-small text-text-3">
-                <span>{{ extensions.likeLabel }}</span>
-                <template v-for="(example, position) in extensions.examples" :key="example">
+                <span>{{ extensionField.likeLabel }}</span>
+                <template v-for="(example, position) in extensionField.examples" :key="example">
                     <button
                         type="button"
                         class="rounded-badge px-1.25 font-mono text-badge text-text-2 hover:bg-hover hover:text-text"

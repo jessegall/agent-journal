@@ -20,6 +20,7 @@ use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Http\ChatQuestionSource;
+use Domain\Questions\Http\ChildQuestionsSetting;
 use Domain\Questions\Http\Menus\QuestionChatMenuExtension;
 use Domain\Questions\Http\Pages\ChatQuestionPage;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
@@ -78,6 +79,7 @@ use Override;
         QuestionChatMenuExtension::class,
         QuestionWaitSource::class,
         QuestionTaskWaitSource::class,
+        ChildQuestionsSetting::class,
     ],
 )]
 final readonly class QuestionsDomain implements Domain

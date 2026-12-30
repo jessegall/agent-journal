@@ -24,6 +24,7 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Models\Project;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -32,6 +33,7 @@ use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Mockery\ExpectationInterface;
 use PHPUnit\Framework\Attributes\TestWith;
+use Illuminate\Support\Facades\Bus;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -186,6 +188,8 @@ final class ProjectsRootStateTest extends EngineTestCase
 
         [$checkout] = $this->checkoutsOf($agent);
         $project = Project::query()->findOrFail($checkout->project_id);
+
+        Bus::fake([RemoveAbandonedWorktree::class]);
 
         $this->dispatch(new EndProjectCheckoutCommand($project->id, $checkout->id));
         $this->asActor($agent, fn () => $this->readyCopy($project, $this->agentsDocker(), FolderMode::Worktree));

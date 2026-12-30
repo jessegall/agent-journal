@@ -69,7 +69,7 @@ interface AutomationApi extends ResourceApi
     /**
      * The runs of automations that fit the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  AutomationRunFilters  $filters
      * @param  ResultFormat<TResult>  $format

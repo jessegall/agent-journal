@@ -68,6 +68,15 @@
                         "takesNewTasks": {
                             "type": "boolean"
                         },
+                        "startsAgents": {
+                            "type": "boolean"
+                        },
+                        "answersChildQuestions": {
+                            "type": "boolean"
+                        },
+                        "hearsJournalErrors": {
+                            "type": "boolean"
+                        },
                         "isNative": {
                             "type": "boolean"
                         },
@@ -92,6 +101,9 @@
                         "compactWindow",
                         "isChoiceByHand",
                         "takesNewTasks",
+                        "startsAgents",
+                        "answersChildQuestions",
+                        "hearsJournalErrors",
                         "isNative",
                         "worksInAgentContainer"
                     ]
@@ -143,6 +155,15 @@
                 "takesNewTasks": {
                     "type": "boolean"
                 },
+                "startsAgents": {
+                    "type": "boolean"
+                },
+                "answersChildQuestions": {
+                    "type": "boolean"
+                },
+                "hearsJournalErrors": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -160,6 +181,9 @@
                 "compactWindow",
                 "isChoiceByHand",
                 "takesNewTasks",
+                "startsAgents",
+                "answersChildQuestions",
+                "hearsJournalErrors",
                 "isNative",
                 "worksInAgentContainer"
             ]
@@ -301,6 +325,15 @@
                 "takesNewTasks": {
                     "type": "boolean"
                 },
+                "startsAgents": {
+                    "type": "boolean"
+                },
+                "answersChildQuestions": {
+                    "type": "boolean"
+                },
+                "hearsJournalErrors": {
+                    "type": "boolean"
+                },
                 "isNative": {
                     "type": "boolean"
                 },
@@ -320,6 +353,9 @@
                 "isDismissed",
                 "compactWindow",
                 "isChoiceByHand",
+                "startsAgents",
+                "answersChildQuestions",
+                "hearsJournalErrors",
                 "isNative",
                 "worksInAgentContainer"
             ]

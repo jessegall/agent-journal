@@ -44,6 +44,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
+use App\Engine\Settings\AppEnvironment;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -58,6 +59,7 @@ use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
@@ -66,6 +68,7 @@ use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Enums\MainAgentStatus;
+use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentCompactWindowTaken;
@@ -77,6 +80,7 @@ use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentInheritedSizeChanged;
 use Domain\Core\Agents\Events\AgentLinked;
+use Domain\Core\Agents\Events\AgentModelReported;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
@@ -132,6 +136,10 @@ use Override;
  * @property ClearableOption<int> $used_compact_window
  * @property bool $is_choice_by_hand
  * @property bool $takes_new_tasks
+ * @property bool $starts_agents
+ * @property bool $answers_child_questions
+ * @property ClearableOption<string> $reported_model
+ * @property bool $hears_journal_errors
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -240,6 +248,9 @@ final class Agent extends RootModel implements
         'is_dismissed' => false,
         'is_kept' => false,
         'takes_new_tasks' => true,
+        'starts_agents' => true,
+        'answers_child_questions' => true,
+        'hears_journal_errors' => false,
     ];
 
     /**
@@ -271,6 +282,7 @@ final class Agent extends RootModel implements
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
             'copy_lag' => ClearableOption::asCast(CopyLagData::class),
+            'reported_model' => ClearableOption::class,
             'copy_bytes' => ClearableOption::class,
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
@@ -278,6 +290,9 @@ final class Agent extends RootModel implements
             'is_dismissed' => 'boolean',
             'is_kept' => 'boolean',
             'takes_new_tasks' => 'boolean',
+            'starts_agents' => 'boolean',
+            'answers_child_questions' => 'boolean',
+            'hears_journal_errors' => 'boolean',
         ];
     }
 
@@ -406,13 +421,18 @@ final class Agent extends RootModel implements
 
         $this->fillFromData($data);
 
+        $this->forgetReportedModelOfAnother();
+
         if (! $this->isDirty()) {
             return;
         }
 
         $this->save();
 
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $changed = array_diff(array_keys($this->getChanges()), [$this->getUpdatedAtColumn()]);
+        $isShownInChats = array_values($changed) !== ['takes_new_tasks'];
+
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name, $isShownInChats));
 
         if ($this->wasChanged('takes_new_tasks') && $this->takes_new_tasks) {
             $this->raise(new AgentTakesTasksAgain($this->id, $this->actor_id, $this->number));
@@ -421,6 +441,36 @@ final class Agent extends RootModel implements
         if ($this->wasChanged('compact_window')) {
             $this->announceSizeBelow();
         }
+    }
+
+    /**
+     * Changes what the agent may do, which only a user can; hearing of errors only while the journal is developed.
+     */
+    public function switchAbilities(Actor $actor, AppEnvironment $environment, SwitchAgentAbilitiesData $data): void
+    {
+        self::assertUser($actor);
+
+        $this->assertNotNative();
+
+        if ($data->hearsJournalErrors === true && ! $environment->isDevelopment()) {
+            throw AgentRefused::journalErrorsOutsideDevelopment();
+        }
+
+        $this->fillFromData($data);
+
+        if (! $this->isDirty()) {
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(new AgentAbilitiesSwitched(
+            $this->actor_id,
+            $this->starts_agents,
+            $this->answers_child_questions,
+            $this->hears_journal_errors,
+        ));
     }
 
     /**
@@ -439,6 +489,12 @@ final class Agent extends RootModel implements
         $this->driver = $driver;
         $this->model = $account->provider->models()->modelOf($data->model);
         $this->effort = $account->provider->models()->effortOf($data->effort);
+
+        $this->forgetReportedModelOfAnother();
+
+        if (! $this->isDirty()) {
+            return;
+        }
 
         $this->save();
 
@@ -500,6 +556,8 @@ final class Agent extends RootModel implements
             if ($this->isDirty(['model', 'effort'])) {
                 $this->raise(new NativeAgentSettingsTaken($this->id, $this->actor_id, $this->number, $this->name));
             }
+
+            $this->forgetReportedModelOfAnother();
         }
 
         $this->save();
@@ -532,6 +590,28 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $this->number, $branch));
+    }
+
+    /**
+     * Keeps the model its driver says it works on, and raises it when that is another one than before.
+     */
+    public function runOnReportedModel(string $model): void
+    {
+        if ($this->reported_model->isSameAs(new Some($model))) {
+            return;
+        }
+
+        $this->reported_model = new Some($model);
+
+        $this->save();
+
+        $this->raise(new AgentModelReported(
+            $this->id,
+            $this->actor_id,
+            $this->number,
+            $model,
+            $this->origin_subject->isDefined(),
+        ));
     }
 
     /**
@@ -1129,6 +1209,16 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Refuses a change of what an agent may do by anyone but a user.
+     */
+    private static function assertUser(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw AgentRefused::switchByAgent();
+        }
+    }
+
+    /**
      * Refuses a change of a native child, whose settings the journal only observes.
      */
     private function assertNotNative(): void
@@ -1232,6 +1322,24 @@ final class Agent extends RootModel implements
     private static function isNativeType(AgentStartType $type): bool
     {
         return $type->is(AgentStartType::Native);
+    }
+
+    /**
+     * Forgets the reported model once the agent is given a model that one is no version of.
+     */
+    private function forgetReportedModelOfAnother(): void
+    {
+        if (! $this->isDirty(['driver', 'model'])) {
+            return;
+        }
+
+        $isOfModel = $this->reported_model
+            ->flatMap($this->provider()->models()->reportedAs(...))
+            ->filter(fn (DriverModel $model): bool => $model->key() === $this->model->key());
+
+        if ($isOfModel->isEmpty()) {
+            $this->reported_model->clear();
+        }
     }
 
     /**

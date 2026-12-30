@@ -69,6 +69,12 @@ final class QuestionAnswerData extends JournalData
      */
     private static function answererNameOf(Question $question): Option
     {
+        $read = $question->readAnswererName();
+
+        if ($read->isDefined()) {
+            return $read;
+        }
+
         $names = Container::getInstance()->make(ActorNameReader::class);
 
         return $question->answered_by_actor_id->map($names->nameOrGone(...));

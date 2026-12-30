@@ -227,4 +227,17 @@ abstract class CommandTool extends JournalTool
 
         return new CommandBuilder()->build($this->command, new ToolCommandInput($request, $types));
     }
+
+    /**
+     * The arguments with each record or actor id resolved as the command takes it.
+     *
+     * @return array<string, mixed>
+     */
+    public function argumentsForKeptCall(Request $request): array
+    {
+        $types = Container::getInstance()->make(RecordTypeRegistry::class);
+        $input = new ToolCommandInput($request, $types);
+
+        return $input->resolvedArguments($this->command);
+    }
 }

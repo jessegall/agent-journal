@@ -30,9 +30,13 @@ final class IndexAgentsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
+        $agent = $record->asResource();
+        $running = $agent->reportedModel->map(static fn (): array => ['runningModel' => $agent->modelLabel()]);
+
         return [
             'name' => $record->name,
             'model' => $record->model->key(),
+            ...$running->getOrElse([]),
         ];
     }
 

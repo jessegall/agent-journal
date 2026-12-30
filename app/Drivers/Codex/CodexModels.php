@@ -58,6 +58,15 @@ final readonly class CodexModels extends ProviderModels
      * {@inheritDoc}
      */
     #[Override]
+    public function reportedLabelOf(string $reported): Option
+    {
+        return ListedModel::named($reported)->map(static fn (ListedModel $model): string => $model->label());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function listCommand(): array
     {
         return ['sh', '-c', self::LIST_MODELS];

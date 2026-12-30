@@ -12,7 +12,7 @@ use Override;
 /**
  * An artifact was deleted.
  */
-final readonly class ArtifactDeleted implements ArtifactEvent, RecordDeletedEvent
+final readonly class ArtifactDeleted implements ArtifactHeaderEvent, RecordDeletedEvent
 {
     /**
      * @param  string  $artifactId

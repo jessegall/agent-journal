@@ -101,6 +101,51 @@ final class ContextReportTest extends EngineTestCase
         $this->assertSame([50, 80, 90], $reminders);
     }
 
+    #[TestWith([Claude\TerminalDriver::class, 'claude-sonnet-5-6'])]
+    #[TestWith([Codex\TerminalDriver::class, 'gpt-6.2-sol'])]
+    public function test_the_hook_names_the_model_that_did_the_newest_work(string $driver, string $model): void
+    {
+        $this->folder = sys_get_temp_dir().'/context-report-'.Str::random(8);
+        File::ensureDirectoryExists($this->folder);
+        $provider = new ($driver::provider())();
+        $isClaude = $provider instanceof Claude\ClaudeAccountProvider;
+        $record = $isClaude ? self::claudeModels('claude-opus-5-6', $model, '<synthetic>') : self::codexModels('gpt-6-luna', $model);
+        File::put("{$this->folder}/transcript.jsonl", $record);
+
+        $payload = $this->relayed("{$provider->files()->resourceFolder()}/context-usage.jq", $provider->key(), 0);
+
+        File::deleteDirectory($this->folder);
+
+        $this->assertSame($model, $payload['journal_answering_model']);
+    }
+
+    /**
+     * Claude's transcript with one answer of each model, in order.
+     */
+    private static function claudeModels(string ...$models): string
+    {
+        $lines = array_map(static fn (string $model, int $number): string => json_encode([
+            'type' => 'assistant',
+            'uuid' => "line-{$number}",
+            'message' => ['id' => "answer-{$number}", 'model' => $model, 'content' => []],
+        ], JSON_THROW_ON_ERROR), $models, array_keys($models));
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * Codex's rollout with one turn of each model, in order.
+     */
+    private static function codexModels(string ...$models): string
+    {
+        $lines = array_map(static fn (string $model): string => json_encode([
+            'type' => 'turn_context',
+            'payload' => ['model' => $model],
+        ], JSON_THROW_ON_ERROR), $models);
+
+        return implode("\n", $lines)."\n";
+    }
+
     /**
      * What the hook script of the driver sends the journal after a tool, while the context holds this many tokens.
      *

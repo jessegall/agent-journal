@@ -73,6 +73,14 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a named dispatch whose parent has no saved run to start from.
+     */
+    public static function noRunHistory(): self
+    {
+        return new self('delegation.no_run_history', __('delegation.refused.no_run_history'));
+    }
+
+    /**
      * Refuses a start the agent's own profile does not allow, with the reason and what to do.
      */
     public static function byProfile(string $reason): self

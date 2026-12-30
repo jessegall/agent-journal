@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import QuestionReader from "../reader/QuestionReader.vue";
 import type { ChatQuestionPage } from "@generated/types/questions";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * The panel beside a chat that reads one question put in it and answers it.
@@ -8,7 +9,7 @@ import type { ChatQuestionPage } from "@generated/types/questions";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<ChatQuestionPage, "record" | "question">>();
+const props = defineProps<RecordParts & Pick<ChatQuestionPage, "record" | "question">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -16,5 +17,5 @@ defineOptions({
 </script>
 
 <template>
-    <QuestionReader :reader="record" :question="question" />
+    <QuestionReader :reader="record" v-bind="partsOf(props)" :question="question" />
 </template>

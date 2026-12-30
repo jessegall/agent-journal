@@ -11,6 +11,7 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Dto\Audience;
 use App\Enums\Icon;
 use App\Http\Data\ListLandingData;
 use App\Http\Data\PageActionData;
@@ -79,6 +80,33 @@ final class ArtifactsIndexPage extends ListPageLayout
     }
 
     /**
+     * An artifact stays with whoever made it.
+     */
+    #[Override]
+    protected function hasTransfers(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Nothing changes the landing page, as there is none.
+     */
+    #[Override]
+    protected function landingReloadSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * Those of the chosen group and the viewer, who finds an artifact once it is shared with them.
+     */
+    #[Override]
+    protected function shareAudiences(): array
+    {
+        return [...parent::shareAudiences(), Audience::ofActor($this->viewer->actor()->actorId())];
+    }
+
+    /**
      * The artifacts of everybody stand in one list, with who made each in a column.
      */
     #[Override]
@@ -121,6 +149,15 @@ final class ArtifactsIndexPage extends ListPageLayout
     protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(Icon::Layers, __('artifacts.empty_notice.title'), __('artifacts.empty_notice.text'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function hasCards(): bool
+    {
+        return false;
     }
 
     /**

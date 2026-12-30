@@ -25,10 +25,12 @@ use App\Http\Dialogs\AgentFilesDialog;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentSwitchReader;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentFactWriter;
+use Illuminate\Container\Container;
 
 /**
  * An agent as the reader beside its list shows it, built from the model.
@@ -45,7 +47,11 @@ final class AgentReaderData extends RecordReaderData
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withField(__('agents.reader.runs_on'), AgentFactWriter::lineOf($agent->asResource()))
-            ->withSettings([...self::settingsOf($agent->asResource()), ...self::tasksSwitchOf($agent)]);
+            ->withSettings([
+                ...self::settingsOf($agent->asResource()),
+                ...self::tasksSwitchOf($agent),
+                ...self::startSwitchesOf($agent->asResource()),
+            ]);
 
         // A native child is only shown, as its parent's driver runs it.
         if ($agent->isNative()) {
@@ -171,6 +177,24 @@ final class AgentReaderData extends RecordReaderData
             'choices' => $choices,
             'isSwitch' => true,
         ])];
+    }
+
+    /**
+     * The switch for starting agents, with the settings that count while it is on.
+     *
+     * @return list<ReaderSettingData>
+     */
+    private static function startSwitchesOf(AgentContract $agent): array
+    {
+        $reader = Container::getInstance()->make(AgentSwitchReader::class);
+
+        foreach ($reader->switchesOf($agent) as $switches) {
+            $below = $switches->isStarting ? $switches->whileStarting : [];
+
+            return [$switches->starting, ...$below, ...$switches->apart];
+        }
+
+        return [];
     }
 
     /**

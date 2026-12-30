@@ -6,6 +6,7 @@ namespace Domain\Projects\Commands\EndProjectCheckout;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Jobs\UndockEndedCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -19,15 +20,21 @@ final readonly class EndProjectCheckoutHandler extends CommandHandler
      *
      * @param  EndProjectCheckoutCommand  $command
      * @param  Project  $project
-     * @return Generator<int, UndockEndedCheckout, mixed, ProjectCheckout>
+     * @return Generator<int, UndockEndedCheckout|RemoveAbandonedWorktree, mixed, ProjectCheckout>
      */
     public function handle(EndProjectCheckoutCommand $command, Project $project): Generator
     {
         $checkout = $project->getCheckout($command->checkoutId);
 
-        $checkout->end($project);
+        if ($checkout->isActive()) {
+            $checkout->end($project);
 
-        yield new UndockEndedCheckout($checkout->id);
+            yield new UndockEndedCheckout($checkout->id);
+        }
+
+        if ($checkout->isUnusedWorktree()) {
+            yield RemoveAbandonedWorktree::of($checkout->asResource());
+        }
 
         return $checkout;
     }

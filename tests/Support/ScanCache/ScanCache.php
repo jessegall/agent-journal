@@ -777,6 +777,16 @@ final class ScanCache
     }
 
     /**
+     * The code already read for a file, when it is still held.
+     *
+     * @return Option<string>
+     */
+    public static function cachedCode(string $file): Option
+    {
+        return isset(self::$codes[$file]) ? new Some(self::$codes[$file]) : new None();
+    }
+
+    /**
      * The file a scan judges, counted once however many scans judge it.
      */
     private static function parsedFile(string $path, string $code): ParsedFile

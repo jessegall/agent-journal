@@ -8,10 +8,10 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
+use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordNameData;
-use App\Http\Menus\Data\MenuReferenceData;
 
 /**
  * Builds a EditorTextData one value at a time; written by data-builder, do not edit by hand.
@@ -75,17 +75,6 @@ final class EditorTextDataBuilding extends ValueBuilding
     public function titleName(string $titleName): self
     {
         return $this->with('titleName', $titleName);
-    }
-
-    /**
-     * The builder with the title limit set.
-     *
-     * @param  Option<int>|int  $titleLimit
-     * @return self
-     */
-    public function titleLimit(mixed $titleLimit): self
-    {
-        return $this->with('titleLimit', $titleLimit);
     }
 
     /**
@@ -155,28 +144,6 @@ final class EditorTextDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the files href set.
-     *
-     * @param  Option<string>|string  $filesHref
-     * @return self
-     */
-    public function filesHref(mixed $filesHref): self
-    {
-        return $this->with('filesHref', $filesHref);
-    }
-
-    /**
-     * The builder with the context menu set.
-     *
-     * @param  Option<MenuReferenceData>|MenuReferenceData  $contextMenu
-     * @return self
-     */
-    public function contextMenu(mixed $contextMenu): self
-    {
-        return $this->with('contextMenu', $contextMenu);
-    }
-
-    /**
      * The builder with the primary action set.
      *
      * @param  Option<PageActionData>|PageActionData  $primaryAction
@@ -185,17 +152,6 @@ final class EditorTextDataBuilding extends ValueBuilding
     public function primaryAction(mixed $primaryAction): self
     {
         return $this->with('primaryAction', $primaryAction);
-    }
-
-    /**
-     * The builder with the placeholders set.
-     *
-     * @param  array<string, string>  $placeholders
-     * @return self
-     */
-    public function placeholders(array $placeholders): self
-    {
-        return $this->with('placeholders', $placeholders);
     }
 
     /**
@@ -221,14 +177,14 @@ final class EditorTextDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the is title fixed set.
+     * The builder with the fields set.
      *
-     * @param  bool  $isTitleFixed
+     * @param  EditorFieldsData  $fields
      * @return self
      */
-    public function isTitleFixed(bool $isTitleFixed): self
+    public function fields(EditorFieldsData $fields): self
     {
-        return $this->with('isTitleFixed', $isTitleFixed);
+        return $this->with('fields', $fields);
     }
 
     /**

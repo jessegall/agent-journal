@@ -41,7 +41,10 @@ final class AppServerRun extends JsonLinesRun
 
         $this->writeJson($this->threadRequestOf($start));
 
-        $this->sessionId = $this->responseTo(AppServerRequest::THREAD_ID)->threadId();
+        $thread = $this->responseTo(AppServerRequest::THREAD_ID);
+        $this->sessionId = $thread->threadId();
+
+        $thread->runningModel()->forAll($this->events->nameModel(...));
 
         return $this->sessionId->isDefined();
     }
@@ -126,6 +129,8 @@ final class AppServerRun extends JsonLinesRun
             if ($message->isOfOtherThread($this->sessionId())) {
                 continue;
             }
+
+            $message->runningModel()->forAll($this->events->nameModel(...));
 
             if ($message->isTokenUsage()) {
                 $this->notifyThreadTokens($message);

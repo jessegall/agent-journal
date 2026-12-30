@@ -15,6 +15,7 @@ use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Events\AutomationDraftsEvent;
 use Domain\Automation\Models\AutomationDraft;
 use Override;
 
@@ -23,7 +24,7 @@ use Override;
  * from its integrations, so only the drafts changed last are looked at.
  */
 #[ForRecord(AutomationDraft::class)]
-#[ReloadSignal(AutomationDraftEvent::class)]
+#[ReloadSignal(AutomationDraftEvent::class, AutomationDraftsEvent::class)]
 #[ReadsWholeTable('drafts of automations waiting for a user are few and soon gone', ['automation_drafts'])]
 final readonly class WaitingDraftSource implements WaitingRecordSource
 {

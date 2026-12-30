@@ -242,7 +242,7 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'tasks, another one changes' => ['chats.tasks', 'changeTaskElsewhere', []];
         yield 'tasks, another command' => ['chats.tasks', 'runCommandElsewhere', []];
         yield 'tasks, a command here' => ['chats.tasks', 'runCommandHere', []];
-        yield 'a task, it changes' => ['chats.tasks.show', 'changeTaskHere', [...$shown, 'record', 'timeline']];
+        yield 'a task, it changes' => ['chats.tasks.show', 'changeTaskHere', [...$shown, 'record', 'recordActions', 'recordSettings', 'timeline']];
         yield 'a task, another one changes' => ['chats.tasks.show', 'changeTaskElsewhere', []];
         yield 'questions, another one is asked' => ['chats.questions', 'createQuestionElsewhere', []];
         yield 'documents, another one is written' => ['chats.documents', 'writeDocumentElsewhere', []];

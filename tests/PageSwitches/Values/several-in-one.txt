@@ -1,77 +1,32 @@
-AccountsPageLayout.accounts
-AgentMessagesPage.agentMessages
-AgentShowPageLayout.reader
-AppContextData.health
-ArtifactCommentsPage.comments
-ArtifactPageLayout.head
-ArtifactPageLayout.line
-ArtifactVersionsPage.versions
-AutomationDraftPage.draft
-BookPageEditPage.text
-BookPageHistoryPage.versions
-BookPageLayout.record
-BookPageRevisionPage.versions
-ChatNewPage.form
-ChatNewPage.layout
-ChatPageLayout.agentBar
-ChatPageLayout.agentMenu
-ChatPageLayout.agentStarts
-ChatPageLayout.cardBadges
-ChatPageLayout.cardContents.automations.automations
-ChatPageLayout.cardContents.integrations.integrations
-ChatPageLayout.conversation
-ChatPageLayout.layout
-ChatPlanPage.phases
-ChatProcessPage.process
-ChatRecordPanelPageLayout.record
-ChatRecordsPanelPageLayout.items
-CommentShowPage.reader
-DocumentDetailsPage.details
-DocumentHistoryPage.versions
-DocumentRevisionPage.versions
-EditorPageLayout.text
-ExtensionVersionSettingsPage.look
-ExtensionsSettingsPage.extensions
-HealthMeasurePage.healthMeasure
-HealthPageLayout.healthMeasures
-ImageShowPage.image
-InboxShowPage.reader
-InstructionDetailsPage.details
-InstructionHistoryPage.versions
-InstructionRevisionPage.versions
-ListPageLayout.landing
-ListPageLayout.results
-MemoryShowPage.reader
-NoteShowPage.reader
-NotificationShowPage.reader
-PlanShowPage.phases
-PlanShowPage.reader
-ProfileNewPage.newProfile
-ProfileShowPageLayout.profile
-ProfileShowPageLayout.reader
-ProjectShowPage.copySettings
-ProjectShowPage.reader
-ProjectShowPage.sections
-QuestionShowPage.reader
-ScriptChatPage.agentBar
-ScriptChatPage.agentMenu
-ScriptChatPage.agentStarts
-ScriptChatPage.conversation
-ScriptPanelPageLayout.compilation
-ScriptPanelPageLayout.reader
-ScriptPanelPageLayout.script
-ScriptStorePage.store
-SecretShowPage.reader
-SettingsPage.setups
-SettingsPage.version
-SkillDetailsPage.details
-SkillHistoryPage.versions
-SkillRevisionPage.versions
-StartedAgentActivityPage.childActivity
-StartedAgentChatPage.childMessages
-StartedAgentPage.childOverview
-StartedAgentPageLayout.child
-SystemLogPageLayout.systemLog
-TagShowPage.reader
-TaskShowPage.reader
-TunnelsPage.tunnels
+AgentMessagesPage.agentMessages: under 200 bytes; only the messages are big, and one that stayed the same comes as its digest
+AppContextData.health: under 200 bytes; read again only when a warning shows or goes
+ArtifactPageLayout.head: read again only when this one artifact gets another title or version
+ArtifactPageLayout.line: a new version changes nearly all of it; only another title brings the rest for nothing
+AutomationDraftPage.draft: one group of events for all of it, and only of this one draft; what is left to fill in decides which actions can be used
+AutomationShowPage.automationReader: one automation has one group of events; its chat, its maker and its limits are a value of their own
+BookPageLayout.recordComments: a comment that stayed the same comes as its digest; the rest is the title and the address of the section
+ChatPageLayout.cardBadges: under 200 bytes; a number and a mark for each card
+ChatPageLayout.layout: a tab that stayed the same comes as its digest; the rest is the title and the words around the tabs
+ChatProcessPage.process: one command, read again only when it ends or is stopped
+ChatRecordPanelPageLayout.record: one record has one group of events, so its title and its text are read together
+HasConversation.agentBar: under 200 bytes; one line on what the agent does
+HasConversation.agentMenu: read again when somebody changes the agent, its model or its members, never while it works
+HasConversation.conversation: read again when a chat gets a name or is archived, never for a message
+HasNewProfileForm.newProfile: the start of a form nobody saved yet, read again only when a profile or an image changes meanwhile
+HasProfileForm.profile: one profile has one group of events; what follows others is a value of its own
+HasStartedAgentOverview.childOverview: under 200 bytes; a task or a step that stayed the same comes as its digest
+HealthMeasurePage.healthMeasure: each measurement changes the points, which are nearly all of it; only Ignore and Watch again bring them for nothing
+ImageShowPage.image: under 200 bytes; one image has one group of events
+ListPageLayout.results: a row that stayed the same comes as its digest; what comes along is the rest of the row that changed
+MemoryShowPage.reader: under 200 bytes; one memory has one group of events
+NoteShowPage.reader: one note has one group of events, so its title and its text are read together
+PlanShowPage.reader: under 200 bytes; one plan has one group of events
+ProfileShowPageLayout.reader: under 200 bytes; one profile has one group of events
+ProjectShowPage.copySettings: read again only when somebody saves these settings or links a folder
+ProjectShowPage.sections: each domain adds its part to the one page that is read; a row that stayed the same comes as its digest
+QuestionShowPage.reader: under 200 bytes; one question has one group of events
+SendsRecordParts.recordComments: a comment that stayed the same comes as its digest; the rest is the address and the fields of the section
+SettingsPage.version: one status of the updater, which also decides whether Update now can be used
+StartedAgentPageLayout.child: read again when the agent starts, waits, ends or changes, never at its steps
+TagShowPage.reader: under 200 bytes; one tag has one group of events
+TaskShowPage.reader: one task has one group of events, so its title and its text are read together

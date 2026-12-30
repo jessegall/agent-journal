@@ -125,6 +125,7 @@ final readonly class ChatApi implements Contracts\ChatApi
         Option $place = new None(),
         Option $project = new None(),
         Option $profile = new None(),
+        Option $workspace = new None(),
     ): StartedChatData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
@@ -135,6 +136,7 @@ final readonly class ChatApi implements Contracts\ChatApi
             message: $message->map(FirstMessageData::new(?, $files)),
             place: $place,
             choices: NewAgentChoices::chosenProfile($profile),
+            workspace: $workspace,
         ));
     }
 

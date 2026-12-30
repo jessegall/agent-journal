@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
+use Domain\Artifacts\Events\ArtifactScreensMade;
+use Domain\Artifacts\Events\ArtifactScreensRemade;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Models\ArtifactScreen;
@@ -17,6 +19,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -171,6 +174,35 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertSame(ArtifactScreen::TRY_LIMIT, $claims);
         $this->assertSame(ScreenState::NotShown, $screen->state);
         $this->assertSame(ScreenFault::KeptFailing->value, $screen->reason->get());
+    }
+
+    public function test_a_screen_given_up_while_it_is_made_again_tells_the_open_page(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->publishScreens($agent, $id, 0, ['home']);
+
+        Queue::fake();
+        $raised = [];
+
+        foreach ([ArtifactScreensMade::class, ArtifactScreensRemade::class] as $event) {
+            Event::listen($event, static function (object $seen) use (&$raised): void {
+                $raised[] = $seen::class;
+            });
+        }
+
+        $this->assertTrue(ArtifactScreen::query()->sole()->makeAnew());
+
+        for ($round = 0; $round < ArtifactScreen::TRY_LIMIT; $round++) {
+            ArtifactScreen::claim($agent->actorId(), "01aaaaaaaaaaaaaaaaaaaaaaa{$round}", 10);
+
+            $this->travel(4)->minutes();
+
+            $this->app->call([new ResumeStillScreens(), 'handle']);
+        }
+
+        $this->assertSame([ScreenState::NotShown], $this->states());
+        $this->assertSame([ArtifactScreensRemade::class], $raised);
     }
 
     public function test_a_screen_the_writer_refuses_is_remembered_and_starts_no_second_container(): void

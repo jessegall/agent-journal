@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Http\Requests;
+namespace Acme\TestLibrary\Shelves\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
 

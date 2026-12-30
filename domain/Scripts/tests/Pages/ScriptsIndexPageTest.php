@@ -33,7 +33,7 @@ final class ScriptsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.0.line', __('scripts.landing.way_line'))
+            ->where('landingCards.0.line', __('scripts.landing.way_line'))
             ->where('frame.actions.primary.href', route('scripts.new')));
     }
 }

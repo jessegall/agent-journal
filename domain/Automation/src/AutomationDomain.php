@@ -22,6 +22,7 @@ use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftComman
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
+use Domain\Automation\Commands\DeleteDraftsInPlace\DeleteDraftsInPlaceCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
@@ -129,6 +130,7 @@ use Override;
         RunAutomationDraftCommand::class,
         TurnOnAutomationDraftCommand::class,
         DeleteAutomationDraftCommand::class,
+        DeleteDraftsInPlaceCommand::class,
         AskForAutomationCommand::class,
         HandAutomationDraftCommand::class,
     ],

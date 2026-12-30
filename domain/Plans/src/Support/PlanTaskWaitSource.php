@@ -48,7 +48,10 @@ final readonly class PlanTaskWaitSource implements TaskWaitSource
     {
         $options = [];
 
-        foreach (Plan::query()->whereNotIn('status', ['completed', 'cancelled'])->latest()->limit(self::CHOICES_LIMIT)->get() as $record) {
+        $open = array_filter(PlanStatus::cases(), static fn (PlanStatus $status): bool => ! $status->isEnded());
+        $plans = Plan::query()->withStatuses(...$open)->latest()->limit(self::CHOICES_LIMIT)->get();
+
+        foreach ($plans as $record) {
             $options[] = CreationOptionData::from([
                 'value' => "plan:{$record->id}",
                 'label' => "{$record->number} {$record->title}",

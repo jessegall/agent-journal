@@ -29,7 +29,7 @@ trait StartsFolderChildren
      *
      * @return array{AgentResource, string}
      */
-    private function childWithRun(): array
+    private function childWithRun(string $folder = self::FOLDER): array
     {
         $parent = $this->terminalAgent();
         $child = $this->terminalAgent();
@@ -48,7 +48,7 @@ trait StartsFolderChildren
             $inbox->id,
             DriverRun::hashOf('token'),
             $child->driver,
-            workingFolder: new Some(self::FOLDER),
+            workingFolder: new Some($folder),
         ));
 
         return [$child, DriverRun::query()->where('actor_id', $child->actorId())->sole()->id];

@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\Extension;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 
 /**
  * The folder that names a domain, read from its class name: <Name> for Domain\<Name>\..., Core/<Name> for a core
- * domain's Domain\Core\<Name>\... and <Extension>/<Name> for <Extension>\<Name>\... of an extension of several domains,
- * which the class <Extension>\<Extension>Extension lists.
+ * domain's Domain\Core\<Name>\... and <Extension>/<Name> for <root><Name>\... of an extension of several domains, whose
+ * root ExtensionRoot reads.
  */
 final class DomainFolder
 {
@@ -21,11 +20,6 @@ final class DomainFolder
      * The namespace every domain stands in.
      */
     private const string DOMAIN_NAMESPACE = 'Domain\\';
-
-    /**
-     * The fewest separators in the class of a domain of such an extension, so the extension's own class is none.
-     */
-    private const int EXTENSION_DOMAIN_SEPARATORS = 2;
 
     /**
      * The namespace segment that puts a domain under domain/Core.
@@ -37,11 +31,11 @@ final class DomainFolder
      */
     public static function of(string $class): string
     {
-        $segments = explode('\\', $class);
-
-        if (self::isOfExtension($class)) {
-            return $segments[0].'/'.$segments[1];
+        foreach (self::rootOfDomainClass($class) as $root) {
+            return $root->name.'/'.$root->domainOf($class);
         }
+
+        $segments = explode('\\', $class);
 
         if ($segments[1] === self::CORE) {
             return self::CORE.'/'.$segments[2];
@@ -78,10 +72,8 @@ final class DomainFolder
      */
     public static function nameOf(string $class): string
     {
-        if (self::isOfExtension($class)) {
-            [$extension, $domain] = explode('\\', $class);
-
-            return $extension.$domain;
+        foreach (self::rootOfDomainClass($class) as $root) {
+            return $root->name.$root->domainOf($class);
         }
 
         return basename(self::of($class));
@@ -121,23 +113,11 @@ final class DomainFolder
      */
     public static function extensionNameOf(string $class): string
     {
-        if (self::isOfExtension($class)) {
-            return explode('\\', $class)[0];
+        foreach (self::rootOfDomainClass($class) as $root) {
+            return $root->name;
         }
 
         return self::nameOf($class);
-    }
-
-    /**
-     * The class that lists the domains of the extension the class belongs to.
-     *
-     * @param  string  $class  of a domain of an extension of several
-     */
-    public static function extensionClassOf(string $class): string
-    {
-        $extension = explode('\\', $class)[0];
-
-        return "{$extension}\\{$extension}Extension";
     }
 
     /**
@@ -157,19 +137,17 @@ final class DomainFolder
             return self::nameOf($class);
         }
 
-        [$extension, $domain] = explode('\\', $class);
+        $root = ExtensionRoot::ofDomainClass($class);
 
-        return $extension.$domain;
+        return $root->name.$root->domainOf($class);
     }
 
     /**
-     * Whether the first part of the class's name is that of an extension of several domains.
+     * Whether the class or namespace stands in an extension of several domains.
      */
     public static function isInExtension(string $class): bool
     {
-        $extension = self::extensionClassOf($class);
-
-        return is_subclass_of($extension, Extension::class);
+        return ExtensionRoot::find($class)->isDefined();
     }
 
     /**
@@ -177,6 +155,17 @@ final class DomainFolder
      */
     public static function isOfExtension(string $class): bool
     {
-        return substr_count($class, '\\') >= self::EXTENSION_DOMAIN_SEPARATORS && self::isInExtension($class);
+        return self::rootOfDomainClass($class)->isDefined();
+    }
+
+    /**
+     * The root of a class that stands in a domain of an extension of several, so neither in nor beside its root.
+     *
+     * @return Option<ExtensionRoot>
+     */
+    private static function rootOfDomainClass(string $class): Option
+    {
+        return ExtensionRoot::find($class)
+            ->filter(static fn (ExtensionRoot $root): bool => count($root->partsBelow($class)) > 1);
     }
 }

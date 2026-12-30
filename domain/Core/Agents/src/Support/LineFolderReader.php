@@ -18,9 +18,21 @@ use App\Engine\Shell\Scripts\ScriptPath;
 final class LineFolderReader
 {
     /**
-     * The command that moves the shell to another folder.
+     * The commands that move the shell to another folder.
      */
-    private const string CHANGE_FOLDER = 'cd';
+    private const array CHANGE_FOLDER = ['cd', 'pushd'];
+
+    /**
+     * The command that goes back to the folder before a pushd.
+     */
+    private const string GO_BACK = 'popd';
+
+    /**
+     * The folders a popd returns to.
+     *
+     * @var list<string>
+     */
+    private array $pushedFolders = [];
 
     /**
      * The folders the shell returns to, one for each parenthesis that is still open.
@@ -86,12 +98,24 @@ final class LineFolderReader
     }
 
     /**
-     * Moves to the folder a cd names; any other command leaves the shell where it stands.
+     * Moves to the folder a cd or pushd names, and back at a popd; any other command leaves the shell where it stands.
      */
     private function follow(CommandSegment $segment): void
     {
-        if ($segment->programName()->select(self::CHANGE_FOLDER)->isEmpty()) {
+        $program = $segment->programName()->getOrElse('');
+
+        if ($program === self::GO_BACK) {
+            $this->folder = array_pop($this->pushedFolders) ?? $this->folder;
+
             return;
+        }
+
+        if (! in_array($program, self::CHANGE_FOLDER, true)) {
+            return;
+        }
+
+        if ($program === 'pushd') {
+            $this->pushedFolders[] = $this->folder;
         }
 
         foreach (self::targetOf($segment) as $target) {

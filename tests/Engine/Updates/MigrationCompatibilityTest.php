@@ -46,6 +46,27 @@ final class MigrationCompatibilityTest extends EngineTestCase
         ];
     }
 
+    public function test_a_migration_that_says_why_the_old_version_can_go_on_beside_it_is_allowed(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            use App\Engine\Updates\Attributes\RunsBesideOldVersion;
+            use Illuminate\Database\Migrations\Migration;
+            use Illuminate\Support\Facades\DB;
+            return new %s class extends Migration {
+                public function up(): void {
+                    DB::statement('CREATE SCHEMA records');
+                }
+            };
+            PHP;
+        $marked = sprintf($source, "#[RunsBesideOldVersion('Only the new version reads it.')]");
+        $unmarked = sprintf($source, '');
+        $compatibility = app(MigrationCompatibility::class);
+
+        $this->assertTrue($compatibility->allowsOldVersion($marked));
+        $this->assertFalse($compatibility->allowsOldVersion($unmarked));
+    }
+
     #[DataProvider('tableChanges')]
     public function test_it_requires_proof_for_operations_on_existing_tables(
         string $change,

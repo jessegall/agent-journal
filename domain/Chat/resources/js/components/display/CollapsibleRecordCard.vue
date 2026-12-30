@@ -3,10 +3,10 @@ import { computed, provide } from "vue";
 import FoldingCard from "@components/display/FoldingCard.vue";
 import TextLink from "@components/text/TextLink.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { recordCardOpenKey } from "@shared/recordCardOpen";
 import { useCardAction } from "../../chatWriting";
 import type { RecordCardData } from "@generated/types/chat";
 import RecordCardValue from "./RecordCardValue.vue";
-import { recordCardOpenKey } from "./recordCardOpen";
 
 /**
  * A record's card in the chat, which folds to one line: its icon with its state, its kind, its title, which opens the

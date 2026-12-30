@@ -7,6 +7,14 @@ services:
             - "443:443"
         volumes:
             - web-certificates:/data
+        networks:
+            front-door:
+                gw_priority: 2
 
 volumes:
     web-certificates:
+
+networks:
+    # Give published ports a dual-stack gateway without replacing any of the journal's existing networks.
+    front-door:
+        enable_ipv6: ${JOURNAL_WEB_IPV6:-false}

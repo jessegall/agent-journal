@@ -41,13 +41,13 @@ final class ValuePartsTest extends EngineTestCase
         $this->assertSame(0, $parts->mostUnchangedBytes());
     }
 
-    public function test_only_what_changed_of_an_item_counts_and_the_other_items_came_for_nothing(): void
+    public function test_an_item_that_changed_comes_whole_and_of_the_other_items_only_their_digest(): void
     {
         $before = [self::row('a', 'open'), self::row('b', 'open')];
         $change = ValueChange::between($before, [self::row('a', 'open'), self::row('b', 'done')]);
 
         $this->assertSame(['[]' => strlen('"done"')], $change->changed);
-        $this->assertGreaterThan(200, $change->bytesUnchanged());
+        $this->assertSame(25, $change->bytesUnchanged());
     }
 
     public function test_parts_that_never_change_together_are_several_values_however_small(): void
@@ -104,16 +104,16 @@ final class ValuePartsTest extends EngineTestCase
         ], $this->shown($parts));
     }
 
-    public function test_a_list_of_which_one_item_changed_asks_for_that_item_only(): void
+    public function test_an_item_with_much_beside_what_changed_is_too_big(): void
     {
-        $before = array_map(static fn (int $id): array => self::row("row-{$id}", 'open'), range(1, 10));
+        $menu = ['groups' => str_repeat('x', 1500)];
+        $before = [[...self::row('a', 'open'), 'menu' => $menu]];
         $parts = new ValueParts();
 
-        $after = [self::row('row-1', 'done'), ...array_slice($before, 1)];
+        $parts->add('a row is done', ValueChange::between($before, [[...self::row('a', 'done'), 'menu' => $menu]]));
 
-        $parts->add('a row is done', ValueChange::between($before, $after));
-
-        $this->assertStringContainsString('bring only the items that changed', $parts->describe('Page.rows', 200));
+        $this->assertStringContainsString('too much of it stays the same', $parts->describe('Page.rows', 200));
+        $this->assertTrue($parts->isSeveral(200));
     }
 
     public function test_counts_by_name_are_one_part_whatever_names_they_have(): void

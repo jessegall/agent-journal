@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DiffersPerPage;
 use Domain\Artifacts\Enums\ArtifactType;
-use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactChoiceEvent;
+use Domain\Artifacts\Events\ArtifactScreenEvent;
+use Domain\Artifacts\Events\ArtifactVersionEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Data\ArtifactSheetData;
 use Domain\Artifacts\Http\Data\SystemPageData;
@@ -32,7 +34,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     public LiveProp|ClosureLazy|ArtifactSheetData $sheet {
         get => $this->followed(
             fn (): ArtifactSheetData => $this->reader->sheetOf($this->request),
-            [ArtifactEvent::class],
+            $this->sheetSignals(),
         );
     }
 
@@ -49,7 +51,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $system {
-        get => $this->followed($this->readSystem(...), [ArtifactEvent::class]);
+        get => $this->followed($this->readSystem(...), $this->systemSignals());
     }
 
     /**
@@ -59,6 +61,34 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     public function component(): string
     {
         return 'artifacts/Show';
+    }
+
+    /**
+     * The events that change the screens: a newer version only on a page that stays on none.
+     *
+     * @return list<class-string>
+     */
+    private function sheetSignals(): array
+    {
+        if ($this->request->namesVersion()) {
+            return [ArtifactScreenEvent::class];
+        }
+
+        return [ArtifactScreenEvent::class, ArtifactVersionEvent::class];
+    }
+
+    /**
+     * The events that change the page of a design system; none for another artifact, which has no such page.
+     *
+     * @return list<class-string>
+     */
+    private function systemSignals(): array
+    {
+        if ($this->request->record()->type->isNot(ArtifactType::System) || $this->request->namesScreen()) {
+            return [];
+        }
+
+        return [ArtifactScreenEvent::class, ArtifactVersionEvent::class, ArtifactChoiceEvent::class];
     }
 
     /**

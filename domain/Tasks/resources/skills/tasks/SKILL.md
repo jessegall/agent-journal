@@ -23,4 +23,7 @@ required: true
 - Block with `tasks_update`: the status `blocked`, a `reason`, and `waitsFor`, `until` or `check`, a command your user
   approves first. It opens by itself
   once that happens, and you are told; without any of them only your user opens it.
+- Block only for what you cannot go on without. For somebody's answer, ask with `requestsAnswer` and put `message:<id>`
+  in `waitsFor`.
+- Built and only to be looked at, also after an install? Set it to testing, not to blocked.
 - A task that comes from messages names them: give `tasks_create` their ids in `messages`.

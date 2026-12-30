@@ -55,6 +55,22 @@ final class ChatStartRefused extends DomainRefusal
     }
 
     /**
+     * A separate copy needs a project to copy.
+     */
+    public static function worktreeNeedsProject(): self
+    {
+        return new self('chat_start.worktree_needs_project', __('chat.chat_start_refused.worktree_needs_project'));
+    }
+
+    /**
+     * A Git worktree prepared by the journal needs a server agent.
+     */
+    public static function worktreeNeedsServer(): self
+    {
+        return new self('chat_start.worktree_needs_server', __('chat.chat_start_refused.worktree_needs_server'));
+    }
+
+    /**
      * The refusal for a key that started a chat with other choices before.
      */
     public static function keyReused(): self

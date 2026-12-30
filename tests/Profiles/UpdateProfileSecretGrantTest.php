@@ -52,7 +52,7 @@ final class UpdateProfileSecretGrantTest extends EngineTestCase
         $this->assertSame([$owned->id], $access->chosenOf(ProfileSecretGrant::KEY));
 
         $page = $this->get(route('profiles.show', $profile->id))->assertOk();
-        $grants = array_column($page->inertiaProps('profile.choices.grants'), null, 'key');
+        $grants = array_column($page->inertiaProps('profileOptions.choices.grants'), null, 'key');
         $offered = array_column($grants[ProfileSecretGrant::KEY]['options'], 'label');
 
         $this->assertCount(Secret::CHOICE_LIMIT + 1, $offered);

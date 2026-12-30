@@ -17,6 +17,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use Tests\Support\ScanCache\NodeIndex;
@@ -36,11 +37,10 @@ final readonly class ClockJobCallReader
      */
     public static function callsIn(array $statements, Closure $isClockJob): array
     {
-        $variables = self::variablesIn($statements);
         $calls = [];
 
         foreach (self::callsNamed($statements, 'handle') as $call) {
-            if (self::isOnClockJob($call->var, $variables, $isClockJob)) {
+            if (self::isOnClockJob($call->var, self::variablesAt($statements, $call), $isClockJob)) {
                 $calls[] = $call;
             }
         }
@@ -57,7 +57,6 @@ final readonly class ClockJobCallReader
      */
     public static function handedCallsIn(array $statements, Closure $isClockJob): array
     {
-        $variables = self::variablesIn($statements);
         $calls = [];
 
         foreach (self::callsNamed($statements, 'call') as $call) {
@@ -69,7 +68,7 @@ final readonly class ClockJobCallReader
 
             $receiver = $callable->value->items[0] ?? null;
 
-            if ($receiver !== null && self::isOnClockJob($receiver->value, $variables, $isClockJob)) {
+            if ($receiver !== null && self::isOnClockJob($receiver->value, self::variablesAt($statements, $call), $isClockJob)) {
                 $calls[] = $call;
             }
         }
@@ -83,14 +82,53 @@ final readonly class ClockJobCallReader
      * @param  array<array-key, Stmt>  $statements
      * @return array<string, string>
      */
-    private static function variablesIn(array $statements): array
+    private static function variablesAt(array $statements, MethodCall $call): array
     {
         $variables = [];
+        $scopes = NodeIndex::findInstanceOf($statements, FunctionLike::class);
+        $scope = null;
 
-        foreach (NodeIndex::findInstanceOf($statements, Assign::class) as $assign) {
-            foreach (self::classMadeBy($assign->expr) as $class) {
-                if ($assign->var instanceof Variable && is_string($assign->var->name)) {
-                    $variables[$assign->var->name] = $class;
+        foreach ($scopes as $candidate) {
+            if ($candidate->getStartFilePos() <= $call->getStartFilePos()
+                && $candidate->getEndFilePos() >= $call->getEndFilePos()
+                && ($scope === null || $candidate->getStartFilePos() > $scope->getStartFilePos())) {
+                $scope = $candidate;
+            }
+        }
+
+        if ($scope === null) {
+            return [];
+        }
+
+        foreach ($scope->getStmts() ?? [] as $statement) {
+            if ($statement->getStartFilePos() >= $call->getStartFilePos()) {
+                break;
+            }
+
+            foreach (NodeIndex::findInstanceOf($statement, Assign::class) as $assign) {
+                if (! $assign->var instanceof Variable || ! is_string($assign->var->name)) {
+                    continue;
+                }
+
+                if ($assign->getStartFilePos() >= $call->getStartFilePos()) {
+                    continue;
+                }
+
+                $nested = array_any($scopes, static fn (FunctionLike $inner): bool => $inner !== $scope
+                    && $inner->getStartFilePos() > $scope->getStartFilePos()
+                    && $inner->getStartFilePos() <= $assign->getStartFilePos()
+                    && $inner->getEndFilePos() >= $assign->getEndFilePos());
+
+                if ($nested) {
+                    continue;
+                }
+
+                unset($variables[$assign->var->name]);
+
+                if ($statement instanceof Stmt\Expression && $statement->expr === $assign) {
+                    foreach (self::classMadeBy($assign->expr) as $class) {
+                        $variables[$assign->var->name] = $class;
+                    }
                 }
             }
         }

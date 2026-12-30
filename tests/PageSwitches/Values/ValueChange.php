@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches\Values;
 
+use App\Http\Middleware\LeaveOutShownItems;
+
 /**
  * What one happening changed in a value of a page: the parts that changed, and those that came along as they were. A
- * part is a field by its path, such as header.title, or a whole list, such as cards[].
+ * part is a field by its path, such as header.title, or a whole list, such as cards[]. An item of a list that stayed the
+ * same counts for the digest that comes in its place, and one that changed may come whole.
  */
 final class ValueChange
 {
@@ -16,6 +19,16 @@ final class ValueChange
     private const array ITEM_NAMES = ['id', 'key', 'reference', 'href', 'name', 'value'];
 
     /**
+     * The bytes that come in place of an item the browser shows already: its digest.
+     */
+    private const int DIGEST_BYTES = 25;
+
+    /**
+     * The most bytes that may stay the same in an item that changed, as such an item comes whole.
+     */
+    private const int MOST_BYTES_OF_ITEM = 1000;
+
+    /**
      * The bytes of each part that changed; of a list, those of the items that did.
      *
      * @var array<string, int>
@@ -23,7 +36,7 @@ final class ValueChange
     public private(set) array $changed = [];
 
     /**
-     * The bytes of each part that stayed the same; of a list, those of the items that did.
+     * The bytes of each part that stayed the same and came along; of a list, those that came for the items that did.
      *
      * @var array<string, int>
      */
@@ -74,7 +87,9 @@ final class ValueChange
         }
 
         if (self::isItems($before) && self::isItems($after)) {
-            $this->compareItems("{$path}[]", self::itemsByName($before), self::itemsByName($after));
+            $isList = array_is_list($after);
+
+            $this->compareItems("{$path}[]", self::itemsByName($before), self::itemsByName($after), $isList);
 
             return;
         }
@@ -88,12 +103,13 @@ final class ValueChange
      * @param  string  $path
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
+     * @param  bool  $isList  whether the server leaves out the items the browser shows, which it does of a list alone
      */
-    private function compareItems(string $path, array $before, array $after): void
+    private function compareItems(string $path, array $before, array $after, bool $isList): void
     {
         foreach ($after as $name => $item) {
             if (array_key_exists($name, $before)) {
-                $this->compareItem($path, $before[$name], $item);
+                $this->compareItem($path, $before[$name], $item, $isList);
             } else {
                 $this->note($path, false, $item);
             }
@@ -107,17 +123,39 @@ final class ValueChange
     /**
      * Notes how much of an item changed, when it changed at all.
      */
-    private function compareItem(string $path, mixed $before, mixed $after): void
+    private function compareItem(string $path, mixed $before, mixed $after, bool $isList): void
     {
         if ($before === $after) {
-            $this->note($path, true, $after);
+            $bytes = $isList ? self::bytesOfShown($after) : self::bytesOf($after);
+            $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + $bytes;
 
             return;
         }
 
         $change = self::between($before, $after);
+        $bytesUnchanged = array_sum($change->unchanged);
+        $isWithinItem = $bytesUnchanged <= self::MOST_BYTES_OF_ITEM;
+
         $this->changed[$path] = ($this->changed[$path] ?? 0) + array_sum($change->changed);
-        $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + array_sum($change->unchanged);
+        $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + ($isWithinItem ? 0 : $bytesUnchanged);
+    }
+
+    /**
+     * The bytes that come for an item the browser shows already.
+     */
+    private static function bytesOfShown(mixed $item): int
+    {
+        $bytes = self::bytesOf($item);
+
+        return $bytes < LeaveOutShownItems::LEAST_BYTES ? $bytes : self::DIGEST_BYTES;
+    }
+
+    /**
+     * The bytes the content takes.
+     */
+    private static function bytesOf(mixed $content): int
+    {
+        return strlen((string) json_encode($content));
     }
 
     /**
@@ -125,7 +163,7 @@ final class ValueChange
      */
     private function note(string $path, bool $isSame, mixed $content): void
     {
-        $bytes = strlen((string) json_encode($content));
+        $bytes = self::bytesOf($content);
 
         if ($isSame) {
             $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + $bytes;

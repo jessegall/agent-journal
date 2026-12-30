@@ -72,6 +72,74 @@
       "create",
       "secret",
       "generic",
+      "journal-viewer",
+      "@ANY@"
+    ],
+    "output": "secret/journal-viewer created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "delete",
+      "secret",
+      "--ignore-not-found",
+      "journal-viewer-door",
+      "journal-viewer-link"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-viewer-door",
+      "@ANY@",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "secret/journal-viewer-door created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-viewer-link",
+      "@ANY@",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "secret/journal-viewer-link created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "create",
+      "secret",
+      "generic",
       "journal-credentials",
       "@ANY@"
     ],

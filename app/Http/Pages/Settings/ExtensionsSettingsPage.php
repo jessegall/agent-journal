@@ -12,6 +12,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\ExtensionFetchData;
+use App\Http\Data\ExtensionFieldData;
 use App\Http\Data\ExtensionListData;
 use App\Http\Layouts\Settings\ExtensionsPageLayout;
 use App\Http\Middleware\OwnerGuard;
@@ -20,6 +22,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,15 +34,28 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ExtensionsSettingsPage extends ExtensionsPageLayout
 {
     /**
-     * The list, read again as an extension, an update or a switch changes.
+     * The rows, read again as an extension, an update or a switch changes.
      */
     #[DataResolver(ExtensionListDataResolver::class, reloadSignals: [
         ExtensionEvent::class,
-        ExtensionLookupEvent::class,
         UpdateEvent::class,
         DomainSwitchEvent::class,
     ])]
     public LiveProp|ExtensionListData $extensions;
+
+    /**
+     * How the viewer's last look at a link stands, read again as it goes on; none when they asked for none lately.
+     *
+     * @var LiveProp|Option<ExtensionFetchData>
+     */
+    #[DataResolver(ExtensionFetchDataResolver::class, reloadSignals: [ExtensionLookupEvent::class])]
+    public LiveProp|Option $extensionFetch;
+
+    /**
+     * The field a link is pasted in.
+     */
+    #[DataResolver(ExtensionFieldDataResolver::class)]
+    public ClosureLazy|ExtensionFieldData $extensionField;
 
     /**
      * {@inheritDoc}

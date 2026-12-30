@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TaskReader from "../reader/TaskReader.vue";
 import type { ChatTaskPage } from "@generated/types/tasks";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * The panel beside a chat that reads one task of it, with its log.
@@ -8,7 +9,7 @@ import type { ChatTaskPage } from "@generated/types/tasks";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<ChatTaskPage, "record" | "messages" | "timeline">>();
+const props = defineProps<RecordParts & Pick<ChatTaskPage, "record" | "messages" | "timeline">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -16,5 +17,5 @@ defineOptions({
 </script>
 
 <template>
-    <TaskReader :reader="record" :messages="messages" :timeline="timeline" />
+    <TaskReader :reader="record" v-bind="partsOf(props)" :messages="messages" :timeline="timeline" />
 </template>

@@ -7,10 +7,16 @@ namespace Domain\Plans;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Plans\Commands\AddPlannedPhases\AddPlannedPhasesCommand;
 use Domain\Plans\Commands\AddPlannedTasks\AddPlannedTasksCommand;
+use Domain\Plans\Commands\ApproveAhead\ApproveAheadCommand;
+use Domain\Plans\Commands\WithdrawApproval\WithdrawApprovalCommand;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
+use Domain\Plans\Dto\ApprovedAhead;
 use Domain\Plans\Dto\PlannedPlan;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Models\Plan;
@@ -40,10 +46,11 @@ final readonly class PlansApi implements Contracts\PlansApi
         string $projectId,
         array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract {
         $plan = new PlannedPlan($title, $brief, $projectId, $phases);
 
-        return $this->commands->dispatch(new WritePlanCommand($agentActorId, $plan, $approval));
+        return $this->commands->dispatch(new WritePlanCommand($agentActorId, $plan, $approval, $ahead));
     }
 
     /**
@@ -55,8 +62,9 @@ final readonly class PlansApi implements Contracts\PlansApi
         string $projectId,
         array $phases,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract {
-        return $this->commands->dispatch(new AddPlannedPhasesCommand($planId, $projectId, $phases, $approval));
+        return $this->commands->dispatch(new AddPlannedPhasesCommand($planId, $projectId, $phases, $approval, $ahead));
     }
 
     /**
@@ -69,8 +77,29 @@ final readonly class PlansApi implements Contracts\PlansApi
         string $projectId,
         array $tasks,
         PlanApproval $approval = PlanApproval::LeftToUser,
+        Option $ahead = new None(),
     ): PlanContract {
-        return $this->commands->dispatch(new AddPlannedTasksCommand($planId, $phaseId, $projectId, $tasks, $approval));
+        $command = new AddPlannedTasksCommand($planId, $phaseId, $projectId, $tasks, $approval, $ahead);
+
+        return $this->commands->dispatch($command);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function approveAhead(RecordReference $subject): string
+    {
+        return $this->commands->dispatch(new ApproveAheadCommand($subject))->id;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdrawApproval(string $approvalId): void
+    {
+        $this->commands->dispatch(new WithdrawApprovalCommand($approvalId));
     }
 
     /**

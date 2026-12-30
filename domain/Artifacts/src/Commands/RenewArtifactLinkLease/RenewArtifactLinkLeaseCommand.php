@@ -21,11 +21,13 @@ final readonly class RenewArtifactLinkLeaseCommand extends ArtifactCommand
      * @param  string  $rules  the writer as it is now
      * @param  int  $seconds  how long the lease runs from now
      * @param  int  $revision  the lease as it was before the address was read
+     * @param  string  $viewerBuild  the number of the viewer that may read under this lease
      */
     public function __construct(
         public LinkAddress $address,
         public string $rules,
         public int $seconds,
         public int $revision,
+        public string $viewerBuild,
     ) {}
 }

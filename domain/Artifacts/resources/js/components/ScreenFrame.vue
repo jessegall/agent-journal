@@ -4,7 +4,8 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import type { ScreenFrameData } from "@generated/types/artifacts";
 
 /**
- * A still screen in a frame that may do nothing. After Back or Forward the frame is put in place anew, as a browser may
+ * A still screen in a frame that may do nothing; contained, it is drawn small enough to fit whole into its room, takes
+ * no pointer and no focus, and a screen without a height gets the shape of the room. After Back or Forward the frame is put in place anew, as a browser may
  * then not count it as the journal's own.
  */
 
@@ -14,11 +15,15 @@ const props = defineProps<{
     frame: ScreenFrameData;
     fills?: boolean;
     isLazy?: boolean;
+    isContained?: boolean;
 }>();
 
 const emit = defineEmits<{
     load: [];
 }>();
+
+/** The height a contained screen without one is drawn at, by its width. */
+const CONTAINED_SHAPE = 3 / 4;
 
 // ----------[ State ]----------
 
@@ -30,11 +35,13 @@ const room = useElementSize(useTemplateRef<HTMLElement>("box"));
 
 // ----------[ Computed ]----------
 
+const height = computed(() => props.frame.height ?? (props.isContained ? props.frame.width * CONTAINED_SHAPE : null));
+
 /** Whether the screen keeps the size it was made for, which a design in full screen does not. */
-const isSized = computed(() => !props.fills && props.frame.height !== null);
+const isSized = computed(() => !props.fills && height.value !== null);
 
 /** Whether a design takes the whole room, in both directions. */
-const isStretched = computed(() => props.fills && props.frame.height !== null);
+const isStretched = computed(() => props.fills && height.value !== null);
 
 const src = computed(() => {
     const { address } = props.frame;
@@ -46,7 +53,15 @@ const src = computed(() => {
 const scale = computed(() => {
     const width = room.width.value;
 
-    return !isSized.value || width === 0 ? 1 : Math.min(1, width / props.frame.width);
+    if (!isSized.value || width === 0) return 1;
+
+    return Math.min(1, width / props.frame.width, heightScale.value);
+});
+
+const heightScale = computed(() => {
+    const tall = room.height.value;
+
+    return !props.isContained || tall === 0 || height.value === null ? 1 : tall / height.value;
 });
 
 // ----------[ Lifecycle ]----------
@@ -81,13 +96,17 @@ function wasReachedByHistory(): boolean {
 </script>
 
 <template>
-    <div ref="box" class="w-full min-w-0" :class="isSized ? '' : 'flex min-h-0 flex-1 justify-center'">
+    <div
+        ref="box"
+        class="w-full min-w-0"
+        :class="[isSized ? '' : 'flex min-h-0 flex-1 justify-center', isContained && 'pointer-events-none h-full']"
+    >
         <div
             class="overflow-hidden"
             :class="isSized ? 'mx-auto' : ['flex min-h-0', isStretched ? 'flex-1' : 'max-w-full']"
             :style="
-                isSized && frame.height !== null
-                    ? { width: `${frame.width * scale}px`, height: `${frame.height * scale}px` }
+                isSized && height !== null
+                    ? { width: `${frame.width * scale}px`, height: `${height * scale}px` }
                     : undefined
             "
         >
@@ -99,11 +118,12 @@ function wasReachedByHistory(): boolean {
                 :src="src"
                 :title="frame.title"
                 :width="frame.width"
-                :height="isSized && frame.height !== null ? frame.height : undefined"
+                :height="isSized && height !== null ? height : undefined"
+                :tabindex="isContained ? -1 : undefined"
                 class="block shrink-0 origin-top-left bg-white"
                 :class="[
                     isStretched ? 'h-full w-full' : 'border border-border-1',
-                    { 'h-full max-w-full': frame.height === null },
+                    { 'h-full max-w-full': height === null },
                 ]"
                 :style="scale === 1 ? undefined : { transform: `scale(${scale})` }"
                 data-screen-frame

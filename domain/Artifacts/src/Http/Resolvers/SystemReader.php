@@ -38,8 +38,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class SystemReader
 {
-    private const int MADE_LENGTH = 12;
-
     public function __construct(
         private ArtifactDisk $disk,
         private DesignSystemService $choosing,
@@ -215,10 +213,10 @@ final readonly class SystemReader
         }
 
         $version = min(array_map(static fn (ArtifactSystemChoice $choice): int => $choice->version, $choices));
-        $hasRules = array_all($choices, static fn (ArtifactSystemChoice $choice): bool => $choice->hasApprovedRules());
+        $isGiven = array_all($choices, static fn (ArtifactSystemChoice $choice): bool => $choice->hasApprovedRules());
         $given = __('artifacts.system.not_yet');
 
-        if ($hasRules) {
+        if ($isGiven) {
             $given = __('artifacts.page.version', ['version' => $version]);
         }
 
@@ -227,9 +225,9 @@ final readonly class SystemReader
                 __('artifacts.system.gets_values'),
                 __('artifacts.system.gets_values_detail'),
                 $given,
-                $hasRules,
+                $isGiven,
             ),
-            new SystemGetData(__('artifacts.system.gets_rules'), __('artifacts.system.gets_rules_detail'), $given, $hasRules),
+            new SystemGetData(__('artifacts.system.gets_rules'), __('artifacts.system.gets_rules_detail'), $given, $isGiven),
         ];
     }
 
@@ -300,7 +298,7 @@ final readonly class SystemReader
         $isShown = $screen->state->is(ScreenState::Shown);
 
         $frame = Option::when($isShown, fn (): ScreenFrameData => new ScreenFrameData(
-            $this->addressOf($screen),
+            $this->urls->route('artifacts.screens.show', $screen->id, absolute: false).$screen->madeQuery(),
             $screen->title,
             $screen->width,
             Option::when($screen->height > 0, static fn (): int => $screen->height),
@@ -317,21 +315,6 @@ final readonly class SystemReader
             : __('artifacts.screen.not_shown'));
 
         return new SystemPartData($screen->title, $href, $frame, $line);
-    }
-
-    /**
-     * @param  ArtifactScreen  $screen
-     * @return string
-     */
-    private function addressOf(ArtifactScreen $screen): string
-    {
-        $address = $this->urls->route('artifacts.screens.show', $screen->id, absolute: false);
-
-        foreach ($screen->file_digest as $digest) {
-            $address .= '?made='.substr($digest, 0, self::MADE_LENGTH);
-        }
-
-        return $address;
     }
 
     /**

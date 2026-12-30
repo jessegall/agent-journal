@@ -4,7 +4,13 @@ import { computed, onMounted, onUnmounted, watch } from "vue";
 import TextChanges from "@components/editor/TextChanges.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
-import type { EditorTextData, EditorVersionData, ReadingArticleData, RecordReaderData } from "@generated/types/core";
+import type {
+    EditorFieldsData,
+    EditorTextData,
+    EditorVersionData,
+    ReaderAdditionData,
+    ReadingArticleData,
+} from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
@@ -26,8 +32,9 @@ import PlannedPageActions from "../../components/page/PlannedPageActions.vue";
 const props = defineProps<{
     article: ReadingArticleData;
     pageState: BookPageStateData;
-    record: RecordReaderData;
+    recordComments: ReaderAdditionData;
     text?: EditorTextData;
+    textFields?: EditorFieldsData;
     versions?: EditorVersionData[];
 }>();
 
@@ -43,7 +50,7 @@ const reading = useHttp({});
 
 const isPlanned = computed(() => props.pageState.status === "planned");
 const isOldVersion = computed(() => props.pageState.panel === "history" && props.text !== undefined);
-const textPart = computed(() => (isOldVersion.value ? undefined : props.record.textPart));
+const textPart = computed(() => (isOldVersion.value ? undefined : props.recordComments.textPart));
 const newBlocks = computed(() => (isOldVersion.value ? [] : (props.pageState.news?.blocks ?? [])));
 
 // ----------[ Watchers ]----------
@@ -81,8 +88,8 @@ function keepAsRead(): void {
     <template v-if="pageState.deletion && seenPage !== pageState.href">
         <GonePage :deletion="pageState.deletion" :book-href="pageState.bookHref" />
     </template>
-    <template v-else-if="pageState.panel === 'edit' && text">
-        <PageEditor :text="text" :article="article" />
+    <template v-else-if="pageState.panel === 'edit' && text && textFields">
+        <PageEditor :text="text" :text-fields="textFields" :article="article" />
     </template>
     <template v-else>
         <ReadingArticle
@@ -101,8 +108,8 @@ function keepAsRead(): void {
                 <PageComponent :named="textPart.textComponent" :part="textPart" :text="element" />
             </template>
             <template v-if="pageState.panel" #aside>
-                <template v-if="pageState.panel === 'comments' && record.textPart">
-                    <PageCommentsPanel :part="record.textPart" :close-href="pageState.href" />
+                <template v-if="pageState.panel === 'comments' && recordComments.textPart">
+                    <PageCommentsPanel :part="recordComments.textPart" :close-href="pageState.href" />
                 </template>
                 <template v-else-if="versions">
                     <PageHistoryPanel

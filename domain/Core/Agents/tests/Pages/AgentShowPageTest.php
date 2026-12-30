@@ -44,15 +44,18 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use RecordsNativeChildren;
     use SeedsAccounts;
     use SeedsAssignments;
@@ -77,38 +80,44 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.meta', __('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->where('reader.title', 'Ada')
             ->where('reader.icon', 'agents')
-            ->has('reader.settings', 3)
-            ->where('reader.settings.2.isSwitch', true)
-            ->where('reader.settings.2.title', __('agents.reader.takes_tasks'))
-            ->where('reader.settings.2.choices.0.isCurrent', true)
-            ->where('reader.settings.0.title', __('agents.reader_model'))
+            ->has('recordSettings', 4)
+            ->where('recordSettings.3.isSwitch', true)
+            ->where('recordSettings.3.title', __('agents.switches.starts'))
+            ->where('recordSettings.3.choices.0.isCurrent', true)
+            ->where('recordSettings.2.isSwitch', true)
+            ->where('recordSettings.2.title', __('agents.reader.takes_tasks'))
+            ->where('recordSettings.2.choices.0.isCurrent', true)
+            ->where('recordSettings.0.title', __('agents.reader_model'))
             ->where(
-                'reader.settings.0.choices',
+                'recordSettings.0.choices',
                 fn (Collection $choices): bool => $choices->where('isCurrent', true)->count() === 1,
             )
-            ->where('reader.settings.1.title', __('agents.reader_effort'))
-            ->where('reader.settings.1.choices', fn (
+            ->where('recordSettings.1.title', __('agents.reader_effort'))
+            ->where('recordSettings.1.choices', fn (
                 Collection $choices,
             ): bool => $choices->firstWhere('isCurrent', true)['label'] === Claude\Effort::Low->label()
                 && $choices->doesntContain('label', Claude\Model::Haiku->label()))
             ->missing('reader.body')
             ->missing('reader.bodyHtml')
-            ->where('reader.menu.groups', fn (
-                Collection $groups,
-            ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
-                && $groups->firstWhere('key', 'related')['items'][1]['label'] === __('core.frontend.words.rename'))
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->doesntContain(
-                    'key',
-                    DialogReferenceData::to(CommentForm::class)->key,
-                ),
-            )
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null,
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups', fn (
+                        Collection $groups,
+                    ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
+                        && $groups->firstWhere('key', 'related')['items'][1]['label'] === __('core.frontend.words.rename'))
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->doesntContain(
+                            'key',
+                            DialogReferenceData::to(CommentForm::class)->key,
+                        ),
+                    )
+                    ->where('groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null,
+                    )
+            )));
     }
 
     public function test_the_reader_offers_the_models_and_efforts_of_the_agents_own_driver_in_its_order(): void
@@ -122,11 +131,11 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
-                'reader.settings.0.choices',
+                'recordSettings.0.choices',
                 fn (Collection $choices): bool => $choices->pluck('label')->all() === $models,
             )
             ->where(
-                'reader.settings.1.choices',
+                'recordSettings.1.choices',
                 fn (Collection $choices): bool => $choices->pluck('label')->all() === $efforts,
             ));
     }
@@ -159,16 +168,19 @@ final class AgentShowPageTest extends EngineTestCase
         ]);
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (
-                    Collection $groups,
-                ): bool => $groups->last()['items'][0]['label'] === __('agents.actions.force_delete'),
-            )
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] === $question,
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (
+                            Collection $groups,
+                        ): bool => $groups->last()['items'][0]['label'] === __('agents.actions.force_delete'),
+                    )
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] === $question,
+                    )
+            )));
     }
 
     public function test_a_saved_session_shows_why_its_image_stayed_and_offers_start_fresh(): void
@@ -307,7 +319,7 @@ final class AgentShowPageTest extends EngineTestCase
             ),
         );
 
-        $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
+        $groups = $this->menuOn($this->get("/agents/{$agent->id}"))['forms'];
 
         $actual = array_find(
             $groups,
@@ -328,7 +340,7 @@ final class AgentShowPageTest extends EngineTestCase
         $agent = $this->agentOn($this->codexAccount('Work'));
         $target = $this->codexAccount('Home');
         $provider = new CodexAccountProvider();
-        $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
+        $groups = $this->menuOn($this->get("/agents/{$agent->id}"))['forms'];
 
         $form = array_find(
             $groups,
@@ -397,11 +409,14 @@ final class AgentShowPageTest extends EngineTestCase
         $this->get(route('agents.show', $child->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.family'))
             ->where('reader.sections.0.lines.0.text', $parent->name)
-            ->where('reader.settings', [])
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->firstWhere('key', 'delete')['items'] === [],
-            ));
+            ->where('recordSettings', [])
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->firstWhere('key', 'delete')['items'] === [],
+                    )
+            )));
 
         $this->get(route('agents.show', $host->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
@@ -439,7 +454,7 @@ final class AgentShowPageTest extends EngineTestCase
      */
     private function goOfflineOf(string $agentId): array|null
     {
-        $groups = $this->get("/agents/{$agentId}")->inertiaProps('reader.menu.groups');
+        $groups = $this->menuOn($this->get("/agents/{$agentId}"))['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $label = __('agents.actions.go_offline');
 

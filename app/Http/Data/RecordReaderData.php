@@ -61,11 +61,8 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  string|Optional  $bodyTitle  the title the body stands under; a body without one stands alone
      * @param  ReaderSectionData|Optional  $leadingSection  the section that stands before the body, such as a result
      * @param  bool  $hasFoldedBody
-     * @param  ReaderTextPartData|Optional  $textPart  what a domain draws over the body and lists beside the facts
-     * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
      * @param  Option<BadgeData>  $badge
      * @param  list<string>|Optional  $titleLine  the labels of the fields a small reader names under the title
-     * @param  list<ReaderTitleExtensionData>|Optional  $titleExtensions  what the domains add to the line under the title
      * @param  Option<string>  $image  the address of the picture in the place of the icon
      */
     public function __construct(
@@ -102,12 +99,8 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly string|Optional $bodyTitle = new Optional(),
         public readonly ReaderSectionData|Optional $leadingSection = new Optional(),
         public readonly bool $hasFoldedBody = false,
-        public readonly ReaderTextPartData|Optional $textPart = new Optional(),
-        public readonly ReaderSectionPartData|Optional $sectionPart = new Optional(),
         public readonly Option $badge = new None(),
         public readonly array|Optional $titleLine = new Optional(),
-        #[DataCollectionOf(ReaderTitleExtensionData::class)]
-        public readonly array|Optional $titleExtensions = new Optional(),
         public readonly Option $image = new None(),
     ) {}
 
@@ -251,11 +244,22 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
-     * The reader with the menu of its record, which is read when it opens.
+     * The reader with the menu of its record, which is read when it opens; none for a record without one.
+     *
+     * @param  Option<MenuReferenceData>  $reference
+     * @return static
+     */
+    public function withMenuOf(Option $reference): static
+    {
+        return clone ($this, ['contextMenu' => $reference]);
+    }
+
+    /**
+     * The reader with this menu, which is read when it opens.
      */
     public function withMenuReference(MenuReferenceData $reference): static
     {
-        return clone ($this, ['contextMenu' => new Some($reference)]);
+        return $this->withMenuOf(new Some($reference));
     }
 
     /**
@@ -302,16 +306,6 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     public function withNotice(ReaderNoticeData $notice): static
     {
         return $this->withAppended('notices', $notice);
-    }
-
-    /**
-     * The reader with the action in front of its menu's leading actions, which its header draws as buttons.
-     */
-    public function withLeadingAction(PageActionData $action): static
-    {
-        return clone ($this, [
-            'menu' => $this->menu->map(static fn (MenuData $menu): MenuData => $menu->withLeadingAction($action)),
-        ]);
     }
 
     /**
@@ -365,37 +359,6 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         }
 
         return $reader;
-    }
-
-    /**
-     * The reader with what a domain draws over its body and lists beside its facts.
-     */
-    public function withTextPart(ReaderTextPartData $part): static
-    {
-        return clone ($this, ['textPart' => $part]);
-    }
-
-    /**
-     * The reader with what the domains add to the line under its title.
-     *
-     * @param  list<ReaderTitleExtensionData>  $extensions
-     * @return static
-     */
-    public function withTitleExtensions(array $extensions): static
-    {
-        if ($extensions === []) {
-            return $this;
-        }
-
-        return clone ($this, ['titleExtensions' => $extensions]);
-    }
-
-    /**
-     * The reader with the section a domain adds right below its body.
-     */
-    public function withSectionPart(ReaderSectionPartData $part): static
-    {
-        return clone ($this, ['sectionPart' => $part]);
     }
 
     /**

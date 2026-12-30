@@ -10,7 +10,7 @@ use App\Http\Attributes\DiffersPerPage;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
-use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactReviewEvent;
 use Domain\Artifacts\Http\Data\ArtifactReviewData;
 use Domain\Artifacts\Http\Data\ReleaseWordsData;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
@@ -54,7 +54,7 @@ final class ArtifactSharePage extends ArtifactPageLayout
                 $this->request->record(),
                 $this->request->versionNumber(),
             ),
-            [ArtifactEvent::class],
+            [ArtifactReviewEvent::class],
         );
     }
 

@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListPagePagerData, CreationOptionData, ReceiverGroupData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderAdditionData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorFieldsData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, ListPagePagerData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type BookActionsData = {
 readonly actions: PageActionData[],
@@ -120,7 +120,7 @@ hasTopBar: boolean,
 };
 export type BookPageCommentsPage = {
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -145,8 +145,9 @@ readonly nearPages: BookCoverPageData[],
 };
 export type BookPageEditPage = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -166,7 +167,7 @@ hasTopBar: boolean,
 export type BookPageHistoryPage = {
 versions: EditorVersionData[],
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -185,7 +186,7 @@ hasTopBar: boolean,
 };
 export type BookPageLayout = {
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -210,7 +211,7 @@ readonly sectionCount: number,
 export type BookPagePanel = 'comments' | 'history' | 'edit';
 export type BookPagePanelLayout = {
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -252,11 +253,8 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleExtensions?: ReaderTitleExtensionData[],
 readonly image: string | null,
 };
 export type BookPageReadingData = {
@@ -306,7 +304,7 @@ export type BookPageRevisionPage = {
 versions: EditorVersionData[],
 text: EditorTextData,
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -337,7 +335,7 @@ readonly root: BookPageResource | null,
 export type BookPageScope = 'whole' | 'revisions';
 export type BookPageShowPage = {
 pageState: BookPageStateData,
-record: RecordReaderData,
+recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,
 deletedEntries?: DeletedEntriesData,
 title: string,
@@ -451,6 +449,7 @@ types: BookTypeData[],
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,

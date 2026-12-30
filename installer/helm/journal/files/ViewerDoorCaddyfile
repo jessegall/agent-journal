@@ -1,0 +1,25 @@
+# The door of the viewer's pod: it takes a request only from the front door, which shows the one certificate trusted
+# here, and hands it to the viewer's socket.
+{
+	admin off
+	auto_https off
+}
+
+https://artifact-viewer:{$VIEWER_DOOR_PORT:54718} {
+	log_skip
+	tls {$VIEWER_KEYS:/run/viewer-tls}/door.crt {$VIEWER_KEYS:/run/viewer-tls}/door.key {
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$VIEWER_KEYS:/run/viewer-tls}/link.crt
+		}
+	}
+	reverse_proxy {$VIEWER_SOCKET:unix//run/artifact-viewer/viewer.sock} {
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		transport http {
+			compression off
+			keepalive off
+		}
+	}
+}

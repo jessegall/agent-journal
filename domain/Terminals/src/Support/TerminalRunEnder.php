@@ -11,12 +11,14 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Enums\DriverRunType;
+use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Ends the run of a chat in a terminal, and says why its agent could not go on: to the parent that waits for its work, or
@@ -82,9 +84,14 @@ final readonly class TerminalRunEnder
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             $standing = $this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id);
+            $turn = $chat->driverRun->turn();
 
-            if ($standing->isEmpty()) {
+            if (($standing->isEmpty() || $turn->lastId()->isEmpty()) && ! $this->hasFailure($chat, $failure)) {
                 $this->agents->reportFailedStart($chat->agent_actor_id, $chat->inbox_id, $failure);
+            }
+
+            if (! $run->isEnded) {
+                Log::warning('A terminal agent stopped.', ['run' => $run->id, 'reason' => $failure]);
             }
 
             foreach ($standing as $work) {
@@ -92,10 +99,27 @@ final readonly class TerminalRunEnder
                     $work->id,
                     $run->id,
                     __('terminals.started_agent.stopped', ['reason' => $failure]),
-                    $chat->driverRun->turn()->isUnfinished(),
+                    $turn->isUnfinished(),
                 );
             }
         }
+    }
+
+    /**
+     * Whether this failure is already shown on the agent's start.
+     */
+    private function hasFailure(TerminalChat $chat, string $failure): bool
+    {
+        $starts = $this->agents->findAgentStarts(AgentStartFilters::inInbox($chat->inbox_id));
+        $start = Option::fromValue($starts->firstWhere('actorId', $chat->agent_actor_id));
+
+        foreach ($start as $found) {
+            foreach ($found->failure as $reason) {
+                return $reason->reason === $failure;
+            }
+        }
+
+        return false;
     }
 
     /**

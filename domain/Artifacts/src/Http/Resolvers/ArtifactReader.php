@@ -45,11 +45,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class ArtifactReader
 {
-    /**
-     * How many characters of a file's digest stand in the address of its frame.
-     */
-    private const int MADE_LENGTH = 12;
-
     public function __construct(
         private ActorNameReader $names,
         private UrlGenerator $urls,
@@ -214,6 +209,30 @@ final readonly class ArtifactReader
     }
 
     /**
+     * The open screen: its frame, or the line in its place with what can be done about it.
+     */
+    public function shownScreenOf(Artifact $artifact, ArtifactScreen $screen): ShownScreenData
+    {
+        $line = $this->lineFor($screen);
+        $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
+        $tryAgain = Option::when($screen->wasGivenUp(), fn (): PageActionData => $this->tryAgainOf($artifact, $screen));
+
+        return new ShownScreenData($screen->title, $frame, $line, $tryAgain);
+    }
+
+    /**
+     * The address of one screen of the version.
+     */
+    public function screenHref(Artifact $artifact, int $number, int $screen): string
+    {
+        return $this->urls->route('artifacts.version', [
+            $artifact->id,
+            $number,
+            'screen' => $screen,
+        ]);
+    }
+
+    /**
      * The name of whoever made each of the records, by actor id, with a word for one that is gone.
      *
      * @param  Collection<array-key, covariant object>  $records
@@ -264,18 +283,6 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The open screen: its frame, or the line in its place with what can be done about it.
-     */
-    private function shownScreenOf(Artifact $artifact, ArtifactScreen $screen): ShownScreenData
-    {
-        $line = $this->lineFor($screen);
-        $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
-        $tryAgain = Option::when($screen->wasGivenUp(), fn (): PageActionData => $this->tryAgainOf($artifact, $screen));
-
-        return new ShownScreenData($screen->title, $frame, $line, $tryAgain);
-    }
-
-    /**
      * The action that has a given up screen made again.
      */
     private function tryAgainOf(Artifact $artifact, ArtifactScreen $screen): PageActionData
@@ -321,11 +328,7 @@ final readonly class ArtifactReader
      */
     private function frameOf(ArtifactScreen $screen): ScreenFrameData
     {
-        $address = $this->urls->route('artifacts.screens.show', $screen->id, absolute: false);
-
-        foreach ($screen->file_digest as $digest) {
-            $address .= '?made='.substr($digest, 0, self::MADE_LENGTH);
-        }
+        $address = $this->urls->route('artifacts.screens.show', $screen->id, absolute: false).$screen->madeQuery();
 
         return new ScreenFrameData(
             $address,
@@ -406,18 +409,6 @@ final readonly class ArtifactReader
             $artifact->id,
             $number,
             'view' => 'screens',
-        ]);
-    }
-
-    /**
-     * The address of one screen of the version.
-     */
-    private function screenHref(Artifact $artifact, int $number, int $screen): string
-    {
-        return $this->urls->route('artifacts.version', [
-            $artifact->id,
-            $number,
-            'screen' => $screen,
         ]);
     }
 }

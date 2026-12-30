@@ -6,8 +6,9 @@ namespace Domain\Integrations\Http;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderAdditionData;
 use App\Http\Data\ReaderLineData;
-use App\Http\Data\RecordReaderData;
+use App\Http\Enums\ReaderPart;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Enums\ImportCheck;
@@ -32,15 +33,24 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Additions;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if (! $record->isOf(IntegrationAccount::class)) {
-            return $reader;
+            return $added;
         }
 
         $imports = IntegrationAccount::query()->findOrFail($record->id)->getRecentImports(self::SHOWN_IMPORTS)->all();
 
-        return $reader->withSectionWhenSet(__('integrations.account.imports'), $this->linesOf(array_values($imports)));
+        return $added->withSectionWhenSet(__('integrations.account.imports'), $this->linesOf(array_values($imports)));
     }
 
     /**

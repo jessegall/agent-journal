@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Data\PageComponentData;
-use App\Engine\Extensions\Events\ExtensionRecordEvent;
+use App\Engine\Extensions\Events\ExtensionInstallEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\ExtensionInstallData;
 use App\Http\Data\ExtensionLookData;
 use App\Http\Layouts\Settings\ExtensionsPageLayout;
 use App\Http\Middleware\OwnerGuard;
@@ -20,6 +21,7 @@ use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,10 +36,19 @@ final class ExtensionVersionSettingsPage extends ExtensionsPageLayout
     public SettingExtensionVersionRequest $request;
 
     /**
-     * What the version is, read again as the install or a fetch changes.
+     * What the version is, which stays the same while it is installed.
      */
-    #[DataResolver(ExtensionLookDataResolver::class, reloadSignals: [ExtensionRecordEvent::class, UpdateEvent::class])]
-    public LiveProp|ExtensionLookData $look;
+    #[DataResolver(ExtensionLookDataResolver::class)]
+    public ClosureLazy|ExtensionLookData $look;
+
+    /**
+     * The way to install it and how that goes, read again as the install or a fetch changes.
+     */
+    #[DataResolver(ExtensionInstallDataResolver::class, reloadSignals: [
+        ExtensionInstallEvent::class,
+        UpdateEvent::class,
+    ])]
+    public LiveProp|ExtensionInstallData $extensionInstall;
 
     /**
      * {@inheritDoc}

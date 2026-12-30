@@ -30,6 +30,7 @@ function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
         elapsedMs: 2000,
         exitCode: null,
         isRunning: true,
+        isWaiting: false,
         ...given,
     };
 }
@@ -63,6 +64,18 @@ it("counts on each second while the command runs, and is read once more when it 
     expect(reload).toHaveBeenCalledOnce();
 
     view.unmount();
+});
+
+it("keeps the time still while the command waits elsewhere", async () => {
+    vi.useFakeTimers();
+
+    const view = mount(ProcessMark, { props: { content: contentOf({ isWaiting: true }) } });
+    const shownAtFirst = view.get("[data-process-elapsed]").text();
+
+    vi.advanceTimersByTime(3000);
+    await nextTick();
+
+    expect(view.get("[data-process-elapsed]").text()).toBe(shownAtFirst);
 });
 
 it("shows no exit code while none is known", () => {

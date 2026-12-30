@@ -26,6 +26,7 @@ final class ReaderSettingData extends JournalData implements ActionOffer
      * @param  list<ReaderChoiceData>  $choices
      * @param  Option<ReaderMark>  $mark  how the value is drawn beside it; none for one that is only words
      * @param  bool  $isSwitch  whether it is on or off, the choice that turns it on first
+     * @param  Option<string>  $lockedBy  why it cannot be changed here; none for one that can
      */
     public function __construct(
         public readonly string $title,
@@ -33,6 +34,7 @@ final class ReaderSettingData extends JournalData implements ActionOffer
         public readonly array $choices,
         public readonly Option $mark,
         public readonly bool $isSwitch = false,
+        public readonly Option $lockedBy = new None(),
     ) {}
 
     /**

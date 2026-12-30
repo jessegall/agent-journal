@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -82,6 +83,7 @@ final readonly class LinkedFolderSnapshotter
             'run' => $runId,
             'exitCode' => $result->exitCode->getOrElse(null),
             'lastLine' => array_last(explode("\n", trim($result->printed()))),
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
         ]);
     }
 }

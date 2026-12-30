@@ -24,7 +24,6 @@ final class OptionalColumnPlucks extends Model
     {
         return [
             $query->pluck('project_id'),
-            $query->textsOf('project_id'),
         ];
     }
 
@@ -37,7 +36,7 @@ final class OptionalColumnPlucks extends Model
         return [
             $query->toBase()->pluck('project_id'),
             $query->pluck('id', 'project_id'),
-            $query->textsOf('id'),
+            $query->textsOf('project_id'),
         ];
     }
 }

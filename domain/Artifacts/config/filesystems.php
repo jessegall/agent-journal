@@ -25,6 +25,13 @@ return [
             'throw' => true,
         ],
 
+        'artifact-viewer' => [
+            'driver' => 'local',
+            'root' => env('JOURNAL_ARTIFACT_VIEWER_COUNTERS', '/srv/journal/artifact-viewer'),
+            'serve' => false,
+            'lazy_root_creation' => true,
+        ],
+
         // What a still writer's container reads and writes, one folder a run, at the path the agents' Docker knows too.
         'artifact-work' => [
             'driver' => 'local',

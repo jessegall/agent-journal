@@ -56,6 +56,11 @@ final readonly class StreamJsonEvent
     private const string MODEL = 'model';
 
     /**
+     * What the name of a message starts with when the driver wrote it itself, such as <synthetic>.
+     */
+    private const string NO_MODEL = '<';
+
+    /**
      * What each model used in the turn, with the size of its window.
      */
     private const string MODEL_USAGE = 'modelUsage';
@@ -129,6 +134,14 @@ final readonly class StreamJsonEvent
     public function is(StreamJsonEventType $type): bool
     {
         return $this->line->isTextAt($type->value, self::TYPE);
+    }
+
+    /**
+     * Whether the event opens a session.
+     */
+    private function isStartOfSession(): bool
+    {
+        return $this->is(StreamJsonEventType::System) && $this->line->isTextAt('init', 'subtype');
     }
 
     /**
@@ -258,6 +271,23 @@ final readonly class StreamJsonEvent
     public function isAgentSpeaking(): bool
     {
         return $this->isAssistant() && $this->line->text(self::SUBAGENT)->isEmpty();
+    }
+
+    /**
+     * The model the event says the agent works on: the one the start of a session names, or the one that wrote a message
+     * of the agent itself; none for any other event, and for a message no model wrote.
+     *
+     * @return Option<string>
+     */
+    public function runningModel(): Option
+    {
+        $name = match (true) {
+            $this->isStartOfSession() => $this->line->text(self::MODEL),
+            $this->isAgentSpeaking() => $this->line->text(self::MESSAGE, self::MODEL),
+            default => new None(),
+        };
+
+        return $name->filter(static fn (string $written): bool => ! str_starts_with($written, self::NO_MODEL));
     }
 
     /**

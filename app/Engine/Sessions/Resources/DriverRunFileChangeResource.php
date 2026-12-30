@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -39,6 +40,8 @@ final class DriverRunFileChangeResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $nativeKey
      * @param  Option<string>  $callPathKey
+     * @param  Option<GitMoveType>  $gitMoveType
+     * @param  Option<string>  $gitMoveCall
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
@@ -55,6 +58,8 @@ final class DriverRunFileChangeResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly Option $nativeKey,
         public readonly Option $callPathKey,
+        public readonly Option $gitMoveType,
+        public readonly Option $gitMoveCall,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}

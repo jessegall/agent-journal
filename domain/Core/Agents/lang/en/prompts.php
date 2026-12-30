@@ -74,6 +74,10 @@ return [
 
     'message_at_a_stop' => 'A new message came in: work on it before you stop. What you just wrote was sent, so do not repeat it.',
 
+    // ----------[ Starts Off ]----------
+
+    'starts_off' => 'Your user switched off that you start agents. Do the work yourself, or ask your user.',
+
     // ----------[ Wait For Native Agent ]----------
 
     'wait_for_native_agent' => 'Wait for this subagent before you end your turn: its Journal access ends with it. Use agents_dispatch for work that goes on after you stop.',
@@ -108,7 +112,7 @@ return [
 
     // ----------[ Outside Own Folder ]----------
 
-    'outside_own_folder' => 'Refused: :paths lies outside your folder :folder. Search and read only inside it, with paths in it. Your user can allow more in the settings of the chat.',
+    'outside_own_folder' => 'Refused: :paths lies outside your folder :folder. Change files only inside it. Elsewhere you may read one file or list a folder, never keys, sign-ins or private files; your user sets this in the chat.',
 
     // ----------[ Own Script ]----------
 
@@ -247,6 +251,10 @@ return [
     // ----------[ Secret In Started Agent ]----------
 
     'secret_in_started_agent' => 'This did not run: a subagent of your own program cannot use a secret. Leave it to the agent that started you.',
+
+    // ----------[ Journal Errors ]----------
+
+    'journal_errors' => '{1} The journal recorded a new error. Read it with system_log_index.|[2,*] The journal recorded :count new errors. Read them with system_log_index.',
 
     // ----------[ Secret Not Filled ]----------
 

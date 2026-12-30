@@ -15,20 +15,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DeleteCommentsOfRecordCommand::class)]
 final class DeleteCommentsOfRecordTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use CountsDatabaseQueries;
 
     public function test_the_comments_on_the_record_and_their_replies_go_and_others_stay(): void
     {
         $first = $this->comment();
         $kept = $this->comment();
-        $reply = CreateCommentData::new('Agreed.', $first->record);
+        $data = CreateCommentData::new('Agreed.', $first->record);
 
-        $this->dispatch(new CreateCommentCommand($reply, new Some($first->id)));
+        $this->dispatch(new CreateCommentCommand($data, new Some($first->id)));
         $this->recordEvents();
 
         $this->dispatch(new DeleteCommentsOfRecordCommand($first->record));
@@ -59,5 +61,31 @@ final class DeleteCommentsOfRecordTest extends EngineTestCase
 
         $this->assertSame([], Comment::query()->textsOf('id'));
         $this->assertRaised(CommentDeleted::class);
+    }
+
+    public function test_six_comments_go_with_as_many_queries_as_two(): void
+    {
+        $fewRecord = $this->recordWithComments(2);
+        $manyRecord = $this->recordWithComments(6);
+
+        $two = $this->questionsOf(fn (): mixed => $this->dispatch(new DeleteCommentsOfRecordCommand($fewRecord)));
+        $six = $this->questionsOf(fn (): mixed => $this->dispatch(new DeleteCommentsOfRecordCommand($manyRecord)));
+
+        $this->assertSame(0, Comment::query()->count());
+        $this->assertCount(count($two), $six);
+    }
+
+    /**
+     * A record with so many comments.
+     */
+    private function recordWithComments(int $count): string
+    {
+        $record = $this->comment()->record;
+
+        foreach (range(2, $count) as $number) {
+            $this->dispatch(new CreateCommentCommand(CreateCommentData::new("Remark {$number}", $record)));
+        }
+
+        return $record;
     }
 }

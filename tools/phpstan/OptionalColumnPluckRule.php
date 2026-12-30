@@ -27,9 +27,9 @@ use PHPStan\Type\Type;
 final readonly class OptionalColumnPluckRule implements Rule
 {
     /**
-     * The methods that give one column of the records, by their names in lower case.
+     * The method that gives one column of the records, by its name in lower case.
      */
-    private const array PLUCKING_METHODS = ['pluck', 'textsof'];
+    private const string PLUCKING_METHOD = 'pluck';
 
     /**
      * The name of the model in the types of a query and of a relation.
@@ -66,7 +66,7 @@ final readonly class OptionalColumnPluckRule implements Rule
             return [];
         }
 
-        if (! in_array($node->name->toLowerString(), self::PLUCKING_METHODS, true)) {
+        if ($node->name->toLowerString() !== self::PLUCKING_METHOD) {
             return [];
         }
 

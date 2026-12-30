@@ -54,10 +54,13 @@ final class HarborTest extends EngineTestCase
         $this->assertSame('https://east.harbor.example', $tunnel->openAddress()->get());
         $this->assertFalse($tunnel->isAddressTemporary());
 
-        Process::assertRan(static fn (PendingProcess $process): bool => (
-            $process->command === ['harbor', 'open', 'web:54707']
-            && $process->environment['HARBOR_KEY'] === 'key-of-east'
-        ));
+        // The program starts in the tunnel service, which is handed what to run.
+        Process::assertRan(static function (PendingProcess $process): bool {
+            $launch = json_decode($process->input, true, flags: JSON_THROW_ON_ERROR);
+
+            return $launch['command'] === ['harbor', 'open', 'tunnel-door:54707']
+                && $launch['environment']['HARBOR_KEY'] === 'key-of-east';
+        });
     }
 
     public function test_its_form_shows_its_fields_and_a_refusal_repeats_nothing_that_was_typed(): void

@@ -8,7 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
@@ -19,6 +22,7 @@ use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -59,6 +63,41 @@ final class TasksRootStateTest extends EngineTestCase
 
         $this->assertNotSame(HookDecision::Deny, $this->callHook($agent, 'Stop', ToolType::Other)->decision);
         $this->assertStringContainsString($task->id, $this->linesAfter($agent, ToolType::Journal));
+    }
+
+    public function test_the_parent_is_told_when_its_child_blocks_a_task_that_nothing_opens(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $task = $this->taskOf($child, 'Write the docs');
+
+        $this->asActor($child, fn () => $this->dispatch(
+            new BlockTaskCommand($task->id, BlockTaskData::new('Nobody knows.')),
+        ));
+
+        $told = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertStringContainsString("{$child->name} blocked task {$task->number}", $told);
+    }
+
+    public function test_the_parent_is_not_told_of_a_block_that_opens_by_itself(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $task = $this->taskOf($child, 'Write the docs');
+        $awaited = $this->taskOf($child, 'Fix the socket');
+
+        $this->asActor($child, fn () => $this->dispatch(
+            new BlockTaskCommand($task->id, BlockTaskData::new('Later.', ["task:{$awaited->id}"])),
+        ));
+
+        $told = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertStringNotContainsString('nothing opens it', $told);
     }
 
     public function test_the_stop_of_the_turn_an_agent_was_woken_for_notes_that_it_heard(): void

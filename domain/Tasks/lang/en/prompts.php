@@ -11,6 +11,10 @@ return [
 
     'opened' => 'Your task opened again: :task. Go on with it.',
 
+    // ----------[ Blocked Unopened ]----------
+
+    'blocked_unopened' => ':name blocked task :number and nothing opens it. Read why with task_overview, then open it or name what it waits for.',
+
     // ----------[ Dispatched ]----------
 
     'dispatched' => 'This work is :task. It is yours: read it with task_overview, start it with tasks_update, log on it and finish it.',

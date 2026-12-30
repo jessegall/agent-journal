@@ -36,6 +36,7 @@ data:
   JOURNAL_HOST_FOLDERS: "no"
   JOURNAL_REPOSITORY: {{ .Values.repository | quote }}
   JOURNAL_BRANCH: {{ .Values.branch | quote }}
+  JOURNAL_ARTIFACT_VIEWER_BUILD: {{ .Values.viewerBuild | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -58,6 +59,13 @@ metadata: {name: journal-provision}
 data:
   provision.sql: {{ .Files.Get "files/provision.sql" | quote }}
   rows.sql: {{ .Files.Get "files/rows.sql" | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: journal-viewer}
+data:
+  DoorCaddyfile: {{ .Files.Get "files/ViewerDoorCaddyfile" | quote }}
+  LinkCaddyfile: {{ .Files.Get "files/ViewerLinkCaddyfile" | quote }}
 ---
 apiVersion: v1
 kind: ConfigMap

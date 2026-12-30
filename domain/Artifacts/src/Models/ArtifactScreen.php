@@ -60,6 +60,11 @@ use Override;
 final class ArtifactScreen extends RootModel
 {
     /**
+     * How many characters of a digest or a writer's number stand in the address of a frame.
+     */
+    private const int MADE_LENGTH = 12;
+
+    /**
      * How often a screen is given back before it is given up.
      */
     public const int TRY_LIMIT = 3;
@@ -166,17 +171,20 @@ final class ArtifactScreen extends RootModel
 
     /**
      * Lets the screens wait again that a lost worker was writing, and gives up those lost too often. Gives the versions
-     * of those given up that were never made before.
+     * of those given up, apart for those never made before and those made before.
      *
      * @param  list<string>  $ids
-     * @return list<string>
+     * @return array{first: list<string>, again: list<string>}
      */
     public static function giveBack(array $ids): array
     {
         $lost = self::query()->whereKey($ids)->where('state', ScreenState::Writing)
             ->where('times_given_back', '>=', self::TRY_LIMIT - 1);
 
-        $versions = (clone $lost)->whereNull('left_out')->pluck('version_id')->unique()->values()->all();
+        $versions = [
+            'first' => (clone $lost)->whereNull('left_out')->pluck('version_id')->unique()->values()->all(),
+            'again' => (clone $lost)->whereNotNull('left_out')->pluck('version_id')->unique()->values()->all(),
+        ];
 
         $lost->update([
             'state' => ScreenState::NotShown,
@@ -295,6 +303,24 @@ final class ArtifactScreen extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The query of the address of its frame, which differs each time the screen is made anew.
+     */
+    public function madeQuery(): string
+    {
+        $parts = [];
+
+        foreach ($this->file_digest as $digest) {
+            $parts['made'] = substr($digest, 0, self::MADE_LENGTH);
+        }
+
+        foreach ($this->rules as $rules) {
+            $parts['writer'] = substr($rules, 0, self::MADE_LENGTH);
+        }
+
+        return $parts === [] ? '' : '?'.http_build_query($parts);
+    }
 
     /**
      * {@inheritDoc}

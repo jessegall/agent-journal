@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\States\Data\FolderReachData;
@@ -26,12 +27,18 @@ use Domain\Core\Agents\Support\WalkedAgentReader;
  */
 final readonly class FolderGuard
 {
+    /**
+     * The tool that searches the contents of the files in a folder.
+     */
+    private const string SEARCH_TOOL = 'Grep';
+
     public function __construct(
         private WalkedAgentReader $agents,
         private ProjectCopyReader $copies,
         private AccountProviderRegistry $providers,
         private OutsideReach $outsideReach,
         private OutsidePathReader $outsidePaths,
+        private PrivatePathRule $private,
     ) {}
 
     /**
@@ -124,6 +131,12 @@ final readonly class FolderGuard
     public function refusalOf(string $actorId, HookCall $call, ShellLine $line): Option
     {
         foreach ($this->reachOf($actorId, $call) as $reach) {
+            $walked = $this->walkedOutside($actorId, $line, $reach);
+
+            if ($walked !== []) {
+                return new Some($this->refusalFor($reach, $walked));
+            }
+
             $outside = $this->outsideOf($actorId, $line, $reach);
 
             if ($outside !== [] && ! $this->isReadAllowedOutside($actorId, $line, $outside)) {
@@ -144,13 +157,22 @@ final readonly class FolderGuard
      */
     public function fileRefusalOf(string $actorId, HookCall $call): Option
     {
-        if ($call->filePaths === []) {
+        $isSearch = $call->toolName->select(self::SEARCH_TOOL)->isDefined();
+
+        if ($call->filePaths === [] && ! $isSearch) {
             return new None();
         }
 
         foreach ($this->reachOf($actorId, $call) as $reach) {
             $onlyReads = $call->toolType->is(ToolType::Read);
-            $outside = $reach->filesOutside($call->filePaths, $this->openPathsOf($actorId, $onlyReads, $reach));
+            $walked = $isSearch ? $this->walkedBySearch($actorId, $call, $reach) : [];
+
+            if ($walked !== []) {
+                return new Some($this->refusalFor($reach, $walked));
+            }
+
+            $isOpen = $this->openPathsOf($actorId, $onlyReads, $reach);
+            $outside = $reach->filesOutside($call->filePaths, $isOpen, $this->private->matches(...));
 
             if ($outside === []) {
                 continue;
@@ -232,11 +254,12 @@ final readonly class FolderGuard
     }
 
     /**
-     * What the agent may use while it works in the folder: the copy around it, or else the folder it started in.
+     * What the agent may use while its shell stands in the folder: the copy its run started in, or else that folder.
      */
     private function reachFrom(string $folder, string $actorId): FolderReach
     {
-        $workFolder = $this->copies->copyAround($folder)->orElse($this->startFolderOf($actorId));
+        $startFolder = $this->startFolderOf($actorId);
+        $workFolder = $startFolder->flatMap($this->copies->copyAround(...))->orElse($startFolder);
 
         return FolderReach::from($folder, $this->providers->homeCacheFolders(), $workFolder);
     }
@@ -274,7 +297,45 @@ final readonly class FolderGuard
      */
     private function outsideOf(string $actorId, ShellLine $line, FolderReach $reach): array
     {
-        return $reach->outsideOf($line, $this->openPathsOf($actorId, $line->isReadOnly, $reach));
+        $isOpen = $this->openPathsOf($actorId, $line->isReadOnly, $reach);
+        $readsAll = $line->isReadOnly && $this->outsideReach->letsReadAll($actorId);
+        $outside = $reach->outsideOf($line, $isOpen, $this->private->matches(...), $readsAll);
+        $current = $reach->currentFolder;
+
+        if (! $reach->isClosedFolder($current, $isOpen)) {
+            return $outside;
+        }
+
+        return [...$outside, $current];
+    }
+
+    /**
+     * The folders a command of the line would go through where that is not allowed.
+     *
+     * @return list<string>
+     */
+    private function walkedOutside(string $actorId, ShellLine $line, FolderReach $reach): array
+    {
+        $readsAll = $line->isReadOnly && $this->outsideReach->letsReadAll($actorId);
+
+        return $reach->walkedOutside($line, $this->openPathsOf($actorId, true, $reach), $readsAll);
+    }
+
+    /**
+     * The folder a search tool goes through where that is not allowed; empty for a search of one file.
+     *
+     * @return list<string>
+     */
+    private function walkedBySearch(string $actorId, HookCall $call, FolderReach $reach): array
+    {
+        $named = array_first($call->filePaths) ?? $reach->currentFolder;
+        $path = $reach->pathOf($named);
+
+        if (preg_match('~\.[[:alnum:]]+$~', $path) === 1 && ! str_starts_with(basename($path), '.')) {
+            return [];
+        }
+
+        return $reach->walkOf($named, $path, $this->openPathsOf($actorId, true, $reach));
     }
 
     /**

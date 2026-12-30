@@ -23,12 +23,12 @@ final class WithdrawAgentNoticeTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new WithdrawAgentNoticeCommand($actorId, 'task'));
+        $this->dispatch(new WithdrawAgentNoticeCommand($actorId, ['task']));
 
         $this->assertRaised(
             AgentNoticeWithdrawn::class,
             static fn (AgentNoticeWithdrawn $notice): bool => $notice->actorId === $actorId
-                && $notice->source === 'task',
+                && $notice->sources === ['task'],
         );
     }
 }

@@ -16,6 +16,8 @@ set -eu
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/lib/settings.sh"
+. "$(dirname "$0")/lib/random.sh"
+. "$(dirname "$0")/lib/artifact-viewer.sh"
 . "$(dirname "$0")/lib/script-digest.sh"
 . "$(dirname "$0")/../resources/terminal/lib/texts.sh"
 . "$(dirname "$0")/lib/update-status.sh"

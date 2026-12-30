@@ -18,6 +18,16 @@ final readonly class ArtifactLimits
      */
     public const int SYSTEM_SCREEN_LIMIT = 600;
 
+    /**
+     * The most screens a card previews side by side.
+     */
+    public const int PREVIEW_LIMIT = 3;
+
+    /**
+     * The most previews one read of a tab answers.
+     */
+    public const int PREVIEW_CARD_LIMIT = 20;
+
     public const int ZIP_BYTE_LIMIT = 20 * 1024 * 1024;
 
     public const int ZIP_ENTRY_LIMIT = 600;

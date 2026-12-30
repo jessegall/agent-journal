@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { RecordCommentsData } from '../comments';
 export type ApproveRulesData = {
@@ -11,6 +11,7 @@ readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
 export type ArtifactCardData = {
+readonly artifactId: string,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon | `${string}:${string}`,
@@ -34,6 +35,13 @@ titleExtensions: ReaderTitleExtensionData[],
 line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ArtifactFileRemovalResource = {
+readonly id: string,
+readonly digest: string,
+readonly notBefore: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ArtifactFileResource = {
 readonly id: string,
@@ -139,6 +147,19 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ArtifactPreviewData = {
+readonly title: string,
+readonly frame: ScreenFrameData | null,
+readonly line: string | null,
+readonly href: string,
+};
+export type ArtifactPreviewPageData = {
+readonly total: number,
+readonly screens: ArtifactPreviewData[],
+};
+export type ArtifactPreviewsPropsData = {
+artifactPreviews?: Record<string, ArtifactPreviewPageData | null>,
+};
 export type ArtifactReleaseResource = {
 readonly id: string,
 readonly artifactId: string,
@@ -197,6 +218,8 @@ readonly generation: number,
 readonly version: number,
 readonly prepareHref: string,
 readonly copy: ReleaseReviewData | null,
+readonly limitResetsAt: string | null,
+readonly isEndedByUpdate: boolean,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -345,6 +368,7 @@ export type ArtifactsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -379,7 +403,7 @@ readonly door: LinkDoor,
 readonly seenAt: undefined | null,
 };
 export type LinkDoor = 'direct' | 'tunnel';
-export type LinkEndReason = 'ended' | 'expired' | 'address-left' | 'account-gone';
+export type LinkEndReason = 'ended' | 'expired' | 'address-left' | 'account-gone' | 'updated';
 export type LinkIssue = {
 readonly releaseId: string,
 readonly manifestHash: string,

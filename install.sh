@@ -398,6 +398,7 @@ run_install_steps() {
     show_step installing "$(print_text install.step_installing)"
     start_services
     show_step database "$(print_text install.step_database)"
+    prepare_viewer_login || fail "$(print_text install.viewer_no_login)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
     build_agent_images
@@ -427,6 +428,7 @@ prepare_folder() {
         replace_release_files "$release" "$folder"
     fi
     cd "$folder" || fail "$(print_text install.folder_unopened folder "$folder")"
+    has_host_only_session || fail "$(print_text install.session_domain)"
 }
 
 # An install that goes on takes this release's files, and keeps the settings, keys and data it wrote before.
@@ -530,6 +532,7 @@ print_warnings() {
 # What the journal downloads and builds once.
 download_services() {
     prepare_shared_folders || fail "$(print_text install.no_shared_folders)"
+    prepare_viewer || fail "$(print_text install.viewer_not_prepared)"
     remember_images_before
     run_with_progress build_progress fetch_images || fail "$(download_failure)"
 }

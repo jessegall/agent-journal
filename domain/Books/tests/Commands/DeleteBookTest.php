@@ -6,7 +6,7 @@ namespace Domain\Books\Tests\Commands;
 
 use Domain\Books\Commands\DeleteBook\DeleteBookCommand;
 use Domain\Books\Events\BookDeleted;
-use Domain\Books\Events\BookPageDeleted;
+use Domain\Books\Events\BookPagesDeleted;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -31,7 +31,7 @@ final class DeleteBookTest extends EngineTestCase
             $this->assertDatabaseCount($table, 0);
         }
 
-        $this->assertRaised(BookPageDeleted::class);
+        $this->assertRaised(BookPagesDeleted::class);
         $this->assertRaised(BookDeleted::class);
     }
 }

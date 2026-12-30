@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
@@ -21,6 +22,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,7 +42,15 @@ final class BookPageEditPage extends BookPagePanelLayout
      */
     #[Computed]
     public LiveProp|EditorTextData $text {
-        get => DataResolver::liveReadWithLateEvents($this->textOf(...), $this->textEvents(...));
+        get => DataResolver::liveReadWithLateEvents($this->readText(...), $this->textEvents(...));
+    }
+
+    /**
+     * What stands around the text and stays the same while it is written.
+     */
+    #[Computed]
+    public ClosureLazy|EditorFieldsData $textFields {
+        get => Lazy::closure(fn (): EditorFieldsData => $this->readText()->fields);
     }
 
     /**
@@ -49,6 +60,14 @@ final class BookPageEditPage extends BookPagePanelLayout
     protected function panel(): Option
     {
         return new Some(BookPagePanel::Edit);
+    }
+
+    /**
+     * The text, which its values read once.
+     */
+    private function readText(): EditorTextData
+    {
+        return once($this->textOf(...));
     }
 
     /**

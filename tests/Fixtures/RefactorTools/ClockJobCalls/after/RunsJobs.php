@@ -20,4 +20,20 @@ final class RunsJobs
         new Mailer()->handle();
         $this->app->call([new Sweeper(), 'handle']);
     }
+
+    public function another(): void
+    {
+        $job = new Mailer();
+        $job->handle();
+        $job = new Sweeper();
+        $this->app->call([$job, 'handle']);
+        $other = function (): void {
+            $job = new Mailer();
+            $job->handle();
+        };
+        if (random_int(0, 1)) {
+            $job = new Mailer();
+        }
+        $job->handle();
+    }
 }

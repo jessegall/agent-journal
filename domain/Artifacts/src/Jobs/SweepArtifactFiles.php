@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RunEvery;
 use Carbon\CarbonImmutable;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactFileRemoval;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\UnnamedFileRemover;
 use Illuminate\Bus\Queueable;
@@ -30,7 +31,7 @@ final class SweepArtifactFiles implements ShouldQueue
     private const int ROUND_MINUTES = 5;
 
     /**
-     * Gives back their room, and removes each file no other version names.
+     * Gives back their room, and removes each file no other version names, also those a lost worker still owes.
      */
     public function handle(CommandBus $commands, ArtifactDisk $disk, UnnamedFileRemover $remover): void
     {
@@ -38,14 +39,12 @@ final class SweepArtifactFiles implements ShouldQueue
 
         $disk->removeHeldSince($due->addMinutes(self::ROUND_MINUTES));
 
-        $files = ArtifactFile::query()->withoutVersionSince($due)->limit(self::ROUND_LIMIT)->get(['id', 'digest']);
+        $files = ArtifactFile::query()->withoutVersionSince($due)->limit(self::ROUND_LIMIT)->get(['id']);
 
-        if ($files->isEmpty()) {
-            return;
+        if ($files->isNotEmpty()) {
+            $commands->dispatch(new RemoveArtifactFilesCommand(array_values($files->modelKeys())));
         }
 
-        $commands->dispatch(new RemoveArtifactFilesCommand(array_values($files->modelKeys())));
-
-        $remover->remove($files->pluck('digest')->unique()->values()->all());
+        $remover->remove(ArtifactFileRemoval::dueDigests(self::ROUND_LIMIT));
     }
 }

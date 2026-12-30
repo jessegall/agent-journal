@@ -60,7 +60,40 @@
   },
   {
     "arguments": [
+      "build",
+      "-f",
+      "@ANY@",
+      "--target",
+      "tunnel",
+      "-t",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "build",
+      "-f",
+      "@ANY@",
+      "--target",
+      "artifact-viewer",
+      "-t",
+      "@ANY@",
+      "@ANY@"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
       "save",
+      "@ANY@",
+      "@ANY@",
+      "@ANY@",
       "@ANY@",
       "@ANY@",
       "@ANY@"

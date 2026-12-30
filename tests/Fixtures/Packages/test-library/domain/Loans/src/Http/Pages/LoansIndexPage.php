@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans\Http\Pages;
+namespace Acme\TestLibrary\Loans\Http\Pages;
 
+use Acme\TestLibrary\Loans\Http\Requests\LoansIndexRequest;
+use Acme\TestLibrary\Loans\Models\Loan;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
@@ -13,8 +15,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use TestLibrary\Loans\Http\Requests\LoansIndexRequest;
-use TestLibrary\Loans\Models\Loan;
 
 /**
  * Every loan, the newest first.

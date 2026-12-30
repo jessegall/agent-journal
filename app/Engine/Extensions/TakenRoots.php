@@ -7,8 +7,8 @@ namespace App\Engine\Extensions;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * The first parts of namespaces an extension of several domains may not take: those of the journal, and of every package
- * Composer loads but the extension itself.
+ * The namespaces an extension of several domains may not take: those of the journal, and those that hold or stand in one
+ * of a package Composer loads but the extension itself.
  */
 final readonly class TakenRoots
 {
@@ -20,18 +20,23 @@ final readonly class TakenRoots
     public function __construct(private Filesystem $files) {}
 
     /**
-     * Whether someone other than the package has the root, in any case of its letters.
+     * Whether someone other than the package has the root or a namespace around or in it, in any case of its letters.
      */
     public function isTaken(string $root, string $package, string $base): bool
     {
-        if (array_any(self::OF_THE_JOURNAL, static fn (string $own): bool => strcasecmp($own, $root) === 0)) {
+        $wanted = strtolower(trim($root, '\\').'\\');
+        $first = strstr($wanted, '\\', true);
+
+        if (array_any(self::OF_THE_JOURNAL, static fn (string $own): bool => strtolower($own) === $first)) {
             return true;
         }
 
         $prefixes = $this->files->getRequire("{$base}/vendor/composer/autoload_psr4.php");
 
         foreach ($prefixes as $prefix => $folders) {
-            if (strcasecmp(explode('\\', $prefix)[0], $root) !== 0) {
+            $held = strtolower($prefix);
+
+            if (! str_starts_with($held, $wanted) && ! str_starts_with($wanted, $held)) {
                 continue;
             }
 

@@ -83,8 +83,8 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->restartDomains();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('landing.ways', 1)
-            ->where('landing.ways.0.title', __('tasks.landing.write.label')));
+            ->has('landingCards', 1)
+            ->where('landingCards.0.title', __('tasks.landing.write.label')));
     }
 
     public function test_an_empty_list_sends_its_start_page_with_the_ways_to_add(): void
@@ -94,9 +94,9 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.isBlank', true)
             ->where('frame.empty.title', __('tasks.empty_notice.title'))
-            ->where('landing.ways.0.title', __('tasks.landing.write.label'))
-            ->where('landing.ways.0.line', __('tasks.landing.write.line'))
-            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(NewTaskDialog::class)->key)
+            ->where('landingCards.0.title', __('tasks.landing.write.label'))
+            ->where('landingCards.0.line', __('tasks.landing.write.line'))
+            ->where('landingCards.0.action.dialog.key', DialogReferenceData::to(NewTaskDialog::class)->key)
             ->where('landing.sections', []));
     }
 

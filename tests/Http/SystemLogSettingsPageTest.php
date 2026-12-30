@@ -31,9 +31,9 @@ final class SystemLogSettingsPageTest extends EngineTestCase
             ->component('settings/Index')
             ->where('section.key', SettingGroup::SystemLog->value)
             ->where('sectionComponent.path', 'pages/settings/partials/SystemLog')
-            ->has('systemLog.items', 2)
-            ->where('systemLog.items.0.id', $last)
-            ->where('systemLog.items.1.id', $first)
+            ->has('logEntries', 2)
+            ->where('logEntries.0.id', $last)
+            ->where('logEntries.1.id', $first)
             ->missing('panel.openKey')
             ->etc());
     }
@@ -47,15 +47,15 @@ final class SystemLogSettingsPageTest extends EngineTestCase
 
         $this->get(route('settings.system-log', ['filter' => SystemLogFilter::Errors->value]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('systemLog.items', 1)
-                ->where('systemLog.items.0.id', $error)
+                ->has('logEntries', 1)
+                ->where('logEntries.0.id', $error)
                 ->where('systemLog.filters.choices.1.isCurrent', true)
                 ->etc());
 
         $this->get(route('settings.system-log', ['search' => 'slow']))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->has('systemLog.items', 1)
-                ->where('systemLog.items.0.id', $warning)
+                ->has('logEntries', 1)
+                ->where('logEntries.0.id', $warning)
                 ->etc());
     }
 }

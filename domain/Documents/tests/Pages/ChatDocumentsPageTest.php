@@ -62,8 +62,33 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
         $this->startManyAgentsIn($chatId, Agent::query()->findOrFail($agent->id));
 
-        $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.items', 0));
+        $queries = $this->queriesOn('agents', function () use ($chatId): void {
+            $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items.items', 0));
+        });
+        $reads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"origin_subject"'));
+
+        // One list of six hundred agents comes in three parts.
+        $this->assertCount(3, $reads, implode("\n", $reads));
+    }
+
+    public function test_the_reload_after_an_event_reads_the_agents_of_a_large_chat_once(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+
+        $this->startManyAgentsIn($chatId, Agent::query()->findOrFail($agent->id));
+
+        $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(function (AssertableInertia $page) use (
+            $agent,
+        ) {
+            $this->asActor($agent, fn (): DocumentResource => $this->document('Written'));
+
+            $queries = $this->queriesOn('agents', fn () => $page->reloadOnly('items'));
+            $reads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"origin_subject"'));
+
+            $this->assertCount(3, $reads, implode("\n", $reads));
+        });
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_documents(): void

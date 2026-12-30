@@ -3,6 +3,7 @@ import type { ProfileNewPage, ProfileShowPage } from "@generated/types/profiles"
 import NewProfile from "../components/reader/NewProfile.vue";
 import ProfileReader from "../components/reader/ProfileReader.vue";
 import { provideProfileWords } from "../composables/profileWords";
+import { type FormParts, holdsForm } from "../profileForm";
 
 /**
  * The form of a profile: empty on a page that has a new one to make, filled and saved in place on a page of one.
@@ -12,9 +13,7 @@ import { provideProfileWords } from "../composables/profileWords";
 
 const props = defineProps<
     Partial<Pick<ProfileNewPage, "newProfile">> &
-        Partial<
-            Pick<ProfileShowPage, "profile" | "reader" | "panel" | "tabs" | "tab">
-        > &
+        Partial<Pick<ProfileShowPage, FormParts | "reader" | "panel" | "tabs" | "tab">> &
         Partial<Pick<ProfileShowPage, "words" | "formActions" | "formSections">>
 >();
 
@@ -30,10 +29,14 @@ provideProfileWords(() => props.words);
 <template>
     <NewProfile v-if="newProfile" :new-profile="newProfile" :form-sections="formSections" />
     <ProfileReader
-        v-else-if="profile"
+        v-else-if="holdsForm(props)"
         :reader="reader"
         :panel="panel"
-        :profile="profile"
+        :profile="props.profile"
+        :profile-agent="props.profileAgent"
+        :profile-image="props.profileImage"
+        :address-requests="props.addressRequests"
+        :profile-options="props.profileOptions"
         :tabs="tabs"
         :tab="tab"
         :form-actions="formActions"

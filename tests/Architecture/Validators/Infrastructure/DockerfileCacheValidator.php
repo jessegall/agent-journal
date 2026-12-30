@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DockerfileInstructions;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -71,7 +72,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $instructions = self::instructionsOf($file->code);
+        $instructions = DockerfileInstructions::of($file->code);
 
         return [
             ...self::installFaults($instructions),
@@ -176,38 +177,6 @@ final readonly class DockerfileCacheValidator extends CodeValidator
         }
 
         return $faults;
-    }
-
-    /**
-     * Each instruction of a Dockerfile by the line it starts on, its continued lines joined.
-     *
-     * @param  string  $code
-     * @return array<int, string>
-     */
-    private static function instructionsOf(string $code): array
-    {
-        $instructions = [];
-        $start = 0;
-        $current = '';
-
-        foreach (explode("\n", $code) as $index => $text) {
-            if ($current === '') {
-                $start = $index + 1;
-            }
-
-            $current .= ' '.rtrim(rtrim($text), '\\');
-
-            if (! str_ends_with(rtrim($text), '\\')) {
-                $instructions[$start] = trim($current);
-
-                $current = '';
-            }
-        }
-
-        return array_filter(
-            $instructions,
-            fn (string $instruction) => $instruction !== '' && ! str_starts_with($instruction, '#'),
-        );
     }
 
     // ----------[ Tests ]----------

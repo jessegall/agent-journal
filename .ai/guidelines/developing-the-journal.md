@@ -217,6 +217,10 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 3. Copy or repair existing data before dropping tables or tightening constraints. See the Profiles migration `2027_01_02_110000_move_toolkit_selections_to_images.php`. It creates images from selections and links profiles before dropping the old tables.
    Data the journal no longer offers may go. Only the owner decides that. Say it in the name of the migration, as `drop_reminders_table` does, and prove with an upgrade test that the rows and the links to them are gone.
 4. Prove both a fresh install and an upgrade with existing rows. Check the saved choices afterwards.
+   Let it run beside the installed version, or every page waits while it runs. A column has a default or may be empty. An
+   index is made `online()`, with `$withinTransaction = false`. What `MigrationCompatibility` cannot see by itself, such
+   as a new function, says so with `#[RunsBesideOldVersion('…')]`. Rename or drop in a later update than the code that
+   stops using it.
 5. Before committing, preview `php tools/refactor list-migrations`. Read the diff and run it with `--apply`. `ShippedMigrationValidator` checks names and contents.
 
 ### A table that grows by itself keeps only its newest rows
@@ -737,6 +741,7 @@ An extension is a Composer package with domains of its own. The guide for its ma
 | Name | Several domains | One domain |
 |---|---|---|
 | Class that lists the domains | `<Name>\<Name>Extension` in `src/` | none |
+| With its maker in front | `<Maker>\<Name>\` in place of `<Name>\`, here and below | none |
 | A domain | `<Name>\<Domain>\<Domain>Domain` in `domain/<Domain>/src/` | `Domain\<Name>\<Name>Domain` in `src/` |
 | Key, language file | of extension and domain: `test-library-loans`, `test_library_loans.php` | of the domain |
 | Tables, indexes, record types, tools | begin with the extension: `test_library` | begin with the domain |
@@ -752,7 +757,8 @@ An extension is a Composer package with domains of its own. The guide for its ma
 6. Write names in full: `Organization`, never `Org`.
 7. What it needs of the journal goes by a front door. A missing door is asked for, never worked around.
 8. The journal never knows of an extension by name.
-9. The namespace of an extension of several domains is its own name. A name the journal or a library has as the first
-   part of a namespace is refused.
+9. The namespace of an extension of several domains is its own name, or `<Maker>\<Name>\`. A namespace the journal or a
+   library has already is refused. Keys, routes and tables come from the name alone, so two extensions of one name
+   never stand in one journal.
 
 `composer extension:check` judges a package by these rules, and the example packages are checked by `tests/Install/ExtensionCheckTest.php`. Move code between domains with `move-classes` and `rename-extension` (section 14).

@@ -226,6 +226,15 @@ final class PluginsIndexPage extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function hasCards(): bool
+    {
+        return false;
+    }
+
+    /**
      * No landing page: the list takes the whole width, as a plugin opens on a page of its own.
      *
      * @return Option<ListLandingData>
@@ -234,6 +243,17 @@ final class PluginsIndexPage extends ListPageLayout
     protected function landing(): Option
     {
         return None::create();
+    }
+
+    /**
+     * None: there is no landing page to read again.
+     *
+     * @return list<class-string>
+     */
+    #[Override]
+    protected function landingReloadSignals(): array
+    {
+        return [];
     }
 
     /**

@@ -115,6 +115,21 @@ write_reach() {
     # Everyone comes in over HTTPS there, so the plain port answers this machine alone.
     set_setting APP_BIND 127.0.0.1
     add_compose_file compose.domain.yaml
+    write_front_door_ipv6
+}
+
+# Keeps the front door's network family after testing whether Docker can allocate an IPv6 subnet.
+write_front_door_ipv6() {
+    local project probe result=false
+    [ -n "$(read_setting JOURNAL_DOMAIN)" ] && [ -z "$(read_setting JOURNAL_WEB_IPV6)" ] || return 0
+
+    project=$(read_setting COMPOSE_PROJECT_NAME)
+    if probe=$(docker network create --ipv6 "$project-ipv6-check-$$" 2>/dev/null) &&
+        [ -n "$probe" ] && docker network rm "$probe" >/dev/null 2>&1; then
+        result=true
+    fi
+
+    set_setting JOURNAL_WEB_IPV6 "$result"
 }
 
 # A journal on a server answers on the server's own addresses, takes the browser's live updates from any address it is

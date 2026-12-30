@@ -80,6 +80,7 @@ use Domain\Profiles\Support\FolderCommandPermission;
 use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileAgentChoiceSource;
 use Domain\Profiles\Support\ProfileDockerAccess;
+use Domain\Profiles\Support\ProfileStartLock;
 use Domain\Profiles\Support\ProfileSkills;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Support\ProfileWebAccess;
@@ -148,6 +149,7 @@ use Override;
         ProfileAddressExtension::class,
         AgentCheckAddresses::class,
         ProfileDockerAccess::class,
+        ProfileStartLock::class,
         ProfileWebAccess::class,
         AddressPermissionPlaceholder::class,
         ProfileNamePlaceholder::class,

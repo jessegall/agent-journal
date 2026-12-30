@@ -31,15 +31,6 @@ final readonly class UserStorePanelDataResolver extends ActorStorePanelDataResol
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
-    {
-        return __('scripts.user_store_panel.title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected function emptyLine(): string
     {
         return __('scripts.user_store_panel.empty_line');

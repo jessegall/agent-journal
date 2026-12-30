@@ -1,0 +1,19 @@
+{
+    "name": "acme/library",
+    "autoload": {
+        "psr-4": {
+            "Acme\\Library\\": "src/",
+            "Acme\\Library\\Shelves\\": "domain/Shelves/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Acme\\Library\\Shelves\\Tests\\": "domain/Shelves/tests/"
+        }
+    },
+    "extra": {
+        "journal": {
+            "provider": "Acme\\Library\\Shelves\\ShelvesDomain"
+        }
+    }
+}

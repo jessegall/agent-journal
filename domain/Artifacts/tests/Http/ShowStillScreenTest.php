@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use ArrayObject;
 use Domain\Artifacts\Enums\ScreenState;
+use Domain\Artifacts\Events\ArtifactScreensMade;
+use Domain\Artifacts\Events\ArtifactScreensRemade;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Still\NotShownReason;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -209,6 +216,56 @@ final class ShowStillScreenTest extends EngineTestCase
         $queued->assertPushedTimes(MakeStillScreens::class, $isMadeAnew ? 1 : 0);
     }
 
+    #[WritesRecords('a screen as a writer before an update leaves it')]
+    public function test_a_screen_made_again_tells_the_open_page_and_not_the_publisher(): void
+    {
+        [$agent, $id, $screen] = $this->publishedScreen();
+
+        ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
+
+        $held = $this->frameAddressOf($id);
+        Queue::fake();
+        $raised = $this->raisedOfScreens();
+
+        $this->open($screen->id)->assertSee('Preparing…', false);
+        $this->app->call([new MakeStillScreens($agent->actorId()), 'handle']);
+
+        $this->assertSame([ArtifactScreensRemade::class], $raised->getArrayCopy());
+
+        // The same words come out, and the open frame still has to ask anew.
+        $this->assertNotSame($held, $this->frameAddressOf($id));
+        $this->open($screen->id)->assertSee('Orders', false);
+    }
+
+    #[WritesRecords('a screen as a writer before an update leaves it')]
+    public function test_a_screen_that_cannot_be_made_again_shows_why_and_tells_the_publisher_nothing(): void
+    {
+        [$agent, $id, $screen] = $this->publishedScreen();
+        $reason = NotShownReason::cases()[0];
+        $this->spoil = static fn (string $out): bool => (bool) File::put(
+            $out.'/1.json',
+            json_encode(['reason' => $reason->value]),
+        );
+
+        ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
+
+        Queue::fake();
+        $raised = $this->raisedOfScreens();
+
+        $this->open($screen->id);
+        $this->app->call([new MakeStillScreens($agent->actorId()), 'handle']);
+
+        $this->assertSame([ArtifactScreensRemade::class], $raised->getArrayCopy());
+
+        $this->actor();
+
+        $this->get(route('artifacts.show', $id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sheet.screen.frame', null)
+            ->where('sheet.screen.line', __('artifacts.screen.not_shown_because', [
+                'reason' => __("artifacts.not_shown.{$reason->value}"),
+            ])));
+    }
+
     public function test_a_frame_is_no_page_to_go_back_to(): void
     {
         [, , $screen] = $this->publishedScreen();
@@ -216,6 +273,30 @@ final class ShowStillScreenTest extends EngineTestCase
         $this->open($screen->id)->assertOk();
 
         $this->assertStringNotContainsString('artifact-screens', (string) session()->previousUrl());
+    }
+
+    /**
+     * The events about finished screens from now on.
+     *
+     * @return ArrayObject<int, class-string>
+     */
+    private function raisedOfScreens(): ArrayObject
+    {
+        $raised = new ArrayObject();
+
+        foreach ([ArtifactScreensMade::class, ArtifactScreensRemade::class] as $event) {
+            Event::listen($event, static fn (object $seen) => $raised->append($seen::class));
+        }
+
+        return $raised;
+    }
+
+    /**
+     * The address the page of the artifact gives its frame.
+     */
+    private function frameAddressOf(string $artifactId): string
+    {
+        return $this->get(route('artifacts.show', $artifactId))->inertiaProps('sheet.screen.frame.address');
     }
 
     /**

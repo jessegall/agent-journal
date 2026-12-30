@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\AnswerWaitingMessages;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -12,7 +11,6 @@ use Domain\Core\Agents\Support\InboxAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 
 #[Handles(AnswerWaitingMessagesCommand::class)]
@@ -20,7 +18,6 @@ final readonly class AnswerWaitingMessagesHandler extends CommandHandler
 {
     public function __construct(
         private InboxAgentReader $agents,
-        private ActorResolver $actors,
         private InboxesApi $inboxes,
     ) {}
 
@@ -32,12 +29,17 @@ final readonly class AnswerWaitingMessagesHandler extends CommandHandler
      */
     public function handle(InboxContract $inbox): Generator
     {
-        foreach ($this->agents->actorIdsIn($inbox->id) as $actorId) {
-            $waiting = MessageFilters::inInbox($inbox->id)->unreadBy($this->actors->actorOf($actorId))->last(1);
+        $waitingIds = $this->agents->actorIdsIn($inbox->id);
+        $filters = MessageFilters::newestUnreadPerReader($inbox->id, $waitingIds)->withAwaitedReaders();
 
-            foreach ($this->inboxes->findMessages($waiting, new MessageHeaders()) as $message) {
+        foreach ($this->inboxes->findMessages($filters)->sortByDesc('number') as $message) {
+            $readerIds = array_intersect($waitingIds, $message->awaitedReaderIds());
+
+            foreach ($readerIds as $actorId) {
                 yield new ReplyToMessage($actorId, $inbox->id, $message->id);
             }
+
+            $waitingIds = array_diff($waitingIds, $readerIds);
         }
     }
 }

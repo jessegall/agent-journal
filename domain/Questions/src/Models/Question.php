@@ -18,6 +18,7 @@ use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -84,6 +85,7 @@ use Override;
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> askedBelow(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -147,6 +149,13 @@ final class Question extends RootModel implements
     protected $hidden = ['choices', 'parent_actor_id', 'answered_by_actor_id'];
 
     /**
+     * The name of who answered, once it was read for many questions at once.
+     *
+     * @var Option<string>
+     */
+    private Option $answererName;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -195,6 +204,16 @@ final class Question extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the question the name of who answered it, when someone did.
+     *
+     * @param  Option<string>  $name
+     */
+    public function withAnswererName(Option $name = new None()): void
+    {
+        $this->answererName = $name;
+    }
 
     /**
      * Changes the question by the given values and raises its update event.
@@ -320,6 +339,16 @@ final class Question extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The name of who answered, when it was read for many questions at once; none otherwise.
+     *
+     * @return Option<string>
+     */
+    public function readAnswererName(): Option
+    {
+        return $this->answererName ?? new None();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -432,6 +461,17 @@ final class Question extends RootModel implements
     protected function open(Builder $query): void
     {
         $query->where('status', QuestionStatus::Open);
+    }
+
+    /**
+     * Keeps the questions of the agents the actor started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function askedBelow(Builder $query, string $actorId): void
+    {
+        $query->where('parent_actor_id', $actorId);
     }
 
     /**

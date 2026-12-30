@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Expr\Variable;
@@ -13,6 +14,7 @@ use PhpParser\Node\Stmt\Property;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\ExtensionPlace;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -43,12 +45,13 @@ final readonly class ExtensionShorteningValidator extends CodeValidator
 
         $faults = [];
         $owned = [];
+        $place = ExtensionPlace::of($file->path);
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             $steps = explode('\\', $class->namespacedName?->toString() ?? '');
 
             if (! in_array($steps[0], ['App', 'Tests'], true)) {
-                $own = $steps[0] === 'Domain' ? array_slice($steps, 1, 1) : array_slice($steps, 0, 2);
+                $own = $steps[0] === 'Domain' ? array_slice($steps, 1, 1) : self::ownStepsOf($steps, $place);
                 $owned = [...$owned, ...self::wordsOf(implode(' ', $own))];
             }
         }
@@ -68,6 +71,24 @@ final readonly class ExtensionShorteningValidator extends CodeValidator
         }
 
         return array_values(array_unique($faults));
+    }
+
+    /**
+     * The parts of a class of an extension of several domains that name it: its root and its domain.
+     *
+     * @param  list<string>  $steps
+     * @param  Option<ExtensionPlace>  $place
+     * @return list<string>
+     */
+    private static function ownStepsOf(array $steps, Option $place): array
+    {
+        foreach ($place as $found) {
+            $below = $found->namespace->partsBelow(implode('\\', $steps));
+
+            return array_slice($steps, 0, count($steps) - count($below) + 1);
+        }
+
+        return array_slice($steps, 0, 2);
     }
 
     /**

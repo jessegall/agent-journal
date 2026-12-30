@@ -10,19 +10,16 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Delegation\Data\DispatchAgentData;
 
 /**
- * What recognises a dispatch when a parent sends it again: the same key, or the same values without one, in the same
- * subject.
+ * The digests that recognise a repeat dispatch and detect a change of inputs under the same key.
  */
 final class DispatchRequest extends JournalDto
 {
     /**
-     * @param  string  $subject  what the parent was working on when it asked
-     * @param  string  $requestDigest  the digest of the subject with the key, or with the values when no key was given
+     * @param  string  $requestDigest  the digest of the dispatch key in its scope
      * @param  string  $inputDigest  the digest of the profile, name, work, mode and task, and of the image, provider, model
      *                               and effort the parent chose
      */
     public function __construct(
-        public readonly string $subject,
         public readonly string $requestDigest,
         public readonly string $inputDigest,
     ) {}
@@ -37,7 +34,29 @@ final class DispatchRequest extends JournalDto
      */
     public static function of(RunOrigin $origin, string $profileId, DispatchAgentData $data): self
     {
-        $inputDigest = self::digestOf([
+        $inputDigest = self::inputsOf($profileId, $data);
+        $token = self::tokenOf($data->key(), $inputDigest);
+
+        return new self(self::digestOf([$origin->subject, $token]), $inputDigest);
+    }
+
+    /**
+     * A named dispatch keeps its key under the parent across changes of run and subject.
+     */
+    public static function forParent(string $profileId, DispatchAgentData $data): self
+    {
+        $key = $data->key()->get();
+        $inputDigest = self::inputsOf($profileId, $data);
+
+        return new self(self::digestOf(['named-parent', $key]), $inputDigest);
+    }
+
+    /**
+     * The digest of the work and every choice that changes how it is dispatched.
+     */
+    private static function inputsOf(string $profileId, DispatchAgentData $data): string
+    {
+        return self::digestOf([
             $profileId,
             $data->role,
             $data->work,
@@ -51,10 +70,6 @@ final class DispatchRequest extends JournalDto
             ...$data->commitChoice()->map(static fn (string $commit): array => ['commit' => $commit]),
             ...$data->projectChoice()->map(static fn (string $project): array => ['project' => $project]),
         ]);
-
-        $token = self::tokenOf($data->key(), $inputDigest);
-
-        return new self($origin->subject, self::digestOf([$origin->subject, $token]), $inputDigest);
     }
 
     /**

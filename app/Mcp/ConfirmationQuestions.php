@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Mcp\Contracts\Confirmable;
+use App\Mcp\CommandTool;
 use App\Mcp\Dto\KeptCall;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -41,6 +42,8 @@ final readonly class ConfirmationQuestions
 
         try {
             $question = $tool->questionFor(new Request($arguments));
+
+            return $question->map(fn (string $asked): Response => $this->responseWithQuestion($tool, $arguments, $asked));
         } catch (DomainRefusal $refusal) {
             return new Some(Response::error($refusal->messageForAgent()));
         } catch (ValidationException $failure) {
@@ -48,8 +51,20 @@ final readonly class ConfirmationQuestions
         } catch (ModelNotFoundException|AuthorizationException) {
             return new Some(Response::error(__('core.policy.unavailable')));
         }
+    }
 
-        return $question->map(fn (string $asked): Response => $this->asked($asked, new KeptCall($tool->name(), $arguments)));
+    /**
+     * The question and the call whose record ids are resolved as the command takes them.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function responseWithQuestion(Tool $tool, array $arguments, string $question): Response
+    {
+        if ($tool instanceof CommandTool) {
+            $arguments = $tool->argumentsForKeptCall(new Request($arguments));
+        }
+
+        return $this->asked($question, new KeptCall($tool->name(), $arguments));
     }
 
     /**

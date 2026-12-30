@@ -252,6 +252,7 @@ use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
+use Tests\Architecture\Validators\Infrastructure\ApiBuiltImageValidator;
 use Tests\Architecture\Validators\Infrastructure\AwkUseValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonIdRangeValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
@@ -810,6 +811,7 @@ final class CodeValidatorRegistry
         GivenDataValidator::class,
         HandedPieceValidator::class,
         ConstructorShapeScan::class,
+        ApiBuiltImageValidator::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
         ForwardingConstantScan::class,

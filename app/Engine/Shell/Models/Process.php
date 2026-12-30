@@ -69,9 +69,11 @@ use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Events\ProcessStopRequested;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
+use App\Engine\Shell\Events\ProcessWaitChanged;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use Carbon\CarbonImmutable;
@@ -129,6 +131,8 @@ use Override;
  * @property ClearableOption<string> $execution_host
  * @property ClearableOption<string> $looked_at
  * @property bool $is_end_quoted
+ * @property ClearableOption<string> $waiting_since
+ * @property ClearableOption<string> $counted_from
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -281,6 +285,8 @@ final class Process extends RootModel implements
         'command',
         'status',
         'started_at',
+        'waiting_since',
+        'counted_from',
         'queue_order',
         'name',
         'number',
@@ -385,6 +391,8 @@ final class Process extends RootModel implements
             'added_subjects' => 'array',
             'turn_id' => ClearableOption::class,
             'started_at' => ClearableOption::class,
+            'waiting_since' => ClearableOption::class,
+            'counted_from' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
             'exit_code' => ClearableOption::class,
@@ -584,6 +592,27 @@ final class Process extends RootModel implements
         $this->save();
 
         $this->raise(new ProcessStarted($this->id, $this->actor_id));
+    }
+
+    /**
+     * Stops the clock while the process waits for something elsewhere, and starts it again where it was once its work
+     * goes on; one that ended or already stands so stays as it is.
+     */
+    public function recordWait(bool $isWaiting): void
+    {
+        if (! $this->isRunning() || $this->isWaiting() === $isWaiting) {
+            return;
+        }
+
+        if ($isWaiting) {
+            $this->startWait();
+        } else {
+            $this->endWait();
+        }
+
+        $this->save();
+
+        $this->raise(new ProcessWaitChanged($this->id, $this->actor_id));
     }
 
     /**
@@ -830,6 +859,14 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the running process says it waits for something elsewhere.
+     */
+    public function isWaiting(): bool
+    {
+        return $this->waiting_since->isDefined();
+    }
+
+    /**
      * Whether the process runs in a container of an agent, as the run it was started in says.
      */
     public function worksInAgentContainer(): bool
@@ -1060,11 +1097,25 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The whole minutes the process runs, without the time it waited in line.
+     * The moment its time counts from: its start, moved up by as long as it waited for something elsewhere.
+     *
+     * @return Option<string>
+     */
+    public function countedFrom(): Option
+    {
+        return $this->counted_from->orElse($this->started_at);
+    }
+
+    /**
+     * The whole minutes the process runs, without the time it waited in line or for something elsewhere.
      */
     public function minutesRunning(): int
     {
-        return new ElapsedTime($this->started_at)->minutes();
+        $running = new ElapsedTime($this->countedFrom());
+
+        return $this->waiting_since
+            ->map(static fn (string $since): int => $running->minutesAt(Carbon::parse($since)))
+            ->getOrCall($running->minutes(...));
     }
 
     /**
@@ -1180,7 +1231,7 @@ final class Process extends RootModel implements
     public function review(): ProcessReview
     {
         return new ProcessReview(
-            $this->started_at,
+            $this->countedFrom(),
             $this->asked_at,
             $this->kept_at,
             $this->without_reply_since,
@@ -1373,6 +1424,27 @@ final class Process extends RootModel implements
 
     // ----------[ Internals ]----------
 
+    private function startWait(): void
+    {
+        $this->waiting_since = now()->toIso8601String();
+    }
+
+    /**
+     * Ends a wait: the moment the time counts from moves up by as long as it waited.
+     */
+    private function endWait(): void
+    {
+        foreach ($this->waiting_since as $since) {
+            $seconds = (int) Carbon::parse($since)->diffInSeconds(now());
+
+            foreach ($this->countedFrom() as $from) {
+                $this->counted_from = Carbon::parse($from)->addSeconds($seconds)->toIso8601String();
+            }
+
+            $this->waiting_since->clear();
+        }
+    }
+
     /**
      * What is the same for the same words in the same project; how many blanks stand between two words says nothing.
      */
@@ -1484,6 +1556,8 @@ final class Process extends RootModel implements
 
         $this->status = $status;
 
+        $this->endWait();
+
         $this->save();
 
         $this->raise(new ProcessFinished($this->id, $this->actor_id, $this->isInBackground()));
@@ -1528,7 +1602,8 @@ final class Process extends RootModel implements
             return new None();
         }
 
-        $lines = array_slice(explode("\n", rtrim($this->output->getOrElse(''))), -self::QUOTED_LINES_LIMIT);
+        $printed = new ProcessProgressReader()->withoutSequences($this->output->getOrElse(''));
+        $lines = array_slice(explode("\n", rtrim($printed)), -self::QUOTED_LINES_LIMIT);
         $quoted = Str::substr(implode("\n", $lines), -self::QUOTED_CHARACTERS_LIMIT);
 
         return Option::when(Option::fromValue($quoted)->isDefined(), $quoted);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Dto\ReleaseOutcome;
@@ -80,7 +81,7 @@ final readonly class ReleaseMaker
 
             return $this->kept($release->id, $folder, $frames);
         } catch (ErrorException $failure) {
-            $this->log->warning($failure->getMessage());
+            $this->log->warning($failure->getMessage(), [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
 
             $this->releases->remove($release->id);
 

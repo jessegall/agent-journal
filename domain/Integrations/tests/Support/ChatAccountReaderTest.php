@@ -15,15 +15,18 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatAccountReader::class)]
 final class ChatAccountReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsIntegrations;
     use SeedsServices;
@@ -60,6 +63,25 @@ final class ChatAccountReaderTest extends EngineTestCase
 
         $this->assertAccess(ChatAccountAccess::Off, $chatId);
         $this->assertAccess(ChatAccountAccess::Off, $this->chatOf($this->newActor()));
+    }
+
+    public function test_ten_accounts_in_a_chat_are_read_with_as_many_queries_as_one(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+        $reader = $this->domain(ChatAccountReader::class);
+
+        $one = $this->questionsOf(fn (): array => $reader->accessesIn($chatId, new Collection([$this->account])));
+
+        $others = array_map(fn (): string => $this->connectedAccount($this->ada)->id, range(1, 9));
+        $accounts = IntegrationAccount::query()->whereKey([$this->account->id, ...$others])->get();
+        $accesses = [];
+
+        $ten = $this->questionsOf(function () use ($reader, $chatId, $accounts, &$accesses): void {
+            $accesses = $reader->accessesIn($chatId, $accounts);
+        });
+
+        $this->assertCount(10, $accesses);
+        $this->assertCount(count($one), $ten);
     }
 
     public function test_what_a_user_set_counts_whoever_is_in_the_chat(): void

@@ -33,13 +33,13 @@ final readonly class OutsideReach
     }
 
     /**
-     * Whether the child agent may read everything outside its folder that is not private.
+     * Whether the child agent may read everything outside its folder that is not private: yes, unless a rule keeps it in.
      */
     public function letsReadAll(string $actorId): bool
     {
         $mainActorId = $this->mainAgents->mainActorIdOf($actorId)->getOrElse($actorId);
         $rules = $this->journal->extensions()->implementing(OutsideReachRule::class)->make();
 
-        return array_any($rules, static fn (OutsideReachRule $rule): bool => $rule->letsReadOutside($mainActorId));
+        return array_all($rules, static fn (OutsideReachRule $rule): bool => $rule->letsReadOutside($mainActorId));
     }
 }

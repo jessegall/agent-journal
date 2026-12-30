@@ -246,8 +246,6 @@ final readonly class ProjectCheckRunner implements RunsReadOnly
         } catch (ProjectRefused) {
             return self::missingFolder();
         } catch (ImageBuildFailed $failure) {
-            report($failure);
-
             return CheckResultData::from([
                 'status' => CheckStatus::CouldNotRun,
                 'output' => $failure->getMessage(),

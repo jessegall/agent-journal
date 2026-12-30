@@ -44,6 +44,22 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a change of what an agent may do that no user requested.
+     */
+    public static function switchByAgent(): self
+    {
+        return new self('agent.switch_by_agent', __('agents.refused.switch_by_agent'));
+    }
+
+    /**
+     * Refuses switching on the errors of the journal for an agent while the journal is not developed.
+     */
+    public static function journalErrorsOutsideDevelopment(): self
+    {
+        return new self('agent.journal_errors_outside_development', __('agents.refused.journal_errors'));
+    }
+
+    /**
      * Refuses moving an agent to an account it cannot work on where it works now.
      */
     public static function accountUnusable(string $name, string $account): self

@@ -74,8 +74,13 @@ final class ArtifactLinkLease extends RootModel
      * Leases the address for so many seconds of database time, only while the lease is at the revision; false when an
      * address change came in between.
      */
-    public static function renew(LinkAddress $address, string $rules, int $seconds, int $revision): bool
-    {
+    public static function renew(
+        LinkAddress $address,
+        string $rules,
+        string $viewerBuild,
+        int $seconds,
+        int $revision,
+    ): bool {
         self::query()->insertOrIgnore([
             'id' => self::ONLY,
             'created_at' => now(),
@@ -86,6 +91,7 @@ final class ArtifactLinkLease extends RootModel
             'origin' => $address->origin,
             'door' => $address->door->value,
             'writer_rules' => $rules,
+            'viewer_build' => $viewerBuild,
             'leased_until' => DB::query()->selectRaw('now() + make_interval(secs => ?)', [$seconds]),
         ]) === 1;
     }
@@ -144,6 +150,16 @@ final class ArtifactLinkLease extends RootModel
     public static function lastOrigin(): Option
     {
         return Option::fromValue(self::query()->whereKey(self::ONLY)->value('origin'));
+    }
+
+    /**
+     * The writer the lease was last given for; none for one never given.
+     *
+     * @return Option<string>
+     */
+    public static function lastRules(): Option
+    {
+        return Option::fromValue(self::query()->whereKey(self::ONLY)->value('writer_rules'));
     }
 
     /**

@@ -17,6 +17,7 @@ use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
+use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunFileChangeRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Carbon\CarbonInterface;
@@ -42,6 +43,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $call_path_key
+ * @property ClearableOption<GitMoveType> $git_move_type
+ * @property ClearableOption<string> $git_move_call
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
@@ -81,6 +84,8 @@ final class DriverRunFileChange extends ChildModel implements Prunable
     {
         return [
             'call_path_key' => ClearableOption::class,
+            'git_move_call' => ClearableOption::class,
+            'git_move_type' => ClearableOption::asCast(GitMoveType::class),
             'moved_from' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'type' => FileChangeType::class,
@@ -134,7 +139,9 @@ final class DriverRunFileChange extends ChildModel implements Prunable
         $attributes = $fileChange->getAttributes();
 
         if ($fileChange->newQuery()->insertOrIgnore($attributes) === 0) {
-            return $fileChange->addMissingLines($run, $callPathKey->get());
+            $marked = $fileChange->noteGitMove($run, $callPathKey->get());
+
+            return $fileChange->addMissingLines($run, $callPathKey->get())->orElse($marked);
         }
 
         $fileChange->exists = true;
@@ -167,6 +174,29 @@ final class DriverRunFileChange extends ChildModel implements Prunable
         }
 
         return new None();
+    }
+
+    /**
+     * Notes the Git command on an earlier report of the same change that came without it, and gives that change.
+     *
+     * @param  DriverRun  $run
+     * @param  string  $callPathKey
+     * @return Option<self>
+     */
+    private function noteGitMove(DriverRun $run, string $callPathKey): Option
+    {
+        if ($this->git_move_type->isEmpty()) {
+            return new None();
+        }
+
+        $change = $run->fileChanges()->where('call_path_key', $callPathKey);
+        $mark = collect($this->getAttributes())->only(['git_move_type', 'git_move_call'])->all();
+
+        if ((clone $change)->whereNull('git_move_type')->update($mark) === 0) {
+            return new None();
+        }
+
+        return $change->option();
     }
 
     // ----------[ Relations ]----------

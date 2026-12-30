@@ -12,6 +12,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\IntegrationChangeDecisionData;
@@ -36,6 +37,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class IntegrationChangePage extends IntegrationsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(IntegrationChangeRequest::class)]
     public IntegrationChangeRequest $request;

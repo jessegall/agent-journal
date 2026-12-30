@@ -6,9 +6,13 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Records\DeletedRecords;
 use App\Engine\Records\Events\RecordDeletedEvent;
+use App\Engine\Records\Events\RecordsDeletedEvent;
 use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Data\UndockItemsData;
+use Domain\Chat\Models\DockItem;
 
 /**
  * Closes the open cards of a deleted record in every chat, also a pinned one: it has nothing to show.
@@ -21,10 +25,12 @@ final readonly class UndockDeletedRecord
     /**
      * Closes its cards.
      */
-    public function handle(RecordDeletedEvent $event): void
+    public function handle(RecordDeletedEvent|RecordsDeletedEvent $event): void
     {
-        $record = $event->deletedRecord();
-
-        $this->commands->dispatch(new UndockRecordCommand($record->toText(), UndockItemsData::now()));
+        foreach (array_chunk(DeletedRecords::of($event), QueryLimit::MOST_RECORDS) as $records) {
+            foreach (DockItem::query()->openOfAny($records)->distinct()->textsOf('record') as $record) {
+                $this->commands->dispatch(new UndockRecordCommand($record, UndockItemsData::now()));
+            }
+        }
     }
 }

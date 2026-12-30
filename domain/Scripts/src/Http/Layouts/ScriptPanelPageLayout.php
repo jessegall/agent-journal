@@ -11,20 +11,21 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Scripts\Data\ScriptCompilationData;
+use Domain\Scripts\Data\ScriptTextData;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Resolvers\ScriptCompilationDataResolver;
-use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
+use Domain\Scripts\Http\Resolvers\ScriptTextDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
-use Domain\Scripts\Resources\ScriptResource;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -41,6 +42,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class ScriptPanelPageLayout extends ScriptsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(ScriptRequest::class)]
     public ScriptRequest $request;
@@ -54,8 +56,8 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout
     #[DataResolver(ScriptVocabularyDataResolver::class)]
     public ClosureLazy|ScriptVocabularyData $vocabulary;
 
-    #[DataResolver(ScriptResourceResolver::class, reloadSignals: [ScriptEvent::class])]
-    public LiveProp|ScriptResource $script;
+    #[DataResolver(ScriptTextDataResolver::class, reloadSignals: [ScriptEvent::class])]
+    public LiveProp|ScriptTextData $script;
 
     #[DataResolver(ScriptCompilationDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptCompilationData $compilation;

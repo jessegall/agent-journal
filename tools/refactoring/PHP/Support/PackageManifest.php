@@ -86,13 +86,20 @@ final readonly class PackageManifest
     }
 
     /**
-     * Declares the folder of a namespace prefix under autoload.psr-4.
+     * Declares the folder of a namespace prefix in the part of composer.json that has it, or else in autoload-dev for
+     * tests and in autoload for the rest.
      */
     public function declare(string $prefix, string $folder): void
     {
-        $this->data->autoload ??= new stdClass();
-        $this->data->autoload->{'psr-4'} ??= new stdClass();
-        $this->data->autoload->{'psr-4'}->{$prefix} = $folder;
+        $holding = array_find(
+            self::AUTOLOADS,
+            fn (string $section): bool => isset($this->data->{$section}->{'psr-4'}->{$prefix}),
+        );
+        $section = $holding ?? (str_ends_with($prefix, '\\Tests\\') ? 'autoload-dev' : 'autoload');
+
+        $this->data->{$section} ??= new stdClass();
+        $this->data->{$section}->{'psr-4'} ??= new stdClass();
+        $this->data->{$section}->{'psr-4'}->{$prefix} = $folder;
 
         $this->write();
     }

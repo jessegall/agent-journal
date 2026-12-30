@@ -65,6 +65,7 @@ use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxArchiveEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Contracts\InboxMembershipEvent;
 use Domain\Core\Inboxes\Events\InboxRenameEvent;
 use Illuminate\Contracts\Container\Container;
 use Inertia\LiveProp;
@@ -500,7 +501,7 @@ final class Conversation
         $agents = array_map(RecordReference::toActor(...), array_values(array_diff($memberIds, $userIds)));
 
         return [
-            DataResolver::broadcastNameAt(InboxEvent::class, $this->chat->place()),
+            DataResolver::broadcastNameAt(InboxMembershipEvent::class, $this->chat->place()),
             ...DataResolver::broadcastNamesAt([AgentChangeEvent::class], $agents),
         ];
     }

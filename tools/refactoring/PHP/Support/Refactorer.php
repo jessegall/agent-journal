@@ -28,7 +28,7 @@ final readonly class Refactorer
      */
     public function run(array $tools, CodebaseTree $tree, Committer $committer): array
     {
-        register_shutdown_function(self::explainTimeOut(...));
+        self::guardFailures();
 
         foreach ($tools as $tool) {
             set_time_limit(self::TOOL_SECONDS_LIMIT);
@@ -42,19 +42,28 @@ final readonly class Refactorer
     }
 
     /**
+     * Makes a fatal tool error end the process with a failure status.
+     */
+    public static function guardFailures(): void
+    {
+        register_shutdown_function(self::explainTimeOut(...));
+    }
+
+    /**
      * Says, when a tool ran past its minute, that its code is at fault and how such a tool is written instead.
      */
     private static function explainTimeOut(): void
     {
         $error = error_get_last();
 
-        if ($error === null || ! str_contains($error['message'], 'Maximum execution time')) {
+        if ($error === null || ! in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
             return;
         }
 
-        $limit = self::TOOL_SECONDS_LIMIT;
+        if (str_contains($error['message'], 'Maximum execution time')) {
+            $limit = self::TOOL_SECONDS_LIMIT;
 
-        fwrite(STDERR, <<<TEXT
+            fwrite(STDERR, <<<TEXT
 
             A refactor tool ran for more than {$limit} seconds and was stopped; nothing was written.
             A tool takes seconds. This one most likely reads the codebase again and again, or walks the tree its own way.
@@ -64,5 +73,8 @@ final readonly class Refactorer
             section 14 of .ai/guidelines/developing-the-journal.md.
 
             TEXT);
+        }
+
+        exit(1);
     }
 }

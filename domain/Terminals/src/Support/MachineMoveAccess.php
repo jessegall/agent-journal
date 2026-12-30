@@ -8,6 +8,7 @@ use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Terminals\Data\MoveMachineAgentData;
@@ -32,10 +33,12 @@ final readonly class MachineMoveAccess
      */
     public function authorize(Actor $actor, TerminalChatResource $chat, MachineContract $source, MoveMachineAgentData $data): void
     {
-        $members = $this->owners->idsUnder($chat->ownerId);
-        $filters = InboxFilters::all()->only($chat->inboxId)->withNobodyBut($members);
+        $filters = InboxFilters::all()->only($chat->inboxId)->withMembers();
+        $private = $this->inboxes->findFirst($filters)->filter(
+            fn (InboxContract $inbox): bool => $this->owners->allUnder($chat->ownerId, $inbox->memberActorIds()),
+        );
 
-        if (! $this->inboxes->exists($filters)) {
+        if ($private->isEmpty()) {
             throw MachineStartRefused::sharedChat();
         }
 

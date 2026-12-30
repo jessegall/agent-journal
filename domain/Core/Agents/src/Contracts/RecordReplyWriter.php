@@ -7,13 +7,17 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Records\RecordReference;
 
 /**
- * Writes in a chat what came of a record an agent waits for, such as the answer to its question. A domain that shows chats
+ * Writes in a chat what came of records agents wait for, such as the answer to a question. A domain that shows chats
  * fills it in.
  */
 interface RecordReplyWriter
 {
     /**
-     * Writes the words once in the chat, where it shows the record, as the actor who acts now.
+     * Writes the words once in the chat, where it shows one of the records, as the actor who acts now.
+     *
+     * @param  string  $inboxId
+     * @param  list<RecordReference>  $records
+     * @param  string  $body
      */
-    public function writeReply(string $inboxId, RecordReference $record, string $body): void;
+    public function writeReply(string $inboxId, array $records, string $body): void;
 }

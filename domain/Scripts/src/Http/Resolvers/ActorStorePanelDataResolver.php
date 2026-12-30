@@ -14,6 +14,7 @@ use App\Http\Support\ViewerTimeZone;
 use Domain\Scripts\Data\ScriptStoreItemData;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreEvent;
 use Domain\Scripts\Events\ScriptStoreValueEvent;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
@@ -40,10 +41,8 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
         $values = $kept->lastChanged(Script::SHOWN_STORE_VALUES)->get()->values()->all();
 
         return ScriptStorePanelData::from([
-            'title' => $this->title(),
             'emptyLine' => $this->emptyLine(),
             'moreLine' => ScriptStorePanelData::moreLineOf($count - count($values)),
-            'clear' => $this->clearAction(),
             'items' => $this->itemsOf($values),
         ]);
     }
@@ -67,10 +66,11 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
 
         $scripts = array_map(RecordReference::to(Script::class, ?), $scriptIds);
         $actor = RecordReference::toActor($this->actorId());
+        $events = [ScriptStoreValueEvent::class, ScriptStoreEvent::class];
 
         return [
             ...DataResolver::broadcastNamesAt([ScriptEvent::class], $scripts),
-            ...DataResolver::broadcastNamesAt([ScriptStoreValueEvent::class], [$actor]),
+            ...DataResolver::broadcastNamesAt($events, [$actor]),
         ];
     }
 
@@ -101,7 +101,7 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     /**
      * Clear store, which confirms first and reads only the store again.
      */
-    private function clearAction(): PageActionData
+    final public function clearAction(): PageActionData
     {
         $clear = PageActionData::post(__('scripts.store_panel.clear_label'), $this->clearHref());
 
@@ -112,11 +112,6 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
      * The actor whose values the panel shows.
      */
     abstract protected function actorId(): string;
-
-    /**
-     * The panel's title.
-     */
-    abstract protected function title(): string;
 
     /**
      * What the panel says while nothing is kept.

@@ -11,6 +11,7 @@ import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import type {
     BreadcrumbData,
     ChildScreenTabData,
+    EditorFieldsData,
     EditorTextData,
     PagePanelData,
     ShippedStateData,
@@ -26,6 +27,7 @@ import type {
 defineProps<{
     title: string;
     text: EditorTextData;
+    textFields: EditorFieldsData;
     panels: ChildScreenTabData[];
     panel: PagePanelData;
     shipped: ShippedStateData | null;
@@ -45,13 +47,17 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
 <template>
     <PagePanelLayout :panel="panel" :named-pages="panels" :width="PANEL_WIDTH">
         <template #default="{ panel: shownPanel }">
-            <PageBar class="gap-1 pr-2 pl-4 text-body" :data-context-menu="text.contextMenu?.mark" data-editor-header>
+            <PageBar
+                class="gap-1 pr-2 pl-4 text-body"
+                :data-context-menu="textFields.contextMenu?.mark"
+                data-editor-header
+            >
                 <PagesButton />
                 <Breadcrumbs :steps="page.props.breadcrumbs" :title="title">
                     <h1 class="m-0 truncate text-body font-medium">{{ title }}</h1>
                 </Breadcrumbs>
-                <template v-if="text.contextMenu">
-                    <ItemMenuButton :mark="text.contextMenu.mark" :subject="title" />
+                <template v-if="textFields.contextMenu">
+                    <ItemMenuButton :mark="textFields.contextMenu.mark" :subject="title" />
                 </template>
                 <span class="flex-1" />
                 <template v-if="shipped">

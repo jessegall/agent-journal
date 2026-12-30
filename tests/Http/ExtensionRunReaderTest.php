@@ -34,11 +34,11 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'running', 'backup');
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->has('look.run.steps', 6)
-            ->where('look.run.steps.1.state', 'done')
-            ->where('look.run.steps.2.state', 'now')
-            ->where('look.run.steps.3.state', 'waiting')
-            ->has('look.run.stop')
+            ->has('extensionInstall.run.steps', 6)
+            ->where('extensionInstall.run.steps.1.state', 'done')
+            ->where('extensionInstall.run.steps.2.state', 'now')
+            ->where('extensionInstall.run.steps.3.state', 'waiting')
+            ->has('extensionInstall.run.stop')
             ->etc());
     }
 
@@ -51,12 +51,12 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'running', 'backup', "times=fetch:100,build:104,backup:204\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.steps.0.took', __('core.pages.settings.extensions.run.seconds', ['seconds' => 4]))
-            ->where('look.run.steps.1.took', __('core.pages.settings.extensions.run.minutes', [
+            ->where('extensionInstall.run.steps.0.took', __('core.pages.settings.extensions.run.seconds', ['seconds' => 4]))
+            ->where('extensionInstall.run.steps.1.took', __('core.pages.settings.extensions.run.minutes', [
                 'minutes' => 1,
                 'seconds' => 40,
             ]))
-            ->where('look.run.steps.2.took', null)
+            ->where('extensionInstall.run.steps.2.took', null)
             ->etc());
     }
 
@@ -68,7 +68,7 @@ final class ExtensionRunReaderTest extends EngineTestCase
 
         $this->writeRun($version, 'running', 'switch');
 
-        $this->open($version, fn (AssertableInertia $page) => $page->where('look.run.stop', null)->etc());
+        $this->open($version, fn (AssertableInertia $page) => $page->where('extensionInstall.run.stop', null)->etc());
     }
 
     #[TestWith(['', 'not_back'])]
@@ -84,11 +84,11 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'try', "reason=page\ndetail=A page failed.\n{$more}");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.line', __("core.pages.settings.extensions.run.{$key}"))
-            ->where('look.run.isFailed', true)
-            ->has('look.run.retry')
-            ->where('look.run.footText', __('core.pages.settings.extensions.run.send', ['maker' => 'github.com/acme']))
-            ->where('look.run.report', fn (string $report) => str_starts_with($report, 'A page failed.'))
+            ->where('extensionInstall.run.line', __("core.pages.settings.extensions.run.{$key}"))
+            ->where('extensionInstall.run.isFailed', true)
+            ->has('extensionInstall.run.retry')
+            ->where('extensionInstall.run.footText', __('core.pages.settings.extensions.run.send', ['maker' => 'github.com/acme']))
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'A page failed.'))
             ->etc());
     }
 
@@ -101,9 +101,9 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'build', "reason=interrupted\nback=yes\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.isFailed', true)
-            ->where('look.run.line', __('core.pages.settings.extensions.run.back'))
-            ->where('look.run.report', fn (string $report) => str_starts_with($report, 'The install was cut off.'))
+            ->where('extensionInstall.run.isFailed', true)
+            ->where('extensionInstall.run.line', __('core.pages.settings.extensions.run.back'))
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The install was cut off.'))
             ->etc());
     }
 
@@ -116,8 +116,8 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'build', "reason=try\nback=yes\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.footText', null)
-            ->where('look.run.report', fn (string $report) => str_starts_with($report, 'The try could not run.'))
+            ->where('extensionInstall.run.footText', null)
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The try could not run.'))
             ->etc());
     }
 
@@ -131,7 +131,7 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'page', "reason=page\ndetail=Caf{$half}\nback=yes\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.report', fn (string $report) => str_starts_with($report, "Caf\n"))
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, "Caf\n"))
             ->etc());
     }
 
@@ -144,8 +144,8 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'failed', 'build', "reason=stopped\nback=yes\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run', null)
-            ->where('look.stoppedNotice', __('core.pages.settings.extensions.run.stopped'))
+            ->where('extensionInstall.run', null)
+            ->where('extensionInstall.stoppedNotice', __('core.pages.settings.extensions.run.stopped'))
             ->etc());
     }
 
@@ -169,9 +169,9 @@ final class ExtensionRunReaderTest extends EngineTestCase
         File::put($path, "{$line}\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('look.run.isFailed', false)
-            ->where('look.run.steps.0.state', 'waiting')
-            ->where('look.stoppedNotice', null)
+            ->where('extensionInstall.run.isFailed', false)
+            ->where('extensionInstall.run.steps.0.state', 'waiting')
+            ->where('extensionInstall.stoppedNotice', null)
             ->etc());
     }
 

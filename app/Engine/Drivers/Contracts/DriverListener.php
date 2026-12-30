@@ -47,6 +47,11 @@ interface DriverListener
     public function fillContext(ContextUsage $usage): void;
 
     /**
+     * Receives the model the driver says it works on, by the name the driver has of it.
+     */
+    public function nameModel(string $model): void;
+
+    /**
      * Receives the name of the subscription the driver's account is on.
      */
     public function nameSubscription(string $subscription): void;

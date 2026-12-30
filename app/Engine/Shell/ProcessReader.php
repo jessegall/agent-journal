@@ -273,6 +273,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
                 progress: $this->progressOfOutput($resource),
                 lane: $process->laneBeside($shortSlots[$host]),
                 memory: Option::fromArraysValue($memories, $process->id),
+                waitSignal: $resource->output->flatMap($this->progress->waitIn(...)),
             );
         }
 

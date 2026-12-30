@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\EffortLevel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -239,6 +240,17 @@ abstract readonly class ProviderModels
     public function reportedAs(string $reported): Option
     {
         return $this->find($reported);
+    }
+
+    /**
+     * What a screen calls the model a driver says it works on, with its version; none for a name that cannot be read.
+     *
+     * @param  string  $reported
+     * @return Option<string>
+     */
+    public function reportedLabelOf(string $reported): Option
+    {
+        return new None();
     }
 
     /**

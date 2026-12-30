@@ -44,6 +44,7 @@ use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Events\ScriptStoreValuesDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\ScriptFormatter;
@@ -184,6 +185,20 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Clears the values the actor may see: what the script keeps for others stays.
+     */
+    public function clearStoreBy(Actor $actor): void
+    {
+        $values = $this->storeValues()->visibleTo($actor);
+
+        $actorIds = $values->clone()->distinct()->textsOf('actor_id');
+
+        if ($values->delete() > 0) {
+            $this->raise(new ScriptStoreValuesDeleted($this->id, $actorIds));
+        }
+    }
 
     /**
      * Changes the script to the given values; a new source becomes its next revision and the text being edited.

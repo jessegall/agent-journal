@@ -79,6 +79,14 @@ final class ArtifactQuietTest extends EngineTestCase
 
         $id = $this->artifactOf($agent)->id;
 
+        $this->publish($agent, $id, 0, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => '<h1>Orders</h1>',
+            ],
+        ]);
+
         foreach ([$first, $second] as $viewer) {
             $this->actingAs($viewer);
             $this->current()->actAs($viewer);
@@ -98,13 +106,13 @@ final class ArtifactQuietTest extends EngineTestCase
 
         $this->workInRun($agent, $inbox->id);
 
-        $id = $this->artifactOf($agent)->id;
-        $record = RecordReference::to(Artifact::class, $id)->toText();
+        $artifactId = $this->artifactOf($agent)->id;
+        $record = RecordReference::to(Artifact::class, $artifactId)->toText();
         $comment = $this->commentOf($first, $record, 'Hidden words');
 
         $this->assertTrue(ChatMark::query()->inInbox($inbox->id)->exists());
 
-        $this->dispatch(new DeleteArtifactCommand($id));
+        $this->dispatch(new DeleteArtifactCommand($artifactId));
 
         $records = [$record, "comment:{$comment->id}"];
 

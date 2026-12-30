@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { ExtensionLookData } from "@/generated/types/core";
+import type { ExtensionInstallData, ExtensionLookData } from "@/generated/types/core";
 
 const visit = vi.fn();
 
@@ -37,21 +37,24 @@ const look: ExtensionLookData = {
     menuNote: null,
     noteTitle: "It runs inside Journal",
     noteText: "Install it only if you trust github.com/wren.",
-    install: null,
     cancelLabel: "Cancel",
+    installedLabel: "Installed",
+    copyLabel: "Copy report",
+};
+
+const extensionInstall: ExtensionInstallData = {
+    install: null,
     forms: [],
     run: null,
     installedHref: null,
     opensSetup: false,
-    installedLabel: "Installed",
-    copyLabel: "Copy report",
     notYet: null,
     stoppedNotice: null,
 };
 
 describe("ExtensionLook", () => {
     it("shows the facts, what it adds, the new menu rows and who to trust", () => {
-        const page = mount(ExtensionLook, { props: { look } });
+        const page = mount(ExtensionLook, { props: { look, extensionInstall } });
 
         expect(page.text()).toContain("1.0.0");
         expect(page.text()).toContain("Create teams");
@@ -62,9 +65,11 @@ describe("ExtensionLook", () => {
     });
 
     it("says so and goes to the list once a stop is done", async () => {
-        const page = mount(ExtensionLook, { props: { look } });
+        const page = mount(ExtensionLook, { props: { look, extensionInstall } });
 
-        await page.setProps({ look: { ...look, stoppedNotice: "Stopped. Everything is as it was" } });
+        await page.setProps({
+            extensionInstall: { ...extensionInstall, stoppedNotice: "Stopped. Everything is as it was" },
+        });
 
         expect(shownToasts.value.at(-1)?.text).toBe("Stopped. Everything is as it was");
         expect(visit).toHaveBeenCalledWith("/settings/extensions");
@@ -72,7 +77,9 @@ describe("ExtensionLook", () => {
 
     it("lists every reason why it does not fit", () => {
         const refusals = ["Remove replaces/.", "Needs Box labels, which is not installed."];
-        const page = mount(ExtensionLook, { props: { look: { ...look, fitsText: null, refusals } } });
+        const page = mount(ExtensionLook, {
+            props: { look: { ...look, fitsText: null, refusals }, extensionInstall },
+        });
 
         expect(page.findAll("[data-extension-refusals] li")).toHaveLength(2);
     });

@@ -32,6 +32,16 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
 # The server named by its exact release, so every journal of one version runs the same one.
 FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS frankenphp
 
+FROM frankenphp AS tunnel
+WORKDIR /app
+COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
+COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
+COPY domain/JournalLinks/resources/tunnels/ngrok.yml /app/domain/JournalLinks/resources/tunnels/ngrok.yml
+COPY .docker/app/tunnel-service.php /opt/sharing/tunnel-service.php
+RUN install -d -o 65534 -g 65534 -m 0700 /run/journal-tunnel
+USER 65534:65534
+ENTRYPOINT ["php", "-d", "display_errors=0", "-d", "log_errors=0", "/opt/sharing/tunnel-service.php"]
+
 # PHP itself as the server runs it, built from the source its image holds, with the repairs no release of PHP has yet. A
 # repair PHP has taken over no longer applies and stops the build: remove its file then, and this stage with the last one.
 FROM frankenphp AS php-library
@@ -167,6 +177,7 @@ FROM runtime AS console
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY . .
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
+RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan journal:record-build-values --no-ansi
 
 # Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
 # commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
@@ -195,6 +206,7 @@ COPY --from=extended-vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY . .
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
+RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan journal:record-build-values --no-ansi
 
 EXPOSE 54706
 

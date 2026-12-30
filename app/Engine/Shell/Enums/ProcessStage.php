@@ -9,7 +9,8 @@ use App\Engine\Shell\Resources\ProcessResource;
 
 /**
  * How far a process is, as a reader sees it: one that has its place in the line but did not start yet is starting, and
- * one that still runs after its stop was requested is stopping.
+ * one that says it waits for something elsewhere is
+ * waiting, and one that still runs after its stop was requested is stopping.
  */
 enum ProcessStage: string
 {
@@ -18,6 +19,7 @@ enum ProcessStage: string
     case Queued = 'queued';
     case Starting = 'starting';
     case Running = 'running';
+    case Waiting = 'waiting';
     case Stopping = 'stopping';
     case Finished = 'finished';
     case Stopped = 'stopped';
@@ -43,6 +45,7 @@ enum ProcessStage: string
         return match (true) {
             $process->stopRequestedAt->isDefined() => self::Stopping,
             $process->startedAt->isEmpty() => self::Starting,
+            $process->waitingSince->isDefined() => self::Waiting,
             default => self::Running,
         };
     }

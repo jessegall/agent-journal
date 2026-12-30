@@ -6,7 +6,8 @@ namespace Domain\Comments\Http;
 
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
 use App\Http\Pages\Contracts\ReaderExtension;
 use App\Http\Support\TextWordsOfferReader;
 use Domain\Comments\Attributes\CommentableRecord;
@@ -33,26 +34,35 @@ final readonly class CommentsReaderExtension implements ReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Comments;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if (! CommentableRecord::allows($record)) {
-            return $reader;
+            return $added;
         }
 
         $taken = TakesComments::on($record, $this->recordTypes);
 
         if ($taken->getOrElse(new TakesComments())->isOnText) {
-            return $reader->withTextPart($this->textCommentsOn($record));
+            return $added->withTextPart($this->textCommentsOn($record));
         }
 
         $panel = $this->panels->fullPanelOf($record);
         $isLeftOut = $taken->isEmpty() && $panel->comments === [];
 
         if ($isLeftOut) {
-            return $reader;
+            return $added;
         }
 
-        return $reader->withSectionPart(RecordCommentsData::ofPanel($panel));
+        return $added->withSectionPart(RecordCommentsData::ofPanel($panel));
     }
 
     /**

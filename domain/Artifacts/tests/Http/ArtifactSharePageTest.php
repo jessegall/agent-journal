@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Http;
 
 use App\Models\User;
+use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
+use Domain\Artifacts\Dto\LinkAddress;
+use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Http\Pages\ArtifactSharePage;
+use Domain\Artifacts\Models\ArtifactLinkLease;
+use Domain\Artifacts\Tests\Support\ReadsListenedEvents;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -16,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ArtifactSharePage::class)]
 final class ArtifactSharePageTest extends EngineTestCase
 {
+    use ReadsListenedEvents;
     use SharesByLink;
 
     private string $artifactId;
@@ -92,5 +98,51 @@ final class ArtifactSharePageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get(route('artifacts.share', [$this->artifactId, 9]))->assertNotFound();
+    }
+
+    public function test_it_shows_the_current_links_reset_until_the_limit_expires(): void
+    {
+        $disk = Storage::fake('artifact-viewer');
+        $this->sharedLink($this->artifactId);
+        $release = $this->linkOf($this->artifactId)->release_id->get();
+        $reset = now()->utc()->addMinute();
+        $disk->put('summary', json_encode([$release => $reset->timestamp], JSON_THROW_ON_ERROR));
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.limitResetsAt', $reset->toIso8601String()));
+
+        $this->travel(2)->minutes();
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.limitResetsAt', null));
+    }
+
+    public function test_it_says_that_an_update_ended_the_link(): void
+    {
+        $this->sharedLink($this->artifactId);
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.isEndedByUpdate', false));
+
+        $this->dispatch(new RenewArtifactLinkLeaseCommand(
+            new LinkAddress(self::ORIGIN, LinkDoor::Direct),
+            'another-writer',
+            60,
+            ArtifactLinkLease::currentRevision(),
+            'fixture',
+        ));
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.isEndedByUpdate', true)
+            ->where('review.linkEndsAt', null));
+    }
+
+    public function test_where_sharing_stands_listens_only_for_the_review(): void
+    {
+        $address = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->assertSame(['ArtifactReviewEvent'], $this->groupsListenedFor($address, 'review'));
     }
 }

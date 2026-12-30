@@ -205,8 +205,8 @@ return [
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.check.description' => 'With blocked: a command that opens it once it passes. Your user approves it first.',
     'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
-    'mcp.tools.update.no_opener' => 'Nothing opens this task again. Still block it? Say why.',
-    'mcp.tools.update.no_opener_named' => 'Nothing opens this task again, though the reason names :record. Still block it without waiting for that? Say why.',
+    'mcp.tools.update.no_opener' => 'Don\'t block a task that nothing opens again, unless there\'s a good reason. Built, and only to be looked at? Set it to testing. Waits for a task, an answer or a time? Name that. Otherwise: whose decision does it wait for?',
+    'mcp.tools.update.no_opener_named' => "Don't block without an opener unless there's a good reason. Built, only to be looked at? Set it to testing. Waits for a task, answer or time? Name it. Otherwise: whose decision does it wait for?\nName :record in waitsFor.",
     'mcp.tools.update.opens_when.description' => 'With blocked: all, the default, or any of what it waits for.',
     'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task, or why it is cancelled.',
     'mcp.tools.update.reason.description' => 'With the status blocked: why it is blocked. Required.',
@@ -214,7 +214,7 @@ return [
     'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
     'mcp.tools.update.until.description' => 'With blocked: the time it opens at, such as 2026-12-30T09:00:00+00:00.',
-    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J… or agent:01J…. At most 10.',
+    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J…, agent:01J… or message:01J… (yours, asking for an answer). At most 10.',
 
     // ----------[ Menus ]----------
 
@@ -341,6 +341,8 @@ return [
     'refused.strange_actor' => 'Only a user or an agent of this journal can change a task.',
     'refused.strange_started_agent' => ':name is a subagent of :parent. Assign the task to :parent, or to an agent of your own.',
     'refused.too_many_waits' => 'A task waits for at most :limit things.',
+    'refused.message_asks_nothing' => 'Message :number asks for no answer. Send your question with requestsAnswer and wait for that one.',
+    'refused.strange_message' => 'Message :number is not yours. Wait for one you wrote yourself with requestsAnswer.',
     'refused.unknown_wait' => 'You cannot wait for :wait: it is not there or not yours to see.',
     'refused.wait_circle' => 'Task :number cannot wait for a task that waits for it.',
 
@@ -433,6 +435,11 @@ return [
     'waits.check.problem' => 'Check can’t run · :reason',
     'waits.check_passed' => 'the check passes',
     'waits.deleted' => 'what it waited for was deleted',
+    'waits.message.answered' => 'the message was answered',
+    'waits.message.chat_gone' => 'the chat of the message is gone',
+    'waits.message.line' => 'Waits for an answer to message :number',
+    'waits.message.over' => 'Message :number has no answer to wait for',
+    'waits.message.taken_back' => 'the message was taken back',
     'waits.no_agent' => 'No agent online',
     'waits.opened' => 'Opened: :line.',
     'waits.process.line' => 'Waits for process :number',

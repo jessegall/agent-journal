@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Everything;
 
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Http\Support\EndpointRequestReader;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -18,6 +21,8 @@ use Tests\Everything\Calls\CallerReader;
 use Tests\Everything\Calls\CallsWithEachInput;
 use Tests\Everything\Calls\Endpoint;
 use Tests\Everything\Calls\EndpointList;
+use Tests\Everything\Calls\FaultSummary;
+use Tests\Everything\Calls\UncallableRegistry;
 use Tests\Everything\Inputs\AddressFiller;
 use Tests\Everything\Inputs\CallInput;
 use Tests\Everything\Inputs\RecordFinder;
@@ -42,9 +47,21 @@ final class EveryChangeTest extends FullDatabaseTestCase
         $this->withExceptionHandling();
         $this->withoutMiddleware(ThrottleRequests::class);
 
-        $make = fn (RecordFinder $finder, array $heard): array => $this->callOf(
+        $types = $this->app->make(RecordTypeRegistry::class);
+        $records = new RecordFinder(DB::connection(), $types, $this->recordIds, 0);
+        [, $missing] = new AddressFiller($records)->fill(Endpoint::named($name)->address);
+
+        if ($missing !== []) {
+            $fault = FaultSummary::NEVER_RAN.'nothing for '.implode(' and ', $missing);
+
+            $this->assertTrue(UncallableRegistry::includes($name), FaultSummary::noted($name, $fault));
+
+            return;
+        }
+
+        $make = fn (RecordFinder $records, array $heard): array => $this->callOf(
             Endpoint::named($name),
-            $finder,
+            $records,
             $heard,
         );
 
@@ -61,9 +78,7 @@ final class EveryChangeTest extends FullDatabaseTestCase
      */
     private function callOf(Endpoint $endpoint, RecordFinder $finder, array $heard): array
     {
-        [$address, $missing] = new AddressFiller($finder)->fill($endpoint->address);
-
-        $this->assertSame([], $missing, 'There is no value for a part of the address.');
+        [$address] = new AddressFiller($finder)->fill($endpoint->address);
 
         $request = Request::create($address, $endpoint->method);
         $route = $this->app->make(Router::class)->getRoutes()->match($request);
@@ -88,22 +103,36 @@ final class EveryChangeTest extends FullDatabaseTestCase
             $this->callAs($caller);
 
             if ($caller !== Caller::User && $caller !== Caller::Visitor) {
-                return $this->json($endpoint->method, $address, $input->values);
+                return $this->json($endpoint->method, $address, self::withFreshFiles($input->values));
             }
-
-            $values = $input->values;
-            $files = $this->extractFilesFromDataArray($values);
 
             return $this->call(
                 $endpoint->method,
                 $address,
-                $values,
+                self::withFreshFiles($input->values),
                 [],
-                $files,
+                [],
                 ['HTTP_REFERER' => url('/tasks'), 'HTTP_SEC_FETCH_SITE' => 'same-origin'],
             );
         };
 
         return [$inputs, $call];
+    }
+
+    /**
+     * The values with a new copy of each file, as a call can move or delete the file it gets.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private static function withFreshFiles(array $values): array
+    {
+        array_walk_recursive($values, static function (mixed &$value): void {
+            if ($value instanceof UploadedFile) {
+                $value = UploadedFile::fake()->createWithContent($value->getClientOriginalName(), $value->getContent());
+            }
+        });
+
+        return $values;
     }
 }

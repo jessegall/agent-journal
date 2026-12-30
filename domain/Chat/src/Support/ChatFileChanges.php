@@ -25,7 +25,15 @@ final readonly class ChatFileChanges
      */
     public function __construct(array $changes)
     {
-        $this->files = new Collection($changes)->groupBy('path')->values();
+        $this->files = new Collection($changes)->groupBy(self::rowOf(...))->values();
+    }
+
+    /**
+     * The row a change belongs to: its file, apart for each Git command that brought it in.
+     */
+    private static function rowOf(DriverRunFileChangeResource $change): string
+    {
+        return $change->gitMoveCall->getOrElse('').'|'.$change->path;
     }
 
     /**

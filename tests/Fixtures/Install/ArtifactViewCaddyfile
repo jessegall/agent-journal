@@ -1,0 +1,13 @@
+{
+	admin off
+	auto_https off
+}
+
+import ../../../.docker/web/ArtifactViewCaddyfile
+
+http://:{$VIEWER_TEST_PORT} {
+	bind 127.0.0.1
+	import artifact_view direct {remote_host}
+	import artifact_errors
+	respond "journal" 200
+}

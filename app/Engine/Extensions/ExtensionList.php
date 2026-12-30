@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Extensions\Dto\InstalledExtension;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Container\Attributes\Config;
@@ -155,7 +156,7 @@ final readonly class ExtensionList
      */
     private function warn(string $warning, array $context = []): void
     {
-        $this->app->booted(fn () => $this->log->warning($warning, $context));
+        $this->app->booted(fn () => $this->log->warning($warning, [...$context, RecordSystemLogEntryData::COULD_NOT_WORK => true]));
     }
 
     /**

@@ -10,8 +10,14 @@ use crate::places::from_folder;
 /// The commands that give a variable a value in their arguments.
 const DECLARATIONS: [&str; 5] = ["export", "readonly", "local", "declare", "typeset"];
 
-/// The command that moves the shell to another folder.
-const CHANGE_FOLDER: &str = "cd";
+/// The commands that move the shell to another folder.
+const CHANGE_FOLDER: [&str; 2] = ["cd", "pushd"];
+
+/// The command that goes back to the folder before a pushd.
+const GO_BACK: &str = "popd";
+
+/// The option of git that names the folder it runs in.
+const GIT_FOLDER: &str = "-C";
 
 /// One command of a line with everything known filled in. A word that is only known once the line runs is none.
 #[derive(Debug, Default)]
@@ -36,6 +42,7 @@ struct Variables<'line> {
 struct Place {
     folder: String,
     outside: Vec<String>,
+    pushed: Vec<String>,
 }
 
 /// The commands of the line, begun in the folder. What stands after a group of commands opens before the group runs, in a
@@ -51,7 +58,7 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
     let short = [("HOME", "~"), ("PWD", ".")];
     let values = short.iter().chain(known).map(|(name, value)| ((*name).to_owned(), (*value).to_owned()));
     let mut variables = Variables { source, values: values.collect() };
-    let mut place = Place { folder: start.to_owned(), outside: Vec::new() };
+    let mut place = Place { folder: start.to_owned(), outside: Vec::new(), pushed: Vec::new() };
     let mut before: Option<&Segment<'_>> = None;
 
     let mut commands = Vec::with_capacity(line.segments.len());
@@ -64,7 +71,7 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
         let command = Command { folder: place.folder.clone(), ..variables.resolve(segment) };
 
         place.follow(&command);
-        commands.push(command);
+        commands.extend(split_at_git_folder(command));
         before = Some(segment);
     }
 
@@ -80,6 +87,27 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
     }
 
     commands
+}
+
+/// A git with -C as two commands: what stands after that folder runs in it.
+fn split_at_git_folder(mut command: Command) -> Vec<Command> {
+    let is_git = command.program.as_deref() == Some("git");
+    let place = command.arguments.iter().position(|word| word.as_deref() == Some(GIT_FOLDER));
+    let named = place.and_then(|place| Some((place, command.arguments.get(place + 1)?.clone()?)));
+
+    let Some((place, folder)) = named.filter(|_| is_git) else {
+        return vec![command];
+    };
+
+    let rest = command.arguments.split_off(place + 2);
+    let inside = Command {
+        program: command.program.clone(),
+        arguments: rest,
+        targets: Vec::new(),
+        folder: from_folder(&folder, &command.folder),
+    };
+
+    vec![command, inside]
 }
 
 impl Variables<'_> {
@@ -182,10 +210,25 @@ impl Place {
         }
     }
 
-    /// Moves to the folder a `cd` names; any other command leaves the shell where it stands.
+    /// Moves to the folder a `cd` or `pushd` names, and back at a `popd`; any other command leaves the shell where it
+    /// stands.
     fn follow(&mut self, command: &Command) {
-        if command.program.as_deref() != Some(CHANGE_FOLDER) {
+        let program = command.program.as_deref();
+
+        if program == Some(GO_BACK) {
+            if let Some(folder) = self.pushed.pop() {
+                self.folder = folder;
+            }
+
             return;
+        }
+
+        if !program.is_some_and(|program| CHANGE_FOLDER.contains(&program)) {
+            return;
+        }
+
+        if program == Some("pushd") {
+            self.pushed.push(self.folder.clone());
         }
 
         let is_option = |word: &&Option<String>| word.as_deref().is_some_and(|word| word.starts_with('-'));

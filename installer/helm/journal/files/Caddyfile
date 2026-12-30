@@ -36,6 +36,9 @@
 	}
 }
 
+# The routes of shared artifacts, from the front door's own image: the same as on one machine.
+import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
+
 # The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
 (no_worker) {
 	@script path /frankenphp-worker.php*
@@ -141,6 +144,13 @@
 }
 
 :54708 {
+	# A link is opened over HTTPS alone, which the Ingress says it came by.
+	@artifact_https header X-Forwarded-Proto https
+	route @artifact_https {
+		import artifact_view direct {client_ip}
+	}
+	import artifact_plain
+	import artifact_errors
 	import no_worker
 	import connect
 	import connect_away
@@ -286,6 +296,8 @@
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
+	import artifact_view tunnel {client_ip}
+	import artifact_errors
 	import no_worker
 	log_skip
 	request_header -Cookie

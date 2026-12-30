@@ -50,7 +50,7 @@ function takeElapsed(content: ProcessMarkData): void {
 }
 
 function tick(): void {
-    if (props.content.isRunning) elapsed.value += TICK_MS;
+    if (props.content.isRunning && !props.content.isWaiting) elapsed.value += TICK_MS;
 }
 
 function runningId(): string | null {

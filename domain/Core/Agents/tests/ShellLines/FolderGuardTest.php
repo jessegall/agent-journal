@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\ShellLines;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\Support\FolderReach;
@@ -24,7 +25,18 @@ final class FolderGuardTest extends EngineTestCase
     #[TestWith(['cat /Users/ada/notes.md'])]
     #[TestWith(['V=/Users/ada; cat $V/notes.md'])]
     #[TestWith(['for f in ~/notes.md; do cat $f; done'])]
-    public function test_a_child_on_the_users_machine_stays_in_its_copy(string $command): void
+    public function test_a_child_on_the_users_machine_reads_outside_its_copy(string $command): void
+    {
+        [$child] = $this->childWithRun();
+
+        $this->assertFalse($this->isRefused($child, $command));
+    }
+
+    #[TestWith(['touch /Users/ada/notes.md'])]
+    #[TestWith(['V=/Users/ada; rm $V/notes.md'])]
+    #[TestWith(['for f in ~/notes.md; do rm $f; done'])]
+    #[TestWith(['cat /Users/ada/notes.md > /Users/ada/copy.md'])]
+    public function test_a_child_on_the_users_machine_writes_only_in_its_copy(string $command): void
     {
         [$child] = $this->childWithRun();
 
@@ -60,8 +72,8 @@ final class FolderGuardTest extends EngineTestCase
         $this->observedRunOf($heldPart, $runId);
         $this->observedRunOf($freePart, $freeRunId);
 
-        $this->assertTrue($this->isRefused($heldPart, 'cat /Users/ada/notes.md'));
-        $this->assertFalse($this->isRefused($freePart, 'cat /Users/ada/notes.md'));
+        $this->assertTrue($this->isRefused($heldPart, 'touch /Users/ada/notes.md'));
+        $this->assertFalse($this->isRefused($freePart, 'touch /Users/ada/notes.md'));
     }
 
     #[TestWith(['cat %s'])]
@@ -84,11 +96,11 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isRefused($child, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 
-    #[TestWith([ToolType::Read, '../../notes.md'])]
-    #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
+    #[TestWith([ToolType::Write, '../../notes.md'])]
+    #[TestWith([ToolType::Write, '/Users/ada/notes.md'])]
     #[TestWith([ToolType::Write, '/Users/ada/plans/day.md'])]
     #[TestWith([ToolType::Write, '/Users/ada/project/app/User.php'])]
-    public function test_a_file_tool_of_a_child_stays_in_its_copy(ToolType $type, string $path): void
+    public function test_a_file_tool_of_a_child_writes_only_in_its_copy(ToolType $type, string $path): void
     {
         [$child] = $this->childWithRun();
 
@@ -99,9 +111,11 @@ final class FolderGuardTest extends EngineTestCase
     #[TestWith([ToolType::Read, 'app'])]
     #[TestWith([ToolType::Write, '/tmp/found.txt'])]
     #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
+    #[TestWith([ToolType::Read, '../../notes.md'])]
+    #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
     #[TestWith([ToolType::Read, self::FOLDER.'/app/User.php'])]
     #[TestWith([ToolType::Write, self::FOLDER.'/app/User.php'])]
-    public function test_a_file_tool_opens_its_copy_and_reads_what_the_brief_names(ToolType $type, string $path): void
+    public function test_a_file_tool_opens_its_copy_and_reads_outside_it(ToolType $type, string $path): void
     {
         [$child] = $this->childWithRun();
 
@@ -112,9 +126,10 @@ final class FolderGuardTest extends EngineTestCase
     {
         config(['journal.copies_folder' => '.copies']);
 
-        [$child] = $this->childWithRun();
-
         $folder = '/Users/ada/.copies/ada-builder/project';
+
+        [$child] = $this->childWithRun($folder);
+
         $isRefused = fn (string $path): bool => $this->isFileRefused(
             $child,
             ToolType::Write,
@@ -124,6 +139,28 @@ final class FolderGuardTest extends EngineTestCase
 
         $this->assertFalse($isRefused("{$folder}/app/User.php"));
         $this->assertTrue($isRefused('/Users/ada/.copies/bert-builder/project/app/User.php'));
+    }
+
+    public function test_a_tool_that_stands_outside_keeps_the_folder_of_its_agent(): void
+    {
+        [$child] = $this->childWithRun();
+
+        $this->assertTrue($this->isFileRefused($child, ToolType::Write, 'notes.md', '/Users/ada'));
+        $this->assertTrue($this->isFileRefused($child, ToolType::Read, '.ssh/config', '/Users/ada'));
+        $this->assertFalse($this->isFileRefused($child, ToolType::Read, 'README.md', '/Users/ada'));
+    }
+
+    public function test_a_search_tool_goes_through_no_folder_outside(): void
+    {
+        [$child] = $this->childWithRun();
+
+        $guard = $this->app->make(FolderGuard::class);
+        $isRefused = fn (string $path): bool => $guard->fileRefusalOf($child->actorId(), $this->searchIn($path))
+            ->isDefined();
+
+        $this->assertTrue($isRefused('/Users/ada/other'));
+        $this->assertFalse($isRefused('/Users/ada/other/README.md'));
+        $this->assertFalse($isRefused(self::FOLDER));
     }
 
     public function test_a_file_tool_reads_a_skill_of_its_own_run_and_never_its_token(): void
@@ -136,6 +173,15 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isFileRefused($child, ToolType::Read, "{$folder}/token"));
     }
 
+    /**
+     * A search of the contents of the files in the path, from the copy of the project.
+     */
+    private function searchIn(string $path): HookCall
+    {
+        $payload = ['cwd' => self::FOLDER];
+
+        return new HookCall('PreToolUse', $payload, ToolType::Read, toolName: new Some('Grep'), filePaths: [$path]);
+    }
 
     /**
      * Whether the guard refuses the command in the copy of the project.

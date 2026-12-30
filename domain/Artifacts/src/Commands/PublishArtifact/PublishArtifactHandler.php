@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Jobs\DockNewArtifact;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
@@ -27,12 +28,13 @@ final readonly class PublishArtifactHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes the next version from the files of the one it is based on and those of the command.
+     * Makes the next version from the files of the one it is based on and those of the command, and docks the card of the
+     * artifact with the first one.
      *
      * @param  PublishArtifactCommand  $command
      * @param  Artifact  $artifact
      * @param  Actor  $actor
-     * @return Generator<int, MakeStillScreens, mixed, Artifact>
+     * @return Generator<int, DockNewArtifact|MakeStillScreens, mixed, Artifact>
      */
     public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Generator
     {
@@ -51,6 +53,10 @@ final readonly class PublishArtifactHandler extends CommandHandler
         }
 
         $artifact->announceVersion();
+
+        if ($version->number === 1) {
+            yield new DockNewArtifact($artifact->id);
+        }
 
         if ($version->addScreens($command->screens, $this->rules->number())) {
             yield new MakeStillScreens($version->actor_id);

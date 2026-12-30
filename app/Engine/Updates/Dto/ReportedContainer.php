@@ -35,6 +35,8 @@ final class ReportedContainer extends JournalDto
      */
     private const array ROLES = [
         'app' => 'core.pages.settings.services.roles.app',
+        'artifact-viewer' => 'core.pages.settings.services.roles.artifact_viewer',
+        'tunnel' => 'core.pages.settings.services.roles.tunnel',
         'web' => 'core.pages.settings.services.roles.web',
         'hooks' => 'core.pages.settings.services.roles.hooks',
         'file-edits' => 'core.pages.settings.services.roles.file_edits',

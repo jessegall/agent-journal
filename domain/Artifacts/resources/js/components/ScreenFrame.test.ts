@@ -88,6 +88,30 @@ describe("ScreenFrame", () => {
         expect(iframe(screen).getAttribute("src")).not.toBe(reached);
     });
 
+    it("asks anew when the screen was made again", async () => {
+        const screen = mounted();
+        const first = iframe(screen);
+
+        await screen.setProps({
+            frame: { address: `${ADDRESS}?made=abc&writer=2`, title: "Checkout", width: 1280, height: 800 },
+        });
+
+        expect(iframe(screen)).not.toBe(first);
+        expect(iframe(screen).getAttribute("src")).toBe(`${ADDRESS}?made=abc&writer=2`);
+    });
+
+    it("takes no pointer or focus when contained, and shapes a screen without a height", () => {
+        const screen = mount(ScreenFrame, {
+            props: { frame: { address: ADDRESS, title: "Checkout", width: 1200, height: null }, isContained: true },
+        });
+        const frame = iframe(screen);
+
+        expect(frame.getAttribute("height")).toBe("900");
+        expect(frame.getAttribute("tabindex")).toBe("-1");
+        expect(frame.getAttribute("sandbox")).toBe("");
+        expect(screen.classes()).toContain("pointer-events-none");
+    });
+
     it("is not changed by a message", async () => {
         const screen = mounted();
         const before = screen.html();

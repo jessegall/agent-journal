@@ -149,6 +149,67 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $calls);
     }
 
+    public function test_the_running_front_door_gets_the_files_its_new_settings_import(): void
+    {
+        $folder = "{$this->docker->home}/door";
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/Caddyfile", "import Viewer\n:80 {\n\timport from_the_viewer\n}\n");
+        File::put("{$folder}/Viewer", "(from_the_viewer) {\n\trespond ok\n}\n");
+
+        $run = $this->docker->run(base_path('tests/Fixtures/Development/print-door-settings.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'DOOR_FOLDER' => $folder,
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(
+            "(from_the_viewer) {\n\trespond ok\n}\n:80 {\n\timport from_the_viewer\n}\n",
+            $run->output,
+        );
+    }
+
+    #[TestWith(["FROM caddy:2.11\nCOPY new /new\n", false], 'other files on the same base image')]
+    #[TestWith(["FROM caddy:2.12\n", true], 'another base image')]
+    #[TestWith(["FROM caddy:2.11\nLABEL journal.definition=2\n", true], 'a definition the pages need')]
+    public function test_the_running_front_door_goes_on_until_its_base_image_or_its_label_changes(
+        string $dockerfile,
+        bool $isRenewed,
+    ): void {
+        $this->giveFrontDoor(self::OLD_COMMIT, "FROM caddy:2.11\n");
+        $this->giveFrontDoor(self::NEW_COMMIT, $dockerfile);
+
+        $compose = ['compose', '--project-directory', '.', '-f', '@ANY@', '-f', '@ANY@'];
+
+        $this->docker->respond([...$compose, 'build', 'web']);
+        $this->docker->respond([...$compose, 'up', '-d', '--no-deps', '--no-build', 'web']);
+
+        $run = $this->docker->run(base_path('tests/Fixtures/Development/renew-services.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'NEW_COMMIT' => self::NEW_COMMIT,
+            'OLD_COMMIT' => self::OLD_COMMIT,
+        ]);
+        $starts = array_filter(
+            $this->docker->calls(),
+            static fn (string $call): bool => str_ends_with($call, '--no-build web'),
+        );
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertCount($isRenewed ? 1 : 0, $starts);
+    }
+
+    /**
+     * Gives the checkout of the commit a front door that is built from the text.
+     */
+    private function giveFrontDoor(string $commit, string $dockerfile): void
+    {
+        $checkout = "{$this->releases}/{$commit}";
+
+        File::ensureDirectoryExists("{$checkout}/.docker/web");
+        File::put("{$checkout}/compose.yaml", "services: {}\n");
+        File::put("{$checkout}/.docker/web/Dockerfile", $dockerfile);
+    }
+
     /**
      * Runs the host handover using the test project's recorded Docker replies.
      */

@@ -35,7 +35,7 @@ spec:
               for i in $(seq 30); do pg_isready -h postgres -U postgres >/dev/null && break; sleep 2; done;
               psql -X -v ON_ERROR_STOP=1 -h postgres -U postgres -d postgres
               -v migrate_password="$MIGRATE_PASSWORD" -v runtime_password="$RUNTIME_PASSWORD"
-              -v app_key="$APP_KEY"
+              -v app_key="$APP_KEY" -v viewer_password="$VIEWER_PASSWORD"
               -f /opt/provision/provision.sql
           env:
             - name: PGPASSWORD
@@ -46,6 +46,8 @@ spec:
               valueFrom: {secretKeyRef: {name: journal-runtime, key: DB_PASSWORD}}
             - name: APP_KEY
               valueFrom: {secretKeyRef: {name: journal-app, key: APP_KEY}}
+            - name: VIEWER_PASSWORD
+              valueFrom: {secretKeyRef: {name: journal-viewer, key: password}}
           volumeMounts:
             - {name: provision, mountPath: /opt/provision, readOnly: true}
 {{- end }}

@@ -19,8 +19,10 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanYesReader;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
+use Illuminate\Container\Container;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -45,6 +47,7 @@ final class PlanCardData extends RecordCardData
      * @param  PlanProgressData  $progress
      * @param  Option<string>  $currentTask  the title of the first task being worked on
      * @param  Option<string>  $nextTask  the title of the first task nobody started
+     * @param  Option<PlanYesData>  $yes  whose yes given ahead approved the plan
      */
     public function __construct(
         string $label,
@@ -55,6 +58,7 @@ final class PlanCardData extends RecordCardData
         public readonly PlanProgressData $progress,
         public readonly Option $currentTask,
         public readonly Option $nextTask,
+        public readonly Option $yes,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
@@ -83,6 +87,7 @@ final class PlanCardData extends RecordCardData
             $plan->taskProgress(),
             $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing, TaskStatus::Blocked)->map(self::titleOf(...)),
             $plan->firstTaskIn(TaskStatus::Open)->map(self::titleOf(...)),
+            Container::getInstance()->make(PlanYesReader::class)->yesOf($plan),
         );
 
         if ($plan->status->is(PlanStatus::AwaitingApproval)) {

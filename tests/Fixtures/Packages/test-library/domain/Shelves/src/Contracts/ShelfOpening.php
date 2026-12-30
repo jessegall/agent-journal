@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Shelves\Contracts;
+namespace Acme\TestLibrary\Shelves\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 

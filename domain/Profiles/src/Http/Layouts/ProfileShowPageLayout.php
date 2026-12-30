@@ -15,6 +15,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ShippedPartData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
@@ -42,6 +43,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     use HasProfileForm;
     use HasPublicationReview;
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(ProfileRequest::class)]
     public ProfileRequest $request;

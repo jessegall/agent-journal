@@ -3,6 +3,7 @@ import RecordReader from "@components/reader/RecordReader.vue";
 import type { TagShowPage } from "@generated/types/tags";
 import { translate } from "@shared/translate";
 import TagGroup from "./TagGroup.vue";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 /**
  * A tag beside the list: its name, then the newest records of each sort that have it, with the way to all of a sort
@@ -11,7 +12,7 @@ import TagGroup from "./TagGroup.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<TagShowPage, "reader" | "groups">>();
+const props = defineProps<RecordParts & Pick<TagShowPage, "reader" | "groups">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -19,7 +20,7 @@ defineOptions({
 </script>
 
 <template>
-    <RecordReader :reader="reader">
+    <RecordReader :reader="reader" v-bind="partsOf(props)">
         <template #main>
             <div class="flex flex-col gap-6 px-6 pt-5 pb-7" data-tag-groups>
                 <template v-for="group in groups" :key="group.section.title">

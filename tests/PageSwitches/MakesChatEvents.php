@@ -243,6 +243,31 @@ trait MakesChatEvents
     }
 
     /**
+     * A member that comes into a chat and leaves it: the actor of the event in a chat of its own, or else another agent in
+     * the chat of the page.
+     *
+     * @param  PageEvent  $event
+     * @return Generator<int, string>
+     */
+    private function inboxMembershipEvents(PageEvent $event): Generator
+    {
+        $member = $this->agentOn($this->codexAccount("Member {$this->made}"));
+        $memberId = $event->actorId()->getOrElse($member->actorId());
+
+        $chatId = $event->actorId()
+            ->map(fn (): string => $this->openInbox('New', [$this->viewer(), $member])->id)
+            ->getOrCall(fn (): string => $this->chatOf($event));
+
+        $this->inboxes()->addMember($chatId, $memberId);
+
+        yield 'a member comes in';
+
+        $this->inboxes()->removeMember($chatId, $memberId);
+
+        yield 'a member leaves';
+    }
+
+    /**
      * The chat goes in the archive and comes out of it.
      *
      * @param  PageEvent  $event
@@ -388,42 +413,58 @@ trait MakesChatEvents
      */
     private function automationEvents(PageEvent $event): Generator
     {
-        $chatId = $this->chatOf($event);
-        $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
-        $data = CreateAutomationData::new('Watch', "inbox:{$chatId}", SaidTriggerData::word('Ready'), $action);
-        $automation = $this->dispatch(new CreateAutomationCommand($data));
+        $shown = $event->idOf('automation');
+        $automationId = $shown->getOrCall(fn (): string => $this->automationIn($this->chatOf($event)));
 
         yield 'an automation is made';
 
-        $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, $automation->version)));
+        $version = Automation::query()->findOrFail($automationId)->version;
+
+        $this->dispatch(new SwitchAutomationCommand($automationId, SwitchAutomationData::new(false, $version)));
 
         yield 'an automation is switched off';
 
-        $version = Automation::query()->findOrFail($automation->id)->version;
-        $changed = UpdateAutomationData::new(
+        $version = Automation::query()->findOrFail($automationId)->version;
+        $data = UpdateAutomationData::new(
             'Another watch',
             SaidTriggerData::word('Done'),
             new ChosenActionData('chat.send_message', ['text' => 'Another summary']),
             $version,
         );
 
-        $this->dispatch(new UpdateAutomationCommand($automation->id, $changed));
+        $this->dispatch(new UpdateAutomationCommand($automationId, $data));
 
         yield 'an automation is changed';
 
-        $version = Automation::query()->findOrFail($automation->id)->version;
+        $version = Automation::query()->findOrFail($automationId)->version;
 
-        $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(true, $version)));
+        $this->dispatch(new SwitchAutomationCommand($automationId, SwitchAutomationData::new(true, $version)));
 
         yield 'an automation is switched on';
 
-        $this->dispatch(new RunAutomationNowCommand($automation->id, RunNowData::new("now-{$this->made}")));
+        $this->dispatch(new RunAutomationNowCommand($automationId, RunNowData::new("now-{$this->made}")));
 
         yield 'an automation is run';
 
-        $this->dispatch(new DeleteAutomationCommand($automation->id));
+        // The page of an automation is gone once that one is deleted.
+        if ($shown->isDefined()) {
+            return;
+        }
+
+        $this->dispatch(new DeleteAutomationCommand($automationId));
 
         yield 'an automation is deleted';
+    }
+
+    /**
+     * A new automation of the chat, by its id.
+     */
+    private function automationIn(string $chatId): string
+    {
+        $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
+        $data = CreateAutomationData::new('Watch', "inbox:{$chatId}", SaidTriggerData::word('Ready'), $action);
+
+        return $this->dispatch(new CreateAutomationCommand($data))->id;
     }
 
     /**

@@ -48,6 +48,7 @@ CONTEXT_FACTS='if type == "object"
         journal_context_tokens: .tokens,
         journal_context_window: .window,
         journal_effort: .effort,
+        journal_answering_model: .model,
         journal_subscription: .subscription,
         journal_usage_limits: .limits,
         journal_texts: .texts,

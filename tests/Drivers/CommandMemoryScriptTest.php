@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
@@ -12,6 +13,7 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Terminal\CountsPrograms;
 use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
@@ -20,6 +22,7 @@ use Tests\Support\Terminal\RunsContainerCommands;
 #[TestSubject('resources/terminal/lib/command-memory.sh')]
 final class CommandMemoryScriptTest extends EngineTestCase
 {
+    use CountsPrograms;
     use RunsContainerCommands;
 
     /**
@@ -139,6 +142,62 @@ final class CommandMemoryScriptTest extends EngineTestCase
         $this->start($this->commandId, "sh -c '{$this->folder}/client; {$words}'");
 
         $this->assertSame($expected, $this->memory()[1]);
+    }
+
+    public function test_one_look_at_the_machine_serves_fourteen_commands(): void
+    {
+        $commands = [];
+
+        foreach (range(1, 14) as $number) {
+            $this->commandId = (string) Str::ulid();
+            $this->start($this->commandId, "{$this->folder}/client");
+            $commands[] = "{$this->commandId}:{$this->firstPid}";
+        }
+
+        $script = 'for one; do : > "$LOOKED/${one%:*}"; done
+            for one; do sample_memory "$JOURNAL_COMMANDS_FOLDER" "${one%:*}" "${one#*:}" "$LOOKED/list" "$LOOKED/${one%:*}"
+            done';
+
+        $held = $this->sample($script, $commands)->throw()->output();
+        $names = $this->startedIn($this->folder)->countBy('name');
+
+        $this->assertMatchesRegularExpression('/^([1-9]\d* no\n){14}$/', $held);
+        $this->assertSame(1, $names->get('ps', 0) / 2 + $names->get('head', 0), $names->toJson());
+    }
+
+    public function test_a_look_another_command_is_making_is_not_waited_for_or_made_again(): void
+    {
+        $this->start($this->commandId, "{$this->folder}/client");
+
+        $script = 'mkdir -p "$LOOKED/list"; : > "$LOOKED/list/claim"; : > "$LOOKED/mine"
+            sample_memory "$JOURNAL_COMMANDS_FOLDER" "${1%:*}" "${1#*:}" "$LOOKED/list" "$LOOKED/mine"';
+
+        $sampled = $this->sample($script, ["{$this->commandId}:{$this->firstPid}"]);
+
+        $this->assertSame(2, $sampled->exitCode(), $sampled->errorOutput());
+        $this->assertSame([], $this->startedIn($this->folder)->whereIn('name', ['ps', 'head', 'jq'])->all());
+    }
+
+    /**
+     * Runs the script with the library of the measure read, while the programs it starts are counted.
+     *
+     * @param  list<string>  $commands  each the id of a command and of its first program
+     */
+    private function sample(string $script, array $commands): ProcessResult
+    {
+        File::ensureDirectoryExists("{$this->folder}/looked");
+        File::put("{$this->folder}/started", '');
+
+        $libraries = 'cd "$JOURNAL_BUNDLE/lib"; . ./end-programs.sh; . ./container-programs.sh; . ./command-times.sh
+            . ./command-memory.sh; MEMORY_USER=$(id -u)
+            ';
+        $environment = [
+            ...$this->environment,
+            'PATH' => $this->countingPathIn($this->folder).':'.$this->environment['PATH'],
+            'LOOKED' => "{$this->folder}/looked",
+        ];
+
+        return Process::env($environment)->run(['sh', '-c', $libraries.$script, 'sh', ...$commands]);
     }
 
     /**

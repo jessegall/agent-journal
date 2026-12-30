@@ -24,6 +24,8 @@ if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
 fi
 
 STOPPED_CODE=143
+# The character each header of an answer ends on.
+RETURN=$(printf '\r')
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
 # The seconds between two signs that keep the chat connected.
@@ -151,7 +153,7 @@ wait_for_work() {
             *) signal=; sleep "$delay"; delay=$(longer_delay "$delay"); continue ;;
         esac
 
-        signal=$(signal_offer "$response.headers")
+        take_signal_offer "$response.headers"
         poll_fast=no
         [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
         take_interrupt "$response.headers" "$folder"
@@ -216,7 +218,8 @@ has_processes() {
 
 # Whether the answer asks to look at the processes often: asks_fast_polls <headers>
 asks_fast_polls() {
-    grep -qi '^Journal-Poll-Processes: yes' "$1"
+    find_header "$1" '[Jj]ournal-[Pp]oll-[Pp]rocesses:'
+    [ "$HEADER" = yes ]
 }
 
 # Whether this terminal can start again, and a new start would change something its driver runs with:
@@ -274,12 +277,14 @@ can_renew_display() {
 # the user whether this terminal may do that by itself: take_sign_reply <origin> <headers> <digest of its own files>
 take_sign_reply() {
     local digest
-    digest=$(read_header "$2" Journal-Client-Digest)
+    find_header "$2" '[Jj]ournal-[Cc]lient-[Dd]igest:'
+    digest=$HEADER
     if [ -n "$3" ] && [ -n "$digest" ] && [ "$digest" != "$3" ] && updates_by_itself "$1"; then
         fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$digest" "$JOURNAL_BUNDLE" \
             > /dev/null 2>&1 &
     fi
-    if [ "$(read_header "$2" Journal-Asks-Updates)" = yes ] && asks_updates; then
+    find_header "$2" '[Jj]ournal-[Aa]sks-[Uu]pdates:'
+    if [ "$HEADER" = yes ] && asks_updates; then
         : > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
     fi
 }
@@ -289,7 +294,8 @@ take_sign_reply() {
 #   restart_terminal <headers> <chat folder> <driver id>
 restart_terminal() {
     local answer
-    answer=$(read_header "$1" Journal-Restart)
+    find_header "$1" '[Jj]ournal-[Rr]estart:'
+    answer=$HEADER
     case "$answer" in '' | *[!0-9A-Za-z:]* | :* | *: | *:*:*) return 1 ;; *:*) ;; *) return 1 ;; esac
     can_start_again "$2" && ! is_typed_in || return 1
     (umask 077 && printf '%s\n' "$answer" > "$2/restart") || return 1
@@ -319,32 +325,43 @@ asks_updates() {
     is_behind_display && [ "${JOURNAL_DISPLAY_ASKS_UPDATES:-}" = yes ] && [ "${JOURNAL_HEADLESS:-}" != yes ]
 }
 
-# The value of a header of the journal, which names its headers with a capital or without: read_header <headers> <name>
-read_header() {
-    tr -d '\r' < "$1" 2> /dev/null | jq -Rrn --arg name "$2" \
-        '[inputs | capture("^(?<name>[^:]+): *(?<value>.*)$") | select((.name | ascii_downcase) == ($name | ascii_downcase))][0].value // empty'
+# Keeps in HEADER the value of a header of an answer, or nothing without it, read by the shell alone. The name is a
+# pattern, as the journal names its headers with a capital or without: find_header <headers> <pattern of the name>
+find_header() {
+    local name value
+    HEADER=
+    while IFS=' ' read -r name value; do
+        # shellcheck disable=SC2254
+        case "$name" in
+            $2) HEADER=${value%"$RETURN"} && return 0 ;;
+        esac
+    done 2> /dev/null < "$1"
 }
 
 # Keeps how many bytes one container of the agent may use, for the journal's docker: <headers> <folder>
 keep_container_memory() {
-    local bytes
-    bytes=$(tr -d '\r' < "$1" | sed -n 's/^[Jj]ournal-[Cc]ontainer-[Mm]emory: *//p' | head -n 1)
-    case "$bytes" in '' | *[!0-9]*) return 0 ;; esac
-    printf '%s\n' "$bytes" > "$2/container-memory.new"
+    local kept=''
+    find_header "$1" '[Jj]ournal-[Cc]ontainer-[Mm]emory:'
+    case "$HEADER" in '' | *[!0-9]*) return 0 ;; esac
+    { read -r kept < "$2/container-memory"; } 2> /dev/null || :
+    [ "$HEADER" != "$kept" ] || return 0
+    printf '%s\n' "$HEADER" > "$2/container-memory.new"
     mv -f "$2/container-memory.new" "$2/container-memory"
 }
 
-# Accepts only an opaque file name and a numeric revision from the authenticated reply.
-signal_offer() {
-    local offer key revision
-    offer=$(tr -d '\r' < "$1" | sed -n 's/^[Jj]ournal-[Ww]ork-[Ss]ignal: *//p' | head -n 1)
-    case "$offer" in *:*) ;; *) return 0 ;; esac
-    key=${offer%:*}
-    revision=${offer#*:}
+# Keeps in the watch's signal the one the answer offers: an opaque file name and a numeric revision from the
+# authenticated reply, or nothing: take_signal_offer <headers>
+take_signal_offer() {
+    local key revision
+    signal=
+    find_header "$1" '[Jj]ournal-[Ww]ork-[Ss]ignal:'
+    case "$HEADER" in *:*) ;; *) return 0 ;; esac
+    key=${HEADER%:*}
+    revision=${HEADER#*:}
     [ "${#key}" -eq 64 ] || return 0
     case "$key" in *[!0-9a-f]*) return 0 ;; esac
     case "$revision" in ''|*[!0-9]*) return 0 ;; esac
-    printf '%s\n' "$offer"
+    signal=$HEADER
 }
 
 # The driver's wake file beside this script says how to reach it; a driver without one is not waited for.
@@ -393,16 +410,18 @@ live_processes() {
     local file pid ids
     ids=''
     for file in "$1"/processes/*.log.exit; do
-        [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.exit)"
+        [ ! -f "$file" ] || { file=${file##*/} && ids="$ids,${file%.log.exit}"; }
     done
     for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid; do
         [ -f "$file" ] || continue
-        pid=$(cat "$file" 2> /dev/null)
+        pid=''
+        { read -r pid < "$file"; } 2> /dev/null || :
         [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null || continue
-        ids="$ids,$(basename "${file%.*}" .log)"
+        file=${file##*/}
+        ids="$ids,${file%.log.*}"
     done
     for file in "$1"/processes/*.log.left; do
-        [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.left)"
+        [ ! -f "$file" ] || { file=${file##*/} && ids="$ids,${file%.log.left}"; }
     done
     printf 'ids=%s\n' "${ids#,}"
 }
@@ -466,6 +485,8 @@ real_folder() {
 
 # An interrupt that comes with process work reaches a driver at work, also while a line still waits for it.
 take_interrupt() {
+    find_header "$1" '[Jj]ournal-[Ww]ake-[Ww]ay:'
+    [ "$HEADER" = interrupt ] || return 0
     [ "$(read_wake_way "$1" "$2")" != interrupt ] || leave_interrupt_for_display
 }
 
@@ -498,15 +519,17 @@ take_reply() {
 # Every command runs in the project folder the waiter was started for:
 # start_processes <origin> <chat folder> <reply> <project folder>
 start_processes() {
-    local count index process key command
+    local count index process key command is_external
     count=$(jq '.starts | length' "$3")
     index=0
     while [ "$index" -lt "$count" ]; do
-        process=$(jq -r ".starts[$index].process" "$3")
+        read -r process is_external << EOF
+$(jq -r ".starts[$index] | \"\(.process) \(.isExternal // false)\"" "$3")
+EOF
         key=$(jq -r ".starts[$index].key" "$3")
         command=$(jq -r ".starts[$index].command" "$3")
         printf '%s\n' "$key" |
-            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" > /dev/null 2>&1 &
+            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" "$is_external" > /dev/null 2>&1 &
         index=$(( index + 1 ))
     done
 }
@@ -601,7 +624,8 @@ sign_connection() {
 # The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.
 read_wake_way() {
     local way
-    way=$(tr -d '\r' < "$1" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
+    find_header "$1" '[Jj]ournal-[Ww]ake-[Ww]ay:'
+    way=$HEADER
     # Without a window every line is taken as a turn of its own by the script that runs the driver.
     [ "${JOURNAL_HEADLESS:-}" != yes ] || [ "$way" = interrupt ] || way=typing
     case "$way" in

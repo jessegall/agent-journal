@@ -5,11 +5,11 @@ import { onBeforeUnmount, ref, type Ref } from "vue";
 /** Where a save is: under way, just done, or neither. */
 export type SaveStatus = "idle" | "saving" | "saved";
 
-/** Where a change goes, what it sends, and the props the page reads again after it. */
+/** Where a change goes, what it sends, and the props the page reads again after it: without them, what it changed. */
 export type ChangeRequest = {
     href: string;
     data: RequestPayload;
-    only: string[];
+    only?: string[];
 };
 
 /** A change that is saved at once. */
@@ -41,7 +41,7 @@ export function createChangeQueue(): (change: SavedChange) => void {
         const change = waiting[0];
         if (change === undefined) return;
 
-        const { href, data, only } = change.request();
+        const { href, data, only = [] } = change.request();
         let isSaved = false;
 
         change.show("saving");

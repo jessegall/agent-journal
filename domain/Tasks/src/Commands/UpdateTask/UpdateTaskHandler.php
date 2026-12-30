@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\UpdateTask;
 
-use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CauseReader;
@@ -20,15 +19,18 @@ use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\EndApprovedChecks;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\MeetWaitsOnRecord;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskEndHolds;
 use Domain\Tasks\Support\TaskStartHolds;
-use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(UpdateTaskCommand::class)]
@@ -53,7 +55,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
      * @param  UpdateTaskData  $data
      * @return Generator<
      *     int,
-     *     EndApprovedChecks|HandOutTasks|MeetWaitsOnRecord|TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice,
+     *     EndApprovedChecks|HandOutTasks|MeetWaitsOnRecord|TaskMentionLinker|TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices,
      *     mixed,
      *     Task,
      * >
@@ -74,8 +76,8 @@ final readonly class UpdateTaskHandler extends CommandHandler
         $texts = $data->textsBeside([...$task->brief, ...$task->outcome]);
 
         if ($task->updateWith($data, new Some($actor), $hold)) {
-            $subject = RecordReference::of($task);
-            $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
+            $record = RecordReference::of($task);
+            $inboxIds = $this->links->idsLinkedTo($record, Inbox::class);
             $chain = $this->causes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
 
@@ -85,7 +87,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
 
             $line = __('tasks.waits.task.over', ['number' => $task->number]);
 
-            yield new MeetWaitsOnRecord($subject, $line);
+            yield new MeetWaitsOnRecord($record, $line);
         } else {
             yield from WithdrawTaskNotice::whenStarted($task);
         }

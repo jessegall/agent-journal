@@ -160,6 +160,18 @@ abstract readonly class ResourceFilters
      */
     final public function textsOf(ModelQuery $query, string $column): array
     {
+        return array_values($this->textsByIdOf($query, $column));
+    }
+
+    /**
+     * What the records hold in the column of text, by their id and in the order of the chain.
+     *
+     * @param  ModelQuery<TModel>  $query
+     * @param  string  $column
+     * @return array<string, string>
+     */
+    final public function textsByIdOf(ModelQuery $query, string $column): array
+    {
         if ($this->matchesNothing()) {
             return [];
         }
@@ -169,7 +181,7 @@ abstract readonly class ResourceFilters
 
         $texts = $this->applyTo($query)->valuesByKey($column);
 
-        return $this->inRequestedOrder($texts)->values()->all();
+        return $this->inRequestedOrder($texts)->all();
     }
 
     /**

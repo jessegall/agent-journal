@@ -48,9 +48,9 @@ final readonly class TasksApi implements Contracts\TasksApi
      * {@inheritDoc}
      */
     #[Override]
-    public function chooseStart(string $taskId, TaskStart $start): void
+    public function chooseStart(array $taskIds, TaskStart $start): void
     {
-        $this->commands->dispatch(new ChooseTaskStartCommand($taskId, $start));
+        $this->commands->dispatch(new ChooseTaskStartCommand($taskIds, $start));
     }
 
     /**

@@ -15,15 +15,18 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
     use CommentsOnBookmark;
+    use OpensRecordMenus;
     use SeedsInbox;
 
     private const string REPLY = 'Done.';
@@ -37,8 +40,11 @@ final class CommentShowPageTest extends EngineTestCase
             ->where('selectedKey', $comment->id)
             ->where('detail.component.path', 'components/reader/RecordReader')
             ->where('reader.title', __('comments.comment_label', ['number' => $comment->number]))
-            ->where('reader.sectionPart.comments.comments.0.text', 'This needs a test.')
-            ->where('reader.menu.groups.0.items.0.label', 'Reply'));
+            ->where('recordComments.sectionPart.comments.comments.0.text', 'This needs a test.')
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items.0.label', 'Reply')
+            )));
     }
 
     public function test_a_comment_on_a_chat_opens_for_every_user(): void
@@ -56,7 +62,7 @@ final class CommentShowPageTest extends EngineTestCase
     public function test_the_reply_form_replies_to_the_comment(): void
     {
         $comment = $this->comment();
-        $forms = $this->get("/comments/{$comment->id}")->inertiaProps('reader.menu.forms');
+        $forms = $this->menuOn($this->get("/comments/{$comment->id}"))['forms'];
 
         $reply = array_find(
             $forms,
@@ -84,10 +90,13 @@ final class CommentShowPageTest extends EngineTestCase
         $comment = $this->dispatch(new CreateCommentCommand($data));
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->containsStrict(route('bookmarks.show', $bookmark->id)),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->containsStrict(route('bookmarks.show', $bookmark->id)),
+                    )
+            )));
     }
 
     #[WritesRecords('a comment whose record is gone, as they stayed before the upgrade')]
@@ -98,10 +107,13 @@ final class CommentShowPageTest extends EngineTestCase
         DB::table('fixture_bookmarks')->delete();
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict('Open bookmark'),
-            ));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                static fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where(
+                        'groups',
+                        fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict('Open bookmark'),
+                    )
+            )));
     }
 
     public function test_an_unknown_comment_is_not_found(): void

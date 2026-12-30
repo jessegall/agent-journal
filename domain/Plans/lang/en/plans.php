@@ -149,6 +149,15 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.approval_giver_gone' => 'The user who said yes is gone. Ask another user to approve the plan.',
+    'refused.approval_not_for_agent' => 'This agent may not work on the record the yes is about. Name an agent that may.',
+    'refused.approval_of_another_record' => 'This yes is about another record. Ask the user to approve the plan.',
+    'refused.approval_record_missing' => 'There is no such record to say yes to.',
+    'refused.approval_unknown' => 'There is no such yes.',
+    'refused.approval_used' => 'This yes belongs to another plan, or to none yet. Ask the user to approve this plan.',
+    'refused.approval_withdrawn' => 'This yes was taken back. Ask the user to approve the plan.',
+    'refused.only_users_decide' => 'Only a signed-in user says yes, by their own action. Never an agent, a job or an automation.',
+    'refused.only_users_take_back' => 'Only a user, a job or an automation takes a yes back. Never an agent.',
     'refused.ended' => 'Plan :number is done and cannot be changed to :status.',
     'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.not_approved' => 'This task belongs to plan :number, which is not approved yet.',
@@ -199,6 +208,12 @@ return [
     'task_wait.approve' => 'Approve',
     'task_wait.line' => 'Waits for plan :number',
     'task_wait.over' => 'Plan :number ended',
+
+    // ----------[ Yes ]----------
+
+    'yes.approved_ahead_by' => 'Approved ahead by :name',
+    'yes.taken_back' => 'Taken back',
+    'yes.with' => 'With',
 
     // ----------[ Search ]----------
 

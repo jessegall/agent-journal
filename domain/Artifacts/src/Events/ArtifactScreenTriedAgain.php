@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * A screen that was given up waits to be made again.
  */
-final readonly class ArtifactScreenTriedAgain implements ArtifactEvent
+final readonly class ArtifactScreenTriedAgain implements ArtifactEvent, ArtifactScreenEvent
 {
     /**
      * @param  string  $artifactId

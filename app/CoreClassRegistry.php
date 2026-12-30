@@ -111,6 +111,7 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Commands\RecordToolFailure\RecordToolFailureCommand;
+use App\Engine\Sessions\Commands\ReportRunModel\ReportRunModelCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -130,6 +131,7 @@ use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
+use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
@@ -422,6 +424,7 @@ final class CoreClassRegistry
         ReceiveHookCallCommand::class,
         RecordFileChangesCommand::class,
         RecordToolFailureCommand::class,
+        ReportRunModelCommand::class,
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
         FinishShellCallCommand::class,
@@ -437,6 +440,7 @@ final class CoreClassRegistry
         UpdateProcessCommand::class,
         RequestProcessReviewCommand::class,
         KeepProcessCommand::class,
+        RecordProcessWaitCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
         RecordShellSegmentRunsCommand::class,

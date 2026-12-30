@@ -34,6 +34,7 @@ const file: ChatEditedFileData = {
     added: 1,
     removed: 1,
     editKey: "c1",
+    gitMove: null,
     contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 const details = {

@@ -37,7 +37,8 @@ final class RunFromScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->folder}/project/.docker/web");
         File::ensureDirectoryExists("{$this->folder}/project/scripts/lib");
 
-        foreach (['.docker/dev/run-from.sh', 'scripts/lib/development-release.sh', 'scripts/lib/settings.sh'] as $script) {
+        foreach (['.docker/dev/run-from.sh', 'scripts/lib/development-release.sh', 'scripts/lib/settings.sh',
+            'scripts/lib/random.sh', 'scripts/lib/artifact-viewer.sh'] as $script) {
             File::copy(base_path($script), "{$this->folder}/project/{$script}");
         }
 
@@ -99,6 +100,20 @@ final class RunFromScriptTest extends EngineTestCase
             array_slice($calls, 1),
         );
         $this->assertFileDoesNotExist("{$checkout}/public/hot");
+    }
+
+    public function test_a_journal_that_answers_from_a_checkout_keeps_its_server_and_only_its_updater_starts_again(): void
+    {
+        $this->runFrom('checkout')->throw();
+        File::delete("{$this->folder}/docker-calls");
+        File::append("{$this->folder}/bin/docker", "case \"\$*\" in *'ps --quiet'*) echo 0a1b ;; esac\n");
+
+        $this->runFrom('checkout')->throw();
+
+        $calls = File::lines("{$this->folder}/docker-calls")->filter();
+
+        $this->assertContains('compose up --detach --no-deps updater', $calls);
+        $this->assertNotContains('compose up --detach --remove-orphans', $calls);
     }
 
     public function test_page_files_that_do_not_build_leave_the_running_journal_as_it_was(): void

@@ -56,12 +56,12 @@ final readonly class RuleInputs
             ARRAY_FILTER_USE_KEY,
         );
 
-        $smallest = [...self::nested($required), ...$given];
-        $filled = [...self::nested($first), ...$given];
-        $inputs = [new CallInput('smallest', $smallest)];
+        $smallestValues = [...self::nested($required), ...$given];
+        $filledValues = [...self::nested($first), ...$given];
+        $inputs = [new CallInput('smallest', $smallestValues)];
 
-        if ($filled !== $smallest) {
-            $inputs[] = new CallInput('everything filled in', $filled);
+        if ($filledValues !== $smallestValues) {
+            $inputs[] = new CallInput('everything filled in', $filledValues);
         }
 
         foreach ($values as $field => $fitting) {
@@ -77,7 +77,7 @@ final readonly class RuleInputs
             }
         }
 
-        return [...$inputs, ...$this->wrongOnes($smallest, $filled, $required, $byField)];
+        return [...$inputs, ...$this->wrongOnes($smallestValues, $filledValues, $required, $byField)];
     }
 
     /**
@@ -101,7 +101,10 @@ final readonly class RuleInputs
 
             // What has to be there and may be empty can also count as empty when it is left out.
             $mayBeEmpty = in_array('present', $rules[$field], true) && ! in_array('required', $rules[$field], true);
-            $mustBeRefused = ! $isInList && ! $mayBeEmpty;
+
+            // What another value asks for may be left out beside this one.
+            $isAsked = array_any($rules[$field], static fn (mixed $rule): bool => $rule instanceof RequiredIf);
+            $mustBeRefused = ! $isInList && ! $mayBeEmpty && ! $isAsked;
             $wrong[] = new CallInput("without {$field}", Arr::except($smallest, $place), false, $mustBeRefused);
         }
 
@@ -203,6 +206,10 @@ final readonly class RuleInputs
     private static function isNeeded(string $field, array $rules): bool
     {
         $group = Str::contains($field, '.') ? Str::beforeLast($field, '.') : '';
+
+        if (str_ends_with($field, '.*') && isset($rules[$group])) {
+            return self::isNeeded($group, $rules);
+        }
 
         return self::isRequired($rules[$field])
             && ($group === '' || ! isset($rules[$group]) || self::isNeeded($group, $rules));

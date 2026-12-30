@@ -24,9 +24,21 @@ final readonly class DispatchAgentCommand extends DelegationCommand implements A
 {
     use HasAuthenticatedActor;
 
+    public bool $usesRunHistory;
+
     public function __construct(
         #[Target(Profile::class)]
         public string $profileId,
         public DispatchAgentData $data,
-    ) {}
+    ) {
+        $this->usesRunHistory = false;
+    }
+
+    /**
+     * Allows a queued dispatch to use the parent's latest run between turns.
+     */
+    public function usingRunHistory(): self
+    {
+        return clone ($this, ['usesRunHistory' => true]);
+    }
 }

@@ -110,7 +110,7 @@ final readonly class ClockJobCallValidator extends CodeValidator
                     new FixtureCase(
                         'handle() on a job of the clock is found, and the container and another class are not',
                         ['tests/Fixtures/ClockJobCalls'],
-                        ["16{$fault}", "17{$fault}", "18{$fault}", "21{$fault}", "22{$handed}"],
+                        ["16{$fault}", "17{$fault}", "18{$fault}", "21{$fault}", "30{$fault}", "22{$handed}"],
                     ),
                 ];
             }

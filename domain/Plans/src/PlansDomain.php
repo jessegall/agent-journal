@@ -16,15 +16,21 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use App\Engine\Records\Events\RecordDeletedEvent;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\AddPlannedPhases\AddPlannedPhasesCommand;
 use Domain\Plans\Commands\AddPlannedTasks\AddPlannedTasksCommand;
+use Domain\Plans\Commands\ApplyApproval\ApplyApprovalCommand;
+use Domain\Plans\Commands\ApproveAhead\ApproveAheadCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Commands\HoldPlan\HoldPlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Commands\WithdrawApproval\WithdrawApprovalCommand;
+use Domain\Plans\Commands\WithdrawApprovalsOfRecord\WithdrawApprovalsOfRecordCommand;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Http\ChatPlanSource;
@@ -38,6 +44,7 @@ use Domain\Plans\Http\PlanPanelItemSource;
 use Domain\Plans\Listeners\CompleteFinishedPlan;
 use Domain\Plans\Listeners\HandTasksOfPlanOver;
 use Domain\Plans\Listeners\StartPlanOfStartedTask;
+use Domain\Plans\Listeners\WithdrawApprovalsOfDeletedRecord;
 use Domain\Plans\Marks\CreatedPlanMark;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
@@ -83,6 +90,11 @@ use Override;
         WritePlanCommand::class,
         AddPlannedPhasesCommand::class,
         AddPlannedTasksCommand::class,
+        ApproveAheadCommand::class,
+        ApplyApprovalCommand::class,
+        HoldPlanCommand::class,
+        WithdrawApprovalCommand::class,
+        WithdrawApprovalsOfRecordCommand::class,
     ],
     tools: [
         IndexPlansTool::class,
@@ -151,6 +163,7 @@ final readonly class PlansDomain implements Domain
             TaskDeleted::class => [CompleteFinishedPlan::class],
             PlanTaskRemoved::class => [CompleteFinishedPlan::class],
             RecordTransferred::class => [HandTasksOfPlanOver::class],
+            RecordDeletedEvent::class => [WithdrawApprovalsOfDeletedRecord::class],
         ];
     }
 

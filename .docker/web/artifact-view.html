@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared artifact</title>
+<style>
+body { margin: 1rem; font: 1rem system-ui; }
+iframe { border: 0; max-width: 100%; }
+h1 { unicode-bidi: isolate; overflow-wrap: anywhere; }
+</style>
+<h1 dir="auto">Shared artifact</h1>
+<p>Preview only · Never enter a password</p>
+<p id="status" role="status">Open the link again</p>
+<main></main>
+<script>
+const heading = document.querySelector("h1");
+const status = document.querySelector("#status");
+const preview = document.querySelector("main");
+let pending;
+let sequence = 0;
+
+async function open() {
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
+    const secret = location.hash.slice(1);
+    history.replaceState(null, "", "/view");
+    heading.textContent = "Shared artifact";
+    preview.replaceChildren();
+    status.textContent = "Open the link again";
+    if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) return;
+    try {
+        const answer = await fetch("/view/open", {
+            method: "POST",
+            mode: "same-origin",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json", "Journal-View-Open": "1" },
+            body: JSON.stringify({ secret, position: 1 }),
+            signal: request.signal,
+        });
+        if (request.signal.aborted) return;
+        if (!answer.ok) {
+            status.textContent = answer.status === 404 ? "This link is unavailable"
+                : answer.status === 429 ? "Try again later" : "Couldn’t load";
+            return;
+        }
+        const display = await answer.json();
+        if (request.signal.aborted) return;
+        const screen = display.screens.find(({position}) => position === 1);
+        const frame = document.createElement("iframe");
+        frame.name = "preview-" + ++sequence;
+        frame.title = screen.caption;
+        frame.width = screen.width;
+        frame.height = screen.height;
+        frame.setAttribute("sandbox", "");
+        frame.referrerPolicy = "no-referrer";
+        const form = document.createElement("form");
+        form.action = "/view/screen";
+        form.method = "post";
+        form.target = frame.name;
+        const ticket = document.createElement("input");
+        ticket.type = "hidden";
+        ticket.name = "ticket";
+        ticket.value = display.ticket;
+        form.append(ticket);
+        preview.replaceChildren(frame, form);
+        try {
+            form.submit();
+        } finally {
+            form.remove();
+        }
+        heading.textContent = display.title;
+        status.textContent = new Date(display.expiresAt).toLocaleString();
+    } catch {
+        if (!request.signal.aborted) status.textContent = "Couldn’t load";
+    }
+}
+
+addEventListener("hashchange", open);
+open();
+</script>

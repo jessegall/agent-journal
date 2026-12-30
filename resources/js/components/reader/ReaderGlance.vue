@@ -3,7 +3,7 @@ import { computed } from "vue";
 import LevelMark from "@components/display/LevelMark.vue";
 import ReaderPartMenu from "@components/reader/ReaderPartMenu.vue";
 import { glanceOf } from "@components/reader/readerFacts";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 import { chosenAmong } from "@shared/askedActions";
 
 /**
@@ -14,7 +14,7 @@ import { chosenAmong } from "@shared/askedActions";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
 }>();
 
 // ----------[ Computed ]----------

@@ -40,7 +40,7 @@ final class PageReaderTest extends EngineTestCase
         $place = RecordReference::to(Note::class, $note->id);
         $href = route('notes.show', $note->id);
 
-        $this->assertPageRead($href, 'reader', $place, [NoteEvent::class], [40, 17, 1]);
+        $this->assertPageRead($href, 'reader', $place, [NoteEvent::class], [40, 4, 1]);
     }
 
     public function test_document_details_keep_their_value_events_and_query_counts(): void

@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -41,9 +41,9 @@ final class AccountRecipientReaderExtensionTest extends EngineTestCase
     /**
      * A reader of the record with what the extension adds.
      */
-    private function extend(RecordReference $record): RecordReaderData
+    private function extend(RecordReference $record): ReaderAdditionData
     {
-        $reader = RecordReaderData::titled('Account');
+        $reader = ReaderAdditionData::from();
 
         return $this->app->make(AccountRecipientReaderExtension::class)->addTo($reader, $record);
     }

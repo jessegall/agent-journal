@@ -21,7 +21,7 @@ import ImageToolkits from "./ImageToolkits.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ImageShowPage, "image">>();
+const props = defineProps<Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -38,14 +38,18 @@ const { isSending, error, send } = useImageChange();
 
 // ----------[ Computed ]----------
 
-const keys = computed(() => props.image.toolkits.map((toolkit) => toolkit.key));
+const offered = computed(() => props.imageCatalogue.flatMap((group) => group.toolkits));
+const keys = computed(() => props.image.toolkitKeys);
+
+const toolkits = computed(() => keys.value.flatMap((key) => offered.value.filter((toolkit) => toolkit.key === key)));
+
 const imageClass = computed(() => (isCataloguing.value ? "hidden @3xl:flex" : "flex"));
 const catalogueClass = computed(() => (isCataloguing.value ? "flex" : "hidden @3xl:flex"));
 
 // ----------[ Methods ]----------
 
 function saveToolkits(toolkits: string[]): void {
-    send(props.image.updateHref, { toolkits });
+    send(props.imageLinks.updateHref, { toolkits });
 }
 
 function add(key: string): void {
@@ -61,7 +65,7 @@ function undo(): void {
 }
 
 function rename(name: string): void {
-    send(props.image.updateHref, { name });
+    send(props.imageLinks.updateHref, { name });
 }
 
 function editFailedTool(): void {
@@ -79,7 +83,7 @@ function editFailedTool(): void {
                 :title="image.name"
                 :meta="translate('toolkits.frontend.image_editor.type')"
                 icon="layers"
-                :context-menu="image.contextMenu"
+                :context-menu="imageLinks.contextMenu"
                 title-on-page="seen"
             />
         </div>
@@ -116,7 +120,7 @@ function editFailedTool(): void {
                         <PrimaryButton
                             size="small"
                             :disabled="!image.canBuild || isSending"
-                            @click="send(image.buildHref)"
+                            @click="send(imageLinks.buildHref)"
                         >
                             {{ translate("toolkits.frontend.image_editor.build") }}
                         </PrimaryButton>
@@ -126,19 +130,22 @@ function editFailedTool(): void {
                     <p class="text-small text-danger" role="alert">{{ error }}</p>
                 </template>
 
-                <ImageToolkits
-                    :toolkits="image.toolkits"
-                    @add="add"
-                    @remove="remove"
-                    @catalogue="isCataloguing = true"
+                <ImageToolkits :toolkits="toolkits" @add="add" @remove="remove" @catalogue="isCataloguing = true" />
+                <ImageBuildState
+                    :image="image"
+                    :build-href="imageLinks.buildHref"
+                    :is-sending="isSending"
+                    @send="send"
+                    @edit-tool="editFailedTool"
                 />
-                <ImageBuildState :image="image" :is-sending="isSending" @send="send" @edit-tool="editFailedTool" />
             </section>
 
             <ImageCatalogue
                 v-model:draft="draft"
                 :class="catalogueClass"
                 :image="image"
+                :image-catalogue="imageCatalogue"
+                :image-links="imageLinks"
                 @add="add"
                 @back="isCataloguing = false"
             />

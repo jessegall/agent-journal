@@ -8,7 +8,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import ReaderGlance from "@components/reader/ReaderGlance.vue";
 import { SHOWN_ON_TOP, useDetailsPlace } from "@components/reader/detailsPlace";
 import { hasGlanceIn, titleLineOf } from "@components/reader/readerFacts";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
@@ -20,7 +20,7 @@ import { useShownPaths } from "@shared/shownPath";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
 }>();
 
 const emit = defineEmits<{
@@ -51,7 +51,7 @@ const hasLine = computed(
         Boolean(props.reader.state ?? partLink.value) ||
         factLine.value !== "" ||
         titleLine.value !== "" ||
-        Boolean(props.reader.titleExtensions),
+        props.reader.titleExtensions.length > 0,
 );
 
 // ----------[ Lifecycle ]----------

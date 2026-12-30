@@ -17,9 +17,13 @@ use App\Engine\Bus\Command;
 #[InternalCommand]
 final readonly class WithdrawAgentNoticeCommand extends Command
 {
+    /**
+     * @param  string  $actorId
+     * @param  list<string>  $sources
+     */
     public function __construct(
         #[Target(Actor::class)]
         public string $actorId,
-        public string $source,
+        public array $sources,
     ) {}
 }

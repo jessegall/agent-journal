@@ -9,16 +9,11 @@ use App\Engine\Records\Attributes\PlacedIn;
 use Domain\Tasks\Models\Task;
 
 /**
- * Something happened to a task or its log.
+ * Something happened to a task or its log, or to several tasks at once.
  */
 #[PlacedIn(Task::class, 'taskId')]
+#[PlacedIn(Task::class, 'taskIds')]
 #[PlacedIn(property: 'holderId', type: 'actor')]
 #[PlacedIn(property: 'writerId', type: 'actor')]
 #[PlacedIn(property: 'previousHolderId', type: 'actor')]
-interface TaskEvent extends BusMessage
-{
-    /**
-     * The id of the task the event is about.
-     */
-    public string $taskId { get; }
-}
+interface TaskEvent extends BusMessage {}

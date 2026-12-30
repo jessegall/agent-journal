@@ -12,6 +12,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
@@ -31,6 +32,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class AgentShowPageLayout extends AgentsPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(AgentRequest::class)]
     public AgentRequest $request;

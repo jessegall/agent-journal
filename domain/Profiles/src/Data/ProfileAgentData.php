@@ -9,21 +9,17 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What an agent of a profile runs on, and every driver it could run on instead.
+ * The driver an agent of a profile runs on, and every driver there is with the model and effort chosen for it.
  */
 #[TypeScript]
 final class ProfileAgentData extends JournalData
 {
     /**
      * @param  string  $driver
-     * @param  string  $model
-     * @param  string  $effort
      * @param  list<ProfileDriverData>  $drivers
      */
     public function __construct(
         public readonly string $driver,
-        public readonly string $model,
-        public readonly string $effort,
         #[DataCollectionOf(ProfileDriverData::class)]
         public readonly array $drivers,
     ) {}

@@ -15,8 +15,6 @@ type ProfileSaves = {
 
 const profileSavesKey: InjectionKey<ProfileSaves> = Symbol("profileSaves");
 
-const RELOADED_PROPS = ["profile", "reader"];
-
 /** A part that saves stands outside a profile's page. */
 export class ProfileSavesMissing extends Error {
     constructor() {
@@ -37,7 +35,7 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
         refusals.value = withoutField(refusals.value, field);
 
         send({
-            request: () => ({ href: href(), data: change, only: RELOADED_PROPS }),
+            request: () => ({ href: href(), data: change }),
             show: (status) => {
                 show(status);
                 showLatest(status);

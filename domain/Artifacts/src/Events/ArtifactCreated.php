@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * An artifact was made.
  */
-final readonly class ArtifactCreated implements ArtifactEvent
+final readonly class ArtifactCreated implements ArtifactHeaderEvent
 {
     /**
      * @param  string  $artifactId

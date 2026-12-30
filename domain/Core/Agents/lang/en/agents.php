@@ -180,7 +180,7 @@ return [
     'mcp.tools.delete_work.description' => 'Deletes what subagents of yours made at their work, such as after a trial: their tasks, plans, documents, hand-ins, notes, books, comments and memories. What a user or another agent made stays, also where the subagents changed it. Their chats and their copies stay: agents_clean_up takes those.',
     'mcp.tools.delete_work.done' => 'Deleted what subagents made',
     'mcp.tools.delete_work.question' => 'This deletes for good what these subagents made (:records). Delete it all? Say why in your answer.',
-    'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
+    'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name, model and, once their driver said it, runningModel.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
     'mcp.tools.read_overview.part' => 'What to read: overview for what you need to go on, which is what you get when you leave it out, or journal for how to work with the journal.',
@@ -336,9 +336,11 @@ return [
     'refused.process_not_running' => 'There is no running process :process of this agent.',
     'refused.recipients_unclear' => 'Name the agents in to, or set subagents to true: one of the two.',
     'refused.running_in_host' => ':name is still working for the agent that started it. Stop that agent first, then delete it.',
+    'refused.journal_errors' => 'Errors of the journal reach an agent only while the journal is developed.',
     'refused.start_changed' => 'The settings changed while the agent started. Try again.',
     'refused.stop_of_processes' => 'Only :name itself or an agent above it can stop its processes.',
     'refused.subject_without_inbox' => 'Choose an inbox for this turn.',
+    'refused.switch_by_agent' => 'Only a user can change what an agent may do.',
     'refused.too_many_recipients' => 'This would wake :count agents, and one message goes to :limit at most. Name those that need it in to.',
     'refused.turn_broken' => 'Agent stopped with an error · See the system log',
     'refused.wait_of_native_agent' => 'A subagent of the program itself cannot end its turn to wait.',
@@ -457,6 +459,15 @@ return [
     'starts.title.several' => 'Your agents are getting ready',
     'starts.title.several_failed' => '{1} One of :total agents could not start|[2,*] :count of :total agents could not start',
     'starts.try_again_with' => 'Try again with :name',
+
+    // ----------[ Switches ]----------
+
+    'switches.errors' => 'Journal errors',
+    'switches.errors_off' => 'Journal errors off',
+    'switches.errors_on' => 'Journal errors on',
+    'switches.starts' => 'Subagents',
+    'switches.starts_off' => 'Subagents off',
+    'switches.starts_on' => 'Subagents on',
 
     // ----------[ Title ]----------
 

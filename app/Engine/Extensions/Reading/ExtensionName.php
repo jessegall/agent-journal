@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Extensions\Reading;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 
@@ -19,6 +21,7 @@ final class ExtensionName extends JournalDto
     private function __construct(
         public readonly string $package,
         public readonly string $key,
+        private readonly ExtensionRoot $root,
     ) {}
 
     /**
@@ -31,7 +34,43 @@ final class ExtensionName extends JournalDto
     {
         $isName = preg_match(self::PACKAGE_PATTERN, $package) === 1;
 
-        return Option::when($isName, new self($package, Str::after($package, '/')));
+        $key = Str::after($package, '/');
+
+        return Option::when($isName, static fn (): self => new self($package, $key, ExtensionRoot::of(Str::studly($key))));
+    }
+
+    /**
+     * The same names for an extension of several domains whose composer.json declares these namespaces.
+     *
+     * @param  list<string>  $namespaces
+     */
+    public function declaring(array $namespaces): self
+    {
+        return new self($this->package, $this->key, ExtensionRoot::declaredFor($this->studly(), $namespaces));
+    }
+
+    /**
+     * The same names under the maker of another extension's root.
+     */
+    public function byMakerOf(self $other): self
+    {
+        return new self($this->package, $this->key, $other->root->renamed($this->studly()));
+    }
+
+    /**
+     * The same names for an extension that lists these domains, whose root they give.
+     *
+     * @param  list<string>  $domains
+     */
+    public function listing(array $domains): self
+    {
+        $listed = array_find($domains, DomainFolder::isListedOfExtension(...));
+
+        if ($listed === null) {
+            return $this;
+        }
+
+        return new self($this->package, $this->key, ExtensionRoot::ofDomainClass($listed));
     }
 
     /**
@@ -71,7 +110,7 @@ final class ExtensionName extends JournalDto
      */
     public function bundleNamespace(): string
     {
-        return "{$this->studly()}\\";
+        return $this->root->namespace;
     }
 
     /**
@@ -89,7 +128,7 @@ final class ExtensionName extends JournalDto
      */
     public function extensionClass(): string
     {
-        return "{$this->bundleNamespace()}{$this->studly()}Extension";
+        return $this->root->extensionClass();
     }
 
     /**

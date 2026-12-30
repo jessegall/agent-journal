@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\AddPlannedTasks;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
+use Domain\Plans\Dto\ApprovedAhead;
 use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Models\Phase;
@@ -28,6 +31,7 @@ final readonly class AddPlannedTasksCommand extends PlanCommand
      * @param  string  $projectId
      * @param  list<PlannedTask>  $tasks
      * @param  PlanApproval  $approval
+     * @param  Option<ApprovedAhead>  $ahead
      */
     public function __construct(
         #[Target(Plan::class)]
@@ -37,5 +41,6 @@ final readonly class AddPlannedTasksCommand extends PlanCommand
         public string $projectId,
         public array $tasks,
         public PlanApproval $approval = PlanApproval::LeftToUser,
+        public Option $ahead = new None(),
     ) {}
 }

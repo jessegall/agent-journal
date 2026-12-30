@@ -54,6 +54,16 @@ final readonly class LinkEnder
     }
 
     /**
+     * Lets go of every review that no link shows.
+     *
+     * @return Generator<int, RemoveReleaseFolder>
+     */
+    public function discardReviews(): Generator
+    {
+        yield from $this->discard(ArtifactRelease::query()->unshown()->limit(self::ROUND_LIMIT)->textsOf('id'));
+    }
+
+    /**
      * Deletes the copies, with the jobs that remove their folders once that is committed.
      *
      * @param  list<string>  $releaseIds

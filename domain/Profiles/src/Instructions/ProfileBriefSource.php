@@ -13,8 +13,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Support\AgentProfileReader;
 use Override;
 
 /**
@@ -23,7 +23,7 @@ use Override;
  */
 final readonly class ProfileBriefSource implements InstructionSource
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private AgentsApi $agents, private AgentProfileReader $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -31,7 +31,7 @@ final readonly class ProfileBriefSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        foreach (Profile::query()->forAgent($actor->actorId())->option() as $profile) {
+        foreach ($this->profiles->profileOf($actor->actorId()) as $profile) {
             if ($profile->is_main_agent && $this->wasHandedWork($actor)) {
                 return [];
             }

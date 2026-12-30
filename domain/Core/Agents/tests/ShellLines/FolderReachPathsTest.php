@@ -165,7 +165,7 @@ final class FolderReachPathsTest extends EngineTestCase
 
         return $reach->outsideOf($line, static fn (string $path): bool => $onlyReads
             && ! $private->matches($path)
-            && FolderReach::contains(self::NAMED, $path));
+            && FolderReach::contains(self::NAMED, $path), static fn (): bool => false);
     }
 
     /**

@@ -20,19 +20,24 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -43,6 +48,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsAssignments;
     use SeedsOutsiders;
+    use StartsBackgroundProcesses;
 
     /**
      * What the agent wrote on the way to its answer.
@@ -247,6 +253,79 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
         $this->assertSame(['Which port?', self::ON_THE_WAY, 'Port 8080.'], $this->bodiesIn($inboxId));
         $this->assertSame(['Read the tests.', 'I read the tests.'], $this->bodiesIn($sharedId));
+    }
+
+    /**
+     * @param  bool  $isWaiting  whether the child agent waits for a command when its turn ends
+     * @param  string  $words  the words it ends its turn with
+     * @param  list<string>  $expected  what the parent finds of them
+     */
+    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
+    #[TestWith([true, 'I wait for the tests.', []])]
+    #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
+    public function test_the_words_a_child_ends_its_turn_with_are_its_report_unless_it_waits(
+        bool $isWaiting,
+        string $words,
+        array $expected,
+    ): void {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        [, $child, $inboxId] = $family = $this->assignedFamily();
+
+        if ($isWaiting) {
+            $processId = $this->backgroundProcessOf($child, $inboxId, 'the test suite', 'npm test');
+            $command = new AwaitProcessCommand($processId, new Some($inboxId));
+
+            $this->asActor($child, fn () => $this->dispatch($command));
+        }
+
+        $this->endWorkTurnWith($family, str_replace('INBOX', $inboxId, $words));
+
+        $this->assertEqualsCanonicalizing(['Read the routes.', ...$expected], $this->bodiesIn($inboxId));
+    }
+
+    public function test_the_report_of_a_child_answers_its_parent_also_after_an_answer_in_an_earlier_turn(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [, $child, $inboxId, $briefId] = $family = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'The first half is in.', $briefId));
+        $this->travel(1)->minutes();
+        $this->recordEvents();
+        $this->endWorkTurnWith($family, 'All of it is in.');
+
+        $this->assertRaised(
+            MessageCreated::class,
+            static fn (MessageCreated $written): bool => $written->originalBody === 'All of it is in.'
+                && $written->repliesToMessageId->select($briefId)->isDefined(),
+        );
+    }
+
+    /**
+     * Runs a turn of the child agent about its work that ends with the words.
+     *
+     * @param  array{Actor, Actor, string, string}  $family  as assignedFamily gives it
+     * @param  string  $words
+     */
+    private function endWorkTurnWith(array $family, string $words): void
+    {
+        [, $child, $inboxId, $briefId] = $family;
+
+        $reply = new TurnReply($this->runOf($child, $inboxId), [$words], new Some($words));
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturn(new Some($reply));
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($child->actorId(), $inboxId);
+
+        $this->asActor(
+            $child,
+            static fn () => $runner->run($child->actorId(), $inboxId, $settings, 'Read the routes.', [$briefId => 1]),
+        );
     }
 
     public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void

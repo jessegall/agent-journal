@@ -73,6 +73,11 @@ final readonly class HookCall
     private const array MODEL_FIELDS = ['journal_model', 'model'];
 
     /**
+     * The payload key the hook relay adds with the model that wrote the newest answer in the driver's own record.
+     */
+    private const string ANSWERING_MODEL = 'journal_answering_model';
+
+    /**
      * The payload key the hook relay adds with how hard the model thinks, for a hook that does not name it itself.
      */
     private const string EFFORT = 'journal_effort';
@@ -635,6 +640,19 @@ final readonly class HookCall
         }
 
         return new None();
+    }
+
+    /**
+     * The model that did the newest work of the run: the one the driver's record names, else the one the driver says it
+     * is set to; none when it says neither.
+     *
+     * @return Option<string>
+     */
+    public function runningModel(): Option
+    {
+        $answering = Option::fromArraysValue($this->payload, self::ANSWERING_MODEL)->filter(is_string(...));
+
+        return $answering->orElse($this->reportedModel());
     }
 
     /**

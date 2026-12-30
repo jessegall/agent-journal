@@ -36,7 +36,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.secondary.0.label', __('notifications.actions.label'))
-            ->where('landing.ways', [])
+            ->where('landingCards', [])
             ->where('landing.line', trans_choice('notifications.landing.line', 1, ['count' => 1])));
     }
 

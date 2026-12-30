@@ -53,6 +53,14 @@ final class RecordCardValueData extends JournalData
     }
 
     /**
+     * That the running process waits for something elsewhere, without a clock.
+     */
+    public static function waiting(string $text, string $processId): self
+    {
+        return new self(new Some($text), new None(), tone: StateTone::Waiting, processId: new Some($processId));
+    }
+
+    /**
      * That the record waits for the viewer.
      */
     public static function waitsForViewer(): self

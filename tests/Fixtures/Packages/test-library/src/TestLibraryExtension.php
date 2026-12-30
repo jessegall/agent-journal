@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary;
+namespace Acme\TestLibrary;
 
+use Acme\TestLibrary\Loans\LoansDomain;
+use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Domains\Contracts\Extension;
 use Override;
-use TestLibrary\Loans\LoansDomain;
-use TestLibrary\Shelves\ShelvesDomain;
 
 /**
  * Shelves and the books lent from them.

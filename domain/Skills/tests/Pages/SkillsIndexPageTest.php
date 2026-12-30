@@ -90,14 +90,14 @@ final class SkillsIndexPageTest extends EngineTestCase
         $inbox = $this->openInbox('Work', [$user, $main]);
         $requestDigest = hash('sha256', 'request');
         $inputDigest = hash('sha256', 'work');
-        $receipt = AssignmentReceiptData::new('task:publication-review', $requestDigest, $inputDigest);
+        $data = AssignmentReceiptData::new('task:publication-review', $requestDigest, $inputDigest);
 
         $this->dispatch(new AssignAgentCommand(
             $main->id,
             $child->id,
             $inbox->id,
             'Read the skill.',
-            $receipt,
+            $data,
         ));
 
         $installer = $this->app->make(AgentFileInstaller::class);
@@ -138,7 +138,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('landing.ways.0.line', __('skills.landing.way_line'))
+            ->where('landingCards.0.line', __('skills.landing.way_line'))
             ->where(
                 'frame.actions.primary.href',
                 ReaderActionAddress::withoutRecord(DraftSkillCommand::class, ReaderActionAddress::QUIET),

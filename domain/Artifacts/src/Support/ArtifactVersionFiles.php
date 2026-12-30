@@ -81,11 +81,10 @@ final readonly class ArtifactVersionFiles
         ArtifactVersion $version,
     ): array {
         $held = ArtifactFile::query()->reservedBy($actor, $artifact->id)
-            ->forDigests(array_column($command->files, 'digest'))
+            ->whereKey(array_column($command->files, 'fileId'))
             ->inParts()
             ->collect()
-            ->groupBy('digest')
-            ->map(static fn ($files): array => $files->values()->all())
+            ->keyBy('id')
             ->all();
 
         $attached = [];
@@ -98,17 +97,21 @@ final readonly class ArtifactVersionFiles
     }
 
     /**
-     * Gives the version one held file.
+     * Gives the version the file that was reserved for this path.
      *
      * @param  StagedFile  $staged
      * @param  Actor  $actor
      * @param  ArtifactVersion  $version
-     * @param  array<string, list<ArtifactFile>>  $held  the room held, by digest; what is taken leaves it
+     * @param  array<string, ArtifactFile>  $held  the reservations of the command by their id
      * @return ArtifactFile
      */
-    private function attachOne(StagedFile $staged, Actor $actor, ArtifactVersion $version, array &$held): ArtifactFile
+    private function attachOne(StagedFile $staged, Actor $actor, ArtifactVersion $version, array $held): ArtifactFile
     {
-        $file = array_shift($held[$staged->digest]) ?? throw ArtifactRefused::expired($staged->path);
+        $file = $held[$staged->fileId] ?? null;
+
+        if ($file === null || $file->digest !== $staged->digest) {
+            throw ArtifactRefused::expired($staged->path);
+        }
 
         foreach ($file->upload_id as $uploadId) {
             $this->uploads->uploadFor($actor, $uploadId, $staged->path);

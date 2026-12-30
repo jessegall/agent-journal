@@ -6,8 +6,12 @@ namespace Tests\Http\Hooks;
 
 use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -15,6 +19,9 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ShellSegmentOutputController::class)]
 final class ShellSegmentOutputControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
+    use StartsBackgroundProcesses;
+
     public function test_the_output_of_a_segment_is_kept_with_its_own_token_and_refused_with_another(): void
     {
         $this->withExceptionHandling();
@@ -41,6 +48,20 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
         $this->assertSame('one ✓ two', $this->keptOutput()->get(), 'A character that came in two parts is whole.');
     }
 
+    public function test_a_report_that_says_the_process_waits_stops_its_clock_and_the_next_one_starts_it_again(): void
+    {
+        $this->actingOwner();
+        $data = CreateBackgroundProcessData::new('tests elsewhere', 'make', isExternal: true);
+        $id = $this->startInBackground($this->agentActor(), 'chat', $data);
+        $this->app->make(ShellSegmentCache::class)->registerProcess($id, $id, 'make', 'process-token');
+
+        $this->send('process-token', "queued\n\e]9;4;4\x07", process: $id)->assertNoContent();
+        $this->assertTrue(Process::query()->findOrFail($id)->isWaiting());
+
+        $this->send('process-token', "queued\n\e]9;4;4\x07\e]9;4;0\x07", process: $id)->assertNoContent();
+        $this->assertFalse(Process::query()->findOrFail($id)->isWaiting());
+    }
+
     private function registerProcess(): void
     {
         $actorId = $this->actor()->actorId();
@@ -64,12 +85,18 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
      * @param  string  $token
      * @param  string  $output
      * @param  array<string, string>  $headers
+     * @param  string  $process
      * @return TestResponse
      */
-    private function send(string $token, string $output, array $headers = []): TestResponse
+    private function send(
+        string $token,
+        string $output,
+        array $headers = [],
+        string $process = 'process_1',
+    ): TestResponse
     {
         $server = ['HTTP_AUTHORIZATION' => "Bearer {$token}", ...$headers];
 
-        return $this->call('POST', route('shell-segments.output', 'process_1'), server: $server, content: $output);
+        return $this->call('POST', route('shell-segments.output', $process), server: $server, content: $output);
     }
 }

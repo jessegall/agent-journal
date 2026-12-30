@@ -12,14 +12,17 @@ use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Events\IntegrationCallCreated;
 use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(IntegrationCallsPage::class)]
 final class IntegrationCallsPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use ReadsLiveEvents;
     use SeedsChanges;
 
@@ -79,7 +82,10 @@ final class IntegrationCallsPageTest extends EngineTestCase
                 ->where('overview.versions.0.change', 'Added')
                 ->where('overview.versions.0.undo', null)
                 ->where('reader.facts.0', "Set up by {$this->owner->name()}")
-                ->where('reader.menu.groups.0.items.0.label', 'Sign in'),
+                ->where('reader.contextMenu.mark', $this->opensMenu(
+                    static fn (AssertableJson $menu): AssertableJson => $menu
+                        ->where('groups.0.items.0.label', 'Sign in')
+                )),
         );
 
         $this->actingAs($this->newActor());

@@ -32,7 +32,7 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 |---|---|---|
 | items in a menu that is already there | [`MenuExtension`](../../app/Http/Menus/Contracts/MenuExtension.php) | [`CommentMenuExtension`](../../domain/Comments/src/Http/Menus/CommentMenuExtension.php) |
 | a menu of your own | [`LazyMenu`](../../app/Http/Menus/Contracts/LazyMenu.php) | [`RecordMenu`](../../app/Http/Menus/RecordMenu.php) |
-| a part below the text of any record | [`ReaderExtension`](../../app/Http/Pages/Contracts/ReaderExtension.php) | [`CommentsReaderExtension`](../../domain/Comments/src/Http/CommentsReaderExtension.php) |
+| a part of the page of any record, such as below its text | [`ReaderExtension`](../../app/Http/Pages/Contracts/ReaderExtension.php) | [`CommentsReaderExtension`](../../domain/Comments/src/Http/CommentsReaderExtension.php) |
 | a card on the first page of another domain | [`LandingWay`](../../app/Http/Layouts/Contracts/LandingWay.php) | [`NewChatLandingWay`](../../domain/Chat/src/Http/Ways/NewChatLandingWay.php) |
 | decide the menu at the left: its order, its groups and what leaves it | [`NavigationExtension`](../../app/Engine/Domains/Contracts/NavigationExtension.php) | [`NavigationOrder`](../../app/Engine/Domains/NavigationOrder.php) |
 | rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleRows`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php) |

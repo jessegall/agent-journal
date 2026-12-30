@@ -2,6 +2,7 @@
 import RecordReader from "@components/reader/RecordReader.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 import type { PagePanelData, RecordReaderData } from "@/generated/types/core";
 
 /**
@@ -10,10 +11,12 @@ import type { PagePanelData, RecordReaderData } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    reader: RecordReaderData;
-    panel: PagePanelData;
-}>();
+const props = defineProps<
+    RecordParts & {
+        reader: RecordReaderData;
+        panel: PagePanelData;
+    }
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -22,7 +25,7 @@ defineOptions({
 
 <template>
     <PagePanelLayout :panel="panel">
-        <RecordReader :reader="reader" />
+        <RecordReader :reader="reader" v-bind="partsOf(props)" />
         <template v-if="panel.component" #panel>
             <PageComponent :named="panel.component" v-bind="$attrs" />
         </template>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerResult;
@@ -226,6 +227,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             'reason' => $reason,
             'exitCode' => $result->exitCode->getOrElse(null),
             'errors' => $result->errors->map(self::lastLinesOf(...))->getOrElse(null),
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
         ]);
     }
 

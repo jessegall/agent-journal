@@ -20,8 +20,10 @@ final readonly class CommentsApi implements Contracts\CommentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function tellAgentsOf(RecordReference $record): void
+    public function tellAgentsOf(RecordReference ...$records): void
     {
-        $this->commands->dispatch(new TellAgentsOfCommentsCommand($record->toText()));
+        $texts = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+
+        $this->commands->dispatch(new TellAgentsOfCommentsCommand(array_values($texts)));
     }
 }

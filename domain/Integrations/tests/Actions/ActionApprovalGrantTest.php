@@ -137,7 +137,9 @@ final class ActionApprovalGrantTest extends EngineTestCase
 
         $show = fn () => $this->get("/profiles/{$profileId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('profile.access.grants.'.ReadActionsGrant::KEY, [$forecast])
-            ->where('profile.choices.grants', static function (Collection $grants) use ($readsOffered, $actionsOffered): bool {
+            ->where('profileOptions.choices.grants', static function (
+                Collection $grants,
+            ) use ($readsOffered, $actionsOffered): bool {
                 $keyed = $grants->keyBy('key');
                 $prepared = array_column($keyed[ActionApprovalGrant::KEY]['options'], 'value');
                 $reads = array_column($keyed[ReadActionsGrant::KEY]['options'], 'value');

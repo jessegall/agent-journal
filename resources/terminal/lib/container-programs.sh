@@ -299,19 +299,21 @@ used_by_containers() {
 }
 
 # Runs a call to Docker with its input, and ends the call when Docker does not answer in time, which is counted in
-# waits, as a look at the clock costs as much as a wait.
+# tenths of a second waited, as a look at the clock costs as much as a wait. Each wait is a tenth longer than the one
+# before it, up to half a second, as each is a program.
 #   run_within_limit <file for what it prints> <words...>
 run_within_limit() {
-    local output="$1" pid waits=0
+    local output="$1" pid waited=0 pause=1
     shift
     exec 6<&0
     "$@" <&6 > "$output" 2>&1 6<&- &
     pid=$!
     exec 6<&-
     while kill -0 "$pid" 2> /dev/null; do
-        waits=$((waits + 1))
-        [ "$waits" -le "$((DOCKER_SECONDS * 10))" ] || kill -KILL "$pid" 2> /dev/null
-        sleep 0.1
+        [ "$waited" -lt "$((DOCKER_SECONDS * 10))" ] || kill -KILL "$pid" 2> /dev/null
+        sleep "0.$pause"
+        waited=$((waited + pause))
+        [ "$pause" -ge 5 ] || pause=$((pause + 1))
     done
     wait "$pid" 2> /dev/null
 }

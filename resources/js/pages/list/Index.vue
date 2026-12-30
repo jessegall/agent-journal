@@ -7,6 +7,7 @@ import type {
     ListLandingData,
     ListResultsData,
     PageActionData,
+    WayData,
 } from "@/generated/types/core";
 
 /**
@@ -23,6 +24,7 @@ const props = defineProps<{
     detail?: ListDetailData | null;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
+    landingCards: WayData[];
 }>();
 
 defineOptions({

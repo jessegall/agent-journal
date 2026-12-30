@@ -29,6 +29,8 @@ use Tools\Refactoring\PHP\Support\Refactorer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
+Refactorer::guardFailures();
+
 ini_set('memory_limit', '4G');
 
 /**

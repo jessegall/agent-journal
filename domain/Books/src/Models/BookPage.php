@@ -35,6 +35,7 @@ use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Events\BookPageMoved;
 use Domain\Books\Events\BookPagePutBack;
 use Domain\Books\Events\BookPageRestored;
+use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Events\BookPageUpdated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Concerns\Api\BookPageRelationApi;
@@ -102,7 +103,7 @@ use Override;
 #[Searchable('title', 'body')]
 #[TextColumns('title', 'body')]
 #[TakesComments(isOnText: true)]
-#[ReloadSignal(BookPageEvent::class)]
+#[ReloadSignal(BookPageEvent::class, BookPagesEvent::class)]
 #[ListedWithin(Book::class, 'book_id')]
 #[FoundAs(Icon::Page, 'books.search.page')]
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
@@ -263,6 +264,25 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         $this->clearDeletion();
 
         $this->raise(new BookPagePutBack($this->book_id, $this->id));
+    }
+
+    /**
+     * Deletes the files of every page of the book, whose rows go with the row of the book, and gives the ids of the pages.
+     *
+     * @param  Book  $book
+     * @return list<string>
+     */
+    public static function deleteFilesIn(Book $book): array
+    {
+        $pageIds = [];
+
+        foreach ($book->pagesWithDeleted()->inPartsById() as $page) {
+            self::deleteFilesOf($page);
+
+            $pageIds[] = $page->id;
+        }
+
+        return $pageIds;
     }
 
     /**

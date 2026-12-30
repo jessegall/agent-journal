@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\WalkerTest;
 
@@ -15,14 +14,15 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class PageReloadTest extends PageTestCase
 {
+    use KnownIdleReloads;
     use MakesPageEvents;
     use MakesPageRecords;
     use ReadsLiveValues;
 
     /**
-     * The first part of the addresses that are judged; no other page is yet.
+     * The page on which what stands around every page is judged.
      */
-    private const array JUDGED = ['accounts', 'chats', 'documents', 'tasks'];
+    private const string FIRST_PAGE = 'accounts';
 
     /**
      * The groups no event is made of yet, so what listens for them is not judged: a sign-in and an update go on outside the
@@ -31,10 +31,16 @@ final class PageReloadTest extends PageTestCase
     private const array NOT_JUDGED = ['AccountLoginEvent', 'UpdateEvent'];
 
     /**
+     * The groups that at the place of one record only say it is deleted, after which its page is not read again.
+     */
+    private const array ONLY_SAYS_GONE = ['AutomationDraftsEvent'];
+
+    /**
      * How many tests the events of a page are divided over, for the pages that listen for too many for one.
      */
     private const array TESTS = [
         'accounts' => 6,
+        'artifacts' => 2,
         'chats' => 5,
         'chats/new' => 3,
         self::CHAT => 25,
@@ -46,11 +52,21 @@ final class PageReloadTest extends PageTestCase
         'chats/{inbox}/plans' => 2,
         'chats/{inbox}/plans/{record}' => 4,
         'chats/{inbox}/questions/{record}' => 2,
-        'chats/{inbox}/subagents/{record}' => 4,
+        'chats/{inbox}/subagents/{record}' => 6,
         'chats/{inbox}/subagents/{record}/chat' => 2,
         'chats/{inbox}/tasks' => 5,
         'chats/{inbox}/tasks/{record}' => 6,
         'chats/{inbox}/terminal' => 3,
+        'agents/{agent}' => 3,
+        'books' => 3,
+        'books/{book}' => 3,
+        'projects/{project}' => 4,
+        'settings/processes' => 3,
+        'scripts/{script}/chat/{inbox}' => 6,
+        'settings/machines/{machine}' => 6,
+        'images/{image}' => 2,
+        'plans' => 2,
+        'profiles/{profile}' => 2,
         'tasks' => 2,
         'tasks/{task}' => 5,
     ];
@@ -65,13 +81,14 @@ final class PageReloadTest extends PageTestCase
     private const string DELETION = 'AgentDeletionEvent';
 
     /**
-     * {@inheritDoc}
+     * Deletes the page a book is opened on, so it comes after what is done with that page.
      */
-    #[Override]
-    protected static function opens(string $address): bool
-    {
-        return in_array(explode('/', $address)[0], self::JUDGED, true) && ! PluginPageSwitchTest::opens($address);
-    }
+    private const string PAGE_DELETION = 'BookPagesEvent@book_page';
+
+    /**
+     * The group that comes first: the other happenings on a machine take away its rights.
+     */
+    private const string MACHINE_RUN = 'MachineRunEvent';
 
     /**
      * Each page this test opens, once for each test its events are divided over.
@@ -101,12 +118,27 @@ final class PageReloadTest extends PageTestCase
         $recordIds = [];
         $url = $this->addressWith($address, $recordIds);
         // What stands around every page is judged on the first one.
-        $page = $this->pageAt($address, $url, $address === self::JUDGED[0]);
+        $page = $this->pageAt($address, $url, $address === self::FIRST_PAGE);
+
+        $listeners = $this->listenersOf($page, $address);
+        $here = $this->listenersHere($listeners, $address, $test);
+        $idle = $this->idleReloadsOf($page, $address, $recordIds, $here);
+        $known = self::KNOWN_IDLE[$address] ?? [];
 
         $this->assertSame(
             [],
-            $this->idleReloadsOf($page, $address, $recordIds, $this->listenersOf($page, $address, $test)),
+            array_values(array_diff_key($idle, $known)),
             'Name the events that change it, or say in MakesPageEvents what else makes this one happen.',
+        );
+
+        // What no page listens for at all is looked for once, in the first test of the page.
+        $gone = $test === 0 ? array_diff_key($known, self::keysOf($listeners)) : [];
+        $changes = array_diff_key(array_intersect_key($known, self::keysOf($here)), $idle);
+
+        $this->assertSame(
+            [],
+            array_keys($gone + $changes),
+            'Take out of KnownIdleReloads what is read for nothing no more.',
         );
     }
 
@@ -117,7 +149,7 @@ final class PageReloadTest extends PageTestCase
      * @param  string  $address
      * @param  array<string, string>  $recordIds  the id of each record in the address, by the address up to it
      * @param  array<string, list<string>>  $listeners  the data that listens for each event
-     * @return list<string>
+     * @return array<string, string>  what happened, by the value and the group of events
      */
     private function idleReloadsOf(array $page, string $address, array $recordIds, array $listeners): array
     {
@@ -129,8 +161,11 @@ final class PageReloadTest extends PageTestCase
 
             $tried = [];
 
-            foreach ($this->unchangedBy(new PageEvent($event, $address, $recordIds), $page, $names, $tried) as $name) {
-                $idle[] = "{$name} is read again for {$event}, and stays the same after: ".implode(', ', $tried);
+            $happened = new PageEvent($event, $address, $recordIds);
+
+            foreach ($this->unchangedBy($happened, $page, $names, $tried) as $name) {
+                $words = "{$name} is read again for {$event}, and stays the same after: ".implode(', ', $tried);
+                $idle["{$name} for {$happened->group()}"] = $words;
             }
         }
 
@@ -138,15 +173,14 @@ final class PageReloadTest extends PageTestCase
     }
 
     /**
-     * The data that listens for each event of this test. What an address above this one shows too is judged there, and what
-     * every page shows on the first page alone.
+     * The data that listens for each event that is judged on this page. What an address above this one shows too is
+     * judged there, and what every page shows on the first page alone.
      *
      * @param  array<string, mixed>  $page
      * @param  string  $address
-     * @param  int  $test
      * @return array<string, list<string>>
      */
-    private function listenersOf(array $page, string $address, int $test): array
+    private function listenersOf(array $page, string $address): array
     {
         $listeners = [];
 
@@ -163,18 +197,62 @@ final class PageReloadTest extends PageTestCase
         ksort($listeners);
 
         // A deleted agent does nothing any more, so what happens when one is deleted comes last.
-        uksort($listeners, static fn (string $one, string $other): int => str_starts_with($one, self::DELETION)
-            <=> str_starts_with($other, self::DELETION));
+        uksort($listeners, static fn (string $one, string $other): int => self::rankOf($one) <=> self::rankOf($other));
 
-        $judged = array_filter($listeners, $this->isJudged(...), ARRAY_FILTER_USE_KEY);
-        $positions = array_flip(array_keys($judged));
+        return array_filter($listeners, $this->isJudged(...), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * Those of the events that fall to this test.
+     *
+     * @param  array<string, list<string>>  $listeners
+     * @param  string  $address
+     * @param  int  $test
+     * @return array<string, list<string>>
+     */
+    private function listenersHere(array $listeners, string $address, int $test): array
+    {
+        $positions = array_flip(array_keys($listeners));
         $tests = $this->hasLocalAgent ? 1 : self::TESTS[$address] ?? 1;
 
         return array_filter(
-            $judged,
+            $listeners,
             static fn (string $event): bool => $test === $positions[$event] % $tests,
             ARRAY_FILTER_USE_KEY,
         );
+    }
+
+    /**
+     * Each value with each group of events it listens for, as the list of idle reloads names them.
+     *
+     * @param  array<string, list<string>>  $listeners
+     * @return array<string, true>
+     */
+    private static function keysOf(array $listeners): array
+    {
+        $keys = [];
+
+        foreach ($listeners as $event => $names) {
+            $group = explode('@', $event)[0];
+
+            foreach ($names as $name) {
+                $keys["{$name} for {$group}"] = true;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Where the happenings of the event stand among those of the others.
+     */
+    private static function rankOf(string $event): int
+    {
+        return match (true) {
+            str_starts_with($event, self::MACHINE_RUN) => 0,
+            str_starts_with($event, self::DELETION), str_starts_with($event, self::PAGE_DELETION) => 2,
+            default => 1,
+        };
     }
 
     /**
@@ -184,9 +262,11 @@ final class PageReloadTest extends PageTestCase
     {
         $group = explode('@', $event)[0];
         $isAtTerminal = in_array($group, self::AT_TERMINAL, true);
+        $saysGone = str_contains($event, '@') && in_array($group, self::ONLY_SAYS_GONE, true);
 
         return str_ends_with($group, 'Event')
             && ! in_array($group, self::NOT_JUDGED, true)
+            && ! $saysGone
             && $isAtTerminal === $this->hasLocalAgent;
     }
 
@@ -195,7 +275,7 @@ final class PageReloadTest extends PageTestCase
      */
     private static function isJudgedElsewhere(string $name, string $address): bool
     {
-        return self::isAroundPage($name, $address) ? $address !== self::JUDGED[0] : self::isShownAbove($name, $address);
+        return self::isAroundPage($name, $address) ? $address !== self::FIRST_PAGE : self::isShownAbove($name, $address);
     }
 
     /**

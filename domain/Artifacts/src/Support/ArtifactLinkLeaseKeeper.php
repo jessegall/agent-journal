@@ -20,6 +20,7 @@ use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Models\ArtifactLinkLease;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
 use Override;
 
@@ -49,6 +50,8 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
         private readonly UpdateHold $hold,
         private readonly Application $app,
         private readonly ReleaseRules $rules,
+        #[Config('artifacts.viewer_build')]
+        private readonly string $viewerBuild,
     ) {
         $this->nextAt = CarbonImmutable::now();
     }
@@ -76,7 +79,13 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
 
             if ($seconds > 0) {
                 $this->commands->dispatch(
-                    new RenewArtifactLinkLeaseCommand($address, $this->rules->number(), $seconds, $revision),
+                    new RenewArtifactLinkLeaseCommand(
+                        $address,
+                        $this->rules->number(),
+                        $seconds,
+                        $revision,
+                        $this->viewerBuild,
+                    ),
                 );
 
                 $this->nextAt = CarbonImmutable::now()->addSeconds(self::RENEW_SECONDS);

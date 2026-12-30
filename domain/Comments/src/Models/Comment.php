@@ -99,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> onRecords(list<string> $records)
  * @method static \App\Engine\Domains\ModelQuery<static> onRecordsOfType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> onTypes(non-empty-list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -297,6 +298,29 @@ final class Comment extends RootModel implements
         return $deleted;
     }
 
+    /**
+     * Deletes every comment on the record at once. Who still had to answer one of them is told with the first.
+     */
+    public static function deleteOnRecord(string $record): void
+    {
+        $comments = self::query()->onRecord($record)->oldestNumberFirst()->inParts()->collect();
+        $waitingActorIds = self::waitingActorIdsFor($comments->values()->all());
+
+        self::query()->onRecord($record)->delete();
+
+        foreach ($comments as $comment) {
+            $comment->raise(new CommentDeleted(
+                $comment->id,
+                $comment->number,
+                $record,
+                $comment->parent_comment_id,
+                $waitingActorIds,
+            ));
+
+            $waitingActorIds = [];
+        }
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -469,8 +493,18 @@ final class Comment extends RootModel implements
      */
     private static function waitingActorIds(self $comment): array
     {
-        $talk = CommentTalks::talkOf($comment);
-        $values = array_map(static fn (self $entry): array => ['waitingIds' => [$entry->id]], $talk);
+        return self::waitingActorIdsFor(CommentTalks::talkOf($comment));
+    }
+
+    /**
+     * The actors still waiting to answer any of the comments.
+     *
+     * @param  list<self>  $comments
+     * @return list<string>
+     */
+    private static function waitingActorIdsFor(array $comments): array
+    {
+        $values = array_map(static fn (self $entry): array => ['waitingIds' => [$entry->id]], $comments);
 
         return app(KnownFrameReader::class)->holdersMatching(AnswerCommentsState::class, $values);
     }
@@ -651,6 +685,18 @@ final class Comment extends RootModel implements
     protected function onRecord(Builder $query, string $record): void
     {
         $query->where('record', $record);
+    }
+
+    /**
+     * Keeps the comments on any of the records.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $records
+     */
+    #[Scope]
+    protected function onRecords(Builder $query, array $records): void
+    {
+        $query->whereIn('record', $records);
     }
 
     /**

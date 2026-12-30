@@ -9,8 +9,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A toolkit as an image or the catalogue shows it: its key, its name, the commands of its tools, its tools, whether it
- * was made here, and whether the open image holds it.
+ * A toolkit as an image or the catalogue shows it: its key, its name, the commands of its tools, its tools and whether
+ * it was made here.
  */
 #[TypeScript]
 final class ImageToolkitData extends JournalData
@@ -21,7 +21,6 @@ final class ImageToolkitData extends JournalData
      * @param  string  $commands
      * @param  list<ImageToolData>  $tools
      * @param  bool  $isCustom
-     * @param  bool  $isAdded
      */
     public function __construct(
         public readonly string $key,
@@ -30,6 +29,5 @@ final class ImageToolkitData extends JournalData
         #[DataCollectionOf(ImageToolData::class)]
         public readonly array $tools,
         public readonly bool $isCustom,
-        public readonly bool $isAdded,
     ) {}
 }

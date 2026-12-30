@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use Domain\Terminals\Tests\Support\BundlesWaiter;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
+use Tests\Support\Terminal\CountsPrograms;
 use Tests\Support\Terminal\KeepsRecordedRequests;
 use Tests\Support\Terminal\RunsContainerCommands;
 
@@ -19,10 +21,13 @@ use Tests\Support\Terminal\RunsContainerCommands;
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
     use BundlesWaiter;
+    use CountsPrograms;
     use KeepsRecordedRequests;
     use RunsContainerCommands;
 
     private const string KEY = 'key-of-process-1';
+
+    private const string OUTPUT = '/shell-segments/process-1/output';
 
     private const string AUTHORIZATION = 'Bearer '.self::KEY;
 
@@ -355,6 +360,67 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame(126, json_decode((string) $signals->last(), true)['exitCode']);
         $this->assertNotSame('', trim((string) ($output['body'] ?? '')));
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.runner");
+    }
+
+    public function test_a_quiet_command_starts_ten_programs_a_minute_and_is_looked_at_again_soon_once_it_prints(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $command = 'until [ -f ../speak ]; do /bin/sleep 0.05; done; echo spoke; '
+            .'until [ -f ../stop ]; do /bin/sleep 0.05; done';
+
+        $started = $this->countedRunIn($folder, $command, ['speak' => 190, 'stop' => 240]);
+
+        // The looks at the memory slow down to one a minute first, and how soon depends on the speed of the machine.
+        $steady = $started->filter(static fn (array $start): bool => $start['second'] >= 120 && $start['second'] < 180);
+        $sleeps = $started->where('name', 'sleep')->where('second', '<', 240);
+
+        $this->assertLessThanOrEqual(10, $steady->count(), $steady->map(static fn (array $start): string => "{$start['name']}@{$start['second']}")->implode(' '));
+        $this->assertSame('10', $sleeps->where('second', '>=', 100)->first()['word']);
+        $this->assertContains('2', $sleeps->where('second', '>=', 190)->pluck('word'));
+        $this->assertSame("spoke\n", $this->requestsTo("{$folder}/report.jsonl", self::OUTPUT)->last()['body']);
+    }
+
+    public function test_the_output_of_a_command_that_prints_goes_every_two_seconds(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $command = 'until [ -f ../stop ]; do echo line; /bin/sleep 0.05; done';
+
+        $started = $this->countedRunIn($folder, $command, ['stop' => 20]);
+
+        $sleeps = $started->where('name', 'sleep')->where('second', '<', 20)->pluck('word')->unique()->values();
+
+        $this->assertSame(['2'], $sleeps->all());
+        $this->assertGreaterThan(5, $this->requestsTo("{$folder}/report.jsonl", self::OUTPUT)->count());
+    }
+
+    /**
+     * Runs the command in the folder of its project while every program the runner starts is counted.
+     *
+     * @param  array<string, int>  $moments
+     * @return Collection<int, array{name: string, second: int, word: string}>
+     */
+    private function countedRunIn(string $folder, string $command, array $moments): Collection
+    {
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        $runner = $this->runnerIn($folder);
+        $project = realpath("{$folder}/my project");
+        
+        $result = Process::env(['PATH' => $this->countingPathIn($folder, $moments)])
+            ->timeout(50)
+            ->input(self::KEY."\n")
+            ->run(['sh', $runner, $journal->address(), "{$folder}/chat", 'process-1', $command, $project]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        return $this->startedIn($folder);
     }
 
     /**

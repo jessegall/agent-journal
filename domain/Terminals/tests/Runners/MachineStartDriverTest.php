@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Runners;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\RelayDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -70,6 +71,39 @@ final class MachineStartDriverTest extends EngineTestCase
     use SeedsStorage;
     use SignsInOnMachines;
     use StartsTerminalChats;
+
+    public function test_private_chat_ownership_checks_only_the_given_participants(): void
+    {
+        $owner = $this->actor();
+        $member = $this->agentActor();
+        $reader = $this->app->make(ActorUserReader::class);
+        $members = [$owner->actorId(), $member->actorId()];
+        $bindings = [];
+        $record = false;
+
+        DB::listen(static function (QueryExecuted $query) use (&$bindings, &$record): void {
+            if ($record && str_contains($query->sql, '"agents"')) {
+                $bindings[] = count($query->bindings);
+            }
+        });
+
+        $record = true;
+        $this->assertTrue($reader->allUnder($owner->actorId(), $members));
+        $record = false;
+        $first = $bindings;
+
+        foreach (range(1, 5) as $number) {
+            $this->agentActor();
+        }
+
+        $bindings = [];
+        $record = true;
+        $this->assertTrue($reader->allUnder($owner->actorId(), $members));
+        $record = false;
+
+        $this->assertNotEmpty($first);
+        $this->assertSame($first, $bindings);
+    }
 
     public function test_a_verified_commit_can_start_on_the_other_machine_while_its_source_is_away(): void
     {
@@ -357,10 +391,10 @@ final class MachineStartDriverTest extends EngineTestCase
         $machine = $this->onlineMachine('Laptop 2');
 
         $this->get(route('chats.new'))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->has('form.machines', 1)
-            ->where('form.machines.0.name', 'Laptop 2')
-            ->where('form.machines.0.drivers', ['codex'])
-            ->where('form.machines.0.reason', null));
+            ->has('machineOptions', 1)
+            ->where('machineOptions.0.name', 'Laptop 2')
+            ->where('machineOptions.0.drivers', ['codex'])
+            ->where('machineOptions.0.reason', null));
 
         $response = $this->post('/chats', [
             'body' => 'Check the fixtures.',
@@ -417,9 +451,9 @@ final class MachineStartDriverTest extends EngineTestCase
         $this->travel(1)->hours();
 
         $this->get(route('chats.new'))->assertInertia(static fn (AssertableInertia $page) => $page
-            ->has('form.machines', 1)
-            ->where('form.machines.0.name', 'Laptop 2')
-            ->where('form.machines.0.reason', MachineStatus::Offline->label()));
+            ->has('machineOptions', 1)
+            ->where('machineOptions.0.name', 'Laptop 2')
+            ->where('machineOptions.0.reason', MachineStatus::Offline->label()));
     }
 
     public function test_chats_create_places_the_new_conversation_on_the_named_machine(): void

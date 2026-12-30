@@ -111,7 +111,7 @@ final class AgentsIndexPageTest extends EngineTestCase
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('frame.actions.primary')
-            ->where('landing.ways.0.action', AddAccountDialogData::addAction()->toArray())
+            ->where('landingCards.0.action', AddAccountDialogData::addAction()->toArray())
             ->has('landing.sections', 0));
     }
 

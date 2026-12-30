@@ -6,6 +6,7 @@ namespace Tests\PageSwitches;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
@@ -74,18 +75,38 @@ trait MakesScriptEvents
     {
         $scriptId = $event->idOf('script')->getOrCall(fn (): string => $this->script()->id);
         $data = SetScriptStoreValueData::new('count', new StoreValueData(1));
-        $value = $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), new None(), new None(), $data));
+        $actorId = $event->actorId();
+        $value = $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), $actorId, new None(), $data));
 
         yield 'a script keeps a value';
 
         $data = SetScriptStoreValueData::new('count', new StoreValueData(2));
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), new None(), new Some($value->id), $data));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), $actorId, new Some($value->id), $data));
 
         yield 'a kept value changes';
 
         $this->dispatch(new DeleteScriptStoreValueCommand($value->id));
 
         yield 'a kept value is deleted';
+    }
+
+    /**
+     * Every value the script of the page keeps is deleted at once.
+     *
+     * @return Generator<int, string>
+     */
+    private function scriptStoreClearEvents(PageEvent $event): Generator
+    {
+        $scriptId = $event->idOf('script')->getOrCall(fn (): string => $this->script()->id);
+        $data = SetScriptStoreValueData::new('count', new StoreValueData(1));
+
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), $event->actorId(), new None(), $data));
+
+        yield 'a script keeps a value';
+
+        $this->dispatch(new DeleteScriptStoreValuesCommand($scriptId));
+
+        yield 'what a script keeps is deleted';
     }
 }

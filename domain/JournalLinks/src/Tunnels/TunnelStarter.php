@@ -13,7 +13,7 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Process\Factory;
 
 /**
- * Starts the program of a tunnel with its key, and without the settings of the journal.
+ * Requests a provider process from the tunnel service and follows its output.
  */
 final readonly class TunnelStarter
 {
@@ -42,12 +42,18 @@ final readonly class TunnelStarter
         $request = new TunnelRequest($tunnel->name, TunnelDoor::ADDRESS, $tunnel->signInDetails());
         $lines = new TunnelLineReader($service, $request->signIn->address);
 
+        $command = $service->command($request);
+        $environment = $this->environmentFor($service, $tunnel);
+        $launch = json_encode(['command' => $command, 'environment' => $environment], JSON_THROW_ON_ERROR);
+        $client = base_path('.docker/app/tunnel-client.php');
+
         $process = $this->processes->newPendingProcess()
-            ->env($this->environmentFor($service, $tunnel))
+            ->env(self::clearedSettings())
+            ->input($launch."\n")
             ->path(self::FOLDER)
             ->forever()
             ->quietly()
-            ->start($service->command($request), $lines->record(...));
+            ->start([PHP_BINARY, $client], $lines->record(...));
 
         return new RunningTunnel($process, $lines, $tunnel);
     }
@@ -57,7 +63,7 @@ final readonly class TunnelStarter
      *
      * @param  Tunnel  $service
      * @param  JournalTunnel  $tunnel
-     * @return array<string, string|false>
+     * @return array<string, string>
      *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable
@@ -66,11 +72,7 @@ final readonly class TunnelStarter
     {
         $signIn = new SignIn($this->keys->open($tunnel), $tunnel->signInDetails(), $tunnel->is_key_shared);
 
-        return [
-            ...self::clearedSettings(),
-            ...$service->environment($signIn),
-            'HOME' => self::FOLDER,
-        ];
+        return $service->environment($signIn);
     }
 
     /**

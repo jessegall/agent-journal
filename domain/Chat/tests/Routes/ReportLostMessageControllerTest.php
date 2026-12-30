@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Chat\Http\Controllers\ReportLostMessageController;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +26,11 @@ final class ReportLostMessageControllerTest extends EngineTestCase
 
         $this->postJson("/chats/{$chat->id}/lost-messages", self::FACTS)->assertNoContent();
 
-        $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), ['chat' => $chat->id, ...self::FACTS]);
+        $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), [
+            'chat' => $chat->id,
+            ...self::FACTS,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
+        ]);
     }
 
     public function test_a_message_without_an_answer_is_logged_too(): void
@@ -35,7 +40,12 @@ final class ReportLostMessageControllerTest extends EngineTestCase
 
         $this->postJson("/chats/{$chat->id}/lost-messages", [...self::FACTS, 'status' => null])->assertNoContent();
 
-        $facts = ['chat' => $chat->id, ...self::FACTS, 'status' => 0];
+        $facts = [
+            'chat' => $chat->id,
+            ...self::FACTS,
+            'status' => 0,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
+        ];
 
         $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), $facts);
     }

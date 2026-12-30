@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Process\Process;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -25,6 +27,107 @@ final class FrontDoorTest extends EngineTestCase
     private const string HOME_NETWORK = '.docker/web/NetworkCaddyfile';
 
     private const string MACHINES = '.docker/web/ConnectCaddyfile';
+
+    #[TestWith([54700])]
+    #[TestWith([54707])]
+    #[TestWith([54443])]
+    public function test_artifact_posts_have_a_socket_of_their_own(int $port): void
+    {
+        $viewer = $this->proxyTo(self::CUSTOM_SERVER, $port, 'unix//run/artifact-viewer/viewer.sock');
+
+        $this->assertNotEmpty($viewer);
+        $this->assertContains('Cookie', $viewer['headers']['request']['delete']);
+        $this->assertContains('Authorization', $viewer['headers']['request']['delete']);
+    }
+
+    public function test_the_fixed_view_page_uses_only_its_own_script_and_style(): void
+    {
+        $page = File::get(base_path('.docker/web/artifact-view.html'));
+        $settings = File::get(base_path('.docker/web/ArtifactViewCaddyfile'));
+
+        foreach (['script', 'style'] as $element) {
+            $content = Str::between($page, "<{$element}>", "</{$element}>");
+            $hash = base64_encode(hash('sha256', $content, true));
+
+            $this->assertStringContainsString("{$element}-src 'sha256-{$hash}'", $settings);
+        }
+    }
+
+    public function test_the_viewer_routes_respond_at_the_front_door(): void
+    {
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertIsResource($listener);
+        $address = (string) stream_socket_get_name($listener, false);
+        $port = Str::afterLast($address, ':');
+        fclose($listener);
+
+        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
+        $server = stream_socket_server("unix://{$socket}");
+        $this->assertIsResource($server);
+        $settings = base_path('tests/Fixtures/Install/ArtifactViewCaddyfile');
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'VIEWER_TEST_PORT' => $port,
+            'JOURNAL_ARTIFACT_VIEWER' => 'on',
+            'JOURNAL_ARTIFACT_VIEWER_PAGE' => base_path('.docker/web'),
+            'JOURNAL_ARTIFACT_VIEWER_SOCKET' => 'unix/'.$socket,
+        ], timeout: 10);
+        $caddy->start();
+
+        try {
+            $ready = $caddy->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'));
+            $this->assertTrue($ready, $caddy->getErrorOutput());
+            $base = "http://{$address}";
+            $host = ['Host' => 'journal.example'];
+            $response = Http::withHeaders($host)->get($base.'/view?from=message');
+            $this->assertSame(200, $response->status(), $response->body());
+            $this->assertSame(File::get(base_path('.docker/web/artifact-view.html')), $response->body());
+            $this->assertSame('same-origin', $response->header('Cross-Origin-Opener-Policy'));
+            $this->assertStringContainsString('https://journal.example/view/open', $response->header('Content-Security-Policy'));
+            $this->assertSame('', $response->header('ETag'));
+
+            $denied = Http::withHeaders($host)->get($base.'/view/screen');
+            $this->assertSame(404, $denied->status());
+            $this->assertSame('()', $denied->header('Connection-Allowlist'));
+            $this->assertSame(404, Http::withHeaders($host)->post($base.'/view/open')->status());
+            $this->assertSame(404, Http::withHeaders($host)->get($base.'/%76iew')->status());
+            $this->assertSame(404, Http::withHeaders([...$host, 'Range' => 'bytes=0-8'])->get($base.'/view')->status());
+            $oversize = Http::withHeaders($host)->withBody(str_repeat('a', 1025), 'application/json');
+            $this->assertSame(413, $oversize->post($base.'/view/open')->status());
+
+            $client = new Process([
+                'curl', '--silent', '--include', '--max-time', '5',
+                '-H', 'Host: journal.example', '-H', 'Origin: null',
+                '-H', 'Sec-Fetch-Site: same-origin', '-H', 'Sec-Fetch-Mode: navigate',
+                '-H', 'Sec-Fetch-Dest: iframe', '-H', 'Cookie: test-marker',
+                '--data', 'ticket=fixture', $base.'/view/screen',
+            ]);
+            $client->start();
+            $viewer = stream_socket_accept($server, 3);
+            $this->assertIsResource($viewer, $client->getOutput());
+            stream_set_timeout($viewer, 3);
+            $request = '';
+
+            while (($line = fgets($viewer)) !== false && $line !== "\r\n") {
+                $request .= $line;
+            }
+            $this->assertStringContainsString('Journal-View-Host: journal.example', $request);
+            $this->assertStringNotContainsString('test-marker', $request);
+            fwrite($viewer, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 9\r\n"
+                ."Set-Cookie: fixture=1\r\nContent-Security-Policy: fixture\r\nConnection: close\r\n\r\n<p>OK</p>");
+            fclose($viewer);
+            $this->assertSame(0, $client->wait());
+            $answer = strtolower($client->getOutput());
+            $this->assertStringContainsString('content-type: text/html; charset=utf-8', $answer);
+            $this->assertStringContainsString("content-security-policy: sandbox; default-src 'none'", $answer);
+            $this->assertStringContainsString('connection-allowlist: ()', $answer);
+            $this->assertStringNotContainsString('set-cookie', $answer);
+            $this->assertStringNotContainsString('content-security-policy: fixture', $answer);
+        } finally {
+            $caddy->stop();
+            fclose($server);
+            File::delete($socket);
+        }
+    }
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
@@ -150,7 +253,7 @@ final class FrontDoorTest extends EngineTestCase
         $settings = File::get(base_path(self::CUSTOM_SERVER));
 
         $this->assertMatchesRegularExpression('/servers :80 \{\s*\}/', $settings);
-        $this->assertMatchesRegularExpression('/servers :443 \{\s*\}/', $settings);
+        $this->assertMatchesRegularExpression('/servers :443 \{\s*strict_sni_host\s*\}/', $settings);
     }
 
     #[TestWith([self::CUSTOM_SERVER, 54700])]

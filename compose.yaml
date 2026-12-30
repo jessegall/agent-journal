@@ -20,6 +20,12 @@ x-worker-health: &worker-health
     start_period: 60s
     start_interval: 10s
 
+x-front-door-logs: &front-door-logs
+    driver: local
+    options:
+        max-size: "10m"
+        max-file: "3"
+
 # When the processor is full, what answers people and agents goes before all other containers on the computer; those that
 # build or copy keep the ordinary weight of 1024, and what agents run gives way to everything.
 x-goes-first: &goes-first 32768
@@ -57,6 +63,7 @@ x-with-connections: &with-connections
 
 services:
     app:
+        logging: *front-door-logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: ${JOURNAL_APP_MEMORY_RESERVATION:-${JOURNAL_APP_MEMORY:-${JOURNAL_MEMORY_LARGE:-512m}}}
@@ -125,6 +132,7 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            - artifact-viewer-counters:/srv/journal/artifact-viewer:ro
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -141,6 +149,7 @@ services:
     # The journal's front door (.docker/web/Caddyfile): it holds the published port and passes requests to the app
     # containers, so an install can start the new app beside the old one and stop the old one with no request lost.
     web:
+        logging: *front-door-logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-small
@@ -165,10 +174,13 @@ services:
         # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
         environment:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
+            JOURNAL_ARTIFACT_VIEWER: ${JOURNAL_ARTIFACT_VIEWER:-off}
+            JOURNAL_ARTIFACT_HTTPS_PROXY: ${JOURNAL_ARTIFACT_HTTPS_PROXY:-192.0.2.1}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
             JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
         volumes:
             - ./storage/installation/tunnel-switch:/tunnel-switch:ro
+            - artifact-viewer-socket:/run/artifact-viewer:ro
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
@@ -178,10 +190,53 @@ services:
                 aliases: [journal-app-relay]
             connections:
                 aliases: [journal-connections-relay]
+            tunnel-egress:
+                aliases: [tunnel-door]
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
             - app
+
+    artifact-viewer:
+        profiles: [artifact-sharing]
+        image: ${COMPOSE_PROJECT_NAME}-artifact-viewer
+        build:
+            context: .
+            dockerfile: .docker/hooks/Dockerfile
+            target: artifact-viewer
+        restart: unless-stopped
+        cpus: 1
+        mem_limit: 512m
+        memswap_limit: 512m
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        networks: [artifact-viewer]
+        environment:
+            VIEWER_DATABASE_HOST: postgres
+            VIEWER_DATABASE: ${DB_DATABASE}
+            VIEWER_PASSWORD_FILE: /run/secrets/artifact_viewer_password
+            VIEWER_RELEASES: /srv/journal/artifact-releases
+            VIEWER_COUNTERS: /data
+            VIEWER_SOCKET: /run/artifact-viewer/viewer.sock
+            VIEWER_BUILD: ${JOURNAL_ARTIFACT_VIEWER_BUILD:-compose-fixture}
+            VIEWER_PERIOD_START: ${JOURNAL_ARTIFACT_PERIOD_START:-0}
+            VIEWER_PERIOD_SECONDS: ${JOURNAL_ARTIFACT_PERIOD_SECONDS:-2592000}
+            VIEWER_PERIOD_REQUESTS: ${JOURNAL_ARTIFACT_PERIOD_REQUESTS:-15000}
+            VIEWER_PERIOD_BYTES: ${JOURNAL_ARTIFACT_PERIOD_BYTES:-750000000}
+        secrets: [artifact_viewer_password]
+        volumes:
+            - artifact-releases-data:/srv/journal/artifact-releases:ro
+            - artifact-viewer-socket:/run/artifact-viewer
+            - artifact-viewer-counters:/data
+        depends_on:
+            postgres:
+                condition: service_healthy
+        logging:
+            driver: local
+            options:
+                max-size: "1m"
+                max-file: "2"
 
     # Gives a local machine only the paths it needs, on a separate port with a certificate of its own.
     machine-connect:
@@ -529,15 +584,14 @@ services:
             - agent-docker-socket:/run/agent-docker
             - driver-stdio-data:/srv/journal/driver-stdio:ro
 
-    # What goes on for as long as the journal runs, such as the tunnel other journals reach it through: one process gives
-    # each its turn every second. The programs it starts end with it. The workers that handle waiting hooks are among them,
-    # so it reaches what the queue does.
+    # Background work and workers that handle waiting hooks.
     background:
         <<: *queue
         networks: *with-hooks
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             - ./storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch
+            - tunnel-control:/run/journal-tunnel:ro
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             - process-output-data:/app/storage/app/process-output
@@ -564,6 +618,27 @@ services:
         labels:
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
+
+    tunnel:
+        image: ${COMPOSE_PROJECT_NAME}-tunnel
+        build:
+            context: .
+            dockerfile: .docker/app/Dockerfile
+            target: tunnel
+        labels:
+            journal.role: Tunnel
+        restart: unless-stopped
+        cpus: 1
+        cpu_shares: *gives-way
+        mem_limit: 256m
+        memswap_limit: 256m
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        tmpfs: [/tmp]
+        volumes:
+            - tunnel-control:/run/journal-tunnel
+        networks: [tunnel-egress]
 
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
     # worker finishes its build before it stops.
@@ -775,7 +850,9 @@ services:
                 "-c",
                 "shared_buffers=${JOURNAL_DATABASE_CACHE:-512MB}",
             ]
-        networks: *with-hooks
+        networks:
+            <<: *with-hooks
+            artifact-viewer:
         environment:
             POSTGRES_DB: ${DB_DATABASE}
             POSTGRES_USER: ${DB_USERNAME}
@@ -916,6 +993,8 @@ services:
             start_interval: 5s
 
 secrets:
+    artifact_viewer_password:
+        file: ${JOURNAL_ARTIFACT_VIEWER_PASSWORD_FILE:-./storage/installation/artifact-viewer-password}
     # The GitHub key for private packages, there only while the images are built; empty without a connected account.
     github_key:
         environment: JOURNAL_GITHUB_KEY
@@ -935,6 +1014,8 @@ volumes:
     uploads-data:
     artifacts-data:
     artifact-releases-data:
+    artifact-viewer-socket:
+    artifact-viewer-counters:
     artifact-work-data:
     # What the connection service keeps of the machines, and the two secrets PHP and it know each other by.
     machine-data:
@@ -949,7 +1030,12 @@ volumes:
             device: tmpfs
             o: "uid=1000,gid=1000,mode=0750"
 
+    tunnel-control:
+
 networks:
+    tunnel-egress:
+    artifact-viewer:
+        internal: true
     # The agent daemon's network: the daemon and the front door, which agents' containers reach the journal at.
     agent-egress:
         ipam:

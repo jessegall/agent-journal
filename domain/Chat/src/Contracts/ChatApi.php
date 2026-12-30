@@ -7,6 +7,7 @@ namespace Domain\Chat\Contracts;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Projects\Contracts\WorkspaceMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
@@ -98,7 +99,8 @@ interface ChatApi extends DomainApi
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profile  the id of the profile the agent works by; the model and effort given stay. A
-     *                                   profile nobody can choose is refused, as is one while profiles are switched off
+     *                                    profile nobody can choose is refused, as is one while profiles are switched off
+     * @param  Option<WorkspaceMode>  $workspace  a worktree on the server requires a project
      * @return StartedChatData
      */
     public function createChat(
@@ -113,6 +115,7 @@ interface ChatApi extends DomainApi
         Option $place = new None(),
         Option $project = new None(),
         Option $profile = new None(),
+        Option $workspace = new None(),
     ): StartedChatData;
 
     /**

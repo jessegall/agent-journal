@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 
 /**
  * A list page that shows the record its request names beside the list, drawn by the library's record reader from the
- * page's `reader` property.
+ * page's `reader` property and the values of SendsRecordParts around it.
  */
 trait HasRecordReader
 {

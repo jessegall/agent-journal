@@ -9,6 +9,7 @@ use App\Http\Support\EndpointRequestReader;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Str;
 
 /**
  * Makes the inputs of an endpoint from the rules of its form request.
@@ -32,7 +33,16 @@ final readonly class RouteInputs
      */
     public function of(Route $route, Request $request, array $heard = [], array $noted = []): array
     {
-        return $this->inputs->of([...$heard, ...$this->rulesOf($route, $request)->getOrElse([])], $noted);
+        $rules = $this->rulesOf($route, $request)->getOrElse([]);
+
+        // What it refuses by can name a value of the command, which a form with rules of its own does not take.
+        $taken = $rules === [] ? $heard : array_filter(
+            $heard,
+            static fn (string $field): bool => isset($rules[Str::before($field, '.')]),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        return $this->inputs->of([...$taken, ...$rules], $noted);
     }
 
     /**
@@ -47,7 +57,7 @@ final readonly class RouteInputs
         return $this->requests->requestOf($route)
             ->filter(static fn (string $class): bool => method_exists($class, 'rules'))
             ->map(function (string $class) use ($route, $request): array {
-                $form = $class::createFrom($request)->setContainer($this->container);
+                $form = $class::createFrom($request, $this->container->build($class))->setContainer($this->container);
                 $form->setRouteResolver(static fn (): Route => $route);
 
                 return $this->container->call([$form, 'rules']);

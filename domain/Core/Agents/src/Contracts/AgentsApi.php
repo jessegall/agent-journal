@@ -41,7 +41,7 @@ interface AgentsApi extends ResourceApi
     /**
      * The starts of agents that fit the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  AgentStartFilters  $filters
      * @param  ResultFormat<TResult>  $format
@@ -55,7 +55,7 @@ interface AgentsApi extends ResourceApi
     /**
      * The deliveries of waiting messages to agents that fit the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  TurnDeliveryFilters  $filters
      * @param  ResultFormat<TResult>  $format
@@ -144,15 +144,17 @@ interface AgentsApi extends ResourceApi
     public function retire(string $agentId, array $lostFiles = []): void;
 
     /**
-     * Takes back the held work of the source, such as that of a task another agent does now; nothing when the agent was
-     * shown it already.
+     * Takes back the notices of these sources that still wait for the agent.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $sources
      */
-    public function withdrawNotice(string $actorId, string $source): void;
+    public function withdrawNotices(string $actorId, array $sources): void;
 
     /**
      * The work agents gave their child agents that fits the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  AssignmentFilters  $filters
      * @param  ResultFormat<TResult>  $format
@@ -197,7 +199,7 @@ interface AgentsApi extends ResourceApi
     /**
      * What agents and their child agents wrote each other that fits the filters, in the format given.
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  WorkMessageFilters  $filters
      * @param  ResultFormat<TResult>  $format

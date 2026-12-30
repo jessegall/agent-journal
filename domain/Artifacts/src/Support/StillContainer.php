@@ -13,7 +13,6 @@ use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
-use Psr\Log\LoggerInterface;
 
 /**
  * The closed container the writers run in: it sees only the folder of its run, has no network and no right.
@@ -34,7 +33,6 @@ final readonly class StillContainer
         private ShortLivedContainerRunner $containers,
         private Repository $config,
         private Filesystem $files,
-        private LoggerInterface $log,
     ) {}
 
     /**
@@ -76,9 +74,7 @@ final readonly class StillContainer
 
         try {
             $result = $this->containers->run(new ShortLivedContainer($start, $secondsLimit)->builtFrom(self::DOCKERFILE));
-        } catch (ImageBuildFailed $failure) {
-            $this->log->warning($failure->getMessage());
-
+        } catch (ImageBuildFailed) {
             return false;
         }
 

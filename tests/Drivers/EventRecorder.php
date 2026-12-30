@@ -51,6 +51,13 @@ class EventRecorder implements DriverListener
     public array $contextUsages = [];
 
     /**
+     * The model each report gave, in order.
+     *
+     * @var list<string>
+     */
+    public array $models = [];
+
+    /**
      * The name of the subscription each report gave, in order.
      *
      * @var list<string>
@@ -122,6 +129,12 @@ class EventRecorder implements DriverListener
     public function nameSubscription(string $subscription): void
     {
         $this->subscriptions[] = $subscription;
+    }
+
+    #[Override]
+    public function nameModel(string $model): void
+    {
+        $this->models[] = $model;
     }
 
     #[Override]

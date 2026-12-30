@@ -177,9 +177,9 @@ trait MakesAgentEvents
 
             yield 'another account is used';
 
-            $choice = SwitchAgentAccountData::new('gpt-6-luna', 'high');
+            $data = SwitchAgentAccountData::new('gpt-6-luna', 'high');
 
-            $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $choice));
+            $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
 
             yield 'an agent goes on with another account';
         }
@@ -192,23 +192,23 @@ trait MakesAgentEvents
      */
     private function agentStartEvents(PageEvent $event): Generator
     {
-        $chatId = $this->chatOf($event);
+        $inboxId = $this->chatOf($event);
         $actorId = $this->agentActorIdOf($event);
         $steps = [StartStep::MakeContainer];
 
-        $starting = StartObservation::running($steps, StartCause::First);
+        $startingObservation = StartObservation::running($steps, StartCause::First);
 
-        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, $starting));
+        $this->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $startingObservation));
 
         yield 'an agent starts';
 
-        $failed = StartObservation::failed(new StartFailureData('No room.'), $steps);
+        $failedObservation = StartObservation::failed(new StartFailureData('No room.'), $steps);
 
-        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, $failed));
+        $this->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $failedObservation));
 
         yield 'an agent could not start';
 
-        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, StartObservation::finished()));
+        $this->dispatch(new RecordAgentStartCommand($actorId, $inboxId, StartObservation::finished()));
 
         yield 'an agent started';
     }
@@ -305,15 +305,15 @@ trait MakesAgentEvents
 
         yield 'a terminal closes';
 
-        $request = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
+        $requestData = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
 
-        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $request));
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $requestData));
 
         yield 'a terminal waits to go on with a chat';
 
-        $allowed = AllowTerminalChatContinuationData::new('ABC123');
+        $allowedData = AllowTerminalChatContinuationData::new('ABC123');
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $allowed));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $allowedData));
 
         yield 'a user allows the terminal';
     }
@@ -435,7 +435,13 @@ trait MakesAgentEvents
         $chatId = $this->chatOf($event);
 
         if (! $this->hasStartedAgent($chatId)) {
-            return;
+            $this->childKey = Str::random();
+            $agent = $this->agentIn($chatId);
+            $runId = $this->openRunsIn($chatId, $agent)->pluck('id')->first() ?? $this->runIn($chatId, $agent, Str::random());
+
+            $this->play($runId, 'claude', 'subagent start', $this->childKey);
+
+            yield 'an agent starts another one';
         }
 
         $child = $this->newestChildIn($chatId);
@@ -660,9 +666,9 @@ trait MakesAgentEvents
 
         yield 'an account gets another name';
 
-        $delivery = UpdateAccountData::new(deliveryMethod: DeliveryMethod::Queue);
+        $data = UpdateAccountData::new(deliveryMethod: DeliveryMethod::Queue);
 
-        $this->dispatch(new UpdateAccountCommand($accountId, $delivery));
+        $this->dispatch(new UpdateAccountCommand($accountId, $data));
 
         yield 'an account gets another way to deliver';
 

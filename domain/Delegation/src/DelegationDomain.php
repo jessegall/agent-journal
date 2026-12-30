@@ -16,6 +16,7 @@ use Domain\Delegation\Automation\BranchExample;
 use Domain\Delegation\Automation\StartAgent;
 use Domain\Delegation\Automation\StartAgentWaiters;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Delegation\Commands\DispatchFor\DispatchForCommand;
 use Domain\Delegation\Instructions\StartedAgentInstructionFilter;
 use Domain\Delegation\Marks\StartedAgentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
@@ -31,7 +32,7 @@ use Override;
  * Agents start child agents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
 #[Registers(
-    commands: [DispatchAgentCommand::class],
+    commands: [DispatchAgentCommand::class, DispatchForCommand::class],
     tools: [DispatchAgentTool::class, DispatchManyAgentsTool::class],
     states: [DelegationRootState::class, StartChildState::class],
     extensions: [

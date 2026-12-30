@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Dto\LinkAddress;
+use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Http\Data\ArtifactReviewData;
 use Domain\Artifacts\Http\Data\ReleaseFileData;
@@ -19,7 +20,9 @@ use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactReleaseScreen;
 use Domain\Artifacts\Support\ReleaseDisk;
+use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Carbon;
 
 /**
  * Reads where sharing of an artifact stands.
@@ -30,6 +33,7 @@ final readonly class ReviewReader
         private CurrentActor $viewer,
         private ReleaseDisk $disk,
         private UrlGenerator $urls,
+        private Factory $disks,
     ) {}
 
     /**
@@ -39,6 +43,7 @@ final readonly class ReviewReader
     {
         $link = ArtifactLink::findById($artifact->id);
         $open = $link->filter(static fn (ArtifactLink $link): bool => $link->secret_digest->isDefined());
+        $release = $open->flatMap(static fn (ArtifactLink $link): Option => $link->release_id);
 
         return ArtifactReviewData::from([
             'address' => ArtifactLinkLease::runningAddress()->map(static fn (LinkAddress $address): string => $address->origin),
@@ -47,7 +52,27 @@ final readonly class ReviewReader
             'version' => $version,
             'prepareHref' => $this->urls->route('artifacts.releases.create', $artifact->id),
             'copy' => $this->releaseOf($artifact)->map($this->reviewDataOf(...)),
+            'limitResetsAt' => $release->flatMap($this->limitOf(...)),
+            'isEndedByUpdate' => $link->flatMap(static fn (ArtifactLink $link): Option => $link->end_reason)
+                ->filter(static fn (LinkEndReason $reason): bool => $reason === LinkEndReason::Updated)
+                ->isDefined(),
         ]);
+    }
+
+    /**
+     * The reset time for the current copy when it has reached a viewer limit.
+     *
+     * @return Option<string>
+     */
+    private function limitOf(string $releaseId): Option
+    {
+        $summary = $this->disks->disk('artifact-viewer')->get('summary');
+        $limits = is_string($summary) ? json_decode($summary, true) : [];
+        $until = $limits[$releaseId] ?? 0;
+        $now = Carbon::now()->timestamp;
+        $reset = is_int($until) && $until > $now ? Carbon::createFromTimestampUTC($until)->toIso8601String() : null;
+
+        return Option::fromValue($reset);
     }
 
     /**

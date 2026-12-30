@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ImagePageData, ImageToolkitData } from "@generated/types/toolkits";
+import type { ImagePageData, ImageShowPage, ImageToolkitData } from "@generated/types/toolkits";
 import { menuHosted } from "@shared/testing/pageActionHost";
 import { navigated } from "@shared/testing/recordNavigation";
 import { shell } from "@shared/testing/shellTesting";
@@ -29,31 +29,40 @@ vi.stubGlobal(
 );
 
 function toolkit(key: string, name: string, isCustom = false): ImageToolkitData {
-    return { key, name, commands: key, tools: [], isCustom, isAdded: true };
+    return { key, name, commands: key, tools: [], isCustom };
 }
 
-function imageWith(change: Partial<ImagePageData>): ImagePageData {
-    return {
+function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks"> {
+    const image: ImagePageData = {
         name: "Data tools",
         state: { label: "Failed", tone: "danger" },
         facts: "Built 2 days ago",
         usedBy: ["Data analyst"],
-        toolkits: [toolkit("python", "Python"), toolkit("duckdb-toolkit", "DuckDB", true)],
+        toolkitKeys: ["duckdb-toolkit", "python"],
         changes: ["+ DuckDB"],
         builtKeys: ["python"],
         canBuild: true,
         isBuilding: false,
-        catalogue: [{ label: "Languages", toolkits: [toolkit("python", "Python")] }],
-        updateHref: "/update",
-        buildHref: "/build",
-        saveToolHref: "/save",
-        testToolHref: "/test",
-        contextMenu: { mark: "record:toolkit_image:1" },
         failure: null,
         retryHref: null,
         failedTool: null,
         test: null,
         ...change,
+    };
+
+    return {
+        image,
+        imageCatalogue: [
+            { label: "Languages", toolkits: [toolkit("python", "Python"), toolkit("ruby", "Ruby")] },
+            { label: "Custom", toolkits: [toolkit("duckdb-toolkit", "DuckDB", true)] },
+        ],
+        imageLinks: {
+            updateHref: "/update",
+            buildHref: "/build",
+            saveToolHref: "/save",
+            testToolHref: "/test",
+            contextMenu: { mark: "record:toolkit_image:1" },
+        },
     };
 }
 
@@ -66,21 +75,30 @@ beforeEach(() => post.mockClear());
 it("has the bar of every record, whose Back leads to the images", () => {
     const images = { back: { href: "/images", label: "Images" }, close: { href: "/images" } };
     const listed = navigated(menuHosted(ImageEditor), images);
-    const back = mount(listed, { props: { image: imageWith({}) } }).get("[data-record-header] [data-reader-back]");
+    const back = mount(listed, { props: pageWith() }).get("[data-record-header] [data-reader-back]");
 
     expect(back.html()).toContain('href="/images"');
 });
 
 it("puts the toolkits of the last Build back with Undo", async () => {
-    const wrapper = mount(menuHosted(ImageEditor), { props: { image: imageWith({}) } });
+    const wrapper = mount(menuHosted(ImageEditor), { props: pageWith() });
 
     await wrapper.get("[data-image-undo]").trigger("click");
 
     expect(post).toHaveBeenCalledWith("/update", { toolkits: ["python"] });
 });
 
+it("shows the toolkits of the image in their order, and says Added at those in the catalogue", () => {
+    const wrapper = mount(menuHosted(ImageEditor), { props: pageWith() });
+    const blocks = wrapper.findAll("[data-image-toolkit]").map((block) => block.attributes("data-image-toolkit"));
+
+    expect(blocks).toEqual(["duckdb-toolkit", "python"]);
+    expect(wrapper.find('[data-catalogue-toolkit="python"] [data-catalogue-add]').exists()).toBe(false);
+    expect(wrapper.find('[data-catalogue-toolkit="ruby"] [data-catalogue-add]').exists()).toBe(true);
+});
+
 it("opens the catalogue in place of the image with Add toolkit, and goes back", async () => {
-    const wrapper = mount(menuHosted(ImageEditor), { props: { image: imageWith({}) } });
+    const wrapper = mount(menuHosted(ImageEditor), { props: pageWith() });
 
     expect(catalogueClasses(wrapper)).toContain("hidden");
 
@@ -96,8 +114,8 @@ it("opens the catalogue in place of the image with Add toolkit, and goes back", 
 it("edits the custom tool of a failed build in the catalogue", async () => {
     const lines = "RUN apt-get install -y duckdb";
     const failedTool = { name: "DuckDB", lines, check: "duckdb --version", toolkit: "duckdb-toolkit" };
-    const image = imageWith({ failure: "E: Unable to locate package duckdb", failedTool, changes: [] });
-    const wrapper = mount(menuHosted(ImageEditor), { props: { image } });
+    const props = pageWith({ failure: "E: Unable to locate package duckdb", failedTool, changes: [] });
+    const wrapper = mount(menuHosted(ImageEditor), { props });
 
     expect(wrapper.find("[data-custom-tool]").exists()).toBe(false);
 

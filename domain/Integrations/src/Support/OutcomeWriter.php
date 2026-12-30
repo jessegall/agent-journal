@@ -39,10 +39,23 @@ final readonly class OutcomeWriter
      */
     public function write(string $inboxId, string $userId, RecordNotice $notice): void
     {
+        $this->writeTogether($inboxId, $userId, [$notice]);
+    }
+
+    /**
+     * Writes the lines of the notices as one message of the user; nothing in a chat that is gone or that the user is not
+     * in.
+     *
+     * @param  string  $inboxId
+     * @param  string  $userId
+     * @param  list<RecordNotice>  $notices
+     */
+    public function writeTogether(string $inboxId, string $userId, array $notices): void
+    {
         if (! $this->inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$userId]))) {
             return;
         }
 
-        $this->current->actingAs($userId, fn () => $this->replies->send($inboxId, $notice, $notice->line));
+        $this->current->actingAs($userId, fn () => $this->replies->sendTogether($inboxId, $notices));
     }
 }

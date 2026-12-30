@@ -41,8 +41,8 @@ export function useProfileDraft(page: () => NewProfileData): {
         brief: start.brief,
         choices: [...start.choices],
         driver: start.agent.driver,
-        model: start.agent.model,
-        effort: start.agent.effort,
+        model: start.model,
+        effort: start.effort,
         access: start.access,
     });
 
@@ -50,8 +50,6 @@ export function useProfileDraft(page: () => NewProfileData): {
     const agent = computed(() => ({
         ...page().agent,
         driver: draft.driver,
-        model: draft.model,
-        effort: draft.effort,
         drivers: page().agent.drivers.map((driver) => ({
             ...driver,
             ...draft.choices.find((choice) => choice.driver === driver.value),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
 
@@ -12,10 +14,10 @@ use Domain\Artifacts\Models\ArtifactScreen;
  */
 final readonly class UnnamedFileRemover
 {
-    public function __construct(private ArtifactDisk $disk) {}
+    public function __construct(private ArtifactDisk $disk, private CommandBus $commands) {}
 
     /**
-     * Removes each file of the digests that no file and no finished screen names.
+     * Removes each file of the digests that no file and no finished screen names, and ends what was owed for them.
      *
      * @param  list<string>  $digests
      */
@@ -30,9 +32,15 @@ final readonly class UnnamedFileRemover
             ...ArtifactScreen::query()->forFiles($digests)->toBase()->pluck('file_digest')->all(),
         ];
 
-        foreach (array_diff($digests, $named) as $digest) {
-            $this->disk->remove($digest, self::isNamed(...));
+        foreach ($digests as $digest) {
+            if (in_array($digest, $named, true)) {
+                $this->disk->putBack($digest);
+            } else {
+                $this->disk->remove($digest, self::isNamed(...));
+            }
         }
+
+        $this->commands->dispatch(new SettleArtifactFileRemovalsCommand($digests));
     }
 
     /**

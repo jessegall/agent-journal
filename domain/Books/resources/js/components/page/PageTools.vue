@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { ReadingArticleData, RecordReaderData } from "@generated/types/core";
+import type { ReadingArticleData, ReaderAdditionData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
 import { seenPage } from "../../seenPage";
 import AskIconButton from "../ask/AskIconButton.vue";
@@ -21,7 +21,7 @@ import ReadingTools from "./ReadingTools.vue";
 
 const props = defineProps<{
     pageState: BookPageStateData;
-    record: RecordReaderData;
+    recordComments: ReaderAdditionData;
     article: ReadingArticleData;
     phonePlace?: "start" | "end";
 }>();
@@ -49,7 +49,7 @@ const isWriting = computed(() => props.pageState.status === "writing");
     </template>
     <template v-else-if="phonePlace === 'end'">
         <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>
-        <template v-else><PhonePageMenu :page-state="pageState" :text-part="record.textPart ?? null" /></template>
+        <template v-else><PhonePageMenu :page-state="pageState" :text-part="recordComments.textPart ?? null" /></template>
     </template>
     <div v-else class="flex w-full items-center gap-1" data-page-tools>
         <SwitchCase :value="shows">
@@ -70,7 +70,7 @@ const isWriting = computed(() => props.pageState.status === "writing");
                     <NewParts :news="pageState.news" :next-new-href="pageState.nextNewHref" />
                 </template>
                 <span class="flex-1" />
-                <ReadingTools :page-state="pageState" :text-part="record.textPart ?? null" />
+                <ReadingTools :page-state="pageState" :text-part="recordComments.textPart ?? null" />
             </template>
         </SwitchCase>
     </div>

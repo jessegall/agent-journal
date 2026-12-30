@@ -104,6 +104,38 @@ final class ServiceHealthTest extends EngineTestCase
         $this->assertEqualsCanonicalizing(['app', 'queue', 'connections'], array_keys($holders));
     }
 
+    public function test_the_artifact_viewer_shares_its_network_only_with_the_primary_database(): void
+    {
+        $compose = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS);
+        $services = $compose['services'];
+        $viewer = $services['artifact-viewer'];
+        $members = array_filter(
+            $services,
+            static fn (array $service): bool => array_key_exists('artifact-viewer', (array) ($service['networks'] ?? []))
+                || in_array('artifact-viewer', (array) ($service['networks'] ?? []), true),
+        );
+
+        $this->assertTrue($compose['networks']['artifact-viewer']['internal']);
+        $this->assertEqualsCanonicalizing(['artifact-viewer', 'postgres'], array_keys($members));
+        $this->assertSame(['artifact-viewer'], $viewer['networks']);
+        $this->assertSame(['artifact_viewer_password'], $viewer['secrets']);
+        $this->assertSame(1, $viewer['cpus']);
+        $this->assertSame('512m', $viewer['mem_limit']);
+        $this->assertTrue($viewer['read_only']);
+        $this->assertArrayNotHasKey('ports', $viewer);
+        $this->assertArrayNotHasKey('env_file', $viewer);
+        $this->assertSame([
+            'artifact-releases-data:/srv/journal/artifact-releases:ro',
+            'artifact-viewer-socket:/run/artifact-viewer',
+            'artifact-viewer-counters:/data',
+        ], $viewer['volumes']);
+        $this->assertContains('artifact-viewer-socket:/run/artifact-viewer:ro', $services['web']['volumes']);
+        $this->assertDoesNotMatchRegularExpression(
+            '/:-0}$/',
+            $viewer['environment']['VIEWER_PERIOD_REQUESTS'].$viewer['environment']['VIEWER_PERIOD_BYTES'],
+        );
+    }
+
     public function test_the_other_job_workers_hold_the_volumes_of_the_queue_but_those_secrets(): void
     {
         $services = $this->services();
@@ -116,12 +148,35 @@ final class ServiceHealthTest extends EngineTestCase
             $this->assertSame($shared, $services[$worker]['volumes'], $worker);
         }
 
-        // The jobs of the tunnel run there, and only their switch may be written.
         $switch = './storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch';
+        $control = 'tunnel-control:/run/journal-tunnel:ro';
         $background = $services['background']['volumes'];
 
         $this->assertContains($switch, $background);
-        $this->assertSame($shared, array_values(array_diff($background, [$switch])));
+        $this->assertContains($control, $background);
+        $this->assertSame($shared, array_values(array_diff($background, [$switch, $control])));
+    }
+
+    public function test_the_tunnel_has_a_capped_service_with_only_a_control_socket_and_a_web_network(): void
+    {
+        $services = $this->services();
+        $tunnel = $services['tunnel'];
+        $peers = array_filter($services, static function (array $service): bool {
+            $networks = $service['networks'] ?? [];
+
+            return array_key_exists('tunnel-egress', $networks) || in_array('tunnel-egress', $networks, true);
+        });
+
+        $this->assertEqualsCanonicalizing(['web', 'tunnel'], array_keys($peers));
+        $this->assertSame(['tunnel-egress'], $tunnel['networks']);
+        $this->assertSame(['tunnel-control:/run/journal-tunnel'], $tunnel['volumes']);
+        $this->assertSame(1, $tunnel['cpus']);
+        $this->assertSame('256m', $tunnel['mem_limit']);
+        $this->assertSame('256m', $tunnel['memswap_limit']);
+        $this->assertTrue($tunnel['read_only']);
+        $this->assertSame(['ALL'], $tunnel['cap_drop']);
+        $this->assertArrayNotHasKey('ports', $tunnel);
+        $this->assertArrayNotHasKey('env_file', $tunnel);
     }
 
     private function writeProgram(string $folder, string $name, string $line): void

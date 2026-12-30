@@ -23,8 +23,10 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
+use Domain\TestExtension\Commands\AllowNotesReading\AllowNotesReadingCommand;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Commands\ExtendNotesReading\ExtendNotesReadingCommand;
+use Domain\TestExtension\Commands\ForbidNotesReading\ForbidNotesReadingCommand;
 use Domain\TestExtension\Commands\LimitNotesProfile\LimitNotesProfileCommand;
 use Domain\TestExtension\Commands\NoteWaitingTasks\NoteWaitingTasksCommand;
 use Domain\TestExtension\Commands\PlanNotesReading\PlanNotesReadingCommand;
@@ -76,6 +78,8 @@ use Override;
         StartNotesChatCommand::class,
         PlanNotesReadingCommand::class,
         ExtendNotesReadingCommand::class,
+        AllowNotesReadingCommand::class,
+        ForbidNotesReadingCommand::class,
         NoteWaitingTasksCommand::class,
         StopNotesAgentCommand::class,
     ],

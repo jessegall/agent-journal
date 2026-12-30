@@ -6,7 +6,8 @@ namespace Domain\Integrations\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -20,19 +21,25 @@ final readonly class AccountRecipientReaderExtension implements ReaderExtension
     public function __construct(private ActorNameReader $names) {}
 
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Additions;
+    }
+
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if (! $record->isOf(IntegrationAccount::class)) {
-            return $reader;
+            return $added;
         }
 
         foreach (IntegrationAccount::findById($record->id) as $account) {
             $recipient = $this->names->nameOrGone($account->actor_id);
 
-            return $reader->withField(__('integrations.account.recipient'), $recipient);
+            return $added->withField(__('integrations.account.recipient'), $recipient);
         }
 
-        return $reader;
+        return $added;
     }
 
     #[Override]

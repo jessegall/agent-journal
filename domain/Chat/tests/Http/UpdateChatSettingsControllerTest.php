@@ -17,7 +17,7 @@ final class UpdateChatSettingsControllerTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_a_user_lets_the_children_of_one_chat_read_outside_their_folder(): void
+    public function test_a_user_keeps_the_children_of_one_chat_reading_in_their_folder(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -26,16 +26,16 @@ final class UpdateChatSettingsControllerTest extends EngineTestCase
 
         $this->chatOf($user, $outsider);
 
-        $this->assertFalse($this->letsRead($agent, '/Users/ada/project/README.md'));
+        $this->assertTrue($this->letsRead($agent, '/Users/ada/project/README.md'));
 
-        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true])->assertRedirect();
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => false])->assertRedirect();
+
+        $this->assertFalse($this->letsRead($agent, '/Users/ada/project/README.md'));
+        $this->assertTrue($this->letsRead($outsider, '/Users/ada/project/README.md'));
+
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true]);
 
         $this->assertTrue($this->letsRead($agent, '/Users/ada/project/README.md'));
-        $this->assertFalse($this->letsRead($outsider, '/Users/ada/project/README.md'));
-
-        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => false]);
-
-        $this->assertFalse($this->letsRead($agent, '/Users/ada/project/README.md'));
     }
 
     public function test_folders_with_keys_stay_closed_also_behind_a_pattern(): void
@@ -66,7 +66,7 @@ final class UpdateChatSettingsControllerTest extends EngineTestCase
 
         $this->assertFalse($prompt->isWantedBy($child->actorId()));
         $this->assertTrue($prompt->isWantedBy($main->actorId()));
-        $this->assertFalse($this->letsRead($main, '/Users/ada/project/README.md'));
+        $this->assertTrue($this->letsRead($main, '/Users/ada/project/README.md'));
 
         $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => true]);
 

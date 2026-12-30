@@ -9,7 +9,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Comments\Data\CommentTalkData;
@@ -29,10 +30,19 @@ final readonly class CommentTalkExtension implements ReaderExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
+    public function part(): ReaderPart
+    {
+        return ReaderPart::Comments;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(ReaderAdditionData $added, RecordReference $record): ReaderAdditionData
     {
         if (! $record->isOf(Comment::class)) {
-            return $reader;
+            return $added;
         }
 
         $comment = Comment::query()->findOrFail($record->id);
@@ -41,10 +51,10 @@ final readonly class CommentTalkExtension implements ReaderExtension
         $talk = CommentTalkData::ofPanel($this->panels->talkPanelOf($comment), $href);
 
         foreach ($commented as $shown) {
-            $reader = self::withRecord($reader, $shown, $href);
+            $added = self::withRecord($added, $shown, $href);
         }
 
-        return $reader->withSectionPart($talk);
+        return $added->withSectionPart($talk);
     }
 
     /**
@@ -74,25 +84,25 @@ final readonly class CommentTalkExtension implements ReaderExtension
     }
 
     /**
-     * The reader with the title of the record, linked to where the comment stands in it.
+     * The part with the title of the record, linked to where the comment stands in it.
      *
-     * @param  RecordReaderData  $reader
+     * @param  ReaderAdditionData  $added
      * @param  RootModel  $record
      * @param  Option<string>  $href
-     * @return RecordReaderData
+     * @return ReaderAdditionData
      */
-    private static function withRecord(RecordReaderData $reader, RootModel $record, Option $href): RecordReaderData
+    private static function withRecord(ReaderAdditionData $added, RootModel $record, Option $href): ReaderAdditionData
     {
         if (! $record instanceof ListedRecord) {
-            return $reader;
+            return $added;
         }
 
         $label = __('comments.reader_record');
         $title = $record->toListItem()->label;
 
         return $href
-            ->map(static fn (string $address): RecordReaderData => $reader->withLinkedField($label, $title, $address))
-            ->getOrElse($reader->withField($label, $title));
+            ->map(static fn (string $address): ReaderAdditionData => $added->withLinkedField($label, $title, $address))
+            ->getOrElse($added->withField($label, $title));
     }
 
     /**

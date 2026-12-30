@@ -11,6 +11,7 @@ use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Core\Agents\ActorIdsByAgent;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -91,11 +92,24 @@ final readonly class ChatAgentReader implements ChatAgents
     #[Override]
     public function idsStartedIn(string $inboxId, Ids|ActorIds $format): array
     {
+        $actorIdsByAgent = $this->startedIn($inboxId);
+
+        return $format instanceof Ids ? array_keys($actorIdsByAgent) : array_values(array_unique($actorIdsByAgent));
+    }
+
+    /**
+     * The actor id of each agent started in the chat by the agent's id, read once for all that ask in a page or a job.
+     *
+     * @param  string  $inboxId
+     * @return array<string, string>
+     */
+    private function startedIn(string $inboxId): array
+    {
         $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
 
         return $this->page->remember(
-            self::class.'.started.'.$format::class.'.'.$inboxId,
-            fn (): array => $this->agents->findMany($filters, $format),
+            self::class.'.started.'.$inboxId,
+            fn (): array => $this->agents->findMany($filters, new ActorIdsByAgent()),
         );
     }
 

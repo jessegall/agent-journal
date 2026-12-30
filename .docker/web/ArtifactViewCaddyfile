@@ -1,0 +1,169 @@
+(artifact_response) {
+	header {
+		Cache-Control "private, no-store, no-transform"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		X-DNS-Prefetch-Control off
+		X-Robots-Tag "noindex, nofollow"
+		Cross-Origin-Resource-Policy same-origin
+		-ETag
+		-Last-Modified
+		-Accept-Ranges
+		-Server
+		defer
+	}
+}
+
+(artifact_open_response) {
+	header {args[0]} Content-Type application/json
+}
+
+(artifact_screen_response) {
+	header {args[0]} {
+		Content-Type "text/html; charset=utf-8"
+		Content-Security-Policy "sandbox; default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+		Connection-Allowlist "()"
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=()"
+	}
+}
+
+(artifact_proxy) {
+	reverse_proxy {$JOURNAL_ARTIFACT_VIEWER_SOCKET:unix//run/artifact-viewer/viewer.sock} {
+		header_up -Cookie
+		header_up -Authorization
+		header_up -Forwarded
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		header_up Journal-View-Host {host}
+		header_up Journal-View-Door {args[0]}
+		header_up Journal-View-Client {args[1]}
+		header_down -*
+		transport http {
+			compression off
+			keepalive off
+			dial_timeout 1s
+			response_header_timeout 10s
+			read_timeout 30s
+		}
+		@success status 200
+		handle_response @success {
+			copy_response
+		}
+		@limited status 429
+		handle_response @limited {
+			@retry expression `{rp.header.Retry-After}.matches('^[1-9][0-9]{0,7}$')`
+			header @retry Retry-After {rp.header.Retry-After}
+			respond 429
+		}
+		@missing status 404
+		handle_response @missing {
+			respond 404
+		}
+		handle_response {
+			respond 503
+		}
+	}
+}
+
+(artifact_view) {
+	@artifact_path path /view /view/*
+	route @artifact_path {
+		log_skip
+		import artifact_response
+		import artifact_open_response /view/open
+		import artifact_screen_response /view/screen
+		request_header -Cookie
+		request_header -Authorization
+
+		@disabled expression `'{$JOURNAL_ARTIFACT_VIEWER:off}' != 'on'`
+		respond @disabled 404
+
+		@invalid_host not expression `{host}.matches('^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$') && size({host}) <= 253 && {http.request.hostport} == {host} && !{host}.matches('[.](localhost|local|internal|lan|home|arpa|test|invalid)$')`
+		respond @invalid_host 404
+
+		@range header Range *
+		@upgrade header Upgrade *
+		@override expression `header({'X-HTTP-Method-Override': '*'}) || header({'X-HTTP-Method': '*'}) || header({'X-Method-Override': '*'})`
+		respond @range 404
+		respond @upgrade 404
+		respond @override 404
+		request_body {
+			max_size 1024
+		}
+		timeouts {
+			read_timeout 5s
+		}
+
+		@page expression `method('GET') && {http.request.orig_uri}.matches('^/view([?].*)?$')`
+		handle @page {
+			route {
+				header {
+					Content-Type "text/html; charset=utf-8"
+					Cross-Origin-Opener-Policy same-origin
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-DMilNt2OIMQCtoJUiIszPGVeeUIiZZnHcka+fBjlzAA='; style-src 'sha256-mE0wjOGx6Geoe00+yhWAFwxLXZh1Dz4r9x0HmG4H5DA='; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
+				}
+				request_header -If-Modified-Since
+				request_header -If-None-Match
+				request_header -If-Match
+				request_header -If-Unmodified-Since
+				rewrite * /artifact-view.html?
+				root * {$JOURNAL_ARTIFACT_VIEWER_PAGE:/srv/artifact-view}
+				file_server {
+					disable_canonical_uris
+				}
+			}
+		}
+		@open expression `{http.request.orig_uri} == '/view/open'`
+		handle @open {
+			route {
+				@bad_open not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'same-origin', 'Sec-Fetch-Dest': 'empty', 'Journal-View-Open': '1'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
+				respond @bad_open 404
+				import artifact_proxy {args[0]} {args[1]}
+			}
+		}
+		@screen expression `{http.request.orig_uri} == '/view/screen'`
+		handle @screen {
+			route {
+				@bad_screen not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'iframe'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
+				respond @bad_screen 404
+				import artifact_proxy {args[0]} {args[1]}
+			}
+		}
+		respond 404
+	}
+}
+
+(artifact_plain) {
+	@artifact_plain path /view /view/*
+	route @artifact_plain {
+		log_skip
+		import artifact_response
+		import artifact_open_response /view/open
+		import artifact_screen_response /view/screen
+		respond 404
+	}
+}
+
+(artifact_errors) {
+	handle_errors {
+		@view_error path /view /view/*
+		handle @view_error {
+			route {
+				import artifact_response
+				@open_error path /view/open
+				@screen_error path /view/screen
+				handle @open_error {
+					import artifact_open_response *
+					respond {err.status_code}
+				}
+				handle @screen_error {
+					import artifact_screen_response *
+					respond {err.status_code}
+				}
+				respond {err.status_code}
+			}
+		}
+	}
+}

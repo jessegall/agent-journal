@@ -37,7 +37,7 @@ final class HandOutTriggersTest extends EngineTestCase
 
         $agentId = $this->agentActor()->actorId();
                 $this->assertHandsOut(fn () => $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new($agentId))));
-        $this->assertHandsOut(fn () => $this->dispatch(new ChooseTaskStartCommand($task->id, TaskStart::ByChoice)));
+        $this->assertHandsOut(fn () => $this->dispatch(new ChooseTaskStartCommand([$task->id], TaskStart::ByChoice)));
         $this->assertHandsOut(fn () => $this->dispatch(
             new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Open)),
         ));

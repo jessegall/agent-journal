@@ -3,7 +3,8 @@ import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { useAskForPart } from "@components/reader/readerPart";
-import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } from "@/generated/types/core";
+import type { PageActionData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 /**
  * The actions in a record's header: the record's leading actions as buttons, the main one first, and what the page adds
@@ -13,7 +14,7 @@ import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } f
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    reader: RecordReaderData;
+    reader: ShownRecord;
     hasPagePrimary?: boolean;
 }>();
 
@@ -24,7 +25,7 @@ const askForPart = useAskForPart();
 // ----------[ Computed ]----------
 
 const partKey = computed(() => (props.reader.textPart ?? props.reader.sectionPart)?.actionKey);
-const allActions = computed(() => leadingActionsOf(props.reader.menu));
+const allActions = computed(() => props.reader.leadingActions);
 const partAction = computed(() => allActions.value.find(opensPart));
 const leadingActions = computed(() => allActions.value.filter((action) => !opensPart(action)));
 
@@ -32,12 +33,6 @@ const leadingActions = computed(() => allActions.value.filter((action) => !opens
 
 function opensPart(action: PageActionData): boolean {
     return partKey.value !== undefined && action.key === partKey.value;
-}
-
-function leadingActionsOf(menu: MenuData | null): PageActionData[] {
-    const items = menu?.groups.find((group) => group.key === "primary")?.items ?? [];
-
-    return items.flatMap((item) => (item.action?.type === "page" ? [(item.action as PageMenuActionData).page] : []));
 }
 </script>
 

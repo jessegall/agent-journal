@@ -4,6 +4,7 @@ import type {
     ChatEditedFileData,
     StartedAgentData,
     ChatTerminalLineData,
+    StartedAgentNowData,
     StartedAgentActivityData,
     StartedAgentOverviewData,
     TalkMessageData,
@@ -18,6 +19,7 @@ import type { ChildScreenTabData } from "@generated/types/core";
 
 defineProps<{
     child?: StartedAgentData;
+    childNow?: StartedAgentNowData | null;
     childTabs: ChildScreenTabData[];
     childTab: string;
     childOverview?: StartedAgentOverviewData;
@@ -37,6 +39,7 @@ defineOptions({
         <StartedAgentReader
             :key="child.key"
             :child="child"
+            :now="childNow"
             :tabs="childTabs"
             :active-tab="childTab"
             :overview="childOverview"

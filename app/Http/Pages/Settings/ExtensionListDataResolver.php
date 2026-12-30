@@ -4,38 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
-use App\Engine\Extensions\Dto\ExtensionFetchNote;
 use App\Engine\Extensions\Dto\ExtensionsNow;
 use App\Engine\Extensions\Dto\ExtensionStanding;
 use App\Engine\Extensions\Dto\InstalledExtension;
-use App\Engine\Extensions\Enums\ExtensionFetchState;
 use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\ExtensionDataReader;
-use App\Engine\Extensions\ExtensionFetchNotes;
 use App\Engine\Extensions\ExtensionStatusReader;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
-use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Records\RecordReference;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\ExtensionAccountData;
 use App\Http\Data\ExtensionActionsData;
-use App\Http\Data\ExtensionFetchData;
 use App\Http\Data\ExtensionListData;
 use App\Http\Data\ExtensionRowData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\ExtensionMenu;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Support\DomainSettingsAddress;
 use App\Http\Support\ExtensionActionsReader;
 use App\Http\Support\ExtensionSwitchReader;
@@ -44,38 +32,24 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Every installed extension and every one whose data is kept, with the viewer's last look at a link.
+ * Every installed extension and every one whose data is kept.
  *
  * @implements PageResolver<ExtensionListData>
  */
-final readonly class ExtensionListDataResolver implements PageResolver, PlacedResolver
+final readonly class ExtensionListDataResolver implements PageResolver
 {
     /**
      * The most extensions the list holds.
      */
     private const int ROWS_LIMIT = 200;
 
-    private const string GITHUB = 'github.com';
-
     public function __construct(
-        private CurrentActor $current,
         private ExtensionStatusReader $statuses,
-        private ExtensionFetchNotes $notes,
-        private RemoteSettingsReader $remotes,
         private DomainRegistry $domains,
         private ExtensionSwitchReader $switches,
         private ExtensionDataReader $data,
         private ExtensionActionsReader $actions,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function place(): RecordReference
-    {
-        return new RecordReference('actor', $this->current->actor()->actorId());
-    }
 
     /**
      * {@inheritDoc}
@@ -119,18 +93,6 @@ final readonly class ExtensionListDataResolver implements PageResolver, PlacedRe
         $installed = [...$installed, ...$this->copiedRows($now)];
 
         return ExtensionListData::from([
-            'fetchUrl' => ReaderActionAddress::withoutRecord(FetchExtensionCommand::class, ReaderActionAddress::QUIET),
-            'placeholder' => __('core.pages.settings.extensions.placeholder'),
-            'fieldLabel' => __('core.pages.settings.extensions.field_label'),
-            'reviewLabel' => __('core.pages.settings.extensions.review'),
-            'againLabel' => __('core.pages.settings.extensions.try_again'),
-            'likeLabel' => __('core.pages.settings.extensions.like'),
-            'examples' => [
-                'wren/ticket-board',
-                'https://github.com/wren/ticket-board',
-                'git@github.com:wren/ticket-board.git',
-            ],
-            'fetch' => $this->fetchOf(),
             'installedTitle' => __('core.pages.settings.extensions.installed'),
             'installed' => $installed,
             'emptyText' => __('core.pages.settings.extensions.empty'),
@@ -313,70 +275,5 @@ final readonly class ExtensionListDataResolver implements PageResolver, PlacedRe
             ),
             $copied,
         ));
-    }
-
-    /**
-     * How the viewer's last look stands; none when they asked for none lately.
-     *
-     * @return Option<ExtensionFetchData>
-     */
-    private function fetchOf(): Option
-    {
-        return $this->notes->of($this->current->actor()->actorId())->map($this->fetchDataOf(...));
-    }
-
-    /**
-     * @param  ExtensionFetchNote  $note
-     * @return ExtensionFetchData
-     */
-    private function fetchDataOf(ExtensionFetchNote $note): ExtensionFetchData
-    {
-        $host = $note->host === self::GITHUB ? 'GitHub' : $note->host;
-
-        $values = [
-            'repository' => $note->repository,
-            'host' => $host,
-        ];
-
-        [$title, $text] = match ($note->state) {
-            ExtensionFetchState::Looking => [__('core.pages.settings.extensions.looking', $values), new None()],
-            ExtensionFetchState::Missing => [
-                __('core.pages.settings.extensions.missing', $values),
-                new Some(__('core.pages.settings.extensions.missing_text', $values)),
-            ],
-            ExtensionFetchState::Found => [$note->repository, new None()],
-        };
-
-        $accounts = array_map(
-            static fn (string $name): ExtensionAccountData => new ExtensionAccountData(
-                $name,
-                __('core.pages.settings.extensions.cannot_see', ['host' => $host]),
-            ),
-            $note->accounts,
-        );
-
-        $againText = $note->accounts === []
-            ? __('core.pages.settings.extensions.again_without_account')
-            : __('core.pages.settings.extensions.again', ['account' => $note->accounts[0]]);
-
-        $href = $note->versionId->map(
-            static fn (string $id): string => route('settings.extensions.versions', ['version' => $id], false),
-        );
-
-        $connectLabel = $note->accounts === []
-            ? __('core.pages.settings.extensions.connect')
-            : __('core.pages.settings.extensions.connect_another');
-
-        return new ExtensionFetchData(
-            $note->state,
-            $title,
-            $text,
-            $accounts,
-            $this->remotes->accountsAddress(),
-            $connectLabel,
-            $againText,
-            $href,
-            $note->asked,
-        );
     }
 }

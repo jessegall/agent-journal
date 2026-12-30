@@ -18,6 +18,7 @@ import { followWrittenLinks } from "@shared/writtenLinks";
 import { nameTimeZone } from "@shared/viewerTimeZone";
 import { PrivateStorageMiddleware } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
+import { ShownItemsMiddleware } from "@/framework/shownItems";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import { historyClaimRegistry } from "@/framework/historyClaims";
 import { pressedControlRegistry } from "@/framework/pressedControls";
@@ -70,6 +71,8 @@ useRouterMiddleware([
     versionReloader,
     pressedControlRegistry,
     ...developmentMiddleware,
+    // Last, so it sees every name the others ask for.
+    new ShownItemsMiddleware(),
 ]);
 
 function layoutOf(name: string): DefineComponent | null {

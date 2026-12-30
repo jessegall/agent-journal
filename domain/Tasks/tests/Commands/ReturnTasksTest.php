@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -19,8 +20,10 @@ use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
@@ -40,13 +43,13 @@ final class ReturnTasksTest extends EngineTestCase
 
         [$parent, $child] = $this->assignedFamily();
         $open = $this->newTask('Fix the socket', $child->id);
-        $done = $this->newTask('Fix the plug', $child->id);
+        $taskId = $this->newTask('Fix the plug', $child->id);
 
-        $this->dispatch(new UpdateTaskCommand($done, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
+        $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
         $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
 
         $this->assertTrue(Task::query()->findOrFail($open)->isHeldBy($parent));
-        $this->assertTrue(Task::query()->findOrFail($done)->isHeldBy($child));
+        $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($child));
     }
 
     public function test_all_tasks_that_come_back_are_one_piece_of_news(): void
@@ -96,10 +99,44 @@ final class ReturnTasksTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
         $this->fillWithTasks($child, QueryLimit::MOST_RECORDS + 1);
 
+        // The states follow two events of each task, which is not what is proven here.
+        $this->recordEvents();
+
         $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
 
         $this->assertSame(0, Task::query()->heldBy($child->actorId)->count());
         $this->assertSame(QueryLimit::MOST_RECORDS + 1, Task::query()->heldBy($parent->actorId)->count());
+    }
+
+    public function test_giving_back_tasks_stores_no_message_for_each_but_their_own_events(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+        $this->fillWithTasks($child, 30);
+
+        $stored = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$stored): void {
+            if (str_starts_with($query->sql, 'insert into "bus_outbox"')) {
+                $stored += intdiv(count($query->bindings), 3);
+            }
+        });
+
+        $withdrawn = [];
+        Event::listen(AgentNoticeWithdrawn::class, static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
+            $withdrawn[$notice->actorId] = count($notice->sources);
+        });
+
+        $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
+
+        $this->assertSame([$child->actorId => 30], $withdrawn);
+
+        // Each task raises that it changed and that its holder did, which the states follow.
+        $this->assertLessThanOrEqual(10, $stored - 2 * 30);
     }
 
     /**

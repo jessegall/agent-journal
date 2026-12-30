@@ -112,6 +112,7 @@ final class ProcessItemData extends JournalData
 
         return match ($observation->stage()) {
             ProcessStage::Queued => IconStatus::Open,
+            ProcessStage::Waiting => IconStatus::Resting,
             ProcessStage::Starting, ProcessStage::Running, ProcessStage::Stopping => IconStatus::Working,
             ProcessStage::Stopped => IconStatus::Cancelled,
             ProcessStage::Finished => $hasFailed ? IconStatus::Failed : IconStatus::Done,

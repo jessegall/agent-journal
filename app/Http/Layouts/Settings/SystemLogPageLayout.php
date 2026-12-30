@@ -11,12 +11,16 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\SystemLog\Events\SystemLogEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\SystemLogData;
+use App\Http\Data\SystemLogItemData;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\SystemLogDataResolver;
+use App\Http\Pages\Settings\SystemLogEntriesResolver;
 use App\Http\Pages\Settings\SystemLogSettingsPage;
 use App\Http\Screens\Attributes\ParentPage;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * The page object of the System log section of the settings: what the journal logged, with the details of one entry in
@@ -26,10 +30,19 @@ use Override;
 abstract class SystemLogPageLayout extends SettingGroupPageLayout
 {
     /**
-     * The newest entries, read again when something is logged.
+     * The filters, the search and the words around the entries.
      */
-    #[DataResolver(SystemLogDataResolver::class, reloadSignals: [SystemLogEvent::class])]
-    public LiveProp|SystemLogData $systemLog;
+    #[DataResolver(SystemLogDataResolver::class)]
+    public ClosureLazy|SystemLogData $systemLog;
+
+    /**
+     * The newest entries, read again when something is logged.
+     *
+     * @var LiveProp|list<SystemLogItemData>
+     */
+    #[DataCollectionOf(SystemLogItemData::class)]
+    #[DataResolver(SystemLogEntriesResolver::class, reloadSignals: [SystemLogEvent::class])]
+    public LiveProp|array $logEntries;
 
     /**
      * {@inheritDoc}

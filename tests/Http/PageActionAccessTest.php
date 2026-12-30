@@ -140,7 +140,7 @@ final class PageActionAccessTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('agents.show', $this->agent->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.settings', 3)
+            ->has('recordSettings', 5)
             ->where('reader.sections', self::holds(?, $files->key)));
     }
 

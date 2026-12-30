@@ -10,11 +10,13 @@ use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Container\Container;
 use Override;
+use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\ProjectNameReader;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
@@ -45,6 +47,8 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * @var array{types: array<string, string>, members: list<list<string>>, frontend: list<string>}|null
      */
     private array|null $plan = null;
+
+    private string $activeRoot = '';
 
     // ----------[ Steps ]----------
 
@@ -112,7 +116,16 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             $this->renameFrontend(...),
             $this->renameClasses(...),
             UnusedImportDropper::class,
+            $this->releaseCode(...),
         ];
+    }
+
+    /**
+     * Releases the files held for this rename.
+     */
+    private function releaseCode(CodebaseTree $tree): void
+    {
+        ScanCache::forget();
     }
 
     /**
@@ -121,7 +134,26 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function renameMembers(CodebaseTree $tree): void
     {
-        $plan = $this->plan();
+        $this->activeRoot = $tree->isPackage() ? $tree->root() : $this->root;
+
+        if (! $tree->isPackage()) {
+            $folders = glob($this->root.'/packages/*', GLOB_ONLYDIR) ?: [];
+
+            if ($folders !== []) {
+                $git = new Process([...ProjectNameReader::projectGit(), 'check-ignore', '--', ...$folders]);
+                $git->run();
+
+                if ($git->getExitCode() > 1) {
+                    throw new \RuntimeException($git->getErrorOutput());
+                }
+
+                foreach (array_filter(explode("\n", $git->getOutput())) as $path) {
+                    echo "Package left out because Git ignores it: {$path}\n";
+                }
+            }
+        }
+
+        $plan = $this->plan($tree);
 
         foreach ($plan['frontend'] as $line) {
             echo "frontend {$line}\n";
@@ -146,7 +178,8 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function renameFrontend(CodebaseTree $tree): void
     {
-        $texts = new FrontendNameText($tree, $this->root)->editedTexts($this->plan()['frontend']);
+        $root = $tree->isPackage() ? $tree->root() : $this->root;
+        $texts = new FrontendNameText($tree, $root)->editedTexts($this->plan($tree)['frontend']);
 
         foreach ($texts as $path => $text) {
             $tree->textFile($path)->rewriteText($text);
@@ -159,10 +192,11 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function renameClasses(CodebaseTree $tree): void
     {
-        $moves = $this->plan()['types'];
+        $moves = $this->plan($tree)['types'];
 
         if ($moves !== []) {
-            new MoveClassesStep($moves, $this->root)($tree);
+            $root = $tree->isPackage() ? $tree->root() : $this->root;
+            new MoveClassesStep($moves, $root)($tree);
         }
     }
 
@@ -172,7 +206,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      *
      * @return array{types: array<string, string>, members: list<list<string>>, frontend: list<string>}
      */
-    private function plan(): array
+    private function plan(CodebaseTree $tree): array
     {
         if ($this->plan !== null) {
             return $this->plan;
@@ -182,7 +216,11 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         $members = [];
         $frontend = [];
 
-        foreach (ProjectNameReader::projectNames($this->paths) as $declared) {
+        $packageRoot = $tree->isPackage() ? $tree->root() : '';
+
+        $paths = $tree->isPackage() ? ['.'] : $this->paths;
+
+        foreach (ProjectNameReader::projectNames($paths, packageRoot: $packageRoot, keepsCode: true) as $declared) {
             if (! $this->isChosen($declared)) {
                 continue;
             }
@@ -244,9 +282,10 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     private function fileOf(DeclaredName $declared): string
     {
         $location = MatchRemover::remove('/:\d+$/', $declared->location);
+        $root = $this->activeRoot ?: $this->root;
 
-        if (str_starts_with($location, $this->root.'/')) {
-            return substr($location, strlen($this->root) + 1);
+        if (str_starts_with($location, $root.'/')) {
+            return substr($location, strlen($root) + 1);
         }
 
         return $location;

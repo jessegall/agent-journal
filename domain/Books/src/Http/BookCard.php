@@ -9,6 +9,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Books\Data\BookCardData;
 use Domain\Books\Events\BookEvent;
 use Domain\Books\Events\BookPageEvent;
+use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Http\Support\BookNewsReader;
 use Domain\Books\Models\Book;
 use Domain\Chat\Attributes\CardOf;
@@ -20,7 +21,7 @@ use Override;
  * The card of a book, read for all given books at once.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ReloadSignal(BookEvent::class, BookPageEvent::class)]
+#[ReloadSignal(BookEvent::class, BookPageEvent::class, BookPagesEvent::class)]
 #[CardOf(Book::class, BookCardData::class, isOfferedForDock: true)]
 final readonly class BookCard extends RecordCard
 {

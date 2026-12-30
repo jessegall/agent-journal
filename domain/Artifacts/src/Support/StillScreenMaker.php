@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
 use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Enums\ScreenFault;
@@ -46,6 +48,7 @@ final readonly class StillScreenMaker
         private ArtifactDisk $disk,
         private ScreenBytesCheck $check,
         private LoggerInterface $log,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -280,6 +283,9 @@ final readonly class StillScreenMaker
 
             return $this->notChecked($screen, $tookMs);
         }
+
+        // Until the outcome is recorded nothing names these bytes, so a lost worker leaves their removal behind.
+        $this->commands->dispatch(new DeferArtifactFileRemovalCommand($held->digest));
 
         $this->disk->keep($held);
 

@@ -48,7 +48,7 @@ describe("a save of a profile's page", () => {
         saver.save({ name: "Reviewer" });
 
         expect(posts[0]).toMatchObject({ url: UPDATE_HREF, data: { name: "Reviewer" } });
-        expect(posts[0]!.visit.only).toEqual(["profile", "reader"]);
+        expect(posts[0]!.visit.only).toEqual([]);
         expect(saver.status.value).toBe("saving");
         expect(latest.value).toBe("saving");
 

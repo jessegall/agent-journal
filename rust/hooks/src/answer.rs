@@ -371,7 +371,13 @@ impl Sending<'_> {
             return Ok(None);
         }
 
-        let mut reached = Outside { only_reads: outside.only_reads, named: outside.named.clone(), outputs: Vec::new() };
+        let mut reached = Outside {
+            only_reads: outside.only_reads,
+            named: outside.named.clone(),
+            has_private: outside.has_private,
+            walked: outside.walked.clone(),
+            outputs: Vec::new(),
+        };
         reached.named.extend(foreign.iter().map(|(name, _)| name.clone()));
         if !reach.refuses(&reached) {
             return Ok(None);
@@ -414,7 +420,15 @@ impl Sending<'_> {
             }
         }
 
-        Ok(if reach.refuses(&outside) { outside.named } else { Vec::new() })
+        if !reach.refuses(&outside) {
+            return Ok(Vec::new());
+        }
+
+        let mut paths = outside.named;
+        let walked = outside.walked.into_iter().filter(|folder| !paths.contains(folder)).collect::<Vec<_>>();
+        paths.extend(walked);
+
+        Ok(paths)
     }
 
     /// The line as it runs; none for a tool without a line.

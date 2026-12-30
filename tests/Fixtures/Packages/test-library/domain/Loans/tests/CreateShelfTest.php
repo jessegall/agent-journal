@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans\Tests;
+namespace Acme\TestLibrary\Loans\Tests;
 
+use Acme\TestLibrary\Loans\Http\LoanRows;
+use Acme\TestLibrary\Loans\LedgerOnShelfOpening;
+use Acme\TestLibrary\Loans\LoansDomain;
+use Acme\TestLibrary\Loans\Models\Loan;
+use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
+use Acme\TestLibrary\Shelves\Data\CreateShelfData;
+use Acme\TestLibrary\Shelves\Http\ShelfRowReader;
+use Acme\TestLibrary\Shelves\Http\ShelfRows;
+use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Domains\NavigationRow;
 use Override;
-use TestLibrary\Loans\Http\LoanRows;
-use TestLibrary\Loans\LedgerOnShelfOpening;
-use TestLibrary\Loans\LoansDomain;
-use TestLibrary\Loans\Models\Loan;
-use TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
-use TestLibrary\Shelves\Data\CreateShelfData;
-use TestLibrary\Shelves\Http\ShelfRowReader;
-use TestLibrary\Shelves\Http\ShelfRows;
-use TestLibrary\Shelves\ShelvesDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MigratesFixtures;

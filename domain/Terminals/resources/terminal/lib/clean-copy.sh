@@ -12,8 +12,16 @@ add_project_copy() {
     shift 3
     # The files are those of the commit the copy stands on, also when the branch it starts from moves meanwhile.
     git -C "$root" worktree add --no-checkout "$@" "$copy" "$start" || return 1
-    if clean=$(prepare_clean_copy "$root" "$(git -C "$copy" rev-parse HEAD)") && clone_into "$clean" "$copy"; then
-        return
+    if [ "$(ls -A "$copy")" != .git ]; then
+        printf '%s\n' 'Cannot make the separate copy: its folder is not empty.' >&2
+        return 1
+    fi
+    if clean=$(prepare_clean_copy "$root" "$(git -C "$copy" rev-parse HEAD)"); then
+        if clone_into "$clean" "$copy"; then
+            return
+        else
+            [ "$?" -ne 2 ] || return 1
+        fi
     fi
     # The folder is new and holds nothing of anybody.
     git -C "$copy" reset --quiet --hard
@@ -90,7 +98,25 @@ clone_into() {
         rm -rf -- "$clone"
         return 1
     fi
-    mv "$2/.git" "$clone/.git" && rmdir "$2" && mv "$clone" "$2" || return 1
+    if ! mv "$2/.git" "$clone/.git"; then
+        rm -rf -- "$clone"
+        return 1
+    fi
+    if ! rmdir "$2"; then
+        restore_copy_link "$clone" "$2"
+        printf '%s\n' 'Cannot make the separate copy: its folder is not empty.' >&2
+        return 2
+    fi
+    if ! mv "$clone" "$2"; then
+        mkdir "$2" && restore_copy_link "$clone" "$2" || return 2
+        return 1
+    fi
     git -C "$2" read-tree HEAD || return 1
     git -C "$2" status --short > /dev/null 2>&1 < /dev/null &
+}
+
+# Restores the worktree link before discarding a clone that could not take its place.
+restore_copy_link() {
+    mv "$1/.git" "$2/.git" || return 1
+    rm -rf -- "$1"
 }

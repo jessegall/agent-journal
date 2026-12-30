@@ -17,6 +17,9 @@ use UnhandledMatchError;
 /**
  * Every live value of a page is one value: what stands in it changes at the same moments. One whose parts change at
  * different moments has the browser load all of them for each, so it should be several values at the root of the page.
+ *
+ * A list is good as it is when the browser gets of it what changed: each item that did, whole, and of the others just the
+ * digest LeaveOutShownItems sends in their place. An item with over a thousand bytes that stayed the same is too big.
  */
 #[WalkerTest]
 final class PageValuePartsTest extends PageTestCase
@@ -168,13 +171,16 @@ final class PageValuePartsTest extends PageTestCase
     }
 
     /**
-     * The values known to be several in one. The list only gets shorter.
+     * The values known to be several in one, each with the reason why it stays one behind its name. The list only gets
+     * shorter.
      *
      * @return list<string>
      */
     private function knownValues(): array
     {
-        return file(__DIR__.'/Values/several-in-one.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        $lines = file(__DIR__.'/Values/several-in-one.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+
+        return array_map(static fn (string $line): string => Str::before($line, ': '), $lines);
     }
 
     /**
@@ -222,6 +228,12 @@ final class PageValuePartsTest extends PageTestCase
 
         foreach ($parents as $parent) {
             return self::ownerOf($parent->name(), $name);
+        }
+
+        foreach ($owner->allTraits() as $trait) {
+            if ($trait->hasProperty($prop)) {
+                return "{$trait->shortName()}.{$name}";
+            }
         }
 
         return "{$owner->shortName()}.{$name}";

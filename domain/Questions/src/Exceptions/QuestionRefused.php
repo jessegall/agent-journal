@@ -44,6 +44,14 @@ final class QuestionRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an answer of the agent above the one that asked while a user keeps such answers to themselves.
+     */
+    public static function forTheUser(int $number): self
+    {
+        return new self('question.for_the_user', __('questions.refused.for_the_user', ['number' => $number]));
+    }
+
+    /**
      * The refusal for calling a question answered without giving its answer.
      */
     public static function withoutAnswer(int $number): self

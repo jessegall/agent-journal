@@ -298,6 +298,9 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
         $updates = "{$folder}/storage/installation/reports";
 
+        // An installed journal has the password of the viewer of shared artifacts, which a reset keeps.
+        File::put("{$folder}/storage/installation/artifact-viewer-password", "a-password-of-the-viewer");
+
         file_put_contents("{$folder}/storage/installation/requests/factory-reset", "yes\n");
         file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
 

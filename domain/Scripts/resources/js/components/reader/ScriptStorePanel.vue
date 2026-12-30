@@ -2,6 +2,7 @@
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
 import ScriptStoreItem from "./ScriptStoreItem.vue";
+import type { PageActionData } from "@generated/types/core";
 import type { ScriptStorePanelData } from "@generated/types/scripts";
 
 /**
@@ -13,6 +14,7 @@ import type { ScriptStorePanelData } from "@generated/types/scripts";
 
 defineProps<{
     store: ScriptStorePanelData;
+    clearStore: PageActionData;
 }>();
 
 defineOptions({
@@ -30,7 +32,7 @@ defineOptions({
         </template>
         <p v-if="store.moreLine" class="px-4 pb-3 text-small text-text-3" data-script-store-more>{{ store.moreLine }}</p>
         <CaptionBar caption="" edge="bottom">
-            <PageActionButton :action="store.clear" data-script-store-clear />
+            <PageActionButton :action="clearStore" data-script-store-clear />
         </CaptionBar>
     </section>
 </template>

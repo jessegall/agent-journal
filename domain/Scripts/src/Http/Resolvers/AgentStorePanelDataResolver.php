@@ -33,15 +33,6 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
-    {
-        return __('scripts.agent_store_panel.title');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected function emptyLine(): string
     {
         return __('scripts.agent_store_panel.empty_line');

@@ -82,12 +82,8 @@ final readonly class ChatDraftsResolver implements PageResolver, PlacedResolver
      */
     private function fieldsOf(Collection $drafts): array
     {
-        $fields = [];
+        $found = array_values($this->drafts->findEach($drafts));
 
-        foreach ($drafts as $draft) {
-            $fields[] = $this->drafts->dataOf($draft)->inChat();
-        }
-
-        return $fields;
+        return array_map(static fn (AutomationDraftData $draft): AutomationDraftData => $draft->inChat(), $found);
     }
 }

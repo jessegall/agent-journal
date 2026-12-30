@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
@@ -39,6 +40,7 @@ final readonly class DisplayDelivery implements Contracts\DisplayDelivery
             $this->log->warning('Display delivery failed', [
                 'class' => $class,
                 'failure' => $failure::class,
+                RecordSystemLogEntryData::COULD_NOT_WORK => true,
             ]);
         }
     }

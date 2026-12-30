@@ -4,6 +4,11 @@
 # How many dumps stay.
 DUMPS_KEPT=5
 
+# The tables of shared links. Every dump has them without their rows, so a copy of the database never holds a link that
+# opens.
+DUMP_WITHOUT_LINKS="--exclude-table-data=public.artifact_links --exclude-table-data=public.artifact_link_lease \
+--exclude-table-data=public.artifact_releases --exclude-table-data=public.artifact_release_screens"
+
 # Packs the dump; one that cannot be packed stays as it is, as the update goes on with either.
 pack_dump() {
     gzip -f -- "$1" 2> /dev/null || [ -f "$1" ]
@@ -25,6 +30,31 @@ add_hooks_user() {
     ask_postgres_in "${3:-}" "$1" "DO \$\$ BEGIN CREATE ROLE \"$2_hooks\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
 }
 
+# Makes the two users of the viewer of shared artifacts where they are missing, as a dump holds what they may do and
+# own.
+add_viewer_users() {
+    local role made
+    for role in artifact_viewer_owner artifact_viewer; do
+        made="DO \$\$ BEGIN CREATE ROLE $role; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
+        ask_postgres_in "${2:-}" "$1" "$made" || return 1
+    done
+}
+
+# The statements that leave a restored database without any link, also when its dump still held some, and with a lease
+# that ran out.
+print_link_clearing() {
+    cat << 'SQL'
+DO $$ BEGIN
+    IF to_regclass('public.artifact_link_lease') IS NOT NULL THEN
+        TRUNCATE public.artifact_link_lease, public.artifact_release_screens, public.artifact_releases,
+            public.artifact_links;
+        INSERT INTO public.artifact_link_lease (id, leased_until, revision, created_at, updated_at)
+            VALUES ('journal', now() - interval '1 second', 1, now(), now());
+    END IF;
+END $$;
+SQL
+}
+
 # Puts the database back as the dump holds it. The dump is read into a database of its own first, which then takes the
 # place of the one that runs, so a dump that cannot be read changes nothing. What the update made stays as <name>_failed.
 #   restore_dump <dump> <user> <database>
@@ -34,7 +64,10 @@ restore_dump() {
     ask_postgres "$user" "DROP DATABASE IF EXISTS \"${database}_restored\"" \
         "CREATE DATABASE \"${database}_restored\" TEMPLATE template0" || return 1
     add_hooks_user "$user" "$database" || return 1
+    add_viewer_users "$user" || return 1
     print_dump "$dump" | docker compose exec -T postgres \
+        psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d "${database}_restored" > /dev/null || return 1
+    print_link_clearing | docker compose exec -T postgres \
         psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d "${database}_restored" > /dev/null || return 1
     ask_postgres "$user" "ALTER DATABASE \"$database\" ALLOW_CONNECTIONS false" \
         "SELECT pg_terminate_backend(pid, 10000) FROM pg_stat_activity WHERE datname = '$database'" \

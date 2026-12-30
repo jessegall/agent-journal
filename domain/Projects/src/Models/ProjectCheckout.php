@@ -289,6 +289,10 @@ final class ProjectCheckout extends RootModel
      */
     public function fail(Project $project): void
     {
+        if (! $this->isActive()) {
+            return;
+        }
+
         $this->status = ProjectCheckoutStatus::Failed;
 
         $this->save();
@@ -404,6 +408,18 @@ final class ProjectCheckout extends RootModel
     public function isOwnCopy(): bool
     {
         return $this->mode->isNot(FolderMode::ProjectFolder) && $this->shared_from_id->isEmpty();
+    }
+
+    /**
+     * Whether this ended worktree has files and no checkout still uses its storage.
+     */
+    public function isUnusedWorktree(): bool
+    {
+        return $this->mode->is(FolderMode::Worktree)
+            && $this->isOwnCopy()
+            && $this->wasPrepared()
+            && ! $this->isActive()
+            && ! $this->storage->hasActiveCheckouts();
     }
 
     /**

@@ -290,6 +290,12 @@ end_chat_run() {
     local origin stopped=''
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
     [ -z "$1" ] || IFS= read -r stopped 2>/dev/null < "$1/stopped-processes" || :
+    if [ -n "${2:-}" ]; then
+        send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --retry 999999 --retry-delay 2 --retry-connrefused \
+            --data-urlencode "failure=$2" --data-urlencode "stoppedProcesses=$stopped" --output /dev/null \
+            "$origin/terminal/sessions/end"
+        return
+    fi
     send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --data-urlencode "failure=${2:-}" \
         --data-urlencode "stoppedProcesses=$stopped" --output /dev/null \
         "$origin/terminal/sessions/end"

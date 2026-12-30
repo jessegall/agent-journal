@@ -32,12 +32,14 @@ use App\Engine\Sessions\Dto\CreateDriverRunData;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunFolderFound;
+use App\Engine\Sessions\Events\DriverRunModelReported;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
@@ -96,6 +98,7 @@ use Override;
  * @property ClearableOption<int> $context_window
  * @property ClearableOption<string> $execution_host
  * @property bool $has_failed
+ * @property ClearableOption<string> $reported_model
  * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
  * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -208,6 +211,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
      * @column context_window \App\Engine\Options\ClearableOption<int>
+     * @column reported_model \App\Engine\Options\ClearableOption<string>
      * @column added_subjects list<string>
      *
      * @return array<string, string>
@@ -235,6 +239,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'native_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
             'context_window' => ClearableOption::class,
+            'reported_model' => ClearableOption::class,
             'execution_host' => ClearableOption::class,
         ];
     }
@@ -317,9 +322,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      *
      * @param  RecordFileChangesData  $data
      * @param  Option<string>  $nativeKey
+     * @param  Option<GitMove>  $gitMove
      */
-    public function recordFileChanges(RecordFileChangesData $data, Option $nativeKey = new None()): void
-    {
+    public function recordFileChanges(
+        RecordFileChangesData $data,
+        Option $nativeKey = new None(),
+        Option $gitMove = new None(),
+    ): void {
         if ($data->changes === []) {
             return;
         }
@@ -332,7 +341,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $recorded = new Collection();
 
         foreach ($data->changes as $change) {
-            $values = CreateDriverRunFileChangeData::of($change, $nativeKey);
+            $values = CreateDriverRunFileChangeData::of($change, $nativeKey, $gitMove);
             $key = $data->call->map($files->callPathKey(?, $change->path));
 
             if ($key->isEmpty()) {
@@ -386,6 +395,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             if ($nativeKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
                 $this->context_window = $this->contextWindowAfter($call);
+
+                foreach ($call->runningModel() as $model) {
+                    $this->takeModel($model);
+                }
 
                 foreach ($this->foundFolderIn($call) as $folder) {
                     $this->working_folder = new Some($folder);
@@ -571,6 +584,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         foreach ($requests->limit(1)->get() as $request) {
             $request->refuse($data);
         }
+    }
+
+    /**
+     * Keeps the model the driver says the run works on, and raises it when it is another one than before.
+     */
+    public function reportModel(string $model): void
+    {
+        $this->takeModel($model);
+
+        $this->save();
     }
 
     /**
@@ -1362,6 +1385,20 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         }
 
         return $call->reportedWindow()->orElse($this->context_window);
+    }
+
+    /**
+     * Takes the model as the one the run works on, and raises it when it is another one; the caller saves.
+     */
+    private function takeModel(string $model): void
+    {
+        if ($this->reported_model->isSameAs(new Some($model))) {
+            return;
+        }
+
+        $this->reported_model = new Some($model);
+
+        $this->raise(new DriverRunModelReported($this->id, $this->actor_id, $model));
     }
 
     /**

@@ -7,6 +7,7 @@ import Select from "@components/form/Select.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
+import { partsOf, shownRecordOf, type RecordParts } from "@components/reader/shownRecord";
 import { format } from "@generated/routes/scripts";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { pageComponent } from "@layouts/pageComponents";
@@ -29,7 +30,9 @@ import EmptyScript from "./EmptyScript.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ScriptCompilationPage, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
+const props = defineProps<
+    RecordParts & Pick<ScriptCompilationPage, "reader" | "vocabulary" | "script" | "compilation" | "panel">
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -86,6 +89,7 @@ const { isSaving, isChanged, isKeptHere, offeredText, taken, takeOver } = copy;
 
 // ----------[ Computed ]----------
 
+const record = computed(() => shownRecordOf(props.reader, props));
 const problemCount = computed(() => problems.value.length);
 const scheme = computed(() => colorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
@@ -155,7 +159,7 @@ async function goToLine(line: number): Promise<void> {
 </script>
 
 <template>
-    <RecordReader :reader="reader" fills>
+    <RecordReader :reader="reader" v-bind="partsOf(props)" fills>
         <template #headerActions>
             <ScriptStatus :problem-count="problemCount" :is-kept-here="isKeptHere" :is-changed="isChanged" />
             <PrimaryButton
@@ -189,7 +193,7 @@ async function goToLine(line: number): Promise<void> {
                         size="small"
                         data-script-colours
                     />
-                    <RecordActions :reader="reader" has-page-primary>
+                    <RecordActions :reader="record" has-page-primary>
                         <SecondaryButton size="small" :pending="isFormatting" data-script-format @click="formatText">
                             {{ translate("scripts.frontend.reader.format") }}
                         </SecondaryButton>

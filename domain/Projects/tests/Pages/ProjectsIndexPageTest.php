@@ -93,13 +93,13 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.empty.title', __('projects.empty_notice.title'))
             ->where(
-                'landing.ways',
+                'landingCards',
                 fn (Collection $ways): bool => $ways->contains(
                     'action.dialog.key',
                     DialogReferenceData::to(FolderProjectDialog::class)->key,
                 ),
             )
-            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)
+            ->where('landingCards.0.action.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)
             ->where('landing.sections', [])
             ->where('frame.actions.menu.actions.0.href', route('projects.unused-files')));
     }

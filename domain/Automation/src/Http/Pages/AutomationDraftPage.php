@@ -16,6 +16,7 @@ use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Events\AutomationDraftsEvent;
 use Domain\Automation\Http\Requests\AutomationDraftRequest;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
@@ -104,6 +105,7 @@ final class AutomationDraftPage extends PageObject implements Screen
 
         return [
             DataResolver::broadcastNameAt(AutomationDraftEvent::class, RecordReference::of($draft)),
+            DataResolver::broadcastNameAt(AutomationDraftsEvent::class, RecordReference::of($draft)),
             DataResolver::broadcastNameAt(DriverRunShownEvent::class, $draft->homeReference()),
         ];
     }

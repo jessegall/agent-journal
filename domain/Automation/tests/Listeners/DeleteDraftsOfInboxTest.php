@@ -13,11 +13,13 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DeleteDraftsOfInbox::class)]
 final class DeleteDraftsOfInboxTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use MakesAutomations;
     use MakesDrafts;
     use UsesAutomationTools;
@@ -26,11 +28,16 @@ final class DeleteDraftsOfInboxTest extends EngineTestCase
     {
         [, $home, $user] = $this->workingHome();
 
-        $this->draftIn(RecordReference::to(Inbox::class, $home)->toText());
+        foreach (range(1, 3) as $ignored) {
+            $this->draftIn(RecordReference::to(Inbox::class, $home)->toText());
+        }
 
         $kept = $this->draftIn(RecordReference::to(Inbox::class, $this->chatOf($user))->toText());
 
-        $this->dispatch(new DeleteInboxCommand($home));
+        $queries = $this->queriesOn('automation_drafts', fn (): mixed => $this->dispatch(new DeleteInboxCommand($home)));
+        $deletes = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'delete'));
+
+        $this->assertCount(1, $deletes);
 
         $this->assertSame([$kept->id], AutomationDraft::query()->pluck('id')->all());
     }

@@ -19,6 +19,6 @@ final class AutomationLandingData extends ListLandingData
     {
         $component = PageComponentData::ofPage(self::class, 'components/start/StartLanding');
 
-        parent::__construct(Optional::create(), [], [], $component);
+        parent::__construct(Optional::create(), [], $component);
     }
 }

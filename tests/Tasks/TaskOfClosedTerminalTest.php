@@ -34,12 +34,12 @@ final class TaskOfClosedTerminalTest extends EngineTestCase
 
         $this->dispatch(new RecordActorPresenceCommand($chat->agent_actor_id));
 
-        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->missing('reader.subtitle'));
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->missing('recordAdditions.subtitle'));
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.subtitle', 'Waiting for its terminal'));
+            ->where('recordAdditions.subtitle', 'Waiting for its terminal'));
     }
 
     /**

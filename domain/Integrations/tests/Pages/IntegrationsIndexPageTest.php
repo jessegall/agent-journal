@@ -85,16 +85,16 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddIntegrationDialog::class)->key)
             ->missing('frame.actions.options')
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
-            ->where('landing.ways.0.title', __('integrations.label'))
-            ->where('landing.ways.0.line', __('integrations.provider.github.line'))
-            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key));
+            ->where('landingCards.0.title', __('integrations.label'))
+            ->where('landingCards.0.line', __('integrations.provider.github.line'))
+            ->where('landingCards.0.action.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key));
     }
 
     public function test_the_landing_page_offers_the_same_as_the_add_integration_dialog(): void
     {
         $this->actor();
 
-        $cards = $this->get(route('integrations.index'))->inertiaProps('landing.ways');
+        $cards = $this->get(route('integrations.index'))->inertiaProps('landingCards');
         $offered = array_map(
             static fn (array $card): array => [$card['title'], $card['line'], $card['icon'], $card['action']['dialog']],
             $cards,
@@ -119,12 +119,12 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 6)
-            ->where('landing.ways.1.title', GitlabVersionControl::NAME)
-            ->where('landing.ways.2.title', __('integrations.git_server.name'))
-            ->where('landing.ways.3.title', __('integrations.sentry.name'))
-            ->where('landing.ways.4.title', IntegrationSource::OpenApi->label())
-            ->where('landing.ways.5.title', IntegrationSource::Mcp->label())
+            ->has('landingCards', 6)
+            ->where('landingCards.1.title', GitlabVersionControl::NAME)
+            ->where('landingCards.2.title', __('integrations.git_server.name'))
+            ->where('landingCards.3.title', __('integrations.sentry.name'))
+            ->where('landingCards.4.title', IntegrationSource::OpenApi->label())
+            ->where('landingCards.5.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

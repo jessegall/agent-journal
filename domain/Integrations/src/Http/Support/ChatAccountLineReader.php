@@ -32,6 +32,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the accounts of a chat as rows: each of the viewer with what they can set, and those of others that are on.
@@ -60,14 +61,18 @@ final readonly class ChatAccountLineReader
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
 
-        return IntegrationAccount::query()
+        $accounts = IntegrationAccount::query()
             ->forOwners($memberIds)
             ->loadingDescribedService()
             ->orderBy('number')
             ->get()
-            ->filter(static fn (IntegrationAccount $account): bool => $account->isForAgents())
-            ->filter(fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)
-                || $this->accessOf($account, $chatId)->isNot(ChatAccountAccess::Off))
+            ->filter(static fn (IntegrationAccount $account): bool => $account->isForAgents());
+
+        $accesses = $this->accessesOf($accounts, $chatId);
+
+        return $accounts
+            ->filter(static fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)
+                || $accesses[$account->id]->isNot(ChatAccountAccess::Off))
             ->sortBy(static fn (IntegrationAccount $account): int => $account->isOwnedBy($viewer) ? 0 : 1)
             ->values()
             ->all();
@@ -78,7 +83,26 @@ final readonly class ChatAccountLineReader
      */
     public function accessOf(IntegrationAccount $account, string $chatId): ChatAccountAccess
     {
-        return $this->chatAccounts->accessIn($chatId, $account);
+        return $this->accessesOf(new Collection([$account]), $chatId)[$account->id];
+    }
+
+    /**
+     * What the agents of the chat may do with each of the accounts, read once for all parts of a page.
+     *
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  string  $chatId
+     * @return array<string, ChatAccountAccess>
+     */
+    private function accessesOf(Collection $accounts, string $chatId): array
+    {
+        $byId = $accounts->keyBy('id');
+        $accountIds = $accounts->map(static fn (IntegrationAccount $account): string => $account->id);
+
+        return $this->page->rememberEach(
+            self::class.$chatId,
+            $accountIds->values()->all(),
+            fn (array $ids): array => $this->chatAccounts->accessesIn($chatId, $byId->only($ids)->values()),
+        );
     }
 
     /**

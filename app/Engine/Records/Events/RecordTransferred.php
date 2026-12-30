@@ -7,7 +7,7 @@ namespace App\Engine\Records\Events;
 /**
  * A record went from one actor to another.
  */
-final readonly class RecordTransferred implements RecordShareEvent
+final readonly class RecordTransferred implements RecordShareEvent, RecordTransferEvent
 {
     public function __construct(
         public string $transferId,

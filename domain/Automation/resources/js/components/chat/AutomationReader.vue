@@ -7,7 +7,11 @@ import DriverIcon from "@components/icon/DriverIcon.vue";
 import Icon from "@components/icon/Icon.vue";
 import Reader from "@components/reader/Reader.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
-import type { AutomationHistoryData, ChatAutomationReaderData } from "@generated/types/automation";
+import type {
+    AutomationHistoryData,
+    ChatAutomationHomeData,
+    ChatAutomationReaderData,
+} from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import { useAutomationChange } from "../../composables/useAutomationChange";
@@ -27,6 +31,7 @@ import WrittenValue from "../page/WrittenValue.vue";
 
 const props = defineProps<{
     automationReader: ChatAutomationReaderData;
+    automationHome: ChatAutomationHomeData;
     automationHistory: AutomationHistoryData;
 }>();
 
@@ -42,7 +47,7 @@ const { change, errors, isSaving } = useAutomationChange(() => props.automationR
 // ----------[ Computed ]----------
 
 const automation = computed(() => props.automationReader.automation);
-const canChange = computed(() => props.automationReader.automations.canChange && !automation.value.restricted);
+const canChange = computed(() => props.automationReader.canChange && !automation.value.restricted);
 const run = computed(() => automation.value.check?.run ?? props.automationHistory.runNow);
 
 // ----------[ Methods ]----------
@@ -57,12 +62,12 @@ function flip(): void {
         <template #header>
             <RecordHeader
                 :title="automation.title"
-                :meta="automationReader.readerLabel"
+                :meta="automationHome.readerLabel"
                 icon="bolt"
                 title-on-page="seen"
             >
                 <template #menu>
-                    <AutomationMenu :automation-reader="automationReader" />
+                    <AutomationMenu :automation-reader="automationReader" :automation-home="automationHome" />
                 </template>
                 <template v-if="run && !automation.restricted">
                     <PageActionButton :action="run" size="touch" data-run-now />
@@ -86,7 +91,7 @@ function flip(): void {
                         :key="automation.id"
                         :value="automation.title"
                         :label="translate('automation.frontend.chat.name')"
-                        :maxlength="automationReader.limits.title"
+                        :maxlength="automationHome.limits.title"
                         is-required
                         class="-mx-1.5 w-[calc(100%+12px)] rounded-control px-1.5 hover:bg-hover focus:bg-hover"
                         data-automation-name
@@ -97,17 +102,17 @@ function flip(): void {
                 <template v-else>{{ automation.title }}</template>
             </h1>
             <p class="m-0 mt-1 flex items-center gap-1.5 text-field text-text-3">
-                <template v-if="automationReader.chatMark">
-                    <DriverIcon :mark="automationReader.chatMark" :size="12" />
+                <template v-if="automationHome.chatMark">
+                    <DriverIcon :mark="automationHome.chatMark" :size="12" />
                 </template>
                 <template v-else>
                     <Icon name="speech" :size="13" />
                 </template>
-                <Link :href="automationReader.openChat.href ?? ''" class="text-text-3 hover:text-text">
-                    {{ automationReader.chat }}
+                <Link :href="automationHome.openChat.href ?? ''" class="text-text-3 hover:text-text">
+                    {{ automationHome.chat }}
                 </Link>
                 <span>·</span>
-                {{ automationReader.maker }}
+                {{ automationHome.maker }}
             </p>
             <template v-if="automation.approve || automation.decline">
                 <div class="mt-3.5 flex gap-2">
@@ -128,7 +133,7 @@ function flip(): void {
                 <AutomationFacts
                     :key="automation.id"
                     :automation="automation"
-                    :place="automationReader.automations.place"
+                    :place="automationHome.place"
                     :can-change="canChange"
                     :errors="errors"
                     :is-saving="isSaving"

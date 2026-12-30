@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Hooks;
 use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Data\UsedMemoryData;
+use App\Engine\Shell\ProcessWaitRecorder;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Requests\ShellSegmentOutputRequest;
 use Illuminate\Http\Response;
@@ -28,7 +29,11 @@ final readonly class ShellSegmentOutputController
      */
     private const string SIZE_HEADER = 'Journal-Output-Size';
 
-    public function __construct(private ShellSegmentCache $segments, private TerminalProcessReports $reports) {}
+    public function __construct(
+        private ShellSegmentCache $segments,
+        private TerminalProcessReports $reports,
+        private ProcessWaitRecorder $waits,
+    ) {}
 
     /**
      * Keeps the end of what a background process on a user's machine printed, and the most memory it held, sent with
@@ -49,6 +54,8 @@ final readonly class ShellSegmentOutputController
         foreach (UsedMemoryData::fromReport((string) $request->header(self::MEMORY_HEADER)) as $memory) {
             $this->reports->keepMemory($segment, $memory);
         }
+
+        $this->waits->recordFrom($segment, $request->getContent());
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

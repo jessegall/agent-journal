@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,7 +28,6 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
@@ -74,14 +74,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
         Actor $actor,
         DispatchAgentData $data,
     ): DispatchedAgentData {
-        $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
-        $parent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
+        $origin = Option::when(
+            ! $command->usesRunHistory,
+            fn (): RunOrigin => $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun()),
+        );
+        $parentsFilters = AgentFilters::forActors($actor->actorId());
+        $parent = $this->agents->findFirst($parentsFilters)->getOrThrow(DelegationRefused::parentUnavailable());
 
         foreach ($this->permission->refusalFor($actor->actorId()) as $reason) {
             throw DelegationRefused::byProfile($reason);
         }
 
-        $request = DispatchRequest::of($origin, $command->profileId, $data);
+        $request = $origin
+            ->map(
+                static fn (RunOrigin $live): DispatchRequest => DispatchRequest::of($live, $command->profileId, $data),
+            )
+            ->getOrCall(static fn (): DispatchRequest => DispatchRequest::forParent($command->profileId, $data));
         $filters = AssignmentFilters::ofRequest($actor->actorId(), $request->requestDigest);
 
         foreach ($this->agents->findAssignments($filters) as $assignment) {
@@ -92,12 +100,18 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($assignment, $parent);
         }
 
+        $run = $origin->map($this->activeRunOf(...))->getOrCall(
+            fn (): Option => new Some($this->parentRun($parent)),
+        );
+        $place = $origin->getOrCall(fn (): RunOrigin => $run->get()->origin());
+
         return $this->dispatchNew(
             $data,
             $profile,
             $parent,
-            $origin,
+            $place,
             $request,
+            $run,
         );
     }
 
@@ -120,6 +134,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * The receipt of a new child agent on the profile, with its work as the first message and a checkout of the
      * project.
+     *
+     * @param  DispatchAgentData  $data
+     * @param  ProfileContract  $profile
+     * @param  AgentContract  $parent
+     * @param  RunOrigin  $origin
+     * @param  DispatchRequest  $request
+     * @param  Option<DriverRunContract>  $run
+     * @return DispatchedAgentData
      */
     private function dispatchNew(
         DispatchAgentData $data,
@@ -127,6 +149,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         RunOrigin $origin,
         DispatchRequest $request,
+        Option $run,
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
         $texts = self::textsOf($extensions, $data, $parent);
@@ -139,8 +162,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $data->modelChoice(),
             $data->effortChoice(),
         );
-
-        $run = $this->activeRunOf($origin);
 
         // The run of the driver itself, for an agent that runs in the driver of another: only that one has a machine and
         // a folder.
@@ -178,7 +199,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $child->id,
             $conversation->inbox->id,
             implode("\n\n", [$data->work, ...$texts]),
-            $request->subject,
+            $origin->subject,
             $request->requestDigest,
             $request->inputDigest,
             $started->driver->key(),
@@ -287,5 +308,18 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped();
 
         return $this->runs->findFirst($filters->withMachineRun());
+    }
+
+    /**
+     * The parent's open run when available, or its last run with the machine and checkout it used.
+     */
+    private function parentRun(AgentContract $parent): DriverRunContract
+    {
+        $historyFilters = DriverRunFilters::byActors($parent->actorId)->withMachineRun();
+        $openFilters = $historyFilters->open()->unstopped();
+
+        return $this->runs->findFirst($openFilters)->getOrCall(
+            fn (): DriverRunContract => $this->runs->findFirst($historyFilters)->getOrThrow(DelegationRefused::noRunHistory()),
+        );
     }
 }

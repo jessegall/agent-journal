@@ -12,7 +12,9 @@ spec:
     metadata:
       labels: {journal-role: {{ $name }}}
       {{- if eq $name "web" }}
-      annotations: {journal-front: {{ $.Files.Get "files/Caddyfile" | sha256sum }}}
+      annotations:
+        journal-front: {{ $.Files.Get "files/Caddyfile" | sha256sum }}
+        journal-viewer-link: {{ $.Files.Get "files/ViewerLinkCaddyfile" | sha256sum }}
       {{- end }}
     spec:
       {{- include "journal.pod" $ | nindent 6 }}
@@ -30,6 +32,9 @@ spec:
         - {name: front, configMap: {name: journal-front}}
         - {name: installation-data, persistentVolumeClaim: {claimName: installation-data-journal-0}}
         - {name: signals-config, secret: {secretName: journal-signals, items: [{key: signals.conf, path: signals.conf}]}}
+        - {name: viewer-socket, emptyDir: {}}
+        - {name: viewer-keys, secret: {secretName: journal-viewer-link}}
+        - {name: viewer-link, configMap: {name: journal-viewer}}
       {{- else }}
       volumes:
         - {name: start, configMap: {name: journal-start}}
@@ -44,6 +49,8 @@ spec:
             - {name: JOURNAL_AUTHORITY, value: {{ include "journal.authority" $ | quote }}}
             - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
             - {name: JOURNAL_REDIRECTED_SCHEME, value: {{ ternary "http" "none" (ne $.Values.ingress.host "") | quote }}}
+            # Whether the addresses of shared artifacts answer at all.
+            - {name: JOURNAL_ARTIFACT_VIEWER, value: {{ $.Values.artifactViewer | quote }}}
           ports: [{containerPort: 54700}, {containerPort: 54707}, {containerPort: 54708}]
           resources: {{ $.Values.resources.web | toJson }}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
@@ -52,6 +59,18 @@ spec:
           volumeMounts:
             - {name: front, mountPath: /etc/caddy, readOnly: true}
             - {name: installation-data, subPath: tunnel-switch, mountPath: /tunnel-switch, readOnly: true}
+            - {name: viewer-socket, mountPath: /run/artifact-viewer, readOnly: true}
+        # Sends the views on to the viewer's pod, with the certificate that alone is let in there.
+        - name: viewer-link
+          image: {{ $.Values.images.web | quote }}
+          imagePullPolicy: {{ $.Values.pullPolicy }}
+          command: ["caddy", "run", "--config", "/etc/viewer/LinkCaddyfile", "--adapter", "caddyfile"]
+          resources: {{ $.Values.resources.viewerDoor | toJson }}
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          volumeMounts:
+            - {name: viewer-socket, mountPath: /run/artifact-viewer}
+            - {name: viewer-keys, mountPath: /run/viewer-tls, readOnly: true}
+            - {name: viewer-link, mountPath: /etc/viewer, readOnly: true}
         # Holds only the signals of agents' commands, in memory: agents may add one, the listener reads and removes them.
         - name: signals
           image: {{ $.Values.images.redis | quote }}

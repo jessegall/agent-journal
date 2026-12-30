@@ -1,5 +1,9 @@
 [
     {
+        "arguments": ["compose", "exec", "-T", "postgres", "psql", "-q", "-X", "-v", "ON_ERROR_STOP=1", "-U", "journal", "-d", "postgres"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
         "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--wait", "--wait-timeout", "60", "--no-deps", "--no-recreate", "--scale", "app=2", "app"],
         "output": "", "error": "", "exit": 0
     },
@@ -29,7 +33,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["compose", "exec", "-T", "postgres", "sh", "-c", "pg_dump --username \"$POSTGRES_USER\" --dbname \"$POSTGRES_DB\""],
+        "arguments": ["compose", "exec", "-T", "postgres", "sh", "-c", "pg_dump --username \"$POSTGRES_USER\" --dbname \"$POSTGRES_DB\" \"$@\"", "sh", "--exclude-table-data=public.artifact_links", "--exclude-table-data=public.artifact_link_lease", "--exclude-table-data=public.artifact_releases", "--exclude-table-data=public.artifact_release_screens"],
         "output": "a dump of the database\n", "error": "", "exit": 0
     },
     {

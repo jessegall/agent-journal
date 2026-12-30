@@ -16,6 +16,8 @@ use Domain\Automation\Events\AutomationDraftChanged;
 use Domain\Automation\Events\AutomationDraftCreated;
 use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Events\AutomationDraftsDeleted;
+use Domain\Automation\Events\AutomationDraftsEvent;
 use Domain\Automation\Events\AutomationDraftTried;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Resources\AutomationDraftResource;
@@ -60,7 +62,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('automation_drafts')]
-#[ReloadSignal(AutomationDraftEvent::class)]
+#[ReloadSignal(AutomationDraftEvent::class, AutomationDraftsEvent::class)]
 final class AutomationDraft extends RootModel implements ApiRecordProvider
 {
     use BelongsToOneActor;
@@ -214,6 +216,20 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         $this->raise(new AutomationDraftDeleted($this->id, $this->place));
 
         return $deleted;
+    }
+
+    /**
+     * Deletes every draft of the place at once.
+     */
+    public static function deleteIn(string $place): void
+    {
+        $drafts = self::query()->where('place', $place);
+        $draftIds = $drafts->clone()->textsOf('id');
+        $first = $drafts->clone()->first();
+
+        $drafts->delete();
+
+        $first?->raise(new AutomationDraftsDeleted($draftIds, $place));
     }
 
     // ----------[ Getters ]----------

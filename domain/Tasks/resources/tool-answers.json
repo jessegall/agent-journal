@@ -658,6 +658,12 @@
                 },
                 "endedAt": {
                     "type": "string"
+                },
+                "blockedReason": {
+                    "type": "string"
+                },
+                "waitingSince": {
+                    "type": "string"
                 }
             },
             "required": [
@@ -672,8 +678,7 @@
                 "holderRevision",
                 "holding",
                 "place",
-                "opensWhen",
-                "endedAt"
+                "opensWhen"
             ]
         }
     }

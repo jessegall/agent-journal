@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
@@ -508,7 +509,7 @@ final class DomainRegistry
             return true;
         }
 
-        $this->log->warning("The domain {$class} is listed but its code is gone; the journal starts without it.");
+        $this->log->warning("The domain {$class} is listed but its code is gone; the journal starts without it.", [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
 
         return false;
     }

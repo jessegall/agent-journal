@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Filters;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Http\Filters\Contracts\ListFilter;
+use App\Http\Support\ListPageAddress;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
@@ -20,6 +22,16 @@ enum SystemLogFilter: string implements ListFilter
     case All = 'all';
     case Errors = 'errors';
     case Warnings = 'warnings';
+
+    /**
+     * The filter the address names, or the one that shows everything.
+     */
+    public static function chosenAt(ListPageAddress $list): self
+    {
+        return $list->filterValue()
+            ->flatMap(static fn (string $value): Option => Option::fromValue(self::tryFrom($value)))
+            ->getOrElse(self::All);
+    }
 
     #[Override]
     public function label(): string

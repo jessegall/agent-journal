@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Git\RepositoryAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
@@ -42,8 +43,8 @@ final class AnswerOpenedRepositoriesTest extends EngineTestCase
         $this->setIn($this->chatId, ChatAccountAccess::Chosen);
 
         foreach (['acme/shop', 'acme/tools'] as $name) {
-            $waiting = RequestedRepositoryData::waiting(RepositoryAddress::on('github.com', $name)->get(), true);
-            $command = new CreateRepositoryRequestCommand($this->account->id, $this->chatId, $waiting);
+            $repository = RequestedRepositoryData::waiting(RepositoryAddress::on('github.com', $name)->get(), true);
+            $command = new CreateRepositoryRequestCommand($this->account->id, $this->chatId, $repository);
 
             $this->asActor($this->agent, fn () => $this->dispatch($command));
         }
@@ -61,6 +62,24 @@ final class AnswerOpenedRepositoriesTest extends EngineTestCase
         $this->assertStringContainsString('acme/tools', $said->body);
     }
 
+    public function test_the_requests_of_several_agents_are_answered_in_one_message(): void
+    {
+        $repository = RequestedRepositoryData::waiting(RepositoryAddress::on('github.com', 'acme/site')->get(), true);
+        $command = new CreateRepositoryRequestCommand($this->account->id, $this->chatId, $repository);
+
+        $this->asActor($this->agentActor(), fn () => $this->dispatch($command));
+
+        $before = count($this->saidInChat());
+
+        $this->setIn($this->chatId, ChatAccountAccess::All);
+
+        $said = $this->saidInChat();
+
+        $this->assertCount($before + 1, $said);
+        $this->assertStringContainsString('acme/shop', $said[$before]);
+        $this->assertStringContainsString('acme/site', $said[$before]);
+    }
+
     public function test_a_repository_put_on_the_list_by_hand_is_answered_and_the_other_goes_on_waiting(): void
     {
         $this->listIn($this->chatId, 'acme/shop');
@@ -69,5 +88,17 @@ final class AnswerOpenedRepositoriesTest extends EngineTestCase
 
         $this->assertTrue($request->isWaiting());
         $this->assertSame(['acme/tools'], array_column($request->waitingRepositories(), 'repository'));
+    }
+
+    /**
+     * The words of the messages in the chat, the oldest first.
+     *
+     * @return list<string>
+     */
+    private function saidInChat(): array
+    {
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(20));
+
+        return $messages->map(static fn (MessageContract $message): string => $message->body)->values()->all();
     }
 }

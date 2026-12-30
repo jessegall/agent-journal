@@ -487,6 +487,8 @@ readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
 readonly nativeKey: string | null,
+readonly gitMoveType: GitMoveType | null,
+readonly gitMoveCall: string | null,
 };
 export type CreateDriverRunHookCallData = {
 readonly id?: string,
@@ -856,6 +858,8 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly nativeKey: string | null,
 readonly callPathKey: string | null,
+readonly gitMoveType: GitMoveType | null,
+readonly gitMoveCall: string | null,
 readonly root: DriverRunResource | null,
 };
 export type DriverRunHookCallResource = {
@@ -901,6 +905,7 @@ readonly addedSubjects: string[],
 readonly contextWindow: number | null,
 readonly executionHost: string | null,
 readonly hasFailed: boolean,
+readonly reportedModel: string | null,
 readonly awaitingNativeRequests: DriverRunHookCallResource[] | null,
 readonly fileChanges: DriverRunFileChangeResource[] | null,
 readonly fileChangesInOrder: DriverRunFileChangeResource[] | null,
@@ -948,8 +953,18 @@ readonly saveHref: string | null,
 readonly pill: ReaderPillData | null,
 };
 export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch' | 'pill';
+export type EditorFieldsData = {
+titlePlaceholder: string,
+bodyPlaceholder: string,
+readonly titleLimit: number | null,
+readonly filesHref: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly placeholders: Record<string, string>,
+readonly isTitleFixed: boolean,
+};
 export type EditorPageLayout = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -961,26 +976,19 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type EditorTextData = {
-titlePlaceholder: string,
-bodyPlaceholder: string,
 readonly key: string,
 readonly title: string,
 readonly shownTitle: string,
 readonly titleName: string,
-readonly titleLimit: number | null,
 readonly body: string,
 readonly textVersion: number,
 readonly authorName: string,
 readonly authorLine: string,
 readonly authorTime: string | null,
 readonly saveHref: string | null,
-readonly filesHref: string | null,
-readonly contextMenu: MenuReferenceData | null,
 readonly primaryAction: PageActionData | null,
-readonly placeholders: Record<string, string>,
 readonly recordNames: Record<string, RecordNameData>,
 readonly previousBody: string | null,
-readonly isTitleFixed: boolean,
 };
 export type EditorVersionData = {
 readonly key: string,
@@ -1153,7 +1161,7 @@ readonly versionId: string | null,
 readonly asked: string | null,
 };
 export type ExtensionFetchState = 'looking' | 'missing' | 'found';
-export type ExtensionListData = {
+export type ExtensionFieldData = {
 readonly fetchUrl: string,
 readonly placeholder: string,
 readonly fieldLabel: string,
@@ -1161,7 +1169,17 @@ readonly reviewLabel: string,
 readonly againLabel: string,
 readonly likeLabel: string,
 readonly examples: string[],
-readonly fetch: ExtensionFetchData | null,
+};
+export type ExtensionInstallData = {
+readonly install: PageActionData | null,
+readonly forms: CreationFormData[],
+readonly run: ExtensionRunData | null,
+readonly installedHref: string | null,
+readonly opensSetup: boolean,
+readonly notYet: string | null,
+readonly stoppedNotice: string | null,
+};
+export type ExtensionListData = {
 readonly installedTitle: string,
 readonly installed: ExtensionRowData[],
 readonly emptyText: string,
@@ -1188,16 +1206,9 @@ readonly newLabel: string,
 readonly menuNote: string | null,
 readonly noteTitle: string,
 readonly noteText: string,
-readonly install: PageActionData | null,
 readonly cancelLabel: string,
-readonly forms: CreationFormData[],
-readonly run: ExtensionRunData | null,
-readonly installedHref: string | null,
-readonly opensSetup: boolean,
 readonly installedLabel: string,
 readonly copyLabel: string,
-readonly notYet: string | null,
-readonly stoppedNotice: string | null,
 };
 export type ExtensionMenuPreviewData = {
 readonly label: string,
@@ -1247,6 +1258,10 @@ readonly removalUsedAt: undefined | null,
 readonly removalDeletesData: boolean,
 readonly removalBacksUp: boolean,
 readonly versions: ExtensionVersionResource[],
+};
+export type ExtensionRoot = {
+readonly namespace: string,
+readonly name: string,
 };
 export type ExtensionRowData = {
 readonly name: string,
@@ -1363,6 +1378,7 @@ readonly extension: ExtensionResource | null,
 };
 export type ExtensionVersionSettingsPage = {
 look: ExtensionLookData,
+extensionInstall: ExtensionInstallData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -1410,6 +1426,8 @@ hasTopBar: boolean,
 };
 export type ExtensionsSettingsPage = {
 extensions: ExtensionListData,
+extensionFetch: ExtensionFetchData | null,
+extensionField: ExtensionFieldData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -1512,6 +1530,11 @@ readonly depth: number,
 export type FullScreenMenuActionData = {
 type: string,
 };
+export type GitMove = {
+readonly type: GitMoveType,
+readonly call: string,
+};
+export type GitMoveType = 'merge' | 'checkout' | 'rebase' | 'pull' | 'cherry_pick' | 'stash';
 export type HandedOverExtension = {
 readonly package: string,
 readonly key: string,
@@ -2179,7 +2202,6 @@ readonly isFolded: boolean,
 };
 export type ListLandingData = {
 readonly line?: string,
-readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
 readonly component?: PageComponentData,
 };
@@ -2222,6 +2244,7 @@ export type ListPageLayout<TRecord> = {
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
+landingCards: WayData[],
 filters: ListFiltersData,
 dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
@@ -2965,6 +2988,8 @@ readonly idleMinutes: number | null,
 readonly stopReason: StopReason | null,
 readonly source: ProcessSource,
 readonly lookedAt: string | null,
+readonly waitingSince: string | null,
+readonly countedFrom: string | null,
 };
 export type ProcessReview = {
 readonly startedAt: string | null,
@@ -2974,7 +2999,7 @@ readonly unansweredSince: string | null,
 readonly lookedAt: string | null,
 };
 export type ProcessSource = 'shell' | 'moved' | 'tool' | 'journal';
-export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
+export type ProcessStage = 'queued' | 'starting' | 'running' | 'waiting' | 'stopping' | 'finished' | 'stopped';
 export type ProcessStateData = {
 readonly words: string,
 readonly tone: StateTone,
@@ -3102,6 +3127,19 @@ readonly command: string,
 readonly dialect: ShellDialect,
 readonly learned: Record<string, string[]>,
 };
+export type ReaderActionsData = {
+readonly actions: PageActionData[],
+readonly forms: CreationFormData[],
+};
+export type ReaderAdditionData = {
+readonly fields: ReaderFieldData[],
+readonly sections: ReaderSectionData[],
+readonly pills: ReaderPillData[],
+readonly leadingActions: PageActionData[],
+readonly subtitle?: string,
+readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
+};
 export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
@@ -3163,6 +3201,7 @@ readonly title: string,
 readonly choices: ReaderChoiceData[],
 readonly mark: ReaderMark | null,
 readonly isSwitch: boolean,
+readonly lockedBy: string | null,
 };
 export type ReaderStateData = {
 readonly label: string,
@@ -3301,6 +3340,7 @@ readonly accountId: string | null,
 };
 export type RecordEditorPageLayout = {
 text: EditorTextData,
+textFields: EditorFieldsData,
 shipped: ShippedStateData | null,
 titleExtensions: ReaderTitleExtensionData[],
 title: string,
@@ -3345,11 +3385,8 @@ readonly state?: ReaderStateData,
 readonly bodyTitle?: string,
 readonly leadingSection?: ReaderSectionData,
 readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleExtensions?: ReaderTitleExtensionData[],
 readonly image: string | null,
 };
 export type RecordReceiversData = {
@@ -4281,7 +4318,7 @@ readonly name: string,
 readonly choice: string,
 type: string,
 };
-export type StreamJsonEventType = 'assistant' | 'result' | 'control_response' | 'stream_event' | 'rate_limit_event';
+export type StreamJsonEventType = 'assistant' | 'system' | 'result' | 'control_response' | 'stream_event' | 'rate_limit_event';
 export type SwitchedDomain = {
 readonly label: string,
 readonly isCore: boolean,
@@ -4293,7 +4330,6 @@ readonly version: string,
 readonly isUpdating: boolean,
 };
 export type SystemLogData = {
-readonly items: SystemLogItemData[],
 readonly filters: ListFiltersData,
 readonly severityLabel: string,
 readonly messageLabel: string,
@@ -4304,6 +4340,7 @@ readonly emptyText: string,
 export type SystemLogEntryPage = {
 systemLogEntry: SystemLogEntryPanelData,
 systemLog: SystemLogData,
+logEntries: SystemLogItemData[],
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -4363,6 +4400,7 @@ readonly href: string,
 };
 export type SystemLogPageLayout = {
 systemLog: SystemLogData,
+logEntries: SystemLogItemData[],
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -4384,6 +4422,7 @@ hasTopBar: boolean,
 };
 export type SystemLogSettingsPage = {
 systemLog: SystemLogData,
+logEntries: SystemLogItemData[],
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -4422,6 +4461,7 @@ export type TerminalProcessStartData = {
 readonly process: string,
 readonly command: string,
 readonly key: string,
+readonly isExternal: boolean,
 };
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],

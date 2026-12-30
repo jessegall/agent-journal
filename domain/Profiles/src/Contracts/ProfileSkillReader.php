@@ -13,6 +13,10 @@ interface ProfileSkillReader
 {
     /**
      * The skills of the profile and those there are to add.
+     *
+     * @param  string  $profileId
+     * @param  list<string>  $originalIds  the skills a changed profile had as it was shipped
+     * @return ProfileSkillsData
      */
     public function read(string $profileId, array $originalIds = []): ProfileSkillsData;
 }

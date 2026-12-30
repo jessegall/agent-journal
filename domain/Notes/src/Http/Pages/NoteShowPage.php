@@ -7,6 +7,7 @@ namespace Domain\Notes\Http\Pages;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Notes\Http\Layouts\NotesPageLayout;
@@ -30,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class NoteShowPage extends NotesPageLayout
 {
     use HasRecordReader;
+    use SendsRecordParts;
 
     #[Hidden, FromContainer(NoteRequest::class)]
     public NoteRequest $request;

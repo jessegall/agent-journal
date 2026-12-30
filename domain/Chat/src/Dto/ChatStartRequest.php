@@ -41,6 +41,10 @@ final class ChatStartRequest extends JournalDto
             [...$command->message->map(self::textOf(...))],
         ];
 
+        foreach ($command->workspace as $workspace) {
+            $input[] = $workspace->isWorktree();
+        }
+
         return new self(ChatStartAction::ByUser, self::digestOf([$key]), self::digestOf($input));
     }
 

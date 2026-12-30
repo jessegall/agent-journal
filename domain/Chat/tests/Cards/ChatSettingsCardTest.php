@@ -38,13 +38,13 @@ final class ChatSettingsCardTest extends EngineTestCase
 
         $chatId = $this->chatOf($user, $agent);
 
-        $this->assertFalse($this->isLineAllowed($child, 'cat /Users/ada/other/README.md'));
-
-        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true]);
-
         $this->assertTrue($this->isLineAllowed($child, 'cat /Users/ada/other/README.md'));
         $this->assertFalse($this->isLineAllowed($child, 'rm /Users/ada/other/README.md'));
         $this->assertFalse($this->isLineAllowed($child, 'cat /Users/ada/.ssh/config'));
+
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => false]);
+
+        $this->assertFalse($this->isLineAllowed($child, 'cat /Users/ada/other/README.md'));
     }
 
     /**

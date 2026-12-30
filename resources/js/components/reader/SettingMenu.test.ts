@@ -12,6 +12,7 @@ const { default: SettingMenu } = await import("./SettingMenu.vue");
 const setting: ReaderSettingData = {
     title: "Priority",
     mark: "priority",
+    lockedBy: null,
     isSwitch: false,
     choices: ["High", "Low"].map((label, index) => ({
         label,

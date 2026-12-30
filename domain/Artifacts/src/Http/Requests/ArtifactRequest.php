@@ -47,6 +47,14 @@ class ArtifactRequest extends RecordRequest
     }
 
     /**
+     * Whether the address names one version, so the page stays on it.
+     */
+    public function namesVersion(): bool
+    {
+        return $this->route('version') !== null;
+    }
+
+    /**
      * The number of the version the page shows: the newest.
      */
     public function versionNumber(): int

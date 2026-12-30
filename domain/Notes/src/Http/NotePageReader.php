@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Http;
 
-use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Http\Support\ReaderDecorator;
 use App\Http\Support\RecordPageReader;
+use App\Http\Support\RecordPartReader;
 use Domain\Notes\Http\Requests\NoteRequest;
 
 /**
@@ -14,8 +13,8 @@ use Domain\Notes\Http\Requests\NoteRequest;
  */
 final readonly class NotePageReader extends RecordPageReader
 {
-    public function __construct(NoteRequest $request, ReloadSignalReader $signals, ReaderDecorator $decorator)
+    public function __construct(NoteRequest $request, RecordPartReader $parts)
     {
-        parent::__construct($request, $signals, $decorator);
+        parent::__construct($request, $parts);
     }
 }

@@ -22,7 +22,7 @@ defineSlots<{
     notice(): unknown;
 }>();
 
-const KEEPS_PAGE = { only: ["form"], preserveState: true, preserveScroll: true };
+const KEEPS_PAGE = { only: ["startSection", "projectOptions"], preserveState: true, preserveScroll: true };
 
 // ----------[ State ]----------
 
@@ -64,7 +64,7 @@ function cancel(): void {
 }
 
 function readAgain(): void {
-    reloadProps({ only: ["form"] });
+    reloadProps({ only: ["startSection", "projectOptions"] });
 }
 </script>
 

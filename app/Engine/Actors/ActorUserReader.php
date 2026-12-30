@@ -114,6 +114,32 @@ final readonly class ActorUserReader
     }
 
     /**
+     * Whether every supplied actor is the user or works for that user.
+     *
+     * @param  string  $userId
+     * @param  list<string>  $actorIds
+     * @return bool
+     */
+    public function allUnder(string $userId, array $actorIds): bool
+    {
+        $remaining = array_values(array_diff($actorIds, [$userId]));
+
+        if ($remaining === []) {
+            return true;
+        }
+
+        if (! in_array($userId, $this->users->ids(), true)) {
+            return false;
+        }
+
+        foreach ($this->sources() as $source) {
+            $remaining = array_values(array_diff($remaining, $source->actorIdsUnder($userId, $remaining)));
+        }
+
+        return $remaining === [];
+    }
+
+    /**
      * The sources for the user an actor works for.
      *
      * @return iterable<ActorUserSource>

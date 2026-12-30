@@ -70,6 +70,18 @@ final class FaultSummary
     }
 
     /**
+     * Notes the one fault of what has the name when it cannot be called, and gives it for the test.
+     */
+    public static function noted(string $name, string $fault): string
+    {
+        if (! UncallableRegistry::includes($name)) {
+            self::note($name, [$fault]);
+        }
+
+        return $fault;
+    }
+
+    /**
      * Counts one call of the kind.
      */
     public static function count(string $kind): void

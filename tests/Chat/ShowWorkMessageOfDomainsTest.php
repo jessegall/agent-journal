@@ -21,6 +21,7 @@ use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -49,7 +50,7 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
         parent::setUp();
 
         // The agents only write here; none of them is started.
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
 
         $user = $this->actor();
         $accountId = $this->codexAccount('Agents');

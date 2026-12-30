@@ -24,15 +24,15 @@ final class BookPageCommentsPageTest extends EngineTestCase
 
         $page = $this->page($this->book(), 'Bookings', 'Slots');
 
-        $comment = CreateCommentData::new('Really?', RecordReference::of($page)->toText(), 'fits');
+        $data = CreateCommentData::new('Really?', RecordReference::of($page)->toText(), 'fits');
 
-        $this->dispatch(new CreateCommentCommand($comment));
+        $this->dispatch(new CreateCommentCommand($data));
 
         $this->get("{$page->address()}/comments")->assertInertia(static fn (AssertableInertia $shown) => $shown
             ->where('pageState.panel', 'comments')
             ->where('pageState.href', $page->address())
-            ->where('record.textPart.count', 1)
-            ->where('record.textPart.comments.comments.0.quote', 'fits')
+            ->where('recordComments.textPart.count', 1)
+            ->where('recordComments.textPart.comments.comments.0.quote', 'fits')
             ->where('article.title', 'Slots')
             ->etc());
     }

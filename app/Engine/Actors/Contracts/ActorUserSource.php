@@ -26,4 +26,13 @@ interface ActorUserSource
      * @return list<string>
      */
     public function actorIdsOf(string $userId): array;
+
+    /**
+     * The supplied actor ids that work for the user.
+     *
+     * @param  string  $userId
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function actorIdsUnder(string $userId, array $actorIds): array;
 }

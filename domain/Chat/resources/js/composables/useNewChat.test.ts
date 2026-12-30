@@ -2,8 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref } from "vue";
-import type { NewChatFormData } from "@generated/types/chat";
-import { useNewChat } from "./useNewChat";
+import { useNewChat, type NewChatForm } from "./useNewChat";
 
 const low = { key: "low", label: "Low" };
 const high = { key: "high", label: "High" };
@@ -40,7 +39,7 @@ function chatOn(account: string, model: string, effort: string) {
         choices: [profile],
         start: { account, model, effort, project: null },
         sendHref: "/chats",
-    } as unknown as NewChatFormData);
+    } as unknown as NewChatForm);
 
     let chat!: ReturnType<typeof useNewChat>;
 
@@ -84,12 +83,12 @@ it("takes the model and effort an option brings on an account of its driver", ()
 it("chooses a project that comes after you began to add one, and no other", async () => {
     const { chat, form } = chatOn("claude", "sonnet", "low");
 
-    form.value = { ...form.value, projects: [...form.value.projects, projectOf("beacon")] } as NewChatFormData;
+    form.value = { ...form.value, projects: [...form.value.projects, projectOf("beacon")] } as NewChatForm;
     await nextTick();
     expect(chat.values.project).toBe("");
 
     chat.isAwaitingProject.value = true;
-    form.value = { ...form.value, projects: [...form.value.projects, projectOf("orchard")] } as NewChatFormData;
+    form.value = { ...form.value, projects: [...form.value.projects, projectOf("orchard")] } as NewChatForm;
     await nextTick();
     expect(chat.values.project).toBe("orchard");
 });

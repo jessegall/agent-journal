@@ -92,6 +92,16 @@ spec:
     - to: {{- include "journal.publicAddresses" . | nindent 8 }}
       ports: [{protocol: TCP, port: 443}]
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-tunnel-public}
+spec:
+  podSelector: {matchLabels: {journal-role: tunnel}}
+  policyTypes: [Egress]
+  egress:
+    - to: {{- include "journal.publicAddresses" . | nindent 8 }}
+      ports: [{protocol: TCP}]
+---
 # The runtime pod may leave on any TCP port, still never to a private, cluster or metadata address. A profile names the
 # addresses and ports its agents reach while the journal runs, and a network policy knows only the pod, not whose
 # container it is. Inside the pod the agents' daemon keeps the rest (files/lib/agents-network.sh): the pod's own containers

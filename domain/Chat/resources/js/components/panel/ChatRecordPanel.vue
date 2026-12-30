@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import RecordReader from "@components/reader/RecordReader.vue";
+import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 import type { RecordReaderData } from "@generated/types/core";
 
 /**
@@ -8,9 +9,11 @@ import type { RecordReaderData } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    record?: RecordReaderData;
-}>();
+const props = defineProps<
+    RecordParts & {
+        record?: RecordReaderData;
+    }
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -18,5 +21,5 @@ defineOptions({
 </script>
 
 <template>
-    <template v-if="record"><RecordReader :reader="record" /></template>
+    <template v-if="record"><RecordReader :reader="record" v-bind="partsOf(props)" /></template>
 </template>

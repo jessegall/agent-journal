@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\RecordReference;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Comments\Models\Comment;
@@ -37,8 +38,41 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
      */
     public function handle(TellAgentsOfCommentsCommand $command): Generator
     {
-        $record = RecordReference::fromText($command->record);
+        foreach ($this->commentedAmong($command->records) as $record) {
+            yield from $this->tellOf(RecordReference::fromText($record));
+        }
+    }
 
+    /**
+     * The records that have comments, read together; one record is read with its comments.
+     *
+     * @param  list<string>  $records
+     * @return list<string>
+     */
+    private function commentedAmong(array $records): array
+    {
+        if (count($records) < 2) {
+            return $records;
+        }
+
+        $commented = [];
+
+        foreach (array_chunk($records, QueryLimit::MOST_RECORDS) as $part) {
+            $found = Comment::query()->onRecords($part)->distinct()->textsOf('record');
+            $commented = [...$commented, ...$found];
+        }
+
+        return $commented;
+    }
+
+    /**
+     * Notifies the agents of the open talks on one record.
+     *
+     * @param  RecordReference  $record
+     * @return Generator<int, PushRootStatesCommand>
+     */
+    private function tellOf(RecordReference $record): Generator
+    {
         foreach ($this->untoldTalksOn($record) as $talk) {
             $newest = array_last($talk);
             $writerIds = array_map(static fn (Comment $comment): string => $comment->actor_id, array_reverse($talk));

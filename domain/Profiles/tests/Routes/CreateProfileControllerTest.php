@@ -7,6 +7,7 @@ namespace Domain\Profiles\Tests\Routes;
 use Domain\Profiles\Http\Controllers\CreateProfileController;
 use Domain\Profiles\Models\Profile;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -79,6 +80,22 @@ final class CreateProfileControllerTest extends EngineTestCase
             ->post(route('profiles.store'), ['name' => '', 'driver' => 'claude', 'model' => 'sonnet'])
             ->assertRedirect(route('profiles.new'))
             ->assertSessionHasErrors(['name' => __('profiles.frontend.new_profile.name_needed')]);
+
+        $this->assertDatabaseCount('profiles', 0);
+    }
+
+    public function test_an_image_that_does_not_exist_comes_back_as_an_error_of_its_field(): void
+    {
+        $this->actor();
+
+        $this->withExceptionHandling();
+
+        $this->from(route('profiles.new'))->post(route('profiles.store'), [
+            'name' => 'Reviewer',
+            'driver' => 'claude',
+            'model' => 'sonnet',
+            'toolkitImageId' => Str::lower((string) Str::ulid()),
+        ])->assertSessionHasErrors('toolkitImageId');
 
         $this->assertDatabaseCount('profiles', 0);
     }

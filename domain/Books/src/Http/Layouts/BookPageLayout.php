@@ -11,13 +11,15 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
-use App\Http\Attributes\RecordReader;
-use App\Http\Data\RecordReaderData;
+use App\Http\Data\ReaderAdditionData;
+use App\Http\Enums\ReaderPart;
+use App\Http\Support\RecordPartReader;
 use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\DeletedEntriesData;
 use Domain\Books\Data\EditedContentsData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
+use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Http\Requests\BookRequest;
 use Domain\Books\Http\Support\BookHitReader;
 use Domain\Books\Http\Support\DeletedEntryReader;
@@ -44,6 +46,9 @@ abstract class BookPageLayout extends BookReadingPageLayout
     #[Hidden, FromContainer(DeletedEntryReader::class)]
     public DeletedEntryReader $deletedReader;
 
+    #[Hidden, FromContainer(RecordPartReader::class)]
+    public RecordPartReader $recordParts;
+
     /**
      * How far the page is and what is open with it, read again after each change of it.
      */
@@ -51,16 +56,18 @@ abstract class BookPageLayout extends BookReadingPageLayout
     public LiveProp|BookPageStateData $pageState {
         get => DataResolver::liveReadInRecord(
             fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
-            [BookPageEvent::class],
+            [BookPageEvent::class, BookPagesEvent::class],
             $this->shownPage(),
         );
     }
 
     /**
-     * The page as the domains add to it, such as the comments on its words.
+     * The comments on the words of the page.
      */
-    #[RecordReader(BookRequest::class)]
-    public LiveProp|RecordReaderData $record;
+    #[Computed]
+    public LiveProp|ReaderAdditionData $recordComments {
+        get => $this->recordParts->additionOf(ReaderPart::Comments, $this->request->record(...));
+    }
 
     /**
      * The contents with where each change of them goes, read once somebody changes them.

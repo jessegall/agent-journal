@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { PlanCardData } from "@generated/types/plans";
+import { dateTime } from "@shared/format";
 import PlanCardBody from "./PlanCardBody.vue";
 
 const card = {
@@ -59,5 +60,24 @@ describe("PlanCardBody", () => {
         expect(done.attributes("style")).toContain("75%");
         expect(testing.attributes("style")).toContain("0%");
         expect(shown.get("[data-plan-progress-line]").text()).toBe("6 done · 8");
+    });
+
+    it("says whose yes approved the plan, when it was given and links what it was about", () => {
+        const approvedAt = "2026-12-29T21:40:00+01:00";
+        const yes = {
+            label: "Approved ahead by Robin",
+            approvedAt,
+            recordLabel: "with",
+            title: "Ticket 36",
+            href: "/t/36",
+        };
+        const shown = mount(PlanCardBody, {
+            props: { card: { ...card, yes: { ...yes, withdrawnAt: null, takenBackLabel: "Taken back" } } },
+        });
+
+        expect(shown.get("[data-plan-card-yes]").text()).toContain(`Approved ahead by Robin · ${dateTime(approvedAt)}`);
+        expect(shown.get("[data-plan-card-yes]").text()).toContain("with Ticket 36");
+        expect(shown.get("[data-plan-card-yes] a").attributes("href")).toBe("/t/36");
+        expect(shown.find("[data-plan-card-taken-back]").exists()).toBe(false);
     });
 });

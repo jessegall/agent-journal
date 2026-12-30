@@ -12,15 +12,19 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(ToolkitEntryShowPage::class)]
 final class ToolkitEntryShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
+
     /**
      * The name the shipped catalogue gives the web development toolkit.
      */
@@ -106,16 +110,22 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
         $this->createEntry('mine', $this->kitValue(['python@1']));
 
         $this->get($this->addressOf('search'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups.2.items', [])
-            ->where('reader.menu.groups.0.items', $this->hasLabels([__('core.frontend.words.copy')])));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.2.items', [])
+                    ->where('groups.0.items', $this->hasLabels([__('core.frontend.words.copy')]))
+            )));
 
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.subtitle', __('toolkits.reader.about_local'))
-            ->where('reader.menu.groups.0.items', $this->hasLabels([
-                __('core.frontend.words.copy'),
-                __('core.frontend.words.edit'),
-            ]))
-            ->where('reader.menu.groups.2.items', $this->hasLabels([__('core.frontend.words.remove')])));
+            ->where('reader.contextMenu.mark', $this->opensMenu(
+                fn (AssertableJson $menu): AssertableJson => $menu
+                    ->where('groups.0.items', $this->hasLabels([
+                        __('core.frontend.words.copy'),
+                        __('core.frontend.words.edit'),
+                    ]))
+                    ->where('groups.2.items', $this->hasLabels([__('core.frontend.words.remove')]))
+            )));
     }
 
     public function test_a_step_shows_its_platforms_its_recipe_and_the_tools_it_brings(): void

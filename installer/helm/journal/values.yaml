@@ -9,6 +9,9 @@ attempt: 1
 name: Agent Journal
 repository: https://github.com/jessegall/agent-journal
 branch: version-6
+# Whether the addresses of shared artifacts answer: off or on. And the number of the viewer this release runs.
+artifactViewer: "off"
+viewerBuild: ""
 # How many agents' turns run side by side; the dispatcher starts each at once as a process of its own.
 turnWorkers: 6
 hookWorkers: 6
@@ -21,6 +24,8 @@ images:
   credentials: ""
   web: ""
   hooks: ""
+  tunnel: ""
+  viewer: ""
   postgres: postgres:18-alpine
   redis: redis:8-alpine
   dind: docker:28-dind
@@ -76,6 +81,8 @@ resources:
   hooks: {requests: {cpu: 10m, memory: 32Mi}}
   fileEdits: {requests: {cpu: 5m, memory: 32Mi}, limits: {cpu: "1", memory: 512Mi}}
   connections: {requests: {cpu: 5m, memory: 32Mi}, limits: {memory: 512Mi}}
+  viewer: {requests: {cpu: 0m, memory: 16Mi}, limits: {cpu: "1", memory: 512Mi}}
+  viewerDoor: {requests: {cpu: 0m, memory: 16Mi}, limits: {memory: 512Mi}}
   reverb: {requests: {cpu: 25m, memory: 96Mi}}
   postgres: {requests: {cpu: 100m, memory: 256Mi}}
   redis: {requests: {cpu: 25m, memory: 32Mi}}

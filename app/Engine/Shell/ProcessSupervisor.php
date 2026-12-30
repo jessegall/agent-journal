@@ -31,6 +31,7 @@ use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Spatie\LaravelData\Optional;
 use Throwable;
@@ -112,6 +113,8 @@ final readonly class ProcessSupervisor
         private ProcessorTimeCache $times,
         private ProcessStartReader $starts,
         private ProcessRound $round,
+        private ProcessWaitRecorder $waits,
+        private ProcessProgressReader $progress,
     ) {}
 
     /**
@@ -192,6 +195,10 @@ final readonly class ProcessSupervisor
      */
     private function supervise(Process $process): void
     {
+        if ($this->recordWaitOf($process)) {
+            return;
+        }
+
         foreach ($this->nextStepFor($process) as $command) {
             try {
                 $this->commands->dispatch($command);
@@ -199,6 +206,25 @@ final readonly class ProcessSupervisor
                 return;
             }
         }
+    }
+
+    /**
+     * Keeps what the output of a process says about waiting, and says whether that changed something. Of a command its
+     * driver moved only the driver has the output.
+     */
+    private function recordWaitOf(Process $process): bool
+    {
+        if ($process->isJournalWork() || $process->isMovedByDriver()) {
+            return false;
+        }
+
+        $signal = $this->machines->at($process->location())->output()->flatMap($this->progress->waitIn(...));
+
+        foreach ($signal as $isWaiting) {
+            return $this->waits->record($process, $isWaiting);
+        }
+
+        return false;
     }
 
     /**
@@ -313,7 +339,8 @@ final readonly class ProcessSupervisor
     /**
      * What the time the process runs requires: more time when the agent replied, the stop when it showed no sign of
      * life for too long, and another review after every few minutes. One that is seen to do nothing gets a few minutes;
-     * one that waits on purpose is reviewed only as often as a review may wait for a reply.
+     * one that waits on purpose, or says it waits
+     * now, is reviewed only as often as a review may wait for a reply.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
@@ -332,7 +359,7 @@ final readonly class ProcessSupervisor
             $idleStop->isDefined() => $idleStop,
             $process->review()->isUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
             $process->review()->isDue($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
-            $process->isMeantToWait() => new None(),
+            $process->isMeantToWait(), $process->isWaiting() => new None(),
             $this->isLongWithoutReview($process) => new Some(new RequestProcessReviewCommand($process->id)),
             $process->review()->isDue($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
             default => new None(),

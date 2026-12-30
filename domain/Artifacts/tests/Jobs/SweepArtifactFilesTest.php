@@ -6,16 +6,22 @@ namespace Domain\Artifacts\Tests\Jobs;
 
 use App\Engine\Pruning\RecordPruner;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
+use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactFileRemoval;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Support\ArtifactDisk;
+use Domain\Artifacts\Support\StillScreenMaker;
+use Domain\Artifacts\Support\UnnamedFileRemover;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -83,9 +89,9 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $id = $this->artifactOf($agent)->id;
+        $artifactId = $this->artifactOf($agent)->id;
 
-        $this->publish($agent, $id, 0, [
+        $this->publish($agent, $artifactId, 0, [
             $this->index('home'),
             [
                 'path' => 'screens/home.html',
@@ -97,12 +103,12 @@ final class SweepArtifactFilesTest extends EngineTestCase
             ],
         ]);
 
-        $this->publish($agent, $id, 1, [[
+        $this->publish($agent, $artifactId, 1, [[
             'path' => 'screens/home.html',
             'text' => 'second',
         ]]);
 
-        $this->publish($agent, $id, 2, [[
+        $this->publish($agent, $artifactId, 2, [[
             'path' => 'screens/home.html',
             'text' => 'third',
         ]]);
@@ -114,10 +120,10 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $this->travel(61)->minutes();
         $this->sweep();
 
-        $this->assertSame([2, 3], Artifact::query()->findOrFail($id)->versions()->orderBy('number')->pluck('number')->all());
+        $this->assertSame([2, 3], Artifact::query()->findOrFail($artifactId)->versions()->orderBy('number')->pluck('number')->all());
         $this->assertSame(4, $this->filesOnDisk());
 
-        $this->dispatch(new DeleteArtifactCommand($id));
+        $this->dispatch(new DeleteArtifactCommand($artifactId));
         $this->sweep();
 
         $this->assertSame([], Storage::disk('artifacts')->allFiles());
@@ -147,6 +153,100 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $this->assertNotSame('', $this->app->make(ArtifactDisk::class)->read($screen->file_digest->get()));
         $this->assertSame($kept, ArtifactFile::bytesKept());
         $this->assertGreaterThan($screen->file_size, $kept);
+    }
+
+    public function test_bytes_whose_room_was_given_back_by_a_worker_that_stopped_go_at_a_later_round(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $artifact = Artifact::query()->findOrFail($this->artifactOf($agent)->id);
+        $shared = SentFileData::new(path: 'style.css', text: 'h1 {}');
+        $alone = SentFileData::new(path: 'parts/other.html', text: '<p></p>');
+
+        $staged = $this->stage($agent, $artifact, [$shared, $alone]);
+        $this->stage($agent, $artifact, [$shared]);
+
+        $this->dispatch(new RemoveArtifactFilesCommand(array_column($staged, 'fileId')));
+
+        $this->assertSame(2, $this->filesOnDisk());
+
+        $this->sweep();
+
+        $this->assertSame(['h1 {}'], $this->contentsOnDisk());
+    }
+
+    public function test_a_screen_written_by_a_worker_that_stopped_before_recording_it_goes_after_an_hour(): void
+    {
+        $this->actor();
+
+        Queue::fake();
+
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent)->id;
+
+        $this->publish($agent, $id, 0, [
+            $this->index('home'),
+            [
+                'path' => 'screens/home.html',
+                'text' => 'first',
+            ],
+        ]);
+
+        $screens = ArtifactScreen::query()->get();
+        $disk = Storage::disk('artifacts');
+        $before = count($disk->allFiles());
+
+        [$written] = $this->app->make(StillScreenMaker::class)->make($screens->firstOrFail()->version_id, $screens->all());
+
+        $this->assertTrue($written->fileDigest->isDefined(), $written->reason->getOrElse(''));
+
+        $this->sweep();
+
+        $this->assertCount($before + 1, $disk->allFiles());
+
+        $this->travel(61)->minutes();
+        $this->sweep();
+
+        $this->assertCount($before, $disk->allFiles());
+    }
+
+    public function test_a_removal_that_stopped_halfway_is_finished_and_bytes_named_again_are_put_back(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $artifact = Artifact::query()->findOrFail($this->artifactOf($agent)->id);
+        $kept = SentFileData::new(path: 'style.css', text: 'h1 {}');
+        $gone = SentFileData::new(path: 'parts/other.html', text: '<p></p>');
+
+        [$first] = $this->stage($agent, $artifact, [$gone]);
+        [$second] = $this->stage($agent, $artifact, [$kept]);
+
+        $this->dispatch(new RemoveArtifactFilesCommand([$first->fileId]));
+        $this->dispatch(new DeferArtifactFileRemovalCommand($second->digest));
+
+        foreach ([$first->digest, $second->digest] as $digest) {
+            Storage::disk('artifacts')->move(substr($digest, 0, 2).'/'.$digest, 'leaving/'.$digest);
+        }
+
+        $this->travel(61)->minutes();
+        $this->app->make(UnnamedFileRemover::class)->remove([$first->digest, $second->digest]);
+
+        $this->assertSame(['h1 {}'], $this->contentsOnDisk());
+        $this->assertSame([], ArtifactFileRemoval::dueDigests(10));
+    }
+
+    /**
+     * The content of each file on the disk.
+     *
+     * @return list<string>
+     */
+    private function contentsOnDisk(): array
+    {
+        $disk = Storage::disk('artifacts');
+
+        return array_map(static fn (string $path): string => $disk->get($path), $disk->allFiles());
     }
 
     /**

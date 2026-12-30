@@ -31,6 +31,16 @@ final readonly class ChosenOwnerGroup
     ) {}
 
     /**
+     * What the agent of the group belongs to; none for a group without one.
+     *
+     * @return list<Audience>
+     */
+    public function audiences(): array
+    {
+        return $this->audiences;
+    }
+
+    /**
      * The group the records of the owner stand in while this one is chosen.
      */
     public function groupOf(string $ownerId): OwnerGroup

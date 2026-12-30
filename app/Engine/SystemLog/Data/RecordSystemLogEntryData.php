@@ -15,6 +15,11 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class RecordSystemLogEntryData extends CommandData
 {
     /**
+     * The key in the data of a warning that says a part of the journal could not do its work.
+     */
+    public const string COULD_NOT_WORK = 'couldNotWork';
+
+    /**
      * An id, a quoted value, the values of a key, a hexadecimal id with a digit in it and a number.
      */
     private const array VALUE_PATTERNS = [
@@ -62,6 +67,18 @@ final class RecordSystemLogEntryData extends CommandData
     }
 
     /**
+     * Whether a part of the journal could not do its work: an error, or a warning that says so.
+     */
+    public function isFailure(): bool
+    {
+        if ($this->severity->is(LogSeverity::Error)) {
+            return true;
+        }
+
+        return $this->data->filter(self::saysCouldNotWork(...))->isDefined();
+    }
+
+    /**
      * What makes two entries the same: what they say without ids and numbers, with the place an exception was thrown or
      * else the severity.
      */
@@ -72,6 +89,16 @@ final class RecordSystemLogEntryData extends CommandData
         }
 
         return md5("{$this->severity->value}|{$this->messageWithoutValues()}");
+    }
+
+    /**
+     * Whether the logged data says that a part of the journal could not do its work.
+     */
+    private static function saysCouldNotWork(string $json): bool
+    {
+        $values = json_decode($json, true);
+
+        return is_array($values) && ($values[self::COULD_NOT_WORK] ?? false) === true;
     }
 
     /**

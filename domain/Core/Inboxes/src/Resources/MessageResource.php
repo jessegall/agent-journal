@@ -114,6 +114,17 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * {@inheritDoc}
      */
     #[Override]
+    public function awaitedReaderIds(): array
+    {
+        $readers = $this->awaitedReaders->getOrThrow(RelationNotSelected::named('awaitedReaders'));
+
+        return $readers->map(static fn (AwaitedReaderResource $reader): string => $reader->actorId)->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function quotedMessage(): Option
     {
         if ($this->repliesToMessage instanceof Optional) {

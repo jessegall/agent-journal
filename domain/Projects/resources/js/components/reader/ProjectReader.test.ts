@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { RecordParts } from "@components/reader/shownRecord";
 import { shallowMount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecordReaderData } from "@generated/types/core";
@@ -28,7 +29,13 @@ function sectionsOf(hasWatchedComputer: boolean): ProjectPageData {
 
 function readerOf(hasWatchedComputer: boolean) {
     return shallowMount(ProjectReader, {
-        props: { reader, sections: sectionsOf(hasWatchedComputer), isMachineOnline: true, copySettings: null },
+        props: {
+            ...({} as RecordParts),
+            reader,
+            sections: sectionsOf(hasWatchedComputer),
+            isMachineOnline: true,
+            copySettings: null,
+        },
     });
 }
 

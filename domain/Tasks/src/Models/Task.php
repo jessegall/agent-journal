@@ -57,12 +57,14 @@ use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskBlockedUnopened;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHolderChanged;
 use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Events\TaskRecordEvent;
+use Domain\Tasks\Events\TasksStartChosen;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Events\TaskWaitsChanged;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -401,6 +403,14 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Says that the agent left the task blocked with nothing to open it, to the agent that started it.
+     */
+    public function noteUnopened(Actor $blocker, string $parentActorId): void
+    {
+        $this->raise(new TaskBlockedUnopened($this->id, $this->number, $blocker->actorId(), $parentActorId));
+    }
+
+    /**
      * Notes that who has the task was woken to go on with it and finished a turn since.
      */
     public function noteWoken(): void
@@ -535,18 +545,27 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Chooses whether the journal starts the task by itself. Only an open task still has to start; giving it to somebody
-     * or starting it ends the choice.
+     * Chooses for all these tasks at once whether the journal starts them by itself. Only an open task still has to start;
+     * giving it to somebody or starting it ends the choice.
+     *
+     * @param  Collection<int, self>  $tasks
      */
-    public function chooseStart(TaskStart $start): void
+    public static function chooseStartOf(Collection $tasks, TaskStart $start): void
     {
-        if ($this->status->isNot(TaskStatus::Open) || $this->start->is($start)) {
+        $changed = $tasks->filter(
+            static fn (self $task): bool => $task->status->is(TaskStatus::Open) && $task->start->isNot($start),
+        );
+
+        if ($changed->isEmpty()) {
             return;
         }
 
-        $this->start = $start;
+        $taskIds = $changed->map(static fn (self $task): string => $task->id)->values()->all();
+        $projectIds = $changed->flatMap(static fn (self $task): array => $task->projectIds())->unique()->values()->all();
 
-        $this->saveChange();
+        self::query()->whereKey($taskIds)->update(['start' => $start]);
+
+        $changed->firstOrFail()->raise(new TasksStartChosen($taskIds, $projectIds));
     }
 
     /**

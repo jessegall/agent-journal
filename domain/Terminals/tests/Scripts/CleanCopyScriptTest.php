@@ -67,6 +67,71 @@ final class CleanCopyScriptTest extends EngineTestCase
         ], $result);
     }
 
+    #[TestWith(['occupied'])]
+    #[TestWith(['move-fails'])]
+    public function test_a_failed_clone_keeps_the_worktree_and_its_registration(string $failure): void
+    {
+        $folder = sys_get_temp_dir().'/clean-copy-'.Str::random(8);
+        File::ensureDirectoryExists($folder);
+
+        $script = <<<'SH'
+            export HOME="$1"
+            mkdir -p "$HOME/project" "$HOME/copies" && cd "$HOME/project" || exit 1
+            git init -q -b main && git config user.email ada@example.com && git config user.name Ada
+            printf 'tracked\n' > tracked && git add tracked && git commit -qm one
+            . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            clone_folder() { cp -R "$1" "$2"; }
+            git worktree add --no-checkout -qb work/ada "$HOME/copies/ada" HEAD || exit 1
+            mkdir "$HOME/clean" && printf 'tracked\n' > "$HOME/clean/tracked"
+            if [ "$3" = occupied ]; then
+                printf 'keep\n' > "$HOME/copies/ada/extra"
+            else
+                mv() {
+                    case "$1" in *.clone) return 1 ;; esac
+                    command mv "$@"
+                }
+            fi
+            clone_into "$HOME/clean" "$HOME/copies/ada" || git -C "$HOME/copies/ada" reset --quiet --hard || exit 1
+            git worktree add --no-checkout -qb work/bob "$HOME/copies/bob" HEAD || exit 1
+            printf 'ada: %s\n' "$(git -C "$HOME/copies/ada" branch --show-current)"
+            printf 'bob: %s\n' "$(git -C "$HOME/copies/bob" branch --show-current)"
+            [ "$(cat "$HOME/copies/ada/tracked")" = tracked ] || exit 1
+            [ "$3" != occupied ] || [ "$(cat "$HOME/copies/ada/extra")" = keep ] || exit 1
+            [ ! -e "$HOME/copies/ada.clone" ] || exit 1
+            [ "$(cat "$HOME/copies/ada/.git")" != "$(cat "$HOME/copies/bob/.git")" ] || exit 1
+            SH;
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path(), $failure]);
+        File::deleteDirectory($folder);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+        $this->assertSame("ada: work/ada\nbob: work/bob\n", $result->output());
+    }
+
+    public function test_a_file_placed_during_cloning_is_not_overwritten(): void
+    {
+        $folder = sys_get_temp_dir().'/clean-copy-'.Str::random(8);
+        File::ensureDirectoryExists($folder);
+        $script = <<<'SH'
+            export HOME="$1"
+            mkdir -p "$HOME/project" "$HOME/copies" "$HOME/clean" && cd "$HOME/project" || exit 1
+            git init -q -b main && git config user.email ada@example.com && git config user.name Ada
+            printf 'tracked\n' > tracked && git add tracked && git commit -qm one
+            printf 'tracked\n' > "$HOME/clean/tracked"
+            . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            prepare_clean_copy() { printf '%s\n' "$HOME/clean"; }
+            clone_folder() { cp -R "$1" "$2" && printf 'keep\n' > "${2%.clone}/tracked"; }
+            if add_project_copy "$HOME/project" "$HOME/copies/ada" HEAD -b work/ada; then exit 1; fi
+            [ "$(cat "$HOME/copies/ada/tracked")" = keep ] || exit 1
+            [ "$(git -C "$HOME/copies/ada" branch --show-current)" = work/ada ] || exit 1
+            [ ! -e "$HOME/copies/ada.clone" ] || exit 1
+            SH;
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
+        File::deleteDirectory($folder);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+        $this->assertStringContainsString('folder is not empty', $result->errorOutput());
+    }
+
     /**
      * What the script prints, line by line.
      *

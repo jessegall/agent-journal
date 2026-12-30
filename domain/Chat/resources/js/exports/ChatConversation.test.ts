@@ -175,7 +175,13 @@ const global = {
 };
 
 // The chat only puts its parts together, so they are drawn for real.
-config.global.stubs = { ChatTurnList: false, ChatTurnEntries: false, ChatWriting: false, ChatMarksAbove: false, SwitchCase: false };
+config.global.stubs = {
+    ChatTurnList: false,
+    ChatTurnEntries: false,
+    ChatWriting: false,
+    ChatMarksAbove: false,
+    SwitchCase: false,
+};
 
 it("empties the composer as the message leaves", async () => {
     const page = shallowMount(ChatConversation, {
@@ -467,7 +473,14 @@ it("says at once that the turn stops, before the server answers", async () => {
 });
 
 it("draws a change the agent did not run on yet above the first message it did not take, and else at the end", async () => {
-    const change = { text: "Effort · High", state: "queued", mark: null, label: "Queued", action: null } as const;
+    const change = {
+        text: "Effort · High",
+        state: "queued",
+        mark: null,
+        label: "Queued",
+        action: null,
+        usedUpUntil: null,
+    } as const;
     const message = (id: string, isRead: boolean): SavedEntry =>
         entry(id, "message", {
             actorId: "u1",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Carbon\CarbonImmutable;
@@ -172,6 +173,7 @@ final readonly class BusOutbox
                 'message' => $kept->type(),
                 'refusal' => $refusal->refusal,
                 'reason' => $refusal->getMessage(),
+                RecordSystemLogEntryData::COULD_NOT_WORK => true,
             ]);
         }
     }

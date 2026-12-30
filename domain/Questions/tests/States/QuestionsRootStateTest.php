@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\States;
 
+use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
+use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -11,6 +13,7 @@ use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\States\QuestionsRootState;
 use Domain\Questions\Tests\Support\SeedsChildQuestions;
@@ -158,6 +161,57 @@ final class QuestionsRootStateTest extends EngineTestCase
 
         $this->assertStringContainsString('Which store?', $told);
         $this->assertStringNotContainsString('Which database?', $told);
+    }
+
+    public function test_a_parent_that_is_switched_off_is_told_nothing_and_may_not_answer(): void
+    {
+        $this->letTheParentAnswer(false);
+        Queue::fake([StartWithNotice::class]);
+
+        $question = $this->askedBy($this->child);
+
+        Queue::assertNotPushed(StartWithNotice::class);
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+        $this->expectException(QuestionRefused::class);
+
+        $this->asActor($this->parent, fn () => $this->answer($question, 'Postgres.'));
+    }
+
+    public function test_the_user_still_answers_when_the_parent_is_switched_off(): void
+    {
+        $this->letTheParentAnswer(false);
+        $question = $this->askedBy($this->child);
+
+        $this->answer($question, 'Postgres.');
+
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'status' => QuestionStatus::Answered,
+        ]);
+        $this->assertStringNotContainsString('Which database?', $this->toldTo($this->parent));
+    }
+
+    public function test_switching_off_takes_the_notice_back_and_switching_on_hands_it_over_again(): void
+    {
+        $question = $this->askedBy($this->child);
+
+        $this->letTheParentAnswer(false);
+
+        $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+
+        $this->letTheParentAnswer(true);
+
+        $this->assertStringContainsString($question->id, $this->toldTo($this->parent));
+    }
+
+    /**
+     * Switches whether the parent answers the questions of the agents it started, as the user.
+     */
+    private function letTheParentAnswer(bool $isAllowed): void
+    {
+        $data = SwitchAgentAbilitiesData::new(answersChildQuestions: $isAllowed);
+
+        $this->dispatch(new SwitchAgentAbilitiesCommand($this->parent->id, $data));
     }
 
     private function answer(QuestionResource $question, string $answer): void

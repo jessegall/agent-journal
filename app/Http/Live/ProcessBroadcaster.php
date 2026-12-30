@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessMemoryReader;
+use App\Engine\Shell\ProcessWaitRecorder;
 use App\Http\Data\ProcessAdditionData;
 use App\Http\Data\ProcessMemoryData;
 use App\Http\Data\ProcessProgressData;
@@ -30,6 +31,7 @@ final readonly class ProcessBroadcaster
         private ProcessFollowers $followers,
         private ProcessProgressReader $progress,
         private ProcessMemoryReader $memory,
+        private ProcessWaitRecorder $waits,
         private Repository $cache,
         private Dispatcher $events,
     ) {}
@@ -50,6 +52,14 @@ final readonly class ProcessBroadcaster
         $progress = ProcessProgressReader::progressIn($ends);
         $lines = ProcessProgressReader::linesIn($ends, self::openIdsAmong($followers));
         $memories = $this->memory->memoriesOf($processes);
+
+        foreach ($processes as $process) {
+            foreach (Option::fromArraysValue($ends, $process->id) as $observation) {
+                foreach ($observation->waitSignal as $isWaiting) {
+                    $this->waits->record($process, $isWaiting);
+                }
+            }
+        }
 
         foreach ($processes as $process) {
             $shown = new ShownProcessData(

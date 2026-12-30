@@ -9,6 +9,8 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
@@ -531,7 +533,7 @@ trait MakesPageRecords
      */
     private function bookPageIn(string $bookId): string
     {
-        $chapterId = Book::query()->findOrFail($bookId)->chapters()->sole()->id;
+        $chapterId = Book::query()->findOrFail($bookId)->chapters()->firstOrFail()->id;
         $data = CreateBookPageData::new("Repairs {$this->made}", 'It fits, or not.');
 
         return $this->dispatch(new CreateBookPageCommand($bookId, $chapterId, $data))->id;
@@ -560,9 +562,10 @@ trait MakesPageRecords
     /**
      * @return string
      */
-    private function task(): string
+    private function task(Option $projectId = new None()): string
     {
-        $data = CreateTaskData::new("Fix the socket {$this->made}", brief: 'It drops.', project: $this->project());
+        $projectId = $projectId->getOrCall($this->project(...));
+        $data = CreateTaskData::new("Fix the socket {$this->made}", brief: 'It drops.', project: $projectId);
 
         return $this->dispatch(new CreateTaskCommand($data))->id;
     }

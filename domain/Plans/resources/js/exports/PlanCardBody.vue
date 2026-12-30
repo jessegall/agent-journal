@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import type { PlanCardData } from "@generated/types/plans";
+import { Link } from "@inertiajs/vue3";
+import { dateTime } from "@shared/format";
 import PlanProgressBar from "../components/progress/PlanProgressBar.vue";
 import PlanProgressLine from "../components/progress/PlanProgressLine.vue";
 
 /**
  * What stands under a plan's title on its card: a thin bar of how far it is, then what is done, the task that goes on and
- * the one that is next.
+ * the one that is next. A plan approved by a yes given ahead says whose it was, when, and links what it was about.
  */
 
 // ----------[ Setup ]----------
@@ -39,5 +41,22 @@ defineProps<{
                 </template>
             </ul>
         </div>
+    </template>
+    <template v-if="card.yes">
+        <p class="px-3 pb-3 text-body wrap-anywhere text-text-3" data-plan-card-yes>
+            {{ card.yes.label }} · {{ dateTime(card.yes.approvedAt) }}
+            <template v-if="card.yes.title">
+                <span class="block">
+                    {{ card.yes.recordLabel }}
+                    <Link v-if="card.yes.href" :href="card.yes.href" class="underline">{{ card.yes.title }}</Link>
+                    <span v-else>{{ card.yes.title }}</span>
+                </span>
+            </template>
+            <template v-if="card.yes.withdrawnAt">
+                <span class="block" data-plan-card-taken-back>
+                    {{ card.yes.takenBackLabel }} · {{ dateTime(card.yes.withdrawnAt) }}
+                </span>
+            </template>
+        </p>
     </template>
 </template>

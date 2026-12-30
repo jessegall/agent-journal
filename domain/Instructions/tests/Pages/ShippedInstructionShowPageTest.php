@@ -171,7 +171,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
         $href = route('instructions.built-in', 'access');
 
         $page = $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('text.isTitleFixed', true));
+            ->where('textFields.isTitleFixed', true));
 
         $this->from($href)->post($page->inertiaProps('text.saveHref'), [
             'name' => 'Access',

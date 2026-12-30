@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
-namespace TestLibrary\Loans;
+namespace Acme\TestLibrary\Loans;
 
+use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
+use Acme\TestLibrary\Loans\Http\LoanRows;
+use Acme\TestLibrary\Loans\Http\Pages\LoansIndexPage;
+use Acme\TestLibrary\Loans\Mcp\Tools\AddLoanTool;
+use Acme\TestLibrary\Loans\Models\Loan;
+use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
@@ -12,12 +18,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Settings\SettingDeclaration;
 use Override;
-use TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
-use TestLibrary\Loans\Http\LoanRows;
-use TestLibrary\Loans\Http\Pages\LoansIndexPage;
-use TestLibrary\Loans\Mcp\Tools\AddLoanTool;
-use TestLibrary\Loans\Models\Loan;
-use TestLibrary\Shelves\ShelvesDomain;
 
 /**
  * Loans of the test library.

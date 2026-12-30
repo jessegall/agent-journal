@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { RecordParts } from "@components/reader/shownRecord";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
@@ -14,6 +15,7 @@ describe("InboxReader", () => {
     it("draws the inbox's reader with its messages below its members", () => {
         const view = mount(InboxReader, {
             props: {
+                ...({} as RecordParts),
                 reader: {
                     image: null,
                     title: "Team",

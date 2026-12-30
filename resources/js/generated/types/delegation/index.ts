@@ -18,7 +18,6 @@ readonly commit?: string,
 readonly project?: string,
 };
 export type DispatchRequest = {
-readonly subject: string,
 readonly requestDigest: string,
 readonly inputDigest: string,
 };

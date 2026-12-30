@@ -54,6 +54,18 @@ final class ShowNextTimesControllerTest extends EngineTestCase
         $this->assertDatabaseCount('automations', 0);
     }
 
+    public function test_a_trigger_that_does_not_exist_is_refused(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->postJson('/automation-times', [
+            'type' => 'made-up',
+            'localTime' => '2027-02-01T02:30',
+            'timezone' => 'Europe/Amsterdam',
+        ])->assertUnprocessable()->assertJsonValidationErrors('type');
+    }
+
     public function test_a_form_that_is_not_complete_is_refused_at_its_field(): void
     {
         $this->actor();

@@ -8,6 +8,7 @@ import DetailsMenu from "@components/reader/DetailsMenu.vue";
 import { useDetailsPlace } from "@components/reader/detailsPlace";
 import { hasColumnIn, hasFactsIn } from "@components/reader/readerFacts";
 import { provideReaderPart } from "@components/reader/readerPart";
+import { shownRecordOf, type RecordParts } from "@components/reader/shownRecord";
 import type { RecordReaderData } from "@/generated/types/core";
 import { provideActionScope } from "@shared/usePageActions";
 
@@ -23,12 +24,14 @@ export type { RecordReaderData };
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    reader: RecordReaderData;
-    fills?: boolean;
-    hasPagePrimary?: boolean;
-    isMainFirst?: boolean;
-}>();
+const props = defineProps<
+    Partial<RecordParts> & {
+        reader: RecordReaderData;
+        fills?: boolean;
+        hasPagePrimary?: boolean;
+        isMainFirst?: boolean;
+    }
+>();
 
 // ----------[ State ]----------
 
@@ -40,15 +43,17 @@ const place = useDetailsPlace();
 
 // ----------[ Computed ]----------
 
+const record = computed(() => shownRecordOf(props.reader, props));
+
 const hasContent = computed(
     () =>
-        hasFactsIn(props.reader) ||
-        props.reader.notices.length > 0 ||
-        props.reader.bodyHtml !== undefined ||
-        props.reader.body !== undefined ||
-        props.reader.leadingSection !== undefined ||
-        props.reader.sectionPart !== undefined ||
-        props.reader.sections.length > 0,
+        hasFactsIn(record.value) ||
+        record.value.notices.length > 0 ||
+        record.value.bodyHtml !== undefined ||
+        record.value.body !== undefined ||
+        record.value.leadingSection !== undefined ||
+        record.value.sectionPart !== undefined ||
+        record.value.sections.length > 0,
 );
 
 const titleOnPage = computed(() => {
@@ -60,35 +65,35 @@ const titleOnPage = computed(() => {
 // ----------[ Lifecycle ]----------
 
 provideReaderPart();
-provideActionScope(() => props.reader.menu?.forms ?? []);
+provideActionScope(() => [...(props.recordActions?.forms ?? []), ...(props.reader.menu?.forms ?? [])]);
 </script>
 
 <template>
     <Reader :fills="fills">
         <template #header>
             <RecordHeader
-                :title="reader.title"
-                :meta="reader.meta"
-                :icon="reader.icon"
-                :icon-status="reader.iconStatus"
-                :image="reader.image"
-                :context-menu="reader.contextMenu"
-                :menu="reader.menu"
+                :title="record.title"
+                :meta="record.meta"
+                :icon="record.icon"
+                :icon-status="record.iconStatus"
+                :image="record.image"
+                :context-menu="record.contextMenu"
+                :menu="record.menu"
                 :title-on-page="titleOnPage"
             >
                 <slot name="headerActions">
-                    <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">
+                    <RecordActions :reader="record" :has-page-primary="hasPagePrimary">
                         <slot name="actions" />
                     </RecordActions>
                 </slot>
-                <template v-if="hasColumnIn(reader)">
+                <template v-if="hasColumnIn(record)">
                     <DetailsMenu class="max-[760px]:hidden" :class="{ '@3xl:hidden': place === 'beside' }" />
                 </template>
             </RecordHeader>
         </template>
         <template v-if="hasContent || $slots.main || !fills">
             <RecordContent
-                :reader="reader"
+                :reader="record"
                 :has-title="!fills"
                 :is-main-first="isMainFirst"
                 :class="[fills ? 'min-h-0' : 'min-h-fit', { 'flex-1': !$slots.default }]"

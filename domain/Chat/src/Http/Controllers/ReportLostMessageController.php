@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Chat\Http\Requests\LostMessageRequest;
 use Illuminate\Http\Response;
 use Psr\Log\LoggerInterface;
@@ -23,6 +24,7 @@ final readonly class ReportLostMessageController
         $this->log->warning('A message sent from a page did not arrive', [
             'chat' => $request->recordId(),
             ...$request->facts(),
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
         ]);
 
         return new Response(status: Response::HTTP_NO_CONTENT);

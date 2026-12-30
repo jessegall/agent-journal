@@ -21,10 +21,13 @@ use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\ChatLayoutData;
+use Domain\Chat\Data\ChatMachineData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\NewChatEntryData;
 use Domain\Chat\Data\NewChatFormData;
+use Domain\Chat\Data\NewChatProjectsData;
 use Domain\Chat\Data\NewChatStartData;
+use Domain\Chat\Data\NewChatStartSectionData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
@@ -120,17 +123,45 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * What the new chat form offers, updated when a project or a machine to choose changes.
+     * What the form of the new chat offers whatever happens to the projects and the machines.
      */
     #[Computed]
-    public LiveProp|NewChatFormData $form {
+    public ClosureLazy|NewChatFormData $form {
+        get => Lazy::closure($this->formOf(...));
+    }
+
+    /**
+     * The projects the chat can work in, read again when one to choose changes.
+     */
+    #[Computed]
+    public LiveProp|NewChatProjectsData $projectOptions {
         get => DataResolver::liveReadWithLateSignals(
-            $this->formOf(...),
-            fn (): array => [
-                ...$this->projectChoices->reloadSignals($this->request),
-                ...$this->machines->reloadSignals(),
-            ],
+            $this->projectsOf(...),
+            $this->projectChoices->reloadSignals(...),
         );
+    }
+
+    /**
+     * The controls the source of the projects adds, such as for a folder that is being connected.
+     *
+     * @var LiveProp|Option<NewChatStartSectionData>
+     */
+    #[Computed]
+    public LiveProp|Option $startSection {
+        get => DataResolver::liveReadWithLateSignals(
+            fn (): Option => $this->projectChoices->startSection($this->request),
+            fn (): array => $this->projectChoices->startSignals($this->request),
+        );
+    }
+
+    /**
+     * The machines of the user the chat can work on, read again when one of them changes.
+     *
+     * @var LiveProp|list<ChatMachineData>
+     */
+    #[Computed]
+    public LiveProp|array $machineOptions {
+        get => DataResolver::liveReadWithLateSignals($this->machines->offers(...), $this->machines->reloadSignals(...));
     }
 
     /**
@@ -163,7 +194,7 @@ final class ChatNewPage extends PageObject implements Screen
      *
      * @return list<ProjectChoiceData>
      */
-    private function projectOptions(): array
+    private function projectList(): array
     {
         return $this->projectChoices->choicesFor($this->current->actor());
     }
@@ -219,25 +250,34 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The projects, with the repository each opens.
+     */
+    private function projectsOf(): NewChatProjectsData
+    {
+        $projects = $this->projectList();
+
+        return NewChatProjectsData::from([
+            'projects' => $projects,
+            'repositories' => $this->repositoriesOf($projects),
+        ]);
+    }
+
+    /**
      * Builds what the chat can start with.
      */
     private function formOf(): NewChatFormData
     {
-        $projects = $this->projectOptions();
+        $projects = $this->projectList();
         $accounts = $this->accounts->findMany(AccountFilters::readyFor($this->current->actor()->actorId()));
 
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
-            ->projects($projects)
-            ->repositories($this->repositoriesOf($projects))
             ->accounts($accounts->values()->all())
             ->choices($this->choices->offers())
             ->start($this->startOf($projects, $accounts))
-            ->startSection($this->projectChoices->startSection($this->request))
             ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
-            ->machines($this->machines->offers())
             ->build();
     }
 

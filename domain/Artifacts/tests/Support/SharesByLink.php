@@ -51,6 +51,7 @@ trait SharesByLink
             $this->app->make(ReleaseRules::class)->number(),
             $seconds,
             ArtifactLinkLease::currentRevision(),
+            'fixture',
         ));
     }
 

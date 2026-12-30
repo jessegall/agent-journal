@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ReportedContainer;
 use Closure;
@@ -82,7 +83,7 @@ final readonly class ReachableDocker
         $isStillAway = $now - $this->cache->get(self::AWAY_KEY, $now) >= self::AWAY_SECONDS;
 
         if ($isStillAway && $this->cache->add(self::NOTED_KEY, true)) {
-            Log::warning('The Docker of agents cannot be reached.');
+            Log::warning('The Docker of agents cannot be reached.', [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
         }
     }
 

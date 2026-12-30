@@ -14,12 +14,13 @@ use Domain\Questions\Jobs\ShowQuestionCard;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Support\ChildQuestionAccess;
 use Generator;
 
 #[Handles(AnswerQuestionCommand::class)]
 final readonly class AnswerQuestionHandler extends CommandHandler
 {
-    public function __construct(private CauseReader $causes) {}
+    public function __construct(private CauseReader $causes, private ChildQuestionAccess $access) {}
 
     /**
      * Gives the question its answer, writes it in the chat of the question and takes the question out of the docks.
@@ -30,6 +31,8 @@ final readonly class AnswerQuestionHandler extends CommandHandler
         AnswerQuestionData $data,
         Actor $actor,
     ): Generator {
+        $this->access->assertMayAnswer($question, $actor);
+
         $chain = $this->causes->causeOf($actor);
         $origin = EventOrigin::capture($actor, $chain);
 

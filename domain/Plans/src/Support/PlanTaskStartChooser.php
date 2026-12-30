@@ -22,7 +22,7 @@ final readonly class PlanTaskStartChooser
      */
     public function leaveToJournal(string $taskId): void
     {
-        $this->tasks->chooseStart($taskId, TaskStart::ByItself);
+        $this->tasks->chooseStart([$taskId], TaskStart::ByItself);
     }
 
     /**
@@ -33,12 +33,8 @@ final readonly class PlanTaskStartChooser
      */
     public function leaveToChoice(PlanStatus $status, array $taskIds): void
     {
-        if (! $status->needsApproval()) {
-            return;
-        }
-
-        foreach ($taskIds as $taskId) {
-            $this->tasks->chooseStart($taskId, TaskStart::ByChoice);
+        if ($taskIds !== [] && $status->needsApproval()) {
+            $this->tasks->chooseStart($taskIds, TaskStart::ByChoice);
         }
     }
 }

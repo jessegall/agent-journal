@@ -185,6 +185,15 @@ abstract class FilesPageLayout extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function hasCards(): bool
+    {
+        return false;
+    }
+
+    /**
      * No start or landing page: the grid takes the whole width while no file is open.
      *
      * @return Option<ListLandingData>
@@ -193,6 +202,17 @@ abstract class FilesPageLayout extends ListPageLayout
     final protected function landing(): Option
     {
         return None::create();
+    }
+
+    /**
+     * None: there is no landing page to read again.
+     *
+     * @return list<class-string>
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
     }
 
     /**

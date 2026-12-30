@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { RecordParts } from "@components/reader/shownRecord";
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountChatsData, AccountUpdatesData } from "@generated/types/integrations";
@@ -43,7 +44,11 @@ const chats: AccountChatsData = {
 
 const show = (values: Partial<AccountChatsData>) =>
     mount(AccountReader, {
-        props: { reader: { title: "GitHub" } as unknown as RecordReaderData, chats: { ...chats, ...values } },
+        props: {
+            ...({} as RecordParts),
+            reader: { title: "GitHub" } as unknown as RecordReaderData,
+            chats: { ...chats, ...values },
+        },
         global: {
             stubs: {
                 RecordReader: { template: "<div><slot name='main' /></div>" },

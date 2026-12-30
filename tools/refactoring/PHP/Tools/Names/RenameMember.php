@@ -28,7 +28,11 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
      * @param  list<list<string>>  $renames
      * @param  list<string>  $with
      */
-    public function __construct(private readonly array $renames, private readonly array $with) {}
+    public function __construct(
+        private readonly array $renames,
+        private readonly array $with,
+        private readonly string $root = '',
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -73,7 +77,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [new RenameMembersStep($this->renames, $this->with, dirname(__DIR__, 5))];
+        return [new RenameMembersStep($this->renames, $this->with, $this->root ?: dirname(__DIR__, 5))];
     }
 
     /**
@@ -108,6 +112,22 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
             public function fixtures(): array
             {
                 return [
+                    ToolFixtureCase::onPackage(
+                        'a selected package has its member renamed',
+                        new RenameMember([['method', 'Fixture\\PackageShelf', 'open', 'unlock']], []),
+                        'tests/Fixtures/RefactorTools/RenameSelectedPackage',
+                    ),
+                    new ToolFixtureCase(
+                        'package members and package calls to journal members are renamed',
+                        new RenameMember([
+                            ['method', 'Fixture\\PackageShelf', 'open', 'unlock'],
+                            ['method', 'Fixture\\JournalShelf', 'open', 'unlock'],
+                        ], [], base_path('tests/Fixtures/RefactorTools/RenamePackages')),
+                        [
+                            'tests/Fixtures/RefactorTools/RenamePackages/app/JournalShelf.php',
+                            'tests/Fixtures/RefactorTools/RenamePackages/packages/example/PackageShelf.php',
+                        ],
+                    ),
                     new ToolFixtureCase(
                         'a scope a trait gives is renamed at its calls on a query, a relation, a documented builder and the class of a model that uses the trait, also where a list of scopes names it; another model\'s scope of the name and a builder of no known model stay',
                         new RenameMember([

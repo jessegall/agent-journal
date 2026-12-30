@@ -131,6 +131,47 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         new MoveClassesStep($moves, $this->root)($tree);
 
         $this->forgetEmptied($tree);
+        $this->forgetEmptiedTests($tree, $moves);
+    }
+
+    /**
+     * Takes the line of a tests namespace out of composer.json once every class it declared has left it.
+     *
+     * @param  array<string, string>  $moves
+     */
+    private function forgetEmptiedTests(CodebaseTree $tree, array $moves): void
+    {
+        if (! $tree->isPackage()) {
+            return;
+        }
+
+        foreach (array_keys(PackageManifest::of($tree)->declaredStartingWith('')) as $prefix) {
+            $isLeft = str_ends_with($prefix, '\\Tests\\')
+                && array_any(array_keys($moves), static fn (string $old): bool => str_starts_with($old, $prefix))
+                && ! array_any($moves, static fn (string $new): bool => str_starts_with($new, $prefix));
+
+            if ($isLeft && ! self::declaresBeside($tree, $prefix, $moves)) {
+                PackageManifest::of($tree)->forgetNamespace($prefix);
+            }
+        }
+    }
+
+    /**
+     * Whether a class under the namespace stays in it.
+     *
+     * @param  array<string, string>  $moves
+     */
+    private static function declaresBeside(CodebaseTree $tree, string $prefix, array $moves): bool
+    {
+        foreach (self::declaredUnder($tree, rtrim($prefix, '\\')) as $class) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            if (str_starts_with($name, $prefix) && ! isset($moves[$name])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function declareFolders(CodebaseTree $tree): void
@@ -268,6 +309,24 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                             'Library\\Shelves\\Tests\\BookTest Library\\Loans\\Tests\\BookTest',
                         ]),
                         'tests/Fixtures/RefactorTools/BundleClasses',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'classes that take the name of one another\'s declarations are written through their namespaces',
+                        ClassMover::fromArguments([
+                            'Library\\Shelves\\ShelfApi Library\\Shelves\\RackApi',
+                            'Library\\Shelves\\Contracts\\ShelfApi Library\\Shelves\\Contracts\\RackApi',
+                            'Library\\Shelves\\ShelvesDomain Library\\Shelves\\RacksDomain',
+                            'Library\\Shelves\\Models\\Shelf Library\\Shelves\\Models\\RacksDomain',
+                        ]),
+                        'tests/Fixtures/RefactorTools/Homonyms',
+                    ),
+                    ToolFixtureCase::onPackage(
+                        'tests moved to a new folder are declared under autoload-dev and the old line goes',
+                        ClassMover::fromArguments([
+                            'Library\\Shelves\\Tests\\BookTest Library\\Loans\\Tests\\BookTest',
+                            '--folder=Library\\Loans\\Tests\\=domain/Loans/checks/',
+                        ]),
+                        'tests/Fixtures/RefactorTools/MovedTests',
                     ),
                     new ToolFixtureCase(
                         'a rename in the same namespace changes the declaration, its file and every reference',

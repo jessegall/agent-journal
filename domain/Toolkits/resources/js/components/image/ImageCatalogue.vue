@@ -14,7 +14,7 @@ import CustomToolForm from "./CustomToolForm.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ImageShowPage, "image">>();
+const props = defineProps<Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks">>();
 
 const emit = defineEmits<{
     add: [key: string];
@@ -33,7 +33,7 @@ const draftNumber = ref(0);
 const groups = computed(() => {
     const words = search.value.trim().toLowerCase();
 
-    return props.image.catalogue
+    return props.imageCatalogue
         .map((group) => ({ ...group, toolkits: group.toolkits.filter((toolkit) => matches(toolkit, words)) }))
         .filter((group) => group.toolkits.length > 0);
 });
@@ -81,7 +81,11 @@ function writeNewTool(): void {
             <div class="flex flex-col gap-1" data-catalogue-group>
                 <h4 class="px-2 text-badge text-text-3">{{ group.label }}</h4>
                 <template v-for="toolkit in group.toolkits" :key="toolkit.key">
-                    <CatalogueToolkit :toolkit="toolkit" @add="emit('add', $event)" />
+                    <CatalogueToolkit
+                        :toolkit="toolkit"
+                        :is-added="image.toolkitKeys.includes(toolkit.key)"
+                        @add="emit('add', $event)"
+                    />
                 </template>
             </div>
         </template>
@@ -94,8 +98,8 @@ function writeNewTool(): void {
             <CustomToolForm
                 :key="draftNumber"
                 :draft="draft"
-                :save-href="image.saveToolHref"
-                :test-href="image.testToolHref"
+                :save-href="imageLinks.saveToolHref"
+                :test-href="imageLinks.testToolHref"
                 :test="image.test"
                 @close="draft = null"
             />

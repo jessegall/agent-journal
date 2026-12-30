@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -227,6 +228,6 @@ final readonly class DriverWorkSignals
      */
     private function recordFailure(Throwable $failure): void
     {
-        $this->log->warning('Driver work signal unavailable', ['failure' => $failure::class]);
+        $this->log->warning('Driver work signal unavailable', ['failure' => $failure::class, RecordSystemLogEntryData::COULD_NOT_WORK => true]);
     }
 }

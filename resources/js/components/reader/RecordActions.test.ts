@@ -4,7 +4,7 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
-import type { RecordReaderData } from "@/generated/types/core";
+import type { ShownRecord } from "@components/reader/shownRecord";
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
@@ -19,8 +19,8 @@ const edit = { key: "notes.edit", label: "Edit", options: [], isDangerous: false
 
 const reader = {
     sectionPart: { actionKey: "notes.comment" },
-    menu: { groups: [{ key: "primary", items: [comment, edit].map((page) => ({ action: { type: "page", page } })) }] },
-} as unknown as RecordReaderData;
+    leadingActions: [comment, edit],
+} as unknown as ShownRecord;
 
 describe("RecordActions", () => {
     it("opens the list the reader holds for the action it stands in for", async () => {

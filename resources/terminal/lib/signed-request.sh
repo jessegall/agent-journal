@@ -11,7 +11,15 @@ send_signed() {
 send_signed_lines() {
     local key=$1
     shift
-    { print_key_line "$key"; cat; } | ask_curl "$@"
+    { print_key_line "$key"; pass_lines; } | ask_curl "$@"
+}
+
+# Passes its input on line by line, by the shell alone.
+pass_lines() {
+    local line
+    while IFS= read -r line; do
+        printf '%s\n' "$line"
+    done
 }
 
 print_key_line() {

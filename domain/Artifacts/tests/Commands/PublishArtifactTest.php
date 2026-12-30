@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Data\TextEditData;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -259,12 +260,12 @@ final class PublishArtifactTest extends EngineTestCase
 
         $artifact = Artifact::query()->findOrFail($id);
 
-        $staged = $this->stage($agent, $artifact, [SentFileData::new(...$file)]);
+        $files = $this->stage($agent, $artifact, [SentFileData::new(...$file)]);
 
         $this->app->make(InboxesApi::class)->removeMember($inbox->id, $agent->actorId());
 
         $refusal = ArtifactRefused::uploadMissing('data/orders.csv')->getMessage();
-        $command = new PublishArtifactCommand($id, 0, $staged, [], 'Added the orders.', []);
+        $command = new PublishArtifactCommand($id, 0, $files, [], 'Added the orders.', []);
 
         foreach ([
             fn () => $this->asActor($agent, fn () => $this->dispatch($command)),
@@ -280,6 +281,48 @@ final class PublishArtifactTest extends EngineTestCase
         }
 
         $this->assertSame(0, Artifact::query()->findOrFail($id)->version);
+    }
+
+    public function test_a_publish_attaches_the_file_it_reserved_and_not_another_with_the_same_bytes(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $inbox = $this->openInbox('Data', [$agent]);
+        $data = CreateUploadData::new(UploadedFile::fake()->createWithContent('orders.csv', 'day,orders'));
+        $upload = $this->asActor($agent, fn () => $this->dispatch(new CreateUploadCommand($inbox->id, $data)));
+        $artifact = Artifact::query()->findOrFail($id);
+        $path = 'data/orders.csv';
+
+        [$ofChat] = $this->stage($agent, $artifact, [SentFileData::new(path: $path, upload: $upload->id)]);
+        [$written] = $this->stage($agent, $artifact, [SentFileData::new(path: $path, text: 'day,orders')]);
+
+        $command = new PublishArtifactCommand($id, 0, [$written], [], 'Added the orders.', []);
+
+        $this->asActor($agent, fn () => $this->dispatch($command));
+
+        $published = Artifact::query()->findOrFail($id);
+        $attached = ArtifactFile::query()->findOrFail($written->fileId);
+
+        $this->assertTrue($attached->version_id->isDefined());
+        $this->assertTrue($attached->upload_id->isEmpty());
+        $this->assertFalse($published->holds_chat_file);
+        $this->assertTrue(ArtifactFile::query()->findOrFail($ofChat->fileId)->version_id->isEmpty());
+    }
+
+    public function test_a_removed_reservation_fails_even_when_another_holds_the_same_bytes(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $artifact = Artifact::query()->findOrFail($id);
+        $file = SentFileData::new(path: 'data/orders.csv', text: 'day,orders');
+
+        [$removed] = $this->stage($agent, $artifact, [$file]);
+        $this->stage($agent, $artifact, [$file]);
+        $this->dispatch(new RemoveArtifactFilesCommand([$removed->fileId]));
+
+        $this->expectExceptionMessage(ArtifactRefused::expired('data/orders.csv')->getMessage());
+
+        $command = new PublishArtifactCommand($id, 0, [$removed], [], 'Added the orders.', []);
+
+        $this->asActor($agent, fn () => $this->dispatch($command));
     }
 
     public function test_one_agent_takes_a_fifth_of_the_room_and_no_more(): void
@@ -369,7 +412,7 @@ final class PublishArtifactTest extends EngineTestCase
         [$agent, $id] = $this->agentWithArtifact();
         $artifact = Artifact::query()->findOrFail($id);
 
-        $staged = $this->stage($agent, $artifact, [SentFileData::new(...self::SCREEN)]);
+        $files = $this->stage($agent, $artifact, [SentFileData::new(...self::SCREEN)]);
 
         $transactions = 0;
 
@@ -377,7 +420,7 @@ final class PublishArtifactTest extends EngineTestCase
             $transactions++;
         });
 
-        $this->asActor($agent, fn () => $this->dispatch(new PublishArtifactCommand($id, 0, $staged, [], 'First.', [])));
+        $this->asActor($agent, fn () => $this->dispatch(new PublishArtifactCommand($id, 0, $files, [], 'First.', [])));
 
         $this->assertSame(1, $transactions);
     }

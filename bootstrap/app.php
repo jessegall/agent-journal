@@ -12,6 +12,7 @@ use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepOwnCookies;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
+use App\Http\Middleware\LeaveOutShownItems;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\PreventForgedRequests;
@@ -85,6 +86,7 @@ return Application::configure(basePath: dirname(__DIR__))
             append: [
                 RememberPageQueries::class,
                 ActAsSignedInUser::class,
+                LeaveOutShownItems::class,
                 LimitActionResponse::class,
                 LoadChildPage::class,
                 InertiaMiddleware::class,

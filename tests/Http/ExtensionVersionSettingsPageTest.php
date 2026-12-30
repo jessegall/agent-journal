@@ -56,8 +56,8 @@ final class ExtensionVersionSettingsPageTest extends EngineTestCase
                 ])
                 ->where('look.menu', fn ($rows) => collect($rows)->search(fn ($row) => $row['isNew']) < count($rows) - 1)
                 ->where('look.noteText', fn (string $text) => str_contains($text, 'github.com/acme'))
-                ->has('look.install')
-                ->has('look.forms', 1)
+                ->has('extensionInstall.install')
+                ->has('extensionInstall.forms', 1)
                 ->etc());
     }
 
@@ -81,8 +81,8 @@ final class ExtensionVersionSettingsPageTest extends EngineTestCase
         $this->get(route('settings.extensions.versions', ['version' => $version->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('look.refusals', 2)
-                ->where('look.install', null)
-                ->has('look.forms', 0)
+                ->where('extensionInstall.install', null)
+                ->has('extensionInstall.forms', 0)
                 ->etc());
     }
 
@@ -97,15 +97,15 @@ final class ExtensionVersionSettingsPageTest extends EngineTestCase
         $address = route('settings.extensions.versions', ['version' => $version->id]);
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('look.opensSetup', true)
-            ->where('look.installedHref', route('test-notes.setup.writing'))
+            ->where('extensionInstall.opensSetup', true)
+            ->where('extensionInstall.installedHref', route('test-notes.setup.writing'))
             ->etc());
 
         $this->get(route('test-notes.setup.writing'));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('look.opensSetup', false)
-            ->where('look.installedHref', route('settings.extensions.show', $version->extensionId, false))
+            ->where('extensionInstall.opensSetup', false)
+            ->where('extensionInstall.installedHref', route('settings.extensions.show', $version->extensionId, false))
             ->etc());
     }
 

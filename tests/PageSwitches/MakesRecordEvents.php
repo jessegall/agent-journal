@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -15,15 +16,23 @@ use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Dto\Audience;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\InstallationName;
+use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Data\CreateArtifactData;
+use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Models\Comment;
+use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
@@ -37,6 +46,17 @@ use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentScope;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Models\Document;
+use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
+use Domain\Machines\Commands\MakeMachineKeys\MakeMachineKeysCommand;
+use Domain\Machines\Commands\NoteSilentService\NoteSilentServiceCommand;
+use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
+use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
+use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
+use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
+use Domain\Machines\Data\MachineStateData;
+use Domain\Machines\Data\RenameMachineData;
+use Domain\Machines\Enums\MachineRight;
+use Domain\Machines\Models\Machine;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -45,6 +65,9 @@ use Domain\Notes\Commands\DeleteNote\DeleteNoteCommand;
 use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
 use Domain\Notes\Commands\UpdateNote\UpdateNoteCommand;
 use Domain\Notes\Data\UpdateNoteData;
+use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
+use Domain\Notifications\Data\UpdateNotificationData;
+use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
@@ -87,8 +110,12 @@ use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
+use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Generator;
+use Tests\Support\Attributes\WritesRecords;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -109,7 +136,8 @@ trait MakesRecordEvents
     private function taskEvents(PageEvent $event): Generator
     {
         $writerId = $event->actorId()->getOrCall($this->viewer()->actorId(...));
-        $taskId = $event->idOf('task')->getOrCall(fn (): string => $this->asActor($writerId, $this->task(...)));
+        $projectId = $event->idOf('project');
+        $taskId = $event->idOf('task')->getOrCall(fn (): string => $this->asActor($writerId, fn (): string => $this->task($projectId)));
 
         yield 'a task is made';
 
@@ -149,9 +177,9 @@ trait MakesRecordEvents
 
         yield 'a task is tested';
 
-        $done = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'It works.');
+        $doneData = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'It works.');
 
-        $this->dispatch(new UpdateTaskCommand($taskId, $done));
+        $this->dispatch(new UpdateTaskCommand($taskId, $doneData));
 
         yield 'a task is done';
 
@@ -159,9 +187,9 @@ trait MakesRecordEvents
 
         yield 'a task is opened again';
 
-        $cancelled = UpdateTaskData::new(status: TaskStatus::Cancelled, outcome: 'Not needed.');
+        $cancelledData = UpdateTaskData::new(status: TaskStatus::Cancelled, outcome: 'Not needed.');
 
-        $this->dispatch(new UpdateTaskCommand($taskId, $cancelled));
+        $this->dispatch(new UpdateTaskCommand($taskId, $cancelledData));
 
         yield 'a task is cancelled';
 
@@ -190,28 +218,28 @@ trait MakesRecordEvents
 
         yield 'a document is made';
 
-        $title = UpdateDocumentData::new(title: 'Another guide');
+        $titleData = UpdateDocumentData::new(title: 'Another guide');
 
-        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $title)));
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $titleData)));
 
         yield 'a document gets another title';
 
-        $body = UpdateDocumentData::new(body: 'Third.');
-        $another = new UpdateDocumentCommand($documentId, $body, isNewRevision: true);
+        $bodyData = UpdateDocumentData::new(body: 'Third.');
+        $another = new UpdateDocumentCommand($documentId, $bodyData, isNewRevision: true);
 
         $this->asActor($actorId, fn () => $this->dispatch($another));
 
         yield 'a document gets another text';
 
-        $settled = UpdateDocumentData::new(status: DocumentStatus::Settled);
+        $settledData = UpdateDocumentData::new(status: DocumentStatus::Settled);
 
-        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $settled)));
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $settledData)));
 
         yield 'a document is settled';
 
-        $abstract = UpdateDocumentData::new(abstract: 'What it says now.');
+        $abstractData = UpdateDocumentData::new(abstract: 'What it says now.');
 
-        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $abstract)));
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateDocumentCommand($documentId, $abstractData)));
 
         yield 'a document gets another summary';
 
@@ -229,11 +257,11 @@ trait MakesRecordEvents
 
         yield 'a document is drafted';
 
-        $other = $this->document();
+        $otherDocumentId = $this->document();
 
         yield 'another document is made';
 
-        $this->dispatch(new DeleteDocumentCommand($other));
+        $this->dispatch(new DeleteDocumentCommand($otherDocumentId));
 
         yield 'another document is deleted';
     }
@@ -343,6 +371,24 @@ trait MakesRecordEvents
      */
     private function recordShareEvents(PageEvent $event): Generator
     {
+        // An artifact of somebody else stands in the list of the viewer once it is shared with them.
+        $isOfViewer = $event->actorId()->filter(fn (string $id): bool => $id === $this->viewer()->actorId())->isDefined();
+
+        if ($isOfViewer) {
+            $maker = $this->agentOn($this->codexAccount("Sharer {$this->made}"));
+            $data = CreateArtifactData::new(type: ArtifactType::Report, title: "Shared {$this->made}");
+            $command = new CreateArtifactCommand($data);
+            $artifact = $this->asActor($maker->actorId, fn () => $this->dispatch($command));
+            $record = RecordReference::to(Artifact::class, $artifact->id)->toText();
+            $audience = Audience::ofActor($this->viewer()->actorId());
+
+            $this->asActor($maker->actorId, fn () => $this->dispatch(new ShareRecordCommand($record, $audience)));
+
+            yield 'an artifact is shared with the viewer';
+
+            return;
+        }
+
         $record = $event->pageRecord()->getOrCall(fn (): string => $this->recordOfType($event->listedType()));
 
         if (! $this->canBeShared($record)) {
@@ -373,6 +419,7 @@ trait MakesRecordEvents
     private function recordOfType(string $type): string
     {
         return match ($type) {
+            'book' => "book:{$this->book()}",
             'document' => "document:{$this->document()}",
             'memory' => "memory:{$this->memory()}",
             'note' => "note:{$this->note()}",
@@ -389,11 +436,11 @@ trait MakesRecordEvents
      */
     private function linkEvents(PageEvent $event): Generator
     {
-        $record = $this->recordOfType($event->listedType());
+        $target = $this->recordOfType($event->listedType());
 
         yield 'a record is made';
 
-        $link = $this->dispatch(new CreateLinkCommand($event->record(), $record));
+        $link = $this->dispatch(new CreateLinkCommand($event->record(), $target));
 
         yield 'a record is linked';
 
@@ -420,23 +467,23 @@ trait MakesRecordEvents
 
         yield 'a memory gets another text';
 
-        $weighed = UpdateMemoryData::new(weight: 3);
+        $weighedData = UpdateMemoryData::new(weight: 3);
 
-        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $weighed)));
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $weighedData)));
 
         yield 'a memory gets another weight';
 
-        $kept = UpdateMemoryData::new(status: MemoryStatus::Permanent);
+        $keptData = UpdateMemoryData::new(status: MemoryStatus::Permanent);
 
-        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $kept)));
+        $this->asActor($actorId, fn () => $this->dispatch(new UpdateMemoryCommand($memoryId, $keptData)));
 
         yield 'a memory is made permanent';
 
-        $other = $this->asActor($actorId, $this->memory(...));
+        $otherMemoryId = $this->asActor($actorId, $this->memory(...));
 
         yield 'another memory is made';
 
-        $this->asActor($actorId, fn () => $this->dispatch(new DeleteMemoryCommand($other)));
+        $this->asActor($actorId, fn () => $this->dispatch(new DeleteMemoryCommand($otherMemoryId)));
 
         yield 'another memory is deleted';
     }
@@ -513,9 +560,9 @@ trait MakesRecordEvents
 
         yield 'a phase is deleted';
 
-        $waiting = UpdatePlanData::new(status: PlanStatus::AwaitingApproval);
+        $data = UpdatePlanData::new(status: PlanStatus::AwaitingApproval);
 
-        $this->dispatch(new UpdatePlanCommand($planId, $waiting));
+        $this->dispatch(new UpdatePlanCommand($planId, $data));
 
         yield 'a plan waits for approval';
 
@@ -572,23 +619,23 @@ trait MakesRecordEvents
 
         yield 'a question is answered';
 
-        $other = $this->question();
+        $otherQuestionId = $this->question();
 
         yield 'another question is asked';
 
-        $context = UpdateQuestionData::new(context: 'Postgres, SQLite or MySQL.');
+        $contextData = UpdateQuestionData::new(context: 'Postgres, SQLite or MySQL.');
 
-        $this->dispatch(new UpdateQuestionCommand($other, $context));
+        $this->dispatch(new UpdateQuestionCommand($otherQuestionId, $contextData));
 
         yield 'a question gets another context';
 
-        $withdrawn = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
+        $withdrawnData = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
 
-        $this->dispatch(new UpdateQuestionCommand($other, $withdrawn));
+        $this->dispatch(new UpdateQuestionCommand($otherQuestionId, $withdrawnData));
 
         yield 'a question is withdrawn';
 
-        $this->dispatch(new DeleteQuestionCommand($other));
+        $this->dispatch(new DeleteQuestionCommand($otherQuestionId));
 
         yield 'another question is deleted';
     }
@@ -680,6 +727,103 @@ trait MakesRecordEvents
     }
 
     /**
+     * The service that reaches the machines goes silent and is heard again.
+     *
+     * @return Generator<int, string>
+     */
+    private function machineServiceEvents(): Generator
+    {
+        $this->dispatch(new MakeMachineKeysCommand());
+        $this->dispatch(new HearConnectionServiceCommand());
+
+        yield 'the connection service is heard';
+
+        $this->travel(4)->minutes();
+        $this->dispatch(new NoteSilentServiceCommand());
+
+        yield 'the connection service goes silent';
+
+        $this->dispatch(new HearConnectionServiceCommand());
+
+        yield 'the connection service is heard again';
+    }
+
+    /**
+     * An agent starts on the machine of the page, or on a new one, and ends.
+     *
+     * @return Generator<int, string>
+     */
+    private function machineRunEvents(PageEvent $event): Generator
+    {
+        $name = $event->idOf('machine')
+            ->map(fn (string $id): string => $this->reportingMachine($id))
+            ->getOrCall(fn (): string => $this->onlineMachine('Desk '.Str::random(8))->name->get());
+
+        [$chatId, $runId] = $this->terminalChat();
+
+        $parent = $this->app->make(DriverRunStore::class)->findOrFailById($runId);
+        $start = self::startAt(new OnMachine($name, new Some($parent->origin()), new None(), new None()));
+
+        $this->asActor($parent->actorId, fn () => $this->dispatch($start));
+
+        yield 'an agent starts on a machine';
+
+        $run = MachineAgent::query()->sole();
+
+        // A run that goes on still takes a place on the machine.
+        $this->dispatch(new EndDriverRunCommand($run->run_id));
+
+        $this->dispatch(new DisconnectChatOfEndedRunCommand($run->terminal_chat_id, $run->run_id));
+
+        yield 'an agent ends on a machine';
+    }
+
+    /**
+     * Has the machine check in, and gives its name. What happened before may have stopped its right to host agents.
+     */
+    #[WritesRecords('a stopped machine that hosts agents again, as a line connects a new machine alone')]
+    private function reportingMachine(string $machineId): string
+    {
+        DB::table('machines')->where('id', $machineId)
+            ->update(['key_digest' => hash('sha256', $this->machineKey($machineId))]);
+
+        $state = MachineStateData::validateAndCreate($this->machineReading(str_repeat('a', 32)));
+        $key = $this->machineKey($machineId);
+
+        $this->dispatch(new RecordMachineReportCommand($machineId, $key, $state));
+
+        return Machine::query()->findOrFail($machineId)->name->get();
+    }
+
+    /**
+     * The machine of the page, or a new one, gets another name and loses its rights; a new one is removed too.
+     *
+     * @param  PageEvent  $event
+     * @return Generator<int, string>
+     */
+    private function machineChangeEvents(PageEvent $event): Generator
+    {
+        $machineId = $event->idOf('machine')->getOrCall(fn (): string => $this->connectedMachine('Desk '.Str::random(8))->id);
+
+        $this->dispatch(new RenameMachineCommand($machineId, new RenameMachineData('Renamed '.Str::random(8))));
+
+        yield 'a machine gets another name';
+
+        foreach (MachineRight::cases() as $right) {
+            $this->dispatch(new StopMachineRightCommand($machineId, $right));
+
+            yield 'a right of a machine is stopped';
+        }
+
+        // The page of a removed machine is gone with it.
+        if ($event->idOf('machine')->isEmpty()) {
+            $this->dispatch(new RemoveMachineCommand($machineId));
+
+            yield 'a machine is removed';
+        }
+    }
+
+    /**
      * The project of the task; none for a task without one.
      *
      * @return Option<string>
@@ -694,8 +838,20 @@ trait MakesRecordEvents
      *
      * @return Generator<int, string>
      */
-    private function notificationEvents(): Generator
+    private function notificationEvents(PageEvent $event): Generator
     {
+        foreach ($event->idOf('notification') as $notificationId) {
+            foreach ([NotificationStatus::Read, NotificationStatus::Unread] as $status) {
+                $data = UpdateNotificationData::fromNotificationStatus($status);
+
+                $this->dispatch(new UpdateNotificationCommand([$notificationId], $data));
+
+                yield "a notification is marked {$status->value}";
+            }
+
+            return;
+        }
+
         $this->notificationFor($this->viewer()->actorId());
 
         yield 'a notification comes in';

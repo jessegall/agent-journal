@@ -12,15 +12,32 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
+use App\Engine\States\CurrentWalk;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Fixtures\Publishing\OtherPluginFixtureSource;
 use Tests\Fixtures\Publishing\PluginSkillFixtureSource;
 use Tests\Fixtures\Publishing\ProjectSkillFixtureSource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AgentFileGatherer::class)]
 final class AgentFileGathererTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use SeedsAccounts;
+
+    public function test_the_sources_together_look_the_agent_up_once(): void
+    {
+        $agent = $this->agentActor();
+        $gatherer = $this->app->make(AgentFileGatherer::class);
+
+        $queries = $this->queriesOn('agents', fn (): array => $gatherer->filesFor(PublicationRequest::of($agent)));
+        $lookUps = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"actor_id" = ? limit 1'));
+
+        $this->assertCount(1, $lookUps);
+    }
+
     public function test_an_agent_gets_the_journals_text_once_as_agents_md(): void
     {
         $actor = $this->actor();
@@ -41,7 +58,7 @@ final class AgentFileGathererTest extends EngineTestCase
             new JournalClass(OtherPluginFixtureSource::class, 'plugins'),
         ]));
 
-        $files = new AgentFileGatherer($journal)->filesFor(PublicationRequest::of($this->actor()));
+        $files = new AgentFileGatherer($journal, new CurrentWalk())->filesFor(PublicationRequest::of($this->actor()));
         $texts = array_map(static fn ($file): string => $file->contents(), $files);
 
         $this->assertSame(['project text', 'other text'], $texts);

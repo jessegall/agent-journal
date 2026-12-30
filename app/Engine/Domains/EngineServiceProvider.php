@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\RunningJobs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
@@ -104,6 +105,7 @@ use App\Engine\States\StackMemory;
 use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
+use App\Engine\Updates\Console\BuildValueRecorder;
 use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\MigrationHoldCheck;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
@@ -114,6 +116,9 @@ use App\Events\ActorLeft;
 use App\Events\ActorRetired;
 use App\Models\User;
 use Closure;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -351,6 +356,8 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->listenForPublishedChanges($events);
 
+        self::countRunningJobs($events);
+
         self::renewStackMemory($events);
         self::renewUserIds();
         self::renewOwners();
@@ -364,6 +371,7 @@ final class EngineServiceProvider extends ServiceProvider
                 BackgroundRunner::class,
                 HookEventListener::class,
                 BuildCacheChoiceWriter::class,
+                BuildValueRecorder::class,
                 ExtensionCopyComparer::class,
                 ExtensionCopySnapshotter::class,
                 ExtensionDataKeeper::class,
@@ -381,6 +389,17 @@ final class EngineServiceProvider extends ServiceProvider
                 UpdateChangeNotifier::class,
             ]);
         }
+    }
+
+    /**
+     * Keeps count of the queued jobs that run.
+     */
+    private static function countRunningJobs(Dispatcher $events): void
+    {
+        $jobs = static fn (): RunningJobs => Container::getInstance()->make(RunningJobs::class);
+
+        $events->listen(JobProcessing::class, static fn () => $jobs()->begin());
+        $events->listen([JobProcessed::class, JobExceptionOccurred::class], static fn () => $jobs()->end());
     }
 
     /**

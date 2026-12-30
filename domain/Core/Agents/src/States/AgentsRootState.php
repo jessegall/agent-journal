@@ -36,6 +36,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartLine;
 use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -273,6 +274,28 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     {
         if ($event->actorId === $this->actorId && $event->bytes->isEmpty()) {
             yield $this->states->build(LostCopyState::class, [], $this->actorId);
+        }
+    }
+
+    /**
+     * Refuses starts or tells of errors of the journal once a user switches that.
+     *
+     * @param  AgentAbilitiesSwitched  $event
+     * @return Generator<int, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onAgentAbilitiesSwitched(AgentAbilitiesSwitched $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        if (! $event->startsAgents) {
+            yield $this->states->build(NoStartsState::class, [], $this->actorId);
+        }
+
+        if ($event->hearsJournalErrors) {
+            yield $this->states->build(JournalErrorsState::class, [], $this->actorId);
         }
     }
 

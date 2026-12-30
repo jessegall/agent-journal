@@ -114,7 +114,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                 pages: [],
                 enums: [],
             },
-            script: { id: "s1", actorId: "a1", name: "Review", source },
+            script: { id: "s1", source },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             panel: {
                 key: "script",
@@ -248,7 +248,7 @@ it("offers each panel at its own address", async () => {
 
 it("takes over what an agent changed, and offers it when something was typed since", async () => {
     const view = await editor();
-    const script = { id: "s1", actorId: "a1", name: "Review", source: "ON StopRequested AS hook\nEND" };
+    const script = { id: "s1", source: "ON StopRequested AS hook\nEND" };
     const content = () => view.get("[data-script-editor] .cm-content").text();
 
     await view.setProps({ script });
@@ -268,7 +268,7 @@ it("takes over what an agent changed, and offers it when something was typed sin
 it("takes over what someone else wrote, says which line changed, and puts the old text back", async () => {
     const view = await editor();
     const written = source.replace("Read the diff.", "Read every line.");
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: written } });
+    await view.setProps({ script: { id: "s1", source: written } });
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read every line.");
     expect(view.get("[data-script-taken]").text()).toContain("Line 2");
@@ -321,7 +321,7 @@ it("keeps the flow of before a problem in view", async () => {
 
 it("offers an example while the script is empty", async () => {
     const view = await editor();
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "" } });
+    await view.setProps({ script: { id: "s1", source: "" } });
     await view.get("[data-script-example]").trigger("click");
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("StopRequested");
@@ -354,7 +354,7 @@ it("keeps what was typed when the saved text changes after the local copy was ke
     await typeInto(view, "ON ");
     await vi.advanceTimersByTimeAsync(700);
     await view.setProps({
-        script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" },
+        script: { id: "s1", source: "ON SessionStarted AS hook\nEND" },
     });
 
     expect(content(view)).toContain("ON ON PromptSubmitted AS hook");
@@ -377,7 +377,7 @@ it("keeps the text typed after a save was sent and saves it against the saved ve
 
     await typeInto(view, "-- later\n", 0);
     const saved = `${source}\n`;
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: saved } });
+    await view.setProps({ script: { id: "s1", source: saved } });
     pending[0].onSuccess?.({});
     pending[0].onFinish?.();
     await flushPromises();
@@ -399,7 +399,7 @@ it("shows a save over a newer version as a conflict and keeps the typing", async
     await typeInto(view, "\n", source.length);
     await view.get("[data-script-save]").trigger("click");
     await view.setProps({
-        script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" },
+        script: { id: "s1", source: "ON SessionStarted AS hook\nEND" },
     });
     pending[0].onError?.();
     pending[0].onFinish?.();

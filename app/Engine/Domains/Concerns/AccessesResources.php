@@ -89,7 +89,7 @@ trait AccessesResources
     /**
      * {@inheritDoc}
      *
-     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
      *
      * @param  TFilters  $filters
      * @param  ResultFormat<TResult>  $format

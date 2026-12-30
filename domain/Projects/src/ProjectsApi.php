@@ -12,12 +12,14 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
+use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Contracts\ProjectBundleContract;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\OpenProjectBundleData;
@@ -27,7 +29,9 @@ use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBundle;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectBundleResource;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -94,6 +98,24 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = CreateProjectData::clonedFrom($remote, $branch);
 
         return $this->commands->dispatch(new ImportProjectCommand($data));
+    }
+
+    #[Override]
+    public function endCheckout(string $projectId, string $checkoutId): ProjectCheckoutContract
+    {
+        return $this->commands->dispatch(new EndProjectCheckoutCommand($projectId, $checkoutId));
+    }
+
+    #[Override]
+    public function findCheckouts(
+        ProjectCheckoutFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            ProjectCheckout::query(),
+            static fn (ProjectCheckout $checkout): ProjectCheckoutResource => $checkout->asResource(),
+        );
     }
 
     /**

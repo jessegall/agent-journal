@@ -96,6 +96,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Question :number is closed and cannot be changed to :status.',
+    'refused.for_the_user' => 'Question :number is for the user: they switched off that you answer for your agents. Leave it to them.',
     'refused.without_answer' => 'Question :number has no answer yet. Write an answer first.',
 
     // ----------[ Status ]----------
@@ -103,6 +104,12 @@ return [
     'status.label.answered' => 'Answered',
     'status.label.open' => 'Open',
     'status.label.withdrawn' => 'Withdrawn',
+
+    // ----------[ Switch ]----------
+
+    'switch.answers' => 'Answers their questions',
+    'switch.answers_off' => 'Leaves their questions to you',
+    'switch.answers_on' => 'Answers their questions',
 
     // ----------[ Title ]----------
 

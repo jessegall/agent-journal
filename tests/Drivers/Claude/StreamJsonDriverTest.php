@@ -86,6 +86,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertGreaterThan(15_000, $events->contextUsages[0]->tokens);
         $this->assertCount(1, $events->contextUsages);
         $this->assertSame(['Max'], $events->subscriptions);
+        $this->assertSame(['claude-haiku-5-5'], array_values(array_unique($events->models)));
 
         $this->assertSame([10080, 76, 1797109200], [
             $limit->windowMinutes,

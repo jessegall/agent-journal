@@ -20,6 +20,7 @@ import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
 import type {
     ChildScreenTabData,
+    EditorFieldsData,
     EditorTextData,
     PagePanelData,
     ReaderTitleExtensionData,
@@ -36,6 +37,7 @@ import type {
 
 const props = defineProps<{
     text: EditorTextData;
+    textFields: EditorFieldsData;
     titleExtensions: ReaderTitleExtensionData[];
     panels: ChildScreenTabData[];
     quotePanel: ChildScreenTabData | null;
@@ -154,6 +156,7 @@ function loadSavedText(): void {
         v-else
         :title="shownTitle"
         :text="text"
+        :text-fields="textFields"
         :panels="panels"
         :panel="panel"
         :shipped="shipped"
@@ -168,15 +171,15 @@ function loadSavedText(): void {
                 v-model:title="title"
                 v-model:body="body"
                 class="px-6 pt-22 pb-15 max-[760px]:px-5 max-[760px]:pt-7"
-                :title-placeholder="text.titlePlaceholder"
-                :title-limit="text.titleLimit"
-                :body-placeholder="text.bodyPlaceholder"
+                :title-placeholder="textFields.titlePlaceholder"
+                :title-limit="textFields.titleLimit"
+                :body-placeholder="textFields.bodyPlaceholder"
                 :is-readonly="!text.saveHref"
-                :is-title-fixed="text.isTitleFixed"
+                :is-title-fixed="textFields.isTitleFixed"
                 :quote-label="quotePanel?.label"
-                :placeholders="text.placeholders"
+                :placeholders="textFields.placeholders"
                 :record-names="text.recordNames"
-                :files-href="text.filesHref"
+                :files-href="textFields.filesHref"
                 :previous-body="text.previousBody ?? undefined"
                 :marked-words="WORDS.marked.value"
                 :pointed-words="WORDS.pointed.value"

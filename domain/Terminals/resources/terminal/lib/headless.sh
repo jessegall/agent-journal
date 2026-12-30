@@ -67,7 +67,7 @@ start_apart() (
 
 # Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the child with them.
 start_subagent() {
-    local values driver branch
+    local values driver branch folder
     values=$(cat)
     load_start_values "$values"
     driver=$START_DRIVER
@@ -82,8 +82,13 @@ start_subagent() {
     # One that works beside its parent mostly reads, so its first turn begins without giving way to other programs.
     STARTS_AT_ONCE=
     [ -n "$branch" ] || STARTS_AT_ONCE=yes
-    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch" "$START_START_BRANCH") ||
-        refuse_subagent "$values" "$(print_text launcher.copy_failed)"
+    if folder=$(prepare_subagent_folder "$branch" "$START_START_BRANCH" 2>&1); then
+        JOURNAL_PROJECT_ROOT=$folder
+    else
+        printf '%s\n' "$folder" >&2
+        folder=$(printf '%s' "$folder" | tr '\n' ' ' | cut -c1-180)
+        refuse_subagent "$values" "$(print_text launcher.copy_failed) $folder"
+    fi
     start_driver "$1" "$values" "$START_TOKEN"
 }
 
@@ -178,6 +183,7 @@ snapshot_before_move() {
 refuse_subagent() {
     JOURNAL_TOKEN=$(start_value "$1" token)
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
+    printf '%s\n' "$2" >&2
     end_chat_run "" "$2"
     exit 1
 }
@@ -412,23 +418,51 @@ read_turn_failure() {
 # as it is between two runs. Only the check of every minute takes it away, once the child is dismissed or deleted.
 #   prepare_subagent_folder <branch> <branch its parent works on>
 prepare_subagent_folder() {
-    local branch=$1 copy
+    local branch=$1 copy staging failure first
     if [ -z "$branch" ]; then
         printf '%s\n' "$JOURNAL_PROJECT_ROOT"
         return 0
     fi
     copy=$(print_subagent_copy "$branch")
+    staging="$copy.preparing"
+    if [ -e "$staging" ]; then
+        git -C "$JOURNAL_PROJECT_ROOT" worktree remove --force "$staging" 2> /dev/null ||
+            rm -rf -- "$staging" || return 1
+    fi
+    if [ -e "$copy" ] && ! is_complete_copy "$copy"; then
+        printf '%s\n' 'Cannot start: the folder is not a complete separate copy.' >&2
+        return 1
+    fi
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 ||
-            make_subagent_copy "$branch" "$copy" "${2:-}" --force > /dev/null 2>&1 || {
-            rmdir "$copy" "$(dirname "$copy")" 2> /dev/null
-            return 1
+        failure=$(make_subagent_copy "$branch" "$staging" "${2:-}" 2>&1) || {
+            first=$failure
+            git -C "$JOURNAL_PROJECT_ROOT" worktree remove --force "$staging" 2> /dev/null ||
+                rm -rf -- "$staging" || return 1
+            failure=$(make_subagent_copy "$branch" "$staging" "${2:-}" --force 2>&1) || {
+                printf '%s\n%s\n' "$first" "$failure" >&2
+                return 1
+            }
         }
+        # A copy of this agent whose folder was removed by hand is still known, and nothing moves to where one is known.
+        git -C "$JOURNAL_PROJECT_ROOT" worktree remove --force "$copy" 2> /dev/null || :
+        git -C "$JOURNAL_PROJECT_ROOT" worktree move "$staging" "$copy" || return 1
         # One that starts again had a copy before, so this one holds nothing that was set up in it.
         [ -z "${START_PREVIOUS_RUN:-}" ] || tell_copy_remade > /dev/null 2>&1
     fi
     printf '%s\n' "$copy"
+}
+
+# Whether the existing folder is a worktree with all files of its index and commit.
+is_complete_copy() {
+    local root actual missing removed
+    [ -f "$1/.git" ] || return 1
+    root=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || return 1
+    actual=$(cd "$1" && pwd -P) || return 1
+    [ "$root" = "$actual" ] || return 1
+    missing=$(git -C "$1" ls-files --deleted) || return 1
+    removed=$(git -C "$1" diff --cached --name-only --diff-filter=D HEAD) || return 1
+    [ -z "$missing" ] && [ -z "$removed" ]
 }
 
 print_subagent_copy() {
@@ -450,7 +484,7 @@ make_subagent_copy() {
         [ -z "$start" ] || git -C "$JOURNAL_PROJECT_ROOT" config "branch.$1.journalBase" "$start"
         add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "${start:-HEAD}" -b "$1" || return 1
     fi
-    copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
+    copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2" || return 1
     add_extra_files "$2"
 }
 

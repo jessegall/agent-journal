@@ -41,7 +41,7 @@ final class IndexProcessesTool extends IndexTool
     {
         return [
             'name' => $record->name->getOrElse($record->command),
-            'status' => $record->status->value,
+            'status' => $record->isWaiting() ? 'waiting' : $record->status->value,
             'since' => $record->started_at->getOrElse((string) $record->created_at),
         ];
     }

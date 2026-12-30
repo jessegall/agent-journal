@@ -8,6 +8,8 @@ use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Jobs\OpenTaskAtTime;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
@@ -18,7 +20,7 @@ use Generator;
 #[Handles(BlockTaskCommand::class)]
 final readonly class BlockTaskHandler extends CommandHandler
 {
-    public function __construct(private TaskWaitPlanner $planner) {}
+    public function __construct(private TaskWaitPlanner $planner, private AgentsApi $agents) {}
 
     /**
      * Blocks the task and keeps what it waits for in place of what it waited for before.
@@ -48,6 +50,12 @@ final readonly class BlockTaskHandler extends CommandHandler
 
             foreach ($wait->opensAt as $at) {
                 yield new OpenTaskAtTime($made->subject_id, $at);
+            }
+        }
+
+        if ($planned === []) {
+            foreach ($this->agents->findFirst(AgentFilters::parentOf($actor->actorId())) as $parent) {
+                $task->noteUnopened($actor, $parent->actorId);
             }
         }
 

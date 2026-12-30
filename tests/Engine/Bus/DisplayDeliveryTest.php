@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Bus;
 
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Bus\DisplayDelivery;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +36,7 @@ final class DisplayDeliveryTest extends EngineTestCase
         $log->shouldHaveReceived('warning')->once()->with(Mockery::any(), [
             'class' => DrawnMark::class,
             'failure' => LogicException::class,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
         ]);
     }
 
