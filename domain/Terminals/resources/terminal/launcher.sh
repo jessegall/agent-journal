@@ -26,6 +26,8 @@ set -u
 . "$JOURNAL_BUNDLE/lib/driver-flags.sh"
 . "$JOURNAL_BUNDLE/lib/start-again.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
+. "$JOURNAL_BUNDLE/lib/machine-drivers.sh"
+. "$JOURNAL_BUNDLE/lib/installed-programs.sh"
 . "$JOURNAL_BUNDLE/lib/run-driver.sh"
 
 # What register_chat ends with when the start code made a chat with other choices before.
@@ -99,7 +101,7 @@ run_named_command() {
 
 # Goes on with the chat the words name, or starts a new one with what the start screen was given.
 start_chat() {
-    local origin key driver given_model given_effort chosen address
+    local origin key driver given_model given_effort chosen address installed
     origin=$1
     key=$2
     shift 2
@@ -119,9 +121,10 @@ start_chat() {
     if is_continuation "$@"; then
         continue_latest_chat "$origin" "$key" "$driver" "$@"
     fi
+    installed=$(offer_installed_programs "$driver") || exit $?
     given_model=$(read_argument --model "$@")
     given_effort=$(read_argument --effort "$@")
-    address=$(start_address "$driver" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)")
+    address=$(start_address "$driver" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)" "$installed")
     if has_menu_terminal; then
         chosen=$(run_held_menu show_start_screen "$origin" "$key" "$address") || exit $?
     else

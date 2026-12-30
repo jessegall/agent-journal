@@ -1,12 +1,6 @@
 #!/bin/sh
-# The programs that run agents: which of them a machine has, and how a missing one gets there.
-
-# Each program as its provider, the name of the program and the address of the installer its maker gives.
-print_drivers() {
-    cat << 'DRIVERS'
-@DRIVERS@
-DRIVERS
-}
+# The programs that run agents: which of them a machine has, and how a missing one gets there. print_drivers, which lists
+# them, comes from whoever loads this.
 
 installed_drivers() {
     local provider executable address

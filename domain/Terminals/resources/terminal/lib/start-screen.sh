@@ -157,7 +157,8 @@ action_start_transfer() {
 # it shows, such as a chat that could not be registered.
 start_address() {
     printf '%s\n' "$START_SCREEN" | jq -rR --arg driver "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
-        --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
+        --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" \
+        --arg installed "${8:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
 # The start screen again with everything chosen before, saying that the journal did not register the chat.

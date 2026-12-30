@@ -22,6 +22,7 @@ connect-window.sh	domain/Terminals/resources/terminal/connect-window.sh
 connect-worker.sh	domain/Terminals/resources/terminal/connect-worker.sh
 continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
+drivers	domain/Terminals/resources/terminal/drivers
 end-commands.sh	resources/terminal/end-commands.sh
 expired-line.sh	resources/terminal/expired-line.sh
 folder-work/Dockerfile	domain/Projects/resources/terminal/folder-work/Dockerfile
@@ -62,6 +63,7 @@ lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/extra-files.sh	domain/Projects/resources/checkout/lib/extra-files.sh
 lib/git-folders.sh	domain/Projects/resources/terminal/lib/git-folders.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
+lib/installed-programs.sh	domain/Terminals/resources/terminal/lib/installed-programs.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/journal-updates.sh	domain/Terminals/resources/terminal/lib/journal-updates.sh
 lib/left-ends.sh	resources/terminal/lib/left-ends.sh
@@ -116,6 +118,7 @@ lib/transfer-files.sh	domain/Projects/resources/terminal/lib/transfer-files.sh
 lib/unsent-text.jq	domain/Terminals/resources/terminal/lib/unsent-text.jq
 lib/wake/claude.sh	resources/terminal-drivers/claude/lib/wake/claude.sh
 lib/wake/codex.sh	resources/terminal-drivers/codex/lib/wake/codex.sh
+lib/worker-drivers.sh	domain/Terminals/resources/terminal/lib/worker-drivers.sh
 login-files	domain/Terminals/resources/terminal/login-files
 mcp-relay.sh	domain/Terminals/resources/terminal/mcp-relay.sh
 menu-state.jq	resources/terminal/menu-state.jq

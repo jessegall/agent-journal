@@ -56,6 +56,14 @@ final readonly class StartOptions
     }
 
     /**
+     * Whether there is a driver to choose: a machine with one program has none.
+     */
+    public function offersDriverChoice(): bool
+    {
+        return $this->given->installedDrivers() === [] || count($this->providers) > 1;
+    }
+
+    /**
      * The driver, the account and the model that were chosen but are no longer offered.
      *
      * @return list<StartItem>
@@ -217,6 +225,7 @@ final readonly class StartOptions
             ->canType($this->given->canType)
             ->skip($this->skip()->value)
             ->name($this->given->name)
+            ->installed($this->given->installed)
             ->folder(self::offeredOrFirst($folders, new Some($this->given->folder)))
             ->isGitRepository($this->given->isGitRepository)
             ->build();

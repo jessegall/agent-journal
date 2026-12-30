@@ -52,6 +52,7 @@ final class StartSelection extends JournalDto
      * @param  Option<string>  $account  the id of the account; none when none was chosen
      * @param  Option<string>  $model  the key of the model; none when none was chosen
      * @param  Option<string>  $effort  the key of the effort; none when none was chosen
+     * @param  Option<string>  $installed  the drivers the machine has, apart by commas; none when it does not say
      */
     public function __construct(
         public readonly array $tabChoices = [],
@@ -65,7 +66,18 @@ final class StartSelection extends JournalDto
         public readonly Option $account = new None(),
         public readonly Option $model = new None(),
         public readonly Option $effort = new None(),
+        public readonly Option $installed = new None(),
     ) {}
+
+    /**
+     * The keys of the drivers the machine has; empty when it does not say.
+     *
+     * @return list<string>
+     */
+    public function installedDrivers(): array
+    {
+        return array_merge(...[...$this->installed->map(static fn (string $keys): array => explode(',', $keys))]);
+    }
 
     /**
      * What was chosen on each tab, by the tab's key, read from the values a screen carried.
@@ -118,6 +130,7 @@ final class StartSelection extends JournalDto
             ->account(Option::fromArraysValue($values, 'account'))
             ->model(Option::fromArraysValue($values, 'model'))
             ->effort(Option::fromArraysValue($values, 'effort'))
+            ->installed(Option::fromArraysValue($values, 'installed'))
             ->wake(Option::fromArraysValue($values, 'wake'))
             ->tabChoices(self::tabChoicesIn($values))
             ->canType($canType)
@@ -177,6 +190,7 @@ final class StartSelection extends JournalDto
             'wake' => $this->wake,
             'skip' => $this->skip,
             'name' => $this->name,
+            'installed' => $this->installed,
         ];
 
         $values = [];

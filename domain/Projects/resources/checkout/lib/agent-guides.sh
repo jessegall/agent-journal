@@ -46,7 +46,7 @@ remove_journal_skills() {
         for folder in "$root/$path"/journal-*; do
             if [ "$mode" = all ]; then
                 rm -rf "$folder"
-            elif [ -d "$folder" ] && git -C "$root" check-ignore -q "${folder#"$root"/}"; then
+            elif [ -d "$folder" ] && git -C "$root" check-ignore -q "${folder#"$root"/}" 2> /dev/null; then
                 rm -rf "$folder"
             fi
         done
@@ -57,7 +57,7 @@ EOF
 
 # Copies an ignored path when the destination does not already have it.
 copy_missing_guide() {
-    if [ -e "$1/$2" ] && [ ! -e "$3/$2" ] && git -C "$1" check-ignore -q "$2"; then
+    if [ -e "$1/$2" ] && [ ! -e "$3/$2" ] && git -C "$1" check-ignore -q "$2" 2> /dev/null; then
         cp -R "$1/$2" "$3/$2"
     fi
 }

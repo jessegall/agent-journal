@@ -50,7 +50,10 @@ final readonly class StartMenuReader
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
         $present = $this->present->forActor($project->actorId);
-        $providers = $present === [] ? $this->providers->all() : $present;
+        $all = array_values($this->providers->all());
+        $usable = $present === [] ? $all : $present;
+        $installed = $selection->installedDrivers();
+        $providers = self::installedOf($usable, $installed) ?: self::installedOf($all, $installed) ?: $usable;
         $provider = $this->providerOf($providers, $selection->driver);
         $offered = $this->accounts->findMany(AccountFilters::offeredTo($provider, $project->actorId));
         $held = $offered->values()->all();
@@ -183,16 +186,50 @@ final readonly class StartMenuReader
         $account = $shown->account->flatMap($options->findAccountLabel(...));
 
         return [
+            ...self::driverItemOf($options, $address, $screen),
+            ...self::chosenItem(StartItem::Account, $address, $screen, $account),
+            ...self::chosenItem(StartItem::Model, $address, $screen, $shown->model),
+            ...self::chosenItem(StartItem::Effort, $address, $screen, $shown->effort),
+        ];
+    }
+
+    /**
+     * The item with the driver a new chat starts with; none when there is no other to choose.
+     *
+     * @param  StartOptions  $options
+     * @param  string  $address
+     * @param  string  $screen
+     * @return list<TerminalMenuItemData>
+     */
+    private static function driverItemOf(StartOptions $options, string $address, string $screen): array
+    {
+        if (! $options->offersDriverChoice()) {
+            return [];
+        }
+
+        return [
             TerminalMenuItemData::choosing(
                 StartItem::Driver->value,
                 StartItem::Driver->label(),
                 $options->provider->label(),
                 MenuAction::postChoice($address, $screen, StartItem::Driver->value),
             ),
-            ...self::chosenItem(StartItem::Account, $address, $screen, $account),
-            ...self::chosenItem(StartItem::Model, $address, $screen, $shown->model),
-            ...self::chosenItem(StartItem::Effort, $address, $screen, $shown->effort),
         ];
+    }
+
+    /**
+     * The providers whose program the machine has.
+     *
+     * @param  list<AccountProvider>  $providers
+     * @param  list<string>  $installed
+     * @return list<AccountProvider>
+     */
+    private static function installedOf(array $providers, array $installed): array
+    {
+        return array_values(array_filter(
+            $providers,
+            static fn (AccountProvider $provider): bool => in_array($provider->key(), $installed, true),
+        ));
     }
 
     /**

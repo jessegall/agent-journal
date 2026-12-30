@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { keepStored, readStored } from "@shared/browserStorage";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
@@ -31,6 +32,12 @@ const UNSAVED = "[data-unsaved]";
  */
 const ON_ITS_WAY = "[data-on-its-way]";
 
+/** A window over the page, which a reload would close. */
+const DIALOG = "[role='dialog'], [role='alertdialog'], dialog[open]";
+
+/** Where the tab keeps the update it last loaded anew for, so it does so once. */
+const LOADED_FOR = "page-loaded-for-update";
+
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 /**
@@ -45,6 +52,8 @@ export class VersionReloader implements RouterMiddleware {
     readonly unsaved = ref(false);
 
     private isPlanned = false;
+
+    private update: string | null = null;
 
     private readonly backgroundAddresses = new Set<string>();
 
@@ -64,6 +73,16 @@ export class VersionReloader implements RouterMiddleware {
      */
     watchTyping(): void {
         document.addEventListener("input", (event) => this.noteTyped(event), { capture: true });
+    }
+
+    /**
+     * Loads the page anew after an update of the journal, once for each update, as soon as nothing is lost by it.
+     */
+    reloadAfterUpdate(update: string): void {
+        if (readStored("session", LOADED_FOR) === update) return;
+
+        this.update = update;
+        this.plan();
     }
 
     /**
@@ -100,7 +119,13 @@ export class VersionReloader implements RouterMiddleware {
      * A pressed link to another address loads it anew by itself; the open page is loaded again for everything else.
      */
     private noteLocation(url: URL, isVersionChange: boolean): void {
-        if (!isVersionChange || this.isPlanned || this.isLeftToInertia(url)) return;
+        if (!isVersionChange || this.isLeftToInertia(url)) return;
+
+        this.plan();
+    }
+
+    private plan(): void {
+        if (this.isPlanned) return;
 
         this.isPlanned = true;
         this.reloadOnceNothingIsLost();
@@ -119,17 +144,21 @@ export class VersionReloader implements RouterMiddleware {
             window.setTimeout(() => this.reloadOnceNothingIsLost(), RETRY_MILLISECONDS);
         } else {
             this.isPlanned = false;
+            if (this.update !== null) keepStored("session", LOADED_FOR, this.update);
             this.reload();
         }
     }
 
     /**
-     * Whether someone types or sends something this very moment, which only takes a while longer.
+     * Whether nobody looks at the page, or someone types, sends, selects or has a window open, which only takes a while
+     * longer.
      */
     private isBusy(): boolean {
         const isTyping = Date.now() - this.lastTypedAt < TYPING_MILLISECONDS;
 
-        return isTyping || document.querySelector(ON_ITS_WAY) !== null;
+        const isSelecting = String(window.getSelection() ?? "") !== "";
+
+        return document.hidden || isTyping || isSelecting || document.querySelector(`${ON_ITS_WAY}, ${DIALOG}`) !== null;
     }
 }
 

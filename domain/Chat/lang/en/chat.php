@@ -416,7 +416,7 @@ return [
     'frontend.menu.chat_switcher.none' => 'No matching chats',
     'frontend.new_chat.elsewhere' => 'Docker or another machine',
     'frontend.new_chat.elsewhere_line' => 'Write your first message here',
-    'frontend.new_chat.in_folder' => "Go to your project's folder in your terminal and paste this",
+    'frontend.new_chat.in_folder' => 'Go to your project\'s folder in your terminal and paste this',
     'frontend.new_chat.new_project' => 'New project',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
     'frontend.new_chat.paste' => 'Paste it in your terminal · The chat opens there',

@@ -165,4 +165,44 @@ describe("version reloader", () => {
 
         expect(reload).toHaveBeenCalledOnce();
     });
+
+    it("loads the page anew once for an update, also when it is told twice", () => {
+        versionReloader.reloadAfterUpdate("Updated to 1111111");
+        versionReloader.reloadAfterUpdate("Updated to 1111111");
+        vi.advanceTimersByTime(10_000);
+
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("waits after an update while someone types, has a window open, selects or does not look", () => {
+        const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+        const field = typeInField("Hello");
+
+        versionReloader.reloadAfterUpdate("Updated to 2222222");
+        vi.advanceTimersByTime(6000);
+        expect(reload).not.toHaveBeenCalled();
+
+        hidden.mockReturnValue(false);
+        vi.advanceTimersByTime(2000);
+        expect(reload).not.toHaveBeenCalled();
+
+        const dialog = document.createElement("div");
+        dialog.setAttribute("role", "dialog");
+        document.body.append(dialog);
+        field.value = "";
+        vi.advanceTimersByTime(2000);
+        expect(reload).not.toHaveBeenCalled();
+
+        dialog.textContent = "words to select";
+        const selection = window.getSelection();
+        selection?.selectAllChildren(dialog);
+        dialog.removeAttribute("role");
+        vi.advanceTimersByTime(2000);
+        expect(reload).not.toHaveBeenCalled();
+
+        selection?.removeAllRanges();
+        vi.advanceTimersByTime(1000);
+        expect(reload).toHaveBeenCalledOnce();
+        hidden.mockRestore();
+    });
 });

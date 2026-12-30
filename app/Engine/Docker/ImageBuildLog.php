@@ -16,7 +16,11 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class ImageBuildLog
 {
-    public function __construct(private Repository $cache, private Filesystem $files) {}
+    public function __construct(
+        private Repository $cache,
+        private Filesystem $files,
+        private SharedBuildFiles $shared,
+    ) {}
 
     /**
      * Whether the image Docker holds was built from the files as they are now.
@@ -49,7 +53,7 @@ final readonly class ImageBuildLog
     }
 
     /**
-     * The id of the image with one short text for its Dockerfile and every file beside that.
+     * The id of the image with one short text for its Dockerfile, every file beside that and each it shares.
      */
     private function sourceOf(DockerImage $image, ImageInspection $found): string
     {
@@ -59,6 +63,11 @@ final readonly class ImageBuildLog
             $parts[] = $file->getRelativePathname();
             $parts[] = $this->files->hash($file->getPathname(), 'sha256');
             $parts[] = (string) $this->files->chmod($file->getPathname());
+        }
+
+        foreach ($this->shared->of($image) as $name => $path) {
+            $parts[] = $name;
+            $parts[] = $this->files->hash($path, 'sha256');
         }
 
         return implode('@', [$found->id, hash('sha256', implode("\n", $parts))]);

@@ -106,6 +106,7 @@ final readonly class DockerClient implements TemporaryFolderSource
     public function __construct(
         private Factory $http,
         private Filesystem $files,
+        private SharedBuildFiles $shared,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
@@ -173,7 +174,7 @@ final readonly class DockerClient implements TemporaryFolderSource
         ];
 
         $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
-        $context = $this->contextIn($image->contextFolder(), $scratch);
+        $context = $this->contextIn($image, $scratch);
 
         $response = $this->endpoint()
             ->timeout($seconds)
@@ -797,16 +798,27 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * The folder as the tar archive Docker takes for a build's context, written into the scratch folder and read as it
-     * is sent, so a context of some hundred megabytes never lies in memory.
+     * The files of the image as the tar archive Docker takes for a build's context, written into the scratch folder and
+     * read as it is sent, so a context of some hundred megabytes never lies in memory.
      */
-    private function contextIn(string $folder, string $scratch): StreamInterface
+    private function contextIn(DockerImage $image, string $scratch): StreamInterface
     {
         $this->files->ensureDirectoryExists($scratch);
 
         $archive = "{$scratch}/context.tar";
 
-        new PharData($archive)->buildFromDirectory($folder);
+        $packed = new PharData($archive);
+
+        // Without buffering each added file writes the whole archive again.
+        $packed->startBuffering();
+
+        $packed->buildFromDirectory($image->contextFolder());
+
+        foreach ($this->shared->of($image) as $name => $path) {
+            $packed->addFromString($name, $this->files->get($path));
+        }
+
+        $packed->stopBuffering();
 
         return new LazyOpenStream($archive, 'r');
     }

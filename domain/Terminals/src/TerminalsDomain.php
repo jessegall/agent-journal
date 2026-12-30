@@ -53,6 +53,7 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
+use Domain\Terminals\Files\DriversFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
 use Domain\Terminals\Http\Extensions\ContinuationPagePart;
@@ -178,6 +179,7 @@ use Override;
         UpdatesMenu::class,
         WaitingForOwnerMenu::class,
         ClientFilesFile::class,
+        DriversFile::class,
         LoginFilesFile::class,
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,

@@ -256,6 +256,7 @@ readonly driver: string | null,
 readonly account: string | null,
 readonly model: string | null,
 readonly effort: string | null,
+readonly installed: string | null,
 };
 export type StartSettings = {
 readonly journalName: string,

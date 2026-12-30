@@ -303,6 +303,26 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
     }
 
+    public function test_a_build_takes_along_the_files_of_the_journal_its_dockerfile_shares(): void
+    {
+        $context = '';
+
+        Http::fake([
+            'docker/images/*' => Http::response($this->recording('image-found.json')),
+            'docker/build?*' => function (Request $request) use (&$context): PromiseInterface {
+                $context = $request->body();
+
+                return Http::response($this->recording('build-succeeded.jsonl'));
+            },
+            'docker/build/prune*' => Http::response(),
+        ]);
+
+        $this->docker()->buildImage(new DockerImage('journal-test', base_path('domain/Artifacts/still.Dockerfile')));
+
+        $this->assertStringContainsString('shared/app/Engine/Options/Option.php', $context);
+        $this->assertStringContainsString('shared/vendor/phpoption/phpoption/src/PhpOption/Option.php', $context);
+    }
+
     public function test_a_build_asks_docker_to_remove_the_containers_of_its_steps_also_when_it_fails(): void
     {
         Http::fake([

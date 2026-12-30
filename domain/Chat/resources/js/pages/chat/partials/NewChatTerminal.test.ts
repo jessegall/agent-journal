@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { ProjectChoiceData } from "@generated/types/chat";
 import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
 import NewChatTerminal from "./NewChatTerminal.vue";
 
@@ -9,8 +10,17 @@ const terminals = [
     { key: "codex", label: "Codex", mark: null },
 ] as never[];
 
-const project = {
-    option: { value: "atlas", label: "Atlas", note: null, isUnavailable: false, icon: "laptop", dialog: null },
+const project: ProjectChoiceData = {
+    option: {
+        value: "atlas",
+        label: "Atlas",
+        parentValue: null,
+        note: null,
+        isUnavailable: false,
+        icon: "laptop",
+        dialog: null,
+        dangerSubmit: null,
+    },
     startCommand: null,
     terminalCommand: "cd '/projects/atlas' && journal",
     folders: [],
@@ -21,7 +31,7 @@ const project = {
 
 function terminalWith(projects: unknown[], offersLink = true) {
     return mount(NewChatTerminal, {
-        props: { projects: projects as never[], terminals, offersLink },
+        props: { projects: projects as ProjectChoiceData[], terminals, offersLink },
         slots: { link: "<p data-link-panel />" },
     });
 }
@@ -45,7 +55,7 @@ describe("NewChatTerminal", () => {
     it("shows the command of a chosen project, and the link again for a new one", async () => {
         const elsewhere = { ...project, terminalCommand: null, option: { ...project.option, value: "far" } };
         const terminal = terminalWith([project, elsewhere]);
-        const offered = terminal.findComponent(ProjectMenu).props("projects") as (typeof project)[];
+        const offered = terminal.findComponent(ProjectMenu).props("projects") as ProjectChoiceData[];
 
         expect(offered.map((candidate) => candidate.option.value)).toEqual(["atlas"]);
 

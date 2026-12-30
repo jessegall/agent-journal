@@ -72,13 +72,13 @@ function choose(machine: string): void {
                 @click="toggle"
             >
                 <template #leading>
-                    <Icon :name="chosen ? 'laptop' : 'journal'" :size="13" class="text-text-3" />
+                    <Icon :name="chosen ? 'laptop' : 'box'" :size="13" class="text-text-3" />
                 </template>
             </ComposerButton>
         </template>
         <MenuPanel :label="translate('chat.frontend.machine_menu.label')" data-machine-menu>
             <MenuItem radio :checked="chosen === ''" @click="choose('')">
-                <template #leading><MenuItemIcon icon="journal" /></template>
+                <template #leading><MenuItemIcon icon="box" /></template>
                 {{ translate("chat.frontend.machine_menu.server") }}
             </MenuItem>
             <template v-for="{ name, reason, note } in options" :key="name">

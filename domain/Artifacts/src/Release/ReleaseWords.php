@@ -64,7 +64,7 @@ final readonly class ReleaseWords
         foreach ($words as $text) {
             $plain = trim((string) preg_replace('/\s+/', ' ', $text));
 
-            if (filled($plain)) {
+            if (strlen($plain) > 0) {
                 $found[$where."\n".$plain] ??= [
                     'where' => $where,
                     'words' => $plain,

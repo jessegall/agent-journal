@@ -73,6 +73,21 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('sonnet', $chosen->json('values.model'));
     }
 
+    #[TestWith(['codex', ['codex'], false])]
+    #[TestWith(['claude,codex', ['claude', 'codex'], true])]
+    public function test_only_the_installed_programs_are_offered(string $installed, array $offered, bool $isChoice): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $start = $this->withToken($key)->getJson("/terminal/menus/v1/start?installed={$installed}")->assertOk();
+
+        $keys = array_column($start->json('sections.1.items'), 'key');
+
+        $this->assertSame($isChoice, in_array('driver', $keys, true));
+        $this->assertContains($start->json('values.driver'), $offered);
+        $this->assertSame($installed, $start->json('values.installed'));
+    }
+
     public function test_the_accounts_are_read_once_for_the_rows_the_values_and_the_revision(): void
     {
         $key = $this->linkedFolderKey($this->actor());

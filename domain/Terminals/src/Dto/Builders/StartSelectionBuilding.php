@@ -143,6 +143,17 @@ final class StartSelectionBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the installed set.
+     *
+     * @param  Option<string>|string  $installed
+     * @return self
+     */
+    public function installed(mixed $installed): self
+    {
+        return $this->with('installed', $installed);
+    }
+
+    /**
      * The StartSelection of the values set; refused while a required value is missing.
      *
      * @return StartSelection

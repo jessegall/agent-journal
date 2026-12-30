@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import UpdateBar from "@components/feedback/UpdateBar.vue";
@@ -13,7 +13,8 @@ import type { UpdateBarData } from "@/generated/types/core";
 /**
  * Shows the journal's live update status above every page, including its result after the server reconnects.
  * An update that is over leaves its place to an alert on the journal's health. The headline names the version, so another
- * one than at the load says that the page is older. A page that waits with loading anew offers to do so.
+ * one than at the load says that the page is older, which loads anew once the update is done. A page that waits with
+ * that offers to do so.
  */
 
 // ----------[ State ]----------
@@ -34,6 +35,15 @@ const isCovered = computed(() => bar.value?.status !== "working" && Boolean(heal
 const unsaved = computed(() => versionReloader.unsaved.value);
 const isClosed = computed(() => Boolean(bar.value) && stateOf(bar.value) === closedState.value);
 const isUpdateShown = computed(() => Boolean(bar.value) && !isCovered.value && !isClosed.value);
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => (isPageOlder.value && bar.value?.status === "done" ? bar.value.headline : null),
+    (update) => {
+        if (update !== null) versionReloader.reloadAfterUpdate(update);
+    },
+);
 
 // ----------[ Methods ]----------
 

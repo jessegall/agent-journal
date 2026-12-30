@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Files;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Data\MachineWorkerUpdateData;
@@ -21,6 +20,7 @@ final readonly class MachineWorkerFile
         'resources/terminal/lib/machine-process.sh',
         'domain/Terminals/resources/terminal/lib/digest.sh',
         'domain/Terminals/resources/terminal/lib/journal-updates.sh',
+        'domain/Terminals/resources/terminal/lib/worker-drivers.sh',
         'domain/Terminals/resources/terminal/lib/machine-drivers.sh',
         'domain/Terminals/resources/terminal/lib/machine-memory.sh',
         'domain/Terminals/resources/terminal/lib/machine-work.sh',
@@ -44,7 +44,7 @@ final readonly class MachineWorkerFile
         $paths = array_map(base_path(...), self::SOURCES);
         $sources = array_map($this->files->get(...), $paths);
         $source = implode("\n", ['#!/bin/sh', ...$sources]);
-        $providers = array_map(self::driverOf(...), $this->providers->all());
+        $providers = array_map(DriversFile::lineOf(...), $this->providers->all());
         $window = $this->files->get(base_path(self::WINDOW));
         $stop = escapeshellarg(__('terminals.machines.window_stop'));
         $windowScript = strtr($window, ['@STOP@' => $stop]);
@@ -92,16 +92,5 @@ final readonly class MachineWorkerFile
     private function installedScript(): string
     {
         return $this->contents()."\n";
-    }
-
-    /**
-     * The name a driver reports and the executable whose presence it checks.
-     */
-    private static function driverOf(AccountProvider $provider): string
-    {
-        $key = $provider->key();
-        $executable = $provider->executableName();
-
-        return "{$key} {$executable} {$provider->installerAddress()}";
     }
 }

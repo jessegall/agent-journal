@@ -11,7 +11,6 @@ use Domain\Artifacts\Still\CssPiece;
 use Domain\Artifacts\Still\CssTokenizer;
 use Domain\Artifacts\Still\CssType;
 use Domain\Artifacts\Still\CssWriter;
-use Illuminate\Support\Str;
 
 /**
  * Writes the CSS of a finished screen anew without anything that changes with time, touch or the device, and notes what
@@ -503,7 +502,7 @@ final readonly class ReleaseCss
      */
     private function isLeftOut(string $property): bool
     {
-        $bare = Str::of($property)->lower()->chopStart(['-webkit-', '-moz-', '-ms-', '-o-'])->toString();
+        $bare = preg_replace('/^-(webkit|moz|ms|o)-/', '', strtolower($property));
 
         return array_any(self::LEFT_OUT_PROPERTIES, static fn (string $start): bool => str_starts_with($bare, $start));
     }

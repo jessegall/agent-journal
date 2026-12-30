@@ -34,6 +34,7 @@ function bar(status: UpdateBarData["status"]): UpdateBarData {
 describe("the update bar above every page", () => {
     beforeEach(() => {
         usePoll.mockClear();
+        sessionStorage.clear();
         props.updateBar = null;
     });
 
@@ -107,9 +108,11 @@ describe("the update bar above every page", () => {
         props.updateBar = bar("done");
         await shown.vm.$nextTick();
 
+        expect(reload).toHaveBeenCalledOnce();
+
         await shown.get("[data-update-reload]").trigger("click");
 
-        expect(reload).toHaveBeenCalledOnce();
+        expect(reload).toHaveBeenCalledTimes(2);
     });
 
     it("offers it also after an update too quick to be seen working, and not on a page loaded after it", async () => {

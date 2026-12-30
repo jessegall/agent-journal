@@ -196,11 +196,14 @@ launcher.help.switch_key	journal switch-key      Choose the key that opens the s
 launcher.help.tools	journal tools           Project files
 launcher.help.updates	journal updates         Turn automatic updates on or off
 launcher.help.words	Any other words go to the driver, such as --chrome.
+launcher.install_with	Install :program: :command
 launcher.kept_flags	Flags: :flags
 launcher.login_unsent	The journal did not send the sign-in of its account.
 launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
+launcher.no_program	journal: no program that runs agents is installed on this machine.
 launcher.no_run	journal: no chat runs in this folder; start one with journal.
+launcher.not_installed	journal: :program is not installed on this machine.
 launcher.not_renewed	journal: the newer journal command could not be installed; the current one still works.
 launcher.not_started_again	journal: the terminal could not restart. Continue with journal chat :chat
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.

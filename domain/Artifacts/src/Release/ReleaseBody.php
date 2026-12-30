@@ -125,7 +125,7 @@ final readonly class ReleaseBody
         if ($name === 'style') {
             $written = $this->css->declarations($value);
 
-            if (filled($written)) {
+            if (strlen($written) > 0) {
                 $copy->attributes[$name] = $written;
             }
 
