@@ -107,9 +107,7 @@ function addAccount(): void {
                 <NewChatTerminal
                     :projects="projectOptions.projects"
                     :terminals="form.terminals"
-                    :chosen="values.project"
-                    @choose="chat.chooseProject"
-                    @adding="isAwaitingProject = true"
+                    :offers-link="form.offersLink"
                     @elsewhere="where = 'box'"
                 >
                     <template #link="{ line: linkLine }">

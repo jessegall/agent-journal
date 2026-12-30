@@ -123,6 +123,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the offers link set.
+     *
+     * @param  bool  $offersLink
+     * @return self
+     */
+    public function offersLink(bool $offersLink): self
+    {
+        return $this->with('offersLink', $offersLink);
+    }
+
+    /**
      * The NewChatFormData of the values set; refused while a required value is missing.
      *
      * @return NewChatFormData

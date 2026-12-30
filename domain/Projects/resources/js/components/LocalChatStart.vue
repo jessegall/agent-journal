@@ -102,7 +102,7 @@ function readAgain(): void {
                     <PageActionButton :action="section.renewal" is-primary />
                 </NoticePanel>
             </template>
-            <template v-if="section.command || section.renewal">
+            <template v-if="!atOnce && (section.command || section.renewal)">
                 <div class="flex">
                     <GhostButton :pending="cancellation.processing" data-new-chat-cancel @click="cancel">
                         {{ section.words.cancel }}

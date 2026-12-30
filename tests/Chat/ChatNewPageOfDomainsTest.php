@@ -72,6 +72,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.asksWhere', true)
+            ->where('form.offersLink', true)
             ->where('projectOptions.projects', fn (Collection $projects): bool => $projects
                 ->whereNotNull('terminalCommand')
                 ->isEmpty())
@@ -99,7 +100,8 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.asksWhere', false));
+            ->where('form.asksWhere', false)
+            ->where('form.offersLink', false));
     }
 
     public function test_a_project_offers_its_folder_or_a_separate_copy_each_with_its_line(): void

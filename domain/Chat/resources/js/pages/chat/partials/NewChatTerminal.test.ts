@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
 import NewChatTerminal from "./NewChatTerminal.vue";
 
 const terminals = [
@@ -18,32 +19,49 @@ const project = {
     menu: null,
 };
 
-function terminalWith(projects: unknown[]) {
+function terminalWith(projects: unknown[], offersLink = true) {
     return mount(NewChatTerminal, {
-        props: { projects: projects as never[], terminals, chosen: "" },
-        global: { stubs: { ProjectMenu: true } },
+        props: { projects: projects as never[], terminals, offersLink },
+        slots: { link: "<p data-link-panel />" },
     });
 }
 
+function choose(terminal: ReturnType<typeof terminalWith>, value: string) {
+    terminal.findComponent(ProjectMenu).vm.$emit("choose", value);
+
+    return terminal.vm.$nextTick();
+}
+
 describe("NewChatTerminal", () => {
-    it("shows the command of a project on your machine, with a way to the box", async () => {
+    it("starts on a new project with what links a folder, and no program choice", () => {
         const terminal = terminalWith([project]);
 
-        expect(terminal.get("[data-command-text]").text()).toBe(`${project.terminalCommand} claude`);
-
-        await terminal.get("[data-where-elsewhere]").trigger("click");
-
-        expect(terminal.emitted("elsewhere")).toHaveLength(1);
-    });
-
-    it("holds what links a folder instead of a command and a choice, without a project", () => {
-        const terminal = mount(NewChatTerminal, {
-            props: { projects: [], terminals, chosen: "" },
-            slots: { link: "<p data-link-panel />" },
-        });
-
+        expect(terminal.findComponent(ProjectMenu).props("chosen")).toBe("");
         expect(terminal.find("[data-link-panel]").exists()).toBe(true);
         expect(terminal.find("[role=radiogroup]").exists()).toBe(false);
         expect(terminal.find("[data-command-text]").exists()).toBe(false);
+    });
+
+    it("shows the command of a chosen project, and the link again for a new one", async () => {
+        const elsewhere = { ...project, terminalCommand: null, option: { ...project.option, value: "far" } };
+        const terminal = terminalWith([project, elsewhere]);
+        const offered = terminal.findComponent(ProjectMenu).props("projects") as (typeof project)[];
+
+        expect(offered.map((candidate) => candidate.option.value)).toEqual(["atlas"]);
+
+        await choose(terminal, "atlas");
+
+        expect(terminal.get("[data-command-text]").text()).toBe(`${project.terminalCommand} claude`);
+        expect(terminal.find("[role=radiogroup]").exists()).toBe(true);
+
+        await choose(terminal, "");
+
+        expect(terminal.find("[data-link-panel]").exists()).toBe(true);
+    });
+
+    it("starts on the first project with a command where nothing can be linked", () => {
+        const terminal = terminalWith([project], false);
+
+        expect(terminal.findComponent(ProjectMenu).props("chosen")).toBe("atlas");
     });
 });

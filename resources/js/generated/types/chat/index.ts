@@ -1326,6 +1326,7 @@ readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
 readonly asksWhere: boolean,
 readonly terminals: NewChatTerminalData[],
+readonly offersLink: boolean,
 };
 export type NewChatMenuActionData = {
 readonly href: string,

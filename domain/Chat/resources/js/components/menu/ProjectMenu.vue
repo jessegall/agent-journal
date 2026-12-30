@@ -28,6 +28,7 @@ const props = defineProps<{
     chosen: string;
     folder: string;
     disabled?: boolean;
+    emptyLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -109,7 +110,7 @@ function chooseExtra(): void {
     <Popover v-model:open="isOpen" :label="translate('chat.frontend.project_menu.label')" :width="WIDTH" sheet-on-phone>
         <template #trigger="{ open, toggle, panelId }">
             <ComposerButton
-                :label="chosenOption?.label ?? translate('chat.frontend.project_menu.none')"
+                :label="chosenOption?.label ?? emptyLabel ?? translate('chat.frontend.project_menu.none')"
                 :note="note"
                 :expanded="open"
                 :panel-id="panelId"
@@ -124,8 +125,16 @@ function chooseExtra(): void {
         </template>
         <MenuPanel :label="translate('chat.frontend.project_menu.label')" data-project-menu>
             <MenuSearch v-model="words" :label="translate('chat.frontend.project_menu.find')" />
-            <ProjectChoiceItems :projects="openable" :chosen="chosen" :words="words" @choose="choose" />
-            <MenuSeparator />
+            <ProjectChoiceItems
+                :projects="openable"
+                :chosen="chosen"
+                :words="words"
+                :empty-label="emptyLabel"
+                @choose="choose"
+            />
+            <template v-if="ways.length > 0">
+                <MenuSeparator />
+            </template>
             <template v-for="way in ways" :key="way.option.value">
                 <ProjectWayItem
                     :way="way"

@@ -290,6 +290,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->sendHref(route('chats.store'))
             ->asksWhere($this->asksWhere($projects))
             ->terminals($this->terminals())
+            ->offersLink(! $this->visit->isFromNetwork())
             ->build();
     }
 

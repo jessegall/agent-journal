@@ -11,8 +11,8 @@ import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
 import NewChatLine from "./NewChatLine.vue";
 
 /**
- * A new chat in your own terminal: the project on your machine, the program, and the command that opens the chat.
- * Without a project on your machine it holds what links one.
+ * A new chat in your own terminal: a new project, with what links its folder, or one already on your machine, with
+ * the program and the command that opens the chat in it.
  */
 
 // ----------[ Setup ]----------
@@ -20,7 +20,7 @@ import NewChatLine from "./NewChatLine.vue";
 const props = defineProps<{
     projects: ProjectChoiceData[];
     terminals: readonly NewChatTerminalData[];
-    chosen: string;
+    offersLink: boolean;
 }>();
 
 defineSlots<{
@@ -28,27 +28,22 @@ defineSlots<{
 }>();
 
 const emit = defineEmits<{
-    choose: [project: string];
-    adding: [];
     elsewhere: [];
 }>();
 
 // ----------[ State ]----------
 
 const program = ref(props.terminals[0]?.key ?? "");
-const linksFirst = ref(!props.projects.some((candidate) => candidate.terminalCommand));
+const picked = ref(
+    props.offersLink ? "" : (props.projects.find((candidate) => candidate.terminalCommand)?.option.value ?? ""),
+);
 
 // ----------[ Computed ]----------
 
-const offered = computed(() =>
-    props.projects
-        .filter((project) => project.option.dialog || project.terminalCommand)
-        .map((project) => ({ ...project, folders: [] })),
+const local = computed(() =>
+    props.projects.filter((project) => project.terminalCommand).map((project) => ({ ...project, folders: [] })),
 );
-const runnable = computed(() => offered.value.filter((project) => project.terminalCommand));
-const project = computed(
-    () => runnable.value.find((candidate) => candidate.option.value === props.chosen) ?? runnable.value[0],
-);
+const project = computed(() => local.value.find((candidate) => candidate.option.value === picked.value));
 const programs = computed(() => props.terminals.map((candidate) => ({ value: candidate.key, label: candidate.label })));
 
 // ----------[ Methods ]----------
@@ -66,14 +61,14 @@ function markOf(key: string): NewChatTerminalData["mark"] | null {
         </GhostButton>
         <div class="flex flex-wrap items-center gap-3 px-1">
             <h2 class="text-field font-semibold text-text">{{ translate("chat.frontend.new_chat.terminal") }}</h2>
-            <template v-if="!linksFirst">
-                <ProjectMenu
-                    :projects="offered"
-                    :chosen="project?.option.value ?? ''"
-                    folder=""
-                    @choose="emit('choose', $event)"
-                    @adding="emit('adding')"
-                />
+            <ProjectMenu
+                :projects="local"
+                :chosen="picked"
+                folder=""
+                :empty-label="translate('chat.frontend.new_chat.new_project')"
+                @choose="picked = $event"
+            />
+            <template v-if="project">
                 <SegmentedControl
                     v-model="program"
                     :label="translate('chat.frontend.new_chat.program')"
@@ -83,16 +78,16 @@ function markOf(key: string): NewChatTerminalData["mark"] | null {
                 </SegmentedControl>
             </template>
         </div>
-        <template v-if="linksFirst">
-            <div class="self-stretch">
-                <slot name="link" :line="translate('chat.frontend.new_chat.in_folder')" />
-            </div>
-        </template>
-        <template v-else-if="project">
+        <template v-if="project">
             <div class="self-stretch">
                 <TerminalCommand :command="`${project.terminalCommand} ${program}`" />
             </div>
             <NewChatLine :text="translate('chat.frontend.new_chat.paste')" />
+        </template>
+        <template v-else>
+            <div class="self-stretch">
+                <slot name="link" :line="translate('chat.frontend.new_chat.in_folder')" />
+            </div>
         </template>
     </div>
 </template>

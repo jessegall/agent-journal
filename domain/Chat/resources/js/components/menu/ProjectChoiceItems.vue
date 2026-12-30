@@ -17,6 +17,7 @@ const props = defineProps<{
     projects: ProjectChoiceData[];
     chosen: string;
     words: string;
+    emptyLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -37,7 +38,7 @@ const found = computed(() =>
         <template v-if="!wanted">
             <MenuItem radio :checked="chosen === ''" @click="emit('choose', '')">
                 <template #leading><Icon name="dash" :size="14" /></template>
-                {{ translate("chat.frontend.project_menu.none") }}
+                {{ emptyLabel ?? translate("chat.frontend.project_menu.none") }}
             </MenuItem>
         </template>
         <template v-for="{ option } in found" :key="option.value">
