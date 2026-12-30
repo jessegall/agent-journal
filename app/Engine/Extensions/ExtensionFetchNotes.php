@@ -6,6 +6,7 @@ namespace App\Engine\Extensions;
 
 use App\Engine\Extensions\Dto\ExtensionFetchNote;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
+use App\Engine\Git\Dto\FetchRun;
 use App\Engine\Git\Dto\RemoteAccount;
 use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Git\RemoteSettingsReader;
@@ -21,6 +22,13 @@ use Illuminate\Contracts\Cache\Repository;
 final readonly class ExtensionFetchNotes
 {
     private const int SECONDS_KEPT = 3600;
+
+    /**
+     * The start of the name of a look's containers, after the image they are of.
+     */
+    private const string CONTAINER_NAME = 'journal-plugin-git-stage-';
+
+    private const int NAME_DIGEST_LENGTH = 26;
 
     /**
      * How long a look may go without an answer before it counts as broken off.
@@ -41,9 +49,70 @@ final readonly class ExtensionFetchNotes
      */
     public function looking(string $actorId, RepositoryLink $link, Option $asked = new None()): void
     {
+        if ($this->isStopped($actorId, $asked)) {
+            $this->cache->forget(self::latestKeyOf($actorId));
+
+            return;
+        }
+
         $note = $this->noteOf(ExtensionFetchState::Looking, $link, asked: $asked);
 
         $this->cache->put(self::latestKeyOf($actorId), self::stored($note), self::SECONDS_KEPT);
+    }
+
+    /**
+     * Ends the look the user asked for under this id: nothing of it is kept, also what it gives later.
+     */
+    public function stop(string $actorId, string $asked): void
+    {
+        $this->cache->put(self::stoppedKeyOf($actorId, $asked), true, self::SECONDS_KEPT);
+
+        $this->cache->forget(self::keyOf($actorId, new Some($asked)));
+
+        $latest = $this->cache->get(self::latestKeyOf($actorId));
+
+        if ($latest !== null && $latest['asked'] === $asked) {
+            $this->cache->forget(self::latestKeyOf($actorId));
+        }
+    }
+
+    /**
+     * Whether the user ended this look.
+     *
+     * @param  string  $actorId
+     * @param  Option<string>  $asked
+     * @return bool
+     */
+    public function isStopped(string $actorId, Option $asked = new None()): bool
+    {
+        return $asked
+            ->filter(fn (string $id): bool => $this->cache->has(self::stoppedKeyOf($actorId, $id)))
+            ->isDefined();
+    }
+
+    /**
+     * How the containers of a look are named and stopped; none for a look without an id, which nothing stops.
+     *
+     * @param  string  $actorId
+     * @param  Option<string>  $asked
+     * @return Option<FetchRun>
+     */
+    public function runOf(string $actorId, Option $asked = new None()): Option
+    {
+        return $asked->map(fn (string $id): FetchRun => new FetchRun(
+            self::containerNameOf($actorId, $id),
+            fn (): bool => ! $this->isStopped($actorId, $asked),
+        ));
+    }
+
+    /**
+     * The name of the containers of the user's look.
+     */
+    public static function containerNameOf(string $actorId, string $asked): string
+    {
+        $digest = hash('sha256', "{$actorId} {$asked}");
+
+        return self::CONTAINER_NAME.substr($digest, 0, self::NAME_DIGEST_LENGTH);
     }
 
     /**
@@ -183,6 +252,10 @@ final readonly class ExtensionFetchNotes
      */
     private function keep(string $actorId, ExtensionFetchNote $note): void
     {
+        if ($this->isStopped($actorId, $note->asked)) {
+            return;
+        }
+
         $stored = self::stored($note);
 
         $this->cache->put(self::keyOf($actorId, $note->asked), $stored, self::SECONDS_KEPT);
@@ -218,6 +291,14 @@ final readonly class ExtensionFetchNotes
     private static function latestKeyOf(string $actorId): string
     {
         return "extensions.fetch.{$actorId}";
+    }
+
+    /**
+     * The cache key that says the user ended a look.
+     */
+    private static function stoppedKeyOf(string $actorId, string $asked): string
+    {
+        return "extensions.fetch-stopped.{$actorId}.{$asked}";
     }
 
     /**

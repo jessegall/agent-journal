@@ -650,7 +650,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
     public function test_a_k3s_without_a_file_of_settings_still_names_the_folder_whose_disk_is_watched(): void
     {
-        $script = base_path('scripts/lib/extension-change.sh');
+        $script = base_path('scripts/lib/disk-room.sh');
         $named = Process::env(['JOURNAL_K3S_DATA' => false])
             ->run(['sh', '-ec', '. "$0"; folder=$(print_k3s_data); [ -d "$folder" ]', $script]);
 

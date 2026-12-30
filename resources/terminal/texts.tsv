@@ -163,6 +163,7 @@ install.no_free_port	No free port from 54700 to 54799. Set one with APP_PORT=<po
 install.no_jq	The installer needs jq and could not download it. Install it (sudo apt install jq), then try again.
 install.no_port_number	:port is not a port number. Use 1 to 65535.
 install.no_shared_folders	Could not create the journal's folders. Check that you can write here.
+install.no_space	Only :free GB free, the install needs :needed GB. Free up space and try again.
 install.no_updater	Automatic updates are not available yet. Run ./update.sh in :folder.
 install.nothing_changed	Nothing was changed.
 install.nothing_more	Stopped here. Run the install command again to continue.
@@ -350,6 +351,7 @@ update.database_kept	The database was not put back, as work may have been saved 
 update.database_not_back	Couldn’t restore the database. Try again with Update. Backup: :file.
 update.database_silent	The database does not respond. Restarting it first.
 update.database_still_silent	Database still not responding. See: kubectl -n :namespace logs postgres-0
+update.disk_full	The disk is full: :pod waits for room. Free up space and try again.
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.
 update.download_empty	The download has no commit, so nothing changed.

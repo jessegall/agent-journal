@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, watch } from "vue";
 import { useCurrentNavigation } from "@/composables/useCurrentNavigation";
+import { useMenuFolds } from "@/composables/useMenuFolds";
 import { useAppContext } from "@/framework/appContext";
-import type { NavigationGroupData, NavigationPlaceData } from "@/generated/types/all";
+import type { NavigationGroupData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
 import SidebarGroup from "./SidebarGroup.vue";
 import SidebarItem from "./SidebarItem.vue";
 import SidebarPlace from "./SidebarPlace.vue";
@@ -12,7 +13,8 @@ import { translate } from "@shared/translate";
 /**
  * The navigation the server merged for this user, in its order with room between its sections: first what the slot gives,
  * then the pages and the rows of records, those of a group together, and the bottom items in their own region with the
- * Spotlight below them. The sidebar draws it, and the phone's sheet draws it again.
+ * Spotlight below them. The sidebar draws it, and the phone's sheet draws it again. A press on a row closes no rows above
+ * it until the mouse leaves the menu.
  */
 
 // ----------[ Types ]----------
@@ -33,12 +35,22 @@ defineProps<{
 // ----------[ Composables ]----------
 
 const { navigation, navigationRows } = useAppContext();
-const { currentKey, isCurrentIn } = useCurrentNavigation();
+const { currentKey, isCurrentIn, holds } = useCurrentNavigation();
+const folds = useMenuFolds();
 
 // ----------[ Computed ]----------
 
 const blocks = computed(() => blocksOf(navigation.value.places.filter(holdsSomething)));
 const bottomItems = computed(() => navigation.value.items.filter((root) => root.isInSidebar && root.isAtBottom));
+const inside = computed(() => new Set([...groupsInside(), ...rowsInside()]));
+
+// ----------[ Watchers ]----------
+
+watch(inside, folds.leaveAllBut, { immediate: true });
+
+// ----------[ Lifecycle ]----------
+
+onBeforeUnmount(folds.release);
 
 // ----------[ Methods ]----------
 
@@ -63,6 +75,32 @@ function blocksOf(places: NavigationPlaceData[]): NavigationBlock[] {
     return found;
 }
 
+function groupsInside(): string[] {
+    return blocks.value
+        .filter((block) => block.group !== null && block.places.some(isCurrentIn))
+        .map((block) => `group:${block.key}`);
+}
+
+function rowsInside(): string[] {
+    return Object.entries(navigationRows.value).flatMap(([place, rows]) =>
+        rowsHolding(rows).map((row) => `row:${place}:${row.url}`),
+    );
+}
+
+/** The rows, at every level, that are the open one or hold it. */
+function rowsHolding(rows: NavigationRowData[]): NavigationRowData[] {
+    return rows.filter(holds).flatMap((row) => [row, ...rowsHolding(row.rows)]);
+}
+
+/** Holds what is open above a row the mouse presses; an arrow moves nothing above itself. */
+function onPress(event: MouseEvent): void {
+    const pressed = event.target as Element;
+
+    if (event.detail === 0 || pressed.closest("[data-fold-key]")) return;
+
+    folds.holdAbove(event.currentTarget as Element, pressed);
+}
+
 function startsSection(index: number): boolean {
     return index > 0 && blocks.value[index].section !== blocks.value[index - 1].section;
 }
@@ -72,6 +110,8 @@ function startsSection(index: number): boolean {
     <nav
         class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2 pt-1 pb-2 max-[760px]:gap-0 max-[760px]:px-1.5 max-[760px]:pb-5 max-[760px]:mask-t-from-[calc(100%-36px)]"
         :aria-label="translate('core.frontend.shell.navigation_list.pages')"
+        @click.capture="onPress"
+        @pointerleave="folds.release"
     >
         <slot />
         <template v-for="(block, index) in blocks" :key="block.key">

@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\Dto\BuildPart;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateStep;
@@ -15,6 +16,7 @@ use App\Http\Data\UpdateBarData;
 use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -52,10 +54,12 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $step = $status->step->getOrElse(UpdateStep::Build);
         $isWorking = $barStatus->is(UpdateBarStatus::Working);
         $stepNumber = $step->number();
-        $workingStepLabel = $this->stepLabelOf($step);
+        $workingStepLabel = Str::ucfirst($step->progressive());
         $number = $isWorking ? $stepNumber : 0;
         $stepLabel = Option::when($isWorking, $workingStepLabel);
-        $startedAt = $status->started->map(self::isoTimeOf(...));
+        $startedAt = $status->stepped->orElse($status->started)->map(self::isoTimeOf(...));
+        $heartbeatAt = $isWorking ? $status->heartbeat->map(self::isoTimeOf(...)) : new None();
+        $silentLabel = __('core.pages.settings.update_bar.silent_label');
         $logAction = Option::when($barStatus->is(UpdateBarStatus::Failed), UpdateLogDialog::openAction(...));
 
         return UpdateBarData::builder()
@@ -70,6 +74,8 @@ final readonly class UpdateBarDataResolver implements PageResolver
             ->action(new None())
             ->reloadLabel(__('core.pages.settings.update_bar.reload_label'))
             ->closeLabel(__('core.pages.settings.update_bar.close_label'))
+            ->heartbeatAt($heartbeatAt)
+            ->silentLabel($silentLabel)
             ->build();
     }
 
@@ -123,7 +129,9 @@ final readonly class UpdateBarDataResolver implements PageResolver
     private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): Option
     {
         if ($barStatus->is(UpdateBarStatus::Working)) {
-            return Option::fromValue($step->detail());
+            $part = $step->is(UpdateStep::Build) ? $this->buildPart() : new None();
+
+            return $part->map(self::partTextOf(...))->orElse(Option::fromValue($step->detail()));
         }
 
         if ($barStatus->is(UpdateBarStatus::Failed)) {
@@ -136,15 +144,31 @@ final readonly class UpdateBarDataResolver implements PageResolver
     }
 
     /**
-     * Where the update stands, such as Step 2 of 3, install.
+     * The part of the images the build works on, as its log stands.
+     *
+     * @return Option<BuildPart>
      */
-    private function stepLabelOf(UpdateStep $step): string
+    private function buildPart(): Option
     {
-        return __('core.pages.settings.update_bar.step_label', [
-            'number' => $step->number(),
-            'count' => count(UpdateStep::cases()),
-            'step' => $step->label(),
-        ]);
+        return $this->folder->lastLog()->flatMap(BuildPart::ofLog(...));
+    }
+
+    /**
+     * The part in a few words, such as Program 3 of 3.
+     */
+    private static function partTextOf(BuildPart $part): string
+    {
+        $values = [
+            'name' => $part->stage,
+            'number' => $part->number,
+            'count' => $part->count,
+        ];
+
+        if ($part->isProgram) {
+            return __('core.pages.settings.update_bar.part.program', $values);
+        }
+
+        return __('core.pages.settings.update_bar.part.stage', $values);
     }
 
     /**

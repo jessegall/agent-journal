@@ -25,6 +25,9 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         case "$*" in
             'config current-context') echo k3s-here ;;
             *'get service kube-dns'*) echo 10.43.0.10 ;;
+            *'get pods --field-selector=status.phase=Pending '*)
+                [ ! -f "$HOME/disk-pending" ] || printf 'postgres-0\t postgres\t%s\n' \
+                    '0/1 nodes are available: 1 Insufficient ephemeral-storage.' ;;
             *'logs journal-signal-check') echo refused ;;
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
@@ -75,6 +78,8 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         $this->docker->addExecutable('helm', self::HELM);
         $this->docker->addExecutable('k3s', "#!/bin/sh\necho \"k3s \$*\" >> \"\$HOME/calls\"\ncat > /dev/null\n");
         $this->docker->addExecutable('sudo', "#!/bin/sh\nexec \"\$@\"\n");
+        $disk = '/dev/disk 104857600 52428800 52428800 50% /';
+        $this->docker->addExecutable('df', "#!/bin/sh\necho head\necho '{$disk}'\n");
 
         $repository = new ReleaseRepository($this->docker->home);
 
@@ -134,6 +139,18 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         $this->assertStringContainsString("installed={$this->commit}", $status);
         $this->assertStringContainsString('result=updated', $status);
         $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/request");
+    }
+
+    public function test_a_pod_that_waits_for_a_full_disk_stands_in_the_report_of_the_services(): void
+    {
+        File::put("{$this->docker->home}/disk-pending", '');
+
+        $this->round();
+
+        $this->assertStringContainsString(
+            "postgres-0.postgres\tpostgres\t1\texited\t\t\t0\t0\tdisk\tfailed",
+            File::get("{$this->docker->home}/pod/reports/services"),
+        );
     }
 
     public function test_a_round_nothing_was_asked_in_leaves_a_request_that_comes_meanwhile(): void

@@ -134,6 +134,14 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start under the name, so it can be found and removed by it.
+     */
+    public function named(string $name): self
+    {
+        return clone ($this, ['name' => $name]);
+    }
+
+    /**
      * The same start with the command, given to the entrypoint of the image as its arguments.
      *
      * @param  non-empty-list<string>  $command

@@ -263,8 +263,17 @@
     }
 }
 
-/* A square that the picture of a service fills up to its edge; a drawn icon keeps the room around it. */
+/* A square for a drawn icon. The picture of a service stands in its place, flat: no square, border or edge around it. */
 @utility picture-tile {
+    &:has(> :is([data-site-icon], [data-filled-mark])) {
+        border-width: 0;
+        background-color: transparent;
+    }
+
+    & > [data-site-icon] > img {
+        scale: 1.08;
+    }
+
     & > :is([data-site-icon], [data-filled-mark]) {
         width: 100% !important;
         height: 100% !important;

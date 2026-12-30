@@ -10,7 +10,9 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Utils\Contracts\SharedValues;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\DatabaseManager;
 
 /**
  * Associates a successful delivery with the tool request that made it.
@@ -18,7 +20,18 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class RunDeliveries
 {
-    public function __construct(private CurrentRun $current) {}
+    /**
+     * How long the delivery of a call that is not recorded yet is kept, in seconds.
+     */
+    private const int KEPT_SECONDS_LIMIT = 86_400;
+
+    private const string SUBJECT = 'subject';
+
+    public function __construct(
+        private CurrentRun $current,
+        private SharedValues $values,
+        private DatabaseManager $database,
+    ) {}
 
     /**
      * The request that started the tool in this run, when it can be identified.
@@ -44,6 +57,51 @@ final readonly class RunDeliveries
         }
 
         return new None();
+    }
+
+    /**
+     * The driver's id of the tool call behind the request; none when the driver names none.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return Option<string>
+     */
+    public function callOf(array $meta): Option
+    {
+        return $this->current->origin()->flatMap(self::runOf(...))
+            ->flatMap(static fn (DriverRun $run): Option => $run->toolCallIdOf($meta));
+    }
+
+    /**
+     * Keeps the destination of a call whose hook is not recorded yet, once the action is kept for good.
+     */
+    public function keep(string $callId, string $subject): void
+    {
+        foreach ($this->current->origin() as $origin) {
+            $key = self::keyOf($origin, $callId);
+            $kept = [self::SUBJECT => $subject];
+
+            $this->database->connection()->afterCommit(
+                fn () => $this->values->change($key, self::KEPT_SECONDS_LIMIT, static fn (): array => $kept),
+            );
+        }
+    }
+
+    /**
+     * Writes the kept destination of the call on its request, which is recorded by now.
+     */
+    public function recordKept(RunOrigin $origin, HookCall $call): void
+    {
+        foreach ($call->toolUseId() as $callId) {
+            $kept = $this->values->read(self::keyOf($origin, $callId));
+
+            foreach (Option::fromArraysValue($kept, self::SUBJECT) as $subject) {
+                foreach (self::runOf($origin) as $run) {
+                    $requests = $run->turn()->deliveryRequests()->withDriverCallIds([$callId]);
+
+                    $requests->update(['delivery_subject' => $subject]);
+                }
+            }
+        }
     }
 
     /**
@@ -112,6 +170,14 @@ final readonly class RunDeliveries
         $closing = array_map(trim(...), $this->wordsClosingReply($origin));
 
         return in_array(trim($words), $closing, true);
+    }
+
+    /**
+     * The key the destination of the call is kept under.
+     */
+    private static function keyOf(RunOrigin $origin, string $callId): string
+    {
+        return "run-delivery:{$origin->runId}:{$callId}";
     }
 
     /**

@@ -43,6 +43,30 @@ final class UpdateBarDataResolverTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_a_build_shows_its_part_the_time_of_its_step_and_when_the_updater_last_wrote(): void
+    {
+        $stepped = time() - 240;
+        $beat = time() - 2;
+        $lines = 'step=build'."\nstarted=".($stepped - 60)."\nstepped={$stepped}\nbeat={$beat}";
+        $status = $this->statusLines('yes', 'running', $lines);
+        $log = '#9 [hooks build 2/2] RUN cargo build --package hooks --package file-edits'
+            ."\n#9 14.2    Compiling hooks v0.1.0\n";
+
+        $this->writeStatus($status, $log);
+
+        $this->actor();
+
+        $this->get(route('accounts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('updateBar.stepLabel', 'Building')
+            ->where('updateBar.detail', __('core.pages.settings.update_bar.part.program', [
+                'number' => 1,
+                'count' => 2,
+            ]))
+            ->where('updateBar.startedAt', CarbonImmutable::createFromTimestamp($stepped)->toIso8601String())
+            ->where('updateBar.heartbeatAt', CarbonImmutable::createFromTimestamp($beat)->toIso8601String())
+            ->etc());
+    }
+
     public function test_a_restarting_update_says_the_journal_restarts(): void
     {
         $lines = "step=restart\nstarted=".time()."\nbeat=".time()."\ntarget=".self::NEWEST;
@@ -124,9 +148,9 @@ final class UpdateBarDataResolverTest extends EngineTestCase
     }
 
     /**
-     * Writes the status file of an updates folder the journal reads.
+     * Writes the status file and the log of an updates folder the journal reads.
      */
-    private function writeStatus(string $status): void
+    private function writeStatus(string $status, string $log = ''): void
     {
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
 
@@ -135,5 +159,6 @@ final class UpdateBarDataResolverTest extends EngineTestCase
         mkdir("{$folder}/reports", 0777, true);
 
         file_put_contents("{$folder}/reports/status", $status);
+        file_put_contents("{$folder}/reports/last.log", $log);
     }
 }

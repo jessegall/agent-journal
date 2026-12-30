@@ -121,6 +121,11 @@ final readonly class ShownTextWriter
             return;
         }
 
+        // The call is recorded by now, also when its hook still waited while the tool ran.
+        foreach ($this->run->origin() as $origin) {
+            $this->deliveries->recordKept($origin, $call);
+        }
+
         $origins = $this->run->origin()->filter($this->deliveries->deliveredBy(?, $call));
 
         foreach ($origins as $origin) {

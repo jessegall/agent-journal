@@ -9,6 +9,7 @@ export type CurrentNavigation = {
     currentKey: ComputedRef<string | null>;
     currentUrl: ComputedRef<string | null>;
     isCurrentIn: (place: NavigationPlaceData) => boolean;
+    holds: (row: NavigationRowData) => boolean;
 };
 
 /**
@@ -35,12 +36,17 @@ export function useCurrentNavigation(): CurrentNavigation {
     const currentKey = computed(() => (currentUrl.value === null ? pageKey.value : null));
 
     function isCurrentIn(place: NavigationPlaceData): boolean {
-        if (!place.holdsRows) return place.key === currentKey.value;
+        if (!place.holdsRows) return currentKey.value !== null && navigationCurrent.value.includes(place.key);
 
-        return withRowsUnder(navigationRows.value[place.key] ?? []).some((row) => row.url === currentUrl.value);
+        return (navigationRows.value[place.key] ?? []).some(holds);
     }
 
-    return { currentKey, currentUrl, isCurrentIn };
+    /** Whether the row or a row under it is the open one. */
+    function holds(row: NavigationRowData): boolean {
+        return row.url === currentUrl.value || row.rows.some(holds);
+    }
+
+    return { currentKey, currentUrl, isCurrentIn, holds };
 }
 
 /** The rows and the rows under them. */

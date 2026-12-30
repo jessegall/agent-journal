@@ -6,14 +6,14 @@ import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import { runTime } from "@shared/format";
-import { useNow } from "@shared/useNow";
+import { useUpdatePulse } from "@shared/useUpdatePulse";
 import type { UpdateBarData } from "@/generated/types/core";
 
 /**
  * The bar above the journal while it updates itself and a few minutes after: a status line with its mark,
- * headline and detail in the tone of the update (working, done, failed), and at the right the three steps with the time
- * taken, the way to the updater's log, or the button that loads the page anew. A done or failed bar can be closed.
+ * headline and detail in the tone of the update (working, done, failed), and at the right the three steps, what runs
+ * and for how long, the way to the updater's log, or the button that loads the page anew. A done or failed bar can
+ * be closed.
  */
 
 // ----------[ Setup ]----------
@@ -34,11 +34,9 @@ const TONES = {
     failed: { text: "text-danger", line: "shadow-[inset_0_2px_0_var(--danger)]" },
 };
 
-const TICK_MILLISECONDS = 1000;
-
 // ----------[ Composables ]----------
 
-const now = useNow(TICK_MILLISECONDS);
+const { elapsed, news } = useUpdatePulse(() => props.bar);
 
 // ----------[ Computed ]----------
 
@@ -51,14 +49,6 @@ const icon = computed<IconName | null>(() => {
 });
 
 const isWorking = computed(() => props.bar.status === "working");
-
-const elapsed = computed(() => {
-    if (!props.bar.startedAt) return "";
-
-    const milliseconds = Math.max(0, now.value.getTime() - new Date(props.bar.startedAt).getTime());
-
-    return runTime(milliseconds);
-});
 
 const isReloadOffered = computed(() => props.bar.status === "done" && props.isPageOlder);
 
@@ -88,8 +78,8 @@ function barClass(number: number): string {
             </template>
         </span>
         <span class="flex-none truncate font-semibold text-text">{{ bar.headline }}</span>
-        <template v-if="bar.detail">
-            <span class="min-w-0 truncate text-text-3" data-update-detail>{{ bar.detail }}</span>
+        <template v-if="news">
+            <span class="min-w-0 truncate text-text-3" data-update-detail>{{ news }}</span>
         </template>
         <span class="flex-1" />
         <template v-if="isWorking">
@@ -103,7 +93,7 @@ function barClass(number: number): string {
                     />
                 </template>
             </span>
-            <span class="flex-none text-text-3">{{ bar.stepLabel }}</span>
+            <span class="flex-none text-text-3">{{ bar.stepLabel }} ·</span>
             <span class="flex-none text-text-3 tabular-nums" data-update-elapsed>{{ elapsed }}</span>
         </template>
         <template v-if="bar.logAction">

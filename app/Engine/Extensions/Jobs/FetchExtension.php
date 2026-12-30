@@ -48,9 +48,12 @@ final class FetchExtension implements Job, ShouldQueue
             try {
                 $look->look($this->link, $link, $this->actorId, $this->version, $this->asked, $this->account);
             } catch (Throwable $error) {
-                report($error);
+                // A stopped look loses its container midway, which is no failure.
+                if (! $notes->isStopped($this->actorId, $this->asked)) {
+                    report($error);
 
-                $notes->missing($this->actorId, $link, $this->asked, $this->link);
+                    $notes->missing($this->actorId, $link, $this->asked, $this->link);
+                }
             }
 
             // A command raises it, as only what a command sends reaches the open pages.

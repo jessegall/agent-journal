@@ -122,6 +122,19 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame($this->imagesOf($commit), $world->images());
     }
 
+    public function test_a_first_install_the_disk_of_k3s_has_no_room_for_is_refused_before_it_builds(): void
+    {
+        $docker = $this->localCluster();
+        $this->publishRelease($docker);
+        $docker->addExecutable('df', "#!/bin/sh\necho head\necho '/dev/disk 104857600 92274688 12582912 88% /'\n");
+
+        $run = $this->install($docker);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('Only 12 GB free, the install needs 13 GB.', $run->errorOutput);
+        $this->assertSame([], $this->builds($docker->calls()));
+    }
+
     public function test_a_k3s_that_stays_away_ends_the_install(): void
     {
         $docker = $this->localCluster();
@@ -596,6 +609,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker->addRecordedExecutable('helm', $this->recording('helm'));
         $docker->addRecordedExecutable('k3s', $this->recording('k3s'));
         $docker->addExecutable('sudo', "#!/bin/sh\nexec \"\$@\"\n");
+        $docker->addExecutable('df', "#!/bin/sh\necho head\necho '/dev/disk 104857600 52428800 52428800 50% /'\n");
     }
 
     /**

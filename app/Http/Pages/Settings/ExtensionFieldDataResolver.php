@@ -25,6 +25,8 @@ final readonly class ExtensionFieldDataResolver implements PageResolver
     {
         return ExtensionFieldData::from([
             'fetchUrl' => ReaderActionAddress::withoutRecord(FetchExtensionCommand::class, ReaderActionAddress::QUIET),
+            'stopUrl' => route('settings.extensions.stop-look', absolute: false),
+            'stopLabel' => __('core.pages.settings.extensions.stop'),
             'placeholder' => __('core.pages.settings.extensions.placeholder'),
             'fieldLabel' => __('core.pages.settings.extensions.field_label'),
             'reviewLabel' => __('core.pages.settings.extensions.review'),

@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Git\Dto\FetchedRepository;
+use App\Engine\Git\Dto\FetchRun;
 use App\Engine\Git\Dto\RepositoryRevision;
 use App\Engine\Git\Dto\RepositoryVersion;
 use App\Engine\Git\Enums\RevisionType;
@@ -58,14 +59,19 @@ final readonly class RepositoryFetcher
      * @param  RepositoryAddress  $address
      * @param  string  $actorId
      * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
+     * @param  Option<FetchRun>  $run  none when nothing stops the fetch
      * @return list<RepositoryVersion>
      *
      * @throws RepositoryRefused
      */
-    public function versionsOf(RepositoryAddress $address, string $actorId, Option $accountId = new None()): array
-    {
+    public function versionsOf(
+        RepositoryAddress $address,
+        string $actorId,
+        Option $accountId = new None(),
+        Option $run = new None(),
+    ): array {
         $listing = new EnvironmentVariableBag()->with('LIST_TAGS', 'yes');
-        $output = $this->outputOf($address, $actorId, $listing, $accountId);
+        $output = $this->outputOf($address, $actorId, $listing, $accountId, $run);
 
         if (! TagListing::isWhole($output)) {
             throw RepositoryRefused::unreachable();
@@ -89,6 +95,7 @@ final readonly class RepositoryFetcher
      * @param  string  $actorId
      * @param  Option<RepositoryRevision>  $revision
      * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
+     * @param  Option<FetchRun>  $run  none when nothing stops the fetch
      * @return FetchedRepository
      *
      * @throws RepositoryRefused
@@ -98,6 +105,7 @@ final readonly class RepositoryFetcher
         string $actorId,
         Option $revision = new None(),
         Option $accountId = new None(),
+        Option $run = new None(),
     ): FetchedRepository {
         $environment = new EnvironmentVariableBag()
             ->with('MODE', 'tree')
@@ -108,17 +116,25 @@ final readonly class RepositoryFetcher
             $environment = self::environmentFor($wanted, $environment);
         }
 
-        return self::fetchedFrom($this->outputOf($address, $actorId, $environment, $accountId));
+        return self::fetchedFrom($this->outputOf($address, $actorId, $environment, $accountId, $run));
     }
 
     /**
      * What the container printed about the repository, with the settings Git reads it with for the actor.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @param  EnvironmentVariableBag  $environment
+     * @param  Option<string>  $accountId
+     * @param  Option<FetchRun>  $run
+     * @return string
      */
     private function outputOf(
         RepositoryAddress $address,
         string $actorId,
         EnvironmentVariableBag $environment,
         Option $accountId = new None(),
+        Option $run = new None(),
     ): string {
         $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId, $accountId);
         $given = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
@@ -131,6 +147,11 @@ final readonly class RepositoryFetcher
         }
 
         $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+
+        foreach ($run as $stoppable) {
+            $container = self::stoppable($container, $stoppable);
+        }
+
         $result = $this->containers->run($container);
 
         if (! $result->hasExitedWith(0)) {
@@ -138,6 +159,24 @@ final readonly class RepositoryFetcher
         }
 
         return $result->output;
+    }
+
+    /**
+     * The container of a fetch that can be stopped, under the run's name and followed.
+     *
+     * @param  ShortLivedContainer  $container
+     * @param  FetchRun  $run
+     * @return ShortLivedContainer
+     *
+     * @throws RepositoryRefused when the run is stopped already
+     */
+    private static function stoppable(ShortLivedContainer $container, FetchRun $run): ShortLivedContainer
+    {
+        if (! ($run->goesOn)()) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return $container->startedAs($container->start->named($run->containerName))->followedBy($run->goesOn);
     }
 
     /**

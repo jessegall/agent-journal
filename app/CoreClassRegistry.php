@@ -42,6 +42,7 @@ use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
 use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
 use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
+use App\Engine\Extensions\Commands\StopExtensionLookup\StopExtensionLookupCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Jobs\ResumeExtensionChange;
 use App\Engine\Extensions\Models\ExtensionVersion;
@@ -367,6 +368,7 @@ final class CoreClassRegistry
         KeepExtensionDataCommand::class,
         DeleteExtensionDataCommand::class,
         StopExtensionInstallCommand::class,
+        StopExtensionLookupCommand::class,
         KeepExtensionVersionCommand::class,
         CreateFirstUserCommand::class,
         ConfirmTwoStepCommand::class,

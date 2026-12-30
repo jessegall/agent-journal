@@ -34,6 +34,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *' exec postgres-0 '*) echo 'a dump of the database' ;;
             *' exec -i postgres-0 '*'select migration from migrations') cat "$HOME/migrations" 2> /dev/null ;;
             *' exec -i postgres-0 '*) cat > "$HOME/restored.sql" ;;
+            *'get pods --field-selector=status.phase=Pending '*)
+                [ ! -f "$HOME/disk-pending" ] || printf 'postgres-0\t postgres\t%s\n' \
+                    '1 node(s) had untolerated taint(s) {node.kubernetes.io/disk-pressure: }.' ;;
             *'get pods -o json')
                 [ ! -f "$HOME/no-room" ] || echo '{"items":[{"metadata":{"name":"postgres-0"},"status":{"phase":"Pending",
                     "conditions":[{"type":"PodScheduled","status":"False","lastTransitionTime":"2026-01-01T00:00:00Z",
@@ -125,6 +128,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->docker->addExecutable('helm', self::HELM);
         $this->docker->addExecutable('k3s', "#!/bin/sh\necho \"k3s \$*\" >> \"\$HOME/calls\"\ncat > /dev/null\n");
         $this->docker->addExecutable('sudo', "#!/bin/sh\nexec \"\$@\"\n");
+        $this->diskHolds(100, 50);
 
         $this->repository = new ReleaseRepository($this->docker->home);
 
@@ -613,6 +617,79 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringNotContainsString('helm ', $this->calls());
+    }
+
+    public function test_an_update_the_disk_of_k3s_has_no_room_for_is_refused_before_it_builds(): void
+    {
+        $this->diskHolds(100, 12);
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('Only 12 GB free, the update needs 13 GB.', $run->errorOutput);
+        $this->assertSame([], preg_grep('/^(build|save) /', $this->docker->calls()) ?: []);
+        $this->assertNothingChanged();
+    }
+
+    public function test_a_build_that_fills_the_disk_of_k3s_is_ended_before_the_cluster_ends_pods(): void
+    {
+        $this->diskHolds(100, 50);
+        $this->docker->addExecutable('df', <<<'SH'
+            #!/bin/sh
+            free=52428800
+            [ ! -f "$HOME/building" ] || free=9437184
+            echo head
+            echo "/dev/disk 104857600 1 $free 9% /"
+            SH);
+        mkdir("{$this->docker->home}/recorded");
+        rename("{$this->docker->home}/bin/docker", "{$this->docker->home}/recorded/docker");
+        $this->docker->addExecutable('docker', <<<'SH'
+            #!/bin/sh
+            [ "$1" != build ] || { : > "$HOME/building"; exec sleep 30; }
+            exec "$HOME/recorded/docker" "$@"
+            SH);
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('Only 9 GB free, the update needs 13 GB.', $run->errorOutput);
+        $this->assertSame([], preg_grep('/^save /', $this->docker->calls()) ?: []);
+        $this->assertNothingChanged();
+    }
+
+    public function test_a_pod_that_waits_for_a_full_disk_is_named_rather_than_the_database(): void
+    {
+        File::put("{$this->docker->home}/disk-pending", '');
+        File::put("{$this->docker->home}/database-hangs", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('The disk is full: postgres-0 waits for room.', $run->errorOutput);
+        $this->assertStringNotContainsString('The database does not respond', $run->output.$run->errorOutput);
+        $this->assertStringNotContainsString('delete pod postgres-0', $this->calls());
+        $this->assertNothingChanged();
+    }
+
+    /**
+     * Has df give a disk of this size with this much free, in gigabytes.
+     */
+    private function diskHolds(int $size, int $free): void
+    {
+        $used = $size - $free;
+        $line = implode(' ', ['/dev/disk', $size * 1048576, $used * 1048576, $free * 1048576, "{$used}%", '/']);
+
+        $this->docker->addExecutable('df', "#!/bin/sh\necho head\necho '{$line}'\n");
+    }
+
+    /**
+     * The installed release is the one that runs still, and nothing was given to the cluster.
+     */
+    private function assertNothingChanged(): void
+    {
+        $this->assertSame(self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
+        $this->assertStringNotContainsString('helm ', $this->calls());
+        $this->assertDirectoryDoesNotExist("{$this->folder}/.update/lock");
     }
 
     /**

@@ -32,6 +32,9 @@ docker-memory docker-restart agent-memory extension-request extension-stop"
 # How many lines of the log of the running update the open pages were told of.
 log_sent=0
 
+# How many rounds of a running update pass before the open pages read it again, which shows them that it still works.
+NOTICE_ROUNDS=${UPDATER_NOTICE_ROUNDS:-15}
+
 main() {
     local folder reports digest
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -214,11 +217,13 @@ report_status() {
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
     local folder=$1 reports=$2 installed=$3 newest=$4 result=updated started target= pid phase step= reported
+    local current=build stepped rounds=0
     # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
     [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
+    stepped=$started
     start_log "$folder" "$reports" "$target"
-    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target"
+    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target" "" "stepped=$stepped"
     drop_taken "$folder" "$reports" request
     notify_update "$folder"
     follow_log "$folder" "$reports"
@@ -230,8 +235,17 @@ run_update() {
         reported=$step
         step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
-        report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target"
-        [ "$step" = "$reported" ] || notify_update "$folder"
+        # The download before the first phase counts as building, and a phase without a step keeps the step before it.
+        if [ -n "$step" ] && [ "$step" != "$current" ]; then
+            current=$step
+            stepped=$(date +%s)
+        fi
+        report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target" "" \
+            "stepped=$stepped"
+        rounds=$((rounds + 1))
+        if [ "$step" != "$reported" ] || [ $((rounds % NOTICE_ROUNDS)) -eq 0 ]; then
+            notify_update "$folder"
+        fi
         follow_log "$folder" "$reports"
         sleep 1
     done
@@ -396,8 +410,8 @@ run_factory_reset() {
     (cd "$1" && exec sh ./scripts/factory-reset.sh) > "$2/reset.log" 2>&1 || :
 }
 
-# Notifies the journal that its update started, moved on a step or ended, so every open page shows it; a journal that
-# does not answer reads the status when its pages are next loaded.
+# Notifies the journal that its update started, moved on a step, still works or ended, so every open page shows it; a
+# journal that does not answer reads the status when its pages are next loaded.
 notify_update() {
     (cd "$1" && run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
 }

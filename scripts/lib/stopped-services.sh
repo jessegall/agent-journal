@@ -79,7 +79,7 @@ print_container() {
     rest=${rest#*"$tab"}
     state=${rest%%"$tab"*}
     rest=${1%"$tab"*}
-    [ "${rest##*"$tab"}" != memory ] || reason=memory
+    case ${rest##*"$tab"} in memory | disk) reason=${rest##*"$tab"} ;; esac
     rest=${rest%"$tab"*}
     printf '%s %s %s %s\n' "$name" "$state" "${rest##*"$tab"}" "$reason"
 }

@@ -59,6 +59,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $heartbeat
      * @param  Option<CarbonImmutable>  $requested
      * @param  Option<ExtensionRun>  $extension  the run for an extension, which is no update of the journal
+     * @param  Option<CarbonImmutable>  $stepped  when the step began
      */
     public function __construct(
         public readonly Option $installed,
@@ -72,6 +73,7 @@ final class UpdateStatus extends JournalDto
         public readonly Option $heartbeat,
         public readonly Option $requested,
         public readonly Option $extension = new None(),
+        public readonly Option $stepped = new None(),
     ) {}
 
     /**
@@ -113,6 +115,8 @@ final class UpdateStatus extends JournalDto
         $target = $requested->isDefined() ? None::create() : $targetBefore;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
+        $steppedBefore = Option::fromArraysValue($values, 'stepped')->flatMap(self::timeOf(...));
+        $stepped = $requested->isDefined() ? new None() : $steppedBefore;
 
         return new self(
             $installed,
@@ -126,6 +130,7 @@ final class UpdateStatus extends JournalDto
             $heartbeat,
             $requested,
             self::extensionRun($requested, $values),
+            $stepped,
         );
     }
 
@@ -216,8 +221,18 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
-     * Which bar the settings show at the time: the update works, ended well or failed within the last minutes; none
-     * otherwise.
+     * Whether the updater wrote that an update runs and then wrote nothing for a while, within the last minutes.
+     */
+    private function isSilent(CarbonImmutable $now): bool
+    {
+        $cutoff = $now->subMinutes(self::SHOWN_MINUTES);
+
+        return $this->isRunning && $this->heartbeat->filter($cutoff->isBefore(...))->isDefined();
+    }
+
+    /**
+     * Which bar the settings show at the time: the update works, also when its updater went silent, or ended well or
+     * failed within the last minutes; none otherwise.
      *
      * @param  CarbonImmutable  $now
      * @return Option<UpdateBarStatus>
@@ -228,7 +243,7 @@ final class UpdateStatus extends JournalDto
             return None::create();
         }
 
-        if ($this->isUpdating($now)) {
+        if ($this->isUpdating($now) || $this->isSilent($now)) {
             return Option::fromValue(UpdateBarStatus::Working);
         }
 

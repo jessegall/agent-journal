@@ -106,6 +106,21 @@ quietly() {
     "$@" > /dev/null 2>&1
 }
 
+# The pods that wait because a disk is full, a pod and the names of its containers a line:
+#   list_pods_without_disk <namespace>
+list_pods_without_disk() {
+    local tab pod containers message template
+    tab=$(printf '\t')
+    template='{{range .items}}{{$pod := .metadata.name}}{{$names := ""}}{{range .spec.containers}}{{$names = printf "%s %s" $names .name}}{{end}}'
+    template=$template'{{range .status.conditions}}{{if eq .type "PodScheduled"}}{{if eq .status "False"}}{{$pod}}{{"\t"}}{{$names}}{{"\t"}}{{.message}}{{"\n"}}{{end}}{{end}}{{end}}{{end}}'
+    kubectl --request-timeout=15s -n "$1" get pods --field-selector=status.phase=Pending -o go-template="$template" 2> /dev/null |
+        while IFS=$tab read -r pod containers message; do
+            case $message in
+                *disk-pressure* | *ephemeral-storage*) printf '%s %s\n' "$pod" "${containers# }" ;;
+            esac
+        done
+}
+
 # Whether the journal of the folder runs in a Kubernetes cluster.
 runs_in_cluster() {
     grep -qx 'JOURNAL_PLACE=cluster' "$1/.env" 2> /dev/null

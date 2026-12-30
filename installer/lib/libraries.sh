@@ -3,7 +3,7 @@
 # Loads the release's libraries, the texts and, while the installer shows its screens, the menu library.
 load_installer_libraries() {
     local library
-    for library in settings random artifact-viewer ports networks lock installation github-key release templates jq docker-removal image-cleanup updater-removal cluster-journal build; do
+    for library in settings random artifact-viewer ports networks lock installation github-key release templates jq docker-removal image-cleanup disk-room updater-removal cluster-journal build; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done

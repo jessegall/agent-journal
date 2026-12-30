@@ -9,6 +9,7 @@ import { journalEcho } from "@shared/echo";
 import { reloadProps } from "@shared/partialReloads";
 import { signedInActorId } from "@shared/signedInActor";
 import { translate } from "@shared/translate";
+import { useUpdatePulse } from "@shared/useUpdatePulse";
 
 /**
  * What the last or running update printed; new lines of a running one come in by themselves. It is read again when the
@@ -39,12 +40,14 @@ const shown = shallowRef<UpdateLogData | null>(null);
 // ----------[ Composables ]----------
 
 const page = usePage();
+const { elapsed, news } = useUpdatePulse(() => page.props.updateBar);
 const channel = journalEcho().private(`journal.user.${signedInActorId()}`);
 const stopFollowingConnection = journalEcho().connector.onConnectionChange(readWhenBack);
 
 // ----------[ Computed ]----------
 
 const status = computed(() => page.props.updateBar?.status);
+const step = computed(() => (status.value === "working" ? page.props.updateBar?.stepLabel : null));
 const output = computed(() => shown.value?.lines.join("\n") ?? null);
 
 // ----------[ Watchers ]----------
@@ -96,8 +99,13 @@ function readAgain(): void {
         size="lg"
         body-height="tall"
     >
-        <div class="h-full" data-update-log>
-            <TerminalScreen :content="output">
+        <div class="flex h-full flex-col" data-update-log>
+            <template v-if="step">
+                <p class="flex-none truncate pb-2 text-small text-text-3 tabular-nums" data-update-pulse>
+                    {{ step }} · {{ elapsed }} · {{ news }}
+                </p>
+            </template>
+            <TerminalScreen class="min-h-0 flex-1" :content="output">
                 <PrintedCommand
                     :command="COMMAND"
                     :output="output"

@@ -266,6 +266,32 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertGreaterThanOrEqual(2, count($reports));
     }
 
+    public function test_a_step_that_lasts_has_its_own_start_and_the_journal_hears_of_it_again(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+        $status = "{$folder}/storage/installation/reports/status";
+
+        $update = "mkdir -p .update/lock\nsleep 2\necho 'migrate ' > .update/lock/phase\nsleep 3\ncp {$status} seen\n";
+
+        file_put_contents("{$folder}/update.sh", $update);
+
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
+
+        $this->round(['UPDATER_NOTICE_ROUNDS' => '1']);
+
+        $seen = (string) file_get_contents("{$folder}/seen");
+        $reports = array_keys($this->world()->calls(), 'compose exec -T app php artisan journal:update-reported', true);
+
+        preg_match('/^started=(\d+)$/m', $seen, $started);
+        preg_match('/^stepped=(\d+)$/m', $seen, $stepped);
+
+        $this->assertGreaterThan((int) $started[1], (int) $stepped[1]);
+        // The start, the step and the end make three; the others are the rounds in between.
+        $this->assertGreaterThan(3, count($reports));
+    }
+
     public function test_a_running_update_reports_its_step_and_a_finished_one_its_finish(): void
     {
         $folder = $this->installation();
@@ -1146,13 +1172,15 @@ final class UpdaterScriptTest extends EngineTestCase
     }
 
     /**
-     * Runs one round of the updater of the installation.
+     * Runs one round of the updater of the installation, with the settings given.
+     *
+     * @param  array<string, string>  $environment
      */
-    private function round(): ShellRun
+    private function round(array $environment = []): ShellRun
     {
         $docker = $this->world();
 
-        return $docker->run("{$docker->home}/journal/scripts/updater.sh", ['UPDATER_ROUND' => 'once']);
+        return $docker->run("{$docker->home}/journal/scripts/updater.sh", ['UPDATER_ROUND' => 'once', ...$environment]);
     }
 
     /**

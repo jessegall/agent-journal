@@ -1,5 +1,36 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
+* @see \App\Http\Controllers\Settings\StopExtensionLookupController::__invoke
+* @route '/settings/extensions/stop-look'
+*/
+export const stopLook = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: stopLook.url(options),
+    method: 'post',
+})
+
+stopLook.definition = {
+    methods: ["post"],
+    url: '/settings/extensions/stop-look',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Settings\StopExtensionLookupController::__invoke
+* @route '/settings/extensions/stop-look'
+*/
+stopLook.url = (options?: RouteQueryOptions) => {
+    return stopLook.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\StopExtensionLookupController::__invoke
+* @route '/settings/extensions/stop-look'
+*/
+stopLook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: stopLook.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\Settings\RequestExtensionInstallController::__invoke
 * @route '/settings/extensions/versions/{version}/install'
 */

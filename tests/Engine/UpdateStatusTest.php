@@ -42,7 +42,9 @@ final class UpdateStatusTest extends EngineTestCase
 
         $this->assertFalse($status->isUpdating($now));
         $this->assertTrue($status->state($now)->is(VersionStatus::UpToDate));
-        $this->assertTrue($status->barStatus($now)->isEmpty());
+        // The bar stays a while longer, to say that no news came.
+        $this->assertTrue($status->barStatus($now)->select(UpdateBarStatus::Working)->isDefined());
+        $this->assertTrue($status->barStatus($now->addMinutes(10))->isEmpty());
     }
 
     public function test_an_update_of_an_updater_that_writes_no_heartbeat_is_updating(): void

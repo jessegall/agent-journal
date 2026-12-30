@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import UpdateLogDialog from "./UpdateLogDialog.vue";
 
-const props = reactive<{ updateBar: { status: string } | null; shell: { projectFolders: string[] } }>({
+const props = reactive<{ updateBar: { status: string; stepLabel?: string; detail?: string } | null; shell: { projectFolders: string[] } }>({
     updateBar: null,
     shell: { projectFolders: [] },
 });
@@ -81,6 +81,16 @@ describe("the log of an update", () => {
         live.send({ after: 9, lines: ["Updated"] });
 
         expect(router.reload).toHaveBeenCalledOnce();
+    });
+
+    it("says above the log what the running update does", async () => {
+        const dialog = openLog();
+
+        props.updateBar = { status: "working", stepLabel: "Building", detail: "Program 3 of 3" };
+        await nextTick();
+
+        expect(dialog.get("[data-update-pulse]").text()).toContain("Building");
+        expect(dialog.get("[data-update-pulse]").text()).toContain("Program 3 of 3");
     });
 
     it("reads the log again once the connection is back and when the update ends", async () => {

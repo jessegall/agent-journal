@@ -241,7 +241,7 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup dumps build \
+    for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup disk-room dumps build \
         cluster-journal cluster-update rolling-release service-memory jq folder-access try-containers extension-files \
         extension-copy extension-tables extension-change extension-cluster journal-records; do
         # shellcheck disable=SC1090

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import FoldChevron from "@components/list/FoldChevron.vue";
 import { useCurrentNavigation } from "@/composables/useCurrentNavigation";
-import { useGroupFolds } from "@shared/useGroupFolds";
+import { useMenuFolds } from "@/composables/useMenuFolds";
 import type { NavigationRowData } from "@/generated/types/all";
 import SidebarRow from "./SidebarRow.vue";
 import SidebarRowSign from "./SidebarRowSign.vue";
 
 /**
- * A row of records in the sidebar, with the rows under it. The name opens its page and the arrow beside it folds the rows
- * under it, which stay as the user left them, kept in the browser, and open once one of them is open. The collapsed sidebar
- * shows no rows under a row, and marks it while one of those is open.
+ * A row of records in the sidebar, with the rows under it. The name opens its page. The rows under it show while the open
+ * page is the row or below it, and the arrow beside it keeps them open or closes them. The collapsed sidebar shows no rows
+ * under a row, and marks it while one of those is open.
  */
 
 // ----------[ Setup ]----------
@@ -23,19 +23,18 @@ const props = defineProps<{
     depth: number;
 }>();
 
-const FOLDS = "sidebar-row";
-
 // ----------[ Composables ]----------
 
-const { currentUrl } = useCurrentNavigation();
-const { isOpen, setOpen } = useGroupFolds(FOLDS, () => [folding.value], { hasOthers: true });
+const { currentUrl, holds } = useCurrentNavigation();
+const folds = useMenuFolds();
 
 // ----------[ Computed ]----------
 
-const folding = computed(() => ({ key: `${props.place}:${props.row.url}`, isFolded: true }));
-const isShown = computed(() => isOpen(folding.value));
+const foldKey = computed(() => `row:${props.place}:${props.row.url}`);
+const isInside = computed(() => holds(props.row));
+const isShown = computed(() => folds.isShown(foldKey.value, isInside.value));
 const isFolding = computed(() => props.row.rows.length > 0 && !props.isMini);
-const holdsCurrent = computed(() => props.row.rows.some(({ url }) => url === currentUrl.value));
+const holdsCurrent = computed(() => props.row.rows.some(holds));
 
 const hoverText = computed(() => {
     if (!props.isMini) return props.row.hint ?? undefined;
@@ -43,22 +42,12 @@ const hoverText = computed(() => {
     return props.row.hint === null ? props.row.label : `${props.row.label}, ${props.row.hint}`;
 });
 
-const contentId = computed(() => `${FOLDS}-${folding.value.key}`);
-
-// ----------[ Watchers ]----------
-
-watch(
-    holdsCurrent,
-    (holds) => {
-        if (holds) setOpen(folding.value.key, true);
-    },
-    { immediate: true },
-);
+const contentId = computed(() => `sidebar-${foldKey.value}`);
 
 // ----------[ Methods ]----------
 
 function toggle(): void {
-    setOpen(folding.value.key, !isShown.value);
+    folds.pressArrow(foldKey.value, isInside.value);
 }
 </script>
 
@@ -75,6 +64,7 @@ function toggle(): void {
             :depth="depth"
             :class="{ 'pr-8 max-[760px]:pr-12': isFolding }"
             data-navigation-row
+            @click="folds.enter(foldKey)"
         >
             <SidebarRowSign :row="row" :is-mini="isMini" />
         </SidebarRow>
@@ -84,6 +74,7 @@ function toggle(): void {
                 :aria-label="row.label"
                 :aria-expanded="isShown"
                 :aria-controls="contentId"
+                :data-fold-key="foldKey"
                 data-navigation-fold
                 @click="toggle"
             >

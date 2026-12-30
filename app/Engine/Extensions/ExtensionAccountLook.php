@@ -61,7 +61,7 @@ final readonly class ExtensionAccountLook
         }
 
         $accounts = $this->remotes->accountsFor($link->address->webAddress(), $actorId);
-        $readers = array_values(array_filter($accounts, $this->canRead($link, $actorId, ?)));
+        $readers = array_values(array_filter($accounts, $this->canRead($link, $actorId, $asked, ?)));
 
         match (count($readers)) {
             0 => $this->notes->missing($actorId, $link, $asked, $typed),
@@ -72,6 +72,13 @@ final readonly class ExtensionAccountLook
 
     /**
      * Fetches with the account and notes the version found.
+     *
+     * @param  RepositoryLink  $link
+     * @param  string  $actorId
+     * @param  Option<string>  $version
+     * @param  Option<string>  $asked
+     * @param  string  $accountId
+     * @return void
      */
     private function keep(
         RepositoryLink $link,
@@ -80,7 +87,13 @@ final readonly class ExtensionAccountLook
         Option $asked,
         string $accountId,
     ): void {
-        $command = $this->look->lookAt($link, $actorId, $version, new Some($accountId));
+        $run = $this->notes->runOf($actorId, $asked);
+        $command = $this->look->lookAt($link, $actorId, $version, new Some($accountId), $run);
+
+        if ($this->notes->isStopped($actorId, $asked)) {
+            return;
+        }
+
         $kept = $this->commands->dispatch($command);
 
         $this->notes->found($actorId, $link, $kept->id, $asked);
@@ -88,11 +101,19 @@ final readonly class ExtensionAccountLook
 
     /**
      * Whether the account may read the repository, asked by its tags alone.
+     *
+     * @param  RepositoryLink  $link
+     * @param  string  $actorId
+     * @param  Option<string>  $asked
+     * @param  RemoteAccount  $account
+     * @return bool
      */
-    private function canRead(RepositoryLink $link, string $actorId, RemoteAccount $account): bool
+    private function canRead(RepositoryLink $link, string $actorId, Option $asked, RemoteAccount $account): bool
     {
+        $run = $this->notes->runOf($actorId, $asked);
+
         try {
-            $this->fetcher->versionsOf($link->address, $actorId, new Some($account->id));
+            $this->fetcher->versionsOf($link->address, $actorId, new Some($account->id), $run);
         } catch (RepositoryRefused) {
             return false;
         }

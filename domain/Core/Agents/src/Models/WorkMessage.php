@@ -34,10 +34,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $changed_files
- * @property-read bool $requests_answer
- * @property-read ClearableOption<string> $replies_to_message_id
+ * @property-read mixed $replies_to_message_id
  * @property-read Agent $agent
  * @property-read Message|null $message
+ * @property-read bool $requests_answer
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

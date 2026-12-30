@@ -245,6 +245,12 @@ export type BreadcrumbData = {
 readonly label: string,
 readonly href: string,
 };
+export type BuildPart = {
+readonly stage: string,
+readonly number: number,
+readonly count: number,
+readonly isProgram: boolean,
+};
 export type BuildStep = {
 readonly stream: string | null,
 readonly error: string | null,
@@ -1182,6 +1188,8 @@ login: string,
 export type ExtensionFetchState = 'looking' | 'missing' | 'found' | 'choose';
 export type ExtensionFieldData = {
 readonly fetchUrl: string,
+readonly stopUrl: string,
+readonly stopLabel: string,
 readonly placeholder: string,
 readonly fieldLabel: string,
 readonly reviewLabel: string,
@@ -1485,6 +1493,10 @@ readonly link: string,
 readonly version: string | null,
 readonly asked: string | null,
 readonly account: string | null,
+};
+export type FetchRun = {
+readonly containerName: string,
+readonly goesOn: unknown,
 };
 export type FetchedRepository = {
 readonly commit: string,
@@ -1963,6 +1975,14 @@ readonly Annotations?: Record<string, string>,
 };
 export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'gitlab' | 'sentry' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash' | 'flask' | 'hammer' | 'server' | 'eye';
 export type IconStatus = 'open' | 'working' | 'testing' | 'checking' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
+export type ImageBuildStep = {
+readonly stage: string,
+readonly number: number,
+readonly count: number,
+readonly command: string,
+readonly packages: string[],
+readonly compiled: string[],
+};
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -4657,6 +4677,8 @@ readonly logAction: PageActionData | null,
 readonly action: PageActionData | null,
 readonly reloadLabel: string,
 readonly closeLabel: string,
+readonly heartbeatAt: string | null,
+readonly silentLabel: string | null,
 };
 export type UpdateBarStatus = 'working' | 'done' | 'failed';
 export type UpdateDomainSwitchData = {
@@ -4682,6 +4704,7 @@ readonly target: string | null,
 readonly heartbeat: undefined | null,
 readonly requested: undefined | null,
 readonly extension: ExtensionRun | null,
+readonly stepped: undefined | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {

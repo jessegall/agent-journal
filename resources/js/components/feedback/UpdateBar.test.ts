@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UpdateBar from "./UpdateBar.vue";
 import type { UpdateBarData } from "@/generated/types/core";
 
 const STARTED = "2026-12-15T10:00:00+00:00";
+
+enableAutoUnmount(afterEach);
 
 function bar(values: Partial<UpdateBarData>): UpdateBarData {
     return {
@@ -19,6 +21,8 @@ function bar(values: Partial<UpdateBarData>): UpdateBarData {
         action: null,
         reloadLabel: "Reload to see the update",
         closeLabel: "Hide this notice",
+        heartbeatAt: null,
+        silentLabel: null,
         ...values,
     };
 }
@@ -47,6 +51,18 @@ describe("update bar", () => {
 
         expect(new Set(looks.slice(0, 3)).size).toBe(3);
         expect(view.find("[aria-label='Hide this notice']").exists()).toBe(false);
+    });
+
+    it("says in place of what it does that no news came for a minute", async () => {
+        const update = bar({ heartbeatAt: "2026-12-15T10:01:50+00:00", silentLabel: "No news for a minute" });
+        const view = mount(UpdateBar, { props: { bar: update, isPageOlder: true } });
+
+        expect(view.get("[data-update-detail]").text()).toBe(update.detail);
+
+        vi.advanceTimersByTime(60_000);
+        await view.vm.$nextTick();
+
+        expect(view.get("[data-update-detail]").text()).toBe("No news for a minute");
     });
 
     it("offers to load the page anew once an update is done, and not on a page loaded after it", async () => {

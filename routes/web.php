@@ -25,6 +25,7 @@ use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
 use App\Http\Controllers\Settings\RequestExtensionInstallController;
 use App\Http\Controllers\Settings\RequestExtensionUninstallController;
+use App\Http\Controllers\Settings\StopExtensionLookupController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use App\Http\Controllers\Settings\RequestUninstallController;
 use App\Http\Controllers\Settings\RequestUpdateController;
@@ -93,6 +94,9 @@ Route::post('/settings/factory-reset', RequestFactoryResetController::class)->mi
     OwnerGuard::class,
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
+Route::post('/settings/extensions/stop-look', StopExtensionLookupController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.extensions.stop-look');
 Route::post('/settings/extensions/versions/{version}/install', RequestExtensionInstallController::class)->middleware([
     'auth',
     OwnerGuard::class,

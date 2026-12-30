@@ -78,18 +78,29 @@ final readonly class CreateMessageHandler extends CommandHandler
 
         $message = $inbox->addMessage($actor, $data, $origin, $repliesToMessage);
 
-        $delivery = $command->deliveryRequestId
-            ->filterNot(static fn (): bool => self::leavesNewestOpen($inbox, $actor, $repliesToMessage));
-
-        foreach ($delivery as $requestId) {
-            $subject = RecordReference::to(Inbox::class, $command->inboxId)->toText();
-
-            $this->deliveries->record($requestId, $subject);
+        if (! self::leavesNewestOpen($inbox, $actor, $repliesToMessage)) {
+            $this->recordDelivery($command);
         }
 
         yield new MentionLinker($command->inboxId, $message->id);
 
         return $message;
+    }
+
+    /**
+     * Records that the tool call of the message delivered to its inbox.
+     */
+    private function recordDelivery(CreateMessageCommand $command): void
+    {
+        $subject = RecordReference::to(Inbox::class, $command->inboxId)->toText();
+
+        foreach ($command->deliveryRequestId as $requestId) {
+            $this->deliveries->record($requestId, $subject);
+        }
+
+        foreach ($command->deliveryCallId as $callId) {
+            $this->deliveries->keep($callId, $subject);
+        }
     }
 
     /**

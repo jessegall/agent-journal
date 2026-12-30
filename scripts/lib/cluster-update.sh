@@ -10,6 +10,7 @@ run_cluster_update() {
     release=$work/candidate
     commit=$(cat "$work/target")
     prepare_cluster_access "$folder" "$work"
+    stop_if_disk_holds_pods "$namespace" "$work"
     # What cannot be put back stops nothing here: the new release has those tables too.
     put_back_failed_release "$namespace" "$release" || :
     allow_projects_docker "$release"
@@ -17,13 +18,16 @@ run_cluster_update() {
     ! database_answers "$namespace" || stop_if_work_unknown
     make_build_space "$work"
     ! needs_k3s_rights "$context" || clear_unused_k3s_images "$registry" "$commit"
+    stop_without_disk_room "$context" "$work"
     mark_phase "$lock" "build $commit"
     print_text update.building
     key=$(read_github_key) || key=
-    build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
+    run_in_disk_room "$context" build_cluster_images "$release" "$registry" "$commit" "$context" "$key" ||
+        fail "$(print_unbuilt update.no_space update.image_not_built)"
     # The names are words of their own.
     # shellcheck disable=SC2046
-    deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") || fail "$(print_text install.cluster_images_unloaded)"
+    run_in_disk_room "$context" deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") ||
+        fail "$(print_unbuilt update.no_space install.cluster_images_unloaded)"
     { write_connection_keys "$namespace" "$work" && write_viewer_keys "$namespace" "$work"; } || fail "$(print_text install.cluster_refused namespace "$namespace")"
     values=$(prepare_cluster_values "$release" "$namespace" "$registry" "$commit" "$address")
     keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
@@ -49,6 +53,27 @@ run_cluster_update() {
     write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
     finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
+}
+
+# Ends the update before anything changes when a pod of the journal waits for room on a disk:
+#   stop_if_disk_holds_pods <namespace> <work folder>
+stop_if_disk_holds_pods() {
+    local pod
+    pod=$(list_pods_without_disk "$1" | sed -n '1s/ .*//p')
+    [ -n "$pod" ] || return 0
+    clear_work "$2"
+    fail "$(print_text update.disk_full pod "$pod")"
+}
+
+# Ends the update before anything is built when the disk of this machine's k3s would not keep its share free:
+#   stop_without_disk_room <context> <work folder>
+stop_without_disk_room() {
+    local refusal
+    ! needs_k3s_rights "$1" || has_k3s_room "$BUILD_SPACE_NEEDED" || {
+        refusal=$(print_disk_refusal update.no_space)
+        clear_work "$2"
+        fail "$refusal"
+    }
 }
 
 # Puts the installed extensions in the downloaded release, so its app is built with them: carry_extensions <release>

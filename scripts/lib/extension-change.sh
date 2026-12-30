@@ -11,8 +11,6 @@ TRY_LIMITS='--memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver 
 TRY_DATABASE_LIMITS='--memory 2g --memory-swap 2g --cpus 1 --pids-limit 512 --log-driver none'
 # The journal's own images are here or nowhere: whoever holds their name elsewhere is never asked.
 TRY_RIGHTS='--pull never --cap-drop ALL --security-opt no-new-privileges'
-# The gigabytes that stay free while a step runs, less than a build needs before it starts.
-STEP_SPACE_NEEDED=1
 # How often the end of a stopped step is looked for before its client is ended the hard way.
 MOST_END_LOOKS=40
 # The most bytes that are kept of what one command of a try prints.
@@ -525,17 +523,6 @@ check_stop() {
     ! is_stopped || fail_change "$1" stopped update.extension_stopped
 }
 
-# The folder k3s keeps its images and containers in: its own setting, or where it keeps them by itself. For one that is not
-# there the disk of the system is looked at.
-print_k3s_data() {
-    local folder=${JOURNAL_K3S_DATA:-}
-    [ -n "$folder" ] || folder=$(sed -n "s/^data-dir: *[\"']*\([^\"' ]*\).*/\1/p" /etc/rancher/k3s/config.yaml 2> /dev/null) ||
-        folder=
-    folder=${folder:-/var/lib/rancher}
-    [ -d "$folder" ] || folder=/
-    printf '%s\n' "$folder"
-}
-
 has_k3s_disk() {
     [ "$TRIES_IN_K3S" = yes ] || { runs_in_cluster . && [ -d "${JOURNAL_K3S_DATA:-/var/lib/rancher}" ]; }
 }
@@ -548,16 +535,13 @@ has_try_memory() {
     [ -z "$free" ] || [ "$free" -ge $((4 * 1048576)) ]
 }
 
-# The gigabytes a step leaves free. A cluster ends the pods of the journal when a twentieth of the disk is left, so there
-# it is a tenth of it.
+# The gigabytes a step leaves free: in k3s the share of its disk.
 read_step_space_needed() {
-    local kilobytes tenth=0
     if has_k3s_disk; then
-        kilobytes=$(df -Pk "$(print_k3s_data)" 2> /dev/null | sed -n '2s/^[^ ]*  *\([0-9][0-9]*\) .*$/\1/p')
-        tenth=$(((${kilobytes:-0} / 10 + 1048575) / 1048576))
+        read_k3s_share
+    else
+        printf '%s\n' "$STEP_SPACE_NEEDED"
     fi
-    [ "$tenth" -gt "$STEP_SPACE_NEEDED" ] || tenth=$STEP_SPACE_NEEDED
-    printf '%s\n' "$tenth"
 }
 
 # The whole gigabytes free for Docker while a step runs. Where its folder cannot be read, as on a Mac, the copy's
@@ -565,7 +549,7 @@ read_step_space_needed() {
 read_step_room() {
     local free
     if has_k3s_disk; then
-        df -Pk "$(print_k3s_data)" 2> /dev/null | print_free_gigabytes
+        read_k3s_room
         return
     fi
     free=$(read_free_gigabytes)
@@ -586,18 +570,11 @@ is_disk_full() {
 
 # Runs a command that can be stopped from the journal's page; fails when it was, took too long or filled the disk.
 run_stoppable() {
-    local pid waited=0 beat=${JOURNAL_EXTENSION_BEAT:-1}
-    { "$@" <&3 3<&- & } 3<&0
-    pid=$!
-    while kill -0 "$pid" 2> /dev/null; do
-        if is_stopped || [ "$waited" -ge "$EXTENSION_STEP_SECONDS" ] || is_disk_full "$waited"; then
-            end_step "$pid" "$beat"
-            return 1
-        fi
-        sleep "$beat"
-        waited=$((waited + 1))
-    done
-    wait "$pid"
+    run_watched is_step_over end_step "${JOURNAL_EXTENSION_BEAT:-1}" "$@"
+}
+
+is_step_over() {
+    is_stopped || [ "$1" -ge "$EXTENSION_STEP_SECONDS" ] || is_disk_full "$1"
 }
 
 # Ends a step with what it runs. The container of a try hangs under Docker or k3s and not under its client, and its first

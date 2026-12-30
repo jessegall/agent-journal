@@ -40,6 +40,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  Option<string>  $deliveryRequestId  the driver hook that requested delivery through the journal tool
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents; none for one alone
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
+     * @param  Option<string>  $deliveryCallId  the driver's id of that tool call, while its hook is not recorded yet
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -55,5 +56,6 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         public Option $deliveryRequestId = new None(),
         public Option $bulkId = new None(),
         public Option $writtenForActorId = new None(),
+        public Option $deliveryCallId = new None(),
     ) {}
 }

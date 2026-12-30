@@ -15,6 +15,8 @@ final class ExtensionFieldData extends JournalData
 {
     /**
      * @param  string  $fetchUrl
+     * @param  string  $stopUrl
+     * @param  string  $stopLabel
      * @param  string  $placeholder
      * @param  string  $fieldLabel
      * @param  string  $reviewLabel
@@ -24,6 +26,8 @@ final class ExtensionFieldData extends JournalData
      */
     public function __construct(
         public readonly string $fetchUrl,
+        public readonly string $stopUrl,
+        public readonly string $stopLabel,
         public readonly string $placeholder,
         public readonly string $fieldLabel,
         public readonly string $reviewLabel,

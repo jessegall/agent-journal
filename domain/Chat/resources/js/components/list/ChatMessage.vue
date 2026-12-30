@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
-import Chip from "@components/display/Chip.vue";
 import { useCopy } from "@shared/useCopy";
 import { newReplies } from "../../newReplies";
 import AnswerRequested from "../display/AnswerRequested.vue";
@@ -102,8 +101,10 @@ function run(item: MenuItemData): void {
         :aria-label="`${author.name}, ${time}`"
         class="group/message flex max-w-full flex-col gap-1 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         :class="{
-            'relative before:absolute before:top-0 before:bottom-1 before:-left-2.5 before:w-[3px] before:rounded-full before:bg-brand':
-                isNew,
+            'relative before:absolute before:top-0 before:bottom-1 before:-left-2.5 before:w-[3px] before:rounded-full':
+                isNew || message.isImportant,
+            'before:bg-tone-warn': message.isImportant,
+            'before:bg-brand': isNew && !message.isImportant,
         }"
         :data-new-reply="isNew || undefined"
         data-chat-message
@@ -126,9 +127,7 @@ function run(item: MenuItemData): void {
                 <AnswerLine :message="message.replyTo" :is-new="isNew" />
             </template>
             <template v-if="message.isImportant">
-                <span class="self-start" data-chat-important>
-                    <Chip>{{ IMPORTANT }}</Chip>
-                </span>
+                <span class="sr-only" data-chat-important>{{ IMPORTANT }}</span>
             </template>
             <ChatMessageBody
                 :text="message.text"

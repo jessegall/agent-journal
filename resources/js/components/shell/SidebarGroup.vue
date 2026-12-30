@@ -3,14 +3,15 @@ import { computed, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import FoldChevron from "@components/list/FoldChevron.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
+import { useMenuFolds } from "@/composables/useMenuFolds";
 import { useGroupFolds } from "@shared/useGroupFolds";
 import type { NavigationGroupData } from "@/generated/types/all";
 import SidebarRow from "./SidebarRow.vue";
 
 /**
- * A group of the sidebar with what stands in it. One with an icon is a row that folds its pages away, and opens once one of
- * them is open. One without is a heading above its rows, which show until a user folds it. The browser keeps either as the
- * user left it. The folded sidebar leaves the heading out and shows its rows.
+ * A group of the sidebar with what stands in it. One with an icon is a row that holds its pages: they show while one of
+ * them is open, and a press on it keeps them open or closes them. One without is a heading above its rows, which show
+ * until a user folds it, kept in the browser. The folded sidebar leaves the heading out and shows its rows.
  */
 
 // ----------[ Setup ]----------
@@ -26,12 +27,19 @@ const FOLDS = "sidebar-group";
 // ----------[ Composables ]----------
 
 const { isOpen, setOpen } = useGroupFolds(FOLDS, () => [folding.value], { hasOthers: true });
+const folds = useMenuFolds();
 
 // ----------[ Computed ]----------
 
 const isHeading = computed(() => props.group.icon === null);
-const folding = computed(() => ({ key: props.group.key, isFolded: !isHeading.value }));
-const isShown = computed(() => isOpen(folding.value) || (isHeading.value && props.isMini));
+const folding = computed(() => ({ key: props.group.key, isFolded: false }));
+const foldKey = computed(() => `group:${props.group.key}`);
+
+const isShown = computed(() => {
+    if (!isHeading.value) return folds.isShown(foldKey.value, props.holdsCurrent);
+
+    return isOpen(folding.value) || props.isMini;
+});
 const contentId = computed(() => `${FOLDS}-${props.group.key}`);
 
 // ----------[ Watchers ]----------
@@ -39,7 +47,7 @@ const contentId = computed(() => `${FOLDS}-${props.group.key}`);
 watch(
     () => props.holdsCurrent,
     (holdsCurrent) => {
-        if (holdsCurrent) setOpen(props.group.key, true);
+        if (holdsCurrent && isHeading.value) setOpen(props.group.key, true);
     },
     { immediate: true },
 );
@@ -47,7 +55,11 @@ watch(
 // ----------[ Methods ]----------
 
 function toggle(): void {
-    setOpen(props.group.key, !isOpen(folding.value));
+    if (isHeading.value) {
+        setOpen(props.group.key, !isOpen(folding.value));
+    } else {
+        folds.pressArrow(foldKey.value, props.holdsCurrent);
+    }
 }
 </script>
 
@@ -59,6 +71,7 @@ function toggle(): void {
             :is-mini="isMini"
             :aria-expanded="isShown"
             :aria-controls="contentId"
+            :data-fold-key="foldKey"
             data-navigation-group
             @click="toggle"
         >

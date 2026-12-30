@@ -8,8 +8,8 @@ read_status_value() {
 }
 
 # The status the journal reads: one name=value line each, written whole so a reader never sees half of it. The step,
-# the start, the target commit and the finish are written only when given:
-#   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished] [change lines]
+# start, target commit and finish are written only when given, and further lines, such as an extension's, follow them:
+#   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished] [lines]
 write_status() {
     {
         printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5"

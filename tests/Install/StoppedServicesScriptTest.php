@@ -208,6 +208,16 @@ final class StoppedServicesScriptTest extends EngineTestCase
         $this->assertStringStartsWith("app\tgave-up\tmemory\t137\t", $this->stoppedReport());
     }
 
+    public function test_in_a_cluster_a_pod_that_waits_for_a_full_disk_is_reported_with_that_reason(): void
+    {
+        $this->report("postgres-0.postgres\tpostgres\t1\texited\t\t\t0\t0\tdisk\tfailed\n");
+
+        $this->watch(self::NOW, 'report');
+        $this->watch(self::NOW + 60, 'report');
+
+        $this->assertSame("postgres\tdown\tdisk\t0\t".self::NOW."\n", $this->stoppedReport());
+    }
+
     public function test_a_round_in_which_every_service_runs_starts_no_program(): void
     {
         $this->report(self::line('app', 'running', 0, '-', '-').self::line('agent-docker', 'running', 0, '-', '-'));

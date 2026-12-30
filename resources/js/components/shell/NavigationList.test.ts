@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NavigationCountData, NavigationItemData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
@@ -155,6 +155,105 @@ describe("the pages of the sidebar", () => {
 
         await again.vm.$nextTick();
         expect(again.get("[data-navigation-fold]").attributes("aria-expanded")).toBe("true");
+    });
+
+    /** Three levels: the group More, a domain in it and the roles of the domain, with a domain beside it. */
+    function withThreeLevels(): void {
+        page.props.navigation.groups = [{ key: "more", label: "More", icon: "book" }];
+        page.props.navigation.places = [{ key: "store.shelves", group: "more", holdsRows: true }];
+        page.props.navigationRows = {
+            "store.shelves": [
+                row("Marketing", null, { rows: [row("Writers", null)] }),
+                row("Finance", null, { rows: [row("Payers", null)] }),
+            ],
+        };
+    }
+
+    async function visit(view: VueWrapper, url: string): Promise<void> {
+        page.url = url;
+        await view.vm.$nextTick();
+    }
+
+    function shownRows(view: VueWrapper): string[] {
+        return view.findAll("[data-navigation-row]").map((entry) => entry.text());
+    }
+
+    function arrowOf(view: VueWrapper, name: string) {
+        return view.get(`[data-navigation-fold][aria-label="${name}"]`);
+    }
+
+    it("opens what holds the open page, at every level, and closes it again elsewhere", async () => {
+        withThreeLevels();
+        const view = mount(NavigationList, { props: { isMini: false } });
+
+        expect(shownRows(view)).toEqual([]);
+
+        await visit(view, "/shelves/finance");
+        expect(shownRows(view)).toEqual(["Marketing", "Finance", "Payers"]);
+
+        await visit(view, "/shelves/writers/edit");
+        expect(shownRows(view)).toEqual(["Marketing", "Writers", "Finance"]);
+
+        await visit(view, "/chats");
+        expect(shownRows(view)).toEqual([]);
+        view.unmount();
+    });
+
+    it("keeps open what the arrow opened, until a second press", async () => {
+        withThreeLevels();
+        page.url = "/shelves/marketing";
+        const view = mount(NavigationList, { props: { isMini: false } });
+
+        await arrowOf(view, "Finance").trigger("click");
+        await view.get("[data-navigation-group]").trigger("click");
+        await view.get("[data-navigation-group]").trigger("click");
+        await visit(view, "/chats");
+
+        expect(shownRows(view)).toEqual(["Marketing", "Finance", "Payers"]);
+        view.unmount();
+
+        const again = mount(NavigationList, { props: { isMini: false } });
+        expect(shownRows(again)).toEqual(["Marketing", "Finance", "Payers"]);
+
+        await arrowOf(again, "Finance").trigger("click");
+        expect(shownRows(again)).toEqual(["Marketing", "Finance"]);
+
+        await again.get("[data-navigation-group]").trigger("click");
+        expect(shownRows(again)).toEqual([]);
+        again.unmount();
+    });
+
+    it("stays closed by its arrow while the user is in it, and opens on coming in again", async () => {
+        withThreeLevels();
+        page.url = "/shelves/finance";
+        const view = mount(NavigationList, { props: { isMini: false } });
+
+        await arrowOf(view, "Finance").trigger("click");
+        await visit(view, "/shelves/payers");
+        expect(shownRows(view)).toEqual(["Marketing", "Finance"]);
+
+        await visit(view, "/chats");
+        await visit(view, "/shelves/payers");
+        expect(shownRows(view)).toEqual(["Marketing", "Finance", "Payers"]);
+
+        await arrowOf(view, "Finance").trigger("click");
+        await view.findAll("[data-navigation-row]")[1].trigger("click");
+        expect(shownRows(view)).toEqual(["Marketing", "Finance", "Payers"]);
+        view.unmount();
+    });
+
+    it("closes nothing above a pressed row until the mouse leaves the menu", async () => {
+        withThreeLevels();
+        page.url = "/shelves/marketing";
+        const view = mount(NavigationList, { props: { isMini: false } });
+
+        await view.findAll("[data-navigation-row]")[2].trigger("click", { detail: 1 });
+        await visit(view, "/shelves/finance");
+        expect(shownRows(view)).toEqual(["Marketing", "Writers", "Finance", "Payers"]);
+
+        await view.get("nav").trigger("pointerleave");
+        expect(shownRows(view)).toEqual(["Marketing", "Finance", "Payers"]);
+        view.unmount();
     });
 
     it("opens the row whose row below is the open page, and marks only that one", async () => {

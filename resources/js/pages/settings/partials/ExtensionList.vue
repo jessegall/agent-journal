@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { newBrowserKey } from "@shared/browserKey";
+import CloseButton from "@components/button/CloseButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -37,10 +38,18 @@ defineOptions({
 
 const form = useForm<{ link: string; asked: string; account?: string }>({ link: "", asked: "" });
 const awaited = ref("");
+const stopped = ref("");
 
 // ----------[ Computed ]----------
 
 const installed = computed(() => props.extensions.installed);
+/** How the look stands, without one this page ended that the journal still shows as looking. */
+const fetched = computed(() => {
+    const fetch = props.extensionFetch;
+
+    return fetch?.state === "looking" && fetch.asked === stopped.value ? null : fetch;
+});
+const isLooking = computed(() => form.processing || fetched.value?.state === "looking");
 
 // ----------[ Watchers ]----------
 
@@ -54,6 +63,13 @@ watch(
 // Coming back from connecting an account, the look goes on by itself.
 onMounted(lookAgain);
 watch(() => props.extensionFetch?.looksAgain, lookAgain);
+
+// Leaving the page or closing the tab ends a look that still runs.
+onMounted(() => window.addEventListener("pagehide", stopLook));
+onBeforeUnmount(() => {
+    window.removeEventListener("pagehide", stopLook);
+    stopLook();
+});
 
 // ----------[ Methods ]----------
 
@@ -73,6 +89,23 @@ function look(link: string = form.link, account?: string): void {
     form.asked = newBrowserKey();
     awaited.value = form.asked;
     form.post(props.extensionField.fetchUrl, { preserveScroll: true, preserveState: true });
+}
+
+/** A beacon still leaves while the tab closes, and needs no answer. */
+function stopLook(): void {
+    const asked = form.processing ? form.asked : fetched.value?.asked;
+
+    if (!isLooking.value || !asked) return;
+
+    const hasAnswer = props.extensionFetch?.asked === asked && props.extensionFetch.state !== "looking";
+
+    if (hasAnswer) return;
+
+    navigator.sendBeacon(props.extensionField.stopUrl, new URLSearchParams({ asked }));
+    stopped.value = asked;
+    awaited.value = "";
+    form.cancel();
+    form.link = "";
 }
 
 function lookAtPaste(event: ClipboardEvent): void {
@@ -111,11 +144,13 @@ function openFound(): void {
                 spellcheck="false"
                 autocomplete="off"
                 @paste="lookAtPaste"
+                @keydown.esc="stopLook"
             />
-            <template v-if="form.processing || extensionFetch?.state === 'looking'">
-                <Spinner size="md" class="mr-3.5" />
+            <template v-if="isLooking">
+                <Spinner size="md" />
+                <CloseButton :label="extensionField.stopLabel" size="xs" class="mr-2" @click="stopLook" />
             </template>
-            <template v-else-if="extensionFetch?.state === 'missing'">
+            <template v-else-if="fetched?.state === 'missing'">
                 <SecondaryButton type="submit" size="large">{{ extensionField.againLabel }}</SecondaryButton>
             </template>
             <template v-else>
@@ -127,23 +162,23 @@ function openFound(): void {
         <template v-if="form.errors.link">
             <p class="pt-2 pl-3.5 text-small text-danger" role="alert">{{ form.errors.link }}</p>
         </template>
-        <template v-else-if="extensionFetch?.state === 'looking'">
-            <p class="pt-2 pl-3.5 text-small text-text-3" aria-live="polite">{{ extensionFetch.title }}</p>
+        <template v-else-if="fetched?.state === 'looking'">
+            <p class="pt-2 pl-3.5 text-small text-text-3" aria-live="polite">{{ fetched.title }}</p>
         </template>
-        <template v-else-if="extensionFetch?.state === 'choose'">
+        <template v-else-if="fetched?.state === 'choose'">
             <section class="flex flex-col gap-3 pt-6" aria-live="polite" data-extension-choose>
-                <h3 class="m-0 text-body font-semibold text-text">{{ extensionFetch.title }}</h3>
-                <SetupOptions :options="extensionFetch.choices" :label="extensionFetch.title" @choose="lookWith" />
+                <h3 class="m-0 text-body font-semibold text-text">{{ fetched.title }}</h3>
+                <SetupOptions :options="fetched.choices" :label="fetched.title" @choose="lookWith" />
             </section>
         </template>
-        <template v-else-if="extensionFetch?.state === 'missing'">
+        <template v-else-if="fetched?.state === 'missing'">
             <section class="flex flex-col gap-3 pt-6" aria-live="polite" data-extension-missing>
                 <div>
-                    <h3 class="m-0 text-body font-semibold text-text">{{ extensionFetch.title }}</h3>
-                    <p class="m-0 text-field text-text-3">{{ extensionFetch.text }}</p>
+                    <h3 class="m-0 text-body font-semibold text-text">{{ fetched.title }}</h3>
+                    <p class="m-0 text-field text-text-3">{{ fetched.text }}</p>
                 </div>
                 <div class="border-t border-line empty:hidden">
-                    <template v-for="account in extensionFetch.accounts" :key="account.name">
+                    <template v-for="account in fetched.accounts" :key="account.name">
                         <div class="flex min-h-12 items-center gap-3 border-b border-line">
                             <Icon name="close" :size="14" class="text-danger" />
                             <span class="min-w-0 flex-1">
@@ -153,14 +188,14 @@ function openFound(): void {
                         </div>
                     </template>
                 </div>
-                <template v-if="extensionFetch.connectHref">
+                <template v-if="fetched.connectHref">
                     <div>
-                        <PrimaryButton :href="extensionFetch.connectHref" size="large">
-                            {{ extensionFetch.connectLabel }}
+                        <PrimaryButton :href="fetched.connectHref" size="large">
+                            {{ fetched.connectLabel }}
                         </PrimaryButton>
                     </div>
                 </template>
-                <p class="m-0 text-field text-text-3">{{ extensionFetch.againText }}</p>
+                <p class="m-0 text-field text-text-3">{{ fetched.againText }}</p>
             </section>
         </template>
         <template v-else>

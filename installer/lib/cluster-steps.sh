@@ -12,12 +12,15 @@ run_cluster_steps() {
     show_step images "$(print_text install.cluster_step_images)"
     allow_projects_docker "$release"
     provide_cluster_helm "$(read_value "$install" private)"
-    build_cluster_images "$release" "$registry" "$commit" "$context" "" ||
-        build_private_cluster_images "$release" "$registry" "$commit" "$context" ||
-        fail "$(print_text install.cluster_images_unbuilt)"
+    ! needs_k3s_rights "$context" || has_k3s_room "$BUILD_SPACE_NEEDED" || fail "$(print_disk_refusal install.no_space)"
+    run_in_disk_room "$context" build_cluster_images "$release" "$registry" "$commit" "$context" "" ||
+        { [ ! -f "$INSTALL_WORK/disk-full" ] &&
+            run_in_disk_room "$context" build_private_cluster_images "$release" "$registry" "$commit" "$context"; } ||
+        fail "$(print_unbuilt install.no_space install.cluster_images_unbuilt)"
     # The names are words of their own.
     # shellcheck disable=SC2046
-    deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") || fail "$(print_text install.cluster_images_unloaded)"
+    run_in_disk_room "$context" deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") ||
+        fail "$(print_unbuilt install.no_space install.cluster_images_unloaded)"
     show_step data "$(print_text install.cluster_step_data)"
     make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"

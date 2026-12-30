@@ -99,7 +99,7 @@ final class CreateMessageTool extends CommandTool
             }
         }
 
-        unset($arguments['deliveryRequest']);
+        unset($arguments['deliveryRequest'], $arguments['deliveryCall']);
 
         $arguments['guarding'] = MessageGuarding::Answered;
 
@@ -107,6 +107,13 @@ final class CreateMessageTool extends CommandTool
 
         foreach ($deliveryRequests as $requestId) {
             $arguments['deliveryRequest'] = $requestId;
+        }
+
+        // The hook of the call may still wait to be recorded, so there is no request to write on yet.
+        if ($deliveryRequests->isEmpty()) {
+            foreach ($this->deliveries->callOf($request->meta() ?? []) as $callId) {
+                $arguments['deliveryCall'] = $callId;
+            }
         }
 
         return parent::commandFor(new Request($arguments));

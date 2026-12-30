@@ -30,6 +30,14 @@ final class ShortLivedContainer extends JournalDto
     ) {}
 
     /**
+     * The same container, started as given.
+     */
+    public function startedAs(ContainerStart $start): self
+    {
+        return clone ($this, ['start' => $start]);
+    }
+
+    /**
      * The same container, its image built from the Dockerfile first when that changed.
      */
     public function builtFrom(string $dockerfile): self

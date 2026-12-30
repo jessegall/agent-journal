@@ -94,6 +94,7 @@ write_cluster_services() {
     namespace=$(print_journal_namespace "$1")
     kubectl --request-timeout=15s -n "$namespace" get pods --field-selector=status.phase!=Succeeded \
         -o go-template="$(print_pod_format)" > "$updates/services.new" 2> /dev/null || return 0
+    write_pods_without_disk "$namespace" >> "$updates/services.new"
     mv -f "$updates/services.new" "$updates/services"
     kubectl --request-timeout=15s -n "$namespace" top pods --containers --no-headers 2> /dev/null |
         while read -r pod container cpu memory rest; do
@@ -104,6 +105,16 @@ write_cluster_services() {
     write_cluster_logs "$updates" "$namespace"
     date +%s > "$updates/reported"
     watch_stopped_services "$1" "$updates" report
+}
+
+# The containers of the pods that wait for room on a disk, as lines of that report: a pod that never started has none.
+write_pods_without_disk() {
+    local pod containers container
+    list_pods_without_disk "$1" | while read -r pod containers; do
+        for container in $containers; do
+            printf '%s.%s\t%s\t1\texited\t\t\t0\t0\tdisk\tfailed\n' "$pod" "$container" "$container"
+        done
+    done
 }
 
 # A container's name, service, number, state, health, start, restarts and last end, as the updater writes them for Compose.

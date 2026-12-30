@@ -25,6 +25,11 @@ final class StoppedService extends JournalDto
     private const string OUT_OF_MEMORY = 'memory';
 
     /**
+     * The reason of a service whose pod waits for room on a disk.
+     */
+    private const string DISK_FULL = 'disk';
+
+    /**
      * @param  string  $service
      * @param  StoppedServiceOutcome  $outcome
      * @param  string  $cause
@@ -67,12 +72,16 @@ final class StoppedService extends JournalDto
     }
 
     /**
-     * Why it stopped, in words: memory, or the code it ended with.
+     * Why it stopped, in words: memory, a full disk, or the code it ended with.
      */
     public function reason(): string
     {
         if ($this->cause === self::OUT_OF_MEMORY) {
             return __('core.engine.health.cause.out_of_memory');
+        }
+
+        if ($this->cause === self::DISK_FULL) {
+            return __('core.engine.health.cause.disk_full');
         }
 
         return __('core.engine.health.cause.exit_code', ['code' => $this->exitCode]);

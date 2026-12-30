@@ -523,6 +523,74 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['Rename the folder.', self::CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
+    /**
+     * The order in which a line and a message of one step reach the journal: the tool writes the message while the hooks
+     * of the step still wait to be handled.
+     */
+    #[TestWith([true, false, true])]
+    #[TestWith([true, true, true])]
+    #[TestWith([false, false, true])]
+    #[TestWith([true, false, false])]
+    #[TestWith([true, true, false])]
+    #[TestWith([false, false, false])]
+    public function test_a_line_before_a_message_sent_while_its_hooks_waited_stays_out(
+        bool $usesClaude,
+        bool $hasReactionBetween,
+        bool $worksOn,
+    ): void {
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $callId = (string) Str::ulid();
+        $line = [
+            'id' => 'line',
+            'text' => 'I look at the folder.',
+            'millisecondsAgo' => 300,
+        ];
+
+        // A line older than the run counts as none of its texts.
+        $this->travel(10)->seconds();
+
+        $this->withToken('a-terminal-token')->postJson('/agent/mcp/v1', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'messages_create',
+                'arguments' => ['to' => $chat->inbox_id, 'body' => 'A report.'],
+                '_meta' => [$usesClaude ? 'claudecode/toolUseId' : 'callId' => $callId],
+            ],
+        ])->assertOk()->assertJsonPath('result.isError', false);
+
+        if ($hasReactionBetween) {
+            $reaction = [
+                'tool_name' => 'mcp__journal__message_reactions_add',
+                'tool_use_id' => (string) Str::ulid(),
+                'journal_texts' => [$line],
+            ];
+
+            $this->receivedHook($run->id, $chat, 'PreToolUse', $reaction, ToolType::Journal);
+            $this->receivedHook($run->id, $chat, 'PostToolUse', $reaction, ToolType::Journal);
+        }
+
+        $message = [
+            'tool_name' => 'mcp__journal__messages_create',
+            'tool_use_id' => $callId,
+            'tool_input' => ['to' => $chat->inbox_id],
+            'journal_texts' => [$line],
+        ];
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $message, ToolType::Journal);
+        $this->receivedHook($run->id, $chat, 'PostToolUse', $message, ToolType::Journal);
+
+        if ($worksOn) {
+            $this->receivedHook($run->id, $chat, 'PreToolUse', ['tool_name' => 'Bash'], ToolType::Shell);
+        } else {
+            $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
+        }
+
+        $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
     #[TestWith([true])]
     #[TestWith([false])]
     public function test_words_that_only_close_an_answer_sent_with_a_tool_are_not_written(bool $usesClaude): void

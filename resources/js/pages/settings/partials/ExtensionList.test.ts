@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ExtensionFieldData, ExtensionListData } from "@/generated/types/core";
 
 const post = vi.fn();
 const visit = vi.fn();
+const cancel = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post }),
+    useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post, cancel }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { visit, on: () => () => undefined },
     usePage: () => ({ props: {}, url: "/" }),
@@ -17,6 +18,8 @@ const { default: ExtensionList } = await import("./ExtensionList.vue");
 
 const field: ExtensionFieldData = {
     fetchUrl: "/actions/FetchExtensionCommand",
+    stopUrl: "/settings/extensions/stop-look",
+    stopLabel: "Stop",
     placeholder: "Paste a link to a repository",
     fieldLabel: "Link to a repository",
     reviewLabel: "Review",
@@ -129,5 +132,70 @@ describe("ExtensionList", () => {
         const form = post.mock.contexts.at(-1) as { link: string; account?: string };
 
         expect([form.link, form.account]).toEqual(["wren/ticket-board", "one"]);
+    });
+
+    const looking = {
+        state: "looking" as const,
+        title: "Looking at wren/ticket-board on GitHub",
+        text: null,
+        accounts: [],
+        connectHref: null,
+        connectLabel: "",
+        againText: "",
+        href: null,
+        asked: "press-1",
+        link: "",
+        choices: [],
+        looksAgain: false,
+    };
+
+    function watchBeacons(): string[] {
+        const sent: string[] = [];
+        navigator.sendBeacon = (url, body) => sent.push(`${String(url)} ${String(body)}`) > 0;
+
+        return sent;
+    }
+
+    const ended = ["/settings/extensions/stop-look asked=press-1"];
+
+    it.each([
+        ["leaving the page", (page: VueWrapper) => page.unmount()],
+        ["closing the tab", () => window.dispatchEvent(new Event("pagehide"))],
+        ["Esc in the field", (page: VueWrapper) => page.get("input").trigger("keydown", { key: "Escape" })],
+        ["the cross", (page: VueWrapper) => page.get('[aria-label="Stop"]').trigger("click")],
+    ])("ends a running look by %s", async (_way, leave) => {
+        const sent = watchBeacons();
+        const page = mount(ExtensionList, { props: { ...props, extensionFetch: looking } });
+
+        await leave(page);
+
+        expect(sent).toEqual(ended);
+        page.unmount();
+        expect(sent).toEqual(ended);
+    });
+
+    it("shows the empty field at once after the cross", async () => {
+        watchBeacons();
+        const page = mount(ExtensionList, { props: { ...props, extensionFetch: looking } });
+
+        await page.get('[aria-label="Stop"]').trigger("click");
+
+        expect(page.text()).not.toContain("Looking at");
+        expect(page.find('[aria-label="Stop"]').exists()).toBe(false);
+        page.unmount();
+    });
+
+    it("ends nothing when the look has its answer or its values are only read again", async () => {
+        const sent = watchBeacons();
+        const page = mount(ExtensionList, { props: { ...props, extensionFetch: looking } });
+
+        await page.setProps({ extensionFetch: { ...looking } });
+
+        expect(sent).toEqual([]);
+
+        await page.setProps({ extensionFetch: { ...looking, state: "found" as const, href: "/version" } });
+        page.unmount();
+
+        expect(sent).toEqual([]);
     });
 });

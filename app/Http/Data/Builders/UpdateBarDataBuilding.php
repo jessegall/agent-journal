@@ -145,6 +145,28 @@ final class UpdateBarDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the heartbeat at set.
+     *
+     * @param  Option<string>|string  $heartbeatAt
+     * @return self
+     */
+    public function heartbeatAt(mixed $heartbeatAt): self
+    {
+        return $this->with('heartbeatAt', $heartbeatAt);
+    }
+
+    /**
+     * The builder with the silent label set.
+     *
+     * @param  Option<string>|string  $silentLabel
+     * @return self
+     */
+    public function silentLabel(mixed $silentLabel): self
+    {
+        return $this->with('silentLabel', $silentLabel);
+    }
+
+    /**
      * The UpdateBarData of the values set; refused while a required value is missing.
      *
      * @return UpdateBarData
