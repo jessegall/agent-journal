@@ -44,7 +44,7 @@ The journal refuses those. Your turn would hang, the user could not reach you, a
 ## While it runs
 
 - A command that waits for something elsewhere, such as a queue, prints `printf '\033]9;4;4\007'`, and
-  `printf '\033]9;4;0\007'` when its work goes on: it shows Waiting, and that time does not count.
+  `printf '\033]9;4;0\007'` when its work goes on: it shows Queued, and that time does not count.
 - Only a few run at once, over all agents. Yours waits its turn, and for free memory, by itself: never start it twice, or
   in your shell instead. `processes_read` shows what it waits for.
 - One that prints nothing and uses no processor time for 3 minutes is stopped as stuck. After 5 minutes of that, and

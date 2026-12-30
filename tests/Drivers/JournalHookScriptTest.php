@@ -287,6 +287,224 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertLessThanOrEqual(6, count($programs), implode(', ', $programs));
     }
 
+    /**
+     * The programs are those of the machine of the user, where many agents work at once. A number here only goes down.
+     */
+    #[TestWith(['codex', 'PreToolUse', 2])]
+    #[TestWith(['claude', 'PreToolUse', 2])]
+    #[TestWith(['codex', 'PostToolUse', 3])]
+    #[TestWith(['claude', 'PostToolUse', 3])]
+    #[TestWith(['codex', 'UserPromptSubmit', 4])]
+    #[TestWith(['claude', 'UserPromptSubmit', 4])]
+    #[TestWith(['codex', 'Stop', 3])]
+    #[TestWith(['claude', 'Stop', 3])]
+    #[TestWith(['claude', 'MessageDisplay', 2])]
+    public function test_a_hook_starts_no_more_programs_than_its_moment_needs(
+        string $provider,
+        string $moment,
+        int $most,
+    ): void {
+        $folder = $this->checkout;
+        $transcript = "{$folder}/session.jsonl";
+        $received = "{$folder}/received.json";
+        $environment = [...$this->countHelperPrograms(), ...$this->lookFolders()];
+
+        File::ensureDirectoryExists("{$folder}/.git");
+        File::put("{$folder}/.git/HEAD", "ref: refs/heads/local/lamps\n");
+        File::put($transcript, self::refusedCall('toolu_1'));
+
+        $send = fn (string $event, array $reply): ProcessResult => $this->relay($reply, $event, self::shellCall('ls', [
+            'hook_event_name' => $event,
+            'transcript_path' => $transcript,
+            'cwd' => $folder,
+        ]), $received, environment: $environment, provider: $provider);
+
+        $send('SessionStart', ['exitCode' => 0])->throw();
+
+        File::append($transcript, self::refusedCall('toolu_2'));
+        File::delete("{$folder}/started");
+
+        $words = "Say \"why\".\n\tThen go on: C:\\lamps";
+
+        $result = $send($moment, [
+            'stdout' => $words,
+            'exitCode' => 0,
+        ]);
+
+        $programs = File::lines("{$folder}/started")->filter()->all();
+
+        $this->assertSame([0, ''], [$result->exitCode(), $result->errorOutput()]);
+        $this->assertSame($moment === 'MessageDisplay' ? '' : $words, $result->output());
+        $this->assertLessThanOrEqual($most, count($programs), implode(', ', $programs));
+    }
+
+    public function test_a_transcript_is_read_after_a_tool_and_only_from_where_the_last_look_ended(): void
+    {
+        $folder = $this->checkout;
+        $transcript = "{$folder}/session.jsonl";
+
+        File::ensureDirectoryExists($folder);
+        File::put($transcript, self::refusedCall('toolu_1').self::refusedCall('toolu_2'));
+
+        $refusedAt = $this->refusedCallsAt(...);
+
+        $this->assertSame(['toolu_1', 'toolu_2'], $refusedAt('Stop', $transcript));
+
+        // What was read before is never read again, so a change in it is not seen.
+        File::put($transcript, self::refusedCall('toolu_8').self::refusedCall('toolu_2').self::refusedCall('toolu_3'));
+
+        $this->assertSame([], $refusedAt('PreToolUse', $transcript));
+        $this->assertSame(['toolu_3'], $refusedAt('PostToolUse', $transcript));
+
+        File::put($transcript, self::refusedCall('toolu_9'));
+
+        $this->assertSame(['toolu_9'], $refusedAt('PostToolUse', $transcript), 'Another file is read anew.');
+    }
+
+    public function test_what_a_tool_of_another_agent_left_unread_comes_with_the_next_hook_of_its_own_agent(): void
+    {
+        $folder = $this->checkout;
+        $transcript = "{$folder}/session.jsonl";
+        $native = "{$folder}/session/subagents/agent-a1.jsonl";
+
+        File::ensureDirectoryExists(dirname($native));
+        File::put($transcript, self::refusedCall('toolu_1'));
+        File::put($native, self::refusedCall('native_1'));
+
+        $refusedAt = $this->refusedCallsAt(...);
+
+        $this->assertSame(['toolu_1'], $refusedAt('Stop', $transcript));
+        $this->assertSame(['native_1'], $refusedAt('SubagentStart', $transcript, 'a1'));
+
+        File::append($transcript, self::refusedCall('toolu_2'));
+        File::append($native, self::refusedCall('native_2'));
+
+        $this->assertSame([], $refusedAt('PostToolUse', $transcript));
+        $this->assertSame(['toolu_2'], $refusedAt('PostToolUse', $transcript));
+        $this->assertSame(['native_2'], $refusedAt('SubagentStop', $transcript, 'a1'));
+    }
+
+    public function test_a_native_agent_is_read_on_from_its_last_look_when_its_session_was_never_read(): void
+    {
+        $native = "{$this->checkout}/session/subagents/agent-a1.jsonl";
+
+        File::ensureDirectoryExists(dirname($native));
+        File::put($native, self::refusedCall('native_1').self::refusedCall('native_2'));
+
+        $refusedAt = fn (): array => $this->refusedCallsAt('PostToolUse', "{$this->checkout}/session.jsonl", 'a1');
+
+        $this->assertSame(['native_1', 'native_2'], $refusedAt());
+
+        File::put($native, self::refusedCall('native_8').self::refusedCall('native_2').self::refusedCall('native_3'));
+
+        $this->assertSame(['native_3'], $refusedAt());
+    }
+
+    #[TestWith(['PreToolUse'])]
+    #[TestWith(['PostToolUse'])]
+    public function test_a_hook_says_how_full_the_context_was_until_it_is_compacted(string $moment): void
+    {
+        $folder = $this->checkout;
+        $transcript = "{$folder}/session.jsonl";
+        $received = "{$folder}/received.json";
+
+        $answer = json_encode([
+            'type' => 'assistant',
+            'message' => [
+                'model' => 'claude-opus-5-6',
+                'usage' => ['input_tokens' => 700],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $compacted = json_encode([
+            'type' => 'system',
+            'subtype' => 'compact_boundary',
+        ], JSON_THROW_ON_ERROR);
+
+        File::ensureDirectoryExists($folder);
+        File::put($transcript, "{$answer}\n");
+
+        $send = function (string $event) use ($transcript, $received): array {
+            $payload = self::shellCall('ls', [
+                'hook_event_name' => $event,
+                'transcript_path' => $transcript,
+            ]);
+
+            $this->relay(['exitCode' => 0], $event, $payload, $received, environment: $this->lookFolders())->throw();
+
+            return File::json($received);
+        };
+
+        $send('Stop');
+
+        $known = $send($moment);
+
+        $this->assertSame(700, $known['journal_context_tokens']);
+        $this->assertSame('claude-opus-5-6', $known['journal_answering_model']);
+
+        File::append($transcript, "{$compacted}\n");
+
+        $send('SessionStart');
+
+        $this->assertArrayNotHasKey('journal_context_tokens', $send($moment));
+    }
+
+    /**
+     * The calls the hook says were refused, for an agent whose earlier hooks were sent the same way.
+     *
+     * @param  string  $moment
+     * @param  string  $transcript
+     * @param  string  $agentId
+     * @return list<string>
+     */
+    private function refusedCallsAt(string $moment, string $transcript, string $agentId = ''): array
+    {
+        $received = "{$this->checkout}/received.json";
+
+        $payload = self::shellCall('ls', array_filter([
+            'hook_event_name' => $moment,
+            'transcript_path' => $transcript,
+            'agent_id' => $agentId,
+        ]));
+
+        $this->relay(['exitCode' => 0], $moment, $payload, $received, environment: $this->lookFolders())->throw();
+
+        return File::json($received)['journal_refused_calls'] ?? [];
+    }
+
+    /**
+     * The folders of a chat of its own, in which the hook keeps how far it read.
+     *
+     * @return array<string, string>
+     */
+    private function lookFolders(): array
+    {
+        File::ensureDirectoryExists("{$this->checkout}/chat");
+
+        return [
+            'CLAUDE_CONFIG_DIR' => "{$this->checkout}/chat",
+            'JOURNAL_SESSION_FILE' => "{$this->checkout}/chat/session",
+        ];
+    }
+
+    /**
+     * A line of Claude's transcript that says a call was refused.
+     */
+    private static function refusedCall(string $callId): string
+    {
+        $result = [
+            'type' => 'tool_result',
+            'tool_use_id' => $callId,
+            'is_error' => true,
+            'content' => 'The user said no.',
+        ];
+
+        return json_encode([
+            'type' => 'user',
+            'message' => ['content' => [$result]],
+        ], JSON_THROW_ON_ERROR)."\n";
+    }
+
     public function test_a_silent_claude_edit_in_its_repository_starts_no_extra_program(): void
     {
         $folder = $this->checkout;

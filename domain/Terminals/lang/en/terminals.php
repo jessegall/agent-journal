@@ -76,7 +76,7 @@ return [
     'machines.agent_stopping' => 'Stopping',
     'machines.cannot_move' => 'This agent is still stopping or already moving. Try again shortly.',
     'machines.chat_status' => ':machine · :status',
-    'machines.chosen' => 'Chose :machine · :places agent slots free · :memory free · :waiting processes waiting',
+    'machines.chosen' => 'Chose :machine · :places agent slots free · :memory free · :waiting processes queued',
     'machines.connect' => 'Connect',
     'machines.connect_title' => 'Connect this machine',
     'machines.consent' => 'Your agents can run commands here with your permissions.',

@@ -237,7 +237,7 @@ return [
 
     // ----------[ Room Line Waiting ]----------
 
-    'room_line_waiting' => ':agents of :limit agents · :memory free · :waiting processes waiting',
+    'room_line_waiting' => ':agents of :limit agents · :memory free · :waiting processes queued',
 
     // ----------[ Script Changed ]----------
 

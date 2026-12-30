@@ -171,7 +171,7 @@ return [
     'command_card.stopped' => 'Stopped · :time',
     'command_card.stopped_at' => 'Stopped at :percentage% · :time',
     'command_card.stopping' => 'Stopping · :time',
-    'command_card.waiting' => 'Waiting',
+    'command_card.waiting' => 'Queued',
 
     // ----------[ Conversation ]----------
 
@@ -696,7 +696,7 @@ return [
     'process_outcome.finished' => 'Stopped · Result unknown',
     'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
-    'process_outcome.waiting' => 'Waiting',
+    'process_outcome.waiting' => 'Queued',
     'process_outcome.starting' => 'Starting',
     'process_outcome.stopped' => 'Stopped',
     'process_outcome.stopping' => 'Stopping',
