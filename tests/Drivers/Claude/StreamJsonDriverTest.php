@@ -198,7 +198,7 @@ final class StreamJsonDriverTest extends EngineTestCase
             new EventRecorder(),
         );
 
-        $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -2));
+        $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -3, 2));
     }
 
     public function test_an_agent_whose_folder_is_on_another_machine_gets_no_tools_for_files_and_commands(): void

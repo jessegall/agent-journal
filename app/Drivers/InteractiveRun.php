@@ -228,15 +228,11 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Takes the provider's session id from a call when the run has none yet.
+     * Takes the provider's session id from a call, which is another one once the driver went on as a copy.
      */
     private function learnSessionFrom(DriverRunHookCallResource $call): void
     {
-        if ($this->sessionId->isDefined()) {
-            return;
-        }
-
-        $this->sessionId = $call->providerSessionId();
+        $this->sessionId = $call->providerSessionId()->orElse($this->sessionId);
     }
 
     /**

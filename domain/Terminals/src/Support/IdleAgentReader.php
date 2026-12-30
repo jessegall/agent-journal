@@ -7,6 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
@@ -70,11 +71,27 @@ final readonly class IdleAgentReader
     /**
      * Whether the agent of the chat stands between two of its turns, so its terminal may start again: no turn runs, no
      * native agent works inside its driver, and the driver runs nothing that only it can hold, such as a command in the
-     * background. Child agents, processes and monitors, which the agent starts again, do not hold this up.
+     * background. What runs below the terminal ends with it, so no child agent is at work there and no process runs but
+     * one that only watches or stays on, which the agent starts again.
      */
     public function isBetweenTurns(TerminalChat $chat): bool
     {
-        return ! $this->isInTurn($chat) && ! $chat->driverRun->hasTaskLostWithDriver();
+        if ($this->isInTurn($chat) || $chat->driverRun->hasTaskLostWithDriver()) {
+            return false;
+        }
+
+        return ! $this->hasProcessWithEnd($chat) && ! $this->connectedChildrenOf($chat)->contains($this->isAtWork(...));
+    }
+
+    /**
+     * Whether a process of the agent of the chat runs or waits that ends by itself, such as a test or a build.
+     */
+    private function hasProcessWithEnd(TerminalChat $chat): bool
+    {
+        return array_any(
+            $this->processes->runningInBackgroundOf($chat->agent_actor_id),
+            static fn (ProcessResource $process): bool => $process->type->mayWriteFiles(),
+        );
     }
 
     /**

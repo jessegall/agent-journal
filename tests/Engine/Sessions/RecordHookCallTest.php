@@ -410,6 +410,18 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertTrue($run->turn()->isUnfinished());
     }
 
+    #[TestWith(['resume', true])]
+    #[TestWith(['clear', true])]
+    #[TestWith(['other', false])]
+    public function test_a_run_goes_on_when_its_program_only_switches_to_another_session(string $reason, bool $goesOn): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal, TerminalDriver::class);
+
+        $this->record($runId, 'SessionEnd', ['reason' => $reason]);
+
+        $this->assertSame($goesOn, DriverRun::query()->findOrFail($runId)->isActive());
+    }
+
     public function test_a_call_recorded_late_belongs_to_the_turn_before_and_changes_nothing_of_the_run(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);

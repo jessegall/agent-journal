@@ -90,6 +90,8 @@ lib/run-driver.sh	domain/Terminals/resources/terminal/lib/run-driver.sh
 lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/running-chats.sh	domain/Terminals/resources/terminal/lib/running-chats.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
+lib/screen-text.jq	domain/Terminals/resources/terminal/lib/screen-text.jq
+lib/screens/claude.sh	resources/terminal-drivers/claude/lib/screens/claude.sh
 lib/session-folder.sh	domain/Terminals/resources/terminal/lib/session-folder.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
@@ -99,6 +101,7 @@ lib/sign-ins/codex.sh	resources/terminal-drivers/codex/lib/sign-ins/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
 lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
+lib/start-screens.sh	domain/Terminals/resources/terminal/lib/start-screens.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-chats.sh	resources/terminal/lib/sweep-chats.sh

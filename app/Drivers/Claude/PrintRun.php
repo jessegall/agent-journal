@@ -32,7 +32,7 @@ final class PrintRun extends OneShotRun
             return ['--print', ...ClaudeArgumentBuilder::opening($this->start, $this->sessionId())];
         }
 
-        return ['--print', ...ClaudeArgumentBuilder::resuming($this->start, $this->sessionId())];
+        return ['--print', ...ClaudeArgumentBuilder::resumingUnwatched($this->start, $this->sessionId())];
     }
 
     #[Override]

@@ -55,6 +55,18 @@ final readonly class ClaudeArgumentBuilder
     }
 
     /**
+     * The arguments of a run nobody watches that goes on with the session, also one another account started.
+     *
+     * @param  DriverStartOptions  $start
+     * @param  string  $sessionId
+     * @return list<string>
+     */
+    public static function resumingUnwatched(DriverStartOptions $start, string $sessionId): array
+    {
+        return [...self::resuming($start, $sessionId), '--allow-account-switch'];
+    }
+
+    /**
      * The model, the effort when the start names one, the tools it goes without, and the settings.
      *
      * @param  DriverStartOptions  $start

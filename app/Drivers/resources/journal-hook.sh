@@ -65,6 +65,11 @@ is_always_free() {
 
 trap 'end_hook "$?"' EXIT
 
+# Tells the display around the driver that it runs, and that a turn began, so its screen is watched no longer: a driver
+# can run its first hook and then wait on a screen of its own.
+[ ! -d "${JOURNAL_DISPLAY_FOLDER:-}" ] || : > "$JOURNAL_DISPLAY_FOLDER/started"
+[ ! -d "${JOURNAL_DISPLAY_FOLDER:-}" ] || [ "${2:-}" != UserPromptSubmit ] || : > "$JOURNAL_DISPLAY_FOLDER/prompted"
+
 . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
 
 # What a driver's context reader found, as the hook names it: a number of tokens, or the tokens with the context's

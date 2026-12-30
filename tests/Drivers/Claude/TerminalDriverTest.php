@@ -115,6 +115,34 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
+    public function test_a_conversation_that_goes_on_as_a_copy_is_followed_to_its_new_session(): void
+    {
+        $recording = (string) file_get_contents(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
+        [$start, $rest] = explode("\n", $recording, 2);
+        $copy = '00000000-0000-4000-8000-000000000002';
+        $path = (string) tempnam(sys_get_temp_dir(), 'copy');
+
+        file_put_contents($path, $start."\n".str_replace(self::SESSION, $copy, $rest));
+
+        $launcher = RecordedDriver::fromFile($path);
+        unlink($path);
+
+        $run = new TerminalDriver($launcher, $launcher->hookLog)->start(new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Haiku,
+            '/work',
+            'unused',
+            new EnvironmentVariableBag()->with('JOURNAL_TOKEN', self::TOKEN),
+            accountId: None::create(),
+            effort: None::create(),
+            resumedSessionId: new Some(self::SESSION),
+        ), new EventRecorder());
+
+        $run->send('Reply with exactly the word: cherry', PromptDelivery::unfollowed());
+
+        $this->assertSame($copy, $run->sessionId());
+    }
+
     public function test_a_driver_that_exits_before_its_stop_hook_reports_no_end_of_the_turn(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));

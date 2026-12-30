@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Scripts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -101,6 +102,36 @@ final class AgentLoginScriptTest extends EngineTestCase
         $seen = $this->turnWith('', status: '403');
 
         $this->assertSame(['failure=launcher.login_unsent'], $seen);
+    }
+
+    #[TestWith(['session-1', 'knows', '--allow-account-switch --resume session-1 --allowedTools mcp__journal Read Glob Grep'])]
+    #[TestWith(['session-1', 'is older', '--resume session-1 --allowedTools mcp__journal Read Glob Grep'])]
+    #[TestWith(['', 'knows', '--allowedTools mcp__journal Read Glob Grep'])]
+    public function test_a_turn_that_goes_on_a_session_allows_another_account_where_claude_can(
+        string $session,
+        string $claude,
+        string $expected,
+    ): void {
+        // A mock Claude that names the flag in its help, or not, and writes down what a turn starts it with.
+        $script = <<<'SH'
+            print_text() { :; }
+            has_project_instructions() { :; }
+            run_in_new_group() { "$@"; }
+            claude() { case $1 in --help) [ "$CLAUDE" = knows ] && echo --allow-account-switch ;; *) echo "$*" ;; esac; }
+            env() { shift 3; "$@"; }
+            JOURNAL_SERVER_FOLDER=/server
+            mkdir -p "$3/lib"
+            for name in claude-login project-tools-commands project-instructions session-folder project-skills \
+                claude-settings; do : > "$3/lib/$name.sh"; done
+            JOURNAL_BUNDLE=$3
+            . "$1/resources/terminal-drivers/claude/lib/drivers/claude.sh"
+            run_turn /chat haiku low "$2"
+            SH;
+
+        $result = Process::env(['CLAUDE' => $claude])->run(['sh', '-c', $script, 'sh', base_path(), $session, sys_get_temp_dir().'/bundle-'.Str::random(8)]);
+
+        $this->assertStringContainsString('--print', $result->output(), $result->errorOutput());
+        $this->assertSame($expected, trim(Str::after($result->output(), '--append-system-prompt  ')));
     }
 
     /**

@@ -57,7 +57,7 @@ final readonly class StreamJsonDriver implements LaunchableDriver
         );
 
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);
-        $lastingArguments = ClaudeArgumentBuilder::resuming($start, $sessionId);
+        $lastingArguments = ClaudeArgumentBuilder::resumingUnwatched($start, $sessionId);
         $connection = $this->launcher->start($process->stayingOpen($lastingArguments));
         $run = new StreamJsonRun($connection, $events);
 
@@ -96,7 +96,7 @@ final readonly class StreamJsonDriver implements LaunchableDriver
     private static function argumentsFor(DriverStartOptions $start): array
     {
         $session = $start->resumedSessionId
-            ->map(ClaudeArgumentBuilder::resuming($start, ?))
+            ->map(ClaudeArgumentBuilder::resumingUnwatched($start, ?))
             ->getOrCall(static fn (): array => ClaudeArgumentBuilder::opening($start, $start->newSessionId));
 
         return [...self::ARGUMENTS, ...$session];

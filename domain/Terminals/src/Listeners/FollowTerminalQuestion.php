@@ -50,12 +50,13 @@ final readonly class FollowTerminalQuestion
     }
 
     /**
-     * Whether no question of the driver is open after the call: the tool that asked it finished, or a turn starts or ends.
+     * Whether no question of the driver is open after the call: the tool that asked it finished, or a session or a turn
+     * starts or ends.
      */
     private static function endsQuestion(HookCalled $call): bool
     {
         $isAnswered = $call->isToolFinish() && $call->question->isDefined();
 
-        return $isAnswered || $call->isPrompt() || $call->isStop() || $call->isSessionEnd();
+        return $isAnswered || $call->isSessionStart() || $call->isPrompt() || $call->isStop() || $call->isSessionEnd();
     }
 }

@@ -42,6 +42,7 @@ final class FollowTerminalQuestionTest extends EngineTestCase
         $this->assertTrue($chat->fresh()->open_question->isEmpty());
     }
 
+    #[TestWith(['SessionStart'])]
     #[TestWith(['UserPromptSubmit'])]
     #[TestWith(['Stop'])]
     #[TestWith(['SessionEnd'])]

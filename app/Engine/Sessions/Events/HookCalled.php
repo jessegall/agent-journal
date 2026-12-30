@@ -158,6 +158,14 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     }
 
     /**
+     * Whether the call reports that a session of the driver started or was taken up.
+     */
+    public function isSessionStart(): bool
+    {
+        return HookType::SessionStarted->is(HookType::tryFrom($this->event));
+    }
+
+    /**
      * Whether the call reports that a tool finished.
      */
     public function isToolFinish(): bool

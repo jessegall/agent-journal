@@ -73,6 +73,8 @@ trait PlaysRecordedReplies
         $resumed = Str::after($this->recordingNamed(self::RESUMED_RECORDING), '--resume');
 
         $startResuming = str_replace(['--session-id', '"first"'], ['--resume', '"resumed"'], $start);
+        // A resumed run nobody watches also allows another account, as its last argument.
+        $startResuming = str_replace(']"}', ', \\"--allow-account-switch\\"]"}', $startResuming);
 
         return $this->driverPlaying($startResuming."\n".Str::after($resumed, "\n"), self::RESUMED_QUESTION, $prompt);
     }

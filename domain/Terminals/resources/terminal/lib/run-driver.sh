@@ -222,6 +222,9 @@ run_driver() {
     wanted=$(print_wanted_words "$@") || exit 1
     eval "set -- $wanted"
 
+    # The display watches the screens a driver can show before it starts, and answers those its file knows.
+    export JOURNAL_CHAT_FOLDER="$config" JOURNAL_SCREEN_DRIVER="$driver"
+
     if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
         # A new start gets the kept flags and nothing else, so a driver given more than those is not started again.
         holds_more "$@" || printf '%s\n' "$JOURNAL_BUNDLE" > "$config/started-with"

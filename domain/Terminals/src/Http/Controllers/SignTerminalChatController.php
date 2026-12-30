@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
+use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Files\TerminalBundle;
@@ -44,6 +45,10 @@ final readonly class SignTerminalChatController
 
             if ($request->endsQuestion()) {
                 $this->commands->dispatch(new EndTerminalQuestionCommand($chat->id));
+            }
+
+            foreach ($request->screenQuestion() as $question) {
+                $this->commands->dispatch(new OpenTerminalQuestionCommand($chat->id, $question));
             }
 
             if (! $request->namesFiles()) {

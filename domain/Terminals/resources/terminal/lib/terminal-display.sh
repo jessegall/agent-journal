@@ -5,6 +5,7 @@
 set -u
 
 . "$(dirname "$0")/switch-key.sh"
+. "$(dirname "$0")/start-screens.sh"
 
 SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
 # So many reads without a key within one second are of a terminal that is gone: they come back at once.
@@ -38,8 +39,44 @@ start_display() {
     write_window_size "$folder"
     name_client "$folder"
     start_driver "$folder" "$@"
+    [ -z "${JOURNAL_SCREEN_DRIVER:-}" ] || : > "$folder/watching"
     show_driver "$folder"
+    start_screen_watch "$folder"
     show_until_end "$folder" "$(cat "$folder/driver")" "$saved_mode"
+}
+
+# Watches the screens of the driver, with what its file knows of them: start_screen_watch <folder>
+start_screen_watch() {
+    local known="${JOURNAL_BUNDLE:-}/lib/screens/${JOURNAL_SCREEN_DRIVER:-}.sh"
+    SCREEN_WATCH=''
+    [ -e "$1/watching" ] || return 0
+    [ ! -f "$known" ] || . "$known"
+    watch_screen "$1" "$(cat "$1/driver")" < /dev/null > /dev/null 2>&1 4>&- &
+    SCREEN_WATCH=$!
+}
+
+# Stops keeping what the driver shows once the watch is over.
+end_screen_watch() {
+    [ -e "$1/watch-done" ] || return 0
+    rm -f -- "$1/watch-done" "$1/watching"
+    stop_output_reader "$1"
+    rm -f -- "$1/screen.log"
+    show_driver "$1"
+}
+
+# Looks at the screen once the driver was given news and started no turn with it, as a screen of its own then holds it:
+# look_after_news <folder>
+look_after_news() {
+    [ -n "${JOURNAL_SCREEN_DRIVER:-}" ] && [ ! -e "$1/watching" ] || return 0
+    if [ -e "$1/woken" ]; then
+        rm -f -- "$1/woken"
+        ask_for_look "$1" < /dev/null > /dev/null 2>&1 4>&- &
+    fi
+    [ -e "$1/look" ] || return 0
+    rm -f -- "$1/look"
+    : > "$1/watching"
+    show_driver "$1"
+    start_screen_watch "$1"
 }
 
 # Goes on with a driver the display of an older client started: go_on <folder> <driver process> <terminal mode>
@@ -131,7 +168,11 @@ show_driver() {
         cat "$1/hidden.log" > /dev/tty
         rm -f "$1/hidden.log"
     fi
-    cat <&4 > /dev/tty &
+    if [ -e "$1/watching" ]; then
+        tee -a "$1/screen.log" <&4 > /dev/tty &
+    else
+        cat <&4 > /dev/tty &
+    fi
     printf '%s' "$!" > "$1/reader"
     redraw_driver "$1"
 }
@@ -199,6 +240,8 @@ use_raw_keys() {
 read_keys() {
     local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_since='' text typed
     while kill -0 "$driver_pid" 2>/dev/null; do
+        end_screen_watch "$folder"
+        look_after_news "$folder"
         keep_driver_shown "$folder"
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
         if [ -s "$folder/chunk" ]; then
@@ -428,6 +471,7 @@ exit_status_of() {
 
 # The empty byte wakes the process that hands the keys over, which then finds the driver and the folder gone.
 restore_terminal() {
+    [ -z "${SCREEN_WATCH:-}" ] || kill "$SCREEN_WATCH" 2> /dev/null
     stop_output_reader "$2"
     stty "$1" < /dev/tty
     rm -rf "$2"

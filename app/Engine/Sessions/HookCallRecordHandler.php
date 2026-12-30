@@ -118,6 +118,10 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
             return false;
         }
 
+        if ($call->isSessionSwitch()) {
+            return false;
+        }
+
         return match ($run->driver::lifetime()) {
             RunLifetime::Turn => false,
             RunLifetime::Session => true,

@@ -47,7 +47,7 @@ final class SessionFetcherTest extends EngineTestCase
      */
     private const string OPENING = '\"--session-id\", \"00000000-0000-4000-8000-000000000001\"';
 
-    private const string RESUMING = '\"--resume\", \"'.self::SESSION_ID.'\"';
+    private const string RESUMING = '\"--resume\", \"'.self::SESSION_ID.'\", \"--allow-account-switch\"';
 
     /**
      * How the container ends that finds the conversation in no account.

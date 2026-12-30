@@ -93,10 +93,13 @@ run_provider() {
     if is_session_resumed "$config"; then
         set -- --resume "$(cat "$config/resumed")" "$@"
     fi
+    # A session another account started goes on under the login of this machine without a question first. The switch is
+    # not in the documentation of Claude, so lib/screens/claude.sh still answers the question when it comes.
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
     # Only the chat folder's settings load; the project's skills and instructions stand in it. The added prompt
     # says who writes in the chat, as Claude takes what only a hook says for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
+        CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
@@ -111,6 +114,8 @@ run_turn() {
     set_claude_folders
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
+    # A session another account started goes on without the screen that asks, which nobody could answer here.
+    [ -z "$session" ] || ! allows_account_switch || set -- --allow-account-switch "$@"
     # A chat folder of an older client has none yet, and one is written again when what it points at is gone.
     has_project_instructions "$config" || use_session_folder "$config" || return 1
     if [ -n "${JOURNAL_CONTEXT_WINDOW:-}" ]; then
@@ -126,6 +131,12 @@ run_turn() {
         return
     fi
     run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@"
+}
+
+# Whether this Claude knows the flag, as one of before 2.1.341 stops at it.
+allows_account_switch() {
+    case $(claude --help 2> /dev/null) in *--allow-account-switch*) return 0 ;; esac
+    return 1
 }
 
 # Runs Claude with the setup token of the journal's account: run_with_login <chat folder> <command...>

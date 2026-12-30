@@ -111,6 +111,13 @@ final readonly class HookCall
     private const string COMPACTION_SOURCE = 'compact';
 
     /**
+     * The payload key of why a session ended, and the reasons after which the same driver goes on in another one.
+     */
+    private const string END_REASON = 'reason';
+
+    private const array REASONS_TO_GO_ON = ['resume', 'clear'];
+
+    /**
      * The payload keys of the tool call's id and of the tool's answer.
      */
     private const string TOOL_USE_ID = 'tool_use_id';
@@ -446,6 +453,16 @@ final readonly class HookCall
     public function isOf(HookType $hookType): bool
     {
         return HookType::tryFrom($this->event) === $hookType;
+    }
+
+    /**
+     * Whether a session ended for another one the driver goes on in at once, such as a copy of it or an emptied one.
+     */
+    public function isSessionSwitch(): bool
+    {
+        $reason = $this->payload[self::END_REASON] ?? null;
+
+        return $this->isOf(HookType::SessionEnded) && in_array($reason, self::REASONS_TO_GO_ON, true);
     }
 
     /**

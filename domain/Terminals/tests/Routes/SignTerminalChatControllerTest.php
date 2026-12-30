@@ -14,6 +14,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessType;
 use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
@@ -59,6 +60,17 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 
         $this->signWith('a-terminal-token', [TerminalSignRequest::ENDED_ASKING_HEADER => 'yes']);
         $this->assertTrue($chat->fresh()->open_question->isEmpty());
+    }
+
+    public function test_a_sign_that_names_a_screen_of_the_driver_shows_that_the_agent_needs_its_user(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->signWith(self::TOKEN, [TerminalSignRequest::SCREEN_QUESTION_HEADER => 'Accept the new terms? / No / Yes']);
+
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->assertSame('Accept the new terms? / No / Yes', $chat->open_question->get());
     }
 
     public function test_a_terminal_that_stands_as_at_its_last_sign_changes_nothing_in_its_chat(): void
@@ -136,7 +148,7 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 
         $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
         $this->asActor($run->actorId, fn () => $this->dispatch(
-            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve')),
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve', ProcessType::Server)),
         ));
 
         DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => true]);
@@ -147,13 +159,13 @@ final class SignTerminalChatControllerTest extends EngineTestCase
     }
 
     #[WritesRecords('turns of terminals that the programs of the agents report, one of them with a process')]
-    public function test_children_at_work_and_a_process_do_not_hold_up_the_restart(): void
+    public function test_children_at_work_hold_up_the_restart_as_they_end_with_the_terminal_and_a_server_does_not(): void
     {
         $parent = $this->startedParent();
 
         $this->domain(CurrentRun::class)->enter($parent->driverRun->asResource());
         $this->asActor($parent->agent_actor_id, fn () => $this->dispatch(
-            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve')),
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('server', 'php artisan serve', ProcessType::Server)),
         ));
 
         foreach (['first', 'second', 'third'] as $work) {
@@ -167,7 +179,24 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         DriverRun::query()->whereKey($parent->driver_run_id)->update(['is_in_turn' => false]);
 
         $this->signWith('a-terminal-token', self::waitsForRestart())
+            ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+
+        DriverRun::query()->whereKey($children->all())->update(['is_in_turn' => false]);
+
+        $this->signWith('a-terminal-token', self::waitsForRestart())
             ->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_process_that_ends_by_itself_holds_up_the_restart(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $this->asActor($run->actorId, fn () => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'php artisan test')),
+        ));
+
+        $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
     }
 
     public function test_a_command_in_the_background_holds_up_the_restart_until_it_ended_and_a_monitor_does_not(): void

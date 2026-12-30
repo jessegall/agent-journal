@@ -654,6 +654,7 @@ has_line_to_type() {
 }
 
 wake_driver() {
+    mark_news "$1"
     case "$1" in
         typing) leave_line_for_display "$3" ;;
         channel) wake_by_channel "$2" "$3" ;;
@@ -662,6 +663,14 @@ wake_driver() {
         none) ;;
         *) start_turn_from_hook "$2" "$3" || type_behind_display "$3" ;;
     esac
+}
+
+# Has the display look at the screen when the driver starts no turn with its news: mark_news <way>
+mark_news() {
+    case "$1" in interrupt | settings | none) return 0 ;; esac
+    is_behind_display && [ "${JOURNAL_HEADLESS:-}" != yes ] || return 0
+    rm -f -- "$JOURNAL_DISPLAY_FOLDER/prompted"
+    : > "$JOURNAL_DISPLAY_FOLDER/woken"
 }
 
 # A driver its own way cannot reach yet, such as Codex before its first turn, gets the line typed.
