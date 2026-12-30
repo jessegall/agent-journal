@@ -131,6 +131,45 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame(['Thanks!'], $bodies);
     }
 
+    public function test_an_answer_after_more_work_is_kept_also_when_the_agent_already_said_it_would_look(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some('Port 8080.'),
+            onTheWay: [],
+            question: new Some('Which port?'),
+            sent: new Some('I look it up.'),
+        );
+
+        $this->assertSame(['Which port?', 'I look it up.', 'Port 8080.'], $bodies);
+    }
+
+    public function test_words_that_only_follow_the_reply_the_agent_had_just_sent_are_written_nowhere(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            None::create(),
+            onTheWay: ['It is port 8080, as I wrote.'],
+            question: new Some('Which port?'),
+            sent: new Some('Port 8080.'),
+        );
+
+        $this->assertSame(['Which port?', 'Port 8080.'], $bodies);
+    }
+
+    public function test_an_answer_sent_and_then_closed_with_in_the_same_words_stands_once(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some('Port 8080.'),
+            onTheWay: [],
+            question: new Some('Which port?'),
+            sent: new Some('Port 8080.'),
+        );
+
+        $this->assertSame(['Which port?', 'Port 8080.'], $bodies);
+    }
+
     public function test_a_turn_the_driver_ends_as_failed_says_why_and_its_messages_wait_to_be_sent_again(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -411,6 +450,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
      * @param  Option<string>  $shownAtStop  what the agent had shown when a user stopped the turn; none for one nobody stopped
      * @param  Option<Reaction>  $reaction  what the agent reacted with to the question
      * @param  Option<string>  $written  what stands in the inbox from the agent already
+     * @param  Option<string>  $sent  what the agent answered the question with itself during the turn
      * @return list<string>
      */
     private function bodiesAfterTurnWith(
@@ -421,6 +461,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         Option $shownAtStop = new None(),
         Option $reaction = new None(),
         Option $written = new None(),
+        Option $sent = new None(),
     ): array {
         Queue::fake([ReplyToMessage::class]);
 
@@ -448,7 +489,18 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $texts = [...$onTheWay, ...$closingWords];
         $sessions = $this->createStub(SessionRunner::class);
 
-        $sessions->method('request')->willReturn(new Some(new TurnReply($origin, $texts, $closingWords)));
+        $reply = new Some(new TurnReply($origin, $texts, $closingWords));
+        $answeredId = Option::fromValue(array_key_first($requestIds));
+
+        $sessions->method('request')->willReturnCallback(
+            function () use ($agent, $inboxes, $inboxId, $sent, $answeredId, $reply): Option {
+                foreach ($sent as $words) {
+                    $this->asActor($agent, static fn () => $inboxes->send($inboxId, $words, $answeredId));
+                }
+
+                return $reply;
+            },
+        );
 
         $this->app->instance(SessionRunner::class, $sessions);
 

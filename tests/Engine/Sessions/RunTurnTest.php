@@ -87,6 +87,33 @@ final class RunTurnTest extends EngineTestCase
         $this->assertFalse($run->turn()->hasJustAnswered());
     }
 
+    /**
+     * @param  class-string<Driver>  $driver
+     */
+    #[TestWith([AppServerDriver::class, 'webrun', ToolType::Web])]
+    #[TestWith([StreamJsonDriver::class, 'WebSearch', ToolType::Web])]
+    #[TestWith([StreamJsonDriver::class, 'Read', ToolType::Read])]
+    #[TestWith([AppServerDriver::class, 'mcp__journal__search', ToolType::Journal])]
+    #[TestWith([StreamJsonDriver::class, 'mcp__journal__documents_read', ToolType::Journal])]
+    #[TestWith([StreamJsonDriver::class, 'mcp__journal__tasks_index', ToolType::Journal])]
+    public function test_what_an_agent_writes_after_it_looked_something_up_does_not_only_close_its_reply(
+        string $driver,
+        string $tool,
+        ToolType $type,
+    ): void {
+        Queue::fake();
+        $agent = $this->agentActor();
+        $chat = $this->inboxWith($this->actor(), $agent);
+        $run = $this->runOn($agent->actorId(), DriverRunType::Turn, $chat->id, $driver);
+
+        $this->sendFrom($run, $agent, "inbox:{$chat->id}");
+        $this->assertTrue($run->turn()->hasJustAnswered());
+
+        $this->use($run, $tool, $type);
+
+        $this->assertFalse($run->turn()->hasJustAnswered());
+    }
+
     public function test_a_headless_run_is_one_turn_and_a_terminal_is_in_none_before_its_first_call(): void
     {
         $actorId = $this->actor()->actorId();

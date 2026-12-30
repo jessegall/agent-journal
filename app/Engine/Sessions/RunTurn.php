@@ -41,7 +41,14 @@ final readonly class RunTurn
     /**
      * The tools that do work, so what an agent closes with after one is worth reading.
      */
-    private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Agent, ToolType::Other];
+    private const array WORK_TYPES = [
+        ToolType::Read,
+        ToolType::Web,
+        ToolType::Write,
+        ToolType::Shell,
+        ToolType::Agent,
+        ToolType::Other,
+    ];
 
     private function __construct(private DriverRun $run) {}
 
@@ -323,7 +330,8 @@ final readonly class RunTurn
     }
 
     /**
-     * The first call after the answer that is no part of it: other work, a new prompt or a message elsewhere.
+     * The first call after the answer that is no part of it: other work, a look in the journal, a new prompt or a message
+     * elsewhere.
      *
      * @param  DriverRunHookCall  $reply
      * @return Option<DriverRunHookCall>

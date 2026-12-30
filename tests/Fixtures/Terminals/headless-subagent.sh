@@ -68,6 +68,7 @@ fi
 prompt=$(cat)
 settings=$(sed -e '/^\[/,$d' -e '/^$/d' -e '/^#/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
 printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"
+[ -z "${SHOW_PLACE:-}" ] || printf 'place=%s\n' "$(nice)" >> "$CODEX_HOME/turns"
 printf '{"type":"thread.started","thread_id":"thread-1"}\n'
 case "$prompt" in
     'a long turn') : > "$CODEX_HOME/long" && sleep 60 ;;
@@ -92,9 +93,6 @@ is_journal_reachable() {
 }
 # The script looks once a second; here ten times as often.
 sleep() { command sleep 0.1; }
-cp "$root/domain/Terminals/resources/terminal/give-way.sh" "$JOURNAL_BUNDLE/"
-# With STARTS_AT_ONCE set, a give-way that writes down each turn it runs.
-[ -z "${STARTS_AT_ONCE:-}" ] || printf 'echo "gave way" >> "$JOURNAL_DISPLAY_FOLDER/../turns"\nexec "$@"\n' > "$JOURNAL_BUNDLE/give-way.sh"
 . "$root/resources/terminal/lib/copies-folder.sh"
 . "$root/domain/Terminals/resources/terminal/lib/clean-copy.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"

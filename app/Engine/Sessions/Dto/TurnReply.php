@@ -21,7 +21,7 @@ final readonly class TurnReply
     /**
      * @param  RunOrigin  $origin
      * @param  non-empty-list<string>  $texts  all it wrote that stands in no message yet, its closing words last
-     * @param  Option<string>  $closingWords
+     * @param  Option<string>  $closingWords  what it closed with; none when that only follows an answer it had just sent
      */
     public function __construct(
         public RunOrigin $origin,
@@ -35,6 +35,14 @@ final readonly class TurnReply
     public function text(): string
     {
         return implode("\n\n", $this->texts);
+    }
+
+    /**
+     * Whether the turn closed with an answer of its own, after work it did since it last answered.
+     */
+    public function hasClosingWords(): bool
+    {
+        return $this->closingWords->isDefined();
     }
 
     /**

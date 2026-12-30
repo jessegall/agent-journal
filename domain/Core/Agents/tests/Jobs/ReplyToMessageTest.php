@@ -14,13 +14,19 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunDeliveries;
 use App\Http\Live\RecordsChanged;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
@@ -52,6 +58,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Drivers\ContainerRecordedLauncher;
@@ -572,18 +579,49 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
     }
 
-    public function test_an_agent_that_answered_with_the_message_tool_gets_no_second_answer_from_its_closing_words(): void
-    {
+    /**
+     * @param  list<ToolType>  $toolsAfterReply
+     * @param  list<string>  $replies  what stands in the chat; the recording writes its words before the tool is used
+     */
+    #[TestWith([[], ['My own answer.']])]
+    #[TestWith([[ToolType::Web], ['apple', 'My own answer.']])]
+    public function test_the_closing_words_after_an_answer_by_tool_are_kept_only_after_more_work(
+        array $toolsAfterReply,
+        array $replies,
+    ): void {
         $job = $this->sendMessage(self::QUESTION);
-        $reply = fn (): mixed => $this->asActor($this->agent, fn (): mixed => $this->dispatch(new CreateMessageCommand(
-            $this->inboxId,
-            CreateMessageData::new('My own answer.'),
-            repliesToMessageId: Some::create($job->messageId),
-        )));
+
+        $reply = function () use ($job, $toolsAfterReply): void {
+            $run = DriverRun::query()->sole();
+            $requestId = $this->requestTool($run, ToolType::Journal, 'mcp__journal__messages_create');
+
+            $this->asActor($this->agent, function () use ($job, $run, $requestId): void {
+                $answered = Some::create($job->messageId);
+                $answer = CreateMessageData::new('My own answer.');
+
+                $this->dispatch(new CreateMessageCommand($this->inboxId, $answer, repliesToMessageId: $answered));
+                $this->app->make(CurrentRun::class)->enter($run->asResource());
+                $this->app->make(RunDeliveries::class)->record($requestId, $run->subject);
+            });
+
+            foreach ($toolsAfterReply as $type) {
+                $this->requestTool($run, $type, 'WebSearch');
+            }
+        };
 
         $this->runWith($job, $this->driverPlaying($this->recordingNamed(self::RECORDING), self::QUESTION, ?), $reply);
 
-        $this->assertSame(['My own answer.'], $this->replies());
+        $this->assertSame($replies, $this->replies());
+    }
+
+    /**
+     * Records that the run asks to use the tool, and gives the id of that call.
+     */
+    private function requestTool(DriverRun $run, ToolType $type, string $name): string
+    {
+        $call = new HookCall('PreToolUse', ['tool_name' => $name], $type, toolName: new Some($name));
+
+        return $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()))->id;
     }
 
     public function test_a_reply_with_a_key_is_replaced_by_a_notice(): void

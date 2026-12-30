@@ -125,6 +125,11 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     private const int KEPT_HOURS = 24;
 
     /**
+     * How the name of a journal tool ends that only looks something up, as a pattern of the database.
+     */
+    private const string LOOK_NAMES = '(search|_index|_read|_overview)$';
+
+    /**
      * What a call of the journal tool delivered to is internal to the engine.
      *
      * @var list<string>
@@ -437,6 +442,18 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * Narrows the calls to the requests of a journal tool that looks something up.
+     *
+     * @param  Builder<self>  $calls
+     */
+    private static function isLookInJournal(Builder $calls): void
+    {
+        $calls->where('event', HookType::ToolRequested->value)
+            ->where('tool_type', ToolType::Journal)
+            ->where('tool_name', '~', self::LOOK_NAMES);
+    }
+
+    /**
      * Limits the turns to that of the newest call in the run of the call the query is about.
      */
     private static function newestTurnOfRun(Query\Builder $newest): void
@@ -634,8 +651,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the calls that are no part of an answer in the subject: a tool of one of the types, a prompt, or
-     * a message delivered elsewhere.
+     * Limits the query to the calls that are no part of an answer in the subject: a tool of one of the types, a search or a
+     * look in the journal, a prompt, or a message delivered elsewhere.
      *
      * @param  Builder<self>  $query
      * @param  string  $subject
@@ -646,6 +663,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     {
         $query->where(static fn (Builder $call): Builder => $call->where('event', HookType::PromptSubmitted->value)
             ->orWhere('delivery_subject', '<>', $subject)
+            ->orWhere(self::isLookInJournal(...))
             ->orWhere(self::isOfTool(?, $workTypes)));
     }
 

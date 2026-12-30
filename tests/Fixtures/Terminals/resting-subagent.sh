@@ -23,7 +23,6 @@ print_text() { printf '%s' "$1"; }
 is_journal_reachable() { return 0; }
 pull_context_window() { :; }
 if [ "$3" = works ]; then
-    STARTS_AT_ONCE=yes
     run_turn() { run_in_new_group tail -f /dev/null; }
 else
     run_headless_turn() { cat "$1/prompt" >> "$1/turns"; }

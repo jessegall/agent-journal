@@ -40,7 +40,8 @@ final class ForgetClosingTextTest extends EngineTestCase
      * @param  HookDecision  $decision
      * @param  list<string>  $left
      */
-    #[TestWith([[ToolType::Journal, ToolType::Read], HookDecision::Deny, ['I look once more.']])]
+    #[TestWith([[ToolType::Journal, ToolType::Skill], HookDecision::Deny, ['I look once more.']])]
+    #[TestWith([[ToolType::Journal, ToolType::Read], HookDecision::Deny, ['I look once more.', self::WORDS]])]
     #[TestWith([[ToolType::Journal, ToolType::Shell], HookDecision::Deny, ['I look once more.', self::WORDS]])]
     #[TestWith([[], HookDecision::Neutral, ['I look once more.', self::WORDS]])]
     public function test_only_the_words_of_a_refused_stop_right_after_an_answer_are_let_go(

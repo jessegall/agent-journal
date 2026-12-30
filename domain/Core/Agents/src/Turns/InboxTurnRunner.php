@@ -271,7 +271,9 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            if (! $this->texts->isAddressed($reply) && $this->hasAnswered($inboxId, $actor, $beganAt, $newestId)) {
+            $hasMoreToSay = $whole->hasClosingWords() || $this->texts->isAddressed($reply);
+
+            if (! $hasMoreToSay && $this->hasAnswered($inboxId, $actor, $beganAt, $newestId)) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -348,8 +350,7 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * Whether the agent already answered the newest message itself during its turn, such as with the message tool, so
-     * its closing words would be a second answer.
+     * Whether the agent already answered the newest message itself during its turn, such as with the message tool.
      *
      * @param  string  $inboxId
      * @param  Actor  $agent

@@ -79,9 +79,6 @@ start_subagent() {
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$START_DRIVER_LABEL")"
     branch=$START_BRANCH
-    # One that works beside its parent mostly reads, so its first turn begins without giving way to other programs.
-    STARTS_AT_ONCE=
-    [ -n "$branch" ] || STARTS_AT_ONCE=yes
     if folder=$(prepare_subagent_folder "$branch" "$START_START_BRANCH" 2>&1); then
         JOURNAL_PROJECT_ROOT=$folder
     else
@@ -104,7 +101,6 @@ start_machine_agent() {
     SUBAGENT_LOGIN_KEY=$START_LOGIN_KEY
     forget_driver_sessions
     SUBAGENT_DRIVER=$START_DRIVER_LABEL
-    STARTS_AT_ONCE=
     . "$JOURNAL_BUNDLE/lib/machine-process.sh"
     note_machine_process "$JOURNAL_MACHINE_RUN/launcher.pid" "$$" || exit 1
     [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || exit 1
@@ -197,8 +193,6 @@ run_headless() {
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
     session=$(cat "$config/resumed" 2> /dev/null)
-    # Only a first turn starts at once; one that goes on an earlier session gives way.
-    [ -z "$session" ] || STARTS_AT_ONCE=
     # Open for reading and writing at once, so neither side waits for the other and no line is lost before it is read.
     wake="$JOURNAL_DISPLAY_FOLDER/wake"
     [ -p "$wake" ] || failure=$(mkfifo "$wake" 2>&1)
@@ -219,7 +213,6 @@ run_headless() {
             if pull_turn_login; then
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
                 session=$(read_turn_session "$config" "$session")
-                STARTS_AT_ONCE=
                 printf '%s\n' "$session" > "$config/session"
                 if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
                     return_machine_branch "$JOURNAL_MACHINE_RUN" || :
@@ -372,14 +365,12 @@ end_headless_turn() {
     HEADLESS_WATCH=
 }
 
-# Runs the driver in the place of this shell, as the first of a new process group and behind the programs of the user,
-# unless this turn starts at once: run_in_new_group <command...>
+# Runs the driver in the place of this shell, as the first of a new process group. It keeps the ordinary place among the
+# programs of the user, as its hooks inherit it and every tool waits for them; what is heavy runs as a process, which
+# gives way: run_in_new_group <command...>
 run_in_new_group() {
-    if [ "${STARTS_AT_ONCE:-}" = yes ]; then
-        export GIT_OPTIONAL_LOCKS=0
-    else
-        set -- sh "$JOURNAL_BUNDLE/give-way.sh" "$@"
-    fi
+    # A look at the state of a project then never holds the index the user's editor needs.
+    export GIT_OPTIONAL_LOCKS=0
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

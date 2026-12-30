@@ -434,7 +434,7 @@ prepare_release_packages() {
     current=$(docker compose ps -q app) || return 1
     docker exec "$current" php artisan journal:github-key 2>/dev/null |
         candidate_compose "$2" run --rm --no-deps -T updater \
-            nice -n 19 sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
+            sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
 }
 
 # Uses the candidate's service definitions and copy of the code with the existing Compose project and storage.

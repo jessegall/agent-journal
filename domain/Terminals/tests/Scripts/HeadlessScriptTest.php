@@ -369,13 +369,14 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    public function test_the_first_turn_of_a_child_beside_its_parent_starts_at_once_and_later_ones_give_way(): void
+    public function test_every_turn_and_so_every_hook_of_an_agent_keeps_the_ordinary_place_of_the_programs_of_the_user(): void
     {
-        $turns = $this->turnsOfChild(['STARTS_AT_ONCE' => 'yes']);
+        $turns = $this->turnsOfChild(['SHOW_PLACE' => 'yes']);
+        $places = array_values(array_filter($turns, static fn (string $line): bool => str_starts_with($line, 'place=')));
+        $ordinary = trim(Process::run(['nice'])->output());
 
-        $this->assertStringEndsWith('< first line', $turns[0]);
-        $this->assertSame('gave way', $turns[1]);
-        $this->assertStringEndsWith('< second line', $turns[2]);
+        $this->assertGreaterThan(1, count($places));
+        $this->assertSame(["place={$ordinary}"], array_values(array_unique($places)));
     }
 
     public function test_a_child_that_starts_again_finds_its_copy_as_it_left_it(): void
