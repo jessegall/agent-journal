@@ -107,6 +107,24 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->assertCount(2, $sent);
     }
 
+    public function test_a_message_with_a_file_sent_again_is_taken_once_with_one_file(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+
+        foreach (['first', 'again'] as $attempt) {
+            $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
+            $message = ['body' => 'See the file', 'key' => 'one', 'files' => [$file]];
+
+            $this->post("/chats/{$chat->id}/messages", $message)->assertRedirect();
+        }
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $show) => $show
+            ->has('entries.items', 1)
+            ->has('entries.items.0.attachments', 1));
+    }
+
     public function test_a_message_sent_again_with_other_words_gets_those_and_keeps_them_over_a_late_copy(): void
     {
         $chat = $this->chat();

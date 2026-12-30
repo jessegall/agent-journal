@@ -175,6 +175,14 @@ final readonly class RunTurn
     }
 
     /**
+     * Whether the agent answered in what the run works for with its tool in this turn.
+     */
+    public function hasAnswered(): bool
+    {
+        return $this->newestReply()->isDefined();
+    }
+
+    /**
      * Whether the agent answered in what the run works for with its tool, and did no other work since.
      */
     public function hasJustAnswered(): bool

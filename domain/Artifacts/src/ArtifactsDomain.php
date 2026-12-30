@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
@@ -74,6 +75,7 @@ use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
 use Domain\Artifacts\Mcp\Tools\SearchDesignSystemsTool;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
@@ -207,6 +209,12 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
     public function settings(): array
     {
         return [
+            SettingDeclaration::switch(
+                ArtifactLink::ON_SETTING,
+                __('artifacts.settings.label.public_links'),
+                __('artifacts.settings.description.public_links'),
+                SettingGroup::Domain,
+            ),
             SettingDeclaration::number(
                 ArtifactFile::ROOM_SETTING,
                 __('artifacts.settings.label.room'),

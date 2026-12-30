@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Jobs;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\SendProgram\SendProgramCommand;
+use Domain\Machines\Commands\TellLineRequests\TellLineRequestsCommand;
 use Domain\Machines\Exceptions\ProgramServiceRefused;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Support\ConnectionSecrets;
 use Domain\Machines\Support\ProgramDownload;
@@ -35,18 +41,61 @@ final class FetchProgram implements Job, ShouldQueue
      */
     private const int MACHINES_LIMIT = 50;
 
+    /**
+     * The most waiting presses answered at once.
+     */
+    private const int REQUESTS_LIMIT = 50;
+
     public string $connection = 'long';
 
     /**
-     * Keeps the verified release and the digests of the files fetched directly from GitHub.
+     * Keeps the verified release and makes the lines that waited for it; a failure shows at once, also before another
+     * attempt.
      */
     public function handle(
+        CommandBus $commands,
+        CurrentActor $current,
+        ProgramDownload $download,
+        Factory $http,
+        Filesystem $files,
+        ConnectionSecrets $secrets,
+        #[Config('journal.connection_service.address')]
+        string $serviceAddress,
+    ): void {
+        $version = $download->version();
+
+        try {
+            $this->fetch($download, $http, $files, $commands, $secrets, $serviceAddress);
+
+            if (MachineProgram::kept($version)->isDefined()) {
+                $this->answerWaiting($commands, $current);
+            }
+        } catch (Throwable $failure) {
+            $this->refuse($commands, $version, 'download');
+
+            throw $failure;
+        }
+    }
+
+    /**
+     * Records when the release remains unavailable after the scheduled attempts.
+     */
+    public function failed(Throwable $failure): void
+    {
+        $download = app(ProgramDownload::class);
+
+        $this->refuse(app(CommandBus::class), $download->version(), 'download');
+    }
+
+    /**
+     * Downloads the release, has connections check it and keeps its digests.
+     */
+    private function fetch(
         ProgramDownload $download,
         Factory $http,
         Filesystem $files,
         CommandBus $commands,
         ConnectionSecrets $secrets,
-        #[Config('journal.connection_service.address')]
         string $serviceAddress,
     ): void {
         $version = $download->version();
@@ -79,7 +128,7 @@ final class FetchProgram implements Job, ShouldQueue
             $answer = $connection->withBody($body, 'application/json')->post("{$address}/check");
 
             if ($answer->status() === 422) {
-                MachineProgram::refuse($version, 'seal');
+                $this->refuse($commands, $version, 'seal');
 
                 return;
             }
@@ -87,7 +136,7 @@ final class FetchProgram implements Job, ShouldQueue
             $this->assertStatus($answer, 200);
 
             if (! $this->hasDownloadedFiles($files, $version, $digests)) {
-                MachineProgram::refuse($version, 'files');
+                $this->refuse($commands, $version, 'files');
 
                 return;
             }
@@ -113,13 +162,36 @@ final class FetchProgram implements Job, ShouldQueue
     }
 
     /**
-     * Records when the release remains unavailable after the scheduled attempts.
+     * Makes the line of each waiting press as the one who pressed; one that is refused stays, and its page shows why.
      */
-    public function failed(Throwable $failure): void
+    private function answerWaiting(CommandBus $commands, CurrentActor $current): void
     {
-        $download = app(ProgramDownload::class);
+        $waiting = MachineLineRequest::query()->oldest('id')->limit(self::REQUESTS_LIMIT)->get();
+        $isRefused = false;
 
-        MachineProgram::refuse($download->version(), 'download');
+        foreach ($waiting as $request) {
+            $command = new OfferProcessLineCommand(Option::ensure($request->machine_id));
+
+            try {
+                $current->actingAs($request->actor_id, static fn (): mixed => $commands->dispatch($command));
+            } catch (DomainRefusal) {
+                $isRefused = true;
+            }
+        }
+
+        if ($isRefused) {
+            $commands->dispatch(new TellLineRequestsCommand());
+        }
+    }
+
+    /**
+     * Records why the release was not kept and raises the change of each press that waits for it.
+     */
+    private function refuse(CommandBus $commands, string $version, string $reason): void
+    {
+        MachineProgram::refuse($version, $reason);
+
+        $commands->dispatch(new TellLineRequestsCommand());
     }
 
     /**

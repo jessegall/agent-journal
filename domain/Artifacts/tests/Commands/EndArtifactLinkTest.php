@@ -8,6 +8,7 @@ use App\Models\User;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Data\ArtifactLinkEndData;
 use Domain\Artifacts\Enums\LinkEndReason;
+use Domain\Artifacts\Events\ArtifactReviewChanged;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Models\ArtifactLinkLease;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 
 #[TestSubject(EndArtifactLinkCommand::class)]
 final class EndArtifactLinkTest extends EngineTestCase
@@ -63,6 +65,19 @@ final class EndArtifactLinkTest extends EngineTestCase
         $this->assertDatabaseCount('artifact_releases', 0);
 
         Queue::assertPushedTimes(RemoveReleaseFolder::class, 1);
+    }
+
+    public function test_the_page_of_the_artifact_hears_of_the_end_once(): void
+    {
+        $this->sharedLink($this->artifactId);
+
+        $this->journal
+            ->dispatched([
+                new EndArtifactLinkCommand($this->artifactId, 1),
+                new EndArtifactLinkCommand($this->artifactId, 1),
+            ], function (AssertableJournal $journal): void {
+                $journal->assertRaised(ArtifactReviewChanged::class, times: 1);
+            });
     }
 
     public function test_it_leaves_a_newer_link_alone(): void

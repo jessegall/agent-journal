@@ -22,7 +22,8 @@ pub struct Tickets {
 impl Tickets {
     pub fn issue(&mut self, now: Instant, binding: Binding) -> io::Result<Option<String>> {
         self.entries.retain(|_, (expires, _)| *expires > now);
-        if self.entries.len() >= 512 {
+        let of_release = self.entries.values().filter(|(_, held)| held.release == binding.release).count();
+        if self.entries.len() >= 512 || of_release >= 64 {
             return Ok(None);
         }
 
@@ -37,14 +38,24 @@ impl Tickets {
     }
 }
 
+#[cfg(test)]
+impl Tickets {
+    pub fn held(&self) -> usize {
+        self.entries.len()
+    }
+}
+
 pub fn random() -> io::Result<String> {
     let mut bytes = [0; 32];
     getrandom::fill(&mut bytes).map_err(|_| io::Error::other("randomness unavailable"))?;
     Ok(URL_SAFE_NO_PAD.encode(bytes))
 }
 
+/// How many characters a secret or a ticket has.
+pub const TOKEN_LENGTH: usize = 43;
+
 pub fn valid_token(token: &str) -> bool {
-    token.len() == 43 && URL_SAFE_NO_PAD.decode(token).is_ok_and(|bytes| bytes.len() == 32)
+    token.len() == TOKEN_LENGTH && URL_SAFE_NO_PAD.decode(token).is_ok_and(|bytes| bytes.len() == 32)
 }
 
 pub fn digest(bytes: &[u8]) -> String {
@@ -61,9 +72,22 @@ mod tests {
             door: "direct".into(),
             link: digest(b"link"),
             generation: 1,
-            release: "01ABCDEFGHJKMNPQRSTVWXYZ01".into(),
+            release: "01abcdefghjkmnpqrstvwxyz01".into(),
             position: 2,
         }
+    }
+
+    #[test]
+    fn a_release_holds_at_most_sixty_four_tickets() -> io::Result<()> {
+        let mut tickets = Tickets::default();
+        let now = Instant::now();
+        for _ in 0..64 {
+            assert!(tickets.issue(now, binding())?.is_some());
+        }
+        assert!(tickets.issue(now, binding())?.is_none());
+        let other = Binding { release: "01abcdefghjkmnpqrstvwxyz02".into(), ..binding() };
+        assert!(tickets.issue(now, other)?.is_some());
+        Ok(())
     }
 
     #[test]

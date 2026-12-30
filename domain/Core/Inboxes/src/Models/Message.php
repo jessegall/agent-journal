@@ -38,6 +38,7 @@ use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\MessageReopened;
+use Domain\Core\Inboxes\Events\MessageRepeated;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
@@ -52,6 +53,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -221,6 +223,10 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $message->bulk_id = $origin->bulkId;
         $message->written_for_actor_id = $origin->writtenForActorId;
 
+        foreach ($origin->number as $number) {
+            $message->number = $number;
+        }
+
         if ($origin->workSubjects !== []) {
             $message->work_subjects = $origin->workSubjects;
         }
@@ -293,6 +299,53 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $isByViewer = self::isViewer($this->actor_id);
 
         $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
+    }
+
+    /**
+     * Lets the message stand for the same words written again: it answers what they answer and keeps what they ask for.
+     *
+     * @param  CreateMessageData  $data
+     * @param  MessageOrigin  $origin
+     * @param  Option<Message>  $repliesTo
+     * @return void
+     */
+    public function takeOver(CreateMessageData $data, MessageOrigin $origin, Option $repliesTo): void
+    {
+        if ($this->replies_to_message_id->isEmpty()) {
+            $this->setRepliesToMessage($repliesTo);
+        }
+
+        if ($this->written_for_actor_id->isEmpty()) {
+            $this->written_for_actor_id = $origin->writtenForActorId;
+        }
+
+        $this->requests_answer = $this->requests_answer || $data->requestsAnswer;
+        $this->is_important = $this->is_important || new ImportantTag()->isIn($data->body);
+
+        // A text that is still being written grows the message that stands for it.
+        foreach ($origin->sendKey as $key) {
+            if ($this->send_key === null) {
+                $this->send_key = $key;
+                $this->send_revision = $origin->revision;
+            }
+        }
+
+        $isChanged = $this->isDirty(['replies_to_message_id', 'requests_answer', 'is_important']);
+
+        $this->save();
+
+        if ($isChanged) {
+            $memberActorIds = $this->root->memberActorIds();
+            $isByViewer = self::isViewer($this->actor_id);
+
+            $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
+
+            foreach ($repliesTo as $answered) {
+                $answered->raiseBulkDelivery();
+            }
+        }
+
+        $this->raise(new MessageRepeated($this->inbox_id, $this->id, $this->actor_id));
     }
 
     /**
@@ -756,7 +809,36 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         app(AgentMessageGate::class)->assertMayWrite($this->actor_id, $this->inbox_id, $this->body, $isAnswered);
     }
 
+    /**
+     * Whether the message says these words, however they are spaced.
+     */
+    public function says(string $words): bool
+    {
+        return self::spacedOnce(new ImportantTag()->without($words)) === self::spacedOnce($this->body);
+    }
+
+    /**
+     * Whether this message may be the answer to the given one: not when it answers another.
+     *
+     * @param  Option<self>  $repliesTo
+     * @return bool
+     */
+    public function mayStandFor(Option $repliesTo): bool
+    {
+        return $this->replies_to_message_id->isEmpty()
+            || $repliesTo->isEmpty()
+            || $this->replies_to_message_id->isSameAs($repliesTo->map(self::idOf(...)));
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The words with each run of spaces and line ends as one space.
+     */
+    private static function spacedOnce(string $words): string
+    {
+        return Str::squish($words);
+    }
 
     /**
      * Keeps that an agent called its text important, and takes the tag that says so out of it.

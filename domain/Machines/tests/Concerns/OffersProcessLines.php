@@ -30,7 +30,7 @@ trait OffersProcessLines
     {
         $this->fakeSecretStorage();
 
-        $line = $this->dispatch(new OfferProcessLineCommand($machineId));
+        $line = $this->dispatch(new OfferProcessLineCommand($machineId))->get();
         $offer = MachineOffer::query()->latest('id')->firstOrFail();
 
         return [$line, $offer];

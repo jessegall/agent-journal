@@ -19,6 +19,7 @@ final class ReleaseReviewData extends JournalData
     /**
      * @param  string  $id
      * @param  int  $version
+     * @param  string  $origin  the public address a link to it opens at
      * @param  bool  $isMine  whether the person who looks started it
      * @param  ReleaseState  $state
      * @param  Option<string>  $fault  why no copy was made
@@ -31,6 +32,7 @@ final class ReleaseReviewData extends JournalData
     public function __construct(
         public readonly string $id,
         public readonly int $version,
+        public readonly string $origin,
         public readonly bool $isMine,
         public readonly ReleaseState $state,
         public readonly Option $fault,

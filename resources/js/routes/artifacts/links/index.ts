@@ -49,6 +49,55 @@ issue.post = (args: { artifact: string | number } | [artifact: string | number ]
 })
 
 /**
+* @see \Domain\Artifacts\Http\Controllers\TurnOnLinksController::__invoke
+* @route '/artifacts/{artifact}/links/turn-on'
+*/
+export const turn_on = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: turn_on.url(args, options),
+    method: 'post',
+})
+
+turn_on.definition = {
+    methods: ["post"],
+    url: '/artifacts/{artifact}/links/turn-on',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\TurnOnLinksController::__invoke
+* @route '/artifacts/{artifact}/links/turn-on'
+*/
+turn_on.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return turn_on.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\TurnOnLinksController::__invoke
+* @route '/artifacts/{artifact}/links/turn-on'
+*/
+turn_on.post = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: turn_on.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Artifacts\Http\Controllers\EndLinkController::__invoke
 * @route '/artifacts/{artifact}/links/end'
 */
@@ -99,6 +148,7 @@ end.post = (args: { artifact: string | number } | [artifact: string | number ] |
 
 const links = {
     issue: Object.assign(issue, issue),
+    turn_on: Object.assign(turn_on, turn_on),
     end: Object.assign(end, end),
 }
 

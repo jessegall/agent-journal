@@ -6,14 +6,21 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\RunTextLog;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
@@ -23,6 +30,7 @@ use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Support\WalkedAgentReader;
+use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
@@ -36,12 +44,23 @@ use Override;
  * more. One to any other message of an agent ends with the turn in which it was taken.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
-final class ReplyToMessageState extends OwedReplyState
+final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
 {
+    /**
+     * Whether a stop that was refused already closed with words that answer the message, so the turn goes on with it
+     * answered.
+     */
+    public bool $isAnsweredAtStop = false;
+
     /**
      * Whether the end of a turn named the message of an agent that needs an answer.
      */
     public bool $isNamed = false;
+
+    /**
+     * Whether a stop that only said there is nothing to add was refused, which happens once.
+     */
+    public bool $isAskedForWords = false;
 
     /**
      * Whether the agent gets the message once more, in a turn of its own.
@@ -66,10 +85,12 @@ final class ReplyToMessageState extends OwedReplyState
     public function __construct(
         private readonly TaggedReply $replies,
         private readonly TurnQuestionReader $questions,
+        private readonly RunTextLog $texts,
         InboxesApi $inboxes,
         ReplyTriggerResolver $triggers,
         WalkedAgentReader $walked,
         ActorResolver $actors,
+        private readonly ToolIndex $tools,
     ) {
         parent::__construct($inboxes, $triggers, $walked, $actors);
     }
@@ -87,6 +108,7 @@ final class ReplyToMessageState extends OwedReplyState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
+        $this->isAnsweredAtStop = false;
         $this->isDone = $this->isTaken
             && ! $this->isCovered
             && ! $this->isGivenBy($call)
@@ -96,6 +118,7 @@ final class ReplyToMessageState extends OwedReplyState
     }
 
     /**
+     * Refuses once a stop that would answer the message with words that say nothing.
      * Keeps the agent working while a user's message that this turn leaves open has no answer; of several only the newest.
      * One of an agent that needs an answer does so once, and comes back in a turn of its own when the agent stops all
      * the same. Any other debt to an agent ends with the turn in which its message was taken.
@@ -106,6 +129,10 @@ final class ReplyToMessageState extends OwedReplyState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
+        if ($this->isAnsweredByClosingWords($call)) {
+            yield new OnDelivery(static fn (): array => [], otherwise: new Some($this->noteAnswered(...)));
+        }
+
         if ($this->isLeftOpenBy($call)) {
             if ($this->isNamed) {
                 yield new OnDelivery($this->giveAgain(...));
@@ -121,12 +148,70 @@ final class ReplyToMessageState extends OwedReplyState
             }
         }
 
+        if ($this->isAnsweredWithNothing($call)) {
+            $refusal = $this->refusalOf('agents.prompts.reply_before_stop');
+
+            yield $refusal;
+            yield new OnDelivery($this->noteAskedForWords(...), new Some($refusal));
+
+            return;
+        }
+
         if (! $this->isCovered && ! $this->isReplyRequired()) {
             yield new OnDelivery($this->endWithTurn(...));
         }
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * Refuses a second answer to the message once the words that closed the turn answered it; an answer to a newer
+     * one, or to none, goes through.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        if (! $this->isAnsweredAtStop) {
+            return [];
+        }
+
+        $condition = ToolConditionData::ofJournalTools($this->tools->namesWith(WritesMessage::class))
+            ->onlyGiven([$this->messageId]);
+
+        return [ToolRuleData::deny($condition, __('agents.prompts.reply_already_given', ['number' => $this->number]))];
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the stop closes with words for the newest message of its own inbox, which the agent took.
+     */
+    private function isAnsweredByClosingWords(HookCall $call): bool
+    {
+        $words = trim((string) $call->closingWords());
+
+        return $words !== ''
+            && ! TurnReply::saysNothingNew($words)
+            && ! $this->isCovered
+            && ! $this->isFollowed
+            && $this->hasTakenMessage()
+            && ! $this->worksElsewhere();
+    }
+
+    /**
+     * Notes that the closing words answered the message.
+     *
+     * @return list<never>
+     */
+    private function noteAnswered(): array
+    {
+        $this->isAnsweredAtStop = true;
+
+        return [];
+    }
 
     /**
      * Whether the turn ends in another inbox without the required answer to this message, which the agent took.
@@ -139,6 +224,31 @@ final class ReplyToMessageState extends OwedReplyState
             && $this->hasTakenMessage()
             && ! $this->isNamedInClosingWordsOf($call)
             && ! $this->isRepliedToWith($call);
+    }
+
+    /**
+     * Whether the turn closes with only that it has nothing to add, where the answer is owed, and wrote no other words.
+     */
+    private function isAnsweredWithNothing(HookCall $call): bool
+    {
+        return ! $this->isAskedForWords
+            && ! $this->isCovered
+            && ! $this->isFollowed
+            && TurnReply::saysNothingNew((string) $call->closingWords())
+            && $this->isReplyRequired()
+            && $this->hasTakenMessage()
+            && (! $this->worksElsewhere() || $this->isRepliedToWith($call))
+            && ! $this->hasWrittenWords();
+    }
+
+    /**
+     * Whether the running turn wrote words that can be the answer.
+     */
+    private function hasWrittenWords(): bool
+    {
+        return $this->walked->openRunOf($this->actorId)
+            ->filter(fn (DriverRunContract $open): bool => $this->texts->textsOf($open->origin()) !== [])
+            ->isDefined();
     }
 
     /**
@@ -238,6 +348,18 @@ final class ReplyToMessageState extends OwedReplyState
     private function noteNamed(): array
     {
         $this->isNamed = ! $this->isOwedToUser();
+
+        return [];
+    }
+
+    /**
+     * Notes that the agent was asked for its answer in words.
+     *
+     * @return list<never>
+     */
+    private function noteAskedForWords(): array
+    {
+        $this->isAskedForWords = true;
 
         return [];
     }

@@ -16,7 +16,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 use tokio::io::AsyncWriteExt;
 use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::Semaphore;
@@ -24,7 +24,7 @@ use tokio::time::timeout;
 
 use grants::{Grants, Read};
 use request::{Input, Request};
-use ticket::{Binding, Tickets, digest};
+use ticket::{Binding, TOKEN_LENGTH, Tickets, digest};
 use usage::{Admission, Reservation, Usage};
 
 struct Viewer {
@@ -35,6 +35,8 @@ struct Viewer {
     usage: Arc<Mutex<Usage>>,
     requests: Semaphore,
     sends: Semaphore,
+    crowded: Semaphore,
+    places: RefCell<HashMap<String, usize>>,
 }
 
 #[derive(Default)]
@@ -72,8 +74,38 @@ impl Failures {
     }
 }
 
+/// How many sends one release has at a time.
+const RELEASE_SENDS: usize = 8;
+
+/// How long one transfer takes at most.
+const LONGEST_TRANSFER: Duration = Duration::from_secs(5 * 60);
+
+/// What an admitted request is sent: what an open shows, which gets its ticket on the way out, or a screen.
+enum Content {
+    Open(Map<String, Value>),
+    Screen { body: Vec<u8>, digest: String },
+}
+
+/// One of the sends of a release, given back when it is dropped.
+struct Place<'viewer> {
+    places: &'viewer RefCell<HashMap<String, usize>>,
+    release: String,
+}
+
+impl Drop for Place<'_> {
+    fn drop(&mut self) {
+        let mut places = self.places.borrow_mut();
+        if let Some(taken) = places.get_mut(&self.release) {
+            *taken -= 1;
+            if *taken == 0 {
+                places.remove(&self.release);
+            }
+        }
+    }
+}
+
 enum Answer {
-    Content { binding: Binding, body: Vec<u8>, digest: Option<String> },
+    Content { binding: Binding, content: Content },
     Missing,
     Unavailable,
     Limited(u64),
@@ -109,6 +141,8 @@ async fn run() -> io::Result<()> {
         )?)),
         requests: Semaphore::new(96),
         sends: Semaphore::new(32),
+        crowded: Semaphore::new(1),
+        places: RefCell::default(),
     });
     let path = setting("VIEWER_SOCKET")?;
     match std::fs::remove_file(&path) {
@@ -147,7 +181,7 @@ impl Viewer {
             None
         };
         match self.answer(request).await {
-            Answer::Content { binding, body, digest } => self.send(socket, binding, &body, digest).await,
+            Answer::Content { binding, content } => self.send(socket, binding, content).await,
             answer => reply(socket, answer).await,
         }
     }
@@ -164,9 +198,7 @@ impl Viewer {
             }
             Input::Open { secret, position } => {
                 let now = seconds();
-                if !self.failures.borrow_mut().admit(now, request.client) {
-                    return Answer::Limited(60 - now % 60);
-                }
+                let within = self.failures.borrow_mut().admit(now, request.client);
                 let mut binding = Binding {
                     origin: request.origin,
                     door: request.door,
@@ -175,30 +207,25 @@ impl Viewer {
                     release: String::new(),
                     position,
                 };
-                let grant = self.grants.read(&binding, Read::Open).await;
-                if !matches!(grant, Ok(None)) {
+                let grant = {
+                    // Over the limit one lookup runs at a time, and only a wrong link is told to wait.
+                    let _turn = if within { None } else { self.crowded.acquire().await.ok() };
+                    self.grants.read(&binding, Read::Open).await
+                };
+                if within && !matches!(grant, Ok(None)) {
                     self.failures.borrow_mut().refund(now, request.client);
                 }
                 match grant {
                     Ok(Some(grant)) => {
                         binding.generation = grant.generation;
                         binding.release = grant.release.clone();
-                        let Some(mut display) =
-                            grant.display.and_then(|json| serde_json::from_str::<Value>(&json).ok())
-                        else {
-                            return Answer::Unavailable;
-                        };
-                        let Some(display) = display.as_object_mut() else { return Answer::Unavailable };
-                        let Ok(Some(ticket)) = self.tickets.borrow_mut().issue(Instant::now(), binding.clone()) else {
-                            return Answer::Unavailable;
-                        };
-                        display.insert("ticket".into(), Value::String(ticket));
-                        match serde_json::to_vec(display) {
-                            Ok(body) if body.len() <= 128 * 1024 => Answer::Content { binding, body, digest: None },
-                            _ => Answer::Unavailable,
+                        match grant.display.and_then(|json| serde_json::from_str(&json).ok()) {
+                            Some(display) => Answer::Content { binding, content: Content::Open(display) },
+                            None => Answer::Unavailable,
                         }
                     }
-                    Ok(None) => Answer::Missing,
+                    Ok(None) if within => Answer::Missing,
+                    Ok(None) => Answer::Limited(60 - now % 60),
                     Err(_) => Answer::Unavailable,
                 }
             }
@@ -221,18 +248,20 @@ impl Viewer {
                 let task =
                     tokio::task::spawn_blocking(move || copy::read(&root, &release, position, length, &expected));
                 let Ok(Ok(body)) = task.await else { return Answer::Missing };
-                Answer::Content { binding, body, digest: Some(grant.digest) }
+                Answer::Content { binding, content: Content::Screen { body, digest: grant.digest } }
             }
         }
     }
 
-    async fn send(
-        &self,
-        socket: &mut UnixStream,
-        binding: Binding,
-        body: &[u8],
-        expected: Option<String>,
-    ) -> io::Result<()> {
+    async fn send(&self, socket: &mut UnixStream, binding: Binding, content: Content) -> io::Result<()> {
+        let (mut body, expected, mut display) = match content {
+            // Room is reserved for the reply as long as it is with its ticket.
+            Content::Open(mut display) => (with_ticket(&mut display, "0".repeat(TOKEN_LENGTH))?, None, Some(display)),
+            Content::Screen { body, digest } => (body, Some(digest), None),
+        };
+        if display.is_some() && body.len() > 128 * 1024 {
+            return reply(socket, Answer::Unavailable).await;
+        }
         let _open = if expected.is_none() {
             match timeout(Duration::from_secs(1), self.sends.acquire()).await {
                 Ok(Ok(slot)) => Some(slot),
@@ -241,13 +270,13 @@ impl Viewer {
         } else {
             None
         };
-        let reservation = match self.reserve(binding.release.clone(), body.len() as u64).await {
+        let reservation = match self.reserve(&binding, body.len() as u64).await {
             Ok(Admission::Reserved(reservation)) => reservation,
             Ok(Admission::Limited(retry)) => return reply(socket, Answer::Limited(retry)).await,
             Err(_) => return reply(socket, Answer::Unavailable).await,
         };
         let check = if expected.is_some() { Read::Screen } else { Read::ConfirmOpen };
-        let refusal = match self.grants.read(&binding, check).await {
+        let mut refusal = match self.grants.read(&binding, check).await {
             Ok(Some(grant))
                 if expected.is_none_or(|digest| grant.length == body.len() as u64 && grant.digest == digest) =>
             {
@@ -256,17 +285,38 @@ impl Viewer {
             Ok(_) => Some(Answer::Missing),
             Err(_) => Some(Answer::Unavailable),
         };
+        if let (None, Some(display)) = (&refusal, display.as_mut()) {
+            let ticket = self.tickets.borrow_mut().issue(Instant::now(), binding);
+            match ticket {
+                Ok(Some(ticket)) => body = with_ticket(display, ticket)?,
+                Ok(None) => refusal = Some(Answer::Limited(30)),
+                Err(_) => refusal = Some(Answer::Unavailable),
+            }
+        }
         if let Some(answer) = refusal {
             self.settle(reservation, 0).await?;
             return reply(socket, answer).await;
         }
-        self.write_reserved(socket, body, reservation).await
+        self.write_reserved(socket, &body, reservation).await
     }
 
-    async fn reserve(&self, release: String, length: u64) -> io::Result<Admission> {
+    /// Takes one of the sends of the release, if one is free.
+    fn place(&self, release: &str) -> Option<Place<'_>> {
+        let mut places = self.places.borrow_mut();
+        let taken = places.entry(release.to_owned()).or_default();
+        if *taken >= RELEASE_SENDS {
+            return None;
+        }
+        *taken += 1;
+        Some(Place { places: &self.places, release: release.to_owned() })
+    }
+
+    async fn reserve(&self, binding: &Binding, length: u64) -> io::Result<Admission> {
         let usage = Arc::clone(&self.usage);
+        let release = binding.release.clone();
+        let door = binding.door.clone();
         tokio::task::spawn_blocking(move || {
-            usage.lock().map_err(|_| io::ErrorKind::Other)?.reserve(seconds(), &release, length)
+            usage.lock().map_err(|_| io::ErrorKind::Other)?.reserve(seconds(), &release, &door, length)
         })
         .await
         .map_err(io::Error::other)?
@@ -280,8 +330,12 @@ impl Viewer {
     }
 
     async fn write_reserved(&self, socket: &mut UnixStream, body: &[u8], reservation: Reservation) -> io::Result<()> {
+        let Some(_place) = self.place(reservation.release()) else {
+            self.settle(reservation, 0).await?;
+            return reply(socket, Answer::Limited(1)).await;
+        };
         let mut written = 0;
-        let result = async {
+        let transfer = async {
             write_head(socket, "200 OK", body.len(), None).await?;
             while let Some(remaining) = body.get(written..).filter(|bytes| !bytes.is_empty()) {
                 let size = timeout(Duration::from_secs(30), socket.write(remaining)).await??;
@@ -290,14 +344,20 @@ impl Viewer {
                 }
                 written += size;
             }
-            Ok(())
-        }
-        .await;
+            Ok::<_, io::Error>(())
+        };
+        let result = timeout(LONGEST_TRANSFER, transfer).await.unwrap_or_else(|late| Err(late.into()));
         if written < body.len() {
             self.settle(reservation, written as u64).await?;
         }
         result
     }
+}
+
+/// The reply of an open with the ticket in it.
+fn with_ticket(display: &mut Map<String, Value>, ticket: String) -> io::Result<Vec<u8>> {
+    display.insert("ticket".into(), Value::String(ticket));
+    serde_json::to_vec(display).map_err(io::Error::other)
 }
 
 async fn reply(socket: &mut UnixStream, answer: Answer) -> io::Result<()> {
@@ -325,4 +385,294 @@ fn number(name: &str) -> io::Result<u64> {
 
 fn seconds() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::AsyncReadExt;
+    use tokio::task::LocalSet;
+
+    const RELEASE: &str = "01abcdefghjkmnpqrstvwxyz01";
+
+    const REQUESTS: u64 = 20_000;
+
+    fn viewer(folder: &std::path::Path, bytes: u64) -> io::Result<Viewer> {
+        std::fs::create_dir(folder)?;
+        std::fs::write(folder.join("totals"), b"{}")?;
+        Ok(Viewer {
+            grants: Grants::new(&folder.to_string_lossy(), "journal", "password", "build".into()),
+            tickets: RefCell::default(),
+            failures: RefCell::default(),
+            copy_root: folder.to_owned(),
+            usage: Arc::new(Mutex::new(Usage::new(folder.to_owned(), 0, 30 * 24 * 3600, REQUESTS, bytes)?)),
+            requests: Semaphore::new(96),
+            sends: Semaphore::new(32),
+            crowded: Semaphore::new(1),
+            places: RefCell::default(),
+        })
+    }
+
+    async fn status_of_a_send(viewer: &Viewer, door: &str, length: usize) -> io::Result<String> {
+        let (mut client, mut socket) = UnixStream::pair()?;
+        let binding = Binding {
+            origin: "https://journal.example".into(),
+            door: door.into(),
+            link: digest(b"link"),
+            generation: 1,
+            release: "01abcdefghjkmnpqrstvwxyz01".into(),
+            position: 1,
+        };
+        let content = Content::Screen { body: vec![0; length], digest: digest(b"screen") };
+        viewer.send(&mut socket, binding, content).await?;
+        drop(socket);
+        let mut answer = String::new();
+        client.read_to_string(&mut answer).await?;
+        Ok(answer.lines().next().unwrap_or_default().to_owned())
+    }
+
+    fn open(secret: &str) -> Request {
+        Request {
+            origin: "https://journal.example".into(),
+            door: "tunnel".into(),
+            client: None,
+            input: Input::Open { secret: secret.into(), position: 1 },
+        }
+    }
+
+    fn wrong() -> Request {
+        Request { input: Input::InvalidOpen, ..open("") }
+    }
+
+    #[tokio::test]
+    async fn the_budget_of_a_period_counts_for_the_tunnel_alone_and_a_release_gets_a_quarter() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder, 1000)?;
+
+        assert_eq!(status_of_a_send(&viewer, "direct", 2000).await?, "HTTP/1.1 503 Service Unavailable");
+        assert_eq!(status_of_a_send(&viewer, "tunnel", 300).await?, "HTTP/1.1 429 Too Many Requests");
+        assert_eq!(status_of_a_send(&viewer, "tunnel", 250).await?, "HTTP/1.1 503 Service Unavailable");
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test]
+    async fn a_link_is_looked_up_however_many_wrong_ones_came_before() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder, 1000)?;
+
+        for _ in 0..60 {
+            assert!(matches!(viewer.answer(wrong()).await, Answer::Missing));
+        }
+
+        assert!(matches!(viewer.answer(wrong()).await, Answer::Limited(_)));
+        assert!(matches!(viewer.answer(open(&ticket::random()?)).await, Answer::Unavailable));
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    /// Answers as the database does for one link with one screen of five bytes.
+    async fn database(folder: &std::path::Path) -> io::Result<()> {
+        let listener = UnixListener::bind(folder.join(".s.PGSQL.5432"))?;
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                tokio::spawn(queries(socket));
+            }
+        });
+        Ok(())
+    }
+
+    async fn queries(mut socket: UnixStream) -> io::Result<()> {
+        let length = socket.read_i32().await?;
+        socket.read_exact(&mut vec![0; length as usize - 4]).await?;
+        message(&mut socket, b'R', &0_i32.to_be_bytes()).await?;
+        message(&mut socket, b'Z', b"I").await?;
+        loop {
+            let tag = socket.read_u8().await?;
+            let length = socket.read_i32().await?;
+            socket.read_exact(&mut vec![0; length as usize - 4]).await?;
+            match tag {
+                b'P' => message(&mut socket, b'1', &[]).await?,
+                b'D' => {
+                    let mut parameters = 7_i16.to_be_bytes().to_vec();
+                    for kind in [25_i32, 25, 25, 23, 25, 20, 25] {
+                        parameters.extend(kind.to_be_bytes());
+                    }
+                    message(&mut socket, b't', &parameters).await?;
+                    let mut columns = 5_i16.to_be_bytes().to_vec();
+                    for (name, kind) in
+                        [("release_id", 25_i32), ("generation", 20), ("length", 20), ("digest", 25), ("display", 25)]
+                    {
+                        columns.extend(name.as_bytes());
+                        columns.extend([0; 7]);
+                        columns.extend(kind.to_be_bytes());
+                        columns.extend([255; 6]);
+                        columns.extend([0; 2]);
+                    }
+                    message(&mut socket, b'T', &columns).await?;
+                }
+                b'B' => message(&mut socket, b'2', &[]).await?,
+                b'E' => {
+                    let hash = digest(b"hello");
+                    let values: [&[u8]; 5] = [
+                        RELEASE.as_bytes(),
+                        &1_i64.to_be_bytes(),
+                        &5_i64.to_be_bytes(),
+                        hash.as_bytes(),
+                        br#"{"title":"Orders"}"#,
+                    ];
+                    let mut row = 5_i16.to_be_bytes().to_vec();
+                    for value in values {
+                        row.extend((value.len() as i32).to_be_bytes());
+                        row.extend(value);
+                    }
+                    message(&mut socket, b'D', &row).await?;
+                    message(&mut socket, b'C', b"SELECT 1\0").await?;
+                }
+                b'C' => message(&mut socket, b'3', &[]).await?,
+                b'S' => message(&mut socket, b'Z', b"I").await?,
+                _ => return Ok(()),
+            }
+        }
+    }
+
+    async fn message(socket: &mut UnixStream, tag: u8, body: &[u8]) -> io::Result<()> {
+        socket.write_u8(tag).await?;
+        socket.write_i32(body.len() as i32 + 4).await?;
+        socket.write_all(body).await
+    }
+
+    async fn answer_to(
+        viewer: &Viewer,
+        path: &str,
+        mode: &str,
+        destination: &str,
+        kind: &str,
+        body: &str,
+    ) -> io::Result<String> {
+        let (mut client, mut socket) = UnixStream::pair()?;
+        let request = format!(
+            "POST /view/{path} HTTP/1.1\r\nJournal-View-Host: journal.example\r\nJournal-View-Door: tunnel\r\n\
+             Journal-View-Open: 1\r\nOrigin: null\r\nSec-Fetch-Site: same-origin\r\nSec-Fetch-Mode: {mode}\r\n\
+             Sec-Fetch-Dest: {destination}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len(),
+        );
+        client.write_all(request.as_bytes()).await?;
+        viewer.serve(&mut socket).await?;
+        drop(socket);
+        let mut answer = String::new();
+        client.read_to_string(&mut answer).await?;
+        Ok(answer)
+    }
+
+    async fn answer_to_an_open(viewer: &Viewer) -> io::Result<String> {
+        let body = format!(r#"{{"secret":"{}","position":1}}"#, ticket::random()?);
+        answer_to(viewer, "open", "same-origin", "empty", "application/json", &body).await
+    }
+
+    #[tokio::test]
+    async fn a_link_over_its_limit_is_given_no_ticket() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder, 100)?;
+        database(&folder).await?;
+
+        assert!(answer_to_an_open(&viewer).await?.starts_with("HTTP/1.1 429"));
+        assert_eq!(viewer.tickets.borrow().held(), 0);
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test]
+    async fn an_admitted_link_gets_a_ticket_that_shows_its_screen_once() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder, 1_000_000)?;
+        std::fs::create_dir(folder.join(RELEASE))?;
+        std::fs::write(folder.join(RELEASE).join("1"), "hello")?;
+        database(&folder).await?;
+
+        let open = answer_to_an_open(&viewer).await?;
+        let (_, json) = open.split_once("\r\n\r\n").ok_or(io::ErrorKind::InvalidData)?;
+        let display: Value = serde_json::from_str(json)?;
+        let form = format!("ticket={}", display.get("ticket").and_then(Value::as_str).unwrap_or_default());
+        let kind = "application/x-www-form-urlencoded";
+
+        assert_eq!(display.get("title").and_then(Value::as_str), Some("Orders"));
+        assert!(answer_to(&viewer, "screen", "navigate", "iframe", kind, &form).await?.ends_with("\r\n\r\nhello"));
+        assert!(answer_to(&viewer, "screen", "navigate", "iframe", kind, &form).await?.starts_with("HTTP/1.1 404"));
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    async fn room_for(viewer: &Viewer, release: &str, length: usize) -> io::Result<Reservation> {
+        let binding = Binding {
+            origin: "https://journal.example".into(),
+            door: "direct".into(),
+            link: digest(b"link"),
+            generation: 1,
+            release: release.into(),
+            position: 1,
+        };
+        match viewer.reserve(&binding, length as u64).await? {
+            Admission::Reserved(reservation) => Ok(reservation),
+            Admission::Limited(_) => Err(io::Error::other("no room")),
+        }
+    }
+
+    /// Begins sending a large screen to a reader who takes only the status.
+    async fn status_of_a_started_send(viewer: &Rc<Viewer>, release: &str) -> io::Result<(String, UnixStream)> {
+        let body = vec![0; 4 * 1024 * 1024];
+        let reservation = room_for(viewer, release, body.len()).await?;
+        let (mut client, mut socket) = UnixStream::pair()?;
+        let viewer = Rc::clone(viewer);
+        tokio::task::spawn_local(async move { viewer.write_reserved(&mut socket, &body, reservation).await });
+        let mut status = [0; 12];
+        client.read_exact(&mut status).await?;
+        Ok((String::from_utf8_lossy(&status).into_owned(), client))
+    }
+
+    #[tokio::test]
+    async fn one_release_has_at_most_eight_sends() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = Rc::new(viewer(&folder, 1000)?);
+
+        LocalSet::new()
+            .run_until(async {
+                let mut readers = Vec::new();
+                for _ in 0..8 {
+                    readers.push(status_of_a_started_send(&viewer, RELEASE).await?);
+                }
+                assert_eq!(status_of_a_started_send(&viewer, RELEASE).await?.0, "HTTP/1.1 429");
+                let other = "01abcdefghjkmnpqrstvwxyz02";
+                assert_eq!(status_of_a_started_send(&viewer, other).await?.0, "HTTP/1.1 200");
+                Ok::<_, io::Error>(())
+            })
+            .await?;
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_transfer_ends_after_five_minutes() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder, 1000)?;
+        let body = vec![0; 16 * 1024 * 1024];
+        let reservation = room_for(&viewer, RELEASE, body.len()).await?;
+        let (client, mut socket) = UnixStream::pair()?;
+        // Takes what is there every twenty seconds, so the transfer never stands still.
+        tokio::spawn(async move {
+            let mut taken = vec![0; 64 * 1024];
+            loop {
+                tokio::time::sleep(Duration::from_secs(20)).await;
+                while client.try_read(&mut taken).is_ok_and(|size| size > 0) {}
+            }
+        });
+
+        let started = tokio::time::Instant::now();
+        let sent = viewer.write_reserved(&mut socket, &body, reservation).await;
+
+        assert!(sent.is_err());
+        assert_eq!(started.elapsed().as_secs(), 300);
+
+        std::fs::remove_dir_all(folder)
+    }
 }

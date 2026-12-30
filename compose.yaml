@@ -174,7 +174,6 @@ services:
         # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
         environment:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
-            JOURNAL_ARTIFACT_VIEWER: ${JOURNAL_ARTIFACT_VIEWER:-off}
             JOURNAL_ARTIFACT_HTTPS_PROXY: ${JOURNAL_ARTIFACT_HTTPS_PROXY:-192.0.2.1}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
             JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
@@ -669,7 +668,8 @@ services:
     # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
     long:
         <<: *queue
-        networks: *with-hooks
+        # It fetches the program for machines, which the service of the connections checks and keeps.
+        networks: *with-connections
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -703,6 +703,9 @@ services:
             - credentials-socket:/run/journal-credentials
             # What a still writer's container reads and writes, at the path the agent daemon knows it by.
             - artifact-work-data:/srv/journal/artifact-work
+            # The program for machines, which the service of the connections keeps and this worker checks and sends.
+            - machine-data:/srv/journal/machine-data:ro
+            - connections-keys:/run/connections:ro
         stop_grace_period: 1890s
         healthcheck:
             test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]

@@ -1,6 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, toRef, watch } from "vue";
 import { newBrowserKey } from "@shared/browserKey";
+import { passesByItself, SEND_AGAIN_PAUSES, sendAfterPause, wasAway } from "@shared/sendAgain";
 import { translate } from "@shared/translate";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
@@ -52,11 +53,9 @@ type SendQueueOptions = {
     onSend: () => void;
 };
 
-const SERVER_FAULT = 500;
-const RETRY_DELAYS = [1000, 3000, 8000];
 const TOO_LARGE = 413;
 
-/** How long files may take to send, in milliseconds, before they are no longer sent again without a word. */
+/** How long files may take to send, in milliseconds, before only a journal that was away has them sent again. */
 const LONG_SEND = 5000;
 const FILES_GONE_REASON = translate("chat.frontend.exports.conversation.files_gone");
 const FILES_LOST_REASON = translate("chat.frontend.exports.conversation.files_lost");
@@ -92,6 +91,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     const lostKeys = shallowReactive(new Set<string>());
     const losesUnsent = computed(() => lostKeys.size > 0);
     const isUploading = ref(false);
+    const isSendingAgain = ref(false);
     const isProcessing = computed(() => form.processing);
     const sentPercentage = computed(() => form.progress?.percentage ?? null);
     const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
@@ -99,7 +99,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     let givenBody = "";
     let sentEntryId: string | null = null;
     let isAwaited = false;
-    let retryTimer: number | null = null;
+    let isPausing = false;
     let isClosed = false;
 
     openQueues.set(chatKey(), addRefused);
@@ -116,7 +116,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         isClosed = true;
         leaveQueue(chatKey());
 
-        if (retryTimer !== null) [sending, ...waiting.value].forEach((message) => leftBehind.add(message!.key));
+        if (isPausing) [sending, ...waiting.value].forEach((message) => leftBehind.add(message!.key));
     });
 
     function moveQueue(opened: string, left: string): void {
@@ -337,25 +337,28 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
             onHttpException: (response: { status: number }) => {
                 status = response.status;
 
-                if (response.status < SERVER_FAULT) {
+                if (!passesByItself(response.status)) {
                     isSettled = true;
                     refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
                 }
 
                 return false;
             },
+            // The queue sends it again, so a press that did not arrive shows no toast.
+            onNetworkError: () => false,
             onFinish: () => {
                 uploading.delete(sent.key);
                 isUploading.value = false;
 
                 const duration = Date.now() - startedAt;
-                const hasLongFiles = sent.files.length > 0 && duration >= LONG_SEND;
+                const hasLongFiles = sent.files.length > 0 && duration >= LONG_SEND && !wasAway(status);
 
-                if (!isSettled && !hasLongFiles && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
+                if (!isSettled && !hasLongFiles && attempt < SEND_AGAIN_PAUSES.length) return sendLater(sent, attempt);
 
                 const last = lastWordsOf(sent);
 
                 isAwaited = false;
+                isSendingAgain.value = false;
 
                 if (hasArrived && last.body !== sent.body) return sendChanged(last);
                 if (hasArrived) forget(sent);
@@ -376,7 +379,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         sending = sent;
         givenBody = sent.body;
         isAwaited = true;
-        retryTimer = null;
+        isPausing = false;
 
         if (sentEntryId !== null) return showOnItsWay(sent);
 
@@ -389,10 +392,12 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     }
 
     function sendLater(sent: SentMessage, attempt: number): void {
-        retryTimer = window.setTimeout(() => {
+        isPausing = true;
+        isSendingAgain.value = true;
+        sendAfterPause(attempt, () => {
             if (isBeingChanged(sent.key)) sendLater(sent, attempt);
             else sendMessage(lastWordsOf(sent), attempt + 1);
-        }, RETRY_DELAYS[attempt]);
+        });
     }
 
     function isBeingChanged(key: string): boolean {
@@ -456,6 +461,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         waitingHere,
         losesUnsent,
         isUploading,
+        isSendingAgain,
         isProcessing,
         sentPercentage,
         send,

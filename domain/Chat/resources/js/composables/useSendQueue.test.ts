@@ -10,12 +10,27 @@ type Submission = {
         onError: (errors: Record<string, string>) => void;
         onFinish: () => void;
         onHttpException: (response: { status: number }) => void;
+        onNetworkError: () => unknown;
     };
 };
 
 const submissions: Submission[] = [];
 const reports: Record<string, unknown>[] = [];
 
+/** Who waits for the live connection to come back. */
+const followers = new Set<(status: string) => void>();
+
+vi.mock("@shared/echo", () => ({
+    journalEcho: () => ({
+        connector: {
+            onConnectionChange: (follower: (status: string) => void) => {
+                followers.add(follower);
+
+                return () => followers.delete(follower);
+            },
+        },
+    }),
+}));
 vi.mock("@shared/fileStorage", async () => (await import("@shared/testing/memoryFiles")).memoryFiles);
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {} }),
@@ -55,6 +70,7 @@ enableAutoUnmount(afterEach);
 beforeEach(() => {
     submissions.length = 0;
     reports.length = 0;
+    followers.clear();
     openChat.value = chat;
     editingKey = null;
     memoryFiles.kept.clear();
@@ -115,30 +131,103 @@ it("shows a message at once, and sends it as it reads then once the stop before 
     expect(submissions).toMatchObject([{ values: { body: "Go on" } }]);
 });
 
-it("retries an unanswered send with the same values and refuses it only after the last attempt", () => {
+it("sends an unanswered message again five times with growing pauses, and only then says it was not sent", () => {
     vi.useFakeTimers();
     const queue = openQueue();
     queue.body.value = "Hello";
     queue.send(null, (send) => send());
 
-    for (const delay of [1000, 3000, 8000]) {
+    for (const pause of [1000, 3000, 8000, 20000, 45000]) {
         const requestCount = submissions.length;
         submissions.at(-1)?.options.onFinish();
+        expect(queue.isSendingAgain.value).toBe(true);
+        expect(queue.pendingHere.value?.body).toBe("Hello");
         expect(queue.refusedHere.value).toHaveLength(0);
 
-        vi.advanceTimersByTime(delay - 1);
+        vi.advanceTimersByTime(pause - 1);
         expect(submissions).toHaveLength(requestCount);
 
         vi.advanceTimersByTime(1);
         expect(submissions).toHaveLength(requestCount + 1);
     }
 
-    expect(submissions.map(({ values }) => values)).toEqual(Array(4).fill(submissions[0].values));
-    submissions[3].options.onFinish();
+    expect(submissions.map(({ values }) => values)).toEqual(Array(6).fill(submissions[0].values));
+    submissions[5].options.onFinish();
+    vi.advanceTimersByTime(600_000);
 
+    expect(submissions).toHaveLength(6);
+    expect(queue.isSendingAgain.value).toBe(false);
     expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Hello" }, reason: null }]);
     // A page that is loaded anew shows it as refused again, and sends nothing by itself.
     expect(unsentMessages(chat)).toMatchObject([{ body: "Hello", refusal: { reason: null } }]);
+});
+
+it.each([
+    ["the network is back", (): boolean => window.dispatchEvent(new Event("online"))],
+    ["the live connection is back", (): void => followers.forEach((follower) => follower("connected"))],
+])("sends again at once when %s, and once only", (_, comeBack) => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.body.value = "Hello";
+    queue.send(null, (send) => send());
+    submissions[0].options.onFinish();
+
+    comeBack();
+    comeBack();
+    vi.advanceTimersByTime(60_000);
+
+    expect(submissions).toHaveLength(2);
+    expect(followers.size).toBe(0);
+});
+
+it.each([403, 404, 413, 422])("never sends again what the journal answers with %i", (status) => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.body.value = "Hello";
+    queue.send(null, (send) => send());
+
+    submissions[0].options.onHttpException({ status });
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(600_000);
+
+    expect(submissions).toHaveLength(1);
+    expect(queue.refusedHere.value).toHaveLength(1);
+});
+
+it.each([408, 429, 502, 503, 504])("sends again what is answered with %i", (status) => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.body.value = "Hello";
+    queue.send(null, (send) => send());
+
+    submissions[0].options.onHttpException({ status });
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(1000);
+
+    expect(submissions).toHaveLength(2);
+    expect(queue.refusedHere.value).toHaveLength(0);
+});
+
+it("sends files that took long again when the journal was away", () => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.files.value = [new File(["12345"], "film.mov")];
+    queue.send(null, (send) => send());
+
+    vi.advanceTimersByTime(40_000);
+    submissions[0].options.onHttpException({ status: 503 });
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(1000);
+
+    expect(submissions).toHaveLength(2);
+});
+
+it("keeps a press that did not arrive to itself, as it sends it again", () => {
+    const queue = openQueue();
+    queue.body.value = "Hello";
+    queue.send(null, (send) => send());
+
+    expect(submissions[0].options.onNetworkError()).toBe(false);
 });
 
 it("does not send files again that took long, and keeps them with the message for Try again", () => {
@@ -333,7 +422,7 @@ it("shows a refused message only in the chat it was written in", async () => {
     queue.body.value = "Never arrives";
     queue.send(null, (send) => send());
 
-    for (const delay of [1000, 3000, 8000, 0]) {
+    for (const delay of [1000, 3000, 8000, 20000, 45000, 0]) {
         submissions.at(-1)?.options.onFinish();
         vi.advanceTimersByTime(delay);
     }

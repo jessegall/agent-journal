@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Throwable;
 
 /**
  * A request from or about a machine that the journal cannot accept.
@@ -52,19 +53,19 @@ final class MachineRefused extends DomainRefusal
     }
 
     /**
-     * The journal has no program whose seal holds, so it offers no line.
-     */
-    public static function programMissing(): self
-    {
-        return new self('program_missing', __('machines.program_missing'), 'machine');
-    }
-
-    /**
      * Neither the https address nor the own network leads to the journal.
      */
     public static function noDoor(): self
     {
         return new self('no_door', __('machines.no_door'), 'machine');
+    }
+
+    /**
+     * The own network has no address for a line yet.
+     */
+    public static function noAddress(Throwable $starting): self
+    {
+        return new self('no_address', $starting->getMessage(), 'machine', $starting);
     }
 
     /**

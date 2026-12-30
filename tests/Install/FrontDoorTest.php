@@ -40,6 +40,134 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertContains('Authorization', $viewer['headers']['request']['delete']);
     }
 
+    #[TestWith([54700])]
+    #[TestWith([54707])]
+    #[TestWith([54443])]
+    public function test_the_viewer_is_told_the_address_of_the_visitor_behind_a_proxy(int $port): void
+    {
+        $viewer = $this->proxyTo(self::CUSTOM_SERVER, $port, 'unix//run/artifact-viewer/viewer.sock');
+
+        $this->assertSame(['{http.vars.client_ip}'], $viewer['headers']['request']['set']['Journal-View-Client']);
+    }
+
+    public function test_the_viewer_gets_a_request_once_all_of_it_came_in(): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
+
+        try {
+            $client = stream_socket_client("tcp://{$address}");
+
+            $this->assertIsResource($client);
+
+            fwrite($client, "POST /view/screen HTTP/1.1\r\nHost: journal.example\r\nOrigin: null\r\n"
+                ."Sec-Fetch-Site: same-origin\r\nSec-Fetch-Mode: navigate\r\nSec-Fetch-Dest: iframe\r\n"
+                ."Content-Length: 14\r\nConnection: close\r\n\r\n");
+
+            $this->assertFalse(@stream_socket_accept($server, 1));
+
+            fwrite($client, 'ticket=fixture');
+
+            $viewer = stream_socket_accept($server, 3);
+
+            $this->assertIsResource($viewer, $caddy->getErrorOutput());
+
+            fclose($viewer);
+            fclose($client);
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
+    #[TestWith([self::CLUSTER, 54707])]
+    #[TestWith([self::CLUSTER, 54708])]
+    #[TestWith([self::CUSTOM_SERVER, 54700])]
+    #[TestWith([self::CUSTOM_SERVER, 54707])]
+    #[TestWith([self::CUSTOM_SERVER, 54443])]
+    public function test_the_app_is_asked_about_no_view_however_large_it_says_it_is(string $file, int $port): void
+    {
+        $https = ['X-Forwarded-Proto' => 'https'];
+        $large = [...$https, 'Content-Length' => '20000000'];
+        $small = $this->answerOf($file, $port, 'POST', '/view/open', $https);
+
+        $this->assertSame($small, $this->answerOf($file, $port, 'POST', '/view/open', $large));
+    }
+
+    #[TestWith([self::CLUSTER, 54707])]
+    #[TestWith([self::CLUSTER, 54708])]
+    #[TestWith([self::CUSTOM_SERVER, 54700])]
+    #[TestWith([self::CUSTOM_SERVER, 54707])]
+    #[TestWith([self::CUSTOM_SERVER, 54443])]
+    public function test_an_address_that_begins_as_a_view_stays_at_the_front_door(string $file, int $port): void
+    {
+        $large = ['X-Forwarded-Proto' => 'https', 'Content-Length' => '20000000'];
+
+        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/view#marker', ['X-Forwarded-Proto' => 'https']));
+        $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/view#marker', $large));
+    }
+
+    #[TestWith([self::CUSTOM_SERVER])]
+    #[TestWith([self::CLUSTER])]
+    #[TestWith(['installer/helm/journal/files/ViewerDoorCaddyfile'])]
+    #[TestWith(['installer/helm/journal/files/ViewerLinkCaddyfile'])]
+    public function test_every_front_door_leaves_the_visitor_out_of_its_errors(string $file): void
+    {
+        preg_match_all('/^\s*request>(\w+) delete$/m', File::get(base_path($file)), $left);
+
+        $this->assertSame(['uri', 'headers', 'remote_ip', 'remote_port', 'client_ip', 'host'], $left[1]);
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, ['(no_worker)', '(machine_tunnel)', '(visitors)']])]
+    #[TestWith([
+        self::CLUSTER,
+        ['(no_worker)', '(forwarded)', '(canonical)', '(app_transport)', '(machine_tunnel)', '(visitors)'],
+    ])]
+    public function test_a_link_opens_at_the_door_of_the_tunnel(string $file, array $snippets): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startTunnelDoor($file, $snippets);
+
+        try {
+            $page = Http::withHeaders(['Host' => 'journal.example'])->get("http://{$address}/view");
+
+            $this->assertSame(200, $page->status(), $caddy->getErrorOutput());
+
+            $answer = $this->answerOfTheViewer($server, $address, 'open', '200 OK', '{}');
+
+            $this->assertStringStartsWith('HTTP/1.1 200', $answer);
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
+    #[TestWith(["429 Too Many Requests\r\nRetry-After: 1"])]
+    #[TestWith(['404 Not Found'])]
+    #[TestWith(['503 Service Unavailable'])]
+    public function test_a_refused_screen_says_to_try_again(string $refusal): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
+
+        try {
+            $screen = $this->answerOfTheViewer($server, $address, 'screen', $refusal, '');
+            $open = $this->answerOfTheViewer($server, $address, 'open', $refusal, '');
+
+            $this->assertStringEndsWith("\r\n\r\nTry again later", $screen);
+            $this->assertStringEndsWith("\r\n\r\n", $open);
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
     public function test_the_fixed_view_page_uses_only_its_own_script_and_style(): void
     {
         $page = File::get(base_path('.docker/web/artifact-view.html'));
@@ -55,36 +183,9 @@ final class FrontDoorTest extends EngineTestCase
 
     public function test_the_viewer_routes_respond_at_the_front_door(): void
     {
-        $listener = stream_socket_server('tcp://127.0.0.1:0');
-
-        $this->assertIsResource($listener);
-
-        $address = (string) stream_socket_get_name($listener, false);
-        $port = Str::afterLast($address, ':');
-
-        fclose($listener);
-
-        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
-        $server = stream_socket_server("unix://{$socket}");
-
-        $this->assertIsResource($server);
-
-        $settings = base_path('tests/Fixtures/Install/ArtifactViewCaddyfile');
-
-        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
-            'VIEWER_TEST_PORT' => $port,
-            'JOURNAL_ARTIFACT_VIEWER' => 'on',
-            'JOURNAL_ARTIFACT_VIEWER_PAGE' => base_path('.docker/web'),
-            'JOURNAL_ARTIFACT_VIEWER_SOCKET' => 'unix/'.$socket,
-        ], timeout: 10);
-
-        $caddy->start();
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
 
         try {
-            $ready = $caddy->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'));
-
-            $this->assertTrue($ready, $caddy->getErrorOutput());
-
             $base = "http://{$address}";
             $host = ['Host' => 'journal.example'];
             $response = Http::withHeaders($host)->get($base.'/view?from=message');
@@ -560,10 +661,174 @@ final class FrontDoorTest extends EngineTestCase
     }
 
     /**
+     * The front door of the viewer alone, with a socket in the place of the viewer.
+     *
+     * @return array{Process, resource, string, string}
+     */
+    private function startViewerDoor(): array
+    {
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($listener);
+
+        $address = (string) stream_socket_get_name($listener, false);
+        $port = Str::afterLast($address, ':');
+
+        fclose($listener);
+
+        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
+        $server = stream_socket_server("unix://{$socket}");
+
+        $this->assertIsResource($server);
+
+        $settings = base_path('tests/Fixtures/Install/ArtifactViewCaddyfile');
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'VIEWER_TEST_PORT' => $port,
+            'JOURNAL_ARTIFACT_VIEWER_PAGE' => base_path('.docker/web'),
+            'JOURNAL_ARTIFACT_VIEWER_SOCKET' => 'unix/'.$socket,
+        ], timeout: 10);
+
+        $caddy->start();
+
+        $ready = $caddy->waitUntil(
+            static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+        );
+
+        $this->assertTrue($ready, $caddy->getErrorOutput());
+
+        return [$caddy, $server, $socket, $address];
+    }
+
+    /**
+     * The door of the tunnel of the file as it stands, with a socket in the place of the viewer.
+     *
+     * @param  string  $file
+     * @param  list<string>  $snippets
+     * @return array{Process, resource, string, string}
+     */
+    private function startTunnelDoor(string $file, array $snippets): array
+    {
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($listener);
+
+        $address = (string) stream_socket_get_name($listener, false);
+        $port = Str::afterLast($address, ':');
+
+        fclose($listener);
+
+        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
+        $server = stream_socket_server("unix://{$socket}");
+
+        $this->assertIsResource($server);
+
+        $rules = base_path('.docker/web/ArtifactViewCaddyfile');
+        $alone = $this->doorAlone($file, $snippets, ':54707', $port);
+        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
+
+        File::put($settings, str_replace("auto_https off\n}\n", "auto_https off\n}\nimport {$rules}\n", $alone));
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'JOURNAL_ARTIFACT_VIEWER_PAGE' => base_path('.docker/web'),
+            'JOURNAL_ARTIFACT_VIEWER_SOCKET' => 'unix/'.$socket,
+        ], timeout: 10);
+
+        $caddy->start();
+
+        $ready = $caddy->waitUntil(
+            static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+        );
+
+        File::delete($settings);
+
+        $this->assertTrue($ready, $caddy->getErrorOutput());
+
+        return [$caddy, $server, $socket, $address];
+    }
+
+    /**
+     * What a visitor gets when the viewer answers a post with the status and the body.
+     *
+     * @param  resource  $server
+     * @param  string  $address
+     * @param  string  $path  open or screen
+     * @param  string  $status
+     * @param  string  $body
+     * @return string
+     */
+    private function answerOfTheViewer($server, string $address, string $path, string $status, string $body): string
+    {
+        $isOpen = $path === 'open';
+        $mode = $isOpen ? 'same-origin' : 'navigate';
+        $destination = $isOpen ? 'empty' : 'iframe';
+
+        $client = new Process([
+            'curl', '--silent', '--include', '--max-time', '5',
+            '-H', 'Host: journal.example',
+            '-H', 'Origin: null',
+            '-H', 'Sec-Fetch-Site: same-origin',
+            '-H', "Sec-Fetch-Mode: {$mode}",
+            '-H', "Sec-Fetch-Dest: {$destination}",
+            '-H', 'Journal-View-Open: 1',
+            '--data', 'ticket=fixture',
+            "http://{$address}/view/{$path}",
+        ]);
+
+        $client->start();
+
+        $viewer = stream_socket_accept($server, 3);
+
+        $this->assertIsResource($viewer, $client->getOutput());
+
+        stream_set_timeout($viewer, 3);
+
+        $length = 0;
+
+        while (($line = fgets($viewer)) !== false && $line !== "\r\n") {
+            $length = str_starts_with($line, 'Content-Length:') ? (int) Str::after($line, ':') : $length;
+        }
+
+        fread($viewer, max(1, $length));
+
+        $size = strlen($body);
+
+        fwrite($viewer, "HTTP/1.1 {$status}\r\nContent-Length: {$size}\r\nConnection: close\r\n\r\n{$body}");
+        fclose($viewer);
+
+        $client->wait();
+
+        return $client->getOutput();
+    }
+
+    /**
      * What the file says between the braces of the block with the name.
      */
     private static function blockOf(string $name, string $settings): string
     {
         return Str::match('/^'.preg_quote($name, '/').' \{\n(.+?)^\}/ms', $settings);
+    }
+
+    /**
+     * A settings file with one door of the file alone, at a port of this machine.
+     *
+     * @param  string  $file
+     * @param  list<string>  $snippets
+     * @param  string  $door
+     * @param  string  $port
+     * @return string
+     */
+    private function doorAlone(string $file, array $snippets, string $door, string $port): string
+    {
+        $settings = File::get(base_path($file));
+        $alone = "{\n\torder error first\n\tadmin off\n\tauto_https off\n}\n";
+
+        foreach ($snippets as $snippet) {
+            $alone .= "{$snippet} {\n".self::blockOf($snippet, $settings)."}\n";
+        }
+
+        $within = str_starts_with($door, 'import ') ? "\t{$door}\n" : self::blockOf($door, $settings);
+
+        return "{$alone}http://:{$port} {\n\tbind 127.0.0.1\n{$within}}\n";
     }
 }

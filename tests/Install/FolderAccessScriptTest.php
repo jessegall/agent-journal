@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Options\None;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
 
@@ -53,7 +57,16 @@ final class FolderAccessScriptTest extends EngineTestCase
 
     private const string RESTART = 'compose up -d --no-deps --wait agent-docker';
 
+    /**
+     * The journal command version 4 left on the machine.
+     */
+    private const string VERSION_FOUR = "#!/bin/sh\n# agent-journal: the journal command. It finds the project by its folder.\n";
+
+    private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
     private RecordedDocker|null $docker = null;
+
+    private MockServer|null $mockJournal = null;
 
     /**
      * {@inheritDoc}
@@ -61,6 +74,7 @@ final class FolderAccessScriptTest extends EngineTestCase
     #[Override]
     protected function tearDown(): void
     {
+        $this->mockJournal?->stop();
         $this->docker?->stop();
 
         parent::tearDown();
@@ -90,6 +104,68 @@ final class FolderAccessScriptTest extends EngineTestCase
 
         $this->assertStringStartsWith(self::GRANT.' ', $this->file(self::GIVEN));
         $this->assertSame([], $this->requests());
+    }
+
+    public function test_the_yes_to_a_folder_links_it_beside_the_journal_command_of_version_4(): void
+    {
+        $project = $this->installation(['folder-access']);
+        $home = $this->docker()->home;
+
+        $this->linkableMachine($project);
+
+        file_put_contents("{$home}/bin/journal", self::VERSION_FOUR);
+
+        $run = $this->answer('yes', ['JOURNAL_BIN_FOLDER' => "{$home}/bin"]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame("a-key-for-the-test\n", file_get_contents("{$project}/.journal/journal.test/key"));
+        $this->assertFileExists("{$project}/.journal/journal");
+        $this->assertStringContainsString('Journal project launcher', (string) file_get_contents("{$home}/bin/journal"));
+        $this->assertSame(self::VERSION_FOUR, file_get_contents("{$home}/bin/journal-4"));
+        $this->assertStringContainsString("cd '{$project}' && journal claude", $run->output);
+    }
+
+    public function test_a_machine_without_the_command_on_its_path_is_told_the_folders_own_command(): void
+    {
+        $project = $this->installation(['folder-access']);
+        $home = $this->docker()->home;
+
+        $this->linkableMachine($project);
+
+        $run = $this->answer('yes', ['JOURNAL_BIN_FOLDER' => "{$home}/elsewhere"]);
+
+        $this->assertStringContainsString("cd '{$project}' && sh .journal/journal claude", $run->output);
+    }
+
+    public function test_a_folder_that_could_not_be_linked_is_given_and_says_so(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        $this->docker()->respond($this->printerCall(), exit: 1);
+        $this->writeRequest('give '.self::GRANT.' '.$project);
+
+        $run = $this->answer('yes');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString($project, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$project}/.journal/journal");
+        $this->assertStringStartsWith(self::GRANT.' ', $this->file(self::GIVEN));
+    }
+
+    #[TestWith(['no', ''], 'a folder the owner says no to')]
+    #[TestWith(['yes', "JOURNAL_ON_SERVER=yes\n"], 'a folder of a server')]
+    public function test_no_link_script_is_asked_for(string $answer, string $setting): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        file_put_contents($this->folder().'/.env', $setting, FILE_APPEND);
+
+        $this->writeRequest('give '.self::GRANT.' '.$project);
+
+        $run = $this->answer($answer);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertNotContains(implode(' ', $this->printerCall()), $this->docker()->calls());
     }
 
     public function test_a_taken_folder_leaves_the_agents_docker(): void
@@ -339,6 +415,18 @@ final class FolderAccessScriptTest extends EngineTestCase
      */
     private function runScript(string $answer = ''): ShellRun
     {
+        return $this->answer($answer);
+    }
+
+    /**
+     * Runs the script in the installation with the given environment, answering its questions when an answer is given.
+     *
+     * @param  string  $answer
+     * @param  array<string, string>  $environment
+     * @return ShellRun
+     */
+    private function answer(string $answer, array $environment = []): ShellRun
+    {
         $script = $this->docker()->home.'/run.sh';
         $run = 'exec sh '.$this->folder().'/scripts/folder-access.sh';
 
@@ -348,7 +436,59 @@ final class FolderAccessScriptTest extends EngineTestCase
             'HOME' => $this->docker()->home,
             'JOURNAL_SYSTEM_FOLDERS' => '/etc /usr',
             ...$answer === '' ? [] : ['JOURNAL_FOLDER_ANSWERS_AS_INPUT' => 'yes'],
+            ...$environment,
         ]);
+    }
+
+    /**
+     * The call that asks the journal for the link script of the given folder.
+     *
+     * @return list<string>
+     */
+    private function printerCall(): array
+    {
+        return ['compose', 'exec', '-T', 'app', 'php', 'artisan', 'journal:folder-link-script', self::GRANT];
+    }
+
+    /**
+     * Asks for the folder on a machine that has a journal client, against a journal that takes the link script's report,
+     * with the script the journal prints for it.
+     */
+    private function linkableMachine(string $project): void
+    {
+        $home = $this->docker()->home;
+        $client = "{$home}/.local/share/journal";
+
+        mkdir("{$client}/".self::COMMIT, 0777, true);
+        file_put_contents("{$client}/".self::COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        file_put_contents("{$client}/current", self::COMMIT."\n");
+
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $this->mockJournal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+
+        $this->docker()->respond($this->printerCall(), $this->linkScriptFor($project));
+        $this->writeRequest('give '.self::GRANT.' '.$project);
+    }
+
+    /**
+     * The link script the journal gives for a project in the folder, which reports to the mock journal.
+     */
+    private function linkScriptFor(string $project): string
+    {
+        $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
+
+        return $this->app->make(Factory::class)->file($view, [
+            'linkAddress' => $this->mockJournal?->address().'/link',
+            'journalAddress' => 'http://journal.test',
+            'code' => str_repeat('a', 64),
+            'serverNames' => ['journal.test'],
+            'installation' => '01hzzzzzzzzzzzzzzzzzzzzzz1',
+            'journalCommand' => File::get(base_path('domain/Projects/resources/terminal/journal-command.sh')),
+            'repository' => 'file:///nowhere',
+            'branch' => 'version-6',
+            'opensJournal' => false,
+            'commit' => new None(),
+        ])->render();
     }
 
     /**

@@ -42,6 +42,11 @@ return [
     'domain.description' => 'Get notified when work is done or an agent needs you.',
     'domain.title' => 'Notifications',
 
+    // ----------[ Artifact ]----------
+
+    'artifact.shared' => 'Anyone with the link can open “:title”.',
+    'artifact.shared_title' => ':name shared your artifact',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Updates from agents',

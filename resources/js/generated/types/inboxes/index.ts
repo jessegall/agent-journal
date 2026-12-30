@@ -187,6 +187,7 @@ readonly writtenAt: undefined | null,
 readonly bulkId: string | null,
 readonly guarding: undefined,
 readonly writtenForActorId: string | null,
+readonly number: number | null,
 };
 export type MessageReactionData = {
 readonly reaction: Reaction,

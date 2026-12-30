@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Tests\Jobs;
 
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Enums\MachineProgramState;
+use Domain\Machines\Exceptions\ProgramServiceRefused;
 use Domain\Machines\Jobs\FetchProgram;
 use Domain\Machines\Jobs\SendProgram;
+use Domain\Machines\Jobs\TellConnections;
+use Domain\Machines\Models\MachineLineRequest;
+use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Support\ProgramDownload;
 use Domain\Machines\Tests\Concerns\RunsOlderProgram;
@@ -102,6 +107,38 @@ final class FetchProgramTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_press_that_waited_gets_its_line_once_the_program_is_kept(): void
+    {
+        $owner = $this->actor();
+        $this->fakeSecretStorage();
+        config(['app.url' => 'https://journal.example']);
+        Queue::fake([FetchProgram::class, TellConnections::class]);
+        $this->dispatch(new OfferProcessLineCommand());
+        $this->fakeRelease(200);
+        $files = $this->fakeStoredFiles();
+        $files->shouldReceive('get')->passthru();
+        $files->shouldReceive('exists')->passthru();
+
+        $this->app->call([new FetchProgram(), 'handle']);
+
+        $this->assertSame($owner->actorId(), MachineOffer::query()->sole()->actor_id);
+        $this->assertSame(0, MachineLineRequest::query()->count());
+    }
+
+    public function test_an_attempt_that_throws_shows_at_once_that_the_program_did_not_come(): void
+    {
+        $this->fakeRelease(500);
+        $this->fakeStoredFiles();
+
+        $this->assertThrows(fn () => $this->app->call([new FetchProgram(), 'handle']), ProgramServiceRefused::class);
+
+        $this->assertDatabaseHas('machine_programs', [
+            'version' => $this->version(),
+            'state' => MachineProgramState::Refused->value,
+            'reason' => 'download',
+        ]);
+    }
+
     /**
      * Supplies the exact release files and a small set of trust metadata for the service to verify.
      */
@@ -163,7 +200,7 @@ final class FetchProgramTest extends EngineTestCase
     /**
      * Supplies the files connections claims to have kept.
      */
-    private function fakeStoredFiles(string $changed = ''): void
+    private function fakeStoredFiles(string $changed = ''): MockInterface
     {
         $files = $this->fakeSecret();
         $version = $this->version();
@@ -182,6 +219,8 @@ final class FetchProgramTest extends EngineTestCase
             $files->shouldReceive('size')->with($path)->andReturn(strlen($body));
             $files->shouldReceive('hash')->with($path, 'sha256')->andReturn(hash('sha256', $name === $changed ? 'changed' : $body));
         }
+
+        return $files;
     }
 
     /**

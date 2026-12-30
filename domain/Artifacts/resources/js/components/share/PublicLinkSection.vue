@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { onBeforeUnmount, onMounted, watch } from "vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { share } from "@/routes/artifacts";
 import type { ArtifactShareData } from "@generated/types/artifacts";
 import { rememberShare } from "@shared/shareReturn";
 import { translate } from "@shared/translate";
@@ -22,23 +24,57 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const page = usePage();
-const { opened, close } = useDialog();
+const { opened, close, reload } = useDialog();
 
-// ----------[ Computed ]----------
+const artifactId = opened.value?.reference.recordId?.split(":")[1] ?? "";
 
-const shownVersion = computed(() => {
-    const line = page.props.line as { version?: number } | undefined;
-    const isItsPage = page.url.startsWith(`/artifacts/${opened.value?.reference.recordId?.split(":")[1]}`);
+// ----------[ State ]----------
 
-    return (isItsPage && line?.version) || props.content.newest;
+/** The version on screen, or else the newest one when the dialog opened; a later publish leaves it as it is. */
+const shownVersion = versionOnScreen() || props.content.newest;
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => props.content.address,
+    (address, before) => {
+        if (address && !before && shownVersion > 0) review();
+    },
+);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    window.addEventListener("focus", readAgain);
+    window.addEventListener("online", readAgain);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener("focus", readAgain);
+    window.removeEventListener("online", readAgain);
 });
 
 // ----------[ Methods ]----------
 
+function versionOnScreen(): number {
+    const line = page.props.line as { version?: number } | undefined;
+
+    return page.url.startsWith(`/artifacts/${artifactId}`) ? (line?.version ?? 0) : 0;
+}
+
+function readAgain(): void {
+    reload({ only: ["section"] });
+}
+
+function review(): void {
+    close();
+    router.visit(share.url({ artifact: artifactId, version: shownVersion }));
+}
+
 function setUp(): void {
     if (!props.content.setUpHref || !opened.value) return;
 
-    rememberShare(opened.value.reference, shownVersion.value);
+    rememberShare(opened.value.reference, shownVersion);
     close();
     router.visit(props.content.setUpHref);
 }
@@ -47,14 +83,28 @@ function setUp(): void {
 <template>
     <section class="border-b border-line px-4 pt-3 pb-3.5" data-public-link>
         <h3 class="m-0 text-body font-medium text-text">{{ translate("artifacts.frontend.share.title") }}</h3>
-        <p class="m-0 mt-1 text-small text-text-3">{{ translate("artifacts.frontend.share.warning") }}</p>
+        <p class="m-0 mt-1 text-small text-text-3">{{ translate("artifacts.frontend.share.line") }}</p>
         <template v-if="content.address">
-            <p class="m-0 mt-2 text-field wrap-anywhere text-text-2" data-public-address>{{ content.address }}</p>
+            <template v-if="shownVersion > 0">
+                <PrimaryButton class="mt-2.5" data-share-create @click="review">
+                    {{ translate("artifacts.frontend.share.create") }}
+                </PrimaryButton>
+            </template>
+            <template v-else>
+                <p class="m-0 mt-2 text-field text-text-2" data-share-publish-first>
+                    {{ translate("artifacts.frontend.share.publish_first") }}
+                </p>
+            </template>
         </template>
         <template v-else>
             <p class="m-0 mt-2 text-field text-text-2" data-no-public-address>
                 {{ translate("artifacts.frontend.share.no_address") }}
             </p>
+            <template v-if="content.tunnels.length > 0 || content.setUpHref">
+                <p class="m-0 mt-1 text-small text-text-3" data-share-provider>
+                    {{ translate("artifacts.frontend.share.provider") }}
+                </p>
+            </template>
             <template v-for="tunnel in content.tunnels" :key="tunnel.key">
                 <div class="mt-2 flex items-center gap-2.5" :data-share-tunnel="tunnel.key">
                     <Icon :name="tunnel.icon" :size="16" class="flex-none text-text-3" />

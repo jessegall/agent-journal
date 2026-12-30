@@ -381,6 +381,7 @@ return [
     'frontend.list.message.important' => 'Important',
     'frontend.list.message.written_for' => 'For :name',
     'frontend.list.pending_message.sending' => 'Sending · :percentage%',
+    'frontend.list.pending_message.sending_again' => 'Sending',
     'frontend.list.started_agent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
     'frontend.list.started_agent.delivered' => 'Delivered',
     'frontend.list.started_agent.hours' => ':hours h :minutes min',

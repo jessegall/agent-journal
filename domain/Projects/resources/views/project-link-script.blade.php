@@ -43,6 +43,11 @@ main() {
     [ -z "$OPENS" ] || open_journal
 }
 
+# Whether the folder access script asked about this folder already, so it is not asked twice.
+is_confirmed() {
+    [ -n "${JOURNAL_LINK_CONFIRMED:-}" ]
+}
+
 # Whether a user sits at a terminal this script can ask, also when the script came through a pipe.
 has_terminal() {
     (: < /dev/tty) 2> /dev/null
@@ -91,6 +96,7 @@ fetch_jq() {
 # private folder and only installed once the folder is confirmed; nothing without a terminal or jq.
 screen_bundle() {
     local clients
+    is_confirmed && return 0
     has_terminal && [ -t 2 ] && command -v jq > /dev/null 2>&1 || return 0
     clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
     # An older client lacks the journal's newer screens, so only a client of the journal's own version draws them.
@@ -129,6 +135,7 @@ report_folder() {
 # it, Esc stops; a run without a terminal links at once, as the line it runs came from the journal.
 confirm_folder() {
     local status=0
+    is_confirmed && return 0
     has_terminal || return 0
     if [ ! -f "$1/offline/link-confirm.json" ]; then
         printf '%s\n' "{!! __('projects.link_script.confirm', ['folder' => '$3', 'address' => '$JOURNAL_ADDRESS']) !!}" > /dev/tty
@@ -246,14 +253,17 @@ remove_old_journal_function() {
     rm -rf -- "$HOME/.agent-journal/stub"
 }
 
-# The journal command on the path runs the project command of the nearest linked folder; another program of that name
-# stays as it is, and where the shell would not find the command, the line says how to start a chat here.
+# The journal command on the path runs the project command of the nearest linked folder. The one of version 4 is kept
+# beside it as journal-4, which the new one starts in a project of that version. Another program of that name stays as
+# it is, and where the shell would not find the command, the line says how to start a chat here.
 install_journal_command() {
     local bin
     bin=$(command_folder)
     mkdir -p "$bin"
 
-    if [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
+    if grep -q '^# agent-journal: the journal command' "$bin/journal" 2> /dev/null; then
+        mv "$bin/journal" "$bin/journal-4"
+    elif [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
         say "{!! __('projects.link_script.other_program', ['folder' => '$bin']) !!}"
         return 0
     fi

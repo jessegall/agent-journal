@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Release;
 
 use Domain\Artifacts\Release\ReleaseFile;
+use Domain\Artifacts\Release\ReleaseNames;
+use Domain\Artifacts\Release\ReleaseWord;
 use Domain\Artifacts\Release\ReleaseWriter;
 use Domain\Artifacts\Still\ScreenNotShown;
 use Domain\Artifacts\Tests\Still\WritesScreens;
@@ -95,6 +97,68 @@ final class ReleaseWriterTest extends EngineTestCase
         foreach (['Off screen', 'White', 'Hint', 'Made by Ada'] as $expected) {
             $this->assertContains($expected, $words);
         }
+    }
+
+    public function test_the_names_the_styles_give_are_listed(): void
+    {
+        $file = $this->public(
+            '<p class="used" style="--note-inline:1;font-family:Inline Face">a</p>',
+            ':root{--acme-discount:10%}@layer acme.pricing{.used{margin:var(--acme-gap)}}.acme-only{margin:0}'
+            .'#acme-mark{margin:0}[title=acme-title]{margin:0}@font-face{font-family:AcmeFace}'
+            .'.used{font:bold 12px Acme Grotesk,serif;grid-area:acme-area;counter-reset:acme-count}',
+        );
+
+        $listed = array_column(
+            array_filter($file->words, static fn (ReleaseWord $word): bool => $word->where === 'style'),
+            'words',
+        );
+
+        foreach ([
+            '--acme-discount',
+            '--acme-gap',
+            'acme.pricing',
+            'acme-only',
+            'acme-mark',
+            'acme-title',
+            'AcmeFace',
+            'Acme Grotesk',
+            'acme-area',
+            'acme-count',
+            '--note-inline',
+            'Inline Face',
+        ] as $name) {
+            $this->assertContains($name, $listed);
+        }
+    }
+
+    public function test_every_name_that_is_no_known_word_of_css_is_listed(): void
+    {
+        $css = '.a{acme-property:acme-value;margin:5acmeunit;mask:url(#acme-shape)}'
+            .'acme-element{color:red}p:lang(acme-lang){display:block}';
+
+        $file = $this->writer()->write($this->shell()->around('<p class="a">Orders</p>', '1280', $css), 1280);
+
+        $listed = array_column(
+            array_filter($file->words, static fn (ReleaseWord $word): bool => $word->where === 'style'),
+            'words',
+        );
+
+        foreach ([
+            'acme-property',
+            'acme-value',
+            'acmeunit',
+            'acme-shape',
+            'acme-element',
+            'acme-lang',
+        ] as $name) {
+            $this->assertContains($name, $listed, $file->html);
+        }
+
+        foreach (['margin', 'mask', 'color', 'red', 'p', 'display', 'block', 'px', '1px'] as $word) {
+            $this->assertNotContains($word, $listed);
+        }
+
+        $this->assertContains('acmecall', new ReleaseNames()->of('.a{width:acmecall(1px)}'));
     }
 
     public function test_the_same_screen_gives_the_same_bytes_and_its_own_file_reads_back_as_itself(): void

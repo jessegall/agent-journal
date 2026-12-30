@@ -11,15 +11,16 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\StagesData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Secrets\StagedSeal;
 use Domain\Machines\Contracts\SealedProgramSource;
 use Domain\Machines\Dto\LineDraft;
 use Domain\Machines\Dto\MadeMachineKeys;
 use Domain\Machines\Dto\ScriptParts;
-use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Machines\Jobs\TellConnections;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Support\MachineKeyMaker;
@@ -60,24 +61,39 @@ final readonly class OfferProcessLineHandler extends CommandHandler implements S
     }
 
     /**
-     * Opens the line and gives the command to paste; refused without a sealed program or an open door.
+     * Opens the line and gives the command to paste; none while the press waits for the program, and refused without
+     * an open door.
      *
      * @param  Actor  $actor
      * @param  StagedSeal<MadeMachineKeys>  $seal
      * @param  Option<Machine>  $machine
-     * @return Generator<int, TellConnections, mixed, string>
+     * @return Generator<int, TellConnections, mixed, Option<string>>
      */
     public function handle(Actor $actor, StagedSeal $seal, Option $machine = new None()): Generator
     {
-        $program = $this->programs->sealed()->getOrThrow(MachineRefused::programMissing());
         $site = $this->doors->lineSite();
+        $sealed = $this->programs->sealed();
+
+        if ($sealed->isEmpty()) {
+            MachineLineRequest::keep($actor, $machine);
+
+            return new None();
+        }
+
+        $program = $sealed->get();
         $keys = MachineKeys::keep($seal);
 
         foreach (MachineOffer::query()->forActor($actor)->ended()->get() as $ended) {
             $ended->delete();
         }
 
-        $id = (new MachineOffer())->newUniqueId();
+        $machineId = $machine->map(static fn (Machine $known): string => $known->id);
+
+        foreach (MachineLineRequest::query()->forActor($actor)->forLine($machineId)->get() as $answered) {
+            $answered->delete();
+        }
+
+        $id = new MachineOffer()->newUniqueId();
         $parts = new ScriptParts($id, $site, $program, $keys->journal_key_digest, $keys->order_key);
         $address = $site->fallback->getOrElse($site->origin);
         $script = $this->line->scriptOf($parts);
@@ -86,6 +102,6 @@ final readonly class OfferProcessLineHandler extends CommandHandler implements S
 
         yield new TellConnections();
 
-        return $this->line->commandOf($offer);
+        return new Some($this->line->commandOf($offer));
     }
 }

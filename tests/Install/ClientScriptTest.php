@@ -86,6 +86,14 @@ final class ClientScriptTest extends EngineTestCase
         ], explode("\n", trim($run->output)));
     }
 
+    public function test_the_command_of_version_4_is_renewed_and_goes_on_for_its_own_projects(): void
+    {
+        $run = $this->step($this->world(), 'renew');
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame("version 4: claude\nversion 6: claude", trim($run->output));
+    }
+
     /**
      * Runs one client step in the world.
      */

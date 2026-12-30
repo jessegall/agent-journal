@@ -65,14 +65,24 @@ final class MarkedMessageReaderTest extends EngineTestCase
     {
         $inboxId = $this->openAgentInbox();
 
-        $this->write($inboxId, ...array_fill(0, 6, 'Word'));
+        $this->write($inboxId, ...self::words(1, 6));
 
         $few = $this->tablesAskedToList();
 
-        $this->write($inboxId, ...array_fill(0, 54, 'Word'));
+        $this->write($inboxId, ...self::words(7, 60));
 
         $this->assertCount(60, $this->marks());
         $this->assertSame($few, $this->tablesAskedToList());
+    }
+
+    /**
+     * A word of its own for each place, as an agent's same words stand once.
+     *
+     * @return list<string>
+     */
+    private static function words(int $first, int $last): array
+    {
+        return array_map(static fn (int $place): string => "Word {$place}", range($first, $last));
     }
 
     /**

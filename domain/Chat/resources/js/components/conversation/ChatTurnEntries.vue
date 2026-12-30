@@ -61,6 +61,7 @@ const {
     refusedHere: refused,
     waitingHere,
     sentPercentage,
+    isSendingAgain,
     sendAgain,
     dropRefused,
     putBackRefused,
@@ -137,6 +138,7 @@ function factsFor({ type }: ChatEntry) {
                 :text="pending.body"
                 :files="pending.files"
                 :percentage="sentPercentage"
+                :is-again="isSendingAgain"
                 :reply-to="pending.replyTo"
                 :time-line="pendingTimeLine"
                 :is-first="shownEntries.length === 0"
@@ -157,6 +159,7 @@ function factsFor({ type }: ChatEntry) {
                 :text="pending.body"
                 :files="pending.files"
                 :percentage="sentPercentage"
+                :is-again="isSendingAgain"
                 :reply-to="pending.replyTo"
                 :time-line="pendingTimeLine"
                 :is-first="false"
@@ -167,6 +170,7 @@ function factsFor({ type }: ChatEntry) {
                 :text="message.body"
                 :files="message.files"
                 :percentage="null"
+                :is-again="false"
                 :reply-to="message.replyTo"
                 :time-line="null"
                 :is-first="false"

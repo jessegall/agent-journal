@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
+use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
@@ -35,6 +36,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -156,6 +158,11 @@ final class Inbox extends RootModel implements
 {
     use InboxRelationApi;
     use MatchesWords;
+
+    /**
+     * How many of the newest messages are read to find those a new one would stand between.
+     */
+    private const int NEIGHBOUR_SEARCH_LIMIT = 10;
 
     protected const string WORDS_COLUMN = 'label';
 
@@ -499,7 +506,8 @@ final class Inbox extends RootModel implements
 
     /**
      * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
-     * its uploads; a message that replies to another answers that one for its writer.
+     * its uploads; a message that replies to another answers that one for its writer. An agent's words that already
+     * stand there are not written again: that message is given, and answers the one in their place.
      *
      * @param  Actor  $actor
      * @param  CreateMessageData  $data
@@ -517,6 +525,20 @@ final class Inbox extends RootModel implements
             $isAnswered = $origin->guarding === MessageGuarding::Answered;
 
             app(AgentMessageGate::class)->assertMayWrite($actor->actorId(), $this->id, $data->body, $isAnswered);
+        }
+
+        foreach ($this->newestForRepeat($actor, $data, $origin) as $newest) {
+            foreach ($this->repeatAmong($newest, $actor, $data, $origin, $repliesTo) as $standing) {
+                $standing->takeOver($data, $origin, $repliesTo);
+
+                foreach ($repliesTo as $target) {
+                    $target->receiptOf($actor)->replyWith($standing);
+                }
+
+                return $standing;
+            }
+
+            $origin = $origin->numbered((int) $newest->max('number') + 1);
         }
 
         $uploads = [];
@@ -825,6 +847,79 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The newest messages of the inbox, read to find a repeat of an agent's words; none for words of anybody else, with
+     * files, to many or of the journal, which are never a repeat.
+     *
+     * @param  Actor  $actor
+     * @param  CreateMessageData  $data
+     * @param  MessageOrigin  $origin
+     * @return Option<Collection<int, Message>>
+     */
+    private function newestForRepeat(Actor $actor, CreateMessageData $data, MessageOrigin $origin): Option
+    {
+        $isJudged = $origin->guarding !== MessageGuarding::JournalWords
+            && $origin->bulkId->isEmpty()
+            && $data->uploads() === []
+            && app(AgentMessageGate::class)->isAgent($actor->actorId());
+
+        if (! $isJudged) {
+            return new None();
+        }
+
+        return new Some($this->newestMessages()->limit(self::NEIGHBOUR_SEARCH_LIMIT)->get());
+    }
+
+    /**
+     * The message that says the words already, right before or after the place they would take; none for one that
+     * answers another message than they do.
+     *
+     * @param  Collection<int, Message>  $newest
+     * @param  Actor  $actor
+     * @param  CreateMessageData  $data
+     * @param  MessageOrigin  $origin
+     * @param  Option<Message>  $repliesTo
+     * @return Option<Message>
+     */
+    private function repeatAmong(
+        Collection $newest,
+        Actor $actor,
+        CreateMessageData $data,
+        MessageOrigin $origin,
+        Option $repliesTo,
+    ): Option {
+        $repeat = self::neighboursIn($newest, $origin->writtenAt)->first(
+            static fn (Message $message): bool => $message->actor_id === $actor->actorId()
+                && $message->says($data->body)
+                && $message->mayStandFor($repliesTo),
+        );
+
+        return Option::fromValue($repeat);
+    }
+
+    /**
+     * The messages a new one of the moment would stand between; the last in the chat alone for one written now.
+     *
+     * @param  Collection<int, Message>  $newest
+     * @param  Option<CarbonInterface>  $writtenAt
+     * @return Collection<int, Message>
+     */
+    private static function neighboursIn(Collection $newest, Option $writtenAt): Collection
+    {
+        $inChat = $newest->sortByDesc(
+            static fn (Message $message): string => ChronologicalPosition::of($message)->toText(),
+        )->values();
+
+        foreach ($writtenAt as $moment) {
+            $before = $inChat->search(static fn (Message $message): bool => $message->created_at->lte($moment));
+            $from = $before === false ? $inChat->count() - 1 : max($before - 1, 0);
+
+            return $inChat->slice($from, $before === false || $before === 0 ? 1 : 2);
+        }
+
+        return $inChat->take(1);
+    }
 
     /**
      * The actor's membership of the inbox; refused for an actor who is no member.

@@ -14,6 +14,11 @@
 			wrap console
 			fields {
 				request>uri delete
+				request>headers delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>host delete
 			}
 		}
 	}
@@ -125,6 +130,7 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 		method POST PUT PATCH DELETE
 		not header Content-Length *
 		not path /plugins/*/checks/*/files /file-edits
+		not path /view*
 	}
 	request_body @unsized {
 		max_size 1MiB
@@ -135,6 +141,7 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 			not path /plugins/*/checks/*/files
 		}
 		not path /file-edits /connect
+		not path /view*
 	}
 	forward_auth @large app:54706 {
 		import forwarded
@@ -296,7 +303,10 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
-	import artifact_view tunnel {client_ip}
+	# A handle of its own: Caddy would answer with the last handle below before any route.
+	handle /view* {
+		import artifact_view tunnel {client_ip}
+	}
 	import artifact_errors
 	import no_worker
 	log_skip

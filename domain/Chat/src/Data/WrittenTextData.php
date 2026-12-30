@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Http\Data\TextBlockData;
 use Closure;
@@ -149,6 +150,19 @@ final class WrittenTextData extends JournalData
     public function withdrawn(): self
     {
         return clone ($this->since(new None()), ['position' => $this->position + 1]);
+    }
+
+    /**
+     * The same without a reply that only says the agent has nothing to add, as nobody has to read that.
+     */
+    public function withoutNothingNew(): self
+    {
+        $replies = array_filter(
+            $this->replies,
+            static fn (WrittenReplyData $reply): bool => ! TurnReply::saysNothingNew($reply->words),
+        );
+
+        return clone ($this, ['replies' => array_values($replies)]);
     }
 
     /**

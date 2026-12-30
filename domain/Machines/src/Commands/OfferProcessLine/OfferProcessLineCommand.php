@@ -16,9 +16,10 @@ use Domain\Machines\Commands\MachineCommand;
 use Domain\Machines\Models\Machine;
 
 /**
- * Offers one line for Runs processes, for a new machine or one the actor has, and gives the line to paste.
+ * Offers one line for Runs processes, for a new machine or one the actor has, and gives the line to paste; none while it
+ * waits for the program.
  *
- * @extends MachineCommand<string>
+ * @extends MachineCommand<Option<string>>
  */
 #[PageCommand]
 #[Policy(Machine::class, Authorize::Create)]

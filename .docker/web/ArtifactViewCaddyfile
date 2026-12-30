@@ -40,6 +40,8 @@
 		header_up Journal-View-Door {args[0]}
 		header_up Journal-View-Client {args[1]}
 		header_down -*
+		# The viewer gets a request once all of it came in: the whole of the largest one it takes.
+		request_buffers 1KiB
 		transport http {
 			compression off
 			keepalive off
@@ -55,20 +57,20 @@
 		handle_response @limited {
 			@retry expression `{rp.header.Retry-After}.matches('^[1-9][0-9]{0,7}$')`
 			header @retry Retry-After {rp.header.Retry-After}
-			respond 429
+			respond "{http.vars.screen_refusal}" 429
 		}
 		@missing status 404
 		handle_response @missing {
-			respond 404
+			respond "{http.vars.screen_refusal}" 404
 		}
 		handle_response {
-			respond 503
+			respond "{http.vars.screen_refusal}" 503
 		}
 	}
 }
 
 (artifact_view) {
-	@artifact_path path /view /view/*
+	@artifact_path path /view*
 	route @artifact_path {
 		log_skip
 		import artifact_response
@@ -76,9 +78,6 @@
 		import artifact_screen_response /view/screen
 		request_header -Cookie
 		request_header -Authorization
-
-		@disabled expression `'{$JOURNAL_ARTIFACT_VIEWER:off}' != 'on'`
-		respond @disabled 404
 
 		@invalid_host not expression `{host}.matches('^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$') && size({host}) <= 253 && {http.request.hostport} == {host} && !{host}.matches('[.](localhost|local|internal|lan|home|arpa|test|invalid)$')`
 		respond @invalid_host 404
@@ -102,7 +101,7 @@
 				header {
 					Content-Type "text/html; charset=utf-8"
 					Cross-Origin-Opener-Policy same-origin
-					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-DMilNt2OIMQCtoJUiIszPGVeeUIiZZnHcka+fBjlzAA='; style-src 'sha256-mE0wjOGx6Geoe00+yhWAFwxLXZh1Dz4r9x0HmG4H5DA='; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-XNZXlKAggFGGofvNvvYQkpxJ7rIUbrisSWmDypRnNzw='; style-src 'sha256-ZcIcCCUJje2MnPc4j3RnDqLFDmgynBjjQ91eHHEJ0lg='; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
 				}
 				request_header -If-Modified-Since
 				request_header -If-None-Match
@@ -128,6 +127,8 @@
 			route {
 				@bad_screen not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'iframe'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
 				respond @bad_screen 404
+				# The page cannot see what its frame got, so a refusal stands in the frame itself.
+				vars screen_refusal "Try again later"
 				import artifact_proxy {args[0]} {args[1]}
 			}
 		}
@@ -136,7 +137,7 @@
 }
 
 (artifact_plain) {
-	@artifact_plain path /view /view/*
+	@artifact_plain path /view*
 	route @artifact_plain {
 		log_skip
 		import artifact_response
@@ -148,7 +149,7 @@
 
 (artifact_errors) {
 	handle_errors {
-		@view_error path /view /view/*
+		@view_error path /view*
 		handle @view_error {
 			route {
 				import artifact_response
@@ -160,7 +161,7 @@
 				}
 				handle @screen_error {
 					import artifact_screen_response *
-					respond {err.status_code}
+					respond "Try again later" {err.status_code}
 				}
 				respond {err.status_code}
 			}

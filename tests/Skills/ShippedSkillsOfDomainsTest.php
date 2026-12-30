@@ -70,6 +70,7 @@ final class ShippedSkillsOfDomainsTest extends EngineTestCase
                 'Automations',
                 'Books',
                 'Documents',
+                'Functional design',
                 'Integrations',
                 'Plans',
                 'Profiles',

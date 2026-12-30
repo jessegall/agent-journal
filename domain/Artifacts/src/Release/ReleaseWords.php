@@ -7,16 +7,19 @@ namespace Domain\Artifacts\Release;
 use Domain\Artifacts\Still\StillElement;
 
 /**
- * Lists every word a public copy sends out: its text, its attributes and the strings of its styles, each once.
+ * Lists every word a public copy sends out: text, attributes and the strings and names of its styles, each once.
  */
 final readonly class ReleaseWords
 {
-    public function __construct(private ReleaseCss $css) {}
+    public function __construct(
+        private ReleaseCss $css,
+        private ReleaseNames $names = new ReleaseNames(),
+    ) {}
 
     /**
      * @param  StillElement  $body
      * @param  string  $sheet  the stylesheet of the copy
-     * @return list<array{where: string, words: string}>
+     * @return list<ReleaseWord>
      */
     public function of(StillElement $body, string $sheet): array
     {
@@ -24,21 +27,21 @@ final readonly class ReleaseWords
 
         $this->gather($body, $found);
 
-        $this->add($found, 'style', ...$this->css->strings($sheet));
+        $this->add($found, 'style', ...$this->css->strings($sheet), ...$this->names->of($sheet));
 
         return array_values($found);
     }
 
     /**
      * @param  StillElement  $element
-     * @param  array<string, array{where: string, words: string}>  $found
+     * @param  array<string, ReleaseWord>  $found
      * @return void
      */
     private function gather(StillElement $element, array &$found): void
     {
         foreach ($element->attributes as $name => $value) {
             if ($name === 'style') {
-                $this->add($found, 'style', ...$this->css->strings($value));
+                $this->add($found, 'style', ...$this->css->strings($value), ...$this->names->of($value));
             } else {
                 $this->add($found, $name, $value);
             }
@@ -54,7 +57,7 @@ final readonly class ReleaseWords
     }
 
     /**
-     * @param  array<string, array{where: string, words: string}>  $found
+     * @param  array<string, ReleaseWord>  $found
      * @param  string  $where
      * @param  string  ...$words
      * @return void
@@ -65,10 +68,7 @@ final readonly class ReleaseWords
             $plain = trim((string) preg_replace('/\s+/', ' ', $text));
 
             if (strlen($plain) > 0) {
-                $found[$where."\n".$plain] ??= [
-                    'where' => $where,
-                    'words' => $plain,
-                ];
+                $found[$where."\n".$plain] ??= new ReleaseWord($where, $plain);
             }
         }
     }

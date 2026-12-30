@@ -126,6 +126,7 @@ use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\RenewQuestionedCards;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
+use Domain\Core\Agents\Listeners\WithdrawRepeatedText;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
@@ -183,6 +184,7 @@ use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReopened;
+use Domain\Core\Inboxes\Events\MessageRepeated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -385,6 +387,7 @@ final readonly class AgentsDomain implements Domain
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageReopened::class => [AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class, KeepTextBeforeMessage::class],
+            MessageRepeated::class => [WithdrawRepeatedText::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             DriverRunModelReported::class => [RecordRunModel::class],

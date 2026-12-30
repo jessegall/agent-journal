@@ -20,6 +20,20 @@ export function dateTime(at: string, seconds = false): string {
 }
 
 /**
+ * A moment's date and time in the viewer's zone with its offset, such as 3 Nov 2026, 12:19 GMT+01:00.
+ */
+export function dateTimeWithOffset(at: string): string {
+    return new Date(at).toLocaleString(SCREEN_LANGUAGE, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZoneName: "longOffset",
+    });
+}
+
+/**
  * A moment's time of day in the viewer's zone, such as 09:05 or 15:19.
  */
 export function clockTime(at: string): string {

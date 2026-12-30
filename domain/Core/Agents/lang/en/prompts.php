@@ -214,6 +214,7 @@ return [
 
     // ----------[ Reply Before Stop ]----------
 
+    'reply_already_given' => 'Message :number already has your answer: what you just wrote. Say only what is new, as a message that replies to nothing or to a newer one.',
     'reply_before_stop' => 'Message :number has no answer. Answer with messages_create, repliesToMessage :message; if what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
 
     // ----------[ Reply Covered ]----------

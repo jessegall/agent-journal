@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\JournalActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -44,6 +46,50 @@ final class CreateMessageTest extends EngineTestCase
             MessageCreated::class,
             static fn (MessageCreated $event): bool => $event->memberActorIds === [$writer->actorId()],
         );
+    }
+
+    public function test_the_same_words_stay_where_they_are_meant_twice(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->inboxWith($user, $agent);
+        $write = fn (string $body, Option $repliesTo = new None()): string => $this->dispatch(
+            new CreateMessageCommand($inbox->id, CreateMessageData::new($body), repliesToMessageId: $repliesTo),
+        )->id;
+        $answer = fn (string $body, Option $repliesTo = new None()): string => $this->asActor(
+            $agent,
+            static fn (): string => $write($body, $repliesTo),
+        );
+
+        $first = $write('Is it in?');
+        $second = $write('And the other?');
+        $yes = $answer('Yes', new Some($first));
+        $other = $answer('Yes', new Some($second));
+        $write('Sure?');
+        $write('Sure?');
+        $again = $answer('Yes');
+
+        $this->assertCount(3, array_unique([$yes, $other, $again]));
+        $this->assertDatabaseCount('messages', 7);
+        $this->assertSame($again, $answer(" Yes\r\n"));
+        $this->assertDatabaseCount('messages', 7);
+    }
+
+    public function test_a_repeat_that_is_called_important_makes_the_standing_message_so(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->inboxWith($user, $agent);
+        $write = fn (string $body) => $this->asActor($agent, fn () => $this->dispatch(
+            new CreateMessageCommand($inbox->id, CreateMessageData::new($body)),
+        ));
+
+        $first = $write('The disk is full.');
+        $again = $write("![[Important]]\nThe disk is full.");
+
+        $this->assertSame($first->id, $again->id);
+        $this->assertDatabaseHas('messages', ['id' => $first->id, 'is_important' => true]);
+        $this->assertDatabaseCount('messages', 1);
     }
 
     public function test_only_an_agent_calls_its_words_important_with_the_tag(): void

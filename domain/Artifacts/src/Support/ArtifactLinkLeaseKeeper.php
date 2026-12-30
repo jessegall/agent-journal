@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Enums\HoldStatus;
 use App\Engine\Updates\RedisProbe;
 use App\Engine\Updates\UpdateHold;
@@ -19,13 +20,15 @@ use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseComma
 use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
 use Override;
 
 /**
- * Keeps the lease of the links running while there is an address for them. Without it every link pauses within a minute.
+ * Keeps the lease of the links running while links are on and have an address. Without it every link pauses within a
+ * minute.
  */
 final class ArtifactLinkLeaseKeeper implements BackgroundWork
 {
@@ -50,6 +53,7 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
         private readonly UpdateHold $hold,
         private readonly Application $app,
         private readonly ReleaseRules $rules,
+        private readonly Settings $settings,
         #[Config('artifacts.viewer_build')]
         private readonly string $viewerBuild,
     ) {
@@ -68,7 +72,7 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
 
         $this->nextAt = CarbonImmutable::now()->addSeconds(self::RETRY_SECONDS);
 
-        if ($this->isHeld()) {
+        if (! $this->settings->switchOf(ArtifactLink::ON_SETTING) || $this->isHeld()) {
             return;
         }
 

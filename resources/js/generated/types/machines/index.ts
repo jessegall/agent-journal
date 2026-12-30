@@ -56,10 +56,18 @@ readonly journalKeyDigest: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type MachineLineRequestResource = {
+readonly id: string,
+readonly actorId: string,
+readonly machineId: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type MachineLinesData = {
 readonly hostsAgents: ConnectLineData | null,
 readonly runsProcesses: ConnectLineData | null,
 readonly request: MachineRequestData | null,
+readonly program: ProgramWaitData | null,
 };
 export type MachineListFilter = 'all' | 'online';
 export type MachineLogEntry = {
@@ -284,6 +292,10 @@ export type ProgramRefusedData = {
 readonly reason: string,
 };
 export type ProgramSystem = 'mac-arm' | 'mac-intel' | 'linux-arm' | 'linux-intel';
+export type ProgramWaitData = {
+readonly text: string,
+readonly retry: PageActionData | null,
+};
 export type RenameMachineData = {
 readonly name: string,
 };

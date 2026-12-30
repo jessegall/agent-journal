@@ -48,6 +48,7 @@ use App\Engine\Extensions\Console\ExtensionTablesKeeper;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Listeners\AnnounceEndedInstall;
 use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Installers\Console\GivenFolderScriptPrinter;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Machine\Events\ResourcesApplied;
 use App\Engine\Options\Option;
@@ -386,6 +387,7 @@ final class EngineServiceProvider extends ServiceProvider
                 ExtensionTablesInstaller::class,
                 ExtensionTablesKeeper::class,
                 GithubKeyPrinter::class,
+                GivenFolderScriptPrinter::class,
                 HookHourPrinter::class,
                 MigrationHoldCheck::class,
                 ReloadedDomainsAnnouncer::class,

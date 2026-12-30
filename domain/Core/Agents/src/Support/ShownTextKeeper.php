@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,7 +21,6 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -160,35 +157,6 @@ final readonly class ShownTextKeeper
     public function isAddressed(TurnReply $reply): bool
     {
         return $this->texts->hasReplies($reply->text());
-    }
-
-    /**
-     * Whether the agent wrote its user something after the message, such as what it wrote on the way; never in an inbox
-     * with another agent, which waits for the answer itself.
-     *
-     * @param  string  $inboxId
-     * @param  Actor  $agent
-     * @param  Option<string>  $messageId
-     * @return bool
-     */
-    public function isWrittenSince(string $inboxId, Actor $agent, Option $messageId = new None()): bool
-    {
-        if (! $this->texts->isAmongUsers($inboxId, $agent->actorId())) {
-            return false;
-        }
-
-        return $messageId
-            ->map(MessageFilters::inInbox($inboxId)->only(...))
-            ->flatMap(fn (MessageFilters $asked): Option => Option::fromValue(
-                $this->inboxes->findMessages($asked)->first(),
-            ))
-            ->map(static fn (MessageContract $asked): ChronologicalPosition => ChronologicalPosition::at(
-                $asked->createdAt,
-                $asked->id,
-            ))
-            ->map(MessageFilters::inInbox($inboxId)->writtenBy($agent)->after(...))
-            ->filter($this->inboxes->messageExists(...))
-            ->isDefined();
     }
 
     /**

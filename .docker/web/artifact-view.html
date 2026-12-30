@@ -4,78 +4,297 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shared artifact</title>
 <style>
-body { margin: 1rem; font: 1rem system-ui; }
-iframe { border: 0; max-width: 100%; }
-h1 { unicode-bidi: isolate; overflow-wrap: anywhere; }
+:root { color-scheme: light; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #fff; color: #1f1d1b; }
+header, nav, .state { padding: 10px 12px; }
+header { border-bottom: 1px solid #e2dfda; }
+p { margin: 2px 0; }
+h1 { margin: 2px 0; font-size: 18px; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.quiet { color: #6b665f; font-size: 13px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid #e2dfda; }
+button, select { min-height: 36px; padding: 4px 12px; border: 1px solid #cfcbc4; border-radius: 7px; background: #fff; color: inherit; font: inherit; }
+button:disabled { opacity: 0.45; }
+select { max-width: 100%; min-width: 0; unicode-bidi: isolate; }
+:focus-visible { outline: 2px solid #5d7fae; outline-offset: 2px; }
+main { overflow: auto; padding: 12px; background: #efedea; }
+.box { position: relative; overflow: hidden; margin: 0 auto; background: #fff; }
+iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+body[data-surround="dark"] main { background: #202124; }
+[hidden] { display: none !important; }
 </style>
-<h1 dir="auto">Shared artifact</h1>
-<p>Preview only · Never enter a password</p>
+<header>
+<p class="quiet" id="type">Shared artifact</p>
+<h1 id="title" dir="auto"></h1>
+<p class="quiet" id="ends"></p>
+<p class="quiet">Preview only · Never enter a password</p>
+</header>
+<nav id="tools" aria-label="View" hidden>
+<span id="pager">
+<button type="button" id="previous">Previous</button>
+<select id="screens" aria-label="Screens"></select>
+<button type="button" id="next">Next</button>
+</span>
+<button type="button" id="fit" aria-pressed="true">Fit width</button>
+<button type="button" id="actual" aria-pressed="false">Actual size</button>
+<button type="button" id="smaller" aria-label="Zoom out">−</button>
+<button type="button" id="larger" aria-label="Zoom in">+</button>
+<button type="button" id="surround" aria-pressed="false">Dark surround</button>
+</nav>
+<div class="state">
 <p id="status" role="status">Open the link again</p>
-<main></main>
+<button type="button" id="retry" hidden>Try again</button>
+<button type="button" id="continue" hidden>Continue</button>
+</div>
+<main id="stage" hidden></main>
 <script>
-const heading = document.querySelector("h1");
-const status = document.querySelector("#status");
-const preview = document.querySelector("main");
+const CHECK_AFTER = 5 * 60 * 1000;
+const WIDE_FROM = 768;
+const LONGEST_TIMER = 2147483647;
+const byId = (id) => document.getElementById(id);
+const stage = byId("stage");
+
+let secret = "";
+let pages = [];
+let at = 0;
+let isReport = false;
+let shown = null;
+let scale = null;
 let pending;
 let sequence = 0;
+let checkTimer;
+let expiryTimer;
 
-async function open() {
+/** Takes the secret out of the address before anything else, and opens what it names. */
+function arrive() {
+    const given = location.hash.slice(1);
+    history.replaceState(null, "", "/view");
+    clear();
+    secret = /^[A-Za-z0-9_-]{43}$/.test(given) ? given : "";
+    pages = [];
+    at = 0;
+    isReport = false;
+    scale = null;
+    if (secret) load();
+    else say("Open the link again");
+}
+
+/** Removes every word and screen of what was shown, and stops what waits. */
+function clear() {
+    pending?.abort();
+    clearTimeout(checkTimer);
+    clearTimeout(expiryTimer);
+    shown = null;
+    stage.replaceChildren();
+    stage.hidden = true;
+    byId("tools").hidden = true;
+    byId("screens").replaceChildren();
+    byId("type").textContent = "Shared artifact";
+    byId("title").textContent = "";
+    byId("ends").textContent = "";
+    say("");
+}
+
+function say(words, button) {
+    byId("status").textContent = words;
+    byId("retry").hidden = button !== "retry";
+    byId("continue").hidden = button !== "continue";
+}
+
+function isWide() {
+    return innerWidth >= WIDE_FROM;
+}
+
+/** The position the server knows of the page: a report has a narrow and a wide file for each. */
+function positionOf(page) {
+    const files = pages[page];
+    if (!files) return 1;
+    return files[isWide() && files.length > 1 ? 1 : 0].position;
+}
+
+/** Asks for the display data and a ticket; a refusal, a limit and an outage each clear the view and say so. */
+async function ask(position) {
     pending?.abort();
     const request = new AbortController();
     pending = request;
-    const secret = location.hash.slice(1);
-    history.replaceState(null, "", "/view");
-    heading.textContent = "Shared artifact";
-    preview.replaceChildren();
-    status.textContent = "Open the link again";
-    if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) return;
     try {
         const answer = await fetch("/view/open", {
             method: "POST",
             mode: "same-origin",
             credentials: "omit",
             headers: { "Content-Type": "application/json", "Journal-View-Open": "1" },
-            body: JSON.stringify({ secret, position: 1 }),
+            body: JSON.stringify({ secret, position }),
             signal: request.signal,
         });
-        if (request.signal.aborted) return;
-        if (!answer.ok) {
-            status.textContent = answer.status === 404 ? "This link is unavailable"
-                : answer.status === 429 ? "Try again later" : "Couldn’t load";
-            return;
-        }
-        const display = await answer.json();
-        if (request.signal.aborted) return;
-        const screen = display.screens.find(({position}) => position === 1);
-        const frame = document.createElement("iframe");
-        frame.name = "preview-" + ++sequence;
-        frame.title = screen.caption;
-        frame.width = screen.width;
-        frame.height = screen.height;
-        frame.setAttribute("sandbox", "");
-        frame.referrerPolicy = "no-referrer";
-        const form = document.createElement("form");
-        form.action = "/view/screen";
-        form.method = "post";
-        form.target = frame.name;
-        const ticket = document.createElement("input");
-        ticket.type = "hidden";
-        ticket.name = "ticket";
-        ticket.value = display.ticket;
-        form.append(ticket);
-        preview.replaceChildren(frame, form);
-        try {
-            form.submit();
-        } finally {
-            form.remove();
-        }
-        heading.textContent = display.title;
-        status.textContent = new Date(display.expiresAt).toLocaleString();
+        const display = answer.ok ? await answer.json() : null;
+        if (request.signal.aborted) return null;
+        if (display) return display;
+        clear();
+        if (answer.status === 404) say("This link is unavailable");
+        else if (answer.status === 429) say("Try again later");
+        else say("Couldn’t load", "retry");
     } catch {
-        if (!request.signal.aborted) status.textContent = "Couldn’t load";
+        if (request.signal.aborted) return null;
+        clear();
+        say("Couldn’t load", "retry");
+    }
+    return null;
+}
+
+async function load() {
+    const position = positionOf(at);
+    if (!shown) say("Loading…");
+    const display = await ask(position);
+    if (!display) return;
+    isReport = display.kind === "report";
+    const files = display.screens;
+    pages = isReport
+        ? files.filter((_, index) => index % 2 === 0).map((file, index) => files.slice(index * 2, index * 2 + 2))
+        : files.map((file) => [file]);
+    at = Math.min(at, pages.length - 1);
+    if (positionOf(at) !== position) return load();
+    show(display, files.find((file) => file.position === position));
+}
+
+function show(display, file) {
+    shown = file;
+    byId("type").textContent = isReport ? "Shared report" : "Shared design";
+    byId("title").textContent = display.title;
+    const ends = new Date(display.expiresAt);
+    byId("ends").textContent = "Access ends " + ends.toLocaleString("en-GB", {
+        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
+    });
+    frame(display.ticket, file);
+    list();
+    byId("tools").hidden = false;
+    stage.hidden = false;
+    say("");
+    size();
+    watch(ends);
+}
+
+/** A fresh frame with no rights, filled by sending its ticket, which stays out of the page. */
+function frame(ticket, file) {
+    const view = document.createElement("iframe");
+    view.name = "preview-" + ++sequence;
+    view.title = file.caption;
+    view.width = file.width;
+    view.height = file.height;
+    view.setAttribute("sandbox", "");
+    view.referrerPolicy = "no-referrer";
+    const box = document.createElement("div");
+    box.className = "box";
+    box.append(view);
+    const form = document.createElement("form");
+    form.action = "/view/screen";
+    form.method = "post";
+    form.target = view.name;
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "ticket";
+    input.value = ticket;
+    form.append(input);
+    stage.replaceChildren(box, form);
+    try {
+        form.submit();
+    } finally {
+        form.remove();
     }
 }
 
-addEventListener("hashchange", open);
-open();
+function list() {
+    byId("pager").hidden = pages.length < 2;
+    byId("screens").replaceChildren(...pages.map((files, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.dir = "auto";
+        option.textContent = files[0].caption;
+        return option;
+    }));
+    byId("screens").value = at;
+    byId("previous").disabled = at === 0;
+    byId("next").disabled = at === pages.length - 1;
+}
+
+/** The frame keeps the size that was approved, so its screen lays out as reviewed; only the outside is scaled. */
+function size() {
+    const box = stage.firstElementChild;
+    if (!shown || !box) return;
+    const by = scale ?? Math.min(1, stage.clientWidth > 24 ? (stage.clientWidth - 24) / shown.width : 1);
+    box.style.width = shown.width * by + "px";
+    box.style.height = shown.height * by + "px";
+    box.firstElementChild.style.transform = "scale(" + by + ")";
+    byId("fit").setAttribute("aria-pressed", String(scale === null));
+    byId("actual").setAttribute("aria-pressed", String(scale === 1));
+}
+
+function zoom(to) {
+    scale = to;
+    size();
+}
+
+function current() {
+    return scale ?? (stage.firstElementChild ? parseFloat(stage.firstElementChild.style.width) / shown.width : 1);
+}
+
+function turnTo(page) {
+    if (!secret || page < 0 || page >= pages.length || page === at) return;
+    at = page;
+    load();
+}
+
+/** One check after five visible minutes, and a fresh read asked for five minutes later; the end clears the view. */
+function watch(ends) {
+    clearTimeout(checkTimer);
+    clearTimeout(expiryTimer);
+    checkTimer = setTimeout(check, CHECK_AFTER);
+    const left = ends.getTime() - Date.now();
+    if (left > 0) expiryTimer = setTimeout(expire, Math.min(left, LONGEST_TIMER));
+}
+
+async function check() {
+    if (!(await ask(positionOf(at)))) return;
+    checkTimer = setTimeout(() => {
+        clear();
+        say("Still reading?", "continue");
+    }, CHECK_AFTER);
+}
+
+function expire() {
+    clear();
+    say("This link is unavailable");
+}
+
+byId("previous").addEventListener("click", () => turnTo(at - 1));
+byId("next").addEventListener("click", () => turnTo(at + 1));
+byId("screens").addEventListener("change", (event) => turnTo(Number(event.target.value)));
+byId("fit").addEventListener("click", () => zoom(null));
+byId("actual").addEventListener("click", () => zoom(1));
+byId("smaller").addEventListener("click", () => zoom(Math.max(0.25, current() / 1.25)));
+byId("larger").addEventListener("click", () => zoom(Math.min(4, current() * 1.25)));
+byId("surround").addEventListener("click", () => {
+    const isDark = document.body.dataset.surround !== "dark";
+    document.body.dataset.surround = isDark ? "dark" : "light";
+    byId("surround").setAttribute("aria-pressed", String(isDark));
+});
+byId("retry").addEventListener("click", load);
+byId("continue").addEventListener("click", load);
+addEventListener("keydown", (event) => {
+    if (event.target.tagName === "SELECT" || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft") turnTo(at - 1);
+    if (event.key === "ArrowRight") turnTo(at + 1);
+});
+addEventListener("resize", () => {
+    if (shown && positionOf(at) !== shown.position) load();
+    else size();
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") clear();
+    else if (secret) load();
+});
+addEventListener("pagehide", clear);
+addEventListener("pageshow", (event) => {
+    if (event.persisted && secret) load();
+});
+addEventListener("hashchange", arrive);
+arrive();
 </script>

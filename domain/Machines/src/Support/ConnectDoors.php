@@ -14,6 +14,7 @@ use App\Engine\Settings\SettingDeclaration;
 use Domain\Machines\Dto\MachineSite;
 use Domain\Machines\Exceptions\MachineRefused;
 use Illuminate\Container\Attributes\Config;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
  * The two doors a machine that runs processes may come through: the https address of the journal and the port of its
@@ -87,7 +88,7 @@ final readonly class ConnectDoors
      *
      * @return MachineSite
      *
-     * @throws MachineRefused when both doors are closed
+     * @throws MachineRefused when no door is open, or the network has no address yet
      */
     public function lineSite(): MachineSite
     {
@@ -99,7 +100,11 @@ final readonly class ConnectDoors
             throw MachineRefused::noDoor();
         }
 
-        return $this->address->networkSite();
+        try {
+            return $this->address->networkSite();
+        } catch (ServiceUnavailableHttpException $starting) {
+            throw MachineRefused::noAddress($starting);
+        }
     }
 
     /**

@@ -18,7 +18,7 @@ write_viewer_password() {
         mv -f "$VIEWER_PASSWORD_FILE.new" "$VIEWER_PASSWORD_FILE"
 }
 
-# Has Compose build and start the viewer with the other services. The front door passes nothing on to it for that.
+# Has Compose build and start the viewer with the other services.
 switch_viewer_service_on() {
     local profiles
     profiles=$(read_setting COMPOSE_PROFILES)

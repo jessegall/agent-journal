@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
@@ -14,6 +15,7 @@ use App\Http\Data\ShareSectionData;
 use App\Http\Dialogs\Contracts\ShareSectionSource;
 use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Policies\ArtifactPolicy;
 use Override;
 
 /**
@@ -21,7 +23,11 @@ use Override;
  */
 final readonly class ArtifactShareSection implements ShareSectionSource
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(
+        private Journal $journal,
+        private CurrentActor $viewer,
+        private ArtifactPolicy $policy,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -29,7 +35,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
     #[Override]
     public function sectionFor(RecordReference $record): Option
     {
-        foreach ($this->artifactOf($record) as $artifact) {
+        foreach ($this->linkableArtifactOf($record) as $artifact) {
             foreach ($this->addresses() as $address) {
                 $component = PageComponentData::ofPage(self::class, 'components/share/PublicLinkSection');
                 $content = $address->read()->ofArtifactAt($artifact->version);
@@ -65,6 +71,18 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         }
 
         return Artifact::findById($record->id);
+    }
+
+    /**
+     * The artifact of the reference when whoever looks may share it by link.
+     *
+     * @param  RecordReference  $record
+     * @return Option<Artifact>
+     */
+    private function linkableArtifactOf(RecordReference $record): Option
+    {
+        return $this->artifactOf($record)
+            ->filter(fn (Artifact $artifact): bool => $this->policy->use($this->viewer->actor(), $artifact));
     }
 
     /**

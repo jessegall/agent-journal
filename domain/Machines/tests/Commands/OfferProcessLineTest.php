@@ -12,6 +12,7 @@ use Domain\Machines\Contracts\SealedProgramSource;
 use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
@@ -76,17 +77,22 @@ final class OfferProcessLineTest extends EngineTestCase
         $this->assertStringContainsString("'https://Ada.local:54719' 'https://192.168.10.2:54719'", $offer->script);
     }
 
-    public function test_no_line_without_a_program_whose_seal_holds(): void
+    public function test_a_press_without_the_program_is_kept_and_asks_for_it(): void
     {
         config(['app.url' => 'https://journal.example']);
 
-        $this->actor();
+        $owner = $this->actor();
+        $this->fakeSecretStorage();
         $programs = $this->mock(SealedProgramSource::class);
         $programs->shouldReceive('sealed')->andReturn(new None());
-        $programs->shouldReceive('fetch')->once();
+        $programs->shouldReceive('fetch')->twice();
 
-        $this->assertThrows(fn () => $this->offerProcessLine(), MachineRefused::class);
+        $first = $this->dispatch(new OfferProcessLineCommand());
+        $this->dispatch(new OfferProcessLineCommand());
+
+        $this->assertTrue($first->isEmpty());
         $this->assertSame(0, MachineOffer::query()->count());
+        $this->assertSame($owner->actorId(), MachineLineRequest::query()->sole()->actor_id);
     }
 
     public function test_no_line_while_no_door_leads_to_the_journal(): void
@@ -104,6 +110,16 @@ final class OfferProcessLineTest extends EngineTestCase
         $this->actingOwner();
         $this->openSecureJournal();
         $this->dispatch(new UpdateSettingCommand(ConnectDoors::INTERNET, 'off'));
+
+        $this->assertThrows(fn () => $this->offerProcessLine(), MachineRefused::class);
+    }
+
+    public function test_the_network_without_an_address_refuses_the_press(): void
+    {
+        config(['app.url' => 'http://localhost:54700']);
+
+        $this->openMachineNetwork();
+        $this->sealProgram();
 
         $this->assertThrows(fn () => $this->offerProcessLine(), MachineRefused::class);
     }

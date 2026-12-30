@@ -184,6 +184,22 @@ final class WorkReportsStateTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 5);
     }
 
+    public function test_a_lone_word_that_adds_nothing_is_never_quoted_and_a_report_after_it_still_is(): void
+    {
+        $this->replaceTranslations('agents', ['prompts.started_agent_words' => 'told=:count :body']);
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Done.'));
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'The report.'));
+
+        $this->assertSame('told=1 The report.', $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
     public function test_words_given_before_newer_ones_came_are_let_go_and_not_counted_again(): void
     {
         $this->replaceTranslations('agents', ['prompts.started_agent_words' => 'told=:count :body']);

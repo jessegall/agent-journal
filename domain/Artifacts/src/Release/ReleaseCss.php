@@ -502,7 +502,7 @@ final readonly class ReleaseCss
      */
     private function isLeftOut(string $property): bool
     {
-        $bare = preg_replace('/^-(webkit|moz|ms|o)-/', '', strtolower($property));
+        $bare = preg_replace('/^-(?:webkit|moz|ms|o)-(.*)$/s', '$1', strtolower($property));
 
         return array_any(self::LEFT_OUT_PROPERTIES, static fn (string $start): bool => str_starts_with($bare, $start));
     }

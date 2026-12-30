@@ -38,6 +38,11 @@ interface TurnQuestionReader
     public function onlyCloseReply(string $words, string $subject, Option $origin): bool;
 
     /**
+     * Whether the agent sent a message in the chat of its run with its tool in this turn.
+     */
+    public function hasSentIn(string $subject): bool;
+
+    /**
      * The question the closing words of the run's turn answer; none when a user typed its prompt or no words go out.
      *
      * @param  HookCall  $call

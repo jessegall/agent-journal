@@ -6,7 +6,7 @@ use std::path::Path;
 use crate::ticket::digest;
 
 const LONGEST_SCREEN: u64 = 5 * 1024 * 1024;
-const RELEASE_ALPHABET: &[u8] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const RELEASE_ALPHABET: &[u8] = b"0123456789abcdefghjkmnpqrstvwxyz";
 
 pub fn read(root: &Path, release: &str, position: i32, length: u64, expected: &str) -> io::Result<Vec<u8>> {
     if release.len() != 26
@@ -41,7 +41,7 @@ mod tests {
     use super::*;
     use std::{fs, os::unix::fs::symlink};
 
-    const RELEASE: &str = "01ABCDEFGHJKMNPQRSTVWXYZ01";
+    const RELEASE: &str = "01abcdefghjkmnpqrstvwxyz01";
 
     #[test]
     fn reads_only_the_regular_file_with_the_expected_contents() -> io::Result<()> {

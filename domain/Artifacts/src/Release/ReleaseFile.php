@@ -11,7 +11,7 @@ final readonly class ReleaseFile
 {
     /**
      * @param  string  $html
-     * @param  list<array{where: string, words: string}>  $words
+     * @param  list<ReleaseWord>  $words
      */
     public function __construct(public string $html, public array $words) {}
 

@@ -35,6 +35,7 @@ use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
 use Domain\Machines\Commands\SendProgram\SendProgramCommand;
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
+use Domain\Machines\Commands\TellLineRequests\TellLineRequestsCommand;
 use Domain\Machines\Http\Extensions\ConnectMachineSpotlight;
 use Domain\Machines\Http\Pages\MachinePage;
 use Domain\Machines\Http\Pages\MachinesPage;
@@ -47,6 +48,7 @@ use Domain\Machines\Listeners\WriteMachineNetwork;
 use Domain\Machines\Mcp\Tools\IndexMachinesTool;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineLogLine;
 use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Models\MachineProgram;
@@ -63,6 +65,7 @@ use Override;
     models: [
         'machine' => Machine::class,
         'machine-keys' => MachineKeys::class,
+        'machine-line-request' => MachineLineRequest::class,
         'machine-log-line' => MachineLogLine::class,
         'machine-offer' => MachineOffer::class,
         'machine-program' => MachineProgram::class,
@@ -89,6 +92,7 @@ use Override;
         RecordMachineProgramRefusedCommand::class,
         NoteSilentServiceCommand::class,
         NoteQuietWorkerCommand::class,
+        TellLineRequestsCommand::class,
     ],
     tools: [IndexMachinesTool::class],
     pages: [MachinesPage::class, MachinePage::class],

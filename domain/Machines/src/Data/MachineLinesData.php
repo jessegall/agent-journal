@@ -18,10 +18,12 @@ final class MachineLinesData extends JournalData
      * @param  Option<ConnectLineData>  $hostsAgents
      * @param  Option<ConnectLineData>  $runsProcesses
      * @param  Option<MachineRequestData>  $request
+     * @param  Option<ProgramWaitData>  $program
      */
     public function __construct(
         public readonly Option $hostsAgents,
         public readonly Option $runsProcesses,
         public readonly Option $request,
+        public readonly Option $program,
     ) {}
 }

@@ -157,7 +157,7 @@ final class ClosingWordsState extends ActorState
             }
 
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
-            $closing = $this->closingWords($chat, $words);
+            $closing = $this->closingWords($words);
             $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
 
             if ($texts === []) {
@@ -287,24 +287,6 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Whether the words only say that the agent has nothing to add to what it wrote in the chat, or to its reaction there.
-     */
-    private function isNothingNew(TerminalChat $chat, string $words): bool
-    {
-        return TurnReply::saysNothingNew($words) && ($this->ownMessagesIn($chat) !== [] || $this->hasReactedIn($chat));
-    }
-
-    /**
-     * Whether the agent put a reaction on the newest message of the chat, also one that says it only saw it.
-     */
-    private function hasReactedIn(TerminalChat $chat): bool
-    {
-        return Option::fromValue(array_last($this->lastMessagesIn($chat)))
-            ->filter(fn (MessageContract $message): bool => $message->hasReactionOf($this->actorId))
-            ->isDefined();
-    }
-
-    /**
      * Whether the stop comes without words after the agent was asked for only the news, so there is none.
      */
     private function isSilentAfterRepeat(HookCall $call): bool
@@ -315,15 +297,14 @@ final class ClosingWordsState extends ActorState
     /**
      * The texts nobody saw yet, without what the agent was asked to shorten and without words that say nothing is new.
      *
-     * @param  TerminalChat  $chat
      * @param  list<string>  $texts
      * @return list<string>
      */
-    private function withoutRepeated(TerminalChat $chat, array $texts): array
+    private function withoutRepeated(array $texts): array
     {
         $kept = array_filter(
             $texts,
-            fn (string $text): bool => ! $this->isRepeated($text) && ! $this->isNothingNew($chat, $text),
+            fn (string $text): bool => ! $this->isRepeated($text) && ! TurnReply::saysNothingNew($text),
         );
 
         return array_values($kept);
@@ -466,6 +447,11 @@ final class ClosingWordsState extends ActorState
                 return [];
             }
 
+            // Who gave the work has its news already; only words with a reply command still go out.
+            if ($this->isReportOnly($inboxId) && $this->questions->hasSentIn(InboxSubject::of($inboxId))) {
+                return array_values(array_filter([...$closingWords], $this->isTagged(...)));
+            }
+
             return $this->textsOf($chat, $closingWords, $hasJustAnswered, $this->isReportOnly($inboxId));
         }
 
@@ -528,7 +514,7 @@ final class ClosingWordsState extends ActorState
         bool $isReportOnly,
     ): array {
         $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
-        $texts = $this->withoutRepeated($chat, $shown);
+        $texts = $this->withoutRepeated($shown);
         $texts = $isReportOnly ? array_values(array_filter($texts, $this->isTagged(...))) : $texts;
 
         $closing = $closingWords->map($this->unwrittenPartOf(...));
@@ -741,15 +727,14 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The words that are new since the last ones.
+     * The words that are new since the last ones; none when they only say there is nothing to add.
      *
-     * @param  TerminalChat  $chat
      * @param  string  $words
      * @return Option<string>
      */
-    private function closingWords(TerminalChat $chat, string $words): Option
+    private function closingWords(string $words): Option
     {
-        if ($this->isNothingNew($chat, $words)) {
+        if (TurnReply::saysNothingNew($words)) {
             return new None();
         }
 

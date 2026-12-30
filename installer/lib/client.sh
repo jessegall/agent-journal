@@ -56,12 +56,16 @@ is_client_version() {
 }
 
 # Puts the client's journal command in place of an older one of the journal on this machine; another program of that name
-# stays as it is.
+# stays as it is. The one of version 4 is kept beside it as journal-4, which the new one starts in a project of that version.
 renew_journal_command() {
     local command
     for command in "$HOME/.local/bin/journal" "$HOME/bin/journal" "$(command -v journal)"; do
         [ -f "$command" ] && [ ! -L "$command" ] && [ -w "$command" ] || continue
-        grep -q 'Journal project launcher' "$command" 2> /dev/null || continue
+        if grep -q '^# agent-journal: the journal command' "$command" 2> /dev/null; then
+            cp -p "$command" "$command-4" || continue
+        else
+            grep -q 'Journal project launcher' "$command" 2> /dev/null || continue
+        fi
         cp "$1/journal-command.sh" "$command.new.$$" && chmod 755 "$command.new.$$" && mv -f "$command.new.$$" "$command"
     done
     return 0

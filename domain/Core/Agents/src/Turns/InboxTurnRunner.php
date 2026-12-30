@@ -47,7 +47,6 @@ use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\MessageFilters;
@@ -251,9 +250,8 @@ final readonly class InboxTurnRunner
 
             $origin = new Some($reply->origin);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
-            $isUnasked = $isAfterAnswer || $newestId->isEmpty();
 
-            if ($reply->hasNothingNew() && ($isUnasked || $this->hasSpoken($inboxId, $actor, $newestId))) {
+            if ($reply->hasNothingNew()) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -365,46 +363,15 @@ final readonly class InboxTurnRunner
         CarbonImmutable $beganAt,
         Option $messageId = new None(),
     ): bool {
+        $since = $beganAt->subMicrosecond();
+
         foreach ($messageId as $answeredId) {
             return $this->inboxes->messageExists(
-                MessageFilters::inInbox($inboxId)->answering($answeredId)->writtenBy($agent)->since($beganAt),
+                MessageFilters::inInbox($inboxId)->answering($answeredId)->writtenBy($agent)->since($since),
             );
         }
 
         return false;
-    }
-
-    /**
-     * Whether the agent reacted to the newest message, or wrote a user something since, so that it is done says nothing.
-     *
-     * @param  string  $inboxId
-     * @param  Actor  $agent
-     * @param  Option<string>  $messageId
-     * @return bool
-     */
-    private function hasSpoken(string $inboxId, Actor $agent, Option $messageId = new None()): bool
-    {
-        return $this->hasReacted($inboxId, $agent, $messageId)
-            || $this->texts->isWrittenSince($inboxId, $agent, $messageId);
-    }
-
-    /**
-     * Whether the agent answered the newest message with a reaction, so nobody waits for its words.
-     *
-     * @param  string  $inboxId
-     * @param  Actor  $agent
-     * @param  Option<string>  $messageId
-     * @return bool
-     */
-    private function hasReacted(string $inboxId, Actor $agent, Option $messageId = new None()): bool
-    {
-        return $messageId
-            ->map(MessageFilters::inInbox($inboxId)->withReactions()->only(...))
-            ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue(
-                $this->inboxes->findMessages($filters)->first(),
-            ))
-            ->filter(static fn (MessageContract $message): bool => $message->hasReactionOf($agent->actorId()))
-            ->isDefined();
     }
 
     /**

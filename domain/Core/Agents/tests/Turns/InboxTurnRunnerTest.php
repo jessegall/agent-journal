@@ -83,14 +83,14 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame([], $this->bodiesAfterTurnWith($this->actor(), $nothingNew, onTheWay: []));
     }
 
-    public function test_a_turn_that_only_says_it_is_done_still_answers_who_asked(): void
+    public function test_a_turn_that_only_says_it_is_done_writes_nothing_also_to_who_asked(): void
     {
         $user = $this->actor();
         $nothingNew = new Some(TurnReply::NOTHING_NEW);
 
         $bodies = $this->bodiesAfterTurnWith($user, $nothingNew, onTheWay: [], question: new Some('Close the port.'));
 
-        $this->assertSame(['Close the port.', TurnReply::NOTHING_NEW], $bodies);
+        $this->assertSame(['Close the port.'], $bodies);
     }
 
     public function test_what_a_turn_wrote_before_it_says_it_is_done_is_the_answer(): void

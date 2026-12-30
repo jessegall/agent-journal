@@ -10,13 +10,17 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
@@ -351,6 +355,22 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
+    public function test_closing_with_only_that_there_is_nothing_to_add_is_refused_once_while_an_answer_is_owed(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurn();
+        $this->read($messageId);
+
+        $nothing = ['last_assistant_message' => TurnReply::NOTHING_NEW];
+        $first = $this->listen(HookType::StopRequested, ToolType::Other, $nothing);
+        $second = $this->listen(HookType::StopRequested, ToolType::Other, $nothing);
+
+        $this->assertSame(HookDecision::Deny, $first->decision);
+        $this->assertStringContainsString($messageId, $first->reason->getOrElse(''));
+        $this->assertNotSame(HookDecision::Deny, $second->decision);
+    }
+
     public function test_a_users_message_that_started_a_terminal_turn_elsewhere_is_left_for_its_closing_words(): void
     {
         $startedId = $this->write();
@@ -374,6 +394,49 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $refused = $this->listen(HookType::StopRequested, ToolType::Other, $words);
 
         $this->assertStringContainsString($secondId, $refused->reason->getOrElse(''));
+    }
+
+    public function test_a_message_answered_by_the_words_of_a_refused_stop_takes_no_second_answer(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurn();
+        $this->read($messageId);
+
+        $elsewhere = $this->openInbox('Elsewhere', [$this->actor(), $this->agent])->id;
+        $otherId = $this->inboxes()->send($elsewhere, 'And here?')->id;
+        $read = new ReadMessagesCommand([$elsewhere], [$otherId => 1]);
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch($read));
+
+        $before = $this->sending($messageId);
+        $stop = $this->listen(HookType::StopRequested, ToolType::Other, ['last_assistant_message' => 'The blue one.']);
+
+        $this->assertSame(HookDecision::Deny, $stop->decision);
+        $this->assertNotSame(HookDecision::Deny, $before->decision);
+        $this->assertSame(HookDecision::Deny, $this->sending($messageId)->decision);
+
+        $newerId = $this->write();
+
+        $this->read($newerId);
+
+        $this->assertNotSame(HookDecision::Deny, $this->sending($newerId)->decision);
+    }
+
+    /**
+     * What the agent's driver is answered when the agent sends a reply to the message.
+     */
+    private function sending(string $messageId): HookResponse
+    {
+        $tool = 'mcp__journal__messages_create';
+        $payload = ['tool_name' => $tool, 'tool_input' => ['repliesToMessage' => $messageId]];
+        $type = HookType::ToolRequested;
+        $call = new HookCall($type->value, $payload, ToolType::Journal, toolName: new Some($tool));
+
+        return $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call)),
+        );
     }
 
     public function test_a_message_that_comes_in_during_a_turn_the_driver_started_is_left_for_its_closing_words(): void

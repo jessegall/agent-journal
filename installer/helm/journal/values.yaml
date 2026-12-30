@@ -9,8 +9,7 @@ attempt: 1
 name: Agent Journal
 repository: https://github.com/jessegall/agent-journal
 branch: version-6
-# Whether the addresses of shared artifacts answer: off or on. And the number of the viewer this release runs.
-artifactViewer: "off"
+# The number of the viewer this release runs.
 viewerBuild: ""
 # How many agents' turns run side by side; the dispatcher starts each at once as a process of its own.
 turnWorkers: 6

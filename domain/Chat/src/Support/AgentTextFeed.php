@@ -136,11 +136,11 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     }
 
     /**
-     * The text as a user reads it, with the numbers of the records it names.
+     * The text as a user reads it: with the numbers of the records it names, without a word that only closes the turn.
      */
     private function shownOf(WrittenTextData $written): WrittenTextData
     {
-        return $written->mapTexts($this->numbers->textsOf(...));
+        return $written->withoutNothingNew()->mapTexts($this->numbers->textsOf(...));
     }
 
     /**

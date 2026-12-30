@@ -158,10 +158,10 @@ priorityClassName: {{ . | quote }}
     {{- if eq .name "signal-listener" }}
     - {name: signals-key, mountPath: /run/journal-signals, readOnly: true}
     {{- end }}
-    {{- if eq .name "queue" }}
+    {{- if has .name (list "queue" "long") }}
     - {name: connections-keys, mountPath: /run/connections, readOnly: true}
     {{- end }}
-    {{- if has .name (list "queue" "background") }}
+    {{- if has .name (list "queue" "background" "long") }}
     - {name: work-data, subPath: machine-data, mountPath: /srv/journal/machine-data, readOnly: true}
     {{- end }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}

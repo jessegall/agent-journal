@@ -14,6 +14,7 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Data\WaitingTextsData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -520,8 +521,8 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * What each text holds after the part that stands in a message, without an empty one and one that holds an access key;
-     * those the driver only reported come last.
+     * What each text holds after the part that stands in a message, without an empty one, one that holds an access key
+     * and one that only says there is nothing to add; those the driver only reported come last.
      *
      * @param  RunOrigin  $origin
      * @return list<string>
@@ -532,8 +533,17 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $unwritten = array_intersect_key($this->unwrittenIn($origin), $allowed);
         $reported = array_filter($this->newOf($origin), MessageKeyFilter::allows(...));
         $texts = array_merge(array_values($unwritten), array_values($reported));
+        $written = array_filter($texts, self::isWritten(...));
 
-        return array_values(array_filter($texts, self::isWritten(...)));
+        return array_values(array_filter($written, self::hasNews(...)));
+    }
+
+    /**
+     * Whether the text says more than that the agent has nothing to add.
+     */
+    private static function hasNews(string $text): bool
+    {
+        return ! TurnReply::saysNothingNew($text);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Http;
 
 use App\Models\User;
+use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Enums\LinkDoor;
@@ -59,7 +60,12 @@ final class ArtifactSharePageTest extends EngineTestCase
                 ->component('artifacts/Share')
                 ->where('review.address', self::ORIGIN)
                 ->where('review.generation', 1)
-                ->has('review.linkEndsAt'),
+                ->where('review.link.version', 1)
+                ->has('review.link.sharedBy')
+                ->where('review.link.origin', self::ORIGIN)
+                ->where('review.link.isPaused', false)
+                ->where('review.link.isTemporary', false)
+                ->has('review.link.endsAt'),
         );
 
         $response->assertHeader('Cache-Control', 'no-store, private');
@@ -78,6 +84,7 @@ final class ArtifactSharePageTest extends EngineTestCase
                 ->where('review.copy.id', $release->id)
                 ->where('review.copy.isMine', true)
                 ->where('review.copy.holdsSystem', false)
+                ->where('review.copy.origin', self::ORIGIN)
                 ->where('review.copy.files.0.caption', 'Home')
                 ->where('review.copy.files.0.frame.address', "/artifact-screens/releases/{$release->id}/1")
                 ->missing('words')
@@ -123,6 +130,21 @@ final class ArtifactSharePageTest extends EngineTestCase
             ->where('review.limitResetsAt', null));
     }
 
+    public function test_it_says_how_much_a_link_is_read_through_a_tunnel_alone(): void
+    {
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->lease();
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.tunnelAllowance', null));
+
+        $this->lease(door: LinkDoor::Tunnel);
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.tunnelAllowance', '187 MB'));
+    }
+
     public function test_it_says_that_an_update_ended_the_link(): void
     {
         $this->sharedLink($this->artifactId);
@@ -142,7 +164,38 @@ final class ArtifactSharePageTest extends EngineTestCase
 
         $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('review.isEndedByUpdate', true)
-            ->where('review.linkEndsAt', null));
+            ->where('review.link', null));
+    }
+
+    public function test_it_says_paused_once_the_links_address_stops_running(): void
+    {
+        $this->sharedLink($this->artifactId);
+
+        $this->dispatch(new PauseArtifactLinksCommand());
+
+        $this->get(route('artifacts.share', [$this->artifactId, 1]))->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->where('review.address', null)
+                ->where('review.link.isPaused', true),
+        );
+    }
+
+    public function test_while_links_are_off_it_offers_an_owner_to_turn_them_on(): void
+    {
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->makeOwner($this->person);
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.isOff', true)
+            ->where('review.offReason', null)
+            ->has('review.turnOnHref'));
+
+        $this->signIn($this->newActor());
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.turnOnHref', null)
+            ->where('review.offReason', __('artifacts.link.refused.owner_only')));
     }
 
     public function test_where_sharing_stands_listens_only_for_the_review(): void

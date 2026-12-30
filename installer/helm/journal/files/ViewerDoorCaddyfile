@@ -3,6 +3,19 @@
 {
 	admin off
 	auto_https off
+	log {
+		format filter {
+			wrap console
+			fields {
+				request>uri delete
+				request>headers delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>host delete
+			}
+		}
+	}
 }
 
 https://artifact-viewer:{$VIEWER_DOOR_PORT:54718} {

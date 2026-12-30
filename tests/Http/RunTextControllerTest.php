@@ -102,6 +102,16 @@ final class RunTextControllerTest extends EngineTestCase
         $this->assertSame([], $texts->textsOf($this->origin));
     }
 
+    public function test_a_word_that_only_says_there_is_nothing_to_add_never_shows(): void
+    {
+        $this->report('first', 0, 'I look at the folder.')->assertNoContent();
+
+        $this->report('last', 0, 'Done.')->assertNoContent();
+
+        $this->assertCount(1, $this->shown());
+        $this->assertSame(['I look at the folder.'], $this->app->make(RunTextLog::class)->textsOf($this->origin));
+    }
+
     public function test_a_piece_sent_twice_counts_once_and_one_that_comes_late_stands_where_it_belongs(): void
     {
         $this->report('first', 0, 'One ')->assertNoContent();

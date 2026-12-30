@@ -403,7 +403,7 @@ final class GivenWorkStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $this->stopOf($child, 'Done.')->decision);
         $this->assertSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
 
-        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId, 'All tests pass.'));
 
         $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, 'Done.')->decision);
     }
@@ -568,9 +568,9 @@ final class GivenWorkStateTest extends EngineTestCase
     /**
      * Writes the signed-in agent's answer to the message on purpose.
      */
-    private function reply(string $inboxId, string $messageId): MessageContract
+    private function reply(string $inboxId, string $messageId, string $words = 'Done.'): MessageContract
     {
-        $data = CreateMessageData::new('Done.');
+        $data = CreateMessageData::new($words);
 
         return $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: Some::create($messageId)));
     }

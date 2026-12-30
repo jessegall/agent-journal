@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -354,7 +355,9 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         $messageIds = array_map(strval(...), array_keys($page));
         $filters = MessageFilters::all()->only($messageIds)->unreadBy($this->actors->actorOf($this->actorId));
 
-        return $this->inboxes->findMessages($filters);
+        // A lone word that says there is nothing to add is no news to whoever gave the work.
+        return $this->inboxes->findMessages($filters)
+            ->reject(static fn (MessageContract $message): bool => TurnReply::saysNothingNew($message->body));
     }
 
     /**

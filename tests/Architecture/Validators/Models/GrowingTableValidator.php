@@ -176,6 +176,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'ArtifactLinkLease',
             'DriverImage',
             'FolderDocker',
+            'MachineLineRequest',
             'ProjectBackup',
             'ProjectFolderAgent',
             'ProjectLeftover',

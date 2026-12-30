@@ -71,6 +71,16 @@ final readonly class RunDeliveries
     }
 
     /**
+     * Whether the current run answered in the given subject in its turn.
+     */
+    public function hasAnswered(string $subject): bool
+    {
+        return $this->current->origin()->flatMap(self::runOf(...))
+            ->filter(static fn (DriverRun $run): bool => $run->subject === $subject && $run->turn()->hasAnswered())
+            ->isDefined();
+    }
+
+    /**
      * Whether the current run answered in the given subject and did no other work since.
      */
     public function hasJustAnswered(string $subject): bool

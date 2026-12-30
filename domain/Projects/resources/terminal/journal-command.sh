@@ -9,6 +9,9 @@ main() {
     if [ "${1:-}" = connect ] && [ -f "$machine/connect-window.sh" ]; then
         exec sh "$machine/connect-window.sh" "$machine/machine.json"
     fi
+    if [ -x "${0%/*}/journal-4" ] && is_in_version_4_project; then
+        exec "${0%/*}/journal-4" "$@"
+    fi
     if ! client=$(find_client); then
         if [ "$#" -eq 0 ] && [ -f "$machine/connect-window.sh" ]; then
             exec sh "$machine/connect-window.sh" "$machine/machine.json" --home
@@ -19,6 +22,18 @@ main() {
     JOURNAL_START_FOLDER=$(find_start_folder "$0") || exit 1
     export JOURNAL_BUNDLE JOURNAL_START_FOLDER
     exec sh "$client/project-command.sh" "$@"
+}
+
+# Whether the nearest folder with a .journal holds a project of version 4 alone. Only the command of version 4 the user
+# installed on this machine starts it.
+is_in_version_4_project() {
+    local folder
+    folder=$(pwd -P)
+    while [ ! -d "${folder%/}/.journal" ]; do
+        [ -n "$folder" ] && [ "$folder" != / ] || return 1
+        folder=${folder%/*}
+    done
+    [ -f "$folder/.journal/src/journal.sh" ] && ! grep -q 'Journal linked project script' "$folder/.journal/journal" 2> /dev/null
 }
 
 # The client current names, or else another one on this machine: an older journal's client lacks the project command.

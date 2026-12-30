@@ -13,6 +13,8 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Events\ExtensionInstallEnded;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Artifacts\ArtifactsDomain;
+use Domain\Artifacts\Events\ArtifactShared;
 use Domain\Automation\AutomationDomain;
 use Domain\Notifications\Automation\NoticeExamples;
 use Domain\Notifications\Automation\NotifyRecipient;
@@ -24,6 +26,7 @@ use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
 use Domain\Notifications\Listeners\NotifyOfEndedInstall;
+use Domain\Notifications\Listeners\NotifyOfSharedArtifact;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -66,7 +69,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(optional: [AutomationDomain::class]);
+        return new DependencyDeclaration(optional: [ArtifactsDomain::class, AutomationDomain::class]);
     }
 
     /**
@@ -75,7 +78,10 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [ExtensionInstallEnded::class => [NotifyOfEndedInstall::class]];
+        return [
+            ExtensionInstallEnded::class => [NotifyOfEndedInstall::class],
+            ArtifactShared::class => [NotifyOfSharedArtifact::class],
+        ];
     }
 
     /**

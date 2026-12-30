@@ -195,6 +195,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> leastRecentlyTriedFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedAt(string $folder)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByAgentsKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedToFolder()
@@ -1816,9 +1817,17 @@ final class Project extends RootModel implements
      */
     public function linkCommand(): Option
     {
-        return $this->pendingLink()
-            ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
-            ->map(self::linkCommandFor(...));
+        return $this->linkCode()->map(self::linkCommandFor(...));
+    }
+
+    /**
+     * The one-time code the project's link waits on; none once it waits on no code.
+     *
+     * @return Option<string>
+     */
+    public function linkCode(): Option
+    {
+        return $this->pendingLink()->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode());
     }
 
     /**
@@ -2428,6 +2437,20 @@ final class Project extends RootModel implements
         $query->where(
             static fn (Builder $holding): Builder => $holding->whereIn('id', $linked)->orWhereIn('id', $unjoined),
         );
+    }
+
+    /**
+     * Keeps the projects linked to this very folder, on whatever machine.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $folder
+     */
+    #[Scope]
+    protected function linkedAt(Builder $query, string $folder): void
+    {
+        $query->whereHas('links', static function (Builder $link) use ($folder): void {
+            $link->where('status', ProjectLinkStatus::Linked)->where('folder', $folder);
+        });
     }
 
     /**

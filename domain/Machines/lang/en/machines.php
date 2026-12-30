@@ -206,9 +206,10 @@ return [
 
     'own_machine' => 'This is my machine',
 
-    // ----------[ Program Missing ]----------
+    // ----------[ Program ]----------
 
-    'program_missing' => 'Program is being fetched',
+    'program.failed' => 'Couldn’t get the program',
+    'program.getting' => 'Getting the program',
 
     // ----------[ Remove ]----------
 

@@ -1,6 +1,7 @@
 #!/bin/sh
-# Gives the agents' Docker the folders the journal asked for, or takes them away, once no agent runs. What is given stands
-# in .update/folders, which no container mounts, and the journal reads copies in its reports. Run it in the installation:
+# Gives the agents' Docker the folders the journal asked for, or takes them away, once no agent runs, and links each
+# folder the owner says yes to. What is given stands in .update/folders, which no container mounts, and the journal reads
+# copies in its reports. Run it in the installation:
 #   ./scripts/folder-access.sh
 set -eu
 
@@ -38,7 +39,53 @@ settle_requests() {
     confirm_claimed
     wanted=$(plan_folders "$1" "$bound")
     [ "$wanted" = "$bound" ] || apply_folders "$wanted"
+    link_confirmed "$wanted"
     write_receipts "$wanted"
+}
+
+# Whether a yes to a folder links it too: somebody answers, and the folders are on the user's own machine.
+links_folders() {
+    is_interactive && [ "$(read_setting JOURNAL_ON_SERVER)" != yes ]
+}
+
+# Links each folder that was asked for and is now given, before the journal hears of it: link_confirmed <folders given>
+link_confirmed() {
+    local file line grant
+    links_folders || return 0
+    for file in "$STATE"/claimed/*; do
+        [ -f "$file" ] && IFS= read -r line < "$file" || continue
+        [ "${line%% *}" = give ] || continue
+        grant=$(print_claimed_grant "$line")
+        printf '%s\n' "$1" | grep -q "^$grant " || continue
+        link_folder "$grant" "$(print_claimed_path "$line")"
+    done
+}
+
+# Runs the journal's link script in the folder; the script holds a one-time code, so it goes to sh and to no file:
+# link_folder <grant> <path>
+link_folder() {
+    local script
+    if ! script=$(docker compose exec -T app php artisan journal:folder-link-script "$1" < /dev/null); then
+        print_text access.not_linked folder "$2" >&2
+        return 0
+    fi
+    if [ -n "$script" ] && ! (cd "$2" && printf '%s\n' "$script" | JOURNAL_LINK_CONFIRMED=yes sh); then
+        print_text access.not_linked folder "$2" >&2
+        return 0
+    fi
+    say_how_it_works "$2"
+}
+
+# The line that starts a chat in a linked folder, with the folder's own command where the shell finds no journal of ours.
+say_how_it_works() {
+    local command=journal found
+    [ -f "$1/.journal/journal" ] || return 0
+    found=$(command -v journal) && grep -q 'Journal project launcher' "$found" 2> /dev/null || command='sh .journal/journal'
+    print_text access.works folder "$(quote_for_shell "$1")" command "$command"
+}
+
+quote_for_shell() {
+    printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
 }
 
 # Claims the folders an earlier release gave, to be asked about again; a newer request for one stays in its place.
@@ -134,8 +181,9 @@ confirm_claimed() {
 
 # Whether the user answers the question on the screen with yes.
 confirm_folder() {
-    local reply
-    printf '%s ' "$(print_text access.confirm)"
+    local reply question=access.confirm
+    ! links_folders || question=access.confirm_link
+    printf '%s ' "$(print_text "$question")"
     read -r reply || return 1
     case "$reply" in [yY]*) return 0 ;; esac
     return 1

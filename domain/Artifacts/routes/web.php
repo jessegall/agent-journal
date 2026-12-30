@@ -19,6 +19,7 @@ use Domain\Artifacts\Http\Controllers\RelabelReleaseController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseFileController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseScreenController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
+use Domain\Artifacts\Http\Controllers\TurnOnLinksController;
 use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,10 @@ Route::middleware(AnswerOwnPageOnly::class)->withoutMiddleware(ServedRequestReco
     Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.links.issue');
+
+    Route::post('/artifacts/{artifact}/links/turn-on', TurnOnLinksController::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.links.turn_on');
 
     Route::post('/artifacts/{artifact}/links/end', EndLinkController::class)->name('artifacts.links.end');
 });

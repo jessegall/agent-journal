@@ -8,6 +8,7 @@ use App\Engine\Bus\Data\ChainData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 
@@ -25,6 +26,7 @@ final class MessageOrigin extends JournalDto
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents
      * @param  MessageGuarding  $guarding  how a refusal of a guard is handled
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn these words open
+     * @param  Option<int>  $number  the number the message gets, when the newest of its inbox were read already
      */
     public function __construct(
         public readonly array $workSubjects = [],
@@ -35,7 +37,16 @@ final class MessageOrigin extends JournalDto
         public readonly Option $bulkId = new None(),
         public readonly MessageGuarding $guarding = MessageGuarding::Noticed,
         public readonly Option $writtenForActorId = new None(),
+        public readonly Option $number = new None(),
     ) {}
+
+    /**
+     * The origin of a message that gets the number.
+     */
+    public function numbered(int $number): self
+    {
+        return clone ($this, ['number' => new Some($number)]);
+    }
 
     /**
      * The origin of the message that opens words written for the agent.

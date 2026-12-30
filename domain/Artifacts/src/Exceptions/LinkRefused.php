@@ -20,6 +20,14 @@ final class LinkRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for anyone but an owner who turns links on.
+     */
+    public static function ownerOnly(): self
+    {
+        return new self('artifact_link.owner_only', __('artifacts.link.refused.owner_only'));
+    }
+
+    /**
      * The refusal while there is no public address to share at.
      */
     public static function noAddress(): self

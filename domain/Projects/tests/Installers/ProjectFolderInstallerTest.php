@@ -205,38 +205,27 @@ final class ProjectFolderInstallerTest extends EngineTestCase
         $this->assertFileExists("{$client}/{$commit}/launcher.sh");
     }
 
+    public function test_the_command_of_version_4_gives_way_and_stays_beside_the_new_one(): void
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+        $older = "#!/bin/sh\n# agent-journal: the journal command. It finds the project by its folder.\n";
+
+        $result = $this->linkedWith($home, $older);
+
+        $command = base_path('domain/Projects/resources/terminal/journal-command.sh');
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileEquals($command, "{$home}/bin/journal");
+        $this->assertSame($older, File::get("{$home}/bin/journal-4"));
+    }
+
     public function test_the_script_leaves_another_driver_called_journal_alone_and_says_how_to_go_on(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";
-
-        File::ensureDirectoryExists($folder);
-        File::ensureDirectoryExists("{$home}/bin");
-
         $another = "#!/bin/sh\necho another\n";
 
-        File::put("{$home}/bin/journal", $another);
-        File::ensureDirectoryExists("{$home}/.local/share/journal/".self::COMMIT);
-
-        File::put("{$home}/.local/share/journal/".self::COMMIT.'/launcher.sh', "#!/bin/sh\n");
-        File::put("{$home}/.local/share/journal/current", self::COMMIT."\n");
-
-        $router = base_path('tests/Fixtures/Projects/link-journal.php');
-        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
-
-        $linkAddress = $journal->address().'/link';
-
-        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
-
-        $result = Process::path($folder)
-            ->env([
-                'HOME' => $home,
-                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
-                'XDG_DATA_HOME' => "{$home}/.local/share",
-            ])
-            ->run(['sh', "{$home}/link.sh"]);
-
-        $journal->stop();
+        $result = $this->linkedWith($home, $another);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame($another, File::get("{$home}/bin/journal"));
@@ -716,5 +705,41 @@ final class ProjectFolderInstallerTest extends EngineTestCase
         ])->throw();
 
         return trim(Process::path($source)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
+    }
+
+    /**
+     * Links a project on a machine with the client installed and this program under the name journal.
+     *
+     * @param  string  $home
+     * @param  string  $program
+     * @return ProcessResult
+     */
+    private function linkedWith(string $home, string $program): ProcessResult
+    {
+        $folder = "{$home}/project";
+        $client = "{$home}/.local/share/journal";
+
+        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$home}/bin");
+        File::ensureDirectoryExists("{$client}/".self::COMMIT);
+
+        File::put("{$home}/bin/journal", $program);
+        File::put("{$client}/".self::COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        File::put("{$client}/current", self::COMMIT."\n");
+
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+
+        $linkAddress = $journal->address().'/link';
+
+        File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
+
+        $result = Process::path($folder)
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->run(['sh', "{$home}/link.sh"]);
+
+        $journal->stop();
+
+        return $result;
     }
 }

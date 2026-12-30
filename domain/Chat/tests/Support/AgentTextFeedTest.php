@@ -81,12 +81,31 @@ final class AgentTextFeedTest extends EngineTestCase
         $this->assertSame('I read it.', $thought->thought->get());
         $this->assertSame(2, $thought->position);
 
-        $feed->receive($origin, self::reply(2, 1, 'Done'));
+        $feed->receive($origin, self::reply(2, 1, 'Found'));
 
         $reply = $feed->textOf($origin)->get();
 
         $this->assertTrue($reply->thought->isEmpty());
-        $this->assertSame([['<p>Done</p>']], self::htmlOf($reply));
+        $this->assertSame([['<p>Found</p>']], self::htmlOf($reply));
+    }
+
+    public function test_a_word_that_only_says_there_is_nothing_to_add_never_shows(): void
+    {
+        $origin = $this->chatOrigin();
+        $feed = $this->feed();
+
+        $feed->receive($origin, self::reply(1, 1, 'I read it.'));
+        $feed->receive($origin, self::reply(2, 1, 'Done'));
+        $feed->receive($origin, self::reply(2, 2, '.'));
+
+        $this->assertSame([['<p>I read it.</p>']], self::htmlOf($feed->textOf($origin)->get()));
+
+        $feed->receive($origin, self::reply(3, 1, 'Done'));
+        $feed->receive($origin, self::reply(3, 2, ' with the first half.'));
+
+        $shown = self::htmlOf($feed->textOf($origin)->get());
+
+        $this->assertSame([['<p>I read it.</p>'], ['<p>Done with the first half.</p>']], $shown);
     }
 
     public function test_each_text_stands_where_it_began_however_long_it_grows(): void

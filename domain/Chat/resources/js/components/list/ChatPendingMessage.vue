@@ -9,7 +9,7 @@ import type { ChatReplyData } from "@generated/types/chat";
 /**
  * Your message on its way, drawn as your own message rising into place, until the chat holds it and draws it in its place. The
  * first message of a chat has no page to glide along with, so it rises by itself. Files that take long to send show how
- * far they are.
+ * far they are, and one that is sent again after a failure says so.
  */
 
 // ----------[ Setup ]----------
@@ -18,6 +18,7 @@ const props = defineProps<{
     text: string;
     files: File[];
     percentage: number | null;
+    isAgain: boolean;
     replyTo: ChatReplyData | null;
     timeLine: string | null;
     isFirst: boolean;
@@ -26,9 +27,11 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const progressLine = computed(() => {
-    if (props.files.length === 0 || props.percentage === null) return null;
+    if (props.files.length > 0 && props.percentage !== null) {
+        return translate("chat.frontend.list.pending_message.sending", { percentage: props.percentage });
+    }
 
-    return translate("chat.frontend.list.pending_message.sending", { percentage: props.percentage });
+    return props.isAgain ? translate("chat.frontend.list.pending_message.sending_again") : null;
 });
 </script>
 

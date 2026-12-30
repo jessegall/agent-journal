@@ -91,6 +91,8 @@ final class ClosingWordsStateTest extends EngineTestCase
     /**
      * The same as the answer in other words, as an agent closes its turn with.
      */
+    private const string GREETING = "Hello there.\n\nWhat shall we do today?";
+
     private const string REPEATED_CLOSING = <<<'TEXT'
         You are right: "Material" is something one shop made up, so I have taken it out of the defaults. For a shop that
         has it, you and I add it in step 2, Confirm the mapping, for that customer only. It works already.
@@ -490,7 +492,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([''], $this->writtenForIn($chat));
     }
 
-    public function test_a_text_the_driver_tells_of_with_a_tool_stands_before_it_once_and_the_same_closing_words_still_come(): void
+    public function test_a_text_the_driver_tells_of_with_a_tool_stands_once_also_when_the_turn_closes_with_it(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -518,10 +520,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::CLOSING_WORDS]);
 
-        $this->assertSame(
-            ['Rename the folder.', self::CLOSING_WORDS, self::CLOSING_WORDS],
-            array_column($this->messagesOf($chat), 'body'),
-        );
+        $this->assertSame(['Rename the folder.', self::CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
     #[TestWith([true])]
@@ -547,7 +546,62 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $bodies = array_column($this->messagesOf($chat), 'body');
 
-        $this->assertSame(['A report.', 'A report.', self::CLOSING_WORDS], $bodies);
+        $this->assertSame(['A report.', self::CLOSING_WORDS], $bodies);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_message_that_repeats_a_text_already_in_the_chat_takes_its_place(bool $usesClaude): void
+    {
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $question = $this->askIn($chat, 'Hai');
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $texts = $this->app->make(RunTextLog::class);
+
+        $texts->add($origin, RunTextPieceData::new('greeting', 0, self::GREETING));
+        $this->requestTool($origin, 'Read', ['file_path' => '/app/README.md']);
+        $this->answerWith($chat, str_replace("\n\n", " \n \n", self::GREETING), $question->id);
+
+        $messages = array_slice($this->messagesOf($chat), -2);
+
+        $this->assertSame(['Hai', self::GREETING], array_column($messages, 'body'));
+        $this->assertTrue($messages[1]->repliesToMessageId->isSameAs(new Some($question->id)));
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_closing_words_that_repeat_the_message_just_sent_are_not_written(bool $usesClaude): void
+    {
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $question = $this->askIn($chat, 'Hai');
+
+        $this->answerWith($chat, self::GREETING, $question->id);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::GREETING."\n"]);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::GREETING."\n"]);
+
+        $bodies = array_column($this->messagesOf($chat), 'body');
+
+        $this->assertSame(['Hai', self::GREETING], array_slice($bodies, -2));
+    }
+
+    public function test_a_text_still_on_an_open_chat_leaves_it_when_a_message_there_says_it(): void
+    {
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
+        $this->answerWith($chat, self::GREETING);
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('greeting', 0, self::GREETING));
+        $this->answerWith($chat, self::GREETING);
+
+        $words = Event::dispatched(ChatAgentWordsWritten::class)->last()[0]->words;
+
+        $this->assertSame([], $words->replies);
+        $this->assertCount(1, $this->messagesOf($chat));
     }
 
     public function test_words_after_an_answer_to_an_earlier_message_are_written_as_the_answer_to_the_newest(): void
@@ -1073,6 +1127,32 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
 
+    public function test_closing_words_after_a_message_sent_to_who_gave_the_work_are_not_written_again(): void
+    {
+        $chat = $this->chat();
+        $child = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $parent = $this->agentOn($this->codexAccount('Parent'));
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->addMember($chat->inbox_id, $parent->actorId());
+
+        $this->asActor($parent, fn () => $this->dispatch(
+            new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
+        ));
+
+        $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('Go on.')]);
+        $this->sendAnswer($chat->driver_run_id, $chat, $chat->inbox_id);
+        $this->hook($chat, 'PreToolUse', ['tool_name' => 'Bash', 'tool_use_id' => 'after-the-message']);
+
+        $this->stopWith($chat, 'I told you just now.');
+
+        $this->assertSame(['A report.'], $this->bodiesOfAgentIn($chat));
+    }
+
     #[TestWith([true])]
     #[TestWith([false])]
     public function test_nothing_new_after_a_report_keeps_text_only_for_a_user(bool $hasUser): void
@@ -1160,13 +1240,13 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER, ...$written], $this->bodiesOfAgentIn($chat));
     }
 
-    public function test_nothing_new_stands_in_a_chat_the_agent_wrote_nothing_in(): void
+    public function test_nothing_new_stays_out_of_a_chat_the_agent_wrote_nothing_in(): void
     {
         $silent = $this->chat();
 
         $this->stopWith($silent, TurnReply::NOTHING_NEW);
 
-        $this->assertSame([TurnReply::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
+        $this->assertSame([], $this->bodiesOfAgentIn($silent));
     }
 
     /**
@@ -1447,6 +1527,23 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->asActor($chat->agent_actor_id, static fn () => $inboxes->send($chat->inbox_id, self::SENT_ANSWER));
 
         return $chat;
+    }
+
+    /**
+     * Has the agent of the chat send the words with the message tool.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $words
+     * @param  string  ...$questionId  the message it answers, when it answers one
+     */
+    private function answerWith(TerminalChat $chat, string $words, string ...$questionId): void
+    {
+        $repliesTo = Option::fromValue(array_first($questionId));
+
+        $this->asActor(
+            $chat->agent_actor_id,
+            fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, $words, $repliesTo),
+        );
     }
 
     /**

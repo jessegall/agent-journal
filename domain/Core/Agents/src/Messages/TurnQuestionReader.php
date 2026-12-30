@@ -62,6 +62,15 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
      * {@inheritDoc}
      */
     #[Override]
+    public function hasSentIn(string $subject): bool
+    {
+        return $this->deliveries->hasAnswered($subject);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function questionAnsweredBy(HookCall $call, RunOrigin $origin): Option
     {
         $run = new Some($origin);

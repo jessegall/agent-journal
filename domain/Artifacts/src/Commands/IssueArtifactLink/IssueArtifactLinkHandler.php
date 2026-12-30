@@ -59,7 +59,7 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
 
         ArtifactLink::issue($artifact, $person, $issue, $release, $rules);
 
-        $release->approve();
+        $release->approve($artifact, $person);
 
         $replaced = $current->flatMap(static fn (ArtifactLink $link): Option => $link->release_id);
 

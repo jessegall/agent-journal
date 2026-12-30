@@ -1,6 +1,7 @@
 access.agents_run	Agents are still running. Run this again when they are done.
 access.cancelled	The request was cancelled.
 access.confirm	Give the agents access? [y/N]
+access.confirm_link	Let agents in Docker work here, and link the folder to this journal? [y/N]
 access.declined	you said no
 access.file_header	Written by scripts/folder-access.sh: the folders the owner gave the agents' Docker.
 access.given	The agents' Docker can now use these folders.
@@ -11,6 +12,7 @@ access.missing	there is no such folder
 access.nested	it is inside or contains :folder, which agents can already use
 access.none_waiting	No folders are waiting for access.
 access.not_full_path	it is not a full path
+access.not_linked	Couldn't link :folder. Its project page has the command that links it.
 access.not_shown	Folder :grant is not visible in the agents' Docker.
 access.odd_name	its name has characters the journal does not allow
 access.protected	it is or contains :folder
@@ -18,6 +20,7 @@ access.refused	Docker refused the folder. The reason is in storage/installation/
 access.refused_mac	Docker refused the folder. Share it in Docker Desktop: Settings, Resources, File sharing.
 access.waiting	Waiting until the running agents are done.
 access.wanted	The journal wants access to :folder
+access.works	Start a chat there with: cd :folder && :command claude
 agents.allowed	Agents may now work in :folder. Stop it with: journal agents stop
 agents.building	Building the image commands run in. This happens once.
 agents.folder	:folder for :address, in the image :image

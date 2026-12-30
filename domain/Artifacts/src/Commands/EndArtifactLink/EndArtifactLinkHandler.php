@@ -43,7 +43,9 @@ final readonly class EndArtifactLinkHandler extends CommandHandler
                 continue;
             }
 
-            ArtifactRelease::query()->whereKey($releaseId)->delete();
+            foreach (ArtifactRelease::findById($releaseId) as $release) {
+                $release->end($artifact);
+            }
 
             yield new RemoveReleaseFolder($releaseId);
         }

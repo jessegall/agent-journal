@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Tests\Pages;
 
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Data\MachineRoomData;
 use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Http\Pages\MachinesPage;
+use Domain\Machines\Jobs\FetchProgram;
+use Domain\Machines\Models\MachineLineRequest;
+use Domain\Machines\Models\MachineProgram;
+use Domain\Machines\Support\ProgramDownload;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Machines\Tests\Concerns\EnrollsMachines;
 use Domain\Machines\Tests\Concerns\ReportsMachineNetwork;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -118,6 +124,33 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertSame('Tower', $lines['request']['name']);
         $this->assertCount(4, $lines['request']['words']);
         $this->assertNotNull($lines['request']['approve']['href']);
+    }
+
+    public function test_a_press_without_the_program_shows_that_it_is_being_got_and_then_that_it_did_not_come(): void
+    {
+        config(['app.url' => 'https://journal.example']);
+
+        $owner = $this->actor();
+        $this->fakeSecretStorage();
+        Queue::fake([FetchProgram::class]);
+        $this->dispatch(new OfferProcessLineCommand());
+
+        $getting = $this->get('/settings/machines')->inertiaProps('lines')['program'];
+
+        MachineProgram::refuse(app(ProgramDownload::class)->version(), 'download');
+        $this->app->forgetScopedInstances();
+
+        $failed = $this->get('/settings/machines')->inertiaProps('lines')['program'];
+
+        $this->assertNull($getting['retry']);
+        $this->assertNotNull($failed['retry']['href']);
+        $this->assertNotSame($getting['text'], $failed['text']);
+
+        $this->actingAs($this->actor());
+        $this->app->forgetScopedInstances();
+
+        $this->assertNull($this->get('/settings/machines')->inertiaProps('lines')['program']);
+        $this->assertSame(1, MachineLineRequest::query()->forActor($owner)->count());
     }
 
     public function test_nobody_else_sees_the_line_and_it_goes_after_its_minutes(): void

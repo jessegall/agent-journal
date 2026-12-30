@@ -56,6 +56,11 @@ final class ArtifactLink extends RootModel
      */
     public const int LINK_LIMIT = 100;
 
+    /**
+     * The setting that has links open for anyone.
+     */
+    public const string ON_SETTING = 'artifacts.public_links';
+
     protected $primaryKey = 'artifact_id';
 
     /**

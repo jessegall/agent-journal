@@ -15,7 +15,25 @@ main() {
         named) start_linked_to_two --server second ;;
         unnamed) start_linked_to_two ;;
         clear) clear_beside_newer_clients ;;
+        renew) renew_command_of_version_4 ;;
     esac
+}
+
+# The command of version 4 on this machine is renewed, then typed in a project of that version and in an empty folder.
+renew_command_of_version_4() {
+    local bin=$HOME/.local/bin clients=$HOME/.local/share/journal commit
+    commit=$(printf '%040d' 1)
+    mkdir -p "$bin" "$clients/$commit" "$HOME/older/.journal/src" "$HOME/older/deeper" "$HOME/empty"
+    printf '#!/bin/sh\n# agent-journal: the journal command. It finds the project.\necho version 4: "$@"\n' > "$bin/journal"
+    chmod 755 "$bin/journal"
+    : > "$HOME/older/.journal/src/journal.sh"
+    cp "$RELEASE/domain/Projects/resources/terminal/journal-command.sh" "$clients/$commit/"
+    printf '#!/bin/sh\necho version 6: "$@"\n' > "$clients/$commit/project-command.sh"
+    echo "$commit" > "$clients/current"
+    renew_journal_command "$clients/$commit"
+    renew_journal_command "$clients/$commit"
+    (cd "$HOME/older/deeper" && "$bin/journal" claude)
+    (cd "$HOME/empty" && "$bin/journal" claude)
 }
 
 # A jq the installer brought, kept for the client.

@@ -8,15 +8,22 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Support\SizeWords;
 use Domain\Machines\Commands\ApproveMachine\ApproveMachineCommand;
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Data\ConnectLineData;
 use Domain\Machines\Data\MachineLinesData;
 use Domain\Machines\Data\MachineRequestData;
+use Domain\Machines\Data\ProgramWaitData;
+use Domain\Machines\Enums\MachineProgramState;
+use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
+use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineOffer;
+use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Resources\MachineResource;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
@@ -30,6 +37,8 @@ final readonly class MachineLines
         private MachineAddress $address,
         private ProcessLine $processLine,
         private FourWords $words,
+        private ProgramDownload $download,
+        private ConnectDoors $doors,
     ) {}
 
     /**
@@ -52,7 +61,7 @@ final readonly class MachineLines
             ->latest('id')
             ->option();
 
-        return $this->linesOf($hosting, $offer);
+        return $this->linesOf($hosting, $offer, $this->waitOf(new None()));
     }
 
     /**
@@ -69,7 +78,7 @@ final readonly class MachineLines
             ->latest('id')
             ->option();
 
-        return $this->linesOf($hosting, $offer);
+        return $this->linesOf($hosting, $offer, $this->waitOf(new Some($machine->id)));
     }
 
     /**
@@ -77,10 +86,14 @@ final readonly class MachineLines
      *
      * @param  Option<Machine>  $hosting
      * @param  Option<MachineOffer>  $offer
+     * @param  Option<ProgramWaitData>  $program
      * @return MachineLinesData
      */
-    private function linesOf(Option $hosting = new None(), Option $offer = new None()): MachineLinesData
-    {
+    private function linesOf(
+        Option $hosting = new None(),
+        Option $offer = new None(),
+        Option $program = new None(),
+    ): MachineLinesData {
         $waiting = $offer->filter(static fn (MachineOffer $found): bool => $found->key_digest->isEmpty());
 
         return MachineLinesData::from([
@@ -88,7 +101,76 @@ final readonly class MachineLines
                 ->map($this->hostingLineOf(...)),
             'runsProcesses' => $waiting->map($this->runsLineOf(...)),
             'request' => $offer->flatMap($this->requestOf(...)),
+            'program' => $program,
         ]);
+    }
+
+    /**
+     * How the viewer's press for this machine, or a new one, waits for the program; none without such a press.
+     *
+     * @param  Option<string>  $machineId
+     * @return Option<ProgramWaitData>
+     */
+    private function waitOf(Option $machineId = new None()): Option
+    {
+        $waiting = MachineLineRequest::query()->forActor($this->current->actor())->forLine($machineId)->exists();
+
+        return Option::when($waiting, fn (): ProgramWaitData => $this->stateOfWait($machineId));
+    }
+
+    /**
+     * Getting the program while the journal still tries, else what went wrong with a button that presses again.
+     *
+     * @param  Option<string>  $machineId
+     * @return ProgramWaitData
+     */
+    private function stateOfWait(Option $machineId = new None()): ProgramWaitData
+    {
+        $version = $this->download->version();
+        $program = MachineProgram::query()->where('version', $version)->option();
+        $state = $program->map(static fn (MachineProgram $found): MachineProgramState => $found->state);
+
+        if ($state->getOrElse(MachineProgramState::Fetching) === MachineProgramState::Fetching) {
+            return ProgramWaitData::from(['text' => __('machines.program.getting')]);
+        }
+
+        return ProgramWaitData::from([
+            'text' => $this->failureOf($state->get()),
+            'retry' => $this->retryOf($machineId),
+        ]);
+    }
+
+    /**
+     * That the program did not come, or what keeps the line from being made now that it did.
+     */
+    private function failureOf(MachineProgramState $state): string
+    {
+        if ($state === MachineProgramState::Kept) {
+            try {
+                $this->doors->lineSite();
+            } catch (MachineRefused $refused) {
+                return $refused->getMessage();
+            }
+        }
+
+        return __('machines.program.failed');
+    }
+
+    /**
+     * The same press once more.
+     *
+     * @param  Option<string>  $machineId
+     * @return PageActionData
+     */
+    private function retryOf(Option $machineId = new None()): PageActionData
+    {
+        $label = __('machines.retry');
+
+        foreach ($machineId as $id) {
+            return PageActionData::ofCommand($label, OfferProcessLineCommand::class, $id);
+        }
+
+        return PageActionData::post($label, ReaderActionAddress::withoutRecord(OfferProcessLineCommand::class));
     }
 
     /**

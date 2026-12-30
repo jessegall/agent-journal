@@ -114,6 +114,14 @@ readonly endReason: LinkEndReason | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type ArtifactLinkStateData = {
+readonly version: number,
+readonly origin: string,
+readonly endsAt: string,
+readonly sharedBy: string,
+readonly isTemporary: boolean,
+readonly isPaused: boolean,
+};
 export type ArtifactListFilter = 'all' | 'designs' | 'reports' | 'systems';
 export type ArtifactListItemData = {
 readonly type: string,
@@ -213,13 +221,19 @@ readonly versions: ArtifactVersionResource[],
 };
 export type ArtifactReviewData = {
 readonly address: string | null,
-readonly linkEndsAt: string | null,
+readonly link: ArtifactLinkStateData | null,
 readonly generation: number,
 readonly version: number,
 readonly prepareHref: string,
+readonly issueHref: string,
+readonly endHref: string,
 readonly copy: ReleaseReviewData | null,
 readonly limitResetsAt: string | null,
 readonly isEndedByUpdate: boolean,
+readonly isOff: boolean,
+readonly turnOnHref: string | null,
+readonly offReason: string | null,
+readonly tunnelAllowance: string | null,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -448,6 +462,7 @@ readonly manifestHash: string,
 export type ReleaseReviewData = {
 readonly id: string,
 readonly version: number,
+readonly origin: string,
 readonly isMine: boolean,
 readonly state: ReleaseState,
 readonly fault: string | null,

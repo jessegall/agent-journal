@@ -17,6 +17,7 @@ use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Events\ArtifactReviewChanged;
+use Domain\Artifacts\Events\ArtifactShared;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactReleaseResource;
 use Domain\Artifacts\Support\ReleaseLabel;
@@ -219,13 +220,32 @@ final class ArtifactRelease extends RootModel
     }
 
     /**
-     * Notes that a link shows the copy, so it is no review any more.
+     * Notes that a link of the sharer shows the copy, so it is no review any more.
      */
-    public function approve(): void
+    public function approve(Artifact $artifact, Actor $sharer): void
     {
         $this->pending_artifact_id->clear();
 
         $this->save();
+
+        $this->raise(new ArtifactShared(
+            $artifact->id,
+            $artifact->title,
+            $artifact->actor_id,
+            $artifact->user_id,
+            $sharer->actorId(),
+        ));
+    }
+
+    /**
+     * Deletes the copy whose link ended, which the page of the artifact shows at once.
+     *
+     * @param  Artifact  $artifact
+     */
+    public function end(Artifact $artifact): void
+    {
+        $this->delete();
+        $this->announce($artifact);
     }
 
     /**
