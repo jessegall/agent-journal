@@ -124,6 +124,7 @@ const look = computed(() => {
             class="shrink-0"
             :class="look"
             :data-icon-state="state ?? undefined"
+            :data-filled-mark="own === 'github' || undefined"
             v-html="shape"
         />
     </template>

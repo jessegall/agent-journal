@@ -48,6 +48,17 @@ final readonly class AgentPolicy implements AgentReadAccess
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readableIds(Actor $viewer, array $agentIds): array
+    {
+        $reader = $this->users->withUser($viewer);
+
+        return Agent::query()->whereKey($agentIds)->get()->filter($this->view($reader, ?))->modelKeys();
+    }
+
+    /**
      * Whether the actor may change the agent's profile, model and instructions.
      */
     public function update(Actor $actor, Agent $agent): bool

@@ -85,6 +85,22 @@ migrate_in_new_container() {
     done
 }
 
+# Runs the migrations of the new release while the journal serves, and again when they met a change of the running one:
+# those that are done stay done. The command given runs what follows it in the new release:
+#   migrate_beside_running_journal <command...>
+migrate_beside_running_journal() {
+    local tries=1 status output
+    while :; do
+        status=0
+        output=$("$@" php artisan migrate --force 2>&1) || status=$?
+        printf '%s\n' "$output"
+        [ "$status" -ne 0 ] || return 0
+        case $output in *'SQLSTATE[40'*) ;; *) return "$status" ;; esac
+        [ "$tries" -lt 5 ] || return "$status"
+        tries=$((tries + 1))
+    done
+}
+
 # Runs the command without keeping what it prints, so a long one is never cut off.
 quietly() {
     "$@" > /dev/null 2>&1

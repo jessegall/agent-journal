@@ -70,8 +70,8 @@ final class FindServiceIconsTest extends EngineTestCase
         ]));
 
         Http::fake([
-            'https://github.com/favicon.ico' => Http::response(self::PNG),
-            'https://gitlab.com/favicon.ico' => Http::response('<svg onload="run()"></svg>'),
+            'https://gitlab.com/favicon.ico' => Http::response(self::PNG),
+            'https://sentry.io/favicon.ico' => Http::response('<svg onload="run()"></svg>'),
             '*' => Http::response('', 500),
         ]);
 
@@ -84,9 +84,10 @@ final class FindServiceIconsTest extends EngineTestCase
         $this->findIcons();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('providerIcons', ['github' => route('integrations.icons.show', $icon->id, false)]));
+            ->where('providerIcons', ['gitlab' => route('integrations.icons.show', $icon->id, false)]));
 
         Http::assertSentCount($requests);
+        Http::assertNotSent(static fn (Request $request): bool => str_contains($request->url(), 'github.com'));
 
         $this->travel(2)->days();
 
@@ -95,7 +96,7 @@ final class FindServiceIconsTest extends EngineTestCase
 
         Http::assertSent(static fn (Request $request): bool => $request->url() === 'https://sentry.io');
         $this->assertGreaterThan($requests, count(Http::recorded()));
-        $this->assertSame($icon->id, ServiceIcon::query()->shownFor(['github.com'])->limit(1)->get()->sole()->id);
+        $this->assertSame($icon->id, ServiceIcon::query()->shownFor(['gitlab.com'])->limit(1)->get()->sole()->id);
     }
 
     /**

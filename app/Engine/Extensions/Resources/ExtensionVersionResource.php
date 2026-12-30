@@ -22,6 +22,8 @@ final class ExtensionVersionResource extends JournalResource
      * @param  string  $id
      * @param  string  $extensionId
      * @param  Option<string>  $approvedByActorId
+     * @param  Option<string>  $readAccountId
+     * @param  Option<string>  $readActorId
      * @param  string  $commit
      * @param  string  $version
      * @param  Option<string>  $madeFor
@@ -38,6 +40,8 @@ final class ExtensionVersionResource extends JournalResource
         public readonly string $id,
         public readonly string $extensionId,
         public readonly Option $approvedByActorId,
+        public readonly Option $readAccountId,
+        public readonly Option $readActorId,
         public readonly string $commit,
         public readonly string $version,
         public readonly Option $madeFor,

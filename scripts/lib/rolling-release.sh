@@ -3,14 +3,18 @@
 
 FRONT_DOOR_SOCKET=/run/journal-caddy.sock
 
-# Checks whether the candidate can start alongside the installed app on the current database and services.
+# Checks whether the candidate can start alongside the installed app on the current database and services; notes in the
+# work folder when it has migrations to run beside that app first.
 can_roll_release() {
     local old
     docker compose exec -T web test -S "$FRONT_DOOR_SOCKET" >/dev/null 2>&1 || return 1
     old=$(docker compose ps -q app) || return 1
     case $old in ''|*[!0-9a-f]*) return 1 ;; esac
     unchanged_rollout_services "$1" || return 1
-    docker compose run --rm --no-deps -T app php artisan migrate:status --pending=1 >/dev/null 2>&1 || return 1
+    if ! docker compose run --rm --no-deps -T app php artisan migrate:status --pending=1 >/dev/null 2>&1; then
+        docker compose run --rm --no-deps -T app php artisan journal:migrations-can-roll >/dev/null 2>&1 || return 1
+        touch "$1/migrates-beside" || return 1
+    fi
     printf '%s\n' "$old" > "$1/rolling-app"
 }
 

@@ -34,12 +34,29 @@ final readonly class WorkMessageFilters extends ResourceFilters
     }
 
     /**
+     * What was written with any of the child agents, the first written first.
+     */
+    public static function withChildren(string ...$agentIds): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withChildren($agentIds));
+    }
+
+    /**
+     * Also reads whether each message asked for an answer and which message it replies to.
+     */
+    public function withReplyFacts(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withReplyFacts());
+    }
+
+    /**
      * Only the newest, at most this many, the first written first.
      */
     public function last(int $most): self
     {
+        // By the time first: by the id alone the database walks every message there is to find those of several agents.
         return $this->limit($most)->inOrder(
-            static fn (ModelQuery $query): ModelQuery => $query->latest('id'),
+            static fn (ModelQuery $query): ModelQuery => $query->latest()->latest('id'),
             isReversed: true,
         );
     }

@@ -19,7 +19,8 @@ use SensitiveParameter;
  * Keeps the keys with which the journal's own Git reads through the relay, each for one repository, for a few minutes and
  * only by its digest; that of an agent with what the work it was made for counts for.
  *
- * @phpstan-type FetchKeyEntry array{actorId: string, repository: string, runIds: list<string>, subjects: list<string>}
+ * @phpstan-type FetchKeyEntry array{actorId: string, repository: string, runIds: list<string>, subjects: list<string>,
+ *     accountId: ?string}
  */
 final readonly class FetchKeyKeeper
 {
@@ -36,10 +37,15 @@ final readonly class FetchKeyKeeper
      * @param  string  $actorId
      * @param  RepositoryAddress  $address
      * @param  Option<DriverRunContract>  $run  the work of an agent; none for a user
+     * @param  Option<string>  $accountId  the one account of a user the key reads with
      * @return string
      */
-    public function issueFor(string $actorId, RepositoryAddress $address, Option $run = new None()): string
-    {
+    public function issueFor(
+        string $actorId,
+        RepositoryAddress $address,
+        Option $run = new None(),
+        Option $accountId = new None(),
+    ): string {
         $key = Str::random(self::KEY_LENGTH);
 
         $entry = [
@@ -47,6 +53,7 @@ final readonly class FetchKeyKeeper
             'repository' => $address->webAddress(),
             'runIds' => [...$run->map(static fn (DriverRunContract $found): string => $found->id)],
             'subjects' => $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]),
+            'accountId' => $accountId->getOrElse(null),
         ];
 
         $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
@@ -82,7 +89,13 @@ final readonly class FetchKeyKeeper
 
         $address = RepositoryAddress::read($entry['repository'])->get();
 
-        return new ContainerCaller($entry['actorId'], array_values(array_unique($subjects)), true, new Some($address));
+        return new ContainerCaller(
+            $entry['actorId'],
+            array_values(array_unique($subjects)),
+            true,
+            new Some($address),
+            Option::fromValue($entry['accountId'] ?? null),
+        );
     }
 
     /**

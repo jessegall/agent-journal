@@ -15,6 +15,7 @@ use App\Engine\Git\Dto\RepositoryRevision;
 use App\Engine\Git\Dto\RepositoryVersion;
 use App\Engine\Git\Enums\RevisionType;
 use App\Engine\Git\Exceptions\RepositoryRefused;
+use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Git\RepositoryFetcher;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -42,6 +43,7 @@ final readonly class ExtensionLook
      * @param  RepositoryLink  $link
      * @param  string  $actorId  who reads the repository
      * @param  Option<string>  $version  a tag or a commit; none for the link's own, or else the newest release
+     * @param  Option<string>  $accountId  the account to read with, or RemoteSettingsReader::ANYONE
      * @return KeepExtensionVersionCommand
      *
      * @throws RepositoryRefused
@@ -50,9 +52,11 @@ final readonly class ExtensionLook
         RepositoryLink $link,
         string $actorId,
         Option $version = new None(),
+        Option $accountId = new None(),
     ): KeepExtensionVersionCommand {
-        $revision = $this->revisionOf($link, $actorId, $version);
-        $fetched = $this->fetcher->filesOf($link->address, $actorId, $revision);
+        $revision = $this->revisionOf($link, $actorId, $version, $accountId);
+        $fetched = $this->fetcher->filesOf($link->address, $actorId, $revision, $accountId);
+        $readWith = $accountId->filter(static fn (string $id): bool => $id !== RemoteSettingsReader::ANYONE);
         $reading = $this->reader->read($fetched->files);
         $address = $link->address->webAddress();
         $refusals = $this->fit->refusalsOf($fetched->files, $reading, $address);
@@ -73,6 +77,8 @@ final readonly class ExtensionLook
                 facts: $facts,
                 refusals: array_map(static fn (ExtensionRefusal $refusal): array => $refusal->stored(), $refusals),
                 madeFor: $facts->madeFor,
+                readAccountId: $readWith,
+                readActorId: $readWith->map(static fn (): string => $actorId),
             ),
         );
     }
@@ -84,10 +90,15 @@ final readonly class ExtensionLook
      * @param  RepositoryLink  $link
      * @param  string  $actorId
      * @param  Option<string>  $version
+     * @param  Option<string>  $accountId
      * @return Option<RepositoryRevision>
      */
-    private function revisionOf(RepositoryLink $link, string $actorId, Option $version = new None()): Option
-    {
+    private function revisionOf(
+        RepositoryLink $link,
+        string $actorId,
+        Option $version = new None(),
+        Option $accountId = new None(),
+    ): Option {
         foreach ($version as $wanted) {
             $type = preg_match(self::COMMIT_PATTERN, $wanted) === 1 ? RevisionType::Commit : RevisionType::Tag;
 
@@ -99,7 +110,7 @@ final readonly class ExtensionLook
         }
 
         $release = array_find(
-            $this->fetcher->versionsOf($link->address, $actorId),
+            $this->fetcher->versionsOf($link->address, $actorId, $accountId),
             static fn (RepositoryVersion $found): bool => $found->isRelease(),
         );
 

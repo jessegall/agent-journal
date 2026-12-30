@@ -33,11 +33,13 @@ export type PanelVisitState = {
  * visit to an address below the page's own is one to its panel. The page keeps its state and its place on such a visit,
  * also on one by the browser's back button, and one that fails is told in the panel. A visit to another page of the open
  * record keeps the record too: it only learns which of its pages was asked for. One to another part of the open panel, which
- * its query names, keeps the panel as it stands. Where a page was opened from is kept, for Back.
+ * its query names, keeps the panel as it stands. An address below the page that is one of the other pages of its menu
+ * leaves the page, and moves no panel. Where a page was opened from is kept, for Back.
  */
 export function usePanelVisit(
     panel: () => PagePanelData,
     namedPages: () => readonly ChildScreenTabData[],
+    otherPages: () => readonly string[] = () => [],
 ): PanelVisitState {
     const page = usePage();
     const visit = ref<PanelVisit | null>(null);
@@ -165,7 +167,7 @@ export function usePanelVisit(
         // A card that is a tab is open at the page's own path, so that path closes it too.
         if (path === ownPath)
             return openKey === undefined ? null : { id, href: url.href, isClosing: true, isWithinRecord: false };
-        if (path === pathOf(page.url)) return null;
+        if (path === pathOf(page.url) || isOtherPage(path, ownPath)) return null;
 
         const named = [...tabs, ...namedPages()].find(({ href }) => isAtOrBelow(path, pathOf(href)));
         const isBelowPage = ownPath !== undefined && path.startsWith(`${ownPath}/`);
@@ -175,6 +177,12 @@ export function usePanelVisit(
         const isWithinRecord = recordHref !== undefined && isAtOrBelow(path, pathOf(recordHref));
 
         return { id, href: url.href, isClosing: false, isWithinRecord, page: named };
+    }
+
+    function isOtherPage(path: string, ownPath: string | undefined): boolean {
+        const others = otherPages().map(pathOf);
+
+        return others.some((other) => other !== ownPath && isAtOrBelow(path, other));
     }
 
     function tryAgain(): void {

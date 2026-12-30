@@ -54,6 +54,7 @@ use Domain\TestExtension\Listeners\CreateNoteOfPlan;
 use Domain\TestExtension\Listeners\KeepRefusedMessage;
 use Domain\TestExtension\Mcp\Tools\AddNoteTool;
 use Domain\TestExtension\Mcp\Tools\ReadAgentTool;
+use Domain\TestExtension\Mcp\Tools\ReadMessagesTool;
 use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
 use Domain\TestExtension\Messages\NotesMessageGuard;
 use Domain\TestExtension\Models\Note;
@@ -85,7 +86,7 @@ use Override;
         NoteWaitingTasksCommand::class,
         StopNotesAgentCommand::class,
     ],
-    tools: [StartNotesReaderTool::class, AddNoteTool::class, ReadAgentTool::class],
+    tools: [StartNotesReaderTool::class, AddNoteTool::class, ReadAgentTool::class, ReadMessagesTool::class],
     states: [NotesRootState::class, AnswerNoteState::class],
     pages: [
         NotesIndexPage::class,

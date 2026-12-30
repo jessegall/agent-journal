@@ -1,57 +1,91 @@
 <script setup lang="ts">
-import { usePage, usePoll } from "@inertiajs/vue3";
-import { computed, onMounted, watch } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
+import PrintedCommand from "@components/terminal/PrintedCommand.vue";
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import type { UpdateLogData } from "@/generated/types/core";
+import { journalEcho } from "@shared/echo";
 import { reloadProps } from "@shared/partialReloads";
+import { signedInActorId } from "@shared/signedInActor";
 import { translate } from "@shared/translate";
 
 /**
- * What the last update printed, read again while the update works and once more when it is over.
+ * What the last or running update printed; new lines of a running one come in by themselves. It is read again when the
+ * update starts or ends, when the connection is back and when lines were missed.
  */
+
+// ----------[ Types ]----------
+
+interface AddedLines {
+    after: number;
+    lines: string[];
+}
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     content?: UpdateLogData;
 }>();
 
-const POLL_INTERVAL = 2000;
+/** A name of our own starts with a dot, or Echo listens for an event of Laravel. */
+const LOG_SHOWN = ".UpdateLogShown";
+const COMMAND = "./update.sh";
+
+// ----------[ State ]----------
+
+const shown = shallowRef<UpdateLogData | null>(null);
 
 // ----------[ Composables ]----------
 
 const page = usePage();
-
-const { start, stop } = usePoll(
-    POLL_INTERVAL,
-    { only: ["dialog"], preserveUrl: true },
-    { autoStart: false, background: "pause" },
-);
+const channel = journalEcho().private(`journal.user.${signedInActorId()}`);
+const stopFollowingConnection = journalEcho().connector.onConnectionChange(readWhenBack);
 
 // ----------[ Computed ]----------
 
-const isWorking = computed(() => page.props.updateBar?.status === "working");
+const status = computed(() => page.props.updateBar?.status);
+const output = computed(() => shown.value?.lines.join("\n") ?? null);
 
 // ----------[ Watchers ]----------
 
-watch(isWorking, followUpdate);
+watch(() => props.content, take, { immediate: true });
+watch(status, readAgain);
 
 // ----------[ Lifecycle ]----------
 
-onMounted(() => {
-    if (isWorking.value) start();
+channel.listen(LOG_SHOWN, add);
+
+onBeforeUnmount(() => {
+    channel.stopListening(LOG_SHOWN, add);
+    stopFollowingConnection();
 });
 
 // ----------[ Methods ]----------
 
-function followUpdate(): void {
-    if (isWorking.value) {
-        start();
+function take(content: UpdateLogData | undefined): void {
+    shown.value = content ?? null;
+}
+
+/** Puts new lines behind those that are there; the lines of a new update take the place of all. */
+function add({ after, lines }: AddedLines): void {
+    const log = shown.value;
+
+    if (after === 0) {
+        shown.value = { before: 0, lines };
+    } else if (log === null || after < log.before || after > log.before + log.lines.length) {
+        readAgain();
     } else {
-        stop();
-        reloadProps({ only: ["dialog"], preserveUrl: true });
+        shown.value = { before: log.before, lines: [...log.lines.slice(0, after - log.before), ...lines] };
     }
+}
+
+function readWhenBack(connection: string): void {
+    if (connection === "connected") readAgain();
+}
+
+function readAgain(): void {
+    reloadProps({ only: ["dialog"], preserveUrl: true });
 }
 </script>
 
@@ -63,8 +97,12 @@ function followUpdate(): void {
         body-height="tall"
     >
         <div class="h-full" data-update-log>
-            <TerminalScreen :content="content?.log ?? undefined">
-                <pre class="m-0 px-3 py-2 whitespace-pre-wrap text-term-out" v-text="content?.log"></pre>
+            <TerminalScreen :content="output">
+                <PrintedCommand
+                    :command="COMMAND"
+                    :output="output"
+                    :empty-text="translate('core.frontend.settings.update_log_dialog.empty')"
+                />
             </TerminalScreen>
         </div>
     </OpenedDialog>

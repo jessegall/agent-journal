@@ -61,6 +61,12 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string NEW_RELEASE_MIGRATE = 'compose run --rm app php artisan migrate --force';
 
+    private const string PENDING_LOOK = 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1';
+
+    private const string BESIDE_CHECK = 'compose run --rm --no-deps -T app php artisan journal:migrations-can-roll';
+
+    private const string BESIDE_MIGRATE = 'compose run --rm --no-deps -T app php artisan migrate --force';
+
     /**
      * The sample compose check release.
      */
@@ -1038,7 +1044,8 @@ final class UpdateScriptTest extends EngineTestCase
 
         $pending = $this->recording('pending-migration');
 
-        $docker->respondOnceFrom($pending, 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1');
+        $docker->respondOnceFrom($pending, self::PENDING_LOOK);
+        $docker->respond(explode(' ', self::BESIDE_CHECK), exit: 1);
 
         $this->publishWebChange();
 
@@ -1051,6 +1058,90 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains(self::MAINTENANCE_ON, $calls);
         $this->assertContains(self::NEW_RELEASE_MIGRATE, $calls);
         $this->assertNotContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
+    }
+
+    public function test_tables_the_old_release_can_live_with_change_while_it_serves_and_no_request_is_held(): void
+    {
+        $this->rollingWithMigrations();
+
+        $tip = $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertWholeRelease($tip);
+
+        $calls = $this->docker()->calls();
+        $dumped = array_search(self::DUMP, $calls, true);
+        $migrated = array_search(self::BESIDE_MIGRATE, $calls, true);
+        $started = array_search(self::ROLL_APP, $calls, true);
+
+        $this->assertIsInt($dumped);
+        $this->assertIsInt($migrated);
+        $this->assertGreaterThan($dumped, $migrated);
+        $this->assertGreaterThan($migrated, $started);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+        $this->assertNotContains(self::APP_RESTARTED, $calls);
+        $this->assertCount(1, File::glob($this->folder().'/backups/*.sql.gz'));
+    }
+
+    public function test_a_failed_migration_beside_the_old_release_never_puts_the_backup_back(): void
+    {
+        $this->rollingWithMigrations();
+
+        $failure = $this->recording('migration-failed');
+
+        $this->docker()->respondOnceAs($failure, self::NEW_RELEASE_MIGRATE, self::BESIDE_MIGRATE);
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $calls = $this->docker()->calls();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertStringContainsString($this->folder().'/backups', $run->errorOutput);
+        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertNotContains(self::ROLL_APP, $calls);
+        $this->assertNotContains('stop '.self::OLD_APP, $calls);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+        $this->assertEmpty(preg_grep('/ALTER DATABASE/', $calls));
+        $this->assertCount(1, File::glob($this->folder().'/backups/*.sql.gz'));
+    }
+
+    public function test_an_update_cut_off_while_it_migrates_beside_the_old_release_leaves_the_database_alone(): void
+    {
+        $this->rollingWithMigrations();
+
+        $this->docker()->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
+        $tip = $this->publishWebChange();
+
+        $this->docker()->cutAt(self::BESIDE_MIGRATE);
+
+        $this->assertFalse($this->update()->hasSucceeded());
+
+        $next = $this->update();
+
+        $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
+        $this->assertWholeRelease($tip);
+        $this->assertStringNotContainsString(self::DATABASE_BACK, $next->errorOutput);
+        $this->assertEmpty(preg_grep('/ALTER DATABASE/', $this->docker()->calls()));
+    }
+
+    /**
+     * Installs a journal that can roll, whose next release has a migration the old release can live with.
+     */
+    private function rollingWithMigrations(): void
+    {
+        $this->installation('rolling-release');
+
+        $docker = $this->docker();
+
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $docker->respondOnceFrom($this->recording('pending-migration'), self::PENDING_LOOK);
+        $docker->respond(explode(' ', self::BESIDE_CHECK));
+        $docker->respond(explode(' ', self::BESIDE_MIGRATE));
     }
 
     public function test_a_new_app_that_does_not_become_healthy_leaves_the_old_app_and_release_running(): void

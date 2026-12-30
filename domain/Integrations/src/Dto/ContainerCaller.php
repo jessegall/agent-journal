@@ -19,12 +19,14 @@ final readonly class ContainerCaller
      * @param  list<string>  $subjects  such as inboxes, that of the start first; none for a process no chat shows
      * @param  bool  $isJournal  whether it is the journal's own Git, which reads for the agent
      * @param  Option<RepositoryAddress>  $onlyRepository  the only one the key opens; none for a key without that limit
+     * @param  Option<string>  $onlyAccount  the one account of the user the key reads with, or anyone's way in
      */
     public function __construct(
         public string $actorId,
         public array $subjects = [],
         public bool $isJournal = false,
         public Option $onlyRepository = new None(),
+        public Option $onlyAccount = new None(),
     ) {}
 
     /**

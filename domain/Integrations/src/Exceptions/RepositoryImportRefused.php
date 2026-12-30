@@ -51,6 +51,18 @@ final class RepositoryImportRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a limited token that was given no repository.
+     */
+    public static function noneGiven(): self
+    {
+        return new self(
+            'import.none_given',
+            __('integrations.repository_import_refused.none_given'),
+            'repository',
+        );
+    }
+
+    /**
      * The refusal of a token GitHub no longer accepts, such as one that expired.
      */
     public static function tokenExpired(): self

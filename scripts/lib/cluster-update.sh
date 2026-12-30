@@ -31,7 +31,7 @@ run_cluster_update() {
         repair_cluster_database "$release" "$namespace" "$values"
     fi
     keep_plugin_releases "$release" || fail "$(print_text update.releases_not_kept)"
-    hold_for_migrations "$release" "$work" || fail "$(print_text update.not_stopped)"
+    hold_for_migrations "$release" "$work" "$namespace" "$registry/app:$commit" "$values" || fail "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $commit"
     if ! back_up_cluster_database "$namespace" "$folder/backups" "$installed"; then
         open_requests "$release" || :
@@ -59,12 +59,51 @@ stop_if_work_unknown() {
     exit 1
 }
 
-# Holds requests from before the dump on when the new release changes tables, so going back to that dump loses nothing:
-# hold_for_migrations <new release> <work folder>
+# Holds requests from before the dump on when the installed release cannot go on with the new tables, and notes the
+# migrations that run while they are held, which alone a dump may undo:
+#   hold_for_migrations <new release> <work folder> <namespace> <image of the new release> <file with the chart's values>
 hold_for_migrations() {
+    rm -f .update/held-migrations
     list_new_migrations "$1" > /dev/null || return 0
+    ! can_migrate_beside "$3" "$4" "$5" || return 0
+    list_new_migrations "$1" > .update/held-migrations || return 1
     touch "$2/held"
     run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan down > /dev/null
+}
+
+# Asks the new release, in a pod of its own, whether the installed one can go on beside its migrations. No answer is no:
+#   can_migrate_beside <namespace> <image of the new release> <file with the chart's values>
+can_migrate_beside() {
+    local namespace=$1 pod=journal-migration-check answer=
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --ignore-not-found > /dev/null 2>&1 || :
+    print_migration_check "$pod" "$2" "$3" |
+        kubectl --request-timeout=15s -n "$namespace" apply -f - > /dev/null 2>&1 || return 1
+    kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s > /dev/null 2>&1 || :
+    answer=$(kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null) || answer=
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --wait=false > /dev/null 2>&1 || :
+    printf '%s\n' "$answer" | grep -qx beside
+}
+
+# The pod of that question, with the labels and the settings of the migration job, so it reaches the database:
+#   print_migration_check <name> <image> <file with the chart's values>
+print_migration_check() {
+    local policy=IfNotPresent
+    # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
+    case $2 in docker.io/journal/*) policy=Never ;; esac
+    jq --arg name "$1" --arg image "$2" --arg policy "$policy" \
+        --arg check 'php artisan journal:migrations-can-roll > /dev/null 2>&1 && echo beside || echo held' '
+        def secret($variable; $secret; $key): {name: $variable, valueFrom: {secretKeyRef: {name: $secret, key: $key}}};
+        {apiVersion: "v1", kind: "Pod", metadata: {name: $name, labels: {"journal-role": "migrate"}},
+            spec: ({restartPolicy: "Never", automountServiceAccountToken: false, enableServiceLinks: false,
+                containers: [{name: "check", image: $image, imagePullPolicy: $policy, command: ["sh", "-c", $check],
+                    envFrom: [{configMapRef: {name: "journal-environment"}}, {secretRef: {name: "journal-app"}},
+                        {secretRef: {name: "journal-runtime"}}],
+                    env: [secret("REDIS_PASSWORD"; "journal-redis"; "REDIS_PASSWORD"),
+                        secret("DB_USERNAME"; "journal-migrator"; "DB_USERNAME"),
+                        secret("DB_PASSWORD"; "journal-migrator"; "DB_PASSWORD")]}]}
+                + (if (.pullSecret // "") == "" then {} else {imagePullSecrets: [{name: .pullSecret}]} end)
+                + (if (.appArmor // "") == "" then {}
+                    else {securityContext: {appArmorProfile: {type: .appArmor}}} end))}' "$3"
 }
 
 # The migrations of a release that the installed one has not, by name; it fails when there are none.
@@ -77,13 +116,18 @@ list_migrations() {
         sed -e 's#.*/##' -e 's#\.php$##'
 }
 
-# Puts the database back as the installed release left it when a later one changed its tables and then did not start. The
-# requests were held since that dump, so nothing is lost: put_back_database <namespace> <later release>
+# Puts the database back as the installed release left it when a later one changed its tables and then did not start,
+# and only when the requests were held for each of those changes. Otherwise work may have been saved since the dump, so
+# the database stays and the dump is named: put_back_database <namespace> <later release>
 put_back_database() {
-    local dump
-    has_later_tables "$1" "$2" || return 0
+    local applied dump
+    applied=$(list_later_tables "$1" "$2") || return 0
     # shellcheck disable=SC2012
     dump=$(ls -1t backups/*-"$(read_installed_commit)".sql backups/*-"$(read_installed_commit)".sql.gz 2> /dev/null | head -n 1)
+    if ! were_held "$applied"; then
+        print_text update.database_kept file "${dump:-backups}" >&2
+        return 0
+    fi
     if [ -n "$dump" ] && restore_cluster_dump "$1" "$dump"; then
         print_text update.database_back
         start_cluster_connections_anew "$1"
@@ -91,6 +135,12 @@ put_back_database() {
         print_text update.database_not_back file "${dump:-backups}" >&2
         return 1
     fi
+}
+
+# Whether each of these migrations ran while requests were held. A note that is missing says so of none:
+#   were_held <names of migrations>
+were_held() {
+    ! printf '%s\n' "$1" | grep -qvxF -- "$(cat .update/held-migrations 2> /dev/null)"
 }
 
 # The connection service holds what PHP told it last and takes nothing older, so it starts anew beside a database that
@@ -101,10 +151,16 @@ start_cluster_connections_anew() {
 
 # Whether a migration of the later release ran already: has_later_tables <namespace> <later release>
 has_later_tables() {
+    list_later_tables "$1" "$2" > /dev/null
+}
+
+# The migrations of the later release that ran already, by name; it fails when none did:
+#   list_later_tables <namespace> <later release>
+list_later_tables() {
     local new applied
     new=$(list_new_migrations "$2") || return 1
     applied=$(ask_cluster_database "$1" -Atc 'select migration from migrations' < /dev/null) || return 1
-    printf '%s\n' "$applied" | grep -qxF -- "$new"
+    printf '%s\n' "$applied" | grep -xF -- "$new"
 }
 
 # Everything in the database gives way to what the dump holds, in one transaction: one that cannot be read changes nothing.

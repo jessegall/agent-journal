@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Git;
 
+use App\Engine\Git\Dto\RemoteAccount;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -18,9 +20,20 @@ interface RemoteSettingsSource
      *
      * @param  string  $remote  its address on the web
      * @param  string  $actorId
+     * @param  Option<string>  $accountId  the one account to read with, or RemoteSettingsReader::ANYONE for none;
+     *                                     every account of the actor without it
      * @return array<string, string>
      */
-    public function settingsForRemote(string $remote, string $actorId): array;
+    public function settingsForRemote(string $remote, string $actorId, Option $accountId = new None()): array;
+
+    /**
+     * The accounts of the actor that Git may sign in with for the remote, in the order they are tried.
+     *
+     * @param  string  $remote  its address on the web
+     * @param  string  $actorId
+     * @return list<RemoteAccount>
+     */
+    public function accountsFor(string $remote, string $actorId): array;
 
     /**
      * The address on the web of a remote on a server the actor connected, however it is written; none for one elsewhere.

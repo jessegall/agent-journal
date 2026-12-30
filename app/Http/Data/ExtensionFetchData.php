@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
 use App\Engine\Options\Option;
+use App\Http\Pages\Setups\Data\SetupOptionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,6 +27,9 @@ final class ExtensionFetchData extends JournalData
      * @param  string  $againText
      * @param  Option<string>  $href  the page of what was found
      * @param  Option<string>  $asked  the id the page gave the look
+     * @param  string  $link  as it was asked, to ask it again
+     * @param  list<SetupOptionData>  $choices  the accounts to choose from
+     * @param  bool  $looksAgain  whether an account that was not tried is connected now
      */
     public function __construct(
         public readonly ExtensionFetchState $state,
@@ -38,5 +42,9 @@ final class ExtensionFetchData extends JournalData
         public readonly string $againText,
         public readonly Option $href,
         public readonly Option $asked,
+        public readonly string $link,
+        #[DataCollectionOf(SetupOptionData::class)]
+        public readonly array $choices,
+        public readonly bool $looksAgain,
     ) {}
 }

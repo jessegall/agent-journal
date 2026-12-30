@@ -57,6 +57,7 @@ main() {
     prepare_viewer_login || abort_update "$work" "$(print_text update.viewer_no_login)"
     if can_roll_release "$work"; then
         print_text update.rolling
+        [ ! -f "$work/migrates-beside" ] || migrate_beside_release "$work" "$lock" "$folder/backups" "$installed" "$tip"
         mark_phase "$lock" "start $tip"
         start_rolling_release "$work" "$tip"
     else
@@ -88,6 +89,17 @@ start_held_release() {
     migrate_database "$work" "$backups"
     mark_phase "$lock" "start $tip"
     start_services "$work" "$tip"
+}
+
+# Changes the tables while the old release serves, which goes on with them. The dump made first is never put back by the
+# update, as people work after it was made.
+migrate_beside_release() {
+    local work=$1 lock=$2 backups=$3 installed=$4 tip=$5
+    mark_phase "$lock" "backup $tip"
+    write_backup "$backups" "$installed" || abort_update "$work" "$(print_text update.backup_failed)"
+    mark_phase "$lock" "migrate $tip"
+    migrate_beside_running_journal docker compose run --rm --no-deps -T app ||
+        abort_update "$work" "$(print_text update.migration_failed folder "$backups")"
 }
 
 # Takes the lock, puts right what an update that was cut off left, and drops the lock however this update ends.

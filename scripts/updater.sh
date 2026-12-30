@@ -22,11 +22,15 @@ set -eu
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/lib/script-digest.sh"
+. "$(dirname "$0")/../resources/terminal/lib/texts.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 # Every request the updater takes, a cancel before what it cancels.
 ALL_REQUESTS="request factory-reset uninstall auto build-cache network-switch machine-network docker-memory-cancel
 docker-memory docker-restart agent-memory extension-request extension-stop"
+
+# How many lines of the log of the running update the open pages were told of.
+log_sent=0
 
 main() {
     local folder reports digest
@@ -213,10 +217,12 @@ run_update() {
     # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
     [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
+    start_log "$folder" "$reports" "$target"
     report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target"
     drop_taken "$folder" "$reports" request
     notify_update "$folder"
-    (cd "$folder" && exec sh ./update.sh) > "$reports/last.log" 2>&1 &
+    follow_log "$folder" "$reports"
+    (cd "$folder" && exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
@@ -226,9 +232,11 @@ run_update() {
         target=$(tip_of_phase "$phase" "$target")
         report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target"
         [ "$step" = "$reported" ] || notify_update "$folder"
+        follow_log "$folder" "$reports"
         sleep 1
     done
     wait "$pid" || result=failed
+    end_log "$folder" "$reports" "$result"
     # A request made while the update ran asked for this same update.
     take_requests "$folder" "$reports" request
     drop_taken "$folder" "$reports" request
@@ -255,7 +263,9 @@ run_extension_change() {
     report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "" "" "$lines"
     notify_update "$folder"
     # The request stays until update.sh has made the folder a recovery finds, so a cut before that runs it again.
-    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" exec sh ./update.sh) > "$reports/last.log" 2>&1 &
+    : > "$reports/last.log"
+    log_sent=0
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
@@ -266,9 +276,11 @@ run_extension_change() {
         lines=$(print_extension_lines "$folder" "$change" "$id")
         report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "" "" "$lines"
         [ "$step" = "$reported" ] || notify_update "$folder"
+        follow_log "$folder" "$reports"
         sleep 1
     done
     wait "$pid" || result=failed
+    follow_log "$folder" "$reports"
     drop_taken "$folder" "$reports" extension-request extension-stop
     # A short run can end before the loop read its last step.
     step=$(read_change_step "$folder")
@@ -276,6 +288,36 @@ run_extension_change() {
     lines=$(print_extension_lines "$folder" "$change" "$id")
     report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "" "$(date +%s)" "$lines"
     notify_update "$folder"
+}
+
+# Starts the log of an update anew with the version it goes to: start_log <folder> <reports> <commit or empty>
+start_log() {
+    local line
+    if [ -n "$3" ]; then
+        line=$(cd "$1" && print_text updates.log_start commit "$(printf '%.7s' "$3")")
+    else
+        line=$(cd "$1" && print_text updates.log_start_newest)
+    fi
+    printf '%s\n' "$line" > "$2/last.log"
+    log_sent=0
+}
+
+# Ends the log of an update with how it went: end_log <folder> <reports> <result>
+end_log() {
+    (cd "$1" && print_text "updates.log_$3") >> "$2/last.log"
+    follow_log "$1" "$2"
+}
+
+# Has the journal send the open pages the lines the log gained since the last time; a journal in a cluster gets the log
+# first. A journal that does not answer gets them all with the next ones.
+follow_log() {
+    local count
+    count=$(($(wc -l < "$2/last.log")))
+    [ "$count" -gt "$log_sent" ] || return 0
+    ! runs_in_cluster "$1" || share_reports "$1" "$2" last.log
+    (cd "$1" && run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:update-log-reported "$log_sent") \
+        > /dev/null 2>&1 || return 0
+    log_sent=$count
 }
 
 # Drops a stop that is for another change: keep_matching_stop <folder> <reports> <change id>

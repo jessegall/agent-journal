@@ -33,7 +33,13 @@ final readonly class FetchExtensionHandler extends CommandHandler
 
         yield new NoteExtensionLookup($data->link, $command->authenticatedActorId, $asked);
 
-        yield new FetchExtension($data->link, $command->authenticatedActorId, $data->version, new Some($asked));
+        yield new FetchExtension(
+            $data->link,
+            $command->authenticatedActorId,
+            $data->version,
+            new Some($asked),
+            $data->account,
+        );
 
         return null;
     }

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Pages;
 
 use Domain\Integrations\Http\Pages\IntegrationListPage;
+use Domain\Integrations\Tests\Support\PlaysLimitedToken;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -14,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(IntegrationListPage::class)]
 final class IntegrationListPageTest extends EngineTestCase
 {
+    use PlaysLimitedToken;
     use SeedsIntegrations;
 
     public function test_the_viewers_approved_account_shows_its_list_under_a_line_back_to_the_account(): void
@@ -37,6 +40,25 @@ final class IntegrationListPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.href', route('integrations.show', $account->id))
             ->where('reader.sections.1.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.1.lines.1.text', 'octo-test/notes'));
+    }
+
+    public function test_a_limited_token_shows_only_the_repositories_it_was_given(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeLimitedRepositories();
+        $this->fakeGithub();
+
+        $account = $this->namedAccount($this->actor(), 'Limited', self::LIMITED_TOKEN);
+
+        $this->get(route('integrations.list', [
+            'integration' => $account->id,
+            'tool' => 'repositories',
+        ]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('reader.sections.1.lines', 2)
+            ->where('reader.sections.1.lines.0.text', self::GIVEN_PRIVATE)
+            ->where('reader.sections.1.lines.1.text', self::GIVEN_PUBLIC));
+
+        Http::assertNotSent(static fn (Request $request): bool => str_contains($request->url(), 'per_page=20'));
     }
 
     public function test_reads_waiting_for_approval_say_so_without_asking_the_service(): void

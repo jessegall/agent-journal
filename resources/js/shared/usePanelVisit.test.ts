@@ -38,7 +38,7 @@ const closed: PagePanelData = {
     menu: null,
 };
 
-function mounted(panel: PagePanelData): PanelVisitState {
+function mounted(panel: PagePanelData, otherPages: string[] = []): PanelVisitState {
     let state!: PanelVisitState;
 
     mount(
@@ -47,6 +47,7 @@ function mounted(panel: PagePanelData): PanelVisitState {
                 state = usePanelVisit(
                     () => panel,
                     () => [],
+                    () => otherPages,
                 );
 
                 return () => h("div");
@@ -129,6 +130,18 @@ describe("usePanelVisit", () => {
 
         expect(state.shownPanel.value.openKey).toBeUndefined();
         expect(other.preserveState).toBe(false);
+    });
+
+    it("stays closed on the way to another page of the menu that stands below its own address", async () => {
+        const state = mounted(closed, ["/pages/1", "/pages/1/settings"]);
+        const visit = await ask("/pages/1/settings");
+
+        expect(state.shownPanel.value.openKey).toBeUndefined();
+        expect(visit.preserveState).toBe(false);
+
+        await ask("/pages/1/first");
+
+        expect(state.shownPanel.value.openKey).toBe("first");
     });
 
     it("tells a failure in the panel and tries again, but waits while an update holds the server", async () => {

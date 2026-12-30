@@ -1,24 +1,53 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import UpdateLogDialog from "./UpdateLogDialog.vue";
 
-const props = reactive<{ updateBar: { status: string } | null }>({ updateBar: null });
-const poll = { start: vi.fn(), stop: vi.fn() };
+const props = reactive<{ updateBar: { status: string } | null; shell: { projectFolders: string[] } }>({
+    updateBar: null,
+    shell: { projectFolders: [] },
+});
 const router = vi.hoisted(() => ({ reload: vi.fn() }));
+const live = vi.hoisted(() => ({
+    send: (_: { after: number; lines: string[] }) => {},
+    connect: (_: string) => {},
+}));
 
 vi.mock("@inertiajs/vue3", () => ({
     router,
     usePage: () => ({ props }),
-    usePoll: () => poll,
 }));
 
-function openLog(): void {
-    mount(UpdateLogDialog, {
-        props: { content: { log: "Building the new images" } },
+vi.mock("@shared/echo", () => ({
+    journalEcho: () => ({
+        private: () => ({
+            listen: (_: string, listener: typeof live.send) => (live.send = listener),
+            stopListening: vi.fn(),
+        }),
+        connector: {
+            onConnectionChange: (listener: typeof live.connect) => {
+                live.connect = listener;
+
+                return vi.fn();
+            },
+        },
+    }),
+}));
+
+vi.mock("@shared/signedInActor", () => ({ signedInActorId: () => "user" }));
+
+enableAutoUnmount(afterEach);
+
+function openLog() {
+    return mount(UpdateLogDialog, {
+        props: { content: { before: 0, lines: ["Updating to bbbbbbb", "Building"] } },
         global: { stubs: { OpenedDialog: { template: "<div><slot /></div>" } } },
     });
+}
+
+function outputOf(dialog: ReturnType<typeof openLog>): string {
+    return dialog.get("[data-command-output]").text();
 }
 
 describe("the log of an update", () => {
@@ -27,26 +56,41 @@ describe("the log of an update", () => {
         vi.clearAllMocks();
     });
 
-    it("is not read again while no update works", () => {
-        props.updateBar = { status: "done" };
+    it("adds the new lines at the end without reading anything", async () => {
+        const dialog = openLog();
 
-        openLog();
+        live.send({ after: 2, lines: ["Updated"] });
+        await nextTick();
 
-        expect(poll.start).not.toHaveBeenCalled();
+        expect(outputOf(dialog)).toBe("Updating to bbbbbbb\nBuilding\nUpdated");
         expect(router.reload).not.toHaveBeenCalled();
     });
 
-    it("is read again until the update ends, and once more for its last lines", async () => {
-        props.updateBar = { status: "working" };
+    it("shows only the lines of a new update", async () => {
+        const dialog = openLog();
 
+        live.send({ after: 0, lines: ["Updating to ccccccc"] });
+        await nextTick();
+
+        expect(outputOf(dialog)).toBe("Updating to ccccccc");
+    });
+
+    it("reads the log again when lines were missed", () => {
         openLog();
 
-        expect(poll.start).toHaveBeenCalledOnce();
+        live.send({ after: 9, lines: ["Updated"] });
 
+        expect(router.reload).toHaveBeenCalledOnce();
+    });
+
+    it("reads the log again once the connection is back and when the update ends", async () => {
+        openLog();
+
+        live.connect("unavailable");
+        live.connect("connected");
         props.updateBar = { status: "failed" };
         await nextTick();
 
-        expect(poll.stop).toHaveBeenCalledOnce();
-        expect(router.reload).toHaveBeenCalledOnce();
+        expect(router.reload).toHaveBeenCalledTimes(2);
     });
 });

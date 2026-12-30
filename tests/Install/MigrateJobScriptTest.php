@@ -19,17 +19,22 @@ final class MigrateJobScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;
 
-    #[TestWith([0, 'yes', ['migrate --force --isolated']], 'no table changes')]
-    #[TestWith([1, 'yes', ['down', 'migrate --force --isolated']], 'a table changes during an update')]
-    #[TestWith([1, 'no', ['down', 'migrate --force --isolated', 'up']], 'a table changes during installation')]
-    public function test_requests_wait_for_pending_migrations(int $status, string $hold, array $commands): void
-    {
+    #[TestWith([0, 1, 'yes', ['migrate --force --isolated']], 'no table changes')]
+    #[TestWith([1, 0, 'yes', ['migrate --force --isolated']], 'a change the installed release can go on beside')]
+    #[TestWith([1, 1, 'yes', ['down', 'migrate --force --isolated']], 'a table changes during an update')]
+    #[TestWith([1, 1, 'no', ['down', 'migrate --force --isolated', 'up']], 'a table changes during installation')]
+    public function test_requests_wait_only_for_migrations_the_installed_release_cannot_go_on_beside(
+        int $status,
+        int $check,
+        string $hold,
+        array $commands,
+    ): void {
         $folder = $this->scriptFolder();
 
         $this->addCommand($folder, 'php', <<<SH
             [ "\$1" != -r ] || exit 0
             shift
-            case "\$1" in migrate:status) exit {$status} ;; esac
+            case "\$1" in migrate:status) exit {$status} ;; journal:*) exit {$check} ;; esac
             echo "\$*" >> {$folder}/commands
             SH);
 
@@ -78,6 +83,7 @@ final class MigrateJobScriptTest extends EngineTestCase
         $this->addCommand($folder, 'php', <<<SH
             [ "\$1" != -r ] || exit 0
             shift
+            case "\$1" in journal:*) exit 1 ;; esac
             echo "\$1" >> {$folder}/commands
             case "\$1" in migrate*) exit 1 ;; esac
             SH);

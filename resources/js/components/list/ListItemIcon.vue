@@ -40,7 +40,7 @@ const mark = computed(() => (props.state ? CORNER_MARKS[props.state] : undefined
 
 <template>
     <span
-        class="relative grid shrink-0 place-items-center"
+        class="picture-tile relative grid shrink-0 place-items-center"
         :class="[
             tone === 'danger' ? 'border-danger-line bg-danger-soft text-danger' : 'border-line bg-chip text-text-2',
             SHAPES[size ?? 'md'],

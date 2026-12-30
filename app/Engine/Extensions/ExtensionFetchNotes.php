@@ -6,6 +6,7 @@ namespace App\Engine\Extensions;
 
 use App\Engine\Extensions\Dto\ExtensionFetchNote;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
+use App\Engine\Git\Dto\RemoteAccount;
 use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Options\None;
@@ -46,17 +47,53 @@ final readonly class ExtensionFetchNotes
     }
 
     /**
+     * Notes that several accounts can read the link, so the user has to pick one.
+     *
+     * @param  string  $actorId
+     * @param  RepositoryLink  $link
+     * @param  list<RemoteAccount>  $choices
+     * @param  string  $typed  the link as it was asked
+     * @param  Option<string>  $asked
+     */
+    public function choose(
+        string $actorId,
+        RepositoryLink $link,
+        array $choices,
+        string $typed,
+        Option $asked = new None(),
+    ): void {
+        $listed = array_map(
+            static fn (RemoteAccount $account): array => [
+                'id' => $account->id,
+                'name' => $account->name,
+                'login' => $account->login,
+            ],
+            $choices,
+        );
+
+        $note = $this->noteOf(ExtensionFetchState::Choose, $link, asked: $asked, typed: $typed, choices: $listed);
+
+        $this->keep($actorId, $note);
+    }
+
+    /**
      * Notes that nothing was found at the link, with the accounts it was tried with.
      *
      * @param  string  $actorId
      * @param  RepositoryLink  $link
      * @param  Option<string>  $asked
+     * @param  string  $typed  the link as it was asked
      */
-    public function missing(string $actorId, RepositoryLink $link, Option $asked = new None()): void
-    {
+    public function missing(
+        string $actorId,
+        RepositoryLink $link,
+        Option $asked = new None(),
+        string $typed = '',
+    ): void {
         $accounts = $this->remotes->accountNamesFor($link->address->webAddress(), $actorId);
+        $note = $this->noteOf(ExtensionFetchState::Missing, $link, $accounts, asked: $asked, typed: $typed);
 
-        $this->keep($actorId, $this->noteOf(ExtensionFetchState::Missing, $link, $accounts, asked: $asked));
+        $this->keep($actorId, $note);
     }
 
     /**
@@ -101,6 +138,8 @@ final readonly class ExtensionFetchNotes
             $stored['accounts'],
             Option::fromValue($stored['versionId']),
             Option::fromValue($stored['asked']),
+            $stored['link'] ?? '',
+            $stored['choices'] ?? [],
         ));
     }
 
@@ -112,6 +151,8 @@ final readonly class ExtensionFetchNotes
      * @param  list<string>  $accounts
      * @param  Option<string>  $versionId
      * @param  Option<string>  $asked
+     * @param  string  $typed
+     * @param  list<array{id: string, name: string, login: string}>  $choices
      * @return ExtensionFetchNote
      */
     private function noteOf(
@@ -120,6 +161,8 @@ final readonly class ExtensionFetchNotes
         array $accounts = [],
         Option $versionId = new None(),
         Option $asked = new None(),
+        string $typed = '',
+        array $choices = [],
     ): ExtensionFetchNote {
         $address = $link->address;
 
@@ -130,6 +173,8 @@ final readonly class ExtensionFetchNotes
             $accounts,
             $versionId,
             $asked,
+            $typed,
+            $choices,
         );
     }
 
@@ -150,7 +195,7 @@ final readonly class ExtensionFetchNotes
      *
      * @param  ExtensionFetchNote  $note
      * @return array{state: string, repository: string, host: string, accounts: list<string>,
-     *     versionId: ?string, asked: ?string, at: int}
+     *     versionId: ?string, asked: ?string, link: string, choices: list<array<string, string>>, at: int}
      */
     private static function stored(ExtensionFetchNote $note): array
     {
@@ -161,6 +206,8 @@ final readonly class ExtensionFetchNotes
             'accounts' => $note->accounts,
             'versionId' => $note->versionId->getOrElse(null),
             'asked' => $note->asked->getOrElse(null),
+            'link' => $note->link,
+            'choices' => $note->choices,
             'at' => now()->getTimestamp(),
         ];
     }

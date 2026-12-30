@@ -22,6 +22,8 @@ final class CreateExtensionVersionData extends JournalDto
      * @param  ExtensionFacts  $facts
      * @param  list<array{type: string, about: string|null}>  $refusals  as ExtensionRefusal::stored() gives them
      * @param  Option<string>  $madeFor
+     * @param  Option<string>  $readAccountId  the account that read the files; none for one anybody reads
+     * @param  Option<string>  $readActorId  whose account that is
      */
     public function __construct(
         public readonly string $commit,
@@ -31,5 +33,7 @@ final class CreateExtensionVersionData extends JournalDto
         public readonly ExtensionFacts $facts,
         public readonly array $refusals = [],
         public readonly Option $madeFor = new None(),
+        public readonly Option $readAccountId = new None(),
+        public readonly Option $readActorId = new None(),
     ) {}
 }

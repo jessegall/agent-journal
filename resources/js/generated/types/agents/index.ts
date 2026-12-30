@@ -670,7 +670,9 @@ readonly body: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly changedFiles: number,
+readonly requestsAnswer: boolean | null,
 readonly agent: AgentResource | null,
+readonly repliesToMessageId: string | null,
 };
 export type WorkMessageType = 'job' | 'message' | 'report' | 'end';
 export type WorkProgress = {

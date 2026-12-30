@@ -69,6 +69,16 @@ final readonly class GithubClient
      */
     private const string COMMIT_HASH = '/^([0-9a-f]{40}|[0-9a-f]{64})$/D';
 
+    /**
+     * What a fine-grained token starts with, which its user limited at GitHub to repositories and rights.
+     */
+    private const string LIMITED_TOKEN_START = 'github_pat_';
+
+    /**
+     * The most public repositories of one list that are asked about.
+     */
+    private const int SELECTION_CHECK_LIMIT = 100;
+
     public function __construct(
         private IntegrationClient $client,
         private IntegrationRegistry $services,
@@ -80,6 +90,14 @@ final readonly class GithubClient
     public function host(): string
     {
         return $this->github()->host;
+    }
+
+    /**
+     * Whether its user limited the token to repositories they chose.
+     */
+    public function isLimited(#[SensitiveParameter] string $token): bool
+    {
+        return str_starts_with($token, self::LIMITED_TOKEN_START);
     }
 
     /**
@@ -229,8 +247,8 @@ final readonly class GithubClient
     }
 
     /**
-     * The repositories the token reads, most recently updated first; refused when GitHub does not answer with a list of
-     * them.
+     * The repositories the token reads, or was given when it is limited, most recently updated first; refused when
+     * GitHub does not answer with a list of them, and when a limited token was given none.
      *
      * @param  string  $token
      * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
@@ -252,7 +270,60 @@ final readonly class GithubClient
             ];
         }
 
+        if ($this->isLimited($token)) {
+            return $this->givenAmong($token, $repositories);
+        }
+
         return $repositories;
+    }
+
+    /**
+     * Those of the listed repositories a limited token was given: every private one, and a public one whose
+     * collaborators it reads, as GitHub lets every such token read all that is public.
+     *
+     * @param  string  $token
+     * @param  list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>  $listed
+     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     */
+    private function givenAmong(#[SensitiveParameter] string $token, array $listed): array
+    {
+        $given = [];
+        $checkCount = 0;
+
+        foreach ($listed as $repository) {
+            if ($repository['private']) {
+                $given[] = $repository;
+
+                continue;
+            }
+
+            // Only who may push reads the collaborators, so there is nothing to ask for the others.
+            if (! $repository['can_push'] || $checkCount === self::SELECTION_CHECK_LIMIT) {
+                continue;
+            }
+
+            $checkCount++;
+
+            if ($this->readsCollaborators($token, $repository['full_name'])) {
+                $given[] = $repository;
+            }
+        }
+
+        if ($given === []) {
+            throw RepositoryImportRefused::noneGiven();
+        }
+
+        return $given;
+    }
+
+    /**
+     * Whether the token reads who works on the repository, which changes nothing there.
+     */
+    private function readsCollaborators(#[SensitiveParameter] string $token, string $repository): bool
+    {
+        $read = ServiceRequest::list("repos/{$repository}/collaborators", ['per_page' => 1]);
+
+        return $this->client->get($this->github(), $read, $token)->successful();
     }
 
     /**

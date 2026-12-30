@@ -187,7 +187,8 @@ final class SettingsPageTest extends EngineTestCase
             ->where('version.logAction.dialog.key', DialogReferenceData::to(UpdateLogDialog::class)->key));
 
         $this->assertDialog('/settings', DialogReferenceData::to(UpdateLogDialog::class), fn (AssertableInertia $dialog) => $dialog
-            ->where('dialog.log', $printed));
+            ->where('dialog.lines', [$printed])
+            ->where('dialog.before', 0));
     }
 
     public function test_a_running_update_log_shows_its_last_two_hundred_lines(): void
@@ -204,7 +205,8 @@ final class SettingsPageTest extends EngineTestCase
         $dialog = DialogReferenceData::to(UpdateLogDialog::class);
 
         $this->assertDialog('/settings', $dialog, static fn (AssertableInertia $page) => $page
-            ->where('dialog.log', implode(PHP_EOL, array_slice($lines, -200))));
+            ->where('dialog.lines', array_slice($lines, -200))
+            ->where('dialog.before', 5));
     }
 
     public function test_the_system_section_offers_no_log_before_the_first_update(): void

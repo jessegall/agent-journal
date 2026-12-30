@@ -1,5 +1,6 @@
 #!/bin/sh
-# Brings the database to the tables of this release. An update with pending migrations keeps requests held through handover.
+# Brings the database to the tables of this release. Requests are held for migrations
+# that the installed release cannot go on beside, and an update keeps them held through handover.
 set -u
 
 # The seconds the database gets to answer before the migrations give up, and the tries of one that lost it.
@@ -9,7 +10,8 @@ MIGRATION_TRIES=3
 main() {
     local result=0
     wait_for_database || return 1
-    if php artisan migrate:status --pending=1 > /dev/null 2>&1; then
+    if php artisan migrate:status --pending=1 > /dev/null 2>&1 ||
+        php artisan journal:migrations-can-roll > /dev/null 2>&1; then
         migrate
         return $?
     fi

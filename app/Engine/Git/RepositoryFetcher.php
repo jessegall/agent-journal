@@ -57,13 +57,15 @@ final readonly class RepositoryFetcher
      *
      * @param  RepositoryAddress  $address
      * @param  string  $actorId
+     * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
      * @return list<RepositoryVersion>
      *
      * @throws RepositoryRefused
      */
-    public function versionsOf(RepositoryAddress $address, string $actorId): array
+    public function versionsOf(RepositoryAddress $address, string $actorId, Option $accountId = new None()): array
     {
-        $output = $this->outputOf($address, $actorId, new EnvironmentVariableBag()->with('LIST_TAGS', 'yes'));
+        $listing = new EnvironmentVariableBag()->with('LIST_TAGS', 'yes');
+        $output = $this->outputOf($address, $actorId, $listing, $accountId);
 
         if (! TagListing::isWhole($output)) {
             throw RepositoryRefused::unreachable();
@@ -86,6 +88,7 @@ final readonly class RepositoryFetcher
      * @param  RepositoryAddress  $address
      * @param  string  $actorId
      * @param  Option<RepositoryRevision>  $revision
+     * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
      * @return FetchedRepository
      *
      * @throws RepositoryRefused
@@ -94,6 +97,7 @@ final readonly class RepositoryFetcher
         RepositoryAddress $address,
         string $actorId,
         Option $revision = new None(),
+        Option $accountId = new None(),
     ): FetchedRepository {
         $environment = new EnvironmentVariableBag()
             ->with('MODE', 'tree')
@@ -104,7 +108,7 @@ final readonly class RepositoryFetcher
             $environment = self::environmentFor($wanted, $environment);
         }
 
-        return self::fetchedFrom($this->outputOf($address, $actorId, $environment));
+        return self::fetchedFrom($this->outputOf($address, $actorId, $environment, $accountId));
     }
 
     /**
@@ -114,8 +118,9 @@ final readonly class RepositoryFetcher
         RepositoryAddress $address,
         string $actorId,
         EnvironmentVariableBag $environment,
+        Option $accountId = new None(),
     ): string {
-        $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId);
+        $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId, $accountId);
         $given = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
 
         $start = ContainerStart::shortLived(self::IMAGE, $given, [])

@@ -263,6 +263,15 @@
     }
 }
 
+/* A square that the picture of a service fills up to its edge; a drawn icon keeps the room around it. */
+@utility picture-tile {
+    & > :is([data-site-icon], [data-filled-mark]) {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: inherit;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

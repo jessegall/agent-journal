@@ -21,11 +21,13 @@ const props = withDefaults(
     defineProps<{
         panel: PagePanelData;
         namedPages?: ChildScreenTabData[];
+        otherPages?: string[];
         isPanelAlone?: boolean;
         width?: number;
     }>(),
     {
         namedPages: () => [],
+        otherPages: () => [],
         width: 460,
     },
 );
@@ -48,6 +50,7 @@ const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
 const { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close } = usePanelVisit(
     () => props.panel,
     () => props.namedPages,
+    () => props.otherPages,
 );
 
 // ----------[ Computed ]----------

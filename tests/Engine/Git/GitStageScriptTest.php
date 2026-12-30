@@ -158,21 +158,24 @@ final class GitStageScriptTest extends EngineTestCase
         ], $this->tree());
     }
 
-    public function test_a_tree_leaves_nothing_of_an_extension_behind_but_its_tests(): void
+    #[TestWith(['test-extension'], 'one domain')]
+    #[TestWith(['test-library'], 'several domains')]
+    public function test_a_tree_leaves_nothing_of_an_extension_behind_but_its_tests(string $package): void
     {
-        $example = base_path('tests/Fixtures/Packages/test-extension');
+        $example = base_path("tests/Fixtures/Packages/{$package}");
 
         File::copyDirectory($example, "{$this->root}/repository");
-
+        $this->addFile('domain/Shelves/tests/ShelfTest.php', '<?php');
         $this->commit('extension');
 
         $lines = $this->tree(files: '2000', bytes: '1000000');
         $printed = array_filter($lines, static fn (string $line): bool => str_starts_with($line, "file\t"));
         $taken = array_map(static fn (string $line): string => explode("\t", $line)[1], $printed);
         $held = array_map(static fn (SplFileInfo $file): string => $file->getRelativePathname(), File::allFiles($example));
-        $wanted = array_filter($held, static fn (string $path): bool => ! str_starts_with($path, 'tests/'));
+        $wanted = array_filter($held, static fn (string $path): bool => ! str_contains("/{$path}", '/tests/'));
 
         $this->assertSame([], array_values(array_diff($wanted, $taken)));
+        $this->assertNotContains('domain/Shelves/tests/ShelfTest.php', $taken);
     }
 
     public function test_a_link_in_a_folder_of_the_package_is_refused_by_name(): void

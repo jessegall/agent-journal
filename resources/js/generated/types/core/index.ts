@@ -529,6 +529,8 @@ type: string,
 about: string | null,
 }[],
 readonly madeFor: string | null,
+readonly readAccountId: string | null,
+readonly readActorId: string | null,
 };
 export type CreateFirstUserData = {
 readonly firstName: string,
@@ -1159,6 +1161,9 @@ readonly connectLabel: string,
 readonly againText: string,
 readonly href: string | null,
 readonly asked: string | null,
+readonly link: string,
+readonly choices: SetupOptionData[],
+readonly looksAgain: boolean,
 };
 export type ExtensionFetchNote = {
 readonly state: ExtensionFetchState,
@@ -1167,8 +1172,14 @@ readonly host: string,
 readonly accounts: string[],
 readonly versionId: string | null,
 readonly asked: string | null,
+readonly link: string,
+readonly choices: {
+id: string,
+name: string,
+login: string,
+}[],
 };
-export type ExtensionFetchState = 'looking' | 'missing' | 'found';
+export type ExtensionFetchState = 'looking' | 'missing' | 'found' | 'choose';
 export type ExtensionFieldData = {
 readonly fetchUrl: string,
 readonly placeholder: string,
@@ -1369,6 +1380,8 @@ export type ExtensionVersionResource = {
 readonly id: string,
 readonly extensionId: string,
 readonly approvedByActorId: string | null,
+readonly readAccountId: string | null,
+readonly readActorId: string | null,
 readonly commit: string,
 readonly version: string,
 readonly madeFor: string | null,
@@ -1471,6 +1484,7 @@ export type FetchExtensionData = {
 readonly link: string,
 readonly version: string | null,
 readonly asked: string | null,
+readonly account: string | null,
 };
 export type FetchedRepository = {
 readonly commit: string,
@@ -3487,6 +3501,11 @@ readonly option: string | null,
 readonly optionValue: string | null,
 readonly operandContains: string | null,
 };
+export type RemoteAccount = {
+readonly id: string,
+readonly name: string,
+readonly login: string,
+};
 export type RemovedTextResource = {
 readonly id: string,
 readonly actorId: string,
@@ -4644,7 +4663,8 @@ export type UpdateDomainSwitchData = {
 readonly isOn: boolean,
 };
 export type UpdateLogData = {
-readonly log: string | null,
+readonly lines: string[],
+readonly before: number,
 };
 export type UpdateProcessData = {
 readonly type: ProcessType,

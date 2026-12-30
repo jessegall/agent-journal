@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -25,6 +26,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             'config current-context') echo k3s-here ;;
             *'get service kube-dns'*) echo 10.43.0.10 ;;
             *'logs journal-signal-check') echo refused ;;
+            *'logs journal-migration-check') cat "$HOME/migration-check" 2> /dev/null ;;
+            *' apply -f -') cat >> "$HOME/applied" ;;
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *' create --dry-run=client --output name '*) cat ;;
             *'delete pod postgres-0'*) [ -f "$HOME/database-stays-away" ] || rm -f "$HOME/database-hangs" ;;
@@ -430,9 +433,87 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertSame($inOrder, $places);
     }
 
+    #[TestWith([null], 'the pod gives no answer')]
+    #[TestWith(['held'], 'the new release says no')]
+    public function test_tables_the_installed_release_cannot_go_on_beside_change_while_requests_are_held(
+        string|null $answer,
+    ): void {
+        $this->publishMigration();
+
+        if ($answer !== null) {
+            File::put("{$this->docker->home}/migration-check", "{$answer}\n");
+        }
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+        $calls = $this->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, 'php artisan down'));
+    }
+
+    public function test_tables_the_installed_release_can_go_on_beside_change_without_holding_a_request(): void
+    {
+        $this->publishMigration();
+
+        File::put("{$this->docker->home}/migration-check", "beside\n");
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringNotContainsString('php artisan down', $this->calls());
+        $this->assertStringContainsString('pg_dump', $this->calls());
+
+        $pod = File::json("{$this->docker->home}/applied");
+
+        $this->assertSame('migrate', $pod['metadata']['labels']['journal-role']);
+        $this->assertSame("docker.io/journal/app:{$this->commit}", $pod['spec']['containers'][0]['image']);
+        $this->assertSame('Never', $pod['spec']['containers'][0]['imagePullPolicy']);
+        $this->assertSame('Unconfined', $pod['spec']['securityContext']['appArmorProfile']['type']);
+    }
+
+    public function test_a_release_that_changed_tables_beside_and_does_not_start_never_puts_the_backup_back(): void
+    {
+        $this->publishMigration();
+
+        File::put("{$this->docker->home}/migration-check", "beside\n");
+        File::put("{$this->docker->home}/breaks", '');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('helm rollback journal 7', $this->calls());
+        $this->assertStringContainsString("{$this->folder}/backups", $run->errorOutput.$run->output);
+        $this->assertFileDoesNotExist("{$this->docker->home}/restored.sql");
+
+        File::delete("{$this->docker->home}/breaks");
+
+        $next = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
+        $this->assertFileDoesNotExist("{$this->docker->home}/restored.sql");
+    }
+
+    public function test_later_tables_nobody_noted_as_changed_while_held_keep_what_the_database_holds(): void
+    {
+        $this->publishMigration();
+
+        File::copy("{$this->docker->home}/later-migrations", "{$this->docker->home}/migrations");
+        File::ensureDirectoryExists("{$this->folder}/backups");
+        File::put("{$this->folder}/backups/20270101-000000-".self::INSTALLED.'.sql', 'what it held before');
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('20270101-000000-', $run->errorOutput);
+        $this->assertFileDoesNotExist("{$this->docker->home}/restored.sql");
+    }
+
     public function test_a_database_an_update_left_with_later_tables_goes_back_before_the_next_one(): void
     {
         $this->publishMigration();
+
+        File::ensureDirectoryExists("{$this->folder}/.update");
+        File::put("{$this->folder}/.update/held-migrations", "2099_01_01_000000_change_a_table\n");
 
         File::copy("{$this->docker->home}/later-migrations", "{$this->docker->home}/migrations");
         File::ensureDirectoryExists("{$this->folder}/backups");

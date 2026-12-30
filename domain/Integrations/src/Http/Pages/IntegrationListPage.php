@@ -13,6 +13,7 @@ use App\Http\Layouts\Concerns\SelectsRecord;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\ProviderReadEvent;
 use Domain\Integrations\Http\Layouts\IntegrationAccountPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationListRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationListResolver;
@@ -35,7 +36,10 @@ final class IntegrationListPage extends IntegrationAccountPageLayout
     /**
      * The list's items, or what keeps it from being read.
      */
-    #[DataResolver(IntegrationListResolver::class, reloadSignals: [IntegrationAccountEvent::class])]
+    #[DataResolver(
+        IntegrationListResolver::class,
+        reloadSignals: [IntegrationAccountEvent::class, ProviderReadEvent::class],
+    )]
     public LiveProp|RecordReaderData $reader;
 
     /**

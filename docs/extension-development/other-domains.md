@@ -79,6 +79,13 @@ You get a record to read, such as a `TaskContract`, and never the model. Some Ap
 **An `Option`** is what the journal uses in place of `null`. A `foreach` over it runs once, or not at all, as above.
 Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
 
+`AgentsApi::findWorkMessages` gives what agents and those that started them wrote each other.
+`WorkMessageFilters::withChildren(...$agentIds)` reads the messages of several agents in one query, `last($most)` keeps
+the newest of them all, and `withReplyFacts()` adds `requestsAnswer()` and `repliesToMessageId()`.
+`AgentReadAccess::readableIds($viewer, $agentIds)` says which of the agents the viewer may read.
+[`ReadMessagesTool`](../../tests/Fixtures/Packages/test-extension/src/Mcp/Tools/ReadMessagesTool.php) of the small
+extension does it.
+
 There are domains without an Api, such as Notes. Then nothing of it is meant for others, except its events.
 
 **A command that calls an Api which changes something needs `#[Atomic]`**, or the journal refuses the call.

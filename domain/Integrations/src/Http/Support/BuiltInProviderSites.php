@@ -9,7 +9,7 @@ use App\Http\Pages\Contracts\ProviderSiteSource;
 use Override;
 
 /**
- * The sites of the providers the integrations of the journal connect.
+ * The sites of the providers the integrations of the journal connect, but GitHub: the journal draws its mark itself.
  */
 final readonly class BuiltInProviderSites implements ProviderSiteSource
 {
@@ -20,7 +20,6 @@ final readonly class BuiltInProviderSites implements ProviderSiteSource
     public function sites(): array
     {
         return [
-            Icon::Github->value => 'github.com',
             Icon::Gitlab->value => 'gitlab.com',
             Icon::Sentry->value => 'sentry.io',
         ];

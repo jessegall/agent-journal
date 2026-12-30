@@ -6,13 +6,12 @@ namespace App\Engine\Extensions\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Extensions\Events\ExtensionFetchChanged;
+use App\Engine\Extensions\Commands\EndExtensionLookup\EndExtensionLookupCommand;
+use App\Engine\Extensions\ExtensionAccountLook;
 use App\Engine\Extensions\ExtensionFetchNotes;
-use App\Engine\Extensions\ExtensionLook;
 use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Tries;
 use Throwable;
@@ -30,36 +29,32 @@ final class FetchExtension implements Job, ShouldQueue
      * @param  string  $actorId
      * @param  Option<string>  $version  a tag or a commit
      * @param  Option<string>  $asked
+     * @param  Option<string>  $account  the account the user picked
      */
     public function __construct(
         public readonly string $link,
         public readonly string $actorId,
         public readonly Option $version = new None(),
         public readonly Option $asked = new None(),
+        public readonly Option $account = new None(),
     ) {}
 
     /**
      * Keeps the version at the link; a look that breaks off for any reason counts as nothing found.
      */
-    public function handle(
-        ExtensionLook $look,
-        CommandBus $commands,
-        ExtensionFetchNotes $notes,
-        Dispatcher $events,
-    ): void {
+    public function handle(ExtensionAccountLook $look, CommandBus $commands, ExtensionFetchNotes $notes): void
+    {
         foreach (RepositoryLink::read($this->link) as $link) {
             try {
-                $command = $look->lookAt($link, $this->actorId, $this->version);
-                $version = $commands->dispatch($command);
-
-                $notes->found($this->actorId, $link, $version->id, $this->asked);
+                $look->look($this->link, $link, $this->actorId, $this->version, $this->asked, $this->account);
             } catch (Throwable $error) {
                 report($error);
 
-                $notes->missing($this->actorId, $link, $this->asked);
+                $notes->missing($this->actorId, $link, $this->asked, $this->link);
             }
 
-            $events->dispatch(new ExtensionFetchChanged($this->actorId));
+            // A command raises it, as only what a command sends reaches the open pages.
+            $commands->dispatch(new EndExtensionLookupCommand($this->actorId));
         }
     }
 
@@ -69,9 +64,9 @@ final class FetchExtension implements Job, ShouldQueue
     public function failed(): void
     {
         foreach (RepositoryLink::read($this->link) as $link) {
-            app(ExtensionFetchNotes::class)->missing($this->actorId, $link, $this->asked);
+            app(ExtensionFetchNotes::class)->missing($this->actorId, $link, $this->asked, $this->link);
 
-            app(Dispatcher::class)->dispatch(new ExtensionFetchChanged($this->actorId));
+            app(CommandBus::class)->dispatch(new EndExtensionLookupCommand($this->actorId));
         }
     }
 }

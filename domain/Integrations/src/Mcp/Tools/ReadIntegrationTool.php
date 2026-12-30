@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
-use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Support\IntegrationClient;
 use Domain\Integrations\Support\IntegrationListReader;
@@ -57,7 +57,7 @@ final class ReadIntegrationTool extends JournalTool
 
         try {
             $items = $lists->read($current->actor(), $keys[1], $keys[2], Option::fromValue($typed));
-        } catch (IntegrationAccountRefused $refusal) {
+        } catch (DomainRefusal $refusal) {
             return Response::error($refusal->getMessage());
         }
 

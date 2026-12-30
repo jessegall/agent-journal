@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
+use Domain\Integrations\Tests\Support\PlaysLimitedToken;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\TestSubject;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadIntegrationTool::class)]
 final class ReadIntegrationToolTest extends EngineTestCase
 {
+    use PlaysLimitedToken;
     use SeedsIntegrations;
 
     public function test_an_approved_account_reads_the_list_marked_as_outside_text_and_filtered_by_its_words(): void
@@ -32,6 +34,21 @@ final class ReadIntegrationToolTest extends EngineTestCase
             ->assertSee('"external":true')
             ->assertSee('octo-test/notes')
             ->assertDontSee(self::READABLE_REPOSITORY);
+    }
+
+    public function test_a_limited_token_reads_only_the_repositories_it_was_given(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeLimitedRepositories();
+        $this->fakeGithub();
+
+        $this->namedAccount($this->actor(), 'Limited', self::LIMITED_TOKEN);
+
+        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
+            ->assertHasNoErrors()
+            ->assertSee(self::GIVEN_PRIVATE)
+            ->assertSee(self::GIVEN_PUBLIC)
+            ->assertDontSee(self::NOT_GIVEN);
     }
 
     public function test_reads_wait_for_approval_and_nothing_is_asked_of_the_service(): void

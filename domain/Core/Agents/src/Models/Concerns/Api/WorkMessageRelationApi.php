@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait WorkMessageRelationApi
 {
     use WorkMessageAgentApi;
+    use WorkMessageMessageApi;
 }

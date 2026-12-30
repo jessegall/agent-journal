@@ -18,4 +18,13 @@ interface AgentReadAccess
      * Whether the viewer may read what the agent did; false for an agent that does not exist.
      */
     public function mayRead(Actor $viewer, string $agentId): bool;
+
+    /**
+     * The ids among those given of the agents whose work the viewer may read.
+     *
+     * @param  Actor  $viewer
+     * @param  list<string>  $agentIds
+     * @return list<string>
+     */
+    public function readableIds(Actor $viewer, array $agentIds): array;
 }

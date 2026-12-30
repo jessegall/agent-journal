@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Git\Dto\RemoteAccount;
 use App\Engine\Git\RemoteSettingsSource;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
@@ -55,12 +56,12 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      * {@inheritDoc}
      */
     #[Override]
-    public function settingsForRemote(string $remote, string $actorId): array
+    public function settingsForRemote(string $remote, string $actorId, Option $accountId = new None()): array
     {
         $actor = $this->actors->actorOf($actorId);
 
         foreach (RepositoryAddress::read($remote)->filter($this->isReachedBy($actor, ?)) as $address) {
-            $key = $this->keys->issueFor($actorId, $address, $this->runFor($actor));
+            $key = $this->keys->issueFor($actorId, $address, $this->runFor($actor), $accountId);
 
             return $this->settingsOf($address, $key);
         }
@@ -87,13 +88,39 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     #[Override]
     public function accountNamesFor(string $remote, string $actorId): array
     {
+        return array_map(self::nameOf(...), $this->reachingAccounts($remote, $actorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountsFor(string $remote, string $actorId): array
+    {
+        return array_map(
+            static fn (IntegrationAccount $account): RemoteAccount => new RemoteAccount(
+                $account->id,
+                $account->shortName(),
+                $account->connectedLogin(),
+            ),
+            $this->reachingAccounts($remote, $actorId),
+        );
+    }
+
+    /**
+     * The accounts Git may sign in with for the remote.
+     *
+     * @return list<IntegrationAccount>
+     */
+    private function reachingAccounts(string $remote, string $actorId): array
+    {
         $actor = $this->actors->actorOf($actorId);
 
         foreach (RepositoryAddress::read($remote)->filter($this->isReachedBy($actor, ?)) as $address) {
             $subjects = $this->runFor($actor)->map(self::subjectsOf(...))->getOrElse([]);
             $caller = new ContainerCaller($actorId, $subjects, onlyRepository: new Some($address));
 
-            return array_map(self::nameOf(...), $this->accounts->accountsFor($caller, $address)->accounts);
+            return $this->accounts->accountsFor($caller, $address)->accounts;
         }
 
         return [];

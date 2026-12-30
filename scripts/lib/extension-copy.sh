@@ -163,11 +163,20 @@ is_name_of_extension() {
     local work=$1 type=$2 name=$3 prefix
     is_plain_word "$name" || return 1
     if [ "$type" = migration ]; then
-        [ -f "extensions/$(cat "$work/package")/database/migrations/$name.php" ]
+        has_migration_file "extensions/$(cat "$work/package")" "$name"
         return
     fi
     prefix=$(tr '-' '_' < "$work/key")
     case $name in "$prefix" | "$prefix"_*) return 0 ;; esac
+    return 1
+}
+
+# Whether a migration is a file of the package, or of one of its domains: has_migration_file <package folder> <name>
+has_migration_file() {
+    local file
+    for file in "$1/database/migrations/$2.php" "$1"/domain/*/database/migrations/"$2.php"; do
+        [ ! -f "$file" ] || return 0
+    done
     return 1
 }
 

@@ -29,7 +29,7 @@ const { choose } = useHostedActions();
         :data-access="account.access"
     >
         <div class="flex min-w-32 flex-1 items-center gap-3" :class="{ 'opacity-60': account.isOff }">
-            <span class="grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2">
+            <span class="picture-tile grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2">
                 <template v-if="account.image">
                     <SiteIcon :address="account.image" />
                 </template>

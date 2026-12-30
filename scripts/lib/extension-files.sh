@@ -103,20 +103,20 @@ are_domain_classes() {
     done
 }
 
-# Domain\<Name>\<Name>Domain, or <Extension>\<Name>\<Name>Domain.
+# Domain\<Name>\<Name>Domain, or <Extension>\<Name>\<Name>Domain, which may have its maker in front.
 is_domain_class() {
-    local LC_ALL=C rest name
-    case $1 in
-        'Domain\'*'\'*Domain) rest=${1#'Domain\'} ;;
-        *'\'*'\'*Domain)
-            name=${1%%'\'*}
-            case $name in '' | *[!A-Za-z0-9]*) return 1 ;; esac
-            rest=${1#*'\'} ;;
-        *) return 1 ;;
-    esac
-    name=${rest%%'\'*}
-    case $name in '' | *[!A-Za-z0-9]*) return 1 ;; esac
-    [ "$rest" = "$name\\${name}Domain" ]
+    local LC_ALL=C rest=$1 name step count=0
+    case $1 in 'Domain\'*'\'*Domain | *'\'*'\'*Domain) ;; *) return 1 ;; esac
+    while :; do
+        step=${rest%%'\'*}
+        case $step in '' | *[!A-Za-z0-9]*) return 1 ;; esac
+        count=$((count + 1))
+        case $rest in *'\'*) rest=${rest#*'\'} ;; *) break ;; esac
+    done
+    case $1 in 'Domain\'*) [ "$count" -eq 3 ] ;; *) [ "$count" -eq 3 ] || [ "$count" -eq 4 ] ;; esac || return 1
+    name=${1%'\'*}
+    name=${name##*'\'}
+    [ "${1##*'\'}" = "${name}Domain" ]
 }
 
 is_hex() {
@@ -170,7 +170,8 @@ has_domain_file() {
     case $class in
         'Domain\'*) [ -f "$files/src/$name.php" ] ;;
         *)
-            extension=${class%%'\'*}
+            extension=${class%'\'*'\'*}
+            extension=${extension##*'\'}
             [ -f "$files/src/${extension}Extension.php" ] && [ -f "$files/domain/${name%Domain}/src/$name.php" ] ;;
     esac
 }

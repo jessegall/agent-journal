@@ -33,6 +33,7 @@ use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLog
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Extensions\Commands\DeleteExtensionData\DeleteExtensionDataCommand;
 use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
+use App\Engine\Extensions\Commands\EndExtensionLookup\EndExtensionLookupCommand;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionFiles\HandOverExtensionFilesCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
@@ -356,6 +357,7 @@ final class CoreClassRegistry
      */
     private const array COMMANDS = [
         FetchExtensionCommand::class,
+        EndExtensionLookupCommand::class,
         HandOverExtensionFilesCommand::class,
         KeepExtensionTablesCommand::class,
         InstallExtensionCommand::class,

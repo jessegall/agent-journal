@@ -608,7 +608,7 @@ return [
     'navigation.label.files' => 'Files',
     'navigation.words' => 'messages, conversations',
 
-    // ----------[ New chat ]----------
+    // ----------[ New Chat ]----------
 
     'new_chat.elsewhere_label' => 'Docker or another machine',
     'new_chat.elsewhere_line' => 'Write your first message here',

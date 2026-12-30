@@ -17,6 +17,9 @@ use App\Http\Data\ExtensionAccountData;
 use App\Http\Data\ExtensionFetchData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
+use App\Enums\Icon;
+use App\Engine\Git\Dto\RepositoryLink;
+use App\Http\Pages\Setups\Data\SetupOptionData;
 use Override;
 
 /**
@@ -76,6 +79,7 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
                 new Some(__('core.pages.settings.extensions.missing_text', $values)),
             ],
             ExtensionFetchState::Found => [$note->repository, new None()],
+            ExtensionFetchState::Choose => [__('core.pages.settings.extensions.which_account', $values), new None()],
         };
 
         $accounts = array_map(
@@ -108,6 +112,39 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
             $againText,
             $href,
             $note->asked,
+            $note->link,
+            array_map(self::choiceOf(...), $note->choices),
+            $this->hasUntriedAccount($note),
         );
+    }
+
+    /**
+     * Whether nothing was found and an account was connected since, which the look can be tried with.
+     */
+    private function hasUntriedAccount(ExtensionFetchNote $note): bool
+    {
+        if (! $note->state->is(ExtensionFetchState::Missing) || $note->link === '') {
+            return false;
+        }
+
+        $address = RepositoryLink::read($note->link)->map(static fn (RepositoryLink $link): string => $link->address
+            ->webAddress());
+        $actorId = $this->current->actor()->actorId();
+
+        foreach ($address as $found) {
+            return array_diff($this->remotes->accountNamesFor($found, $actorId), $note->accounts) !== [];
+        }
+
+        return false;
+    }
+
+    /**
+     * The card of an account to read with.
+     *
+     * @param  array{id: string, name: string, login: string}  $account
+     */
+    private static function choiceOf(array $account): SetupOptionData
+    {
+        return SetupOptionData::forChoice($account['id'], Icon::Github, $account['name'], $account['login']);
     }
 }

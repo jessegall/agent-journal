@@ -15,4 +15,5 @@ enum ExtensionFetchState: string
     case Looking = 'looking';
     case Missing = 'missing';
     case Found = 'found';
+    case Choose = 'choose';
 }

@@ -66,6 +66,9 @@ describe("ExtensionList", () => {
             againText: "",
             href: "/version-before",
             asked: "before",
+            link: "",
+            choices: [],
+            looksAgain: false,
         };
         const page = mount(ExtensionList, { props: { ...props, extensionFetch: found } });
 
@@ -91,11 +94,40 @@ describe("ExtensionList", () => {
             againText: "Or ask its owner to let mara in, then try again.",
             href: null,
             asked: null,
+            link: "",
+            choices: [],
+            looksAgain: false,
         };
         const page = mount(ExtensionList, { props: { ...props, extensionFetch } });
 
         expect(page.text()).toContain("Couldn’t find wren/ticket-board");
         expect(page.text()).toContain("mara");
         expect(page.text()).toContain("Try again");
+    });
+
+    it("asks which account to use and looks again with the one pressed", async () => {
+        const extensionFetch = {
+            state: "choose" as const,
+            title: "Which GitHub account?",
+            text: null,
+            accounts: [],
+            connectHref: null,
+            connectLabel: "",
+            againText: "",
+            href: null,
+            asked: null,
+            link: "wren/ticket-board",
+            choices: [{ choice: "one", icon: "github" as never, title: "mara", line: "mara-r", href: null, dialog: null }],
+            looksAgain: false,
+        };
+        const page = mount(ExtensionList, { props: { ...props, extensionFetch } });
+
+        expect(page.text()).toContain("Which GitHub account?");
+
+        await page.get("[data-setup-option]").trigger("click");
+
+        const form = post.mock.contexts.at(-1) as { link: string; account?: string };
+
+        expect([form.link, form.account]).toEqual(["wren/ticket-board", "one"]);
     });
 });

@@ -164,8 +164,10 @@ make_viewer_certificates() {
     for side in door link; do
         name=artifact-viewer
         [ "$side" = door ] || name=artifact-viewer-link
-        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 36500 -subj "/CN=$name" \
-            -addext "subjectAltName=DNS:$name" -keyout "$1/$side.key" -out "$1/$side.crt" 2> /dev/null || return 1
+        # The openssl of a Mac writes the curve out in full unless its name is asked for, and Go refuses that.
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -pkeyopt ec_param_enc:named_curve -nodes \
+            -days 36500 -subj "/CN=$name" -addext "subjectAltName=DNS:$name" \
+            -keyout "$1/$side.key" -out "$1/$side.crt" 2> /dev/null || return 1
     done
 }
 

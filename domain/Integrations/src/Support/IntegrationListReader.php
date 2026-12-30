@@ -7,13 +7,16 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\IntegrationReadAccess;
+use Domain\Integrations\Enums\IntegrationListType;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use SensitiveParameter;
 
 /**
  * Reads a list a service declares with an actor's own approved account, for a page and for an agent alike.
@@ -26,6 +29,7 @@ final readonly class IntegrationListReader
         private IntegrationClient $client,
         private WorkAccess $access,
         private ChatOwnerAccountReader $accounts,
+        private GithubClient $github,
     ) {}
 
     /**
@@ -71,12 +75,52 @@ final readonly class IntegrationListReader
     public function itemsOf(IntegrationReadAccess $access, IntegrationToolData $tool, Option $words = new None()): array
     {
         $token = $this->credentials->open($access->permit, $access->service->host);
-        $items = $this->client->itemsOf($access->service, $tool, $token);
+        $items = $this->isLimitedRepositoryList($access, $tool, $token)
+            ? $this->givenItemsOf($token)
+            : $this->client->itemsOf($access->service, $tool, $token);
 
         foreach ($words as $held) {
             $items = array_filter($items, static fn (IntegrationItem $item): bool => $item->matches($held));
         }
 
         return array_values($items);
+    }
+
+    /**
+     * Whether the list is GitHub's repositories and the token is limited, so the declared read would show too much.
+     */
+    private function isLimitedRepositoryList(
+        IntegrationReadAccess $access,
+        IntegrationToolData $tool,
+        #[SensitiveParameter] string $token,
+    ): bool {
+        return $access->service->key === IntegrationManifestData::GITHUB
+            && $tool->type === IntegrationListType::Repositories
+            && $this->github->isLimited($token);
+    }
+
+    /**
+     * The first repositories a limited token was given, as items of a list.
+     *
+     * @param  string  $token
+     * @return list<IntegrationItem>
+     */
+    private function givenItemsOf(#[SensitiveParameter] string $token): array
+    {
+        $given = $this->github->repositoriesOf($token);
+        $first = array_slice($given, 0, IntegrationClient::ITEM_LIMIT);
+
+        return array_map(self::itemOf(...), $first);
+    }
+
+    /**
+     * A listed repository by its name and the time it was updated.
+     *
+     * @param  array{full_name: string, updated_at: string}  $listed
+     * @return IntegrationItem
+     */
+    private static function itemOf(array $listed): IntegrationItem
+    {
+        return new IntegrationItem($listed['full_name'], $listed['updated_at']);
     }
 }

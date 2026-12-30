@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { newBrowserKey } from "@shared/browserKey";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Input from "@components/form/Input.vue";
 import Icon from "@components/icon/Icon.vue";
+import SetupOptions from "@components/layout/SetupOptions.vue";
 import ExtensionRow from "./ExtensionRow.vue";
-import type { ExtensionFetchData, ExtensionFieldData, ExtensionListData } from "@/generated/types/core";
+import type {
+    ExtensionFetchData,
+    ExtensionFieldData,
+    ExtensionListData,
+    SetupOptionData,
+} from "@/generated/types/core";
 
 /**
  * The list of extensions: the field a link is pasted in with how the look at it stands, what is installed and what data
@@ -29,7 +35,7 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const form = useForm({ link: "", asked: "" });
+const form = useForm<{ link: string; asked: string; account?: string }>({ link: "", asked: "" });
 const awaited = ref("");
 
 // ----------[ Computed ]----------
@@ -43,12 +49,27 @@ watch(
     () => openFound(),
 );
 
+// ----------[ Lifecycle ]----------
+
+// Coming back from connecting an account, the look goes on by itself.
+onMounted(lookAgain);
+watch(() => props.extensionFetch?.looksAgain, lookAgain);
+
 // ----------[ Methods ]----------
 
-function look(link: string = form.link): void {
+function lookAgain(): void {
+    if (props.extensionFetch?.looksAgain) look(props.extensionFetch.link);
+}
+
+function lookWith(account: SetupOptionData): void {
+    if (props.extensionFetch) look(props.extensionFetch.link, account.choice);
+}
+
+function look(link: string = form.link, account?: string): void {
     if (!link.trim()) return;
 
     form.link = link;
+    form.account = account;
     form.asked = newBrowserKey();
     awaited.value = form.asked;
     form.post(props.extensionField.fetchUrl, { preserveScroll: true, preserveState: true });
@@ -108,6 +129,12 @@ function openFound(): void {
         </template>
         <template v-else-if="extensionFetch?.state === 'looking'">
             <p class="pt-2 pl-3.5 text-small text-text-3" aria-live="polite">{{ extensionFetch.title }}</p>
+        </template>
+        <template v-else-if="extensionFetch?.state === 'choose'">
+            <section class="flex flex-col gap-3 pt-6" aria-live="polite" data-extension-choose>
+                <h3 class="m-0 text-body font-semibold text-text">{{ extensionFetch.title }}</h3>
+                <SetupOptions :options="extensionFetch.choices" :label="extensionFetch.title" @choose="lookWith" />
+            </section>
         </template>
         <template v-else-if="extensionFetch?.state === 'missing'">
             <section class="flex flex-col gap-3 pt-6" aria-live="polite" data-extension-missing>

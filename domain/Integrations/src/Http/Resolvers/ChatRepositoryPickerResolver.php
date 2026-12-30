@@ -92,9 +92,10 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $groups = $this->projectGroup(array_values($ofGithub));
         $permits = [];
         $isPending = false;
+        $failures = [];
 
-        try {
-            foreach ($accounts as $account) {
+        foreach ($accounts as $account) {
+            try {
                 $permit = $this->access->permitFor($this->current->actor(), $account);
 
                 $permits[] = $permit;
@@ -102,9 +103,13 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
                 $listed = $this->repositories->repositoriesOf($permit);
                 $groups = [...$groups, ...$this->groupsOf($account, $listed->getOrElse([]))];
                 $isPending = $isPending || $listed->isEmpty();
+            } catch (DomainRefusal $refusal) {
+                $failures[] = $refusal->getMessage();
             }
-        } catch (DomainRefusal $refusal) {
-            return ChatRepositoryPickerData::failed($groups, $refusal->getMessage());
+        }
+
+        foreach ($failures as $failure) {
+            return ChatRepositoryPickerData::failed($groups, $failure);
         }
 
         $isCutOff = $this->isAnyCutOff($permits);

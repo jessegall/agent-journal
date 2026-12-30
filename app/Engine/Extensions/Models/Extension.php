@@ -115,7 +115,7 @@ final class Extension extends RootModel
         $existing = $this->versions()->where('digest', $data->digest)->first();
 
         if ($existing instanceof ExtensionVersion) {
-            return $existing->keepRefusals($data->refusals);
+            return $existing->keepRefusals($data->refusals)->keepReader($data);
         }
 
         $version = ExtensionVersion::create($this, $data);

@@ -21,6 +21,8 @@ final class ExtensionFetchNote extends JournalDto
      * @param  list<string>  $accounts  those tried when nothing was found
      * @param  Option<string>  $versionId  of what was found
      * @param  Option<string>  $asked  the id the page gave the look
+     * @param  string  $link  as it was asked
+     * @param  list<array{id: string, name: string, login: string}>  $choices  the accounts to choose from
      */
     public function __construct(
         public readonly ExtensionFetchState $state,
@@ -29,5 +31,7 @@ final class ExtensionFetchNote extends JournalDto
         public readonly array $accounts = [],
         public readonly Option $versionId = new None(),
         public readonly Option $asked = new None(),
+        public readonly string $link = '',
+        public readonly array $choices = [],
     ) {}
 }

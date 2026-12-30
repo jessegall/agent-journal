@@ -346,6 +346,7 @@ update.cluster_not_started	The new version did not start in the cluster.
 update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
 update.compose_rejected	Docker Compose rejects the new version's compose.yaml.
 update.database_back	The database was restored to how it was before the update.
+update.database_kept	The database was not put back, as work may have been saved since. Backup: :file.
 update.database_not_back	Couldn’t restore the database. Try again with Update. Backup: :file.
 update.database_silent	The database does not respond. Restarting it first.
 update.database_still_silent	Database still not responding. See: kubectl -n :namespace logs postgres-0
@@ -424,5 +425,9 @@ update.work_runs	Nothing changed: work is still running (:answer). Update again 
 update.work_started	Work started before the switch. The old version is back. Try again later.
 update.work_unknown	Could not check for running work: :answer. Run docker compose up -d, then update again.
 updates.development_needs_releases	The journal updates without stopping once it has a folder for its versions. Run sh .docker/dev/run-from.sh checkout once in the project folder, then ask for the update again.
+updates.log_failed	Update failed
+updates.log_start	Updating to :commit
+updates.log_start_newest	Updating to the newest version
+updates.log_updated	Updated
 updates.no_terminal	journal: run journal updates in a terminal.
 updates.open_address	journal: :address is not a secure address, so updates are not installed automatically. Use https.

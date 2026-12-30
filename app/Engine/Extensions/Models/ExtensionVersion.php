@@ -52,6 +52,8 @@ use Override;
  * @property Carbon|null $used_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $read_account_id
+ * @property ClearableOption<string> $read_actor_id
  * @property-read Extension $extension
  *
  * @method static \App\Engine\Domains\ModelQuery<static> expiredLooks()
@@ -90,6 +92,8 @@ final class ExtensionVersion extends RootModel implements Prunable
      *
      * @column facts \App\Engine\Extensions\Data\ExtensionFacts
      * @column made_for \App\Engine\Options\ClearableOption<string>
+     * @column read_account_id \App\Engine\Options\ClearableOption<string>
+     * @column read_actor_id \App\Engine\Options\ClearableOption<string>
      * @column refusals list<array{type: string, about: string|null}>
      */
     #[Override]
@@ -98,6 +102,8 @@ final class ExtensionVersion extends RootModel implements Prunable
         return [
             'facts' => ExtensionFacts::class,
             'made_for' => ClearableOption::class,
+            'read_account_id' => ClearableOption::class,
+            'read_actor_id' => ClearableOption::class,
             'refusals' => 'array',
             'approved_at' => 'datetime',
             'used_at' => 'datetime',
@@ -169,6 +175,19 @@ final class ExtensionVersion extends RootModel implements Prunable
     public function keepRefusals(array $refusals): self
     {
         $this->refusals = $refusals;
+
+        $this->save();
+
+        return $this;
+    }
+
+    /**
+     * Keeps whose account read the same files now.
+     */
+    public function keepReader(CreateExtensionVersionData $data): self
+    {
+        $this->read_account_id = $data->readAccountId;
+        $this->read_actor_id = $data->readActorId;
 
         $this->save();
 

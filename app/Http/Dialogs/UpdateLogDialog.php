@@ -10,6 +10,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Dialogs\Data\UpdateLogData;
+use App\Http\Support\UpdateLogLines;
 use Override;
 
 /**
@@ -42,16 +43,12 @@ final readonly class UpdateLogDialog implements PageDialog
     #[Override]
     public function content(): UpdateLogData
     {
-        return UpdateLogData::from(['log' => $this->folder->lastLog()->map(self::lastLinesOf(...))]);
-    }
+        $lines = $this->folder->lastLog()->map(UpdateLogLines::of(...))->getOrElse([]);
+        $shown = array_slice($lines, -self::LOG_LINES);
 
-    /**
-     * The last lines of what an update printed.
-     */
-    private static function lastLinesOf(string $log): string
-    {
-        $lines = explode(PHP_EOL, rtrim($log));
-
-        return implode(PHP_EOL, array_slice($lines, -self::LOG_LINES));
+        return UpdateLogData::from([
+            'lines' => $shown,
+            'before' => count($lines) - count($shown),
+        ]);
     }
 }

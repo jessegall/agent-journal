@@ -13,6 +13,7 @@ use App\Engine\Drivers;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
+use App\Http\Console\UpdateLogReporter;
 use App\Http\Actions\PageCommandDispatcher;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\HealthSummaryBroadcaster;
@@ -141,7 +142,7 @@ final class HttpServiceProvider extends ServiceProvider
     private function registerConsoleCommands(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([ExtensionBootCheck::class, ExtensionPageOpener::class, TerminalFileWriter::class]);
+            $this->commands([ExtensionBootCheck::class, ExtensionPageOpener::class, TerminalFileWriter::class, UpdateLogReporter::class]);
         }
     }
 

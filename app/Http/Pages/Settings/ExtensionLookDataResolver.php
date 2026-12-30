@@ -9,6 +9,7 @@ use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Git\Dto\RemoteAccount;
 use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
@@ -54,9 +55,7 @@ final readonly class ExtensionLookDataResolver implements PageResolver
             $version->refusalList(),
         );
 
-        $accounts = $this->remotes->accountNamesFor($address, $this->current->actor()->actorId());
-
-        $readAs = Option::fromValue($accounts[0] ?? null)->map(
+        $readAs = $this->readerNameOf($version)->map(
             static fn (string $account): string => __('core.pages.settings.extensions.read_as', [
                 'account' => $account,
             ]),
@@ -95,6 +94,21 @@ final readonly class ExtensionLookDataResolver implements PageResolver
             'installedLabel' => __('core.pages.settings.extensions.installed_already'),
             'copyLabel' => __('core.pages.settings.extensions.run.copy'),
         ]);
+    }
+
+    /**
+     * The name of the account that read the version; none for one anybody reads, and for another user's account.
+     *
+     * @return Option<string>
+     */
+    private function readerNameOf(ExtensionVersion $version): Option
+    {
+        $address = $version->extension->address;
+        $accounts = $this->remotes->accountsFor($address, $this->current->actor()->actorId());
+
+        return $version->read_account_id->flatMap(static fn (string $id): Option => Option::fromValue(
+            array_find($accounts, static fn (RemoteAccount $account): bool => $account->id === $id),
+        ))->map(static fn (RemoteAccount $account): string => $account->name);
     }
 
     /**

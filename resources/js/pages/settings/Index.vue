@@ -40,6 +40,7 @@ let isReadingSections = false;
 // ----------[ Computed ]----------
 
 const isSearching = computed(() => words.value.trim() !== "");
+const sectionHrefs = computed(() => props.sectionGroups.flatMap(({ links }) => links.map(({ href }) => href)));
 const phoneBack = computed(() => props.section.back ?? { label: props.title, href: settings().url });
 const phoneShows = computed(() => (isSearching.value || isSectionOpen.value ? "section" : "list"));
 
@@ -85,7 +86,7 @@ function clearSearch(): void {
 </script>
 
 <template>
-    <PagePanelLayout :panel="panel">
+    <PagePanelLayout :panel="panel" :other-pages="sectionHrefs">
         <div class="@container/page flex h-full min-h-0 flex-col" data-settings-page>
             <PageHeader :title="title" over-sidebar>
                 <template #search>

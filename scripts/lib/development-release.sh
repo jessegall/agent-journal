@@ -185,21 +185,6 @@ log_development_overlap() {
     print_text update.overlap_memory old "$old_bytes" next "$next_bytes"
 }
 
-# Runs the migrations in the new container, and again when they met a change of the running journal: those that are done
-# stay done.
-migrate_beside_running_journal() {
-    local tries=1 status output
-    while :; do
-        status=0
-        output=$(docker exec "$1" php artisan migrate --force 2>&1) || status=$?
-        printf '%s\n' "$output"
-        [ "$status" -ne 0 ] || return 0
-        case $output in *'SQLSTATE[40'*) ;; *) return "$status" ;; esac
-        [ "$tries" -lt 5 ] || return "$status"
-        tries=$((tries + 1))
-    done
-}
-
 # Runs the migration with only the request hold its schema changes require.
 migrate_development_release() {
     local candidate
@@ -215,7 +200,7 @@ migrate_development_release() {
         touch "$work/held" || return 1
         docker exec "$candidate" php artisan down || return 1
     fi
-    migrate_beside_running_journal "$candidate" || return 1
+    migrate_beside_running_journal docker exec "$candidate" || return 1
     docker exec "$candidate" curl -fsS -o /dev/null http://127.0.0.1:54706/up || return 1
     print_text update.app_ready
 }

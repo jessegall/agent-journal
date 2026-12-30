@@ -12,6 +12,8 @@ use Domain\TestExtension\Http\NoteCounts;
 use Domain\TestExtension\Http\NoteTitleRows;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -22,6 +24,23 @@ final class ExtensionBootCheckTest extends EngineTestCase
     public function test_a_journal_whose_extensions_are_all_here_passes(): void
     {
         $this->assertSame(0, Artisan::call('journal:check-extension'), Artisan::output());
+    }
+
+    /**
+     * As the first try of a new image runs it: no setting names a database, and none answers.
+     */
+    public function test_a_journal_without_a_database_or_a_setting_for_one_passes(): void
+    {
+        $settings = [
+            'APP_ENV' => 'production',
+            'APP_KEY' => 'base64:'.base64_encode(Str::random(32)),
+            'JOURNAL_WITHOUT_DATABASE' => 'yes',
+            ...array_fill_keys(['DB_CONNECTION', 'DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'], false),
+        ];
+
+        $check = Process::path(base_path())->env($settings)->run([PHP_BINARY, 'artisan', 'journal:check-extension']);
+
+        $this->assertSame(0, $check->exitCode(), $check->output().$check->errorOutput());
     }
 
     public function test_rows_whose_page_with_all_of_them_is_missing_are_named(): void

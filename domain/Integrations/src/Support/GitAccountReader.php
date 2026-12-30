@@ -74,7 +74,9 @@ final readonly class GitAccountReader
         }
 
         if ($this->isUser($caller)) {
-            return new GitAccountChoice($this->userAccountsFor($caller->actorId, $address));
+            $accounts = $this->userAccountsFor($caller->actorId, $address);
+
+            return new GitAccountChoice(array_values(array_filter($accounts, $this->isPickedBy($caller, ?))));
         }
 
         $chats = $this->turns->chatsOfCaller($caller);
@@ -103,6 +105,14 @@ final readonly class GitAccountReader
             ->filter(static fn (IntegrationAccount $account): bool => $account->actor_id === $userId)
             ->values()
             ->all();
+    }
+
+    /**
+     * Whether the caller reads with this account: any of theirs, unless the key names one.
+     */
+    private function isPickedBy(ContainerCaller $caller, IntegrationAccount $account): bool
+    {
+        return $caller->onlyAccount->filterNot(static fn (string $id): bool => $id === $account->id)->isEmpty();
     }
 
     /**

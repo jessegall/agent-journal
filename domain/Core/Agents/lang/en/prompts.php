@@ -212,9 +212,12 @@ return [
     'refused.process_not_running' => 'Pass the id processes_start gave you.',
     'refused.wait_of_native_agent' => 'When you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
 
-    // ----------[ Reply Before Stop ]----------
+    // ----------[ Reply Already Given ]----------
 
     'reply_already_given' => 'Message :number already has your answer: what you just wrote. Say only what is new, as a message that replies to nothing or to a newer one.',
+
+    // ----------[ Reply Before Stop ]----------
+
     'reply_before_stop' => 'Message :number has no answer. Answer with messages_create, repliesToMessage :message; if what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
 
     // ----------[ Reply Covered ]----------

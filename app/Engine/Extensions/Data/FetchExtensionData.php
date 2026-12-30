@@ -17,10 +17,12 @@ final class FetchExtensionData extends JournalData
      * @param  string  $link
      * @param  Option<string>  $version  a tag, or a commit in full
      * @param  Option<string>  $asked  the id the page gives this look, by which it knows the answer to it
+     * @param  Option<string>  $account  the account the user picked to read with
      */
     public function __construct(
         public readonly string $link,
         public readonly Option $version = new None(),
         public readonly Option $asked = new None(),
+        public readonly Option $account = new None(),
     ) {}
 }

@@ -31,11 +31,6 @@ final readonly class GithubVersionControl implements KeyDetailsReader, Repositor
      */
     private const string USERNAME = 'x-access-token';
 
-    /**
-     * What a fine-grained token starts with, which its user limited at GitHub to repositories and rights.
-     */
-    private const string LIMITED_KEY = 'github_pat_';
-
     public function __construct(
         private RepositoryPreviewReader $repositories,
         private GithubClient $github,
@@ -84,7 +79,7 @@ final readonly class GithubVersionControl implements KeyDetailsReader, Repositor
     #[Override]
     public function detailsOf(string $server, #[SensitiveParameter] string $key): KeyDetails
     {
-        $scope = Option::when(str_starts_with($key, self::LIMITED_KEY), KeyScope::Limited);
+        $scope = Option::when($this->github->isLimited($key), KeyScope::Limited);
 
         return new KeyDetails($this->github->endOf($key), $scope);
     }

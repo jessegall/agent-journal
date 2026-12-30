@@ -6,6 +6,7 @@ namespace App\Engine\Git;
 
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Git\Dto\RemoteAccount;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -18,17 +19,30 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class RemoteSettingsReader
 {
+    /**
+     * The account that stands for reading without a login.
+     */
+    public const string ANYONE = 'anyone';
+
     public function __construct(private Journal $journal) {}
 
     /**
      * The settings to read the one remote for the actor; none for one that anybody reads.
+     *
+     * @param  string  $remote
+     * @param  string  $actorId
+     * @param  Option<string>  $accountId  the one account to read with, or ANYONE; every account of the actor without it
+     * @return EnvironmentVariableBag
      */
-    public function environmentForRemote(string $remote, string $actorId): EnvironmentVariableBag
-    {
+    public function environmentForRemote(
+        string $remote,
+        string $actorId,
+        Option $accountId = new None(),
+    ): EnvironmentVariableBag {
         $settings = [];
 
         foreach ($this->sources() as $source) {
-            $settings = [...$settings, ...$source->settingsForRemote($remote, $actorId)];
+            $settings = [...$settings, ...$source->settingsForRemote($remote, $actorId, $accountId)];
         }
 
         return self::environmentOf($settings);
@@ -70,6 +84,24 @@ final readonly class RemoteSettingsReader
         }
 
         return $names;
+    }
+
+    /**
+     * The accounts of the actor the remote can be tried with.
+     *
+     * @param  string  $remote
+     * @param  string  $actorId
+     * @return list<RemoteAccount>
+     */
+    public function accountsFor(string $remote, string $actorId): array
+    {
+        $accounts = [];
+
+        foreach ($this->sources() as $source) {
+            $accounts = [...$accounts, ...$source->accountsFor($remote, $actorId)];
+        }
+
+        return $accounts;
     }
 
     /**

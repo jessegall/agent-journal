@@ -62,6 +62,32 @@ final class UpdaterScriptTest extends EngineTestCase
         );
     }
 
+    #[TestWith([0, 'Updated'])]
+    #[TestWith([1, 'Update failed'])]
+    public function test_the_log_of_an_update_opens_with_its_version_and_ends_with_how_it_went(int $exit, string $last): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+        $call = 'compose exec -T app php artisan journal:update-log-reported';
+
+        $this->knowNewest($folder);
+        $this->world()->respond([...explode(' ', $call), '0']);
+        $this->world()->respond([...explode(' ', $call), '1']);
+
+        File::put("{$folder}/storage/installation/reports/last.log", "the log before\n");
+        File::put("{$folder}/update.sh", "echo building\nexit {$exit}\n");
+        File::put("{$folder}/storage/installation/requests/request", "yes\n");
+
+        $this->round();
+
+        $log = file_get_contents("{$folder}/storage/installation/reports/last.log");
+
+        $this->assertSame("Updating to bbbbbbb\nbuilding\n{$last}\n", $log);
+        $this->assertContains("{$call} 0", $this->world()->calls());
+        $this->assertContains("{$call} 1", $this->world()->calls());
+    }
+
     public function test_a_request_for_an_extension_runs_the_update_script_for_it_and_reports_it_beside_the_commit(): void
     {
         $folder = $this->installation();
@@ -1162,6 +1188,8 @@ final class UpdaterScriptTest extends EngineTestCase
         new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/scripts/lib', "{$folder}/scripts/lib");
 
         new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/installer/lib', "{$folder}/installer/lib");
+
+        new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/resources/terminal', "{$folder}/resources/terminal");
 
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\nJOURNAL_REPOSITORY=http://127.0.0.1:1\n");
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");

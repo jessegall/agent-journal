@@ -768,6 +768,7 @@ return [
 
     'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
+    'repository_import_refused.none_given' => 'No repositories · Add them to the token on GitHub',
     'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the account page.',
     'repository_import_refused.unreadable' => 'The account has no access to :repository.',
 

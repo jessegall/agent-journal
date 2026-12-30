@@ -792,6 +792,7 @@ export const texts = {
     "core.frontend.reading.search": "Search",
     "core.frontend.reading.show_contents": "Show contents",
     "core.frontend.reading.whole_screen": "Full screen",
+    "core.frontend.settings.update_log_dialog.empty": "No output yet",
     "core.frontend.settings.update_log_dialog.title": "Log",
     "core.frontend.share_return.back": "Back to Share",
     "core.frontend.share_return.title": "Share",
