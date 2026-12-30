@@ -173,11 +173,38 @@ final class SendProjectTransferTest extends EngineTestCase
 
         Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
 
-        $isRepository = File::isDirectory("{$root}/.git");
+        $branch = Process::path($root)->run(['git', 'branch', '--show-current'])->output();
+        $copy = Process::path($root)->run(['git', 'worktree', 'add', '-q', "{$root}-copy", '-b', 'builder']);
+
+        File::deleteDirectory($root);
+        File::deleteDirectory("{$root}-copy");
+
+        $this->assertSame('main', trim($branch));
+        $this->assertTrue($copy->successful(), $copy->errorOutput());
+    }
+
+    public function test_history_from_a_machine_takes_the_place_of_a_first_commit_without_files(): void
+    {
+        $root = sys_get_temp_dir().'/clone-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), "{$root}/origin"])->throw();
+        File::ensureDirectoryExists("{$root}/target");
+
+        $transfer = ['sh', base_path(self::APPLY_SCRIPT)];
+
+        Process::env(['MODE' => 'clone', 'TARGET' => "{$root}/target", 'REMOTE' => ''])->run($transfer)->throw();
+
+        Process::env([
+            'MODE' => 'history',
+            'TARGET' => "{$root}/target",
+            'BUNDLE' => "{$root}/origin/history.bundle",
+        ])->run($transfer)->throw();
+
+        $taken = Process::path("{$root}/target")->run(['git', 'log', '--format=%s'])->output();
 
         File::deleteDirectory($root);
 
-        $this->assertTrue($isRepository);
+        $this->assertSame("second\nfirst\n", $taken);
     }
 
     public function test_a_push_from_a_clone_agents_may_not_push_from_goes_nowhere(): void

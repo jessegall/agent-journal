@@ -114,6 +114,20 @@ function configurationFor(string $root, array $paths): string
 }
 
 /**
+ * The database a run of tests works in: the one the environment names when it is one for tests, so a run never touches
+ * the database of the journal itself.
+ */
+function testDatabase(): string
+{
+    $named = (string) getenv('DB_DATABASE');
+    $isTestDatabase = str_starts_with($named, 'journal_hooks_test')
+        || str_ends_with($named, '_test')
+        || str_ends_with($named, '_test_single');
+
+    return $isTestDatabase ? $named : 'journal_hooks_test';
+}
+
+/**
  * Makes each parallel worker's database a copy of one migrated template, rebuilt only when the migration fingerprint
  * differs. The answered connection holds the run's databases until it ends, and the databases of removed worktrees are
  * dropped first.
@@ -122,9 +136,7 @@ function configurationFor(string $root, array $paths): string
  */
 function prepareWorkerDatabases(string $root, array $environment, int $processes): PDO
 {
-    $named = (string) getenv('DB_DATABASE');
-    $isTestDatabase = str_starts_with($named, 'journal_hooks_test') || str_ends_with($named, '_test');
-    $database = $isTestDatabase ? $named : 'journal_hooks_test';
+    $database = testDatabase();
     $template = "{$database}_template";
     $server = holdRunDatabases($root, $database);
 

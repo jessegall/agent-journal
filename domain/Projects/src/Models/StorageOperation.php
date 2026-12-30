@@ -67,9 +67,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> filling()
  * @method static \App\Engine\Domains\ModelQuery<static> finishedMove()
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> makingVolume()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notFailed()
+ * @method static \App\Engine\Domains\ModelQuery<static> prepareRepository()
  * @method static \App\Engine\Domains\ModelQuery<static> prepareVolume()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> running()
@@ -485,6 +487,28 @@ final class StorageOperation extends ChildModel
     protected function prepareVolume(Builder $query): void
     {
         $query->where('type', StorageOperationType::PrepareVolume);
+    }
+
+    /**
+     * Limits the records to the work that makes a volume, with or without a repository in it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function makingVolume(Builder $query): void
+    {
+        $query->whereIn('type', [StorageOperationType::PrepareVolume, StorageOperationType::PrepareRepository]);
+    }
+
+    /**
+     * Limits the records to those whose type is prepare repository.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function prepareRepository(Builder $query): void
+    {
+        $query->where('type', StorageOperationType::PrepareRepository);
     }
 
     /**

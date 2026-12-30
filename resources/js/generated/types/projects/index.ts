@@ -313,6 +313,7 @@ readonly readMode: string,
 readonly source: string,
 readonly branch: string | null,
 readonly lockReason: string | null,
+readonly keptVolume: string | null,
 };
 export type HeldProjects = {
 readonly lines: string[],

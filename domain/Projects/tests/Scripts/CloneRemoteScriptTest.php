@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Scripts;
 
+use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
@@ -12,7 +13,8 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
- * How the script reaches a remote, with a Git that only says which protocols it may use.
+ * How the script reaches a remote, with a Git that only says which protocols it may use, and how it starts a repository
+ * without one.
  */
 #[TestSubject('domain/Projects/resources/file-transfer/transfer.sh')]
 final class CloneRemoteScriptTest extends EngineTestCase
@@ -62,5 +64,23 @@ final class CloneRemoteScriptTest extends EngineTestCase
         ])->run(['sh', base_path('domain/Projects/resources/file-transfer/transfer.sh')])->throw();
 
         $this->assertSame("{$protocols}\n", File::get("{$this->folder}/protocols"));
+    }
+
+    public function test_starts_at_the_same_moment_make_one_first_commit(): void
+    {
+        $target = "{$this->folder}/target";
+        $environment = ['MODE' => 'clone', 'TARGET' => $target, 'REMOTE' => ''];
+        $script = ['sh', base_path('domain/Projects/resources/file-transfer/transfer.sh')];
+
+        $starts = Process::concurrently(static function (Pool $pool) use ($environment, $script): void {
+            $pool->env($environment)->command($script);
+            $pool->env($environment)->command($script);
+            $pool->env($environment)->command($script);
+        });
+
+        $commits = Process::path($target)->run(['git', 'rev-list', '--all', '--count'])->throw()->output();
+
+        $this->assertTrue($starts->successful());
+        $this->assertSame("1\n", $commits);
     }
 }

@@ -14,6 +14,7 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
@@ -21,6 +22,7 @@ use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\BackupDisk;
@@ -72,6 +74,19 @@ trait SeedsStorage
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas', folder: $given)));
 
         return Project::query()->findOrFail($created->id);
+    }
+
+    /**
+     * A project without files whose remote has its history, so a folder made for it starts no repository of its own.
+     */
+    private function projectWithRemote(): Project
+    {
+        $project = $this->projectIn('');
+        $remote = UpdateProjectData::withRemote('https://github.com/octo-test/atlas.git');
+
+        $this->dispatch(new UpdateProjectCommand($project->id, $remote));
+
+        return $project->fresh();
     }
 
     /**

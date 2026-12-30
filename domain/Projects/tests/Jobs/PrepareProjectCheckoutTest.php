@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
@@ -12,6 +14,7 @@ use App\Engine\Domains\QueryLimit;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
+use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
 use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -25,12 +28,16 @@ use Domain\Projects\Support\MeasuredCopies;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\PreparesCheckouts;
+use Domain\Projects\Tests\Support\RunsCheckoutScripts;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsManyReaders;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -428,6 +435,43 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             $expected,
             $actual,
         );
+    }
+
+    public function test_try_again_after_a_refusal_for_no_commit_makes_the_copy_of_a_kept_repository(): void
+    {
+        $this->actor();
+
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Queue::fake([PrepareProjectCheckout::class]);
+
+        $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
+
+        $docker->output = '';
+        $docker->exitCode = 4;
+
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
+
+        $root = sys_get_temp_dir().'/try-again-'.Str::random(8);
+        $containers = new RunsCheckoutScripts($root);
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+        $this->app->forgetScopedInstances();
+        $this->app->instance(DockerService::class, $docker);
+
+        $this->dispatch(new RestartProjectCheckoutCommand($project->id, $checkout->id));
+        $this->runJob($project->fresh(), $checkout->fresh());
+
+        $source = $containers->folderOf($project->getStorage($checkout->source_id)->location);
+        $commits = Process::path($source)->run(['git', 'rev-list', '--all', '--count'])->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+        $this->assertSame("1\n", $commits);
     }
 
     public function test_a_preparation_that_stopped_after_the_copy_only_confirms(): void

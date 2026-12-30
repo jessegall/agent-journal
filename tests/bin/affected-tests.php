@@ -24,7 +24,7 @@ use Tests\Support\AffectedTests\TypeChecks;
  *   composer test:affected -- domain/Tasks/src/Commands/CreateTask/CreateTaskCommand.php
  *
  * With --suites it runs the whole suite of each changed domain, every changed test, and of all others the tests that
- * reach the change. --until=<commit> names the end, which has to be checked out.
+ * reach the change, over as many --processes as it names. --until=<commit> names the end, which has to be checked out.
  *
  *   composer test:changed -- --since=version-6 --processes=4
  */
@@ -201,19 +201,15 @@ foreach ($selection->trailToTests() as $step) {
     fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
 }
 
-$processes = processesFor($options);
-$heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
+// One PHPUnit runs so few tests: ParaTest, its worker and a database for that worker would take longer than they save.
+// The database is kept between runs, and a test makes it anew when the migrations changed.
+$environment['DB_DATABASE'] = testDatabase();
+$heldDatabase = holdRunDatabases($root, $environment['DB_DATABASE']);
 $exitCode = 0;
 
 foreach ($listed->filters() as $filter) {
-    $groupExitCode = (int) run(
-        [...parallelCommand($processes, $configuration), '--functional', "--filter={$filter}"],
-        $environment,
-        $root,
-        false,
-    );
-
-    $exitCode = max($exitCode, $groupExitCode);
+    $command = ['php', 'vendor/bin/phpunit', "--configuration={$configuration}", "--filter={$filter}"];
+    $exitCode = max($exitCode, (int) run($command, $environment, $root, false));
 }
 
 @unlink($configuration);

@@ -89,7 +89,7 @@ pack_files() {
 clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
-        git init -q .
+        start_repository
         return 0
     fi
     set -- -q --no-recurse-submodules
@@ -103,6 +103,31 @@ clone_remote() {
     if [ -n "${COMMIT:-}" ]; then
         run_git_over https checkout -q "$COMMIT" 2> /dev/null || :
     fi
+}
+
+# A repository with a first commit, which agents need for a copy of their own; one that has a commit stays as it is, and
+# loose files stay uncommitted.
+start_repository() {
+    has_commit && return 0
+    init_repository || init_repository || init_repository
+    make_first_commit
+}
+
+# Git refuses while another start writes the same new repository, which takes it a moment.
+init_repository() {
+    run_git_over file init -q -b "${BRANCH:-main}" .
+}
+
+has_commit() {
+    [ -n "$(run_git_over file rev-list -n 1 --all 2> /dev/null)" ]
+}
+
+# An empty commit HEAD takes only while it has none, so of two starts at once only one commit stays.
+make_first_commit() {
+    local tree commit
+    tree=$(run_git_over file mktree < /dev/null)
+    commit=$(run_git_over file -c user.name=Journal -c user.email=journal@localhost commit-tree -m 'First commit' "$tree")
+    run_git_over file update-ref HEAD "$commit" '' || has_commit
 }
 
 # The branch names of a repository over HTTPS, one a line, its default branch first.
@@ -136,7 +161,20 @@ fetch_history() {
     refuse_private_history
     publish_incoming
     head=$(run_git_over file bundle list-heads "$BUNDLE" | sed -n 's/^\([^ ]*\) HEAD$/\1/p')
-    [ -n "$head" ] && run_git_over file merge -q --ff-only "$head" 2> /dev/null || :
+    [ -n "$head" ] && move_to "$head" || :
+}
+
+# The branch moved on to the machine's commit; a first commit with no files makes way for it.
+move_to() {
+    if holds_only_first_commit; then
+        run_git_over file reset -q "$1"
+    else
+        run_git_over file merge -q --ff-only "$1" 2> /dev/null
+    fi
+}
+
+holds_only_first_commit() {
+    [ "$(run_git_over file rev-list --count HEAD 2> /dev/null)" = 1 ] && [ -z "$(run_git_over file ls-tree HEAD)" ]
 }
 
 # A driver's private file, one name to a line in PRIVATE_FILES, or the .journal folder anywhere in the incoming

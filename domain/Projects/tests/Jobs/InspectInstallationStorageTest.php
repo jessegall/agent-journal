@@ -40,7 +40,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->actor();
 
         $docker = $this->agentsDocker();
-        $project = $this->projectIn('/projects/atlas');
+        $project = $this->projectWithRemote();
         $known = $this->volumeStorage($project);
         $changed = $this->volumeStorage($project);
 
@@ -73,7 +73,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->actor();
 
         $docker = $this->agentsDocker();
-        $storage = $this->volumeStorage($this->projectIn('/projects/atlas'));
+        $storage = $this->volumeStorage($this->projectWithRemote());
         $ofOwn = ProjectDockerFolder::volumeNameOf($storage->id, $storage->generation);
         $ofGone = ProjectDockerFolder::volumeNameOf('01ma1bqtp9066b25ywbm0cm56e', '01ma1bqtp9066b25ywbm0cm56d');
 

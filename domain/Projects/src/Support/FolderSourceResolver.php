@@ -40,6 +40,10 @@ final readonly class FolderSourceResolver
         $source = $this->sourceOf($storage);
 
         if ($storage->purpose->isNot(StoragePurpose::Worktree)) {
+            if ($storage->type->is(StorageType::Volume)) {
+                return GitFolder::keptIn($storage->location);
+            }
+
             return GitFolder::plain($source);
         }
 

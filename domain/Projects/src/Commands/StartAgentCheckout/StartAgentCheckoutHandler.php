@@ -103,14 +103,18 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
         $parentState = $this->git->read($parentFolder);
-        $startCommit = $parentState->commit->getOrThrow(ProjectRefused::emptyRepository());
+
+        // A repository the journal keeps gets its first commit when the copy is made.
+        if ($parentState->commit->isEmpty() && $parentFolder->keptVolume->isEmpty()) {
+            throw ProjectRefused::emptyRepository();
+        }
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             $this->volumes->room(),
             new Some($owner),
-            new Some(new CheckoutAssignment($command->inboxId, new Some($startCommit))),
+            new Some(new CheckoutAssignment($command->inboxId, $parentState->commit)),
         );
 
         yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);

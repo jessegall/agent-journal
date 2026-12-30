@@ -7,8 +7,9 @@ namespace Domain\Projects\Tests\Commands;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Jobs\PrepareProjectVolume;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
@@ -27,7 +28,7 @@ final class CreateProjectStorageTest extends EngineTestCase
     {
         $project = $this->projectWithoutFolder();
 
-        Bus::fake([PrepareProjectVolume::class]);
+        Bus::fake([PrepareProjectRepository::class]);
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
 
@@ -44,14 +45,29 @@ final class CreateProjectStorageTest extends EngineTestCase
 
         $this->assertFalse(collect($this->docker->volumes)->contains('name', $storage->location));
 
-        Bus::assertDispatched(PrepareProjectVolume::class);
+        Bus::assertDispatched(PrepareProjectRepository::class);
+    }
+
+    public function test_an_empty_folder_starts_a_repository_that_a_retry_can_make_again(): void
+    {
+        $project = $this->projectWithoutFolder();
+
+        Bus::fake([PrepareProjectRepository::class]);
+
+        $this->dispatch(new CreateProjectStorageCommand($project->id));
+
+        $work = $project->allOperations()->sole();
+
+        $this->assertSame(StorageOperationType::PrepareRepository, $work->type);
+
+        Bus::assertDispatched(PrepareProjectRepository::class);
     }
 
     public function test_a_link_code_nobody_used_goes_once_the_project_gets_a_volume(): void
     {
         $project = $this->projectWithoutFolder();
 
-        Bus::fake([PrepareProjectVolume::class]);
+        Bus::fake([PrepareProjectRepository::class]);
 
         $this->assertTrue($project->hasLink());
 
@@ -64,7 +80,7 @@ final class CreateProjectStorageTest extends EngineTestCase
     {
         $project = $this->projectWithoutFolder();
 
-        Bus::fake([PrepareProjectVolume::class]);
+        Bus::fake([PrepareProjectRepository::class]);
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
         $this->dispatch(new CreateProjectStorageCommand($project->id));
@@ -88,7 +104,7 @@ final class CreateProjectStorageTest extends EngineTestCase
     {
         config(['projects.volume_bytes' => 30 * 1024 ** 3]);
 
-        Bus::fake([PrepareProjectVolume::class]);
+        Bus::fake([PrepareProjectRepository::class]);
 
         $first = $this->projectWithoutFolder();
         $second = $this->projectWithoutFolder();

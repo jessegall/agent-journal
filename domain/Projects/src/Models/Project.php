@@ -960,8 +960,8 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
-     * space; the volume it has already when it is requested again.
+     * Writes down a volume for the project's files and the work that makes it, with an empty repository in it when nothing
+     * brings the project's history; the volume it has already when it is requested again.
      */
     public function prepareVolume(VolumeRoom $room): StorageOperation
     {
@@ -971,7 +971,11 @@ final class Project extends RootModel implements
             return $preparing->get();
         }
 
-        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareVolume);
+        $type = $this->startsEmptyRepository()
+            ? StorageOperationType::PrepareRepository
+            : StorageOperationType::PrepareVolume;
+
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, $type);
 
         $this->cancelUnusedLink();
 
@@ -1171,7 +1175,7 @@ final class Project extends RootModel implements
      */
     public function preparingOperation(): HasOne
     {
-        return $this->hasOne(StorageOperation::class, 'project_id')->prepareVolume()->notFailed();
+        return $this->hasOne(StorageOperation::class, 'project_id')->makingVolume()->notFailed();
     }
 
     /**
@@ -1457,6 +1461,14 @@ final class Project extends RootModel implements
     public function isLinked(): bool
     {
         return $this->linkStatus()->filter(ProjectLinkStatus::Linked->is(...))->isDefined();
+    }
+
+    /**
+     * Whether a volume made now holds a repository of its own, as no machine or remote brings one.
+     */
+    private function startsEmptyRepository(): bool
+    {
+        return ! $this->isLinked() && $this->remote->isEmpty();
     }
 
     /**
@@ -1884,6 +1896,10 @@ final class Project extends RootModel implements
      */
     public function runningClone(): Option
     {
+        if ($this->remote->isEmpty()) {
+            return new None();
+        }
+
         $clone = $this->runningOperations->first(
             static fn (StorageOperation $work): bool => $work->type->is(StorageOperationType::PrepareRepository),
         );

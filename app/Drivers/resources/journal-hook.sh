@@ -7,7 +7,6 @@ set -eu
 # ended it itself, with an answer or with its reason.
 HOOK_TYPE=${2:-}
 HOOK_SCRATCH=''
-HOOK_FACTS=''
 HOOK_TOOL=''
 HOOK_ENDED=no
 IN_PANIC=no
@@ -25,14 +24,21 @@ end_hook() {
     exit "$code"
 }
 
-# The hook may have stopped before its facts were read, so the tool's name is then looked up in what came of them.
+# The hook may have stopped before its facts were read, so the tool's name is then looked up in what was received.
 is_free_of_a_crash() {
-    local name
+    local line='' name
     [ "$IN_PANIC" != yes ] || return 0
     [ -z "$HOOK_TOOL" ] || { is_always_free "$HOOK_TOOL" && return 0 || return 1; }
-    case "$HOOK_FACTS" in *'"tool_name":"mcp__journal__'*) ;; *) return 1 ;; esac
-    name=${HOOK_FACTS#*'"tool_name":"'}
-    is_always_free "${name%%'"'*}"
+    [ -f "$HOOK_SCRATCH/received" ] || return 1
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+            *'"tool_name":"mcp__journal__'*)
+                name=${line#*'"tool_name":"'}
+                is_always_free "${name%%'"'*}" && return 0 || return 1
+                ;;
+        esac
+    done < "$HOOK_SCRATCH/received"
+    return 1
 }
 
 # Whether the tool is one of the journal's own that goes on also without an answer: the overview, what only reads or
@@ -84,70 +90,23 @@ CONTEXT_FACTS='if type == "object"
     } | with_entries(select(.value))
     else {journal_context_tokens: .} end'
 
-# What the scripts need of a hook and what goes to the journal, as shell assignments: all in one go, as each program
-# started costs a tool time. The hook comes in as it is. Beside it stand what the last look at the transcript found, its
-# new end, and what the driver reports elsewhere. HOOK_UNLINED holds the new files Claude lists of a shell line without
-# their lines, 64 at most. A look counts only when it is one at the transcript of this very hook.
-READ_HOOK='def unlined: ([.tool_response | objects | .bashEditDiff | objects] | first // {}) as $edit
+# What the scripts need of a hook, as shell assignments: read in one go, as each program started costs a tool time.
+# HOOK_UNLINED holds the new files Claude lists of a shell line without their lines, 64 at most.
+HOOK_FACTS='def text: if type == "string" then . else "" end;
+    def unlined: ([.tool_response | objects | .bashEditDiff | objects] | first // {}) as $edit
         | [$edit.files[]? | select(.hunks? | length > 0) | .filePath] as $lined
         | [$edit.createdFiles[]? | strings | select(startswith("/") and (contains("\n") | not))] - $lined
         | .[:64] | join("\n");
-    def panic: .tool_input.command? | strings
-        | capture("^\\s*journal panic\\s+(\"(?<double>[^\"`$\\\\\n]+)\"|\u0027(?<single>[^\u0027\n]+)\u0027)\\s*$")
-        | .double // .single | tojson;
-    . as $received
-    | (try fromjson catch null) as $body
-    | (if $body | type == "object" then $body else {} end) as $hook
-    | (($hook.session_id | text) == $session) as $isSession
-    | ($isSession and ($hook.transcript_path | text) == $transcript) as $isTranscript
-    | ($isTranscript and ($hook.agent_id | text) == $agent) as $isAgent
-    | ($last + "\n") as $seen
-    | ($start == "0" or ($looked | startswith($seen))) as $goesOn
-    | (if $isAgent and $goesOn then $looked | if $start == "0" then . else .[($seen | length):] end | split("\n")[:-1]
-        else [] end) as $lines
-    | (if $readsUsage != "yes" then {} else
-        [try ($lines[-100:] | map(fromjson? // empty) | found) catch empty] | first // {} end) as $found
-    | (if $isTranscript then $known | fromjson? // {} else {} end
-        | if $found.compacted? then del(.journal_context_tokens) else . end) as $kept
-    | ($found | facts) as $usage
-    | ($kept + ($usage | del(.journal_texts, .journal_tool_failures, .journal_scheduled_prompts,
-        .journal_shown_messages))) as $keeps
-    | (if $isSession then $reported | fromjson? // {} else {} end
-        | {
-            journal_context_percent: .percent,
-            journal_context_window: .window,
-            journal_model: .model,
-            journal_effort: .effort,
-            journal_compact_window: .compact,
-            journal_usage_limits: .limits
-        } | with_entries(select(.value != null))) as $told
-    | (if $type == "MessageDisplay" then {textId: $hook.message_id, index: $hook.index, words: $hook.delta}
-        else $hook + $kept + $usage + $told
-        | ([.journal_context_window, ($window | tonumber? // null)] | map(select(. != null)) | min) as $full
-        | if $full == null then . else .journal_context_window = $full end end) as $payload
-    | @sh "HOOK_READ=\(if $body | type == "object" then "yes" else "raw" end)",
-      @sh "PAYLOAD=\(if $body | type == "object" then $payload | tojson else $received end)",
-      @sh "LOOK_IS_SESSION=\($isSession)",
-      @sh "LOOK_IS_TRANSCRIPT=\($isTranscript)",
-      @sh "LOOK_IS_AGENT=\($isAgent)",
-      @sh "LOOK_GOES_ON=\($goesOn)",
-      @sh "LOOK_BYTES=\($lines | map(utf8bytelength + 1) | add // 0)",
-      ((if $lines == [] then $last else $lines[-1][-64:] end)
-        | @sh "LOOK_LAST=\(.)", @sh "LOOK_LAST_BYTES=\(utf8bytelength)"),
-      @sh "LOOK_KNOWN=\($keeps | tojson)",
-      @sh "LOOK_NEWS=\([$lines | news($hook)] | join("\n"))",
-      ($hook
-        | @sh "HOOK_KEY=journal.\($process).\(now * 1000000 | floor)",
-          @sh "HOOK_UNLINED=\(unlined)",
-          @sh "HOOK_MOMENT=\(.hook_event_name | text)",
-          @sh "HOOK_AGENT=\(.agent_id | text)",
-          @sh "HOOK_SESSION=\(.session_id | text)",
-          @sh "HOOK_TRANSCRIPT=\(.transcript_path | text)",
-          @sh "HOOK_FOLDER=\(.cwd | text)",
-          @sh "HOOK_TOOL=\(.tool_name | text)",
-          @sh "HOOK_CALL=\(.tool_use_id | text)",
-          @sh "HOOK_PANIC=\([panic] | first // "")",
-          @sh "HOOK_OPENS_SETTINGS=\(.prompt | text | gsub("^\\s+|\\s+$"; "") == "/journal")")'
+    @sh "HOOK_UNLINED=\(unlined)",
+    @sh "HOOK_MOMENT=\(.hook_event_name | text)",
+    @sh "HOOK_AGENT=\(.agent_id | text)",
+    @sh "HOOK_SESSION=\(.session_id | text)",
+    @sh "HOOK_TRANSCRIPT=\(.transcript_path | text)",
+    @sh "HOOK_FOLDER=\(.cwd | text)",
+    @sh "HOOK_TOOL=\(.tool_name | text)",
+    @sh "HOOK_CALL=\(.tool_use_id | text)",
+    @sh "HOOK_NAMES_OUTPUT=\(.prompt | text | contains("<output-file>"))",
+    @sh "HOOK_NAMES_PANIC=\(.tool_input.command? | text | contains("journal panic"))"'
 
 # The journal's reply as shell assignments: one JSON object whose texts, when given, are strings and whose exit code is
 # one a driver knows; nothing for any other.
@@ -156,16 +115,8 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
     | select(.exitCode == 0 or .exitCode == 1 or .exitCode == 2)
     | @sh "REPLY_CODE=\(.exitCode)",
       @sh "REPLY_FOLLOWS=\(.follows // [] | map(strings | select(startswith("/") and (contains("\n") | not))) | join("\n"))",
-      @sh "REPLY_PRINTS=\(.stdout // "")",
-      @sh "REPLY_WARNS=\(.stderr // "")"'
-
-NEWLINE='
-'
-TAB='	'
-RETURN=$(printf '\r')
-
-# The most bytes read of a transcript that was not looked at before, from its end.
-FIRST_LOOK_BYTES=262144
+      @sh "REPLY_PRINTS=\((.stdout // "") != "")",
+      @sh "REPLY_WARNS=\((.stderr // "") != "")"'
 
 # A panic is what the agent of the journal's own checkout starts with journal panic "<why>" when the journal locks it
 # out: for this many of its tool uses nothing the journal answers holds it.
@@ -190,10 +141,10 @@ MANIFEST_BYTES=65536
 LAG_FILES=20
 
 main() {
-    local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS
-    HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_CALL=''
-    HOOK_UNLINED='' HOOK_PANIC='' HOOK_OPENS_SETTINGS=false HOOK_KEY='' PAYLOAD='' BRANCH=''
-    REPLY='' REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS='' REPLY_WARNS=''
+    local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS folder
+    HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false HOOK_UNLINED=''
+    REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
     # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1. A tool waits
@@ -206,38 +157,42 @@ main() {
         exit 0
     fi
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
-    load_driver_facts
-    read_hook "$hook_type" || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
+    HOOK_SCRATCH=$folder
+    read_facts "$folder/received" || fail "the hook could not be read" "$failure"
     forget_question
-    if follow_panic "$hook_type"; then
+    if follow_panic "$hook_type" "$folder/received"; then
         IN_PANIC=yes
         START_SECONDS=0
         failure=0
         limit=$PANIC_SECONDS
     fi
     if [ "$IN_PANIC" = yes ] && [ "$hook_type" != PreToolUse ]; then
+        SENT_FOLDER=$folder
         trap - EXIT
-        relay_afterwards "$protocol" "$hook_type" < /dev/null > /dev/null 2>&1 &
+        relay_afterwards "$protocol" "$hook_type" "$folder" < /dev/null > /dev/null 2>&1 &
         exit 0
     fi
-    answer_hook "$protocol" "$hook_type" "$limit" "$failure" "$blocking"
+    answer_hook "$protocol" "$hook_type" "$folder" "$limit" "$failure" "$blocking"
 }
 
-# Sends a hook that nobody waits for, in half a minute at most: relay_afterwards <protocol> <type>
+# Sends a hook that nobody waits for, in half a minute at most, and removes its folder:
+#   relay_afterwards <protocol> <type> <folder>
 relay_afterwards() {
-    trap '[ -z "$HOOK_SCRATCH" ] || rm -rf -- "$HOOK_SCRATCH"' EXIT
-    answer_hook "$1" "$2" 30 0 0
+    trap 'rm -rf -- "$SENT_FOLDER"' EXIT
+    answer_hook "$1" "$2" "$3" 30 0 0
 }
 
 # Has the journal answer the hook, and gives its answer to the driver:
-#   answer_hook <protocol> <type> <the most seconds of one try> <the code of a failure> <the code that blocks>
+#   answer_hook <protocol> <type> <folder> <the most seconds of one try> <the code of a failure> <the code that blocks>
 answer_hook() {
-    local protocol=$1 hook_type=$2 limit=$3 failure=$4 blocking=$5 origin
+    local protocol=$1 hook_type=$2 folder=$3 limit=$4 failure=$5 blocking=$6 origin status
+    local TRANSCRIPT_END=''
     if [ "$hook_type" = MessageDisplay ]; then
-        relay_shown_text
+        relay_shown_text "$folder"
         exit 0
     fi
-    if [ "$hook_type" = UserPromptSubmit ] && [ "$HOOK_OPENS_SETTINGS" = true ]; then
+    if is_settings_command "$hook_type" "$folder/received"; then
         open_settings "$protocol"
         exit 0
     fi
@@ -247,39 +202,34 @@ answer_hook() {
         await_machine_report "$JOURNAL_SERVER_FOLDER" "$JOURNAL_MACHINE_RUN" "$HOOK_SECONDS" ||
             fail "the machine is waiting for the journal" "$failure"
     fi
-    add_driver_facts
-    # When a tool may have switched it, and at the start of a turn.
-    case "$HOOK_MOMENT" in
-        PostToolUse | UserPromptSubmit)
-            find_branch
-            [ -z "$BRANCH" ] || add_facts journal_branch "$(print_json_text "$BRANCH")"
-            ;;
-    esac
-    add_lag
-    add_manifests
+    load_driver_facts
+    if TRANSCRIPT_END=$(read_transcript "$HOOK_TRANSCRIPT"); then
+        save_transcript "$folder/received.transcript"
+    fi
+    add_driver_facts "$folder/received"
+    add_lag "$folder/received"
+    add_manifests "$folder/received"
+    merge_facts "$folder/received" "$folder/payload"
     keep_session
     ! goes_on_unanswered "$hook_type" || failure=0
-    relay_until_answered "$origin" "$protocol" "$limit" || explain_curl_exit "$?" "$failure"
+    relay_until_answered "$origin" "$protocol" "$folder" "$limit" || explain_curl_exit "$?" "$failure"
+    read -r status < "$folder/status" || [ -n "$status" ] || status=000
     # A closed session stays closed, also in a panic and for the journal's own tools.
-    [ "$STATUS" != 401 ] || failure=$blocking
-    verify_status "$STATUS" "$failure"
-    keep_driver_facts
-    keep_look || :
-    read_reply || fail "the journal's reply was unreadable" "$failure"
+    [ "$status" != 401 ] || failure=$blocking
+    verify_status "$status" "$failure" "$folder/reply"
+    keep_driver_facts "$folder/received"
+    read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
     [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$protocol"
-    play_reply
+    play_reply "$folder/reply"
 }
 
 # Has the display type again: the question the driver showed is over once the tool that asked it ran, or a turn began or
 # ended.
 forget_question() {
-    local asks="${JOURNAL_DISPLAY_FOLDER:-}/asks" asked=''
+    local asks="${JOURNAL_DISPLAY_FOLDER:-}/asks"
     [ -e "$asks" ] || return 0
     case "$HOOK_MOMENT" in
-        PostToolUse*)
-            read -r asked < "$asks" || :
-            [ "$asked" = "$HOOK_TOOL" ] || return 0
-            ;;
+        PostToolUse*) [ "$(cat "$asks")" = "$HOOK_TOOL" ] || return 0 ;;
         SessionStart | Stop | UserPromptSubmit) ;;
         *) return 0 ;;
     esac
@@ -301,184 +251,66 @@ is_unused() {
     return 1
 }
 
-# Reads the hook on the standard input, with what is new in the transcript beside it. The path of a transcript stands in
-# the hook, which only jq reads. So the transcript of the last hook is looked at, whose path and end were kept, and what
-# was found counts when this hook turns out to be of the same one: read_hook <type>
-read_hook() {
-    exec 4<&0
-    find_look_folder
-    LOOK_SESSION='' LOOK_TRANSCRIPT='' LOOK_AGENT='' LOOKED=no
-    if [ "$1" != MessageDisplay ] && [ -f "$LOOK_FOLDER/.looks-at" ]; then
-        {
-            IFS= read -r LOOK_SESSION && IFS= read -r LOOK_TRANSCRIPT && IFS= read -r LOOK_AGENT || :
-        } < "$LOOK_FOLDER/.looks-at"
-    fi
-    prepare_driver_news
-    find_look
-    # What a tool is about to do is written down before the answer ends, so nothing new can matter yet.
-    case "$1" in PreToolUse | MessageDisplay) LOOK_FILE='' ;; esac
-    read_facts "$1" || return 1
-    [ "$1" != MessageDisplay ] && [ "$HOOK_READ" = yes ] && [ -n "$HOOK_TRANSCRIPT$HOOK_SESSION" ] || return 0
-    read_missed "$1"
-}
-
-# Reads again when the hook is of another transcript than the last one, or of one that was not looked at before. A tool
-# leaves what is new in one that was looked at before to the next hook of the same agent, which costs it no program.
-read_missed() {
-    local is_first=no had_look=$LOOK_FILE same=$LOOK_IS_TRANSCRIPT same_agent=$LOOK_IS_AGENT
-    if [ -n "$had_look" ] && [ "$same_agent$LOOK_GOES_ON" = truetrue ]; then
-        LOOKED=yes
-        return 0
-    fi
-    LOOK_SESSION=$HOOK_SESSION LOOK_TRANSCRIPT=$HOOK_TRANSCRIPT LOOK_AGENT=$HOOK_AGENT
-    find_look
-    [ "$same_agent" = true ] || note_transcript
-    if [ "$1" = PreToolUse ]; then
-        LOOK_FILE=''
-    elif [ -n "$LOOK_FILE" ] && [ "$same_agent" != true ]; then
-        # Known, but not the one that was looked at.
-        case "$1" in PostToolUse*) LOOK_FILE='' ;; esac
-    elif [ -s "$OWN_TRANSCRIPT" ]; then
-        is_first=yes
-    fi
-    if [ "$is_first" = yes ]; then
-        LOOK_FILE=$OWN_TRANSCRIPT
-        LOOK_END=$(($(wc -c < "$LOOK_FILE") - FIRST_LOOK_BYTES))
-        [ "$LOOK_END" -gt 0 ] || LOOK_END=0
-        LOOK_LAST='' LOOK_LAST_BYTES=0 LOOK_START=0
-    fi
-    if [ -z "$LOOK_FILE" ]; then
-        [ "$same" != true ] && [ -z "$had_look" ] || return 0
-        [ "$LOOK_KNOWN" != '{}' ] || [ -f "$(print_report_file)" ] || return 0
-    fi
-    exec 4<<EOF
-$PAYLOAD
-EOF
-    read_facts "$1" || return 0
-    [ -z "$LOOK_FILE" ] || LOOKED=yes
-}
-
-# Fills in what the shell needs of the hook, and the payload, from the hook on the fourth input and the transcript from
-# the place of the last look: read_facts <type>
+# Keeps the input and writes its shell-quoted facts in the same read. A malformed body goes on without facts. jq 1.6 puts
+# quotes around what `stderr` writes, and none around what halt_error does.
 read_facts() {
-    local looked reader find_usage='' line reported
-    # A driver that reports its model, its effort, its context and its limits elsewhere, such as Claude in its status
-    # line, leaves them in a file per session.
-    reported=$(print_report_file)
-    [ -n "$LOOK_SESSION" ] && [ -f "$reported" ] || reported=/dev/null
+    jq -jRs "., ((try fromjson catch null) | objects | [$HOOK_FACTS] | join(\"\n\") | halt_error(0))" \
+        > "$1" 2> "$1.facts" || return 1
+    . "$1.facts"
+}
+
+# Puts all that was found about the hook in one payload: the files named with-<what>, what the driver's own reader finds in
+# the end of the transcript, the branch and what the driver reports elsewhere. A context is full at the size the driver was
+# started with, or at the window that reader found when that is smaller: merge_facts <what was received> <payload>
+merge_facts() {
+    local received=$1 payload=$2 branch='' reader transcript=/dev/null reported line find_usage=''
     reader=${JOURNAL_CONTEXT_USAGE_READER:-/etc/journal/context-usage.jq}
-    if [ -n "$LOOK_FILE" ] && [ "$READS_USAGE" = yes ] && [ -f "$reader" ]; then
+    if [ -s "$received.transcript" ] && [ -f "$reader" ]; then
+        transcript=$received.transcript
+        # A driver that looks in another one for the rest keeps that of the session here.
+        [ ! -f "$received.session" ] || transcript=$received.session
         while IFS= read -r line || [ -n "$line" ]; do
-            find_usage="$find_usage$line$NEWLINE"
+            find_usage="$find_usage$line
+"
         done < "$reader"
     fi
-    if [ -n "$LOOK_FILE" ]; then
-        looked=$((LOOK_START == 0 ? LOOK_END + 1 : LOOK_END - LOOK_LAST_BYTES))
-        HOOK_FACTS=$(tail -c "+$looked" "$LOOK_FILE" 2> /dev/null |
-            ask_jq "$1" /dev/fd/3 "$reported" "${find_usage:-empty}" 3<&0 <&4) || return 1
-    else
-        HOOK_FACTS=$(ask_jq "$1" /dev/null "$reported" empty <&4) || return 1
-    fi
-    # Anything else than the facts is never run as such.
-    case "$HOOK_FACTS" in "HOOK_READ='"*) eval "$HOOK_FACTS" ;; *) return 1 ;; esac
-}
-
-# Prints the facts of the hook on its input: ask_jq <type> <new part of the transcript> <report> <finds the usage>
-ask_jq() {
-    jq -Rrs --arg type "$1" --rawfile looked "$2" --rawfile reported "$3" --arg process "$$" \
-        --arg session "$LOOK_SESSION" --arg transcript "$LOOK_TRANSCRIPT" --arg agent "$LOOK_AGENT" \
-        --arg start "$LOOK_START" --arg last "$LOOK_LAST" --arg known "$LOOK_KNOWN" --arg readsUsage "$READS_USAGE" \
-        --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg texts "$WANTS_TEXTS" --rawfile told "$TOLD_FILE" \
-        --rawfile sent "$SENT_FILE" --rawfile printed "$PRINTED_FILE" "
-            def text: if type == \"string\" then . else \"\" end;
-            def found: $4
-            ; def facts: $CONTEXT_FACTS; def news(\$hook): $FIND_NEWS; $READ_HOOK" 2> /dev/null
-}
-
-print_report_file() {
-    printf '%s\n' "${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$LOOK_SESSION.json"
-}
-
-# Finds how far the last look came at the transcript in LOOK_TRANSCRIPT, or at that of the native agent in LOOK_AGENT.
-# No file to look at means that none was looked at before.
-find_look() {
-    LOOK_FILE='' LOOK_KNOWN='{}' LOOK_START=0 LOOK_END=0 LOOK_LAST='' LOOK_LAST_BYTES=0 LOOK_COMMIT='' LOOK_SHORT=''
-    find_transcript
-    [ -n "$LOOK_TRANSCRIPT" ] || return 0
-    read_look "$LOOK_TRANSCRIPT" || LOOK_START=0
-    if [ "$OWN_TRANSCRIPT" != "$LOOK_TRANSCRIPT" ]; then
-        read_look "$OWN_TRANSCRIPT" || LOOK_START=0
-    fi
-    [ "$LOOK_START" = 0 ] || [ ! -s "$OWN_TRANSCRIPT" ] || LOOK_FILE=$OWN_TRANSCRIPT
-}
-
-# Reads what was kept of the last look; what is known of the use is that of the session: read_look <transcript>
-read_look() {
-    local path='' known='' commit='' short='' file="$LOOK_FOLDER/look-${1##*/}.json"
-    [ -f "$file" ] || return 1
-    {
-        IFS= read -r path && IFS= read -r LOOK_END && IFS= read -r LOOK_LAST_BYTES && IFS= read -r LOOK_LAST &&
-            IFS= read -r known && IFS= read -r commit && IFS= read -r short || short=''
-    } < "$file"
-    case "$path:$LOOK_END$LOOK_LAST_BYTES" in "$1:"*[!0-9]* | "$1:") return 1 ;; "$1:"*) ;; *) return 1 ;; esac
-    LOOK_START=1
-    [ "$1" != "$LOOK_TRANSCRIPT" ] || { LOOK_KNOWN=${known:-'{}'} LOOK_COMMIT=$commit LOOK_SHORT=$short; }
-}
-
-# Keeps which transcript the next hook most likely is of. A native agent without a transcript of its own changes
-# nothing.
-note_transcript() {
-    [ -n "$HOOK_TRANSCRIPT" ] && { [ -z "$HOOK_AGENT" ] || [ -s "$OWN_TRANSCRIPT" ]; } || return 0
-    case "$HOOK_SESSION$HOOK_TRANSCRIPT$HOOK_AGENT" in *"$NEWLINE"*) return 0 ;; esac
-    [ -d "$LOOK_FOLDER" ] || return 0
-    (umask 077 && printf '%s\n' "$HOOK_SESSION" "$HOOK_TRANSCRIPT" "$HOOK_AGENT" > "$LOOK_FOLDER/.looks-at") \
-        2> /dev/null || :
-}
-
-# Keeps how far this look came, once the journal has what was found: the next one goes on from there.
-keep_look() {
-    [ "$LOOKED" = yes ] && [ "$LOOK_HOLDS" = no ] && [ -d "$LOOK_FOLDER" ] || return 0
-    [ "$LOOK_BYTES" -gt 0 ] || [ "$BRANCH_CHANGED" = yes ] || return 0
-    LOOK_END=$((LOOK_END + LOOK_BYTES))
-    (umask 077 && printf '%s\n' "$OWN_TRANSCRIPT" "$LOOK_END" "$LOOK_LAST_BYTES" "$LOOK_LAST" "$LOOK_KNOWN" \
-        "$LOOK_COMMIT" "$LOOK_SHORT" > "$LOOK_FOLDER/look-${OWN_TRANSCRIPT##*/}.json") 2> /dev/null
-}
-
-# Adds a fact to the payload, which jq wrote on one line: add_facts <key> <fact as JSON>
-add_facts() {
-    case "$2" in '' | '[]' | '{}') return 0 ;; esac
-    case "$HOOK_READ:$PAYLOAD" in
-        'yes:{}') PAYLOAD="{\"$1\":$2}" ;;
-        yes:*) PAYLOAD="${PAYLOAD%\}},\"$1\":$2}" ;;
-    esac
-}
-
-# A text of one line as JSON: print_json_text <text>
-print_json_text() {
-    local left=$1 done=''
-    while :; do
-        case "$left" in
-            *[\"\\]*) ;;
-            *) break ;;
-        esac
-        set -- "${left%%[\"\\]*}"
-        left=${left#"$1"}
-        done="$done$1\\${left%"${left#?}"}"
-        left=${left#?}
-    done
-    printf '"%s"\n' "$done$left"
+    # A driver that reports its model, its effort, its context and its limits elsewhere, such as Claude in its status line,
+    # leaves them in a file per session.
+    reported=${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$HOOK_SESSION.json
+    [ -n "$HOOK_SESSION" ] && [ -f "$reported" ] || reported=/dev/null
+    # When a tool may have switched it, and at the start of a turn.
+    case "$HOOK_MOMENT" in PostToolUse | UserPromptSubmit) branch=$(print_branch) ;; esac
+    set -- "$received".with-*
+    [ -f "$1" ] || shift
+    jq -s --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg branch "$branch" --rawfile reported "$reported" \
+        --rawfile transcript "$transcript" "
+        ([try (\$transcript | split(\"\\n\")[-101:] | map(fromjson? // empty) | (${find_usage:-empty}
+            ) | $CONTEXT_FACTS) catch empty] | first // {}) as \$usage | "'
+        (reduce .[] as $facts ({}; . + $facts)) + $usage
+        + ($reported | fromjson? // {} | {
+              journal_context_percent: .percent,
+              journal_context_window: .window,
+              journal_model: .model,
+              journal_effort: .effort,
+              journal_compact_window: .compact,
+              journal_usage_limits: .limits
+          } | with_entries(select(.value != null)))
+        + (if $branch == "" then {} else {journal_branch: $branch} end)
+        | ([.journal_context_window, ($window | tonumber? // null)] | map(select(. != null)) | min) as $full
+        | if $full == null then . else .journal_context_window = $full end' "$received" "$@" > "$payload" 2> /dev/null ||
+        cp "$received" "$payload"
 }
 
 # Starts the panic the agent asks for, or counts the tool use of the one that runs. Each use is a line of its own, so
 # tools used at the same moment are all counted. It fails when no panic runs.
 follow_panic() {
-    local panic
+    local panic reason
     is_journal_checkout && [ -z "$HOOK_AGENT" ] || return 1
     case "$HOOK_SESSION" in '' | *[!A-Za-z0-9_-]*) return 1 ;; esac
     panic="${JOURNAL_ORIGIN_FILE%/*}/panics/$HOOK_SESSION"
-    if [ "$1" = PreToolUse ] && [ -n "$HOOK_PANIC" ]; then
-        mkdir -p "${panic%/*}" && : > "$panic" || return 1
-        add_facts journal_panic "$HOOK_PANIC"
+    if [ "$1" = PreToolUse ] && [ "$HOOK_NAMES_PANIC" = true ] && reason=$(read_panic_reason "$2"); then
+        mkdir -p "$(dirname "$panic")" && : > "$panic" || return 1
+        jq --arg reason "$reason" '. + {journal_panic: $reason}' "$2" > "$2.panic" && mv "$2.panic" "$2"
         return 0
     fi
     [ -f "$panic" ] || return 1
@@ -493,21 +325,33 @@ is_journal_checkout() {
     [ -n "${JOURNAL_ORIGIN_FILE:-}" ] && [ -f "${JOURNAL_PROJECT_ROOT:-}/app/Drivers/resources/journal-hook.sh" ]
 }
 
+# The reason of a shell line that is journal panic "<why>" and nothing else; a longer line starts none.
+read_panic_reason() {
+    jq -er '.tool_input.command? | strings
+        | capture("^\\s*journal panic\\s+(\"(?<double>[^\"`$\\\\\n]+)\"|\u0027(?<single>[^\u0027\n]+)\u0027)\\s*$")
+        | .double // .single' "$1" 2> /dev/null
+}
+
 # Passes on the next lines of what the agent writes. The driver holds them back until this ends, so it takes three
 # seconds at most, and lines the journal did not get only fail to show there. What a native agent writes is left out.
 relay_shown_text() {
     local origin
     [ -z "$HOOK_AGENT" ] || return 0
     origin=$(read_origin) || return 0
-    send_shown_text "$origin" "$PAYLOAD" || :
+    jq '{textId: .message_id, index: .index, words: .delta}' "$1/received" > "$1/shown" 2> /dev/null || return 0
+    send_shown_text "$origin" "$1/shown" || :
 }
 
-# Sends a piece of text to the journal, failing when it does not arrive: send_shown_text <origin> <text as JSON>
+# Sends a piece of text to the journal, failing when it does not arrive: send_shown_text <origin> <file>
 send_shown_text() {
     send_signed "${JOURNAL_TOKEN:-}" --max-time 3 --connect-timeout 1 --header 'Content-Type: application/json' \
-        --data-binary @/dev/fd/3 --fail --output /dev/null "$1/run-texts" 3<<EOF
-$2
-EOF
+        --data-binary "@$2" --fail --output /dev/null "$1/run-texts"
+}
+
+# Whether the user typed /journal, which opens the settings and never reaches the model.
+is_settings_command() {
+    [ "$1" = UserPromptSubmit ] || return 1
+    jq -e '(.prompt // "") | gsub("^\\s+|\\s+$"; "") == "/journal"' "$2" > /dev/null 2>&1
 }
 
 # Blocks the prompt, and shows the settings through the terminal display or the journal's tmux; elsewhere it says how
@@ -544,28 +388,11 @@ request_display_settings() {
     print_text hook.settings_opening
 }
 
-# What no hook of a driver holds is read by a script of its own beside its context reader. FIND_NEWS gives a line for
-# each fact in the new lines of the transcript, but for those the journal has already, whose ids stand in the files.
-FIND_NEWS=empty
-WANTS_TEXTS=no
-TOLD_FILE=/dev/null SENT_FILE=/dev/null PRINTED_FILE=/dev/null
-# Whether what was found has to be looked for again, as it did not reach the journal.
-LOOK_HOLDS=no
-BRANCH_CHANGED=no
-# Names the files and what is looked for, before the hook is read.
-prepare_driver_news() { :; }
-# Adds to the payload what was found in LOOK_NEWS.
+# What no hook of a driver holds is read by a script of its own beside its context reader.
+# Adds to the payload what the driver wrote elsewhere: add_driver_facts <payload>
 add_driver_facts() { :; }
-# Once the journal has the payload.
+# Once the journal has the payload: keep_driver_facts <payload>
 keep_driver_facts() { :; }
-# The transcript the hook's agent writes itself, and whether it tells how full the context of the session is.
-find_transcript() { OWN_TRANSCRIPT=$LOOK_TRANSCRIPT READS_USAGE=yes; }
-# The folder that keeps how far the transcripts of the chat were read.
-find_look_folder() {
-    LOOK_FOLDER=${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}
-    [ -z "${JOURNAL_SESSION_FILE:-}" ] || LOOK_FOLDER=${JOURNAL_SESSION_FILE%/*}
-    [ -d "$LOOK_FOLDER" ] || mkdir -p "$LOOK_FOLDER" 2> /dev/null || :
-}
 
 load_driver_facts() {
     local facts
@@ -575,10 +402,26 @@ load_driver_facts() {
     [ ! -f "$facts" ] || . "$facts"
 }
 
-# Finds the Git branch of the folder the agent works in, or the short commit of a copy on none. The branch stands in a
-# file of the repository, so only a copy on none needs Git, once for each commit, which the folder of another user may
-# not stop, as in a container.
-find_branch() {
+# Reads the end of a transcript once, with a marker that preserves trailing newlines in command substitution.
+read_transcript() {
+    [ -n "$1" ] && [ -f "$1" ] || return 1
+    tail -c 262144 < "$1" && printf '.'
+}
+
+# Writes the captured transcript without its marker: save_transcript <file>
+save_transcript() {
+    printf '%s' "${TRANSCRIPT_END%.}" > "$1"
+}
+
+# Adds a list or an object that holds something: add_facts <key> <facts as JSON> <payload>
+add_facts() {
+    case "$2" in '' | '[]' | '{}') return 0 ;; esac
+    printf '{"%s": %s}\n' "$1" "$2" > "$3.with-$1"
+}
+
+# The Git branch of the folder the agent works in, or the short commit of a copy on none. The branch stands in a file of
+# the repository, so only a copy on none needs Git, which the folder of another user may not stop, as in a container.
+print_branch() {
     local folder=$HOOK_FOLDER git head=
     [ -z "$HOOK_AGENT" ] && [ -n "$folder" ] || return 0
     while [ ! -e "$folder/.git" ]; do
@@ -592,13 +435,8 @@ find_branch() {
     fi
     [ ! -f "$git/HEAD" ] || read -r head < "$git/HEAD" || :
     case "$head" in
-        '') ;;
-        'ref: refs/heads/'*) BRANCH=${head#ref: refs/heads/} ;;
-        "$LOOK_COMMIT") BRANCH=$LOOK_SHORT ;;
-        *)
-            ! command -v git > /dev/null 2>&1 || BRANCH=$(git_in "$HOOK_FOLDER" rev-parse --short HEAD) || :
-            [ -z "$BRANCH" ] || { LOOK_COMMIT=$head LOOK_SHORT=$BRANCH BRANCH_CHANGED=yes; }
-            ;;
+        'ref: refs/heads/'*) printf '%s\n' "${head#ref: refs/heads/}" ;;
+        ?*) ! command -v git > /dev/null 2>&1 || git_in "$HOOK_FOLDER" rev-parse --short HEAD || : ;;
     esac
 }
 
@@ -606,25 +444,22 @@ find_branch() {
 # the files both sides changed since. Only a copy the journal made names that branch. Commits that the copy and the branch
 # both have under another id, after a rebase of the branch, are neither the copy's own changes nor the branch's.
 add_lag() {
-    local folder=$HOOK_FOLDER base commits both='' lag
+    local folder=$HOOK_FOLDER base commits both=''
     [ "$HOOK_MOMENT" = UserPromptSubmit ] && [ -z "$HOOK_AGENT" ] || return 0
     [ -n "$folder" ] && command -v git > /dev/null 2>&1 || return 0
-    # A copy on no branch has no base, and its commit was found as the branch.
-    [ -n "$BRANCH" ] && [ "$BRANCH" != "$LOOK_SHORT" ] || return 0
-    base=$(git_in "$folder" config --get "branch.$BRANCH.journalBase") || return 0
+    base=$(git_in "$folder" config --get "branch.$(git_in "$folder" symbolic-ref --quiet --short HEAD).journalBase") ||
+        return 0
     commits=$(git_in "$folder" rev-list --count "HEAD..$base") || return 0
     if [ "$commits" -gt 0 ]; then
-        HOOK_SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
         { git_in "$folder" log --right-only --cherry-pick --name-only --format= "$base...HEAD" &&
-            print_loose_files "$folder" "$HOOK_SCRATCH/git"; } | sort -u > "$HOOK_SCRATCH/changed" || return 0
+            print_loose_files "$folder" "$1.git"; } | sort -u > "$1.changed" || return 0
         both=$(git_in "$folder" log --left-only --cherry-pick --name-only --format= "$base...HEAD" | sort -u |
-            comm -12 "$HOOK_SCRATCH/changed" - | head -n "$LAG_FILES")
+            comm -12 "$1.changed" - | head -n "$LAG_FILES")
     fi
-    lag=$(jq -cn --arg base "$base" --arg commit "$(git_in "$folder" rev-parse --short "$base")" \
-        --argjson commits "$commits" --arg files "$both" '{
+    jq -n --arg base "$base" --arg commit "$(git_in "$folder" rev-parse --short "$base")" --argjson commits "$commits" \
+        --arg files "$both" '{journal_lag: {
             base: $base, commit: $commit, commits: $commits, files: ($files | split("\n") | map(select(. != "")))
-        }') || return 0
-    add_facts journal_lag "$lag"
+        }}' > "$1.with-lag" || rm -f "$1.with-lag"
 }
 
 # The files on disk that differ from the last commit. Another agent may have written the Git settings of the folder, and a
@@ -663,20 +498,19 @@ git_in() {
 
 # Send manifests from the working folder or Git root at session start. Leave out oversized files.
 add_manifests() {
-    local folder=$HOOK_FOLDER top name found texts=''
+    local folder=$HOOK_FOLDER top name found
     [ "$HOOK_MOMENT" = SessionStart ] && [ -z "$HOOK_AGENT" ] || return 0
     [ -n "$folder" ] && [ -d "$folder" ] || return 0
     top=$(git -c safe.directory='*' -C "$folder" rev-parse --show-toplevel 2> /dev/null) || top=$folder
-    set --
+    printf '{}' > "$1.manifests"
     for name in $MANIFESTS; do
         found=$folder/$name
         [ -f "$found" ] || found=$top/$name
         [ -f "$found" ] && [ -r "$found" ] && [ "$(wc -c < "$found")" -le "$MANIFEST_BYTES" ] || continue
-        texts="$texts, \"$name\": \$text$#"
-        set -- "$@" --rawfile "text$#" "$found"
+        jq --arg name "$name" --rawfile text "$found" '. + {($name): $text}' "$1.manifests" > "$1.manifests.next" &&
+            mv "$1.manifests.next" "$1.manifests" || return 0
     done
-    [ "$#" -gt 0 ] || return 0
-    add_facts journal_manifests "$(jq -cn "$@" "{${texts#, }}")"
+    add_facts journal_manifests "$(cat "$1.manifests")" "$1"
 }
 
 # A driver that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.
@@ -781,29 +615,26 @@ print_kept_folder() {
     fi
 }
 
-# The call has a key of its own, the same each time it is sent again, so the journal answers it once. The front door
-# sees by the event which part of the journal answers. Prints the reply and, on a line of its own, the status.
+# The call's own folder names it, the same each time it is sent again, so the journal answers it once. The front door
+# sees by the event which part of the journal answers.
 relay_hook() {
-    send_signed "${JOURNAL_TOKEN:-}" --max-time "$3" --connect-timeout 10 --header 'Content-Type: application/json' \
-        --header "Journal-Hook-Key: $HOOK_KEY" --header "Journal-Hook-Event: $HOOK_MOMENT" \
+    send_signed "${JOURNAL_TOKEN:-}" --max-time "$4" --connect-timeout 10 --header 'Content-Type: application/json' \
+        --header "Journal-Hook-Key: ${3##*/}" --header "Journal-Hook-Event: $HOOK_MOMENT" \
         --header 'Journal-Hook-Files: lines' \
-        --data-binary @/dev/fd/3 --write-out '\n%{http_code}' "$1/hooks/$2" 3<<EOF
-$PAYLOAD
-EOF
+        --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 
 # While a journal starts it refuses the connection, breaks it off or answers 502, 503 or 504. The hook asks again every
 # second until the journal is there or the time of the hook is over by the clock; the last try gets what is left of it. The
-# answer stands in REPLY and STATUS: relay_until_answered <origin> <protocol> <the most seconds of one try>
+# status stands in a file of the folder: relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
 relay_until_answered() {
-    local end='' left limit=$3 answer code attempt=0
+    local end='' left limit=$4 status code attempt=0
     while :; do
         code=0
-        answer=$(relay_hook "$1" "$2" "$limit") || code=$?
-        STATUS=${answer##*"$NEWLINE"}
-        STATUS=${STATUS:-000}
-        REPLY=${answer%"$NEWLINE"*}
-        case "$code:$STATUS" in
+        status=
+        relay_hook "$1" "$2" "$3" "$limit" > "$3/status" || code=$?
+        read -r status < "$3/status" || :
+        case "$code:$status" in
             1:* | 7:* | 52:* | 56:* | 0:502 | 0:503 | 0:504) ;;
             *) break ;;
         esac
@@ -834,10 +665,10 @@ explain_curl_exit() {
 }
 
 # Fails for any other status than 200, with the words of the journal when it refused something:
-#   verify_status <status> <the code of a failure>
+#   verify_status <status> <the code of a failure> <the reply>
 verify_status() {
     local words=''
-    [ "$1" != 403 ] || words=${REPLY%%"$NEWLINE"*}
+    [ "$1" != 403 ] || [ ! -f "$3" ] || IFS= read -r words < "$3" || :
     case "$1:$words" in
         200:) ;;
         401:) fail "this session was closed, taken over, or its folder removed" "$2" ;;
@@ -846,77 +677,32 @@ verify_status() {
     esac
 }
 
-# Reads what the journal answered, and fails when that is no reply. Most answers need no program to be read.
+# Reads what the journal answered, and fails when that is no reply.
 read_reply() {
-    case "$REPLY" in
-        '{"exitCode":0}') REPLY_CODE=0 ;;
-        "journal-hook-files$NEWLINE"*) REPLY_CODE=0; read_reply_files || return 1 ;;
-        *) read_spoken_reply || eval "$(printf '%s' "$REPLY" | jq -r --slurp "$REPLY_FACTS" 2> /dev/null)" ;;
-    esac
+    local reply=
+    # Most tools go on without a word, and then the reply needs no program to be read.
+    {
+        IFS= read -r reply || :
+        case "$reply" in
+            '{"exitCode":0}') REPLY_CODE=0 ;;
+            journal-hook-files) REPLY_CODE=0; read_reply_files || return 1 ;;
+            *) eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)" ;;
+        esac
+    } < "$1"
     [ -n "$REPLY_CODE" ]
 }
 
 # Reads the absolute paths of a silent success. A missing or incomplete list is no reply.
 read_reply_files() {
-    local path paths
-    case "$REPLY" in *"$NEWLINE") ;; *) return 1 ;; esac
-    paths=${REPLY#*"$NEWLINE"}
+    local path=''
     while IFS= read -r path; do
         case "$path" in
-            /*) REPLY_FOLLOWS="${REPLY_FOLLOWS:+$REPLY_FOLLOWS$NEWLINE}$path" ;;
+            /*) REPLY_FOLLOWS="${REPLY_FOLLOWS:+$REPLY_FOLLOWS
+}$path" ;;
             *) return 1 ;;
         esac
-    done <<EOF
-${paths%"$NEWLINE"}
-EOF
-}
-
-# Reads a reply with one text, as the journal writes it. It fails for any other, which is left to jq.
-read_spoken_reply() {
-    local text
-    case "$REPLY" in
-        '{"stdout":"'*'","exitCode":'[012]'}') text=${REPLY#'{"stdout":"'} ;;
-        '{"stderr":"'*'","exitCode":'[012]'}') text=${REPLY#'{"stderr":"'} ;;
-        *) return 1 ;;
-    esac
-    decode_text "${text%'","exitCode":'?'}'}" || return 1
-    case "$REPLY" in '{"stdout"'*) REPLY_PRINTS=$DECODED ;; *) REPLY_WARNS=$DECODED ;; esac
-    text=${REPLY%\}}
-    REPLY_CODE=${text##*:}
-}
-
-# Leaves in DECODED the words of a text in JSON, cut at each backslash. It fails for a sign the shell cannot write and
-# where the text ends early: decode_text <text>
-decode_text() {
-    local IFS='\' piece is_plain=yes words=''
-    set -f
-    # shellcheck disable=SC2086
-    set -- $1.
-    set +f
-    for piece in "$@"; do
-        if [ "$is_plain" = yes ]; then
-            is_plain=no
-            case "$piece" in *'"'*) return 1 ;; esac
-        else
-            case "$piece" in
-                '') piece='\' is_plain=yes ;;
-                n*) piece=$NEWLINE${piece#n} ;;
-                t*) piece=$TAB${piece#t} ;;
-                r*) piece=$RETURN${piece#r} ;;
-                /*) ;;
-                '"'*) ;;
-                u0022*) piece="\"${piece#u0022}" ;;
-                u0026*) piece="&${piece#u0026}" ;;
-                u0027*) piece="'${piece#u0027}" ;;
-                u003[Cc]*) piece="<${piece#u003?}" ;;
-                u003[Ee]*) piece=">${piece#u003?}" ;;
-                *) return 1 ;;
-            esac
-            case "${piece#?}" in *'"'*) return 1 ;; esac
-        fi
-        words=$words$piece
     done
-    DECODED=${words%.}
+    [ -z "$path" ] && [ -n "$REPLY_FOLLOWS" ]
 }
 
 play_reply() {
@@ -924,8 +710,8 @@ play_reply() {
     if [ "$IN_PANIC" = yes ] && [ "$REPLY_CODE" -ne 0 ]; then
         exit 0
     fi
-    printf '%s' "$REPLY_PRINTS"
-    [ -z "$REPLY_WARNS" ] || printf '%s' "$REPLY_WARNS" >&2
+    [ "$REPLY_PRINTS" != true ] || jq --join-output '.stdout // empty' "$1"
+    [ "$REPLY_WARNS" != true ] || jq --join-output '.stderr // empty' "$1" >&2
     exit "$REPLY_CODE"
 }
 

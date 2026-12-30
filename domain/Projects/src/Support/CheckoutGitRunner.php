@@ -125,6 +125,7 @@ final readonly class CheckoutGitRunner
      * @param  AccountProviderRegistry  $providers
      * @param  Filesystem  $files
      * @param  RemoteSettingsReader  $remotes
+     * @param  TransferContainer  $transfers
      * @param  string  $journalAddress
      * @param  string  $transfersFolder
      * @param  LoggerInterface  $log
@@ -135,6 +136,7 @@ final readonly class CheckoutGitRunner
         private AccountProviderRegistry $providers,
         private Filesystem $files,
         private RemoteSettingsReader $remotes,
+        private TransferContainer $transfers,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('projects.transfers_folder')]
@@ -207,7 +209,7 @@ final readonly class CheckoutGitRunner
         string $actorId,
         Option $remote = new None(),
     ): CheckoutStart {
-        $start = $this->read($repository);
+        $start = $this->readWithFirstCommit($repository);
         $folder = "{$this->transfersFolder}/".self::FETCH_PREFIX.Str::ulid();
 
         $this->files->ensureDirectoryExists($folder);
@@ -231,6 +233,40 @@ final readonly class CheckoutGitRunner
         }
 
         return $reached;
+    }
+
+    /**
+     * Where the repository stands, after the first commit was made in one the journal keeps that had none.
+     */
+    private function readWithFirstCommit(GitFolder $repository): CheckoutStart
+    {
+        $start = $this->read($repository);
+
+        foreach ($repository->keptVolume as $volume) {
+            if ($start->commit->isEmpty()) {
+                $this->startRepository($volume);
+
+                return $this->read($repository);
+            }
+        }
+
+        return $start;
+    }
+
+    /**
+     * Makes the Git repository and its first commit in the volume; one that has a commit stays as it is.
+     */
+    private function startRepository(string $volume): void
+    {
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'clone')
+            ->with('TARGET', TransferContainer::TARGET_FOLDER);
+
+        $mounts = [Mount::writable($volume, TransferContainer::TARGET_FOLDER)];
+
+        if (! $this->transfers->run($environment, $mounts, self::READ_SECONDS_LIMIT)->hasExitedWith(0)) {
+            throw ProjectRefused::repositoryNotStarted();
+        }
     }
 
     /**
@@ -296,7 +332,16 @@ final readonly class CheckoutGitRunner
     public function copy(GitFolder $source, string $volume, string $branch, array $extraFiles): CheckoutStart
     {
         $environment = self::withExtraFiles(new EnvironmentVariableBag()->with('BRANCH', $branch), $extraFiles);
-        $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], $environment);
+        $mounts = [Mount::writable($volume, self::COPY_FOLDER)];
+        $result = $this->run('copy', $source, $mounts, $environment);
+
+        foreach ($source->keptVolume as $kept) {
+            if (self::lacksCommit($result)) {
+                $this->startRepository($kept);
+
+                return self::reportOf($this->run('copy', $source, $mounts, $environment));
+            }
+        }
 
         return self::reportOf($result);
     }
@@ -588,6 +633,14 @@ final readonly class CheckoutGitRunner
         $names = array_map(static fn (string $line): string => substr($line, strlen($word)), $found);
 
         return array_values($names);
+    }
+
+    /**
+     * Whether the script ended on a folder without Git or without a commit.
+     */
+    private static function lacksCommit(ContainerResult $result): bool
+    {
+        return $result->hasExitedWith(self::EXIT_NO_GIT) || $result->hasExitedWith(self::EXIT_NO_COMMIT);
     }
 
     /**

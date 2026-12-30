@@ -174,6 +174,44 @@ final class StartAgentCheckoutTest extends EngineTestCase
         $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Direct);
     }
 
+    public function test_a_worktree_of_a_parent_without_a_commit_in_a_kept_repository_is_left_to_its_job(): void
+    {
+        $this->actor();
+
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+        [$host] = $this->hostWithCopy($project, $docker, FolderMode::ProjectFolder);
+        $runId = $this->mountedRunOf($host, 'claude');
+        $child = $this->childActor();
+
+        $docker->output = "commit \nbranch \n";
+
+        $this->createCheckout($runId, $child, $this->assignmentInbox($child), WorkspaceMode::Worktree);
+
+        $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
+
+        $this->assertTrue($copy->start_commit->isEmpty());
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $copy->status);
+    }
+
+    public function test_a_parent_without_a_commit_in_a_folder_of_the_user_is_refused(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        [$host] = $this->hostWithCopy($project, $docker, FolderMode::ProjectFolder);
+        $runId = $this->mountedRunOf($host, 'claude');
+        $child = $this->childActor();
+        $inboxId = $this->assignmentInbox($child);
+
+        $docker->output = "commit \nbranch \n";
+
+        $this->expectExceptionObject(ProjectRefused::emptyRepository());
+
+        $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Worktree);
+    }
+
     public function test_a_child_of_a_terminal_gets_its_own_copy_of_the_project_of_the_chat(): void
     {
         $user = $this->actor();

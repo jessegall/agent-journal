@@ -31,7 +31,7 @@ final class ResumeStorageWorkTest extends EngineTestCase
         $projects = [];
 
         for ($number = 0; $number <= 50; $number++) {
-            $project = $this->projectIn('');
+            $project = $this->projectWithRemote();
             $this->dispatch(new CreateProjectStorageCommand($project->id));
             $projects[] = $project->fresh();
         }

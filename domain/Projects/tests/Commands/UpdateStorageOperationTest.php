@@ -179,7 +179,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         Bus::fake([PrepareProjectVolume::class]);
 
-        $project = $this->projectIn('');
+        $project = $this->projectWithRemote();
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
 

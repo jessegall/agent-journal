@@ -30,6 +30,7 @@ final class GitFolder extends JournalDto
      * @param  string  $source  where the script sees the folder
      * @param  Option<string>  $branch  the branch of a worktree
      * @param  Option<string>  $lockReason  why a worktree is locked
+     * @param  Option<string>  $keptVolume  the volume of a repository the journal keeps itself
      */
     private function __construct(
         public readonly array $mounts,
@@ -37,6 +38,7 @@ final class GitFolder extends JournalDto
         public readonly string $source,
         public readonly Option $branch = new None(),
         public readonly Option $lockReason = new None(),
+        public readonly Option $keptVolume = new None(),
     ) {}
 
     /**
@@ -45,6 +47,14 @@ final class GitFolder extends JournalDto
     public static function plain(MountSource $source): self
     {
         return new self([$source->readOnlyAt(self::PLAIN_FOLDER)], 'read', self::PLAIN_FOLDER);
+    }
+
+    /**
+     * A repository in a volume the journal keeps the project's files in, seen read-only.
+     */
+    public static function keptIn(string $volume): self
+    {
+        return clone (self::plain(MountSource::of($volume)), ['keptVolume' => new Some($volume)]);
     }
 
     /**

@@ -161,7 +161,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
 
         Queue::fake([PrepareProjectVolume::class]);
 
-        $project = $this->projectIn('');
+        $project = $this->projectWithRemote();
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
 

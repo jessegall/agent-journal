@@ -608,7 +608,7 @@ return [
     'refused.copy_differs' => 'The copy does not match the folder, so the project keeps using the folder. It will try again later.',
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',
     'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',
-    'refused.empty_repository' => 'This repository has no commits yet, so it cannot have a separate copy. Make a first commit, or use the project folder.',
+    'refused.empty_repository' => 'No commits yet. Make a first commit in this folder, then try again.',
     'refused.files_not_checked' => 'Files are being checked. Try again in a moment.',
     'refused.files_changed_since_looked' => 'The files changed, so nothing was deleted. Review them and try again.',
     'refused.folder_agents_not_allowed' => 'Agents may not work in this folder. Allow it on that machine with: journal agents allow',

@@ -104,7 +104,7 @@ final class InspectStorageTest extends EngineTestCase
         $this->actor();
 
         $docker = $this->agentsDocker();
-        $project = $this->projectIn('/projects/atlas');
+        $project = $this->projectWithRemote();
         $volume = $this->volumeStorage($project);
 
         $this->assertSame(ProjectStorageStatus::Missing, $this->statusOfVolume($project));
