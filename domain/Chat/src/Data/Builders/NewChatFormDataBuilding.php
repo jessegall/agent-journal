@@ -9,6 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use Domain\Chat\Data\NewChatElsewhereData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 
@@ -21,7 +22,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['start', 'accountDialog', 'sendHref'];
+    private const array REQUIRED = ['start', 'accountDialog', 'sendHref', 'elsewhere'];
 
     /**
      * The builder with the name set.
@@ -98,6 +99,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function sendHref(string $sendHref): self
     {
         return $this->with('sendHref', $sendHref);
+    }
+
+    /**
+     * The builder with the elsewhere set.
+     *
+     * @param  NewChatElsewhereData  $elsewhere
+     * @return self
+     */
+    public function elsewhere(NewChatElsewhereData $elsewhere): self
+    {
+        return $this->with('elsewhere', $elsewhere);
     }
 
     /**

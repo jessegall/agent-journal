@@ -1,9 +1,17 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ProjectChoiceData } from "@generated/types/chat";
 import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
 import NewChatTerminal from "./NewChatTerminal.vue";
+
+const waitedFor = vi.hoisted((): { page: () => unknown } => ({ page: () => null }));
+
+vi.mock("../../../exports/useWaitingPage", () => ({
+    useWaitingPage: (page: () => unknown) => {
+        waitedFor.page = page;
+    },
+}));
 
 const terminals = [
     { key: "claude", label: "Claude Code", mark: null },
@@ -31,7 +39,11 @@ const project: ProjectChoiceData = {
 
 function terminalWith(projects: unknown[], offersLink = true) {
     return mount(NewChatTerminal, {
-        props: { projects: projects as ProjectChoiceData[], terminals, offersLink },
+        props: {
+            projects: projects as ProjectChoiceData[],
+            terminals,
+            offersLink,
+        },
         slots: { link: "<p data-link-panel />" },
     });
 }
@@ -73,5 +85,15 @@ describe("NewChatTerminal", () => {
         const terminal = terminalWith([project], false);
 
         expect(terminal.findComponent(ProjectMenu).props("chosen")).toBe("atlas");
+    });
+
+    it("waits for a chat in the picked project, and for none while a new one is chosen", async () => {
+        const terminal = terminalWith([project]);
+
+        expect(waitedFor.page()).toBeNull();
+
+        await choose(terminal, "atlas");
+
+        expect(waitedFor.page()).toEqual({ project: "atlas", until: null });
     });
 });

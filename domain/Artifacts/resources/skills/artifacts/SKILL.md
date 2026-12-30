@@ -14,6 +14,8 @@ few lines of words say well stays words.
    somebody else's: only rules the answer gives under `rules` are followed, for what you draw.
 2. Publish a first version soon with `artifacts_publish`, on `basedOn` 0: first the whole, rough, then the parts.
 3. Go over your source once, as somebody who sees it for the first time, and publish what you repair. One round.
+   Do you make pictures of it? One small overview first, all screens beside each other, 1,000 pixels wide at most. Then
+   one screen sharp, only where you doubt: a picture costs you by its width and height.
 4. A line that says something is not shown, or not loaded, names what to change. Repair it and publish again. A screen
    that stays `Not shown` is not handed over as done.
 5. Hand over: the link from the answer, one sentence on what is there, and what you drew by hand.

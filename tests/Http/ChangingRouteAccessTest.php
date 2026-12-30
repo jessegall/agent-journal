@@ -68,6 +68,8 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST setup/scan',
             'POST setup/security',
             'POST setups/{setup}',
+            'POST waiting-chat-page',
+            'POST waiting-chat-page/leave',
         ],
         'It works on what every user of the journal shares, such as scripts, profiles and written texts.' => [
             'POST instructions/uploads',
@@ -78,6 +80,8 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST scripts/{script}',
             'POST scripts/{script}/chat',
             'POST scripts/{script}/test-runs',
+            'POST settings/{setting}',
+            'POST settings/{setting}/reset',
             'POST uploads/texts/{type}/{record}',
         ],
         'What it runs decides for itself: the policy of the command or the tool, or the account the chat works on.' => [

@@ -55,6 +55,16 @@ final class WaiterReply extends JournalDto
     }
 
     /**
+     * The answer that has the waiter leave the question about newer files for the display.
+     */
+    public function withUpdateQuestion(): self
+    {
+        $headers = [...$this->headers, __('terminals.update_offer.question_header') => 'yes'];
+
+        return new self($this->work, $headers, $this->line);
+    }
+
+    /**
      * The answer with a line for the driver.
      */
     public function withLine(DriverLine $line): self

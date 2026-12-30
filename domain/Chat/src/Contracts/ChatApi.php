@@ -99,7 +99,7 @@ interface ChatApi extends DomainApi
      * @param  Option<AgentPlace>  $place  where the agent runs; none for the server of the journal
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profile  the id of the profile the agent works by; the model and effort given stay. A
-     *                                    profile nobody can choose is refused, as is one while profiles are switched off
+     *                                   profile nobody can choose is refused, as is one while profiles are switched off
      * @param  Option<WorkspaceMode>  $workspace  a worktree on the server requires a project
      * @return StartedChatData
      */
@@ -133,4 +133,9 @@ interface ChatApi extends DomainApi
      * @param  list<RecordReference>  $records
      */
     public function removeDeletedRecordMarks(array $records): void;
+
+    /**
+     * Takes the actor's page that waits for a chat in the project to the chat, and answers whether a page shows it.
+     */
+    public function openInWaitingPage(string $actorId, string $projectId, string $inboxId): bool;
 }

@@ -3,7 +3,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import IconTile from "@components/icon/IconTile.vue";
 import { translate } from "@shared/translate";
-import type { NewChatTerminalData } from "@generated/types/chat";
+import type { NewChatElsewhereData, NewChatTerminalData } from "@generated/types/chat";
 
 /**
  * The first question of a new chat: whether it runs in your own terminal or elsewhere, as two cards.
@@ -13,6 +13,7 @@ import type { NewChatTerminalData } from "@generated/types/chat";
 
 defineProps<{
     terminals: readonly NewChatTerminalData[];
+    card: NewChatElsewhereData;
 }>();
 
 const emit = defineEmits<{
@@ -45,9 +46,9 @@ const CARD =
                     <IconTile icon="laptop" />
                 </span>
                 <span class="text-field font-semibold text-text">
-                    {{ translate("chat.frontend.new_chat.elsewhere") }}
+                    {{ card.label }}
                 </span>
-                <span class="text-small text-text-3">{{ translate("chat.frontend.new_chat.elsewhere_line") }}</span>
+                <span class="text-small text-text-3">{{ card.line }}</span>
             </BaseButton>
         </div>
     </div>

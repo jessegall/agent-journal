@@ -7,6 +7,8 @@ use Domain\Chat\Http\Controllers\CloseChatController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
+use Domain\Chat\Http\Controllers\LeaveWaitingChatPageController;
+use Domain\Chat\Http\Controllers\MarkWaitingChatPageController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Http\Controllers\OpenLastChatController;
@@ -23,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/files/{upload}/content', ShowFileContentController::class)->name('files.content');
 Route::get('/last-chat', OpenLastChatController::class)->name('chats.last');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
+Route::post('/waiting-chat-page', MarkWaitingChatPageController::class)->name('waitingChatPage.mark');
+Route::post('/waiting-chat-page/leave', LeaveWaitingChatPageController::class)->name('waitingChatPage.leave');
 Route::post('/chat-cards/{card}/place', PlaceChatCardController::class)->name('chats.cards.place');
 
 Route::middleware(GuardChat::class)->group(static function (): void {

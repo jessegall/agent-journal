@@ -9,7 +9,10 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
 use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
+use Domain\Terminals\Commands\RecordTerminalUpdateQuestion\RecordTerminalUpdateQuestionCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
+use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
@@ -51,6 +54,10 @@ final readonly class SignTerminalChatController
                 $this->commands->dispatch(new OpenTerminalQuestionCommand($chat->id, $question));
             }
 
+            foreach ($request->updateQuestion() as $question) {
+                $this->commands->dispatch(new RecordTerminalUpdateQuestionCommand($chat->id, $question));
+            }
+
             if (! $request->namesFiles()) {
                 continue;
             }
@@ -64,7 +71,12 @@ final readonly class SignTerminalChatController
             }
 
             // The offer reads what was asked since the last sign, which this one then replaces.
+            $previous = $this->terminals->stateOf($chat->driver_run_id)
+                ->map(static fn (TerminalUpdateData $last): UpdateQuestion => $last->question)
+                ->getOrElse(UpdateQuestion::NotAsked);
             $headers = $this->offers->headersFor($chat, $state, $digest);
+            $isGiven = array_key_exists(__('terminals.update_offer.question_header'), $headers);
+            $state = $state->following($previous, $request->tellsUpdateQuestion(), $isGiven);
 
             // One that stands as at its last sign changes nothing, so no command runs for it.
             if (! $this->terminals->hasRenewed($chat->driver_run_id, $state)) {

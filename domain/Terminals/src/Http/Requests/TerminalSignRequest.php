@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
@@ -51,6 +52,37 @@ final class TerminalSignRequest extends TerminalRequest
      * The header with the text of a screen on which the driver waits before it started, which the journal answers not.
      */
     public const string SCREEN_QUESTION_HEADER = 'Journal-Screen-Question';
+
+    /**
+     * The header that says the terminal tells when it shows the question about newer files.
+     */
+    public const string TELLS_QUESTION_HEADER = 'Journal-Tells-Update-Question';
+
+    /**
+     * The header with what happened to that question in the terminal: `shown` or `closed`.
+     */
+    public const string UPDATE_QUESTION_HEADER = 'Journal-Update-Question';
+
+    /**
+     * Whether the terminal tells when it shows the question about newer files.
+     */
+    public function tellsUpdateQuestion(): bool
+    {
+        return $this->hasHeader(self::TELLS_QUESTION_HEADER);
+    }
+
+    /**
+     * Where the question about newer files stands now; none when the sign says nothing of it.
+     *
+     * @return Option<UpdateQuestion>
+     */
+    public function updateQuestion(): Option
+    {
+        return Option::fromValue($this->header(self::UPDATE_QUESTION_HEADER))
+            ->map(static fn (string $event): UpdateQuestion => $event === 'shown'
+                ? UpdateQuestion::Shown
+                : UpdateQuestion::NotAsked);
+    }
 
     /**
      * The text of the screen the driver waits on; none when the sign names none.

@@ -19,6 +19,7 @@ use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCom
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
@@ -239,15 +240,19 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             );
         }
 
-        if ($state->isAsked) {
+        if ($state->question->is(UpdateQuestion::Shown)) {
             return new ChatNotice(__('terminals.chat_notice.asking'));
         }
 
-        return new ChatNotice(__('terminals.chat_notice.newer_files'), action: new Some(PageActionData::ofCommand(
-            __('terminals.chat_notice.update'),
-            AskAboutTerminalUpdatesCommand::class,
-            $chat->id,
-        )));
+        return new ChatNotice(
+            __('terminals.chat_notice.newer_files'),
+            action: new Some(PageActionData::ofCommand(
+                __('terminals.chat_notice.update'),
+                AskAboutTerminalUpdatesCommand::class,
+                $chat->id,
+            )),
+            isBusy: ! $state->question->is(UpdateQuestion::NotAsked),
+        );
     }
 
     /**

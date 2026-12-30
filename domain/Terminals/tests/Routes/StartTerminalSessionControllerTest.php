@@ -8,6 +8,8 @@ use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonImmutable;
+use Domain\Chat\Support\WaitingChatPages;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -100,6 +102,25 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
 
         $this->assertSame($machine->id, $run->execution_host->getOrElse(''));
+    }
+
+    public function test_a_chat_that_a_page_waits_for_says_so(): void
+    {
+        $user = $this->actor();
+        $key = $this->linkedFolderKey($user);
+        $projectId = Project::query()->sole()->id;
+        $until = CarbonImmutable::now()->addMinute();
+
+        $this->app->make(WaitingChatPages::class)->add($user->actorId(), $projectId, $until);
+
+        $this->withToken($key)->postJson('/terminal/sessions', [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ])->assertOk()->assertJsonPath('waitingPage', 'yes');
     }
 
     public function test_a_new_chat_gets_an_agent_and_a_run_its_token_opens(): void

@@ -20,6 +20,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -38,9 +39,13 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
+use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\WaiterAction;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -644,5 +649,39 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ReceiveHookCallCommand($runId, $call));
+    }
+
+    public function test_a_waiting_codex_terminal_gets_the_question_about_newer_files_once(): void
+    {
+        $this->assertGetsTheQuestionOnce($this->startedChat(self::TOKEN), self::TOKEN);
+    }
+
+    public function test_a_waiting_claude_terminal_gets_the_question_about_newer_files_once(): void
+    {
+        $this->assertGetsTheQuestionOnce($this->startedClaudeChat(), 'a-terminal-token');
+    }
+
+    /**
+     * Asserts that pressing Update changes the signal the waiter watches, and its next request brings the question.
+     */
+    private function assertGetsTheQuestionOnce(DriverRunResource $run, string $token): void
+    {
+        $chat = TerminalChat::query()->forRun($run->id)->sole();
+        $log = $this->app->make(TerminalUpdateLog::class);
+        $log->note($run->id, new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true));
+        $signals = $this->app->make(DriverWorkSignals::class);
+        $name = DriverRun::query()->findOrFail($run->id)->workSignal();
+        $before = $signals->offerTo($run->id, $name)->get();
+        $header = __('terminals.update_offer.question_header');
+
+        $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
+
+        $this->assertNotSame($before, $signals->offerTo($run->id, $name)->get());
+        $this->withToken($token)->post(route('terminals.processes'))->assertHeaderMissing($header);
+
+        $this->withHeader(WaiterHeader::TakesUpdateQuestion->value, 'yes');
+
+        $this->withToken($token)->post(route('terminals.processes'))->assertHeader($header, 'yes');
+        $this->withToken($token)->post(route('terminals.processes'))->assertHeaderMissing($header);
     }
 }

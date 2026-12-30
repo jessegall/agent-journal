@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Commands;
 
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Events\TerminalUpdateChanged;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateLog;
@@ -33,8 +34,13 @@ final class AskAboutTerminalUpdatesTest extends EngineTestCase
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
 
-        $this->assertTrue($log->stateOf($chat->driver_run_id)->get()->isAsked);
+        $this->assertSame(UpdateQuestion::Asked, $log->stateOf($chat->driver_run_id)->get()->question);
         $this->assertRaised(TerminalUpdateChanged::class);
+
+        $log->note($chat->driver_run_id, $log->stateOf($chat->driver_run_id)->get()->withQuestion(UpdateQuestion::Shown));
+        $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
+
+        $this->assertSame(UpdateQuestion::Shown, $log->stateOf($chat->driver_run_id)->get()->question);
     }
 
     /**

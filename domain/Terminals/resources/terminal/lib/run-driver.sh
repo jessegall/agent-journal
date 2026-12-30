@@ -34,12 +34,33 @@ start_driver() {
     run_driver "$driver" "$config" "$token" "$START_MODEL" "$START_EFFORT" "$START_SKIP_FLAG" "$START_WEB_FLAG" "$@"
 }
 
-# Opens the new chat's page in the browser, unless a page that waits on it, such as New chat, opens it itself.
+# Shows the new chat in the browser on this machine, and nothing over SSH. A page that waits on the chat, such as New
+# chat, turns into it itself, so the browser only comes to the front; otherwise the chat's page is opened.
 open_new_chat() {
     local address
-    [ "${JOURNAL_PAGE_OPENS_CHAT:-}" = yes ] && return 0
+    [ -z "${SSH_CONNECTION:-}${SSH_TTY:-}" ] || return 0
+    if [ "$(start_value "$1" waitingPage)" = yes ]; then
+        front_browser
+        return 0
+    fi
     address=$(start_value "$1" chatAddress)
     [ -z "$address" ] || open_address "$address" || :
+}
+
+# Brings the default browser of a Mac to the front without an address, so it gets no new tab. Other systems have no way
+# to do that without one.
+front_browser() {
+    [ "$(uname -s)" = Darwin ] || return 0
+    open -b "$(print_default_browser)" > /dev/null 2>&1 || :
+}
+
+# The program the user chose for web addresses, from the user's own settings; Safari when none is written there.
+print_default_browser() {
+    local browser
+    browser=$(defaults export com.apple.LaunchServices/com.apple.launchservices.secure - 2> /dev/null |
+        plutil -extract LSHandlers json -o - - 2> /dev/null |
+        jq -r '[.[] | select(.LSHandlerURLScheme == "https") | .LSHandlerRoleAll // empty] | last // empty' 2> /dev/null)
+    printf '%s\n' "${browser:-com.apple.Safari}"
 }
 
 # The folder the chat runs in: this one, or for a separate copy a git worktree of its own made from the repository's

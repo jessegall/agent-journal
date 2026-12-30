@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
@@ -24,6 +25,7 @@ final readonly class StartTerminalSessionController
         private CommandBus $commands,
         private AccountProviderRegistry $providers,
         private SettingsMenuReader $settings,
+        private ChatApi $chats,
     ) {}
 
     /**
@@ -59,6 +61,10 @@ final readonly class StartTerminalSessionController
             'deliveryMethod' => $deliveryMethod,
             'chatAddress' => route('chats.show', $chat->inbox_id),
         ];
+
+        if ($this->chats->openInWaitingPage($request->ownerId(), $projectId, $chat->inbox_id)) {
+            $reply['waitingPage'] = 'yes';
+        }
 
         $extraFiles = $request->project()->alsoSend;
 

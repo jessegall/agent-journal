@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, defineComponent, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -32,13 +34,6 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const CHAT_FIELDS = defineComponent({
-    inheritAttrs: false,
-    setup:
-        (_, { slots }) =>
-        () => [slots.default?.({}), slots.notice?.()],
-});
-
 // ----------[ Composables ]----------
 
 const dialog = useDialog();
@@ -48,7 +43,7 @@ const { values, account, project, repository, refusal, isAwaitingProject } = cha
 // ----------[ State ]----------
 
 const isDrafted = values.body !== "" || values.files.length > 0;
-const where = ref<"asked" | "terminal" | "box">(props.form.asksWhere && !isDrafted ? "asked" : "box");
+const where = ref<"asked" | "terminal" | "box">(isDrafted ? "box" : openingPlace());
 
 // ----------[ Watchers ]----------
 
@@ -61,7 +56,10 @@ watch(
 
 // ----------[ Computed ]----------
 
-const startFields = computed(() => (props.startSection ? pageComponent(props.startSection.component) : CHAT_FIELDS));
+const terminalStart = computed(() => props.startSection && pageComponent(props.startSection.component));
+const offersTerminal = computed(
+    () => props.form.offersLink || props.projectOptions.projects.some((candidate) => candidate.terminalCommand),
+);
 
 const startCommand = computed(() => project.value?.startCommand ?? null);
 const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
@@ -85,6 +83,12 @@ const line = computed<{ text: string; action?: string; command?: string; isRefus
 
 // ----------[ Methods ]----------
 
+function openingPlace(): "asked" | "terminal" | "box" {
+    if (props.startSection?.isConnecting) return "terminal";
+
+    return props.form.asksWhere ? "asked" : "box";
+}
+
 function addAccount(): void {
     dialog.open(props.form.accountDialog);
 }
@@ -99,81 +103,81 @@ function addAccount(): void {
             <template v-if="where === 'asked'">
                 <NewChatWhere
                     :terminals="form.terminals"
+                    :card="form.elsewhere"
                     @terminal="where = 'terminal'"
                     @elsewhere="where = 'box'"
                 />
+            </template>
+            <template v-if="offersTerminal && where !== 'asked'">
+                <GhostButton class="self-start" size="small" data-where-back @click="where = 'asked'">
+                    <Icon name="back" :size="14" />
+                    {{ translate("core.frontend.words.back") }}
+                </GhostButton>
             </template>
             <template v-if="where === 'terminal'">
                 <NewChatTerminal
                     :projects="projectOptions.projects"
                     :terminals="form.terminals"
                     :offers-link="form.offersLink"
-                    @elsewhere="where = 'box'"
                 >
                     <template #link="{ line: linkLine }">
-                        <component :is="startFields" :section="startSection" at-once :line="linkLine" />
+                        <component :is="terminalStart" v-if="terminalStart" :section="startSection" :line="linkLine" />
                     </template>
                 </NewChatTerminal>
             </template>
-            <component :is="startFields" v-if="where === 'box'" :section="startSection">
-                <template #default="{ option, choose }">
-                    <NewChatComposer
-                        v-model:body="values.body"
-                        v-model:files="values.files"
-                        data-draft-kept
-                        :is-sending="values.processing"
-                        :is-sendable="isSendable"
-                        @send="chat.send"
-                    >
-                        <ProjectMenu
-                            :projects="projectOptions.projects"
-                            :extra="option"
-                            :chosen="values.project"
-                            :folder="values.folder"
+            <template v-if="where === 'box'">
+                <NewChatComposer
+                    v-model:body="values.body"
+                    v-model:files="values.files"
+                    data-draft-kept
+                    :is-sending="values.processing"
+                    :is-sendable="isSendable"
+                    @send="chat.send"
+                >
+                    <ProjectMenu
+                        :projects="projectOptions.projects"
+                        :chosen="values.project"
+                        :folder="values.folder"
+                        :disabled="values.processing"
+                        @choose="chat.chooseProject"
+                        @choose-folder="values.folder = $event"
+                        @adding="isAwaitingProject = true"
+                    />
+                    <AgentMenu
+                        :accounts="form.accounts"
+                        :chosen="values"
+                        :choices="form.choices"
+                        :chosen-options="values.choices"
+                        :disabled="values.processing"
+                        @choose-model="chat.chooseModel"
+                        @choose-effort="chat.chooseEffort"
+                        @choose-option="chat.chooseOption"
+                        @add-account="addAccount"
+                    />
+                    <template v-if="machineOptions.length > 0">
+                        <MachineMenu
+                            :machines="machineOptions"
+                            :chosen="values.machine"
+                            :account="account"
+                            :has-project="values.project !== ''"
                             :disabled="values.processing"
-                            @choose="chat.chooseProject"
-                            @choose-folder="values.folder = $event"
-                            @adding="isAwaitingProject = true"
-                            @choose-extra="choose"
-                        />
-                        <AgentMenu
-                            :accounts="form.accounts"
-                            :chosen="values"
-                            :choices="form.choices"
-                            :chosen-options="values.choices"
-                            :disabled="values.processing"
-                            @choose-model="chat.chooseModel"
-                            @choose-effort="chat.chooseEffort"
-                            @choose-option="chat.chooseOption"
-                            @add-account="addAccount"
-                        />
-                        <template v-if="machineOptions.length > 0">
-                            <MachineMenu
-                                :machines="machineOptions"
-                                :chosen="values.machine"
-                                :account="account"
-                                :has-project="values.project !== ''"
-                                :disabled="values.processing"
-                                @choose="values.machine = $event"
-                            />
-                        </template>
-                    </NewChatComposer>
-                </template>
-                <template #notice>
-                    <template v-if="repository">
-                        <NewChatRepository v-model="values.isRepositoryOpened" :name="repository.name" />
-                    </template>
-                    <template v-if="line">
-                        <NewChatLine
-                            :text="line.text"
-                            :action="line.action"
-                            :command="line.command"
-                            :is-refusal="line.isRefusal"
-                            @act="addAccount"
+                            @choose="values.machine = $event"
                         />
                     </template>
+                </NewChatComposer>
+                <template v-if="repository">
+                    <NewChatRepository v-model="values.isRepositoryOpened" :name="repository.name" />
                 </template>
-            </component>
+                <template v-if="line">
+                    <NewChatLine
+                        :text="line.text"
+                        :action="line.action"
+                        :command="line.command"
+                        :is-refusal="line.isRefusal"
+                        @act="addAccount"
+                    />
+                </template>
+            </template>
             <template v-if="form.entries.length > 0">
                 <NewChatEntries :entries="form.entries" />
             </template>

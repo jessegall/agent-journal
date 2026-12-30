@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
@@ -58,7 +60,7 @@ final readonly class TerminalUpdateOffer
 
         $headers = [TerminalSignRequest::DIGEST_HEADER => $digest];
 
-        if ($state->canAsk && $this->isAsked($chat)) {
+        if ($state->canAsk && $this->isAsked($chat->driver_run_id)) {
             $headers[__('terminals.update_offer.question_header')] = 'yes';
         }
 
@@ -70,12 +72,28 @@ final readonly class TerminalUpdateOffer
     }
 
     /**
-     * Whether somebody requested the question in the chat since the last sign.
+     * Takes the question that waits for the terminal of the run, once; false when none does.
      */
-    private function isAsked(TerminalChat $chat): bool
+    public function takeQuestionFor(DriverRunContract $run): bool
     {
-        return $this->terminals->stateOf($chat->driver_run_id)
-            ->filter(static fn (TerminalUpdateData $state): bool => $state->isAsked)
+        if (! $this->isOn() || ! $this->isAsked($run->id)) {
+            return false;
+        }
+
+        foreach ($this->terminals->stateOf($run->id) as $state) {
+            $this->terminals->note($run->id, $state->withQuestion(UpdateQuestion::Sent));
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the chat requested the question and the terminal did not get it yet.
+     */
+    private function isAsked(string $runId): bool
+    {
+        return $this->terminals->stateOf($runId)
+            ->filter(static fn (TerminalUpdateData $state): bool => $state->question->is(UpdateQuestion::Asked))
             ->isDefined();
     }
 

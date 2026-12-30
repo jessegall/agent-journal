@@ -259,10 +259,43 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $this->assertSame(__('terminals.chat_notice.update'), $action->label);
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
+        $this->assertTrue($this->noticeOf($chat)->get()->isBusy);
+
+        $this->signWith(self::TOKEN, $asking)->assertHeader(__('terminals.update_offer.question_header'), 'yes');
         $this->assertSame(__('terminals.chat_notice.asking'), $this->noticeOf($chat)->get()->text);
+
+        $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(__('terminals.update_offer.question_header'));
+        $this->assertFalse($this->noticeOf($chat)->get()->isBusy);
+        $this->assertTrue($this->noticeOf($chat)->get()->action->isDefined());
+    }
+
+    public function test_the_button_stays_busy_until_the_terminal_says_the_question_is_there(): void
+    {
+        $chat = $this->terminalChat();
+        $asking = self::olderFiles('ask', [
+            __('terminals.requests.sign.question_header') => 'yes',
+            TerminalSignRequest::TELLS_QUESTION_HEADER => 'yes',
+        ]);
+        $this->signWith(self::TOKEN, $asking);
+        $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
 
         $this->signWith(self::TOKEN, $asking)->assertHeader(__('terminals.update_offer.question_header'), 'yes');
         $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(__('terminals.update_offer.question_header'));
+        $this->assertTrue($this->noticeOf($chat)->get()->isBusy);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.sign'), headers: [
+            TerminalSignRequest::UPDATE_QUESTION_HEADER => 'shown',
+        ])->assertNoContent();
+        $this->signWith(self::TOKEN, $asking);
+
+        $this->assertSame(__('terminals.chat_notice.asking'), $this->noticeOf($chat)->get()->text);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.sign'), headers: [
+            TerminalSignRequest::UPDATE_QUESTION_HEADER => 'closed',
+        ])->assertNoContent();
+
+        $this->assertFalse($this->noticeOf($chat)->get()->isBusy);
+        $this->assertTrue($this->noticeOf($chat)->get()->action->isDefined());
     }
 
     public function test_a_terminal_that_cannot_show_the_question_gets_the_command_that_asks_it(): void

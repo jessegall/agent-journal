@@ -76,7 +76,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('projectOptions.projects', fn (Collection $projects): bool => $projects
                 ->whereNotNull('terminalCommand')
                 ->isEmpty())
-            ->where('startSection.option.value', 'local-start'));
+            ->where('startSection.canConnect', true));
     }
 
     public function test_a_project_whose_folder_lets_agents_work_has_its_terminal_command(): void
@@ -194,7 +194,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('projectOptions.projects.0.startCommand', "cd '/Users/someone/it'\\''s mine' && journal"));
     }
 
-    public function test_the_item_for_a_local_project_gives_its_command_expiry_and_cancel_once_its_project_is_made(): void
+    public function test_the_item_for_a_local_project_gives_its_command_and_expiry_once_its_project_is_made(): void
     {
         $this->actor();
 
@@ -210,7 +210,6 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('startSection.isConnecting', true)
             ->where('startSection.command', str_contains(?, '?opens=1'))
             ->where('startSection.expiresAt', fn (string $time): bool => $time !== '')
-            ->where('startSection.cancelHref', route('setup.connect.local.destroy'))
             ->where('startSection.startedChatHref', null));
     }
 
@@ -219,14 +218,14 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('startSection.option.value', 'local-start'));
+            ->where('startSection.canConnect', true));
 
         $this->openHomeNetworkAt('https://journal.local');
 
         $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('startSection.option', null));
+            ->where('startSection.canConnect', false));
     }
 
     public function test_a_local_start_whose_command_ran_out_gives_a_new_one(): void

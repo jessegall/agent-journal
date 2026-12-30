@@ -32,7 +32,7 @@ final readonly class DriversFile implements PregeneratedFile
     #[Override]
     public function contents(): string
     {
-        return implode("\n", array_map(self::lineOf(...), array_values($this->providers->all())))."\n";
+        return implode("\n", array_map(self::lineOf(...), $this->providers->all()))."\n";
     }
 
     /**

@@ -78,6 +78,17 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
         $this->get(route('setup.security'))->assertOk();
     }
 
+    public function test_a_picture_on_a_setup_page_is_never_sent_elsewhere(): void
+    {
+        $this->actor();
+
+        $this->get(route('setup.security'));
+
+        $response = $this->get(route('home'), ['Accept' => 'image/avif,image/webp,*/*;q=0.8']);
+
+        $this->assertNotSame(route('setup.security'), $response->headers->get('Location'));
+    }
+
     public function test_a_visit_asks_once_for_the_setups_and_a_reload_of_some_values_never(): void
     {
         $this->actor();

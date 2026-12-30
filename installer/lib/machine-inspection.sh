@@ -131,8 +131,16 @@ available_kilobytes() {
     printf '%s\n' "$available"
 }
 
+# Whether the journal can answer at the port: one that an earlier journal in the default folder holds comes free when that
+# journal is replaced.
 check_address() {
-    if is_port_taken "$1"; then print_result failed menu.requirement_in_use; else print_result done menu.requirement_free; fi
+    if ! is_port_taken "$1"; then
+        print_result done menu.requirement_free
+    elif is_port_taken_by_others "$1" "$HOME/agent-journal"; then
+        print_result failed menu.requirement_in_use
+    else
+        print_result done menu.requirement_earlier_journal
+    fi
 }
 
 # What was found is written whole: beside the file, then moved over it.

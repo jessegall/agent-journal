@@ -33,6 +33,8 @@ start_display() {
     export JOURNAL_DISPLAY_TYPES_SETTINGS=yes
     # Says that this display can ask the user whether the terminal updates by itself.
     export JOURNAL_DISPLAY_ASKS_UPDATES=yes
+    # Says that this display tells the journal when it shows that question.
+    export JOURNAL_DISPLAY_TELLS_QUESTION=yes
     saved_mode=$(stty -g < /dev/tty)
     trap_ends "$folder" "$saved_mode"
     make_pipes "$folder"
@@ -343,7 +345,22 @@ open_requested_settings() {
 ask_about_updates() {
     [ -e "$1/ask-updates" ] && is_quiet "$1" || return 0
     rm -f "$1/ask-updates"
+    tell_update_question shown < /dev/null > /dev/null 2>&1 4>&- &
     show_in_place "$1" updates-screen.sh "$(head -n 1 "$JOURNAL_ORIGIN_FILE")"
+    # A second request that came while the question stood there has its answer.
+    rm -f "$1/ask-updates"
+    tell_update_question closed < /dev/null > /dev/null 2>&1 4>&- &
+}
+
+# Tells the chat that the question stands in the terminal, or is gone: tell_update_question <shown or closed>
+tell_update_question() {
+    local origin
+    . "$(dirname "$0")/digest.sh"
+    . "$(dirname "$0")/signed-request.sh"
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
+    printf 'header = "Journal-Update-Question: %s"\n' "$1" |
+        send_signed_lines "${JOURNAL_TOKEN:-}" --fail --max-time 20 --request POST --output /dev/null \
+            "$origin/terminal/sessions/sign"
 }
 
 # Presses Escape in the driver once the waiter asks for it, as the user stopped its turn from the chat.

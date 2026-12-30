@@ -22,6 +22,7 @@ final class ChatNoticeData extends JournalData
      * @param  Option<string>  $command  what the user runs in a terminal
      * @param  Option<PageActionData>  $action  the button that solves it
      * @param  Option<PageActionData>  $refusal  the quiet button beside it that refuses it
+     * @param  bool  $isBusy  whether what the button started is still on its way
      */
     public function __construct(
         public readonly string $text,
@@ -29,6 +30,7 @@ final class ChatNoticeData extends JournalData
         public readonly Option $command,
         public readonly Option $action,
         public readonly Option $refusal,
+        public readonly bool $isBusy,
     ) {}
 
     /**
@@ -36,6 +38,13 @@ final class ChatNoticeData extends JournalData
      */
     public static function fromChatNotice(ChatNotice $notice): self
     {
-        return new self($notice->text, $notice->detail, $notice->command, $notice->action, $notice->refusal);
+        return new self(
+            $notice->text,
+            $notice->detail,
+            $notice->command,
+            $notice->action,
+            $notice->refusal,
+            $notice->isBusy,
+        );
     }
 }

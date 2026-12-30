@@ -10,9 +10,7 @@ import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import type { ProjectChoiceData } from "@generated/types/chat";
-import type { CreationOptionData } from "@generated/types/core";
 import ProjectChoiceItems from "./ProjectChoiceItems.vue";
-import ProjectOptionItem from "./ProjectOptionItem.vue";
 import ProjectWayItem from "./ProjectWayItem.vue";
 
 /**
@@ -24,7 +22,6 @@ import ProjectWayItem from "./ProjectWayItem.vue";
 
 const props = defineProps<{
     projects: ProjectChoiceData[];
-    extra?: CreationOptionData;
     chosen: string;
     folder: string;
     disabled?: boolean;
@@ -34,7 +31,6 @@ const props = defineProps<{
 const emit = defineEmits<{
     choose: [project: string];
     chooseFolder: [folder: string];
-    chooseExtra: [];
     adding: [];
 }>();
 
@@ -99,11 +95,6 @@ function leave(): void {
     isOpen.value = false;
     emit("adding");
 }
-
-function chooseExtra(): void {
-    isOpen.value = false;
-    emit("chooseExtra");
-}
 </script>
 
 <template>
@@ -144,9 +135,6 @@ function chooseExtra(): void {
                     @open="openWay(way)"
                     @leave="leave"
                 />
-            </template>
-            <template v-if="extra && !isSearching">
-                <ProjectOptionItem :option="extra" @click="chooseExtra" />
             </template>
             <template v-if="workspaces.length > 1 && !isSearching">
                 <MenuSeparator />

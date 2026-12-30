@@ -209,7 +209,7 @@ register_chat() {
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
             "$origin/terminal/sessions") || return "$(register_failure "${reply##*[!0-9]}")"
-    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
+    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress, waitingPage}'
 }
 
 # The status register_chat ends with for the HTTP status the journal answered.

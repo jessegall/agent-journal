@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Enums\UpdateQuestion;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
@@ -24,7 +25,7 @@ final class TerminalUpdateData extends JournalData
      * @param  bool  $canAsk  whether it can put a question to its user while its driver runs
      * @param  Option<UpdateAnswer>  $answer  none from a terminal of before the question
      * @param  Option<UpdateFailure>  $failure  why the newer files did not come
-     * @param  bool  $isAsked  whether somebody requested the question in the chat and the terminal did not show it yet
+     * @param  UpdateQuestion  $question  where the question stands that the chat requested
      * @param  Option<string>  $lateLine  what it waits for once it has been behind for long; none before that
      */
     public function __construct(
@@ -35,7 +36,7 @@ final class TerminalUpdateData extends JournalData
         public readonly Option $answer = new None(),
         #[WithCastAndTransformer(OptionCast::class, UpdateFailure::class)]
         public readonly Option $failure = new None(),
-        public readonly bool $isAsked = false,
+        public readonly UpdateQuestion $question = UpdateQuestion::NotAsked,
         public readonly Option $lateLine = new None(),
     ) {}
 
@@ -64,10 +65,29 @@ final class TerminalUpdateData extends JournalData
     }
 
     /**
-     * The same, with the question on its way to the terminal.
+     * The same, with the question at that place.
      */
-    public function asked(): self
+    public function withQuestion(UpdateQuestion $question): self
     {
-        return clone ($this, ['isAsked' => true]);
+        return clone ($this, ['question' => $question]);
+    }
+
+    /**
+     * The same after a sign, with the question kept from before. A terminal that does not say when it shows the question
+     * counts as showing it once it got it, until its next sign.
+     */
+    public function following(UpdateQuestion $previous, bool $tellsQuestion, bool $isGiven): self
+    {
+        if ($this->updatesByItself()) {
+            return $this;
+        }
+
+        if ($previous->is(UpdateQuestion::Asked)) {
+            $handedOver = $tellsQuestion ? UpdateQuestion::Sent : UpdateQuestion::Shown;
+
+            return $isGiven ? $this->withQuestion($handedOver) : $this;
+        }
+
+        return $tellsQuestion ? $this->withQuestion($previous) : $this;
     }
 }

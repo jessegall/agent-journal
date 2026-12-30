@@ -157,6 +157,7 @@ wait_for_work() {
         poll_fast=no
         [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
         take_interrupt "$response.headers" "$folder"
+        take_update_question "$response.headers"
         keep_container_memory "$response.headers" "$folder"
         keep_journal_start "$response.headers" "$folder"
         [ "$now" -lt "$wake_retry" ] || wake_retry=0
@@ -283,7 +284,13 @@ take_sign_reply() {
         fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$digest" "$JOURNAL_BUNDLE" \
             > /dev/null 2>&1 &
     fi
-    find_header "$2" '[Jj]ournal-[Aa]sks-[Uu]pdates:'
+    take_update_question "$2"
+}
+
+# Leaves the question whether this terminal updates by itself for the display, when the answer of the journal brings it:
+# take_update_question <headers>
+take_update_question() {
+    find_header "$1" '[Jj]ournal-[Aa]sks-[Uu]pdates:'
     if [ "$HEADER" = yes ] && asks_updates; then
         : > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
     fi
@@ -323,6 +330,11 @@ is_typed_in() {
 # Whether the display around the driver can show the question about updates.
 asks_updates() {
     is_behind_display && [ "${JOURNAL_DISPLAY_ASKS_UPDATES:-}" = yes ] && [ "${JOURNAL_HEADLESS:-}" != yes ]
+}
+
+# Whether the display shows that question and tells the journal when it does, as one of an older client does not.
+tells_update_question() {
+    asks_updates && [ "${JOURNAL_DISPLAY_TELLS_QUESTION:-}" = yes ]
 }
 
 # Keeps in HEADER the value of a header of an answer, or nothing without it, read by the shell alone. The name is a
@@ -585,6 +597,7 @@ post_with_token() {
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
         ! types_settings || printf 'header = "Journal-Takes-Settings: yes"\n'
+        ! tells_update_question || printf 'header = "Journal-Takes-Update-Question: yes"\n'
         [ -z "${9:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$9"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
@@ -615,6 +628,7 @@ sign_connection() {
         [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
         [ "$4" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
         ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
+        ! tells_update_question || printf 'header = "Journal-Tells-Update-Question: yes"\n'
         [ ! -e "$2/question-ended" ] || printf 'header = "Journal-Question-Ended: yes"\n'
         [ -z "$3" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$3"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \

@@ -76,7 +76,6 @@ release_held_screen() {
 open_journal() {
     has_terminal || return 0
     rm -rf -- "$private"
-    export JOURNAL_PAGE_OPENS_CHAT=yes
     exec sh .journal/journal < /dev/tty
 }
 

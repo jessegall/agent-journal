@@ -22,6 +22,7 @@ use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
@@ -192,6 +193,30 @@ final class ClosingWordsStateTest extends EngineTestCase
             TurnReplyWritten::class,
             static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id,
         );
+    }
+
+    public function test_the_closing_words_answer_the_message_that_started_the_turn_of_an_idle_terminal(): void
+    {
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+        $hello = $this->asActor($chat->owner_id, static fn () => $inboxes->send($chat->inbox_id, 'hello'));
+        $prompt = JournalPrompt::of(__('agents.prompts.message_waiting'));
+        $tool = 'mcp__journal__messages_read';
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+        $this->asActor(
+            $chat->agent_actor_id,
+            static fn () => $inboxes->read([$chat->inbox_id], [$hello->id => $hello->version]),
+        );
+
+        $finished = new HookCall('PostToolUse', [], ToolType::Journal, toolName: new Some($tool));
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $this->asActor($agent, fn () => $this->dispatch(new ListenHooksCommand($chat->agent_actor_id, [$finished])));
+
+        $stopped = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::CLOSING_WORDS]);
+
+        $this->assertSame('', $stopped->reason->getOrElse(''));
     }
 
     public function test_each_text_the_agent_showed_in_the_turn_stands_in_the_chat_once(): void

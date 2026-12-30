@@ -30,4 +30,17 @@ describe("AgentMenu", () => {
     it("names the account last, and only when the driver has more than one", () => {
         expect(buttonFor([account("work"), account("home")])).toBe("OpusMedium · work");
     });
+
+    it("names only the profile while there is no account", () => {
+        const choices = [{ key: "profile", options: [{ value: "lead", label: "Coordinator", mark: "users" }] }];
+        const props = {
+            accounts: [],
+            chosen: { account: "", model: "", effort: "" },
+            choices,
+            chosenOptions: { profile: "lead" },
+        };
+        const view = mount(AgentMenu, { props: props as never });
+
+        expect(view.get("[data-agent-menu-trigger]").text().trim()).toBe("Coordinator");
+    });
 });

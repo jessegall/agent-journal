@@ -2187,6 +2187,7 @@ return [
     'terminal_texts.menu.reach_note_proxy' => 'Point your proxy for :domain at {field.address}.',
     'terminal_texts.menu.reach_note_served' => 'Point DNS of :domain at {field.address.host}. The journal uses ports 80, 443.',
     'terminal_texts.menu.requirement_checking' => 'Checking',
+    'terminal_texts.menu.requirement_earlier_journal' => 'Earlier journal',
     'terminal_texts.menu.requirement_found' => 'Found',
     'terminal_texts.menu.requirement_free' => 'Free',
     'terminal_texts.menu.requirement_in_use' => 'In use',

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import Icon from "@components/icon/Icon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
 import type { NewChatTerminalData, ProjectChoiceData } from "@generated/types/chat";
 import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
+import { useWaitingPage } from "../../../exports/useWaitingPage";
 import NewChatLine from "./NewChatLine.vue";
 
 /**
@@ -27,10 +26,6 @@ defineSlots<{
     link(props: { line: string }): unknown;
 }>();
 
-const emit = defineEmits<{
-    elsewhere: [];
-}>();
-
 // ----------[ State ]----------
 
 const program = ref(props.terminals[0]?.key ?? "");
@@ -46,6 +41,10 @@ const local = computed(() =>
 const project = computed(() => local.value.find((candidate) => candidate.option.value === picked.value));
 const programs = computed(() => props.terminals.map((candidate) => ({ value: candidate.key, label: candidate.label })));
 
+// ----------[ Lifecycle ]----------
+
+useWaitingPage(() => (project.value ? { project: project.value.option.value, until: null } : null));
+
 // ----------[ Methods ]----------
 
 function markOf(key: string): NewChatTerminalData["mark"] | null {
@@ -55,10 +54,6 @@ function markOf(key: string): NewChatTerminalData["mark"] | null {
 
 <template>
     <div class="flex flex-col items-start gap-3" data-new-chat-terminal>
-        <GhostButton size="small" data-where-elsewhere @click="emit('elsewhere')">
-            <Icon name="back" :size="14" />
-            {{ translate("chat.frontend.new_chat.elsewhere") }}
-        </GhostButton>
         <div class="flex flex-wrap items-center gap-3 px-1">
             <h2 class="text-field font-semibold text-text">{{ translate("chat.frontend.new_chat.terminal") }}</h2>
             <ProjectMenu

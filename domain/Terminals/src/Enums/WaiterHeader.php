@@ -39,6 +39,12 @@ enum WaiterHeader: string
     case TakesSettings = 'Journal-Takes-Settings';
 
     /**
+     * A waiter sends this header when the display around its driver can show the question about newer files and tells
+     * when it does.
+     */
+    case TakesUpdateQuestion = 'Journal-Takes-Update-Question';
+
+    /**
      * How a line reaches the driver: a delivery method, or a waiter action.
      */
     case DeliveryMethod = 'Journal-Wake-Way';

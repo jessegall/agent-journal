@@ -265,6 +265,7 @@ menu.quit	Nothing was installed. Your answers are saved for next time.
 menu.reach_note_proxy	Point your proxy for :domain at {field.address}.
 menu.reach_note_served	Point DNS of :domain at {field.address.host}. The journal uses ports 80, 443.
 menu.requirement_checking	Checking
+menu.requirement_earlier_journal	Earlier journal
 menu.requirement_found	Found
 menu.requirement_free	Free
 menu.requirement_in_use	In use

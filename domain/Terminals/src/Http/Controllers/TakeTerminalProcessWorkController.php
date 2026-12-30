@@ -21,6 +21,7 @@ use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Support\LostStarts;
 use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\ProcessWorkTaker;
+use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Support\WaiterReportRecorder;
 use Domain\Terminals\Support\WaiterRunReader;
 use Illuminate\Http\JsonResponse;
@@ -43,6 +44,7 @@ final readonly class TakeTerminalProcessWorkController
         private LocalAgentQueue $agents,
         private DriverLineTaker $lines,
         private JournalStartReader $start,
+        private TerminalUpdateOffer $offers,
     ) {}
 
     /**
@@ -86,6 +88,10 @@ final readonly class TakeTerminalProcessWorkController
 
         if ($waiter->asksAgainSoon($isWorking, $isWaitedFor)) {
             $reply = $reply->pollSoon();
+        }
+
+        if (WaiterHeader::TakesUpdateQuestion->in($request)->isDefined() && $this->offers->takeQuestionFor($run)) {
+            $reply = $reply->withUpdateQuestion();
         }
 
         return $this->lines->addTo($reply, $run, $waiter, $isWorking)->toResponse();

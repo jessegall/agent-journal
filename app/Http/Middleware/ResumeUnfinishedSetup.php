@@ -79,8 +79,8 @@ final readonly class ResumeUnfinishedSetup
     }
 
     /**
-     * Whether the request opens a page of the journal: no setup page, no signing out, and no page that reads some of its
-     * values again.
+     * Whether the request opens a page of the journal: no setup page, no signing out, no picture on a page, and no page
+     * that reads some of its values again.
      */
     private function isAppPage(Request $request): bool
     {
@@ -89,6 +89,8 @@ final readonly class ResumeUnfinishedSetup
         $isSetup = str_starts_with($route, 'setup') || $route === 'logout';
         $isReload = $request->hasHeader(Header::PARTIAL_ONLY) || RecordActorSign::isAutomatic($request);
 
-        return $request->isMethod('GET') && ! $request->expectsJson() && ! $isSetup && ! $isReload;
+        $isPage = in_array('text/html', $request->getAcceptableContentTypes(), true) && ! $request->expectsJson();
+
+        return $request->isMethod('GET') && $isPage && ! $isSetup && ! $isReload;
     }
 }

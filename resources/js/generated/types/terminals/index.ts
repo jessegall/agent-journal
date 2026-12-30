@@ -322,7 +322,7 @@ readonly needsRestart: boolean,
 readonly canAsk: boolean,
 readonly answer: UpdateAnswer | null,
 readonly failure: UpdateFailure | null,
-readonly isAsked: boolean,
+readonly question: UpdateQuestion,
 readonly lateLine: string | null,
 };
 export type TransferChoice = {
@@ -338,6 +338,7 @@ readonly unsupported: string[],
 };
 export type UpdateAnswer = 'always' | 'ask';
 export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten' | 'refused' | 'unstarted';
+export type UpdateQuestion = 'not_asked' | 'asked' | 'sent' | 'shown';
 export type WaiterAbilities = {
 readonly usesSignal: boolean,
 readonly takesInterrupts: boolean,
@@ -345,7 +346,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

@@ -10,7 +10,6 @@ use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
@@ -39,6 +38,7 @@ use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Chat\Support\ElsewhereCard;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -98,6 +98,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(NetworkVisit::class)]
     public NetworkVisit $visit;
+
+    #[Hidden, FromContainer(ElsewhereCard::class)]
+    public ElsewhereCard $elsewhere;
 
     /**
      * The chats you have open, with the new one as the last tab.
@@ -288,6 +291,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
+            ->elsewhere($this->elsewhere->card())
             ->asksWhere($this->asksWhere($projects))
             ->terminals($this->terminals())
             ->offersLink(! $this->visit->isFromNetwork())
@@ -325,7 +329,7 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function terminals(): array
     {
-        return array_map(NewChatTerminalData::ofProvider(...), array_values($this->providers->all()));
+        return array_map(NewChatTerminalData::ofProvider(...), $this->providers->all());
     }
 
     /**

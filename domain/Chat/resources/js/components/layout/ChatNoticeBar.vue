@@ -32,7 +32,7 @@ defineProps<{
                     <CopyableText :text="notice.command" />
                 </template>
                 <template v-if="notice.action">
-                    <PageActionButton :action="notice.action" />
+                    <PageActionButton :action="notice.action" :pending="notice.isBusy" />
                 </template>
                 <template v-if="notice.refusal">
                     <PageActionButton :action="notice.refusal" is-quiet />

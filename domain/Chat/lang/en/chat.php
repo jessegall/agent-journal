@@ -414,8 +414,6 @@ return [
     'frontend.menu.chat_switcher.new_chat' => 'New chat',
     'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
     'frontend.menu.chat_switcher.none' => 'No matching chats',
-    'frontend.new_chat.elsewhere' => 'Docker or another machine',
-    'frontend.new_chat.elsewhere_line' => 'Write your first message here',
     'frontend.new_chat.in_folder' => 'Go to your project\'s folder in your terminal and paste this',
     'frontend.new_chat.new_project' => 'New project',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
@@ -608,6 +606,13 @@ return [
     'navigation.label.chats' => 'Chats',
     'navigation.label.files' => 'Files',
     'navigation.words' => 'messages, conversations',
+
+    // ----------[ New chat ]----------
+
+    'new_chat.elsewhere_label' => 'Docker or another machine',
+    'new_chat.elsewhere_line' => 'Write your first message here',
+    'new_chat.on_server_label' => 'This server or another machine',
+    'new_chat.on_server_line' => 'In Docker · Write your first message here',
 
     // ----------[ Owner Groups ]----------
 

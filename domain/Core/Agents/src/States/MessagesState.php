@@ -76,7 +76,8 @@ final class MessagesState extends ActorState
             return;
         }
 
-        $isWorking = $this->worksIn($event->inboxId);
+        $run = $this->openRunIn($event->inboxId);
+        $isWorking = $run->isDefined();
 
         if ($isWorking && $this->triggers->isFromHere($event->writerId)) {
             yield $this->turnMessageOf($event);
@@ -94,7 +95,8 @@ final class MessagesState extends ActorState
         }
 
         if ($isTrigger) {
-            yield $this->replyOwedFor($event, $isWorking);
+            // A terminal's run stays open between its turns, and a message that comes then starts the next one.
+            yield $this->replyOwedFor($event, $run->filter(self::isInTurn(...))->isDefined());
 
             if ($this->isWrittenElsewhere($event)) {
                 yield $this->elsewhereMessageOf($event);
@@ -233,9 +235,9 @@ final class MessagesState extends ActorState
     /**
      * The reply the agent owes for the message: during its turn when a user wrote it meanwhile, else at the end of one.
      */
-    private function replyOwedFor(MessageCreated $event, bool $isWorking): OwedReplyState
+    private function replyOwedFor(MessageCreated $event, bool $isDuringTurn): OwedReplyState
     {
-        $type = $isWorking && $this->isUrgent($event) ? ReplyDuringTurnState::class : ReplyToMessageState::class;
+        $type = $isDuringTurn && $this->isUrgent($event) ? ReplyDuringTurnState::class : ReplyToMessageState::class;
 
         return $this->states->build($type, [
             'inboxId' => $event->inboxId,
@@ -349,13 +351,24 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * Whether the agent runs a turn about the inbox now.
+     * The agent's open run about the inbox; none while it works about something else or not at all.
+     *
+     * @param  string  $inboxId
+     * @return Option<DriverRunContract>
      */
-    private function worksIn(string $inboxId): bool
+    private function openRunIn(string $inboxId): Option
     {
         $subject = InboxSubject::of($inboxId);
         $run = $this->walkedAgents->openRunOf($this->actorId);
 
-        return $run->filter(static fn (DriverRunContract $open): bool => $open->subject === $subject)->isDefined();
+        return $run->filter(static fn (DriverRunContract $open): bool => $open->subject === $subject);
+    }
+
+    /**
+     * Whether a turn of the run is going on.
+     */
+    private static function isInTurn(DriverRunContract $run): bool
+    {
+        return $run->isInTurn;
     }
 }

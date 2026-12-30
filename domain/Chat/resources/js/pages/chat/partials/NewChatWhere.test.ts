@@ -5,7 +5,9 @@ import NewChatWhere from "./NewChatWhere.vue";
 
 describe("NewChatWhere", () => {
     it("asks for your terminal or somewhere else", async () => {
-        const where = mount(NewChatWhere, { props: { terminals: [] } });
+        const where = mount(NewChatWhere, {
+            props: { terminals: [], card: { label: "This server", line: "In Docker" } },
+        });
 
         await where.get("[data-where-elsewhere]").trigger("click");
         await where.get("[data-where-terminal]").trigger("click");

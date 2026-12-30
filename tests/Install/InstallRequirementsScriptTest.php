@@ -40,6 +40,21 @@ final class InstallRequirementsScriptTest extends EngineTestCase
         $this->assertSame(['found_version' => 'Other words', 'state_version' => 'failed'], $findings);
     }
 
+    #[TestWith(['find_journal_port() { echo 8080; }; check_address 8080', 'done'])]
+    #[TestWith(['find_journal_port() { echo 9090; }; check_address 8080', 'failed'])]
+    public function test_an_address_that_an_earlier_journal_holds_is_no_fault(string $check, string $state): void
+    {
+        $texts = tempnam(sys_get_temp_dir(), 'texts');
+
+        file_put_contents($texts, "menu.requirement_earlier_journal\tEarlier\nmenu.requirement_in_use\tIn use\n");
+
+        $findings = $this->findingsOf($check, $texts);
+
+        unlink($texts);
+
+        $this->assertSame($state, $findings['state_version']);
+    }
+
     /**
      * What the check leaves for the screen on the poor machine, with the words of the file.
      *
@@ -52,6 +67,7 @@ final class InstallRequirementsScriptTest extends EngineTestCase
         $script = implode("\n", [
             'set -eu',
             '. resources/terminal/lib/texts.sh',
+            '. installer/lib/install-existing.sh',
             '. installer/lib/machine-inspection.sh',
             self::POOR_MACHINE,
             "write_requirement_result \"\$1\" '{}' version \"\$({$check})\"",

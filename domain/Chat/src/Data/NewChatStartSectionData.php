@@ -9,10 +9,17 @@ use App\Engine\Data\PageComponentData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The component that supplies extra controls for starting a chat.
+ * The component that starts a chat in a folder on the user's machine.
  */
 #[TypeScript]
 class NewChatStartSectionData extends JournalData
 {
-    public function __construct(public readonly PageComponentData $component) {}
+    /**
+     * @param  PageComponentData  $component
+     * @param  bool  $isConnecting  whether the address goes on with a chat that waits for the user's terminal
+     */
+    public function __construct(
+        public readonly PageComponentData $component,
+        public readonly bool $isConnecting,
+    ) {}
 }

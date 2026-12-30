@@ -358,6 +358,24 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame(['', 'yes', ''], $signs->pluck('questionEnded')->all(), $result->errorOutput());
     }
 
+    public function test_an_answer_with_the_question_about_newer_files_leaves_it_for_the_display(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, 'codex');
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
+        File::put("{$folder}/headers", "HTTP/1.1 204\r\nJournal-Asks-Updates: yes\r\n");
+
+        $result = Process::env([
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+            'JOURNAL_DISPLAY_ASKS_UPDATES' => 'yes',
+            'JOURNAL_DISPLAY_TELLS_QUESTION' => 'yes',
+        ])->run(['sh', '-c', 'cd "$1/bundle"; . "$1/functions.sh"; take_update_question "$1/headers"; '
+            .'tells_update_question && echo tells', "{$folder}/bundle/wait-for-work.sh", $folder]);
+
+        $this->assertSame("tells\n", $result->output(), $result->errorOutput());
+        $this->assertFileExists("{$folder}/display/ask-updates");
+    }
+
     public function test_a_missing_signal_returns_to_polling_without_disconnecting(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);

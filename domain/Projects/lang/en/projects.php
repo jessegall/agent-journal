@@ -161,10 +161,7 @@ return [
     'choices.copy.unavailable' => 'Only for a project with Git',
     'choices.folder.busy' => 'Another agent is working here',
     'choices.folder.line' => 'Work directly in the project\'s files',
-    'choices.local_start.connecting_title' => 'Connecting a project on your machine',
-    'choices.local_start_hint' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
     'choices.local_start_label' => 'On your machine',
-    'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
     'choices.unready_line' => 'Files not ready · Open project for details',
 

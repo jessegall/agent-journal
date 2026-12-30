@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -377,24 +377,20 @@ readonly digest: string,
 };
 export type LocalChatStartData = {
 words: {
-title: string,
-command: string,
 waiting: string,
 expires: string,
 endedTitle: string,
 endedText: string,
-cancel: string,
 },
-readonly option: CreationOptionData | null,
+readonly canConnect: boolean,
 readonly createHref: string,
 readonly connectingHref: string,
-readonly isConnecting: boolean,
 readonly command: string | null,
 readonly expiresAt: string | null,
 readonly renewal: PageActionData | null,
-readonly cancelHref: string,
 readonly startedChatHref: string | null,
 readonly component: PageComponentData,
+readonly isConnecting: boolean,
 };
 export type LocalProjectDialog = {
 linkCommand: LinkCommandData,

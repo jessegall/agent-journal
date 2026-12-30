@@ -51,6 +51,7 @@ use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
+use Domain\Chat\Commands\OpenChatInWaitingPage\OpenChatInWaitingPageCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
@@ -200,6 +201,7 @@ use Override;
     ],
     commands: [
         CreateChatCommand::class,
+        OpenChatInWaitingPageCommand::class,
         PinChatCommand::class,
         LetAgentsReadOutsideCommand::class,
         NotifyWhenBehindCommand::class,

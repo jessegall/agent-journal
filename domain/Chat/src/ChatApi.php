@@ -14,6 +14,7 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\OpenChatInWaitingPage\OpenChatInWaitingPageCommand;
 use Domain\Chat\Commands\RemoveDeletedRecordMarks\RemoveDeletedRecordMarksCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ShowRecordCards\ShowRecordCardsCommand;
@@ -160,5 +161,14 @@ final readonly class ChatApi implements Contracts\ChatApi
         $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
 
         $this->commands->dispatch(new RemoveDeletedRecordMarksCommand($references));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openInWaitingPage(string $actorId, string $projectId, string $inboxId): bool
+    {
+        return $this->commands->dispatch(new OpenChatInWaitingPageCommand($actorId, $projectId, $inboxId));
     }
 }

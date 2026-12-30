@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use Illuminate\Process\ProcessResult;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -62,6 +64,35 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame("ended\n", $result->output());
+    }
+
+    public function test_the_display_tells_that_it_shows_the_question_and_asks_it_once(): void
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+        $lib = "{$folder}/lib";
+        $source = base_path('domain/Terminals/resources/terminal/lib');
+
+        File::ensureDirectoryExists($lib);
+        File::put("{$lib}/digest.sh", '');
+        File::put("{$lib}/signed-request.sh", "send_signed_lines() { cat >> \"\$TOLD\"; }\n");
+        File::put("{$lib}/functions.sh", Str::beforeLast(File::get("{$source}/terminal-display.sh"), 'main "$@"'));
+        File::copy("{$source}/switch-key.sh", "{$lib}/switch-key.sh");
+        File::copy("{$source}/start-screens.sh", "{$lib}/start-screens.sh");
+        File::put("{$folder}/origin", "http://journal.test\n");
+        File::put("{$folder}/ask-updates", '');
+
+        // The screen stands while a second request comes in.
+        $script = '. "$1/lib/functions.sh"; show_in_place() { echo screen; : > "$1/ask-updates"; }; '
+            .'ask_about_updates "$1"; wait; ask_about_updates "$1"';
+
+        $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'TOLD' => "{$folder}/told"])
+            ->run(['sh', '-c', $script, "{$lib}/terminal-display.sh", $folder]);
+
+        $this->assertSame("screen\n", $result->output(), $result->errorOutput());
+        $this->assertEqualsCanonicalizing(
+            ['header = "Journal-Update-Question: shown"', 'header = "Journal-Update-Question: closed"'],
+            explode("\n", trim(File::get("{$folder}/told"))),
+        );
     }
 
     /**

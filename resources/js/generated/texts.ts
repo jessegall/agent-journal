@@ -426,8 +426,6 @@ export const texts = {
     "chat.frontend.menu.chat_switcher.new_chat": "New chat",
     "chat.frontend.menu.chat_switcher.new_chat_named": "New chat “:words”",
     "chat.frontend.menu.chat_switcher.none": "No matching chats",
-    "chat.frontend.new_chat.elsewhere": "Docker or another machine",
-    "chat.frontend.new_chat.elsewhere_line": "Write your first message here",
     "chat.frontend.new_chat.in_folder": "Go to your project's folder in your terminal and paste this",
     "chat.frontend.new_chat.new_project": "New project",
     "chat.frontend.new_chat.no_account": "Add an account to start a chat",

@@ -13,8 +13,6 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
-use App\Enums\Icon;
-use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
 use App\Http\Support\NetworkVisit;
 use Carbon\CarbonImmutable;
@@ -42,7 +40,7 @@ final readonly class LocalChatStart
     ) {}
 
     /**
-     * The choice for a new local folder and the current connection status.
+     * The command that links a new local folder, and how far it is.
      */
     public function section(Request $request): LocalChatStartData
     {
@@ -59,28 +57,14 @@ final readonly class LocalChatStart
         $connectingHref = route('chats.new', $query, absolute: false);
 
         return LocalChatStartData::from([
-            'option' => Option::when(! $this->visit->isFromNetwork(), self::option(...)),
+            'canConnect' => ! $this->visit->isFromNetwork(),
             'createHref' => route('setup.connect.local.store'),
             'connectingHref' => $connectingHref,
             'isConnecting' => $request->boolean('connecting'),
             'command' => $command,
             'expiresAt' => $expiresAt,
             'renewal' => $renewal,
-            'cancelHref' => route('setup.connect.local.destroy'),
             'startedChatHref' => $project->flatMap($this->startedChatHref(...)),
-        ]);
-    }
-
-    /**
-     * The item that starts a chat in a folder on the user's machine.
-     */
-    private static function option(): CreationOptionData
-    {
-        return CreationOptionData::from([
-            'value' => 'local-start',
-            'label' => __('projects.choices.local_start_label'),
-            'note' => __('projects.choices.local_start_line'),
-            'icon' => Icon::Laptop,
         ]);
     }
 

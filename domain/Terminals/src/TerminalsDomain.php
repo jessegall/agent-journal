@@ -42,6 +42,7 @@ use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Commands\RecordRemadeCopy\RecordRemadeCopyCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
+use Domain\Terminals\Commands\RecordTerminalUpdateQuestion\RecordTerminalUpdateQuestionCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RefuseMachineMove\RefuseMachineMoveCommand;
 use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
@@ -140,6 +141,7 @@ use Override;
         RecordRemadeCopyCommand::class,
         RecordTypedSettingsCommand::class,
         RecordTerminalUpdateCommand::class,
+        RecordTerminalUpdateQuestionCommand::class,
         RecordFailedRestartCommand::class,
         AskAboutTerminalUpdatesCommand::class,
         ChooseAgentSettingsCommand::class,

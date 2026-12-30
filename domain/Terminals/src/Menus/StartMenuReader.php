@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -50,7 +50,7 @@ final readonly class StartMenuReader
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
         $present = $this->present->forActor($project->actorId);
-        $all = array_values($this->providers->all());
+        $all = $this->providers->all();
         $usable = $present === [] ? $all : $present;
         $installed = $selection->installedDrivers();
         $providers = self::installedOf($usable, $installed) ?: self::installedOf($all, $installed) ?: $usable;

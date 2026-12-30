@@ -594,6 +594,7 @@ readonly command: string | null,
 readonly action: PageActionData | null,
 readonly detail: string | null,
 readonly refusal: PageActionData | null,
+readonly isBusy: boolean,
 };
 export type ChatNoticeData = {
 readonly text: string,
@@ -601,6 +602,7 @@ readonly detail: string | null,
 readonly command: string | null,
 readonly action: PageActionData | null,
 readonly refusal: PageActionData | null,
+readonly isBusy: boolean,
 };
 export type ChatPageLayout = {
 wordsOffers: WordsOfferData[],
@@ -1311,6 +1313,10 @@ readonly line: string | null,
 readonly mark: DriverMarkData | null,
 readonly note: string | null,
 };
+export type NewChatElsewhereData = {
+readonly label: string,
+readonly line: string,
+};
 export type NewChatEntryData = {
 readonly label: string,
 readonly icon: Icon,
@@ -1324,6 +1330,7 @@ readonly start: NewChatStartData,
 readonly entries: NewChatEntryData[],
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+readonly elsewhere: NewChatElsewhereData,
 readonly asksWhere: boolean,
 readonly terminals: NewChatTerminalData[],
 readonly offersLink: boolean,
@@ -1344,6 +1351,7 @@ readonly project: string | null,
 };
 export type NewChatStartSectionData = {
 readonly component: PageComponentData,
+readonly isConnecting: boolean,
 };
 export type NewChatTerminalData = {
 readonly key: string,
