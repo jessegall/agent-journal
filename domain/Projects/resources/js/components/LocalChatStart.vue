@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
@@ -15,6 +15,9 @@ import type { LocalChatStartData } from "@generated/types/projects";
 
 const props = defineProps<{
     section: LocalChatStartData;
+    /** Asks for the command as it appears, without the menu that offers it. */
+    atOnce?: boolean;
+    line?: string;
 }>();
 
 defineSlots<{
@@ -44,6 +47,15 @@ watch(
     { immediate: true },
 );
 
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    if (!props.atOnce) return;
+
+    if (props.section.command || props.section.renewal) isAwaitingChat.value = true;
+    else if (props.section.option) connect();
+});
+
 // ----------[ Methods ]----------
 
 function isConnecting(): boolean {
@@ -72,10 +84,12 @@ function readAgain(): void {
     <slot :option="section.option ?? undefined" :choose="connect" />
     <template v-if="showsPanel">
         <div class="flex flex-col gap-4" data-new-chat-connecting>
-            <h2 class="m-0 text-body font-medium text-text">{{ section.words.title }}</h2>
+            <template v-if="!atOnce">
+                <h2 class="m-0 text-body font-medium text-text">{{ section.words.title }}</h2>
+            </template>
             <template v-if="section.command && section.expiresAt">
                 <WaitingCommand
-                    :line="section.words.command"
+                    :line="line ?? section.words.command"
                     :command="section.command"
                     :waiting-label="section.words.waiting"
                     :expires-label="section.words.expires"

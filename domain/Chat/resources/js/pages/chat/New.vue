@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, ref, watch } from "vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -13,10 +13,12 @@ import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
 import NewChatRepository from "./partials/NewChatRepository.vue";
+import NewChatTerminal from "./partials/NewChatTerminal.vue";
+import NewChatWhere from "./partials/NewChatWhere.vue";
 
 /**
- * A new chat: one field for its first message, with where it works and what it runs on inside it. It opens with what your
- * newest chat used, so you can write and send at once.
+ * A new chat: first where it works, your own terminal or elsewhere. Elsewhere is one field for its first message, with
+ * where it works and what it runs on inside it; it opens with what your newest chat used.
  */
 
 // ----------[ Setup ]----------
@@ -42,6 +44,20 @@ const CHAT_FIELDS = defineComponent({
 const dialog = useDialog();
 const chat = useNewChat(() => ({ ...props.form, ...props.projectOptions, machines: props.machineOptions }));
 const { values, account, project, repository, refusal, isAwaitingProject } = chat;
+
+// ----------[ State ]----------
+
+const isDrafted = values.body !== "" || values.files.length > 0;
+const where = ref<"asked" | "terminal" | "box">(props.form.asksWhere && !isDrafted ? "asked" : "box");
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => values.files.length,
+    (count) => {
+        if (count > 0) where.value = "box";
+    },
+);
 
 // ----------[ Computed ]----------
 
@@ -80,7 +96,28 @@ function addAccount(): void {
             class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
             data-new-chat-page
         >
-            <component :is="startFields" :section="startSection">
+            <template v-if="where === 'asked'">
+                <NewChatWhere
+                    :terminals="form.terminals"
+                    @terminal="where = 'terminal'"
+                    @elsewhere="where = 'box'"
+                />
+            </template>
+            <template v-if="where === 'terminal'">
+                <NewChatTerminal
+                    :projects="projectOptions.projects"
+                    :terminals="form.terminals"
+                    :chosen="values.project"
+                    @choose="chat.chooseProject"
+                    @adding="isAwaitingProject = true"
+                    @elsewhere="where = 'box'"
+                >
+                    <template #link="{ line: linkLine }">
+                        <component :is="startFields" :section="startSection" at-once :line="linkLine" />
+                    </template>
+                </NewChatTerminal>
+            </template>
+            <component :is="startFields" v-if="where === 'box'" :section="startSection">
                 <template #default="{ option, choose }">
                     <NewChatComposer
                         v-model:body="values.body"

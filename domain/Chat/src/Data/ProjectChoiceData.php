@@ -23,6 +23,8 @@ final class ProjectChoiceData extends JournalData
      * @param  CreationOptionData  $option
      * @param  Option<string>  $startCommand  the line that starts the work from a terminal in its folder on the user's
      *                                        machine; none for a project it starts in here
+     * @param  Option<string>  $terminalCommand  the line that opens the journal in its folder on the user's machine; none
+     *                                           for a project without such a folder
      * @param  list<CreationOptionData>  $folders  the folders an agent can work in, each with its line or why it is taken
      * @param  Option<string>  $createHref  where a name alone makes a project this way; none for any other choice
      * @param  Option<int>  $nameLimit  the most characters that name holds; none for any other choice
@@ -36,6 +38,7 @@ final class ProjectChoiceData extends JournalData
         public readonly Option $createHref = new None(),
         public readonly Option $nameLimit = new None(),
         public readonly Option $menu = new None(),
+        public readonly Option $terminalCommand = new None(),
     ) {}
 
     /**
@@ -43,11 +46,15 @@ final class ProjectChoiceData extends JournalData
      *
      * @param  CreationOptionData  $option
      * @param  list<CreationOptionData>  $folders
+     * @param  Option<string>  $terminalCommand
      * @return self
      */
-    public static function withFolders(CreationOptionData $option, array $folders): self
-    {
-        return new self($option, new None(), $folders);
+    public static function withFolders(
+        CreationOptionData $option,
+        array $folders,
+        Option $terminalCommand = new None(),
+    ): self {
+        return new self($option, new None(), $folders, terminalCommand: $terminalCommand);
     }
 
     /**
@@ -75,6 +82,6 @@ final class ProjectChoiceData extends JournalData
      */
     public static function withStartCommand(CreationOptionData $option, string $startCommand): self
     {
-        return new self($option, new Some($startCommand));
+        return new self($option, new Some($startCommand), terminalCommand: new Some($startCommand));
     }
 }

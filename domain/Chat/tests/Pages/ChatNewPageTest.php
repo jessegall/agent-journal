@@ -41,6 +41,17 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.name', null));
     }
 
+    public function test_it_asks_where_the_chat_works_only_when_the_address_names_nothing(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.asksWhere', true));
+
+        $this->get('/chats/new?name=Garden')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.asksWhere', false));
+    }
+
     public function test_a_terminals_local_account_is_not_offered_for_a_chat_that_runs_on_the_server(): void
     {
         $this->actor();

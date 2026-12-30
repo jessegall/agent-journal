@@ -1324,6 +1324,8 @@ readonly start: NewChatStartData,
 readonly entries: NewChatEntryData[],
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+readonly asksWhere: boolean,
+readonly terminals: NewChatTerminalData[],
 };
 export type NewChatMenuActionData = {
 readonly href: string,
@@ -1341,6 +1343,11 @@ readonly project: string | null,
 };
 export type NewChatStartSectionData = {
 readonly component: PageComponentData,
+};
+export type NewChatTerminalData = {
+readonly key: string,
+readonly label: string,
+readonly mark: DriverMarkData,
 };
 export type OpenChatData = {
 readonly key: string,
@@ -1408,6 +1415,7 @@ readonly folders: CreationOptionData[],
 readonly createHref: string | null,
 readonly nameLimit: number | null,
 readonly menu: MenuReferenceData | null,
+readonly terminalCommand: string | null,
 };
 export type ProjectLocationData = {
 readonly value: string,

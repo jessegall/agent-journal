@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
@@ -205,7 +206,10 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $folder = $isFolderOffered ? self::folderOption() : self::takenFolderOption();
 
-        return ProjectChoiceData::withFolders($option, [$folder, self::copyOptionOf($isCopyOffered)]);
+        $folders = [$folder, self::copyOptionOf($isCopyOffered)];
+        $terminalCommand = $project->linkedFolder()->map(self::startCommandIn(...));
+
+        return ProjectChoiceData::withFolders($option, $folders, $terminalCommand);
     }
 
     /**
@@ -258,11 +262,11 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $folder = $project->linkedFolder()->get();
         $option = self::optionOf($project, ProjectSource::from($project)->line(), false, Icon::Laptop);
 
-        if ($project->getLink()->allowsAgents()) {
-            return ProjectChoiceData::withFolders($option, [self::folderOption()]);
-        }
-
         $startCommand = self::startCommandIn($folder);
+
+        if ($project->getLink()->allowsAgents()) {
+            return ProjectChoiceData::withFolders($option, [self::folderOption()], new Some($startCommand));
+        }
 
         return ProjectChoiceData::withStartCommand($option, $startCommand);
     }

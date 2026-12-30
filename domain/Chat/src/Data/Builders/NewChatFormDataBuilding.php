@@ -101,6 +101,28 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the asks where set.
+     *
+     * @param  bool  $asksWhere
+     * @return self
+     */
+    public function asksWhere(bool $asksWhere): self
+    {
+        return $this->with('asksWhere', $asksWhere);
+    }
+
+    /**
+     * The builder with the terminals set.
+     *
+     * @param  array<mixed>  $terminals
+     * @return self
+     */
+    public function terminals(array $terminals): self
+    {
+        return $this->with('terminals', $terminals);
+    }
+
+    /**
      * The NewChatFormData of the values set; refused while a required value is missing.
      *
      * @return NewChatFormData

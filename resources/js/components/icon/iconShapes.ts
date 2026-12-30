@@ -120,6 +120,7 @@ export const SHAPES = {
     toolbox: '<rect x="2" y="5" width="12" height="8.5" rx="1.5"/><path d="M5.5 5V3.5h5V5M2 8.5h12"/>',
     layers: '<path d="M8 2 14 5 8 8 2 5z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>',
     folder: '<path d="M2 4.2h4l1.2 1.5H14v7H2z"/>',
+    box: '<path d="M8 2 13.5 5v6L8 14l-5.5-3V5ZM2.5 5 8 8l5.5-3M8 8v6"/>',
     laptop: '<rect x="3" y="3.5" width="10" height="7" rx="1"/><path d="M1.5 12.5h13"/>',
     branch: '<path d="M3.2 3.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M3.2 12.4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M9.6 5.2a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M4.8 5.2v5.6M11.2 6.8c0 2.2-2.2 2.6-6.4 2.8"/>',
     dash: '<path d="M4.5 8h7"/>',

@@ -554,7 +554,7 @@ return [
     'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
     'refused.invalid_profile' => 'The plugin file has an invalid profile: :key.',
     'refused.invalid_setting' => 'The plugin file has an invalid setting: :key.',
-    'refused.copy_elsewhere' => 'This tool reads your copy, which is not on the server.',
+    'refused.copy_elsewhere' => 'This tool reads your copy, which is not in Docker.',
     'refused.invalid_tool' => 'The plugin file has an invalid tool: :id.',
     'refused.missing_file' => 'The plugin names :path, but that file is missing.',
     'refused.named_file' => ':path cannot be read: it is not in the copy the last check read, is too large, or may hold keys.',

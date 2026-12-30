@@ -74,6 +74,14 @@ abstract readonly class ProviderModels
     abstract public function everyday(): DriverModel;
 
     /**
+     * The model a new chat in a terminal starts on when none is chosen.
+     */
+    public function terminalStart(): DriverModel
+    {
+        return $this->all()[0];
+    }
+
+    /**
      * The least the provider's agent may think.
      */
     abstract public function lowestEffort(): DriverEffort;
@@ -141,6 +149,14 @@ abstract readonly class ProviderModels
     final public function defaultEffortKey(): string
     {
         return $this->defaultEffort()->key();
+    }
+
+    /**
+     * The name of the model a new chat in a terminal starts on when none is chosen.
+     */
+    final public function terminalStartKey(): string
+    {
+        return $this->terminalStart()->key();
     }
 
     /**

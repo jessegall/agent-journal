@@ -210,7 +210,7 @@ final readonly class StartOptions
         return StartSelection::builder()
             ->driver($this->provider->key())
             ->account(self::offeredOrFirst($accounts, $this->given->account))
-            ->model(self::offeredOrFirst($models, $this->given->model))
+            ->model(self::offeredOr($models, $this->provider->models()->terminalStartKey(), $this->given->model))
             ->effort(self::offeredOr($efforts, $this->provider->models()->defaultEffortKey(), $this->given->effort))
             ->wake($this->deliveryMethod()->value)
             ->tabChoices($this->given->tabChoices)

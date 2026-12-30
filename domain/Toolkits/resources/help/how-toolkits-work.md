@@ -28,4 +28,4 @@ Copy a toolkit, or add a tool with a few lines of a Dockerfile. Then build the i
 Nothing breaks. Agents keep using the last version of the image that worked. Open the image to read the build output, change it and build again.
 
 > [!NOTE]
-> Toolkits are for agents on the server. An agent on your own machine uses the programs you have there.
+> Toolkits are for agents in Docker. An agent on your own machine uses the programs you have there.

@@ -27,6 +27,8 @@ final class NewChatFormData extends JournalData
      * @param  list<NewChatEntryData>  $entries  other ways to start a chat, of other domains
      * @param  DialogReferenceData  $accountDialog  the dialog that adds an account
      * @param  string  $sendHref
+     * @param  list<NewChatTerminalData>  $terminals  the programs a chat can start with in the user's own terminal
+     * @param  bool  $asksWhere  whether the page first asks where the chat works, as its address names nothing
      */
     public function __construct(
         public readonly Option $name,
@@ -39,5 +41,8 @@ final class NewChatFormData extends JournalData
         public readonly array $entries,
         public readonly DialogReferenceData $accountDialog,
         public readonly string $sendHref,
+        public readonly bool $asksWhere = false,
+        #[DataCollectionOf(NewChatTerminalData::class)]
+        public readonly array $terminals = [],
     ) {}
 }

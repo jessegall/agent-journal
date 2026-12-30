@@ -18,7 +18,7 @@ Under **Access**, a profile says what its agents may use and change. An empty li
 
 ## Addresses
 
-An agent on the server can only reach websites. Does it need another address, such as SSH on a machine of yours? Add that address with its port.
+An agent in Docker can only reach websites. Does it need another address, such as SSH on a machine of yours? Add that address with its port.
 
 An agent can also ask for one. You then get a card in the chat with **Allow** and **Deny**. If you turn on **Open addresses without asking**, it doesn't need to ask.
 

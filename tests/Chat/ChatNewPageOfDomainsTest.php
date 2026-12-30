@@ -28,7 +28,7 @@ use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Tests\Support\SeedsLinks;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Collection;
@@ -41,9 +41,9 @@ use Tests\Support\WritesUpdaterReports;
 #[TestSubject(ChatNewPage::class)]
 final class ChatNewPageOfDomainsTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
     use SeedsAccounts;
     use SeedsInbox;
-    use SeedsLinks;
     use SeedsStorage;
     use WritesUpdaterReports;
 
@@ -64,6 +64,42 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('form.choices.0.start', null)
             ->where('layout.currentKey', ChatTabData::NEW_CHAT)
             ->has('layout.tabs', 1));
+    }
+
+    public function test_without_a_project_on_a_machine_the_page_asks_and_offers_to_link_a_folder(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.asksWhere', true)
+            ->where('projectOptions.projects', fn (Collection $projects): bool => $projects
+                ->whereNotNull('terminalCommand')
+                ->isEmpty())
+            ->where('startSection.option.value', 'local-start'));
+    }
+
+    public function test_a_project_whose_folder_lets_agents_work_has_its_terminal_command(): void
+    {
+        $this->projectWithFolderAgents($this->actor());
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('projectOptions.projects.0.startCommand', null)
+            ->where('projectOptions.projects.0.terminalCommand', fn (string $command): bool => str_ends_with(
+                $command,
+                '&& journal',
+            )));
+    }
+
+    public function test_over_the_home_network_without_a_linked_project_the_message_box_opens_at_once(): void
+    {
+        $this->actor();
+
+        $this->openHomeNetworkAt('https://journal.local');
+
+        $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.asksWhere', false));
     }
 
     public function test_a_project_offers_its_folder_or_a_separate_copy_each_with_its_line(): void

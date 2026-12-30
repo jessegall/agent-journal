@@ -7,7 +7,7 @@ The agents that work for you, each with its own name, memory and work.
 
 ## Where an agent runs
 
-- **On the server.** It uses the programs on the server, and can access your machine only if you give it a folder there.
+- **In Docker.** It uses the programs in Docker, and can access your machine only if you give it a folder there.
 - **On your own machine**, in a terminal. It works in the folder you started it in.
 
 ## Subagents

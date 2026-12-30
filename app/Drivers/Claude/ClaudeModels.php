@@ -117,6 +117,15 @@ final readonly class ClaudeModels extends ProviderModels
      * {@inheritDoc}
      */
     #[Override]
+    public function terminalStart(): DriverModel
+    {
+        return $this->strong();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;

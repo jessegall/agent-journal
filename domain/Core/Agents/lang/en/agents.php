@@ -104,8 +104,8 @@ return [
 
     // ----------[ Facts ]----------
 
-    'facts.container' => 'Server',
-    'facts.container_hint' => 'Runs on the server',
+    'facts.container' => 'Docker',
+    'facts.container_hint' => 'Runs in Docker',
     'facts.local' => 'Your machine',
     'facts.local_hint' => 'Runs on your machine',
     'facts.native' => 'Runs inside its main agent',
@@ -114,7 +114,7 @@ return [
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
-    'filters.list.label.journal' => 'Server',
+    'filters.list.label.journal' => 'Docker',
     'filters.list.label.terminal' => 'Your machine',
 
     // ----------[ From Agent ]----------
@@ -270,11 +270,11 @@ return [
     'pages.copies.title' => 'Copies',
     'pages.copies.total' => ':size total',
     'pages.setups.accounts.another_label' => 'Connect another account',
-    'pages.setups.accounts.build_connected_layout.line' => 'Agents on the server use this account',
+    'pages.setups.accounts.build_connected_layout.line' => 'Agents in Docker use this account',
     'pages.setups.accounts.build_connected_layout.title' => 'Account connected',
     'pages.setups.accounts.connected_state' => 'Signed in',
     'pages.setups.accounts.continue_label' => 'Continue',
-    'pages.setups.accounts.line' => 'Optional · Agents can run on the server while your machine is off',
+    'pages.setups.accounts.line' => 'Optional · Agents can run in Docker while your machine is off',
     'pages.setups.accounts.skip_label' => 'Skip for now',
     'pages.setups.accounts.title' => 'Connect an account',
 

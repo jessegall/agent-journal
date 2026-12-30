@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Journal;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
@@ -18,6 +20,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
+use App\Http\Support\NetworkVisit;
 use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\ChatLayoutData;
@@ -28,6 +31,7 @@ use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatProjectsData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\NewChatStartSectionData;
+use Domain\Chat\Data\NewChatTerminalData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
@@ -88,6 +92,12 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
+
+    #[Hidden, FromContainer(AccountProviderRegistry::class)]
+    public AccountProviderRegistry $providers;
+
+    #[Hidden, FromContainer(NetworkVisit::class)]
+    public NetworkVisit $visit;
 
     /**
      * The chats you have open, with the new one as the last tab.
@@ -278,7 +288,43 @@ final class ChatNewPage extends PageObject implements Screen
             ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
+            ->asksWhere($this->asksWhere($projects))
+            ->terminals($this->terminals())
             ->build();
+    }
+
+    /**
+     * Whether the page first asks where the chat works: not for an address that names something, and not where no command
+     * can be given, over the home network without a project on a machine.
+     *
+     * @param  list<ProjectChoiceData>  $projects
+     * @return bool
+     */
+    private function asksWhere(array $projects): bool
+    {
+        if (! $this->request->isBare()) {
+            return false;
+        }
+
+        return ! $this->visit->isFromNetwork() || array_any($projects, self::hasTerminalCommand(...));
+    }
+
+    /**
+     * Whether the project can be started from a terminal.
+     */
+    private static function hasTerminalCommand(ProjectChoiceData $choice): bool
+    {
+        return $choice->terminalCommand->isDefined();
+    }
+
+    /**
+     * The programs a chat can start with in the user's own terminal.
+     *
+     * @return list<NewChatTerminalData>
+     */
+    private function terminals(): array
+    {
+        return array_map(NewChatTerminalData::ofProvider(...), array_values($this->providers->all()));
     }
 
     /**

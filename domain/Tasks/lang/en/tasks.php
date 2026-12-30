@@ -324,7 +324,7 @@ return [
     'refused.check_needs_automations' => 'Your profile does not let you set up automations, so it runs no check.',
     'refused.check_needs_chat' => 'Nothing was blocked: you share no chat where your user could approve the check.',
     'refused.check_needs_project' => 'Give the task a project: a check runs in it.',
-    'refused.check_on_server_only' => 'A check runs only in a project on the server. Wait for something else.',
+    'refused.check_on_server_only' => 'A check runs only in a project in Docker. Wait for something else.',
     'refused.ended' => 'Task :number is done and cannot be changed to :status.',
     'refused.given_from_above' => 'Task :number was assigned to you, so you cannot reassign or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is assigned to :holder.',

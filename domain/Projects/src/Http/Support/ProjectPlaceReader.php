@@ -72,9 +72,9 @@ final readonly class ProjectPlaceReader
         $link = Option::fromValue($project->link)->filter(static fn (ProjectLink $link): bool => $link->isLinked());
 
         $places = [
-            ...$link->map($this->computerOf($project, ?)),
             $storage->map(self::serverOf($project, ?))
                 ->getOrCall(static fn (): ProjectPlaceData => self::emptyServerOf($project)),
+            ...$link->map($this->computerOf($project, ?)),
             ...$project->remoteAddress()->map($this->repositoryAt(...)),
         ];
 

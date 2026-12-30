@@ -130,15 +130,15 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->where('sections.hasWatchedComputer', true)
             ->where('sections.notices.0.tone', StateTone::Warn->value)
             ->where('sections.notices.0.text', __('projects.page.notices.agents_wait'))
-            ->where('sections.files.places.0.state.label', __('projects.page.places.not_connected'))
-            ->where('sections.files.places.0.moves.line', __('projects.page.places.never_sent'))
-            ->where('sections.files.places.0.moves.actions', fn (Collection $moves): bool => $moves->pluck(
+            ->where('sections.files.places.1.state.label', __('projects.page.places.not_connected'))
+            ->where('sections.files.places.1.moves.line', __('projects.page.places.never_sent'))
+            ->where('sections.files.places.1.moves.actions', fn (Collection $moves): bool => $moves->pluck(
                 'label',
             )->all() === [__('projects.send_files_dialog.open')])
-            ->where('sections.files.places.0.actions', fn (Collection $actions): bool => $actions->pluck(
+            ->where('sections.files.places.1.actions', fn (Collection $actions): bool => $actions->pluck(
                 'label',
             )->all() === [__('projects.actions.keep_files'), __('projects.actions.stop_agents')])
-            ->where('sections.files.places.1.isEmpty', true)
+            ->where('sections.files.places.0.isEmpty', true)
             ->where('sections.agents.rows.0.text', $agent->name())
             ->where('sections.removal.rows.0.actions.0.label', __('projects.actions.unlink_folder')));
 
@@ -147,7 +147,7 @@ final class ProjectPageReaderTest extends EngineTestCase
         $this->showsSections($project, fn (AssertableInertia $page) => $page
             ->where('sections.state.label', __('projects.page.state.ready'))
             ->where('sections.notices', [])
-            ->where('sections.files.places.0.state.label', __('projects.page.places.connected')));
+            ->where('sections.files.places.1.state.label', __('projects.page.places.connected')));
     }
 
     public function test_a_linked_project_with_a_repository_can_be_cloned_until_that_goes_on(): void
@@ -159,12 +159,12 @@ final class ProjectPageReaderTest extends EngineTestCase
         $this->agentsDocker();
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
-            ->where('sections.files.places.1.key', ProjectPlaceData::SERVER)
-            ->where('sections.files.places.1.isEmpty', true)
-            ->where('sections.files.places.1.note', __('projects.page.places.no_server_files_clone'))
-            ->where('sections.files.places.1.actions.0.label', __('projects.actions.clone'))
+            ->where('sections.files.places.0.key', ProjectPlaceData::SERVER)
+            ->where('sections.files.places.0.isEmpty', true)
+            ->where('sections.files.places.0.note', __('projects.page.places.no_server_files_clone'))
+            ->where('sections.files.places.0.actions.0.label', __('projects.actions.clone'))
             ->where(
-                'sections.files.places.1.actions.0.dialog.key',
+                'sections.files.places.0.actions.0.dialog.key',
                 DialogReferenceData::to(CloneRepositoryDialog::class)->key,
             ));
 
@@ -175,8 +175,8 @@ final class ProjectPageReaderTest extends EngineTestCase
         $this->dispatch(new CloneProjectRepositoryCommand($project->id, $data));
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
-            ->where('sections.files.places.1.state.label', __('projects.page.places.cloning'))
-            ->where('sections.files.places.1.actions', []));
+            ->where('sections.files.places.0.state.label', __('projects.page.places.cloning'))
+            ->where('sections.files.places.0.actions', []));
     }
 
     #[WritesRecords('a transfer that ended, which only the machine of the user reports')]
@@ -196,8 +196,8 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->save();
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
-            ->where('sections.files.places.0.moves.line', str_contains(?, '1 file'))
-            ->has('sections.files.places.0.moves.actions', 2)
+            ->where('sections.files.places.1.moves.line', str_contains(?, '1 file'))
+            ->has('sections.files.places.1.moves.actions', 2)
             ->where('sections.moments.0.text', trans_choice('projects.page.moments.sent', 1))
             ->where('sections.moments.1.text', __('projects.page.moments.added')));
     }

@@ -28,6 +28,14 @@ final class NewChatRequest extends ChatRequest
     }
 
     /**
+     * Whether the address names nothing, such as a project or a name.
+     */
+    public function isBare(): bool
+    {
+        return $this->query->count() === 0;
+    }
+
+    /**
      * The name the address gives the chat; none when it gives none.
      *
      * @return Option<string>

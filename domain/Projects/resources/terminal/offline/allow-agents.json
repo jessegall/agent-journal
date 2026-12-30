@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Let agents on your server work in this folder?"
+                "Let agents in Docker work in this folder?"
             ],
             "look": "plain"
         },

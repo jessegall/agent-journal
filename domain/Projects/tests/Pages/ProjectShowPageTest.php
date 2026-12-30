@@ -385,9 +385,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->linkProject($project);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('sections.files.places.0.command.label', __('projects.reader_open_line'))
-            ->where('sections.files.places.0.command.value', 'journal')
-            ->where('sections.files.places.0.command.isCopyable', true));
+            ->where('sections.files.places.1.command.label', __('projects.reader_open_line'))
+            ->where('sections.files.places.1.command.value', 'journal')
+            ->where('sections.files.places.1.command.isCopyable', true));
     }
 
     public function test_a_linked_project_offers_sending_and_getting_files_whose_dialog_reads_the_newest_transfer(): void

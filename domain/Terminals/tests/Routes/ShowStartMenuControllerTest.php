@@ -62,6 +62,17 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
+    public function test_a_new_chat_starts_on_the_drivers_terminal_model_unless_one_was_chosen(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $fresh = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=claude')->assertOk();
+        $chosen = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=claude&model=sonnet')->assertOk();
+
+        $this->assertSame(['opus', 'medium'], [$fresh->json('values.model'), $fresh->json('values.effort')]);
+        $this->assertSame('sonnet', $chosen->json('values.model'));
+    }
+
     public function test_the_accounts_are_read_once_for_the_rows_the_values_and_the_revision(): void
     {
         $key = $this->linkedFolderKey($this->actor());

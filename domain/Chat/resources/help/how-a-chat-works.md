@@ -12,7 +12,7 @@ Use **+** beside the chat tabs to find, open or start a chat. On a phone, tap th
 
 A new chat starts a new agent. It knows only what you write in your first message, and what it gets from its project and profile.
 
-You choose where it works: on the server, or in a terminal on your own machine. In a terminal you run one command in the folder of your project, and the chat opens by itself. Press C there to continue an earlier chat of the project. Options you add to the command, such as `--chrome`, are saved with the chat and used again next time.
+You choose where it works: in Docker, or in a terminal on your own machine. In a terminal you run one command in the folder of your project, and the chat opens by itself. Press C there to continue an earlier chat of the project. Options you add to the command, such as `--chrome`, are saved with the chat and used again next time.
 
 ## While an agent works
 

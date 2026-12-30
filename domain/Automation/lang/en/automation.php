@@ -51,7 +51,7 @@ return [
     'check.reason.exit_code' => 'Exit code :code',
     'check.reason.folder_missing' => 'Folder not found',
     'check.reason.not_executable' => 'Command not executable',
-    'check.reason.not_read_only' => 'Only server projects',
+    'check.reason.not_read_only' => 'Only Docker projects',
     'check.reason.secret_missing' => 'Secret not shared with this agent',
     'check.reason.secret_unsaved' => 'Save the automation to use a secret',
     'check.reason.timed_out' => 'Timed out',

@@ -75,7 +75,7 @@ return [
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
-    'actions.move' => 'Move to server',
+    'actions.move' => 'Move to Docker',
     'actions.moving' => 'Copying files · Switch to the copy when ready',
     'actions.reconnect' => 'Reconnect',
     'actions.reconnect_submit' => 'Reconnect',
@@ -194,7 +194,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Give agents a folder or a repository to work in, on your machine or on the server.',
+    'domain.description' => 'Give agents a folder or a repository to work in, on your machine or in Docker.',
     'domain.title' => 'Projects',
 
     // ----------[ Earlier Install ]----------
@@ -354,7 +354,7 @@ return [
     // ----------[ Menus ]----------
 
     'menus.allow_agents.after' => 'Agents can read and change all files and run commands · Only in this folder · First start may take a minute',
-    'menus.allow_agents.prompt' => 'Let agents on your server work in this folder?',
+    'menus.allow_agents.prompt' => 'Let agents in Docker work in this folder?',
     'menus.allow_agents.title' => 'Allow agents',
     'menus.choose_server.title' => 'Which journal?',
     'menus.confirm_get.consequence' => 'Replaces files in this folder · Previous files kept outside it',
@@ -426,12 +426,12 @@ return [
     'page.moments.copy' => ':name got a separate copy',
     'page.moments.copy_on_branch' => ':name got a separate copy, branch :branch',
     'page.moments.got' => '{0} Files sent to your machine|{1} 1 file sent to your machine|[2,*] :count files sent to your machine',
-    'page.moments.moved' => 'Files copied to the server',
+    'page.moments.moved' => 'Files copied to Docker',
     'page.moments.restored' => 'Files restored from a backup',
     'page.moments.sent' => '{0} Files sent from your machine|{1} 1 file sent from your machine|[2,*] :count files sent from your machine',
     'page.moments.started' => ':name started working here',
     'page.moments.title' => 'Activity',
-    'page.notices.agents_go_on' => 'File transfers are paused until the machine is back · Agents use the server files',
+    'page.notices.agents_go_on' => 'File transfers are paused until the machine is back · Agents use the files in Docker',
     'page.notices.agents_wait' => 'Agents are waiting for the machine',
     'page.notices.offline' => ':computer is not connected',
     'page.places.agents_work_here' => 'Agents work with these files.',
@@ -445,22 +445,22 @@ return [
     'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your machine is off.',
     'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your machine is off.',
     'page.places.not_connected' => 'Not connected',
-    'page.places.server' => 'This server',
+    'page.places.server' => 'Docker',
     'page.places.use' => 'Use these files',
     'page.removal.delete' => 'Delete this project',
-    'page.removal.files_lost' => 'Its files, separate copies and Docker data on this server are deleted. Backups and folders on your machine stay.',
+    'page.removal.files_lost' => 'Its files, separate copies and Docker data here are deleted. Backups and folders on your machine stay.',
     'page.removal.folder_stays' => 'Its agents stop working in it. The folder with your files stays where it is.',
     'page.removal.nothing_lost' => 'Nothing is lost: it has no files.',
     'page.removal.title' => 'Danger zone',
     'page.removal.unlink_line' => 'Your files stay where they are. Agents stop using this folder.',
     'page.state.computer_offline' => 'Machine not connected',
     'page.state.no_files' => 'No files yet',
-    'page.state.no_server_files' => 'No files on this server yet',
+    'page.state.no_server_files' => 'No files in Docker yet',
     'page.state.ready' => 'Ready',
     'page.ways.computer' => 'On your machine',
     'page.ways.computer_line' => 'Run a command in the project folder',
     'page.ways.empty' => 'Empty project',
-    'page.ways.empty_line' => 'Create an empty server folder',
+    'page.ways.empty_line' => 'Create an empty folder in Docker',
     'page.ways.folder' => 'In a folder on this server',
     'page.ways.folder_line' => 'Choose a folder for agents',
     'page.ways.title' => 'Add project files',
@@ -563,7 +563,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.agents_allowed' => 'Agents on the server work in this folder on your machine',
+    'reader.agents_allowed' => 'Agents in Docker work in this folder on your machine',
     'reader.backup_line' => ':test · :disk',
     'reader.backup_not_tested' => 'Not tested',
     'reader.backup_running' => 'Backing up',
@@ -577,8 +577,8 @@ return [
     'reader.notice.no_reason' => 'No reason provided',
     'reader.notice.reconnect' => 'Reconnect or choose another folder',
     'reader.notice.storage' => ':storage: :status',
-    'reader.run_on_server' => 'Run this on the server',
-    'reader.server_needs_files' => 'Agents on the server cannot reach this folder. Clone its repository or send the files.',
+    'reader.run_on_server' => 'Run this in Docker',
+    'reader.server_needs_files' => 'Agents in Docker cannot reach this folder. Clone its repository or send the files.',
     'reader.space' => ':free of :total free',
 
     // ----------[ Reader Link Line ]----------
@@ -595,7 +595,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.access_given' => 'This folder is already shared with the server. Unlink it to remove access.',
+    'refused.access_given' => 'This folder is already shared with Docker. Unlink it to remove access.',
     'refused.agent_working' => 'This agent is working. Change its folder when it is done.',
     'refused.backup_damaged' => 'This backup is damaged and cannot be restored. Make a new backup.',
     'refused.backup_folder_unwritable' => 'The journal cannot write to its backups folder. Run the update again, or give the agents\' Docker user access to it.',
@@ -630,7 +630,7 @@ return [
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.folder_not_shared' => 'Subagents of the journal work in a container, and :project has no files there: the folder on the machine of your user is never shared. Ask your user to open :address and choose “:button”, then dispatch again once the page says Ready. Until then do the work yourself.',
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
-    'refused.has_files' => 'This project already has files on this server.',
+    'refused.has_files' => 'This project already has files in Docker.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
     'refused.import_not_failed' => 'These files did not fail, so there is nothing to try again.',
     'refused.import_source_gone' => 'The account was disconnected before the files arrived.',
@@ -657,7 +657,7 @@ return [
     'refused.transfer_nothing_chosen' => 'Choose at least one file, or close this window.',
     'refused.transfer_path_unknown' => ':path is not in the list. Choose a file from the list.',
     'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
-    'refused.transfer_server_changed' => 'The files on the server changed. Check them again before you send.',
+    'refused.transfer_server_changed' => 'The files in Docker changed. Check them again before you send.',
     'refused.unknown_folder_work' => 'There is no such command.',
     'refused.worktree_not_removed' => 'This copy changed since the check. Look again before you delete it.',
 
@@ -719,7 +719,7 @@ return [
     'source.git' => 'Git',
     'source.line' => ':type · :location',
     'source.local' => 'Your machine',
-    'source.server' => 'Server',
+    'source.server' => 'Docker',
 
     // ----------[ Storage ]----------
 
@@ -756,7 +756,7 @@ return [
     'storage_status.label.ready' => 'Ready',
     'storage_status.label.refused' => 'Can\'t use this folder',
     'storage_status.label.unlinking' => 'Unlinking',
-    'storage_status.label.waiting_for_access' => 'Waiting for server access',
+    'storage_status.label.waiting_for_access' => 'Waiting for Docker access',
     'storage_status.label.waiting_for_files' => 'Waiting for files',
 
     // ----------[ Storage Work Waiting ]----------

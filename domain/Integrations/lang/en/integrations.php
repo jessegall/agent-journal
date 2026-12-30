@@ -298,7 +298,7 @@ return [
     'frontend.chat_panel.not_limited.added_integration' => 'A GitHub integration you added',
     'frontend.chat_panel.not_limited.added_integration_line' => 'Only on or off per chat',
     'frontend.chat_panel.not_limited.close' => 'Close',
-    'frontend.chat_panel.not_limited.files' => 'Project files on this server',
+    'frontend.chat_panel.not_limited.files' => 'Project files in Docker',
     'frontend.chat_panel.not_limited.files_line' => 'Every chat can open them',
     'frontend.chat_panel.not_limited.fixes' => '“Fixes” in a pull request',
     'frontend.chat_panel.not_limited.fixes_line' => 'Can close issues in other repositories',
