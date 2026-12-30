@@ -41,6 +41,21 @@ final class ClusterJobsTest extends EngineTestCase
         $this->assertStringContainsString('priorityClass', $parts[2]);
     }
 
+    public function test_no_code_of_an_extension_gets_the_sign_in_that_changes_tables_or_stays_in_the_live_connection(): void
+    {
+        $files = new Filesystem();
+
+        $this->assertMatchesRegularExpression(
+            '/if eq \.Values\.stage "beside" }}(?:\s+#.*)*\s+- \{name: JOURNAL_EXTENSIONS_OFF, value: all\}/',
+            $files->get(base_path(self::TEMPLATES.'/migrate.yaml')),
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/reverb:start.*JOURNAL_EXTENSIONS_OFF, value: all.*containerPort: 54705/s',
+            $files->get(base_path(self::TEMPLATES.'/front.yaml')),
+        );
+    }
+
     public function test_the_files_of_a_job_before_an_update_go_to_the_cluster_before_the_job(): void
     {
         foreach (new Filesystem()->files(base_path(self::TEMPLATES)) as $template) {

@@ -1150,7 +1150,7 @@ readonly unread: string[],
 readonly pageTitles: Record<string, string>,
 readonly domains: string[],
 };
-export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'unsupported' | 'delete' | 'unnoted';
+export type ExtensionFailure = 'refused' | 'files' | 'build' | 'check' | 'try' | 'backup' | 'copy' | 'tables' | 'page' | 'load' | 'start' | 'stopped' | 'interrupted' | 'space' | 'memory' | 'unsupported' | 'delete' | 'unnoted';
 export type ExtensionFetchData = {
 readonly state: ExtensionFetchState,
 readonly title: string,

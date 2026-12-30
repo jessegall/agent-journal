@@ -13,10 +13,12 @@ MOST_DUMP_BYTES=1073741824
 COPY_ADMIN=journal_copy_admin
 # Who compares the copy afterwards: it reads what every user may read, and the list of migrations.
 COPY_LOOK=journal_copy_look
+# The containers of a try may stand in k3s, so dumps.sh reaches them the same way.
+POSTGRES_CLIENT=try_docker
 
 # Whether the Postgres of the copy takes connections over the network, which it only does once it is set up.
 is_copy_ready() {
-    docker exec "$(print_try_name db)" pg_isready -q -h 127.0.0.1 -U "$COPY_ADMIN" > /dev/null 2>&1
+    try_docker exec "$(print_try_name db)" pg_isready -q -h 127.0.0.1 -U "$COPY_ADMIN" > /dev/null 2>&1
 }
 
 # Runs one statement after another in the copy as its superuser: ask_copy <statement>...
@@ -24,20 +26,30 @@ ask_copy() {
     ask_postgres_in "$(print_try_name db)" "$COPY_ADMIN" "$@"
 }
 
+# The image the database of the journal runs on.
+print_database_image() {
+    if runs_in_cluster .; then
+        kubectl --request-timeout=15s -n "$(print_journal_namespace .)" get statefulset postgres \
+            -o 'jsonpath={.spec.template.spec.containers[0].image}'
+    else
+        docker compose config | sed -n '/^  postgres:$/,/^  [a-zA-Z]/s/^    image: //p'
+    fi
+}
+
 # Makes the database of the copy and loads the backup into it. The journal's user there is an ordinary
 # one that owns the databases: start_copy <work> <backup>
 start_copy() {
     local work=$1 backup=$2 user database image waited=0
-    user=$(read_database_user)
+    user=$(read_database_owner)
     database=$(read_database_name)
-    image=$(docker compose config | sed -n '/^  postgres:$/,/^  [a-zA-Z]/s/^    image: //p')
+    image=$(print_database_image)
     case $backup in *.gz) gzip -t -- "$backup" || return 1 ;; esac
     remove_try_containers
     random_hex 16 > "$work/change/admin-password"
     random_hex 16 > "$work/change/password"
     # The extension shares the loopback, so a connection over it has to give a password too.
     # shellcheck disable=SC2086
-    docker run -d --name "$(print_try_name db)" --network none $TRY_DATABASE_LIMITS \
+    try_docker run -d --name "$(print_try_name db)" --network none $TRY_DATABASE_LIMITS \
         -e "POSTGRES_USER=$COPY_ADMIN" -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -e "POSTGRES_PASSWORD=$(cat "$work/change/admin-password")" \
         "${image:-postgres:18-alpine}" > /dev/null || return 1
     until is_copy_ready; do
@@ -51,19 +63,32 @@ start_copy() {
         "CREATE DATABASE \"${database}_shell\" OWNER \"$user\" TEMPLATE template0" || return 1
     add_hooks_user "$COPY_ADMIN" "$database" "$(print_try_name db)" || return 1
     add_viewer_users "$COPY_ADMIN" "$(print_try_name db)" || return 1
-    print_dump "$backup" |
-        docker exec -i "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" > /dev/null ||
-        return 1
+    ! runs_in_cluster . || add_cluster_users || return 1
+    run_stoppable load_dump_into_copy "$backup" "$database" || return 1
     copy_shell_database "$work" "$user" "${database}_shell" || return 1
     add_look_user "$work" "$database"
+}
+
+load_dump_into_copy() {
+    print_dump "$1" |
+        try_docker exec -i "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$2" > /dev/null
+}
+
+# Whether the disk of k3s has room for the copy: the backup unpacked, the database made of it and what a try adds.
+has_copy_room() {
+    local bytes free
+    [ "$TRIES_IN_K3S" = yes ] || return 0
+    free=$(read_step_room)
+    bytes=$(print_dump "$1" | wc -c)
+    [ -z "$free" ] || [ "$free" -ge $((bytes * 3 / 1073741824 + $(read_step_space_needed))) ]
 }
 
 # The database of the shell is in no backup and small, so it comes straight from the journal: the journal gives rights in
 # both, so a copy without it cannot be read: copy_shell_database <work> <user> <database>
 copy_shell_database() {
     local work=$1 user=$2 database=$3
-    docker compose exec -T postgres pg_dump -U "$user" -d "$database" < /dev/null > "$work/change/shell.sql" || return 1
-    docker exec -i "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" \
+    run_in_database pg_dump -U "$(read_database_admin)" -d "$database" < /dev/null > "$work/change/shell.sql" || return 1
+    try_docker exec -i "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" \
         < "$work/change/shell.sql" > /dev/null
 }
 
@@ -71,20 +96,20 @@ add_look_user() {
     local work=$1 database=$2
     random_hex 16 > "$work/change/look-password"
     ask_copy "CREATE ROLE $COPY_LOOK LOGIN PASSWORD '$(cat "$work/change/look-password")'" || return 1
-    docker exec "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" \
+    try_docker exec "$(print_try_name db)" psql -q -X -v ON_ERROR_STOP=1 -U "$COPY_ADMIN" -d "$database" \
         -c "GRANT SELECT ON public.migrations TO $COPY_LOOK" < /dev/null > /dev/null
 }
 
 # Keeps the users of the journal out of the copy and ends every session but its own, so nothing changes the copy while
 # it is read. The user for hooks has a password that follows from the key of the copy.
 shut_out_copy_users() {
-    ask_copy "ALTER ROLE \"$(read_database_user)\" NOLOGIN" \
+    ask_copy "ALTER ROLE \"$(read_database_owner)\" NOLOGIN" \
         "ALTER ROLE \"$(read_database_name)_hooks\" NOLOGIN" \
         "SELECT pg_terminate_backend(pid, 10000) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND backend_type = 'client backend'"
 }
 
 let_copy_user_in() {
-    ask_copy "ALTER ROLE \"$(read_database_user)\" LOGIN"
+    ask_copy "ALTER ROLE \"$(read_database_owner)\" LOGIN"
 }
 
 # Runs a command of an image in the copy: no socket, no folder and no setting of this journal, and a key of its own.
@@ -95,7 +120,7 @@ run_in_copy() {
     [ -f "$work/change/key" ] || printf 'base64:%s\n' "$(random_base64 32)" > "$work/change/key"
     # The settings are options, each a word of its own.
     # shellcheck disable=SC2086
-    docker run --rm -i --name "$(print_try_name app)" --network "container:$(print_try_name db)" $TRY_LIMITS $TRY_RIGHTS \
+    try_docker run --rm -i --name "$(print_try_name app)" --network "container:$(print_try_name db)" $TRY_LIMITS $TRY_RIGHTS \
         ${JOURNAL_COPY_SETTINGS:-} \
         -e APP_ENV=production -e APP_DEBUG=false -e "APP_KEY=$(cat "$work/change/key")" \
         -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
@@ -108,7 +133,7 @@ run_in_copy() {
 run_extension_in_copy() {
     local work=$1
     shift
-    run_in_copy "$work" "$(print_app_image "$work")" "$(read_database_user)" "$work/change/password" "$@"
+    run_in_copy "$work" "$(print_app_image "$work")" "$(read_database_owner)" "$work/change/password" "$@"
 }
 
 # The image of before reads the copy as it was, as the superuser and with every extension off.
@@ -195,7 +220,7 @@ print_table_options() {
 }
 
 # Dumps the tables and sequences of the two lists, with their rows and without owners or rights, into the file; fails
-# when pg_dump does or the dump is too large: dump_tables <container> <user> <work> <file>
+# when pg_dump does, or the dump is too large or misses its end: dump_tables <container> <user> <work> <file>
 dump_tables() {
     local container=$1 user=$2 work=$3 file=$4 options
     options=$(cat "$work/change/tables" "$work/change/sequences" | print_table_options)
@@ -204,11 +229,12 @@ dump_tables() {
         status=0
         # The names are plain words, so they split into arguments.
         # shellcheck disable=SC2086
-        docker exec "$container" pg_dump --no-owner --no-privileges -U "$user" -d "$(read_database_name)" $options ||
+        try_docker exec "$container" pg_dump --no-owner --no-privileges -U "$user" -d "$(read_database_name)" $options ||
             status=$?
         echo "$status" > "$file.status"
     } | head -c "$MOST_DUMP_BYTES" > "$file"
-    [ "$(cat "$file.status")" = 0 ] && [ "$(wc -c < "$file")" -lt "$MOST_DUMP_BYTES" ]
+    [ "$(cat "$file.status")" = 0 ] && [ "$(wc -c < "$file")" -lt "$MOST_DUMP_BYTES" ] &&
+        tail -n 10 "$file" | grep -qx -- '-- PostgreSQL database dump complete'
 }
 
 # Steps 5 to 9: the backup is loaded into the copy, the tables are made there and dumped, and the pages are opened.
@@ -216,6 +242,8 @@ try_on_copy() {
     local work=$1 version=$2 backup=$3 package
     package=$(cat "$work/package")
     check_stop "$work"
+    has_copy_room "$backup" || fail_change "$work" space update.extension_space
+    has_try_memory || fail_change "$work" memory update.extension_memory
     start_copy "$work" "$backup" || fail_after_stop "$work" copy update.extension_copy
     make_extension_tables "$work" "$package"
     open_extension_pages "$work" "$version"
@@ -226,14 +254,15 @@ try_on_copy() {
 make_extension_tables() {
     local work=$1 package=$2 made=yes
     check_stop "$work"
-    run_try "$work/look.log" "$MOST_SNAPSHOT_BYTES" snapshot_copy "$work" ||
+    run_try "$work/look.log" "$MOST_SNAPSHOT_BYTES" snapshot_copy "$work" < /dev/null ||
         {
             head -c 4000 "$work/look.log" | clean_output
             fail_unrun_try "$work" "$work/look.log"
             fail_after_stop "$work" tables update.extension_tables
         }
     grep '^{' "$work/look.log" | tail -n 1 > "$work/before.json"
-    run_try "$work/tables.log" "$MOST_TRY_BYTES" run_extension_in_copy "$work" journal:install-extension-tables ||
+    run_try "$work/tables.log" "$MOST_TRY_BYTES" run_extension_in_copy "$work" journal:install-extension-tables \
+        < /dev/null ||
         made=
     print_log "$work/tables.log"
     fail_unrun_try "$work" "$work/tables.log"
@@ -251,14 +280,15 @@ make_extension_tables() {
     [ -n "$made" ] || fail_after_stop "$work" tables update.extension_tables
     let_copy_user_in || fail_change "$work" tables update.extension_tables
     # Before a page is opened, so the tables hold what their migrations put in them and no more.
-    dump_tables "$(print_try_name db)" "$(read_database_user)" "$work" "$work/change/tables.sql" ||
+    dump_tables "$(print_try_name db)" "$(read_database_owner)" "$work" "$work/change/tables.sql" ||
         fail_change "$work" tables update.extension_tables
 }
 
 open_extension_pages() {
     local work=$1 version=$2 opened=yes tab type address why
     check_stop "$work"
-    run_try "$work/pages.log" "$MOST_TRY_BYTES" run_extension_in_copy "$work" journal:open-pages "$version" || opened=
+    run_try "$work/pages.log" "$MOST_TRY_BYTES" run_extension_in_copy "$work" journal:open-pages "$version" \
+        < /dev/null || opened=
     print_log "$work/pages.log"
     fail_unrun_try "$work" "$work/pages.log"
     if [ -z "$opened" ]; then

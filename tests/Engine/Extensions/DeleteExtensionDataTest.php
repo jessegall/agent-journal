@@ -88,6 +88,27 @@ final class DeleteExtensionDataTest extends EngineTestCase
         $this->assertFalse($extension->refresh()->hasKeptData());
     }
 
+    #[WritesRecords('a setting of an extension whose code is not here')]
+    public function test_what_another_extension_declares_too_stays(): void
+    {
+        $extension = $this->extensionWithData('box', ExtensionFacts::from(['settings' => ['box.colour', 'crate.size']]), []);
+
+        $this->extensionWithData('crate', ExtensionFacts::from(['settings' => ['crate.size']]), []);
+
+        foreach (['box.colour', 'crate.size'] as $place => $key) {
+            DB::table('setting_values')->insert([
+                'id' => "01hzzzzzzzzzzzzzzzzzzzzzz{$place}",
+                'key' => $key,
+                'value' => '"red"',
+            ]);
+        }
+
+        $this->deleteData($extension);
+
+        $this->assertNull(SettingValue::query()->withKey('box.colour')->first());
+        $this->assertNotNull(SettingValue::query()->withKey('crate.size')->first());
+    }
+
     public function test_it_tells_the_other_parts_which_record_types_are_gone(): void
     {
         $extension = $this->extensionWithData('box', ExtensionFacts::from(['recordTypes' => ['box_thing', 'task']]), []);

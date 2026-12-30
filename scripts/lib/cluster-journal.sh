@@ -139,3 +139,22 @@ keep_plugin_releases() {
     ! run_limited "$APP_ANSWER_SECONDS" run_in_app true > /dev/null || return 1
     print_text update.releases_unreachable >&2
 }
+
+# Runs a program beside the database of the journal in the current folder: run_in_database <command...>
+run_in_database() {
+    if runs_in_cluster .; then
+        kubectl -n "$(print_journal_namespace .)" exec -i postgres-0 -- "$@"
+    else
+        docker compose exec -T postgres "$@"
+    fi
+}
+
+# The user that may do everything in that database.
+read_database_admin() {
+    if runs_in_cluster .; then printf 'postgres\n'; else read_database_user; fi
+}
+
+# The user that owns its tables, which in a cluster is not the one the journal reads and writes with.
+read_database_owner() {
+    if runs_in_cluster .; then printf 'journal_migrate\n'; else read_database_user; fi
+}

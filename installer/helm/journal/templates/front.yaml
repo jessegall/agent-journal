@@ -90,6 +90,8 @@ spec:
           resources: {{ $.Values.resources.reverb | toJson }}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           {{- include "journal.php" $ | nindent 10 }}
+            # It only passes messages on. Its image can be older than an uninstall, so no extension runs in it.
+            - {name: JOURNAL_EXTENSIONS_OFF, value: all}
           ports: [{containerPort: 54705}]
           readinessProbe: {tcpSocket: {port: 54705}}
           volumeMounts:

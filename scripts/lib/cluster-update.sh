@@ -13,6 +13,7 @@ run_cluster_update() {
     # What cannot be put back stops nothing here: the new release has those tables too.
     put_back_failed_release "$namespace" "$release" || :
     allow_projects_docker "$release"
+    carry_extensions "$release" || fail "$(print_text update.image_not_built)"
     ! database_answers "$namespace" || stop_if_work_unknown
     make_build_space "$work"
     ! needs_k3s_rights "$context" || clear_unused_k3s_images "$registry" "$commit"
@@ -20,7 +21,9 @@ run_cluster_update() {
     print_text update.building
     key=$(read_github_key) || key=
     build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
-    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    # The names are words of their own.
+    # shellcheck disable=SC2046
+    deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") || fail "$(print_text install.cluster_images_unloaded)"
     { write_connection_keys "$namespace" "$work" && write_viewer_keys "$namespace" "$work"; } || fail "$(print_text install.cluster_refused namespace "$namespace")"
     values=$(prepare_cluster_values "$release" "$namespace" "$registry" "$commit" "$address")
     keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
@@ -31,7 +34,7 @@ run_cluster_update() {
         repair_cluster_database "$release" "$namespace" "$values"
     fi
     keep_plugin_releases "$release" || fail "$(print_text update.releases_not_kept)"
-    hold_for_migrations "$release" "$work" "$namespace" "$registry/app:$commit" "$values" || fail "$(print_text update.not_stopped)"
+    hold_for_migrations "$release" "$work" "$namespace" "$registry/app:$(print_app_tag "$release" "$commit")" "$values" || fail "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $commit"
     if ! back_up_cluster_database "$namespace" "$folder/backups" "$installed"; then
         open_requests "$release" || :
@@ -46,6 +49,12 @@ run_cluster_update() {
     write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
     finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
+}
+
+# Puts the installed extensions in the downloaded release, so its app is built with them: carry_extensions <release>
+carry_extensions() {
+    [ -f extensions/installed.json ] || return 0
+    mkdir -p "$1/extensions" && cp -R extensions/. "$1/extensions/" && chmod -R a+rX "$1/extensions"
 }
 
 # Ends the update before anything is built when the journal cannot say which work runs.
@@ -74,31 +83,39 @@ hold_for_migrations() {
 # Asks the new release, in a pod of its own, whether the installed one can go on beside its migrations. No answer is no:
 #   can_migrate_beside <namespace> <image of the new release> <file with the chart's values>
 can_migrate_beside() {
-    local namespace=$1 pod=journal-migration-check answer=
-    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --ignore-not-found > /dev/null 2>&1 || :
-    print_migration_check "$pod" "$2" "$3" |
-        kubectl --request-timeout=15s -n "$namespace" apply -f - > /dev/null 2>&1 || return 1
-    kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=180s > /dev/null 2>&1 || :
-    answer=$(kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null) || answer=
-    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --wait=false > /dev/null 2>&1 || :
-    printf '%s\n' "$answer" | grep -qx beside
+    run_as_migrator "$1" journal-migration-check "$2" "$3" 180 \
+        'php artisan journal:migrations-can-roll > /dev/null 2>&1 && echo beside || echo held' | grep -qx beside
 }
 
-# The pod of that question, with the labels and the settings of the migration job, so it reaches the database:
-#   print_migration_check <name> <image> <file with the chart's values>
-print_migration_check() {
+# Runs shell code of the journal in a pod of its own with the sign-in of the migrations, and gives what it printed. The
+# code always ends well, as nothing waits for a pod that failed:
+#   run_as_migrator <namespace> <name of the pod> <image> <file with the chart's values> <seconds> <code>
+run_as_migrator() {
+    local namespace=$1 pod=$2 answer=
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --ignore-not-found > /dev/null 2>&1 || :
+    print_migrator_pod "$pod" "$3" "$4" "$6" |
+        kubectl --request-timeout=15s -n "$namespace" apply -f - > /dev/null 2>&1 || return 1
+    kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout="${5}s" > /dev/null 2>&1 || :
+    answer=$(kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null) || answer=
+    kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --wait=false > /dev/null 2>&1 || :
+    printf '%s\n' "$answer"
+}
+
+# That pod, with every extension off, as none of their code gets that sign-in, and with the labels and the settings of the migration job, so it reaches the database:
+#   print_migrator_pod <name> <image> <file with the chart's values> <code>
+print_migrator_pod() {
     local policy=IfNotPresent
     # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
     case $2 in docker.io/journal/*) policy=Never ;; esac
     jq --arg name "$1" --arg image "$2" --arg policy "$policy" \
-        --arg check 'php artisan journal:migrations-can-roll > /dev/null 2>&1 && echo beside || echo held' '
+        --arg code "$4" '
         def secret($variable; $secret; $key): {name: $variable, valueFrom: {secretKeyRef: {name: $secret, key: $key}}};
         {apiVersion: "v1", kind: "Pod", metadata: {name: $name, labels: {"journal-role": "migrate"}},
             spec: ({restartPolicy: "Never", automountServiceAccountToken: false, enableServiceLinks: false,
-                containers: [{name: "check", image: $image, imagePullPolicy: $policy, command: ["sh", "-c", $check],
+                containers: [{name: "journal", image: $image, imagePullPolicy: $policy, command: ["sh", "-c", $code],
                     envFrom: [{configMapRef: {name: "journal-environment"}}, {secretRef: {name: "journal-app"}},
                         {secretRef: {name: "journal-runtime"}}],
-                    env: [secret("REDIS_PASSWORD"; "journal-redis"; "REDIS_PASSWORD"),
+                    env: [{name: "JOURNAL_EXTENSIONS_OFF", value: "all"}, secret("REDIS_PASSWORD"; "journal-redis"; "REDIS_PASSWORD"),
                         secret("DB_USERNAME"; "journal-migrator"; "DB_USERNAME"),
                         secret("DB_PASSWORD"; "journal-migrator"; "DB_PASSWORD")]}]}
                 + (if (.pullSecret // "") == "" then {} else {imagePullSecrets: [{name: .pullSecret}]} end)
@@ -112,7 +129,7 @@ list_new_migrations() {
 }
 
 list_migrations() {
-    (cd "$1" && find app database domain -path '*/migrations/*.php' ! -path '*/tests/*' 2> /dev/null) |
+    (cd "$1" 2> /dev/null && find app database domain -path '*/migrations/*.php' ! -path '*/tests/*' 2> /dev/null) |
         sed -e 's#.*/##' -e 's#\.php$##'
 }
 
@@ -277,7 +294,8 @@ repair_cluster_database() {
         fail "$(print_text update.database_still_silent namespace "$namespace")"
 }
 
-# A packed dump of the database as the old release left it, kept in the backups folder; fails when none could be made:
+# A packed dump of the database as the old release left it, kept in the backups folder and named in BACKUP_FILE; fails when
+# none could be made:
 #   back_up_cluster_database <namespace> <folder> <commit of the old release>
 back_up_cluster_database() {
     local file
@@ -290,7 +308,9 @@ back_up_cluster_database() {
         rm -f -- "$file"
         return 1
     }
-    pack_dump "$file"
+    pack_dump "$file" || return 1
+    [ ! -f "$file.gz" ] || file=$file.gz
+    BACKUP_FILE=$file
 }
 
 # Starts and checks the candidate while the runtime pod still answers. A failed candidate leaves the old release in place.
@@ -326,9 +346,22 @@ cluster_maintenance() {
     printf '%s\n' "$status" | jq -r '.environment.maintenance_mode'
 }
 
-# Switches the Service to the ready release before replacing the runtime pod that used to answer it.
+# Has the ready release take over, and takes away what the old one leaves: finish_cluster_release <work> <commit>
 finish_cluster_release() {
-    local chart=installer/helm/journal values=$1/values.json old service_memory_failed=
+    local values=$1/values.json old service_memory_failed=
+    switch_cluster_release "$1" "$(print_app_tag . "$2")"
+    check_cluster_service_memory "$1" "$namespace" || service_memory_failed=yes
+    old=$(cat "$1/cluster-old-commit")
+    [ "$old" = "$2" ] || remove_cluster_images "$old" "$registry" "$context" "$values" "$1/service-images"
+    clear_old_dumps backups
+    clear_work "$1"
+    [ -z "$service_memory_failed" ] || fail "$(print_text update.service_memory_limit)"
+}
+
+# Switches the Service to the ready release before replacing the runtime pod that used to answer it:
+#   switch_cluster_release <work> <release label of its pods>
+switch_cluster_release() {
+    local chart=installer/helm/journal values=$1/values.json
     install_chart_stage "$chart" "$namespace" "$values" update --set holdRuntime=true ||
         fail "$(print_text update.cluster_not_started)"
     wait_for_cluster_route "$namespace" "$2" || fail "$(print_text update.cluster_not_started)"
@@ -339,12 +372,6 @@ finish_cluster_release() {
     run_limited "$APP_ANSWER_SECONDS" kubectl -n "$namespace" exec deployment/app -c app -- php artisan up >/dev/null ||
         fail "$(print_text update.cluster_not_started)"
     build_agent_images
-    check_cluster_service_memory "$1" "$namespace" || service_memory_failed=yes
-    old=$(cat "$1/cluster-old-commit")
-    [ "$old" = "$2" ] || remove_cluster_images "$old" "$registry" "$context" "$values" "$1/service-images"
-    clear_old_dumps backups
-    clear_work "$1"
-    [ -z "$service_memory_failed" ] || fail "$(print_text update.service_memory_limit)"
 }
 
 # Returns held requests through the Service before stopping the old runtime.
@@ -494,9 +521,9 @@ abort_cluster_update() {
 # Takes the images of a release that no longer runs, or never did, off this machine and out of its k3s:
 #   remove_cluster_images <commit> <registry> <context>
 remove_cluster_images() {
-    local image tag previous=${5:-}
-    for image in app credentials web hooks tunnel artifact-viewer; do
-        tag=$2/$image:$1
+    local tag names previous=${5:-}
+    names=$(list_cluster_images . "$2" "$1")
+    for tag in $names; do
         keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
     done
     if [ -s "$previous" ]; then
@@ -505,7 +532,7 @@ remove_cluster_images() {
                 "$2/app:"*|"$2/web:"*) ;;
                 *) continue ;;
             esac
-            [ "${tag##*:}" = "$1" ] || keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
+            printf '%s\n' "$names" | grep -qxF -- "$tag" || keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
         done
     fi
     docker builder prune -af --filter until=168h > /dev/null 2>&1 || :

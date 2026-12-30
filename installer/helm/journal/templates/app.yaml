@@ -10,7 +10,7 @@ spec:
   selector: {matchLabels: {journal-role: app}}
   template:
     metadata:
-      labels: {journal-role: app, journal-answers: pages, journal-release: {{ .Values.commit | quote }}}
+      labels: {journal-role: app, journal-answers: pages, journal-release: {{ .Values.release | default .Values.commit | quote }}}
       annotations:
         journal-commit: {{ .Values.commit | quote }}
         journal-environment: {{ include (print $.Template.BasePath "/environment.yaml") . | sha256sum }}

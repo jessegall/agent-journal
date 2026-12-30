@@ -24,7 +24,7 @@ defineProps<{
             <span class="absolute top-9 bottom-1 left-4 w-px bg-border-3" aria-hidden="true" />
         </template>
         <span
-            class="grid size-8 flex-none place-items-center rounded-field border border-border-2 bg-bg"
+            class="picture-tile grid size-8 flex-none place-items-center rounded-field border border-border-2 bg-bg"
             :class="place.isEmpty ? 'border-dashed text-text-3' : 'text-text-2'"
         >
             <Icon :name="place.icon" :size="16" />

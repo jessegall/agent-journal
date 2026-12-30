@@ -9,9 +9,12 @@ EXTENSION_STEP_SECONDS=${JOURNAL_EXTENSION_STEP_SECONDS:-1800}
 # What a try may take of the machine, and what its programs may not do.
 TRY_LIMITS='--memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none'
 TRY_DATABASE_LIMITS='--memory 2g --memory-swap 2g --cpus 1 --pids-limit 512 --log-driver none'
-TRY_RIGHTS='--cap-drop ALL --security-opt no-new-privileges'
+# The journal's own images are here or nowhere: whoever holds their name elsewhere is never asked.
+TRY_RIGHTS='--pull never --cap-drop ALL --security-opt no-new-privileges'
 # The gigabytes that stay free while a step runs, less than a build needs before it starts.
 STEP_SPACE_NEEDED=1
+# How often the end of a stopped step is looked for before its client is ended the hard way.
+MOST_END_LOOKS=40
 # The most bytes that are kept of what one command of a try prints.
 MOST_TRY_BYTES=1048576
 
@@ -33,11 +36,22 @@ run_extension_change() {
     action=${JOURNAL_EXTENSION_CHANGE%% *}
     value=${JOURNAL_EXTENSION_CHANGE#* }
     clear_extension_state
+    choose_try_place
     mkdir -p "$work/change"
     printf '%s\n' "$installed" > "$work/target"
-    # From here a cut-off change is found and recovered, so the updater need not run its request again.
-    rm -f .update/requests/extension-request
-    ! runs_in_cluster "$folder" || refuse_change "$work" unsupported update.extension_unsupported
+    # From here a cut-off change is found and recovered, so the updater need not run its request again. A cluster can still
+    # hand the same one over later, so it is kept to know it by.
+    [ ! -f .update/requests/extension-request ] || mv -f .update/requests/extension-request .update/change-taken
+    if runs_in_cluster "$folder"; then
+        with_cluster_settings run_cluster_extension_change "$folder" "$work" "$lock" "$installed" "$action" "$value"
+    else
+        run_change "$folder" "$work" "$lock" "$installed" "$action" "$value"
+    fi
+}
+
+# Runs the change that was asked: run_change <folder> <work> <lock> <installed> <change> <what it is for>
+run_change() {
+    local folder=$1 work=$2 lock=$3 installed=$4 action=$5 value=$6
     case $action in
         install | uninstall-keep | uninstall-delete)
             is_change_id "$value" || refuse_change "$work" refused update.extension_unsupported
@@ -101,7 +115,7 @@ take_out_extension() {
 fetch_removal() {
     local work=$1 id=$2 data=$3 tab name value
     check_stop "$work"
-    run_try "$work/removal" 4000 docker compose exec -T app php artisan journal:extension-removal "$id" < /dev/null || {
+    run_try "$work/removal" 4000 run_in_app php artisan journal:extension-removal "$id" < /dev/null || {
         print_log "$work/removal" >&2 || :
         refuse_change "$work" refused update.extension_refused
     }
@@ -125,8 +139,16 @@ delete_extension_data() {
         write_backup "$folder/backups" "$installed" || stop_removal "$work" backup update.backup_failed
     fi
     mark_change "$lock" tables
-    ask_journal journal:delete-extension-data "$id" || stop_removal "$work" delete update.extension_delete
+    delete_kept_data "$work" "$id" || stop_removal "$work" delete update.extension_delete
     : > "$work/change/deleted"
+}
+
+delete_kept_data() {
+    if runs_in_cluster .; then
+        delete_cluster_extension_data "$1" "$2"
+    else
+        ask_journal journal:delete-extension-data "$2"
+    fi
 }
 
 stop_removal() {
@@ -137,7 +159,7 @@ stop_removal() {
 }
 
 ask_journal() {
-    docker compose exec -T app php artisan "$@" < /dev/null
+    run_in_app php artisan "$@" < /dev/null
 }
 
 # A removal that was cut off once the new version ran: its data is noted as kept, and one that was to be deleted
@@ -166,6 +188,7 @@ install_extension() {
     mark_change "$lock" fetch
     PATH=$(add_tools "$(provide_jq "$work")")
     fetch_extension "$work" "$version"
+    has_try_memory || fail_change "$work" memory update.extension_memory
     mark_change "$lock" build
     make_change_space "$work"
     place_extension "$work" "$version" || fail_change "$work" files update.extension_files
@@ -201,6 +224,18 @@ make_real_tables() {
 # Step 11: the new app starts beside the old one and takes over once it is healthy. It holds nothing to make, and runs
 # on the same files of the release, so those checks of an update are passed over.
 switch_over() {
+    local work=$1 installed=$2
+    if runs_in_cluster .; then
+        switch_cluster_over "$work" "$installed"
+    else
+        roll_change "$work" "$installed"
+    fi
+    rm -f .update/extension/reason
+    [ -f "$work/change/removal" ] ||
+        keep_extension_list "$work" "$(cat "$work/change/version")" || print_text update.extension_list >&2
+}
+
+roll_change() {
     local work=$1 installed=$2 old
     check_stop "$work"
     keep_plugin_releases . || fail_change "$work" start update.releases_not_kept
@@ -212,15 +247,16 @@ switch_over() {
     printf '%s\n' "$old" > "$work/rolling-app"
     note_change reason start
     start_rolling_release "$work" "$installed"
-    rm -f .update/extension/reason
-    [ -f "$work/change/removal" ] ||
-        keep_extension_list "$work" "$(cat "$work/change/version")" || print_text update.extension_list >&2
 }
 
 finish_change() {
     drop_replaced_tables "$2" || :
-    check_installed_service_memory "$1" "$2" || :
-    clear_old_versions "$(count_update_hours "$2")h"
+    if runs_in_cluster "$1"; then
+        finish_cluster_change "$2"
+    else
+        check_installed_service_memory "$1" "$2" || :
+        clear_old_versions "$(count_update_hours "$2")h"
+    fi
     clear_old_dumps "$1/backups"
     clear_work "$2"
     print_text "${3:-update.extension_done}"
@@ -241,6 +277,10 @@ fetch_extension() {
 
 make_change_space() {
     date +%s > "$1/started"
+    if runs_in_cluster .; then
+        make_cluster_change_space "$1" || fail_change "$1" space update.extension_space
+        return 0
+    fi
     ! has_build_space || return 0
     print_text update.clearing_space
     clear_old_versions 1h
@@ -251,6 +291,10 @@ make_change_space() {
 # id is written down.
 build_extension() {
     local work=$1 service image id key built=yes
+    if runs_in_cluster .; then
+        build_cluster_extension "$work"
+        return
+    fi
     check_stop "$work"
     docker compose config | list_built_images > "$work/images"
     [ -s "$work/images" ] || fail_change "$work" build update.extension_build
@@ -282,7 +326,7 @@ check_extension() {
     remove_try_containers
     # The limits are options, each a word of its own.
     # shellcheck disable=SC2086
-    if ! run_try "$work/check.log" "$MOST_TRY_BYTES" docker run --rm --network none --name "$(print_try_name check)" \
+    if ! run_try "$work/check.log" "$MOST_TRY_BYTES" try_docker run --rm --network none --name "$(print_try_name check)" \
         $TRY_LIMITS $TRY_RIGHTS -e JOURNAL_WITHOUT_DATABASE=yes -e "APP_KEY=base64:$(random_base64 32)" \
         "$image" php artisan journal:check-extension; then
         print_log "$work/check.log"
@@ -296,9 +340,9 @@ check_extension() {
 # program in it could not start. fail_unrun_try <work> <log>
 fail_unrun_try() {
     local work=$1 log=$2
-    case $(cat "$log.status" 2> /dev/null) in 125 | 126 | 127) ;; *) return 0 ;; esac
+    case $(cat "$log.status" 2> /dev/null) in 125 | 126 | 127) ;; *) grep -q '^ctr: ' "$log" || return 0 ;; esac
     check_stop "$work"
-    note_change detail "$(grep -m 1 -e '^docker: ' -e '^Error' "$log" || grep -m 1 . "$log" || :)"
+    note_change detail "$(grep -m 1 -e '^docker: ' -e '^ctr: ' -e '^Error' "$log" || grep -m 1 . "$log" || :)"
     fail_change "$work" try update.extension_no_try
 }
 
@@ -312,7 +356,7 @@ print_try_name() {
 remove_try_containers() {
     local name
     for name in check app db; do
-        docker rm -f -v "$(print_try_name "$name")" > /dev/null 2>&1 || :
+        try_docker rm -f -v "$(print_try_name "$name")" > /dev/null 2>&1 || :
     done
 }
 
@@ -348,6 +392,7 @@ abort_change() {
     note_time back
     remove_try_containers
     [ ! -f "$work/rolling-app" ] || abandon_rolling_release "$work" || back=
+    ! runs_in_cluster . || put_back_cluster_change "$work" || back=
     restore_change_images "$work" || back=
     undo_extension_tables "$work" || back=
     restore_extensions "$work" || back=
@@ -359,7 +404,7 @@ abort_change() {
 
 # Once all is back, nothing of the kept images, the files, the dumps and the passwords of this change is needed.
 drop_change_leftovers() {
-    [ ! -s "$1/image-ids" ] || remove_previous_tags
+    [ ! -s "$1/image-ids" ] || runs_in_cluster . || remove_previous_tags
     clear_old_dumps backups
     clear_work "$1"
 }
@@ -380,6 +425,10 @@ report_back() {
 restore_change_images() {
     local image id now
     [ -f "$1/image-ids" ] || return 0
+    if runs_in_cluster .; then
+        drop_cluster_change_image "$1"
+        return
+    fi
     while read -r image id; do
         docker tag "$image:previous" "$image" 2> /dev/null || return 1
         now=$(docker image inspect --format '{{.Id}}' "$image") || return 1
@@ -389,6 +438,10 @@ restore_change_images() {
 
 journal_answers() {
     local port
+    if runs_in_cluster .; then
+        cluster_answers
+        return
+    fi
     port=$(read_setting APP_PORT)
     wait_for_up "http://127.0.0.1:${port:-54700}" "${JOURNAL_UPDATE_WAIT:-600}"
 }
@@ -397,9 +450,12 @@ journal_answers() {
 # itself keeps why it did; only one that was cut off says so.
 recover_extension_change() {
     local work=$1 why
+    choose_try_place
     if [ -f "$work/change/to" ] && [ "$(cat .installed-extensions 2> /dev/null)" = "$(cat "$work/change/to")" ]; then
         remove_try_containers
         [ ! -f "$work/rolling-app" ] || finish_rolling_release "$work"
+        [ ! -s "$work/cluster-old-revision" ] ||
+            switch_cluster_release "$work" "$(print_app_tag . "$(cat "$work/target")")"
         # The new version holds, so nothing noted on the way counts as a failure.
         rm -f .update/extension/reason .update/extension/detail
         if [ -f "$work/change/removal" ]; then
@@ -469,22 +525,63 @@ check_stop() {
     ! is_stopped || fail_change "$1" stopped update.extension_stopped
 }
 
+# The folder k3s keeps its images and containers in: its own setting, or where it keeps them by itself. For one that is not
+# there the disk of the system is looked at.
+print_k3s_data() {
+    local folder=${JOURNAL_K3S_DATA:-}
+    [ -n "$folder" ] || folder=$(sed -n "s/^data-dir: *[\"']*\([^\"' ]*\).*/\1/p" /etc/rancher/k3s/config.yaml 2> /dev/null) ||
+        folder=
+    folder=${folder:-/var/lib/rancher}
+    [ -d "$folder" ] || folder=/
+    printf '%s\n' "$folder"
+}
+
+has_k3s_disk() {
+    [ "$TRIES_IN_K3S" = yes ] || { runs_in_cluster . && [ -d "${JOURNAL_K3S_DATA:-/var/lib/rancher}" ]; }
+}
+
+# Whether the machine has the gigabytes of memory a try may take, and one more; yes where it does not say.
+has_try_memory() {
+    local free
+    [ "$TRIES_IN_K3S" = yes ] || return 0
+    free=$(sed -n 's/^MemAvailable: *\([0-9][0-9]*\) kB$/\1/p' "${JOURNAL_MEMORY_FACTS:-/proc/meminfo}" 2> /dev/null)
+    [ -z "$free" ] || [ "$free" -ge $((4 * 1048576)) ]
+}
+
+# The gigabytes a step leaves free. A cluster ends the pods of the journal when a twentieth of the disk is left, so there
+# it is a tenth of it.
+read_step_space_needed() {
+    local kilobytes tenth=0
+    if has_k3s_disk; then
+        kilobytes=$(df -Pk "$(print_k3s_data)" 2> /dev/null | sed -n '2s/^[^ ]*  *\([0-9][0-9]*\) .*$/\1/p')
+        tenth=$(((${kilobytes:-0} / 10 + 1048575) / 1048576))
+    fi
+    [ "$tenth" -gt "$STEP_SPACE_NEEDED" ] || tenth=$STEP_SPACE_NEEDED
+    printf '%s\n' "$tenth"
+}
+
 # The whole gigabytes free for Docker while a step runs. Where its folder cannot be read, as on a Mac, the copy's
-# database is asked; nothing before there is one.
+# database is asked; nothing before there is one. For a journal in the k3s of this machine it is the disk of that k3s.
 read_step_room() {
     local free
+    if has_k3s_disk; then
+        df -Pk "$(print_k3s_data)" 2> /dev/null | print_free_gigabytes
+        return
+    fi
     free=$(read_free_gigabytes)
-    [ -n "$free" ] || free=$(docker exec "$(print_try_name db)" df -Pk /var/lib/postgresql 2> /dev/null |
+    [ -n "$free" ] || free=$(try_docker exec "$(print_try_name db)" df -Pk /var/lib/postgresql 2> /dev/null |
         print_free_gigabytes)
     printf '%s\n' "$free"
 }
 
-# Looks at the room on the disk every ten rounds, and notes it when there is too little.
+# Looks at the room on the disk every ten rounds, or every second one in k3s, where a full disk ends the pods of the
+# journal, and notes it when there is too little.
 is_disk_full() {
-    local free
-    [ $(($1 % 10)) -eq 9 ] || return 1
+    local free every=10
+    [ "$TRIES_IN_K3S" = no ] || every=2
+    [ $(($1 % every)) -eq $((every - 1)) ] || return 1
     free=$(read_step_room)
-    [ -n "$free" ] && [ "$free" -lt "$STEP_SPACE_NEEDED" ] && mkdir -p .update/extension && : > .update/extension/full
+    [ -n "$free" ] && [ "$free" -lt "$(read_step_space_needed)" ] && mkdir -p .update/extension && : > .update/extension/full
 }
 
 # Runs a command that can be stopped from the journal's page; fails when it was, took too long or filled the disk.
@@ -494,14 +591,29 @@ run_stoppable() {
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         if is_stopped || [ "$waited" -ge "$EXTENSION_STEP_SECONDS" ] || is_disk_full "$waited"; then
-            stop_process_tree "$pid"
-            wait "$pid" 2> /dev/null || :
+            end_step "$pid" "$beat"
             return 1
         fi
         sleep "$beat"
         waited=$((waited + 1))
     done
     wait "$pid"
+}
+
+# Ends a step with what it runs. The container of a try hangs under Docker or k3s and not under its client, and its first
+# program need not listen to a request to stop, so it is taken away until the client is gone: end_step <process> <seconds>
+end_step() {
+    local looks=0
+    stop_process_tree "$1"
+    while :; do
+        remove_try_containers
+        kill -0 "$1" 2> /dev/null || break
+        [ "$looks" -lt "$MOST_END_LOOKS" ] || stop_at_once "$1"
+        [ "$looks" -le "$MOST_END_LOOKS" ] || return 0
+        looks=$((looks + 1))
+        sleep "$2"
+    done
+    wait "$1" 2> /dev/null || :
 }
 
 # The id of a version: 26 small letters and digits.

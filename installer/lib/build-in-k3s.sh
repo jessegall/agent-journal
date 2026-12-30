@@ -3,6 +3,7 @@
 # with too, runs only while this script does, and gives way to what runs on the machine. Reads the GitHub key for private packages, which may be empty, from its
 # standard input. Runs as root:
 #   sh build-in-k3s.sh <release folder> <registry> <commit>
+#   sh build-in-k3s.sh <release folder> <registry> <commit> app    the app's image alone, as for an extension
 #   sh build-in-k3s.sh clear
 set -eu
 
@@ -12,13 +13,13 @@ BUILDKIT_VERSION=v0.35.2
 STORE=${JOURNAL_BUILD_STORE:-/var/lib/journal-build}
 
 main() {
-    local scripts release registry commit
+    local scripts release registry commit only
     scripts=$(cd "$(dirname "$0")/../.." && pwd)
     if [ "$1" = clear ]; then
         rm -rf -- "$STORE"
         return 0
     fi
-    release=$1 registry=$2 commit=$3
+    release=$1 registry=$2 commit=$3 only=${4:-}
     JOURNAL_GITHUB_KEY=$(cat)
     JOURNAL_TEXTS=$scripts/resources/terminal/texts.tsv
     # shellcheck disable=SC1091
@@ -39,14 +40,20 @@ main() {
     trap 'exit 1' HUP INT TERM
     provide_buildkit
     start_builder
-    build_image "$release" "$registry" "$commit" app app --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
+    build_image "$release" "$registry" "$(print_app_tag "$release" "$commit")" app app --opt target=app \
+        --opt build-arg:VITE_REVERB_APP_KEY=journal6
+    [ "$only" = app ] || build_other_images "$release" "$registry" "$commit"
+    run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
+}
+
+build_other_images() {
+    local release=$1 registry=$2 commit=$3
     build_image "$release" "$registry" "$commit" credentials app --opt target=credentials
     build_image "$release" "$registry" "$commit" web web
     build_image "$release" "$registry" "$commit" hooks hooks ${JOBS:+--opt "build-arg:BUILD_JOBS=$JOBS"}
     build_image "$release" "$registry" "$commit" tunnel app --opt target=tunnel
     build_image "$release" "$registry" "$commit" artifact-viewer hooks --opt target=artifact-viewer \
         ${JOBS:+--opt "build-arg:BUILD_JOBS=$JOBS"}
-    run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
 }
 
 # Puts BuildKit's pinned release on the PATH, downloaded once and checked against its digest.
@@ -96,11 +103,11 @@ start_builder() {
 }
 
 # Builds one image with BuildKit's options and gives it to k3s:
-#   build_image <release> <registry> <commit> <name> <folder of its Dockerfile in .docker> [options...]
+#   build_image <release> <registry> <tag> <name> <folder of its Dockerfile in .docker> [options...]
 build_image() {
     local release=$1 image=$2/$4:$3 name=$4 recipe=$1/.docker/$5
     shift 5
-    # An earlier try of this commit may have built the image already.
+    # An earlier try of this tag may have built the image already.
     ! holds_image "$image" || { protect_image "$image" && return 0; }
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
         --secret id=github_key,env=JOURNAL_GITHUB_KEY "$@" ${CGROUP:+--opt "cgroup-parent=$CGROUP"} --output "type=docker,name=$image,dest=$WORK/$name.tar"

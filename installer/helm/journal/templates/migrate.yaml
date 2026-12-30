@@ -29,6 +29,11 @@ spec:
           {{- include "journal.php" . | nindent 10 }}
             - name: JOURNAL_HOLD_AFTER_MIGRATION
               value: {{ ternary "yes" "no" (eq .Values.stage "beside") | quote }}
+            {{- if eq .Values.stage "beside" }}
+            # The tables of an extension came with its install, so none of its code gets the sign-in below. On an empty
+            # database they are made here.
+            - {name: JOURNAL_EXTENSIONS_OFF, value: all}
+            {{- end }}
             # The migrator, which alone may change tables, over the runtime role the other services use.
             - name: DB_USERNAME
               valueFrom:

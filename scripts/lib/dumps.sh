@@ -93,6 +93,9 @@ ask_postgres() {
     ask_postgres_in "" "$@"
 }
 
+# What reaches such a container; the try of an extension names its own.
+POSTGRES_CLIENT=docker
+
 # The same in the Postgres of another container, or in the journal's own for none:
 #   ask_postgres_in <container> <user> <statement>...
 ask_postgres_in() {
@@ -100,7 +103,7 @@ ask_postgres_in() {
     shift 2
     for statement in "$@"; do
         if [ -n "$container" ]; then
-            docker exec -e PGOPTIONS=--client-min-messages=warning "$container" \
+            "$POSTGRES_CLIENT" exec -e PGOPTIONS=--client-min-messages=warning "$container" \
                 psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d postgres -c "$statement" < /dev/null > /dev/null || return 1
         else
             docker compose exec -T -e PGOPTIONS=--client-min-messages=warning postgres \

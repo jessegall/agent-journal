@@ -4,8 +4,8 @@
 
 # Runs statements read from standard input in the journal's database, all or none.
 run_on_journal() {
-    docker compose exec -T postgres psql -q -X -v ON_ERROR_STOP=1 --single-transaction \
-        -U "$(read_database_user)" -d "$(read_database_name)" > /dev/null
+    run_in_database psql -q -X -v ON_ERROR_STOP=1 --single-transaction \
+        -U "$(read_database_admin)" -d "$(read_database_name)" > /dev/null
 }
 
 # The names of a list as the values of a statement: 'a', 'b'
@@ -31,8 +31,8 @@ list_kept_tables() {
     local work=$1 values
     values=$(print_values "$work/change/tables")
     [ -n "$values" ] || return 0
-    docker compose exec -T postgres psql -q -X -tA -v ON_ERROR_STOP=1 \
-        -U "$(read_database_user)" -d "$(read_database_name)" \
+    run_in_database psql -q -X -tA -v ON_ERROR_STOP=1 \
+        -U "$(read_database_admin)" -d "$(read_database_name)" \
         -c "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ($values)" < /dev/null
 }
 
@@ -55,7 +55,7 @@ load_extension_tables() {
     print_load_user "$work" | run_on_journal || return 1
     # A dump begins by lifting the time limits, which the load keeps.
     sed '1,/^CREATE/{/^SET [a-z_]*timeout = 0;$/d;}' "$work/change/tables.sql" > "$work/change/load.sql"
-    run_stoppable docker compose exec -T -e "PGOPTIONS=-c statement_timeout=$LOAD_STATEMENT_MILLISECONDS" postgres \
+    run_stoppable run_in_database env "PGOPTIONS=-c statement_timeout=$LOAD_STATEMENT_MILLISECONDS" \
         psql -q -X -v ON_ERROR_STOP=1 --single-transaction -U "$LOAD_USER" -d "$(read_database_name)" \
         < "$work/change/load.sql" > /dev/null 2> "$work/load.log" || status=$?
     echo "$status" > "$work/load.log.status"
@@ -82,7 +82,7 @@ print_load_user() {
 # The journal's user takes what was loaded over, the rows of migrations go in and the temporary user goes.
 print_takeover() {
     local work=$1 name between= owner
-    owner=$(read_database_user)
+    owner=$(read_database_owner)
     while IFS= read -r name; do
         printf 'ALTER TABLE public.%s OWNER TO "%s";\n' "$name" "$owner"
     done < "$work/change/tables"
@@ -108,8 +108,8 @@ print_load_user_removal() {
 # Whether the takeover went through, which its rows in migrations show, as it was one transaction.
 is_load_done() {
     local found
-    found=$(docker compose exec -T postgres psql -q -X -tA -v ON_ERROR_STOP=1 \
-        -U "$(read_database_user)" -d "$(read_database_name)" \
+    found=$(run_in_database psql -q -X -tA -v ON_ERROR_STOP=1 \
+        -U "$(read_database_admin)" -d "$(read_database_name)" \
         -c "SELECT count(*) FROM public.migrations WHERE migration IN ($(print_values "$1/change/migrations"))" \
         < /dev/null) || return 2
     [ "$found" != 0 ]

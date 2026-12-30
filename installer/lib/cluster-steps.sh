@@ -15,7 +15,9 @@ run_cluster_steps() {
     build_cluster_images "$release" "$registry" "$commit" "$context" "" ||
         build_private_cluster_images "$release" "$registry" "$commit" "$context" ||
         fail "$(print_text install.cluster_images_unbuilt)"
-    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    # The names are words of their own.
+    # shellcheck disable=SC2046
+    deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") || fail "$(print_text install.cluster_images_unloaded)"
     show_step data "$(print_text install.cluster_step_data)"
     make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
@@ -111,11 +113,12 @@ make_cluster_namespace() {
 # gets its certificate and what the journal has set aside. Prints the file with the values, which Helm reads as YAML:
 #   prepare_cluster_values <release> <namespace> <registry> <commit> <address>
 prepare_cluster_values() {
-    local release=$1 registry=$3 commit=$4 dns profile certificate={}
+    local release=$1 registry=$3 commit=$4 dns profile app_tag certificate={}
+    app_tag=$(print_app_tag "$release" "$commit")
     dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
-    profile=$(find_pod_profile "$2" "$registry/app:$commit")
+    profile=$(find_pod_profile "$2" "$registry/app:$app_tag")
     [ -z "${JOURNAL_DOMAIN:-}" ] || certificate=$(find_certificate_values "$release")
-    jq -n --arg viewer_build "$(print_viewer_build "$release")" --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
+    jq -n --arg viewer_build "$(print_viewer_build "$release")" --arg dns "$dns" --arg commit "$commit" --arg app_tag "$app_tag" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$5" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \

@@ -360,9 +360,7 @@ build_cluster_images() {
         return
     fi
     jobs=$(count_build_jobs "$(docker info --format '{{.NCPU}}' 2> /dev/null)")
-    JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target app \
-        --secret id=github_key,env=JOURNAL_GITHUB_KEY --build-arg VITE_REVERB_APP_KEY=journal6 \
-        -t "$registry/app:$commit" "$release" &&
+    build_cluster_app_image "$@" &&
         JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target credentials \
             --secret id=github_key,env=JOURNAL_GITHUB_KEY -t "$registry/credentials:$commit" "$release" &&
         docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release" &&
@@ -373,22 +371,45 @@ build_cluster_images() {
             --target artifact-viewer -t "$registry/artifact-viewer:$commit" "$release"
 }
 
-# Gives the cluster the images: pushed to the registry the install names, or loaded into the single-node cluster on
-# this machine that kubectl's context names; nothing when it is neither.
+# Builds the app's image alone, with the extensions of the release in it:
+#   build_cluster_app_image <release> <registry> <commit> <context> <key>
+build_cluster_app_image() {
+    local release=$1 registry=$2 commit=$3 context=$4 key=$5
+    if builds_without_docker "$context"; then
+        printf '%s' "$key" | run_k3s_build "$release" "$release" "$registry" "$commit" app
+        return
+    fi
+    JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target app \
+        --secret id=github_key,env=JOURNAL_GITHUB_KEY --build-arg VITE_REVERB_APP_KEY=journal6 \
+        -t "$registry/app:$(print_app_tag "$release" "$commit")" "$release"
+}
+
+# Every image of a release by name, one a line: list_cluster_images <release> <registry> <commit>
+list_cluster_images() {
+    local image
+    printf '%s/app:%s\n' "$2" "$(print_app_tag "$1" "$3")"
+    for image in credentials web hooks tunnel artifact-viewer; do
+        printf '%s/%s:%s\n' "$2" "$image" "$3"
+    done
+}
+
+# Gives the cluster the images named: pushed to the registry the install names, or loaded into the single-node cluster
+# on this machine that kubectl's context names; nothing when it is neither: deliver_cluster_images <context> <image>...
 deliver_cluster_images() {
-    local registry=$1 commit=$2 context=$3 image
+    local context=$1 image
+    shift
     ! builds_without_docker "$context" || return 0
     if [ -n "${JOURNAL_IMAGE_REGISTRY:-}" ]; then
-        for image in app credentials web hooks tunnel artifact-viewer; do
-            docker push "$registry/$image:$commit" || return 1
+        for image in "$@"; do
+            docker push "$image" || return 1
         done
         return 0
     fi
     case "$context" in
-        kind-*) load_cluster_images "$registry" "$commit" "${context#kind-}" ;;
-        k3d-*) load_into_k3d "$registry" "$commit" "${context#k3d-}" ;;
-        minikube) load_into_minikube "$registry" "$commit" ;;
-        *) load_into_k3s "$registry" "$commit" ;;
+        kind-*) kind load docker-image "$@" --name "${context#kind-}" ;;
+        k3d-*) k3d image import "$@" -c "${context#k3d-}" ;;
+        minikube) load_into_minikube "$@" ;;
+        *) load_into_k3s "$@" ;;
     esac
 }
 
@@ -410,18 +431,10 @@ clear_image_cache() {
     fi
 }
 
-load_cluster_images() {
-    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" --name "$3"
-}
-
-load_into_k3d() {
-    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" -c "$3"
-}
-
 load_into_minikube() {
     local image
-    for image in app credentials web hooks tunnel artifact-viewer; do
-        minikube image load "$1/$image:$2" || return 1
+    for image in "$@"; do
+        minikube image load "$image" || return 1
     done
 }
 
@@ -431,10 +444,8 @@ load_into_k3s() {
     local root='' image
     command -v k3s > /dev/null 2>&1 || return 1
     [ "$(id -u)" -eq 0 ] || root=sudo
-    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" "$1/tunnel:$2" "$1/artifact-viewer:$2" |
-        $root k3s ctr images import - > /dev/null ||
-        return 1
-    for image in app credentials web hooks tunnel artifact-viewer; do
-        $root k3s ctr images label "$1/$image:$2" io.cri-containerd.pinned=pinned > /dev/null || return 1
+    docker save "$@" | $root k3s ctr images import - > /dev/null || return 1
+    for image in "$@"; do
+        $root k3s ctr images label "$image" io.cri-containerd.pinned=pinned > /dev/null || return 1
     done
 }

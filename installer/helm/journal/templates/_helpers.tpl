@@ -219,6 +219,6 @@ priorityClassName: {{ . | quote }}
 {{/* The runtime pod answers while the app deployment starts. After handover only the ready new release answers. */}}
 {{- define "journal.answering" -}}
 {{- if eq .Values.stage "beside" }}journal-role: journal
-{{- else if eq .Values.stage "update" }}journal-release: {{ .Values.commit | quote }}
+{{- else if eq .Values.stage "update" }}journal-release: {{ .Values.release | default .Values.commit | quote }}
 {{- else }}journal-answers: pages{{ end -}}
 {{- end }}

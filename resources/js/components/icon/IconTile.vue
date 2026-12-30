@@ -18,7 +18,10 @@ withDefaults(
 </script>
 
 <template>
-    <span class="flex size-9 flex-none items-center justify-center rounded-button bg-chip text-text-2" data-icon-tile>
+    <span
+        class="picture-tile flex size-9 flex-none items-center justify-center rounded-button bg-chip text-text-2"
+        data-icon-tile
+    >
         <slot>
             <template v-if="icon"><Icon :name="icon" :size="18" /></template>
         </slot>

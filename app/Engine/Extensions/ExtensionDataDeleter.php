@@ -52,7 +52,7 @@ final readonly class ExtensionDataDeleter
             throw ExtensionYesRefused::noOpenYes();
         }
 
-        $facts = $extension->installedFacts()->getOrElse(new ExtensionFacts());
+        $facts = $this->ownFactsOf($extension);
         $types = $this->typesOf($facts);
 
         $this->dropRelations($extension);
@@ -66,6 +66,22 @@ final readonly class ExtensionDataDeleter
         $this->forgetFailedJobs($extension);
 
         return $types;
+    }
+
+    /**
+     * Its facts without what another extension declares too, also one that is switched off in this program.
+     */
+    private function ownFactsOf(Extension $extension): ExtensionFacts
+    {
+        $facts = $extension->installedFacts()->getOrElse(new ExtensionFacts());
+
+        foreach (Extension::query()->whereKeyNot($extension->id)->get(['id', 'facts']) as $other) {
+            foreach ($other->installedFacts() as $theirs) {
+                $facts = $facts->without($theirs);
+            }
+        }
+
+        return $facts;
     }
 
     /**

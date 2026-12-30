@@ -64,13 +64,15 @@ def service_resources($background):
 (if $room.cpu > 0 and $room.memory > 0 then hook_budget($room.cpu / 1000) else hook_budget(8) end) as $background
 | {
   commit: $commit,
+  release: $app_tag,
+  hostUpdater: ($registry == "docker.io/journal"),
   viewerBuild: $viewer_build,
   hookWorkers: $background.workers,
   name: $name,
   address: $address,
   pullPolicy: (if $registry == "docker.io/journal" then "Never" else "IfNotPresent" end),
   images: {
-    app: "\($registry)/app:\($commit)",
+    app: "\($registry)/app:\($app_tag)",
     credentials: "\($registry)/credentials:\($commit)",
     web: "\($registry)/web:\($commit)",
     hooks: "\($registry)/hooks:\($commit)",

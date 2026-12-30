@@ -529,6 +529,40 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, '-q -1'));
     }
 
+    public function test_an_update_builds_the_app_with_the_installed_extensions_and_keeps_them(): void
+    {
+        $list = '{"extensions":[{"package":"acme/box-labels"}]}';
+
+        File::ensureDirectoryExists("{$this->folder}/extensions/acme/box-labels");
+        File::put("{$this->folder}/extensions/installed.json", $list);
+        File::put("{$this->folder}/extensions/acme/box-labels/composer.json", '{}');
+
+        $this->docker->addExecutable('k3s', <<<'SH'
+            #!/bin/sh
+            echo "k3s $*" >> "$HOME/calls"
+            [ "$3" != import ] || find "$HOME/journal/.update/work/candidate/extensions" -name composer.json >> "$HOME/carried"
+            cat > /dev/null
+            SH);
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $mark = substr(hash('sha256', $list), 0, 12);
+        $values = File::json("{$this->docker->home}/chart-values.json");
+
+        $this->assertStringContainsString('acme/box-labels/composer.json', File::get("{$this->docker->home}/carried"));
+        $this->assertSame("docker.io/journal/app:{$this->commit}-{$mark}", $values['images']['app']);
+        $this->assertSame("{$this->commit}-{$mark}", $values['release']);
+        $this->assertSame("docker.io/journal/hooks:{$this->commit}", $values['images']['hooks']);
+        $this->assertSame($list, File::get("{$this->folder}/extensions/installed.json"));
+
+        $calls = implode("\n", $this->docker->calls());
+
+        $this->assertStringContainsString("-t docker.io/journal/app:{$this->commit}-{$mark}", $calls);
+        $this->assertStringContainsString('hostUpdater":true', str_replace(' ', '', (string) json_encode($values)));
+    }
+
     public function test_an_update_that_was_cut_off_before_it_changed_anything_lets_requests_in_again(): void
     {
         File::ensureDirectoryExists("{$this->folder}/.update/work");

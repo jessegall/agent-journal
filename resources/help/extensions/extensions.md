@@ -22,7 +22,7 @@ The journal keeps working while it installs, and you can leave the page: a notif
 
 If the extension is private, connect an account that may read it when the journal asks.
 
-This works on a journal installed with Docker on one machine. A journal in a cluster says it cannot do this yet.
+This works on a journal installed with Docker, and on one in a cluster that builds its images on its own machine. A cluster that uses a registry cannot install extensions.
 
 ## Set it up
 

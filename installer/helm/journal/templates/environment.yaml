@@ -32,7 +32,7 @@ data:
   JOURNAL_PROJECTS_FOLDER: /srv/journal/projects
   JOURNAL_DOCKER_SOCKET: /run/agent-docker/docker.sock
   JOURNAL_DOCKER_JOURNAL_ORIGIN: http://journal:54700
-  JOURNAL_HOST_UPDATER: "no"
+  JOURNAL_HOST_UPDATER: {{ ternary "yes" "no" .Values.hostUpdater | quote }}
   JOURNAL_HOST_FOLDERS: "no"
   JOURNAL_REPOSITORY: {{ .Values.repository | quote }}
   JOURNAL_BRANCH: {{ .Values.branch | quote }}

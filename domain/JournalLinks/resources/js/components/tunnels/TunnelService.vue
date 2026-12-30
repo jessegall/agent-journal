@@ -70,7 +70,10 @@ function confirm(): void {
             >
                 <ChoiceMark :is-chosen="service.isUsed" />
             </BaseButton>
-            <span class="grid size-8 flex-none place-items-center rounded-lg bg-chip text-text-2" aria-hidden="true">
+            <span
+                class="picture-tile grid size-8 flex-none place-items-center rounded-lg bg-chip text-text-2"
+                aria-hidden="true"
+            >
                 <Icon :name="service.icon" :size="16" />
             </span>
             <span class="min-w-0 flex-1 text-body">

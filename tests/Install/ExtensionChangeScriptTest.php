@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use App\Engine\Extensions\ExtensionFiles;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Process;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -32,7 +33,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     private const string FILES_CALL = 'compose exec -T app php artisan journal:extension-files '.self::VERSION;
 
     private const string CHECK_CALL = 'run --rm --network none --name @ANY@'
-        .' --memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none --cap-drop ALL --security-opt no-new-privileges'
+        .' --memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none --pull never --cap-drop ALL --security-opt no-new-privileges'
         .' -e JOURNAL_WITHOUT_DATABASE=yes -e @ANY@ journal-fake-app php artisan journal:check-extension';
 
     private const string BUILD_CALL = 'compose build';
@@ -647,6 +648,15 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertNothingChanged();
     }
 
+    public function test_a_k3s_without_a_file_of_settings_still_names_the_folder_whose_disk_is_watched(): void
+    {
+        $script = base_path('scripts/lib/extension-change.sh');
+        $named = Process::env(['JOURNAL_K3S_DATA' => false])
+            ->run(['sh', '-ec', '. "$0"; folder=$(print_k3s_data); [ -d "$folder" ]', $script]);
+
+        $this->assertTrue($named->successful(), $named->errorOutput());
+    }
+
     public function test_a_step_goes_on_with_less_room_than_it_needed_to_start(): void
     {
         $this->installation();
@@ -726,6 +736,30 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $run = $this->change();
 
         $this->assertFalse($run->hasSucceeded());
+        $this->assertSame('stopped', $this->noted('reason'));
+        $this->assertNothingChanged();
+    }
+
+    public function test_stop_ends_an_extension_that_does_not_listen_to_it(): void
+    {
+        $this->installation();
+        $this->journalHandsOver($this->files());
+
+        mkdir($this->folder().'/.update/requests', 0777, true);
+
+        $this->wrapDocker(<<<'SH'
+            case "$*" in
+                'rm -f -v '*-check) touch "$HOME/removed"; exit 0 ;;
+                'run --rm '*journal:check-extension)
+                    trap '' TERM
+                    rm -f "$HOME/removed"
+                    echo yes > "$HOME/journal/.update/requests/extension-stop"
+                    until [ -f "$HOME/removed" ]; do sleep 0.02; done
+                    exit 137 ;;
+            esac
+            SH);
+
+        $this->assertFalse($this->change()->hasSucceeded());
         $this->assertSame('stopped', $this->noted('reason'));
         $this->assertNothingChanged();
     }
@@ -1102,7 +1136,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->docker()->respond([...$after, 'journal:compare-extension-copy', self::PACKAGE], $tables, $tablesExit);
 
         $this->docker()->respond(['exec', '@ANY@', 'pg_dump', '--no-owner', '--no-privileges', '-U', 'journal', '-d',
-            'journal', '-t', 'public.box_labels'], "CREATE TABLE public.box_labels ();\n");
+            'journal', '-t', 'public.box_labels'], "CREATE TABLE public.box_labels ();\n-- PostgreSQL database dump complete\n");
 
         $this->docker()->respond([...$extension, 'journal:open-pages', self::VERSION], $pages, $pagesExit);
 
@@ -1131,12 +1165,13 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
         $this->docker()->respond([...$query, '@ANY@']);
 
-        $psql = ['postgres', 'psql', '-q', '-X', '-v', 'ON_ERROR_STOP=1', '--single-transaction', '-U'];
+        $psql = ['psql', '-q', '-X', '-v', 'ON_ERROR_STOP=1', '--single-transaction', '-U'];
+        $database = ['compose', 'exec', '-T', 'postgres'];
 
-        $this->docker()->respond(['compose', 'exec', '-T', '-e', 'PGOPTIONS=-c statement_timeout=600000', ...$psql,
+        $this->docker()->respond([...$database, 'env', 'PGOPTIONS=-c statement_timeout=600000', ...$psql,
             'journal_extension_load', '-d', 'journal'], '', $loadExit, $loadError);
 
-        $this->docker()->respond(['compose', 'exec', '-T', ...$psql, 'journal', '-d', 'journal']);
+        $this->docker()->respond([...$database, ...$psql, 'journal', '-d', 'journal']);
 
         $this->record('compose exec -T app php artisan journal:keep-extension-tables '.self::VERSION.' box_labels');
     }
@@ -1175,6 +1210,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
             '512',
             '--log-driver',
             'none',
+            '--pull',
+            'never',
             '--cap-drop',
             'ALL',
             '--security-opt',

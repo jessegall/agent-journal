@@ -76,6 +76,18 @@ clear_dangling_images() {
         docker image prune -f --filter "label=com.docker.compose.project=$project" > /dev/null 2>&1 || :
 }
 
+# The tag of the app's image: the commit, with a mark of the installed extensions when it holds any, so the app with an
+# extension stands beside the one without it: print_app_tag <release> <commit>
+print_app_tag() {
+    local list=$1/extensions/installed.json mark
+    if [ ! -f "$list" ] || ! grep -q '"package"' "$list"; then
+        printf '%s\n' "$2"
+        return
+    fi
+    mark=$(sha256_of "$list")
+    printf '%s-%.12s\n' "$2" "$mark"
+}
+
 # Takes the journal's images that no workload and no pod names off a full k3s, keeping those of the installed release,
 # of the one about to be built and the way back: clear_unused_k3s_images <registry> <commit>
 clear_unused_k3s_images() {
@@ -92,7 +104,7 @@ clear_unused_k3s_images() {
             *) continue ;;
         esac
         case ${image##*:} in
-            "$installed" | "$2" | previous) continue ;;
+            "$installed" | "$installed"-* | "$2" | "$2"-* | previous) continue ;;
         esac
         printf '%s\n' "$used" | grep -qxF -- "$image" ||
             $root k3s ctr images rm "$image" < /dev/null > /dev/null 2>&1 || :

@@ -4,7 +4,7 @@ There are two ways to get an extension into a journal:
 
 | Way | For |
 |---|---|
-| [**A link in Settings**](#install-from-a-link) | a journal installed with Docker on one machine |
+| [**A link in Settings**](#install-from-a-link) | a journal installed on a machine with Docker, or in a cluster whose images are built there |
 | [**A copy of the journal**](#install-a-copy-of-the-journal) with your package in its `composer.lock` | every journal, and an extension that needs packages, or replaces screens or colours |
 
 ## Install from a link
@@ -14,7 +14,7 @@ the files without running any of them, shows what the extension adds and whether
 password at **Install**. Then it builds itself anew with your extension, tries it on a copy of its data and switches
 over, while the old version goes on working. When anything fails, everything is put back as it was.
 
-A journal in development, or in a cluster, says that it cannot do this yet.
+A journal in development, or in a cluster that takes its images from a registry, says that it cannot do this.
 
 **The link** can be `acme/box-labels`, `https://github.com/acme/box-labels`, `git@github.com:acme/box-labels.git` (read
 over https) or the address of another Git server. Add `/tree/<branch>`, `/releases/tag/<tag>` or `/commit/<commit>` for

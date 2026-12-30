@@ -78,4 +78,18 @@ final class ExtensionFacts extends JournalData
     {
         return clone ($this, ['tables' => $tables]);
     }
+
+    /**
+     * The same facts without the migrations, settings, states, record types and domains the others name too.
+     */
+    public function without(self $others): self
+    {
+        return clone ($this, [
+            'migrations' => array_values(array_diff($this->migrations, $others->migrations)),
+            'settings' => array_values(array_diff($this->settings, $others->settings)),
+            'states' => array_values(array_diff($this->states, $others->states)),
+            'recordTypes' => array_values(array_diff($this->recordTypes, $others->recordTypes)),
+            'domains' => array_values(array_diff($this->domains, $others->domains)),
+        ]);
+    }
 }

@@ -26,6 +26,7 @@ enum ExtensionFailure: string
     case Stopped = 'stopped';
     case Interrupted = 'interrupted';
     case Space = 'space';
+    case Memory = 'memory';
     case Unsupported = 'unsupported';
     case Delete = 'delete';
     case Unnoted = 'unnoted';

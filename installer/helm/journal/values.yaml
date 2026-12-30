@@ -6,6 +6,11 @@ holdRuntime: false
 # The release's commit, and the attempt of its migration; a new attempt only after the last one is known to have ended.
 commit: ""
 attempt: 1
+# What the pods of this release are told apart by from those before it: the commit when none is named, and the commit with
+# a mark of the installed extensions where there are any.
+release: ""
+# Whether the updater on the machine of this cluster installs extensions, which are then built into the app's image there.
+hostUpdater: false
 name: Agent Journal
 repository: https://github.com/jessegall/agent-journal
 branch: version-6

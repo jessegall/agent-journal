@@ -371,6 +371,7 @@ update.extension_interrupted	The install was cut off.
 update.extension_kept_unnoted	The journal could not note that its data is kept. The data is still there.
 update.extension_list	The list of its tables could not be kept yet. It is tried again.
 update.extension_load	Its tables could not be put in the database.
+update.extension_memory	Not enough free memory on this machine: a try needs 4 GB.
 update.extension_no_try	The try could not run.
 update.extension_not_back	Not everything is back. The lines above say what is not.
 update.extension_page	A page fails with this extension.

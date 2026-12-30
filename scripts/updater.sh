@@ -250,7 +250,7 @@ run_update() {
 # Runs update.sh for the change of an extension that was asked, and writes its step and then how it ended. The status
 # has no target, as the journal stays on its commit.
 run_extension_change() {
-    local folder=$1 reports=$2 installed=$3 newest=$4 line change id token result=updated started pid step= reported lines
+    local folder=$1 reports=$2 installed=$3 newest=$4 line change id token result=updated started pid step= reported lines looks=0
     line=$(read_taken "$folder" extension-request) || return 0
     change=${line%% *}
     id=${line#* }
@@ -269,7 +269,12 @@ run_extension_change() {
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
-        take_requests "$folder" "$reports" extension-stop
+        if ! runs_in_cluster "$folder"; then
+            take_requests "$folder" "$reports" extension-stop
+        elif [ "$((looks % 3))" -eq 0 ]; then
+            take_cluster_stop "$folder" "$reports"
+        fi
+        looks=$((looks + 1))
         keep_matching_stop "$folder" "$reports" "$token"
         reported=$step
         step=$(read_change_step "$folder")
@@ -329,11 +334,11 @@ read_change_step() {
     cat "$1/.update/extension/step" 2> /dev/null || :
 }
 
-# Whether a change of an extension was cut off and can be put right now: nothing holds the lock, Docker answers and no
-# earlier try to put it right failed.
+# Whether a change of an extension was cut off and can be put right now: nothing holds the lock, Docker answers, or the
+# cluster, which was reached this round, and no earlier try to put it right failed.
 is_change_cut_off() {
     [ -d "$1/.update/work/change" ] && ! lock_is_held "$1/.update/lock" && [ ! -f "$1/.update/recovery-tried" ] &&
-        docker info > /dev/null 2>&1
+        { runs_in_cluster "$1" || docker info > /dev/null 2>&1; }
 }
 
 # Has update.sh put a cut-off change back, or finish one that already took over, and reports which it was.

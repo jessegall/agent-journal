@@ -119,12 +119,27 @@ final class BuildInK3sScriptTest extends EngineTestCase
         $this->assertSame(['credentials', 'web', 'tunnel', 'artifact-viewer'], $images[1]);
     }
 
+    public function test_for_an_extension_only_the_app_is_built_under_a_tag_of_its_own(): void
+    {
+        $list = '{"extensions":[{"package":"acme/box-labels"}]}';
+
+        File::ensureDirectoryExists("{$this->docker->home}/extensions");
+        File::put("{$this->docker->home}/extensions/installed.json", $list);
+
+        $calls = $this->build(2, 4_000_000, 'app');
+
+        preg_match_all('/name=docker\.io\/journal\/([^,]+)/', $calls, $images);
+
+        $this->assertSame(['app:next-'.substr(hash('sha256', $list), 0, 12)], $images[1]);
+    }
+
     /**
      * @param  int  $processors
      * @param  int  $swap
+     * @param  string  $only  the one image to build; every image when it names none
      * @return string
      */
-    private function build(int $processors, int $swap): string
+    private function build(int $processors, int $swap, string $only = ''): string
     {
         $home = $this->docker->home;
 
@@ -134,7 +149,7 @@ final class BuildInK3sScriptTest extends EngineTestCase
 
         $script = dirname(__DIR__, 2).'/installer/lib/build-in-k3s.sh';
 
-        File::put("{$home}/script.sh", "sh '{$script}' '{$home}' docker.io/journal next < /dev/null\n");
+        File::put("{$home}/script.sh", "sh '{$script}' '{$home}' docker.io/journal next {$only} < /dev/null\n");
 
         $run = $this->docker->run("{$home}/script.sh", [
             'JOURNAL_BUILD_STORE' => "{$home}/store",

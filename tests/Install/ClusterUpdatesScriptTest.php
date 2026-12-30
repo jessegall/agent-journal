@@ -156,6 +156,39 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         $this->assertStringContainsString('installed='.self::INSTALLED, File::get("{$this->docker->home}/pod/reports/status"));
         $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/request");
     }
+
+    public function test_a_change_of_an_extension_a_registry_rules_out_is_taken_and_refused_with_its_reason(): void
+    {
+        $id = str_repeat('a', 26);
+
+        File::append("{$this->folder}/.env", "JOURNAL_IMAGE_REGISTRY=registry.example.com/journal\n");
+        File::put("{$this->docker->home}/pod/requests/extension-request", "install {$id} {$id}\n");
+
+        $this->round();
+
+        $status = File::get("{$this->docker->home}/pod/reports/status");
+
+        $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('reason=unsupported', $status);
+        $this->assertStringContainsString('change=install', $status);
+        $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/extension-request");
+        $this->assertStringNotContainsString('journal:extension-files', File::get("{$this->docker->home}/calls"));
+    }
+
+    public function test_a_change_the_journal_still_holds_after_it_ran_goes_and_never_runs_again(): void
+    {
+        $line = 'install '.str_repeat('a', 26).' '.str_repeat('b', 26);
+
+        File::ensureDirectoryExists("{$this->folder}/.update");
+        File::put("{$this->folder}/.update/change-taken", "{$line}\n");
+        File::put("{$this->docker->home}/pod/requests/extension-request", "{$line}\n");
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/extension-request");
+        $this->assertStringNotContainsString('change=install', File::get("{$this->docker->home}/pod/reports/status"));
+    }
+
     /**
      * @return ShellRun
      */

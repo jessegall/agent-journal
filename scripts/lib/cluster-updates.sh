@@ -3,7 +3,7 @@
 # share no folder there, and reports what runs in the cluster.
 
 # The files in which the journal asks for something, which are gone once the updater took them.
-CLUSTER_REQUESTS="request uninstall factory-reset"
+CLUSTER_REQUESTS="request uninstall factory-reset extension-request extension-stop"
 
 # Takes what the journal asks and its switches as the updater keeps them; fails when the journal cannot be reached:
 # take_cluster_requests <folder> <reports folder>
@@ -15,9 +15,33 @@ take_cluster_requests() {
     for name in $CLUSTER_REQUESTS auto build-cache; do
         grep -q "^$name=" "$listed" || continue
         sed -n "s/^$name=//p" "$listed" > "$folder/.update/requests/$name.listed"
+        ! is_change_done "$folder" "$name" "$folder/.update/requests/$name.listed" || {
+            rm -f -- "$folder/.update/requests/$name.listed"
+            continue
+        }
         keep_request "$folder" "$reports" "$name" "$folder/.update/requests/$name.listed"
         rm -f -- "$folder/.update/requests/$name.listed"
     done
+}
+
+# Whether the request is the change of an extension that ran already, which the journal still holds as it could not be
+# reached when the change ended: is_change_done <folder> <name> <file with the request>
+is_change_done() {
+    local line
+    [ "$2" = extension-request ] && [ -f "$1/.update/change-taken" ] || return 1
+    line=$(read_single_line "$3") || return 1
+    [ "$line" = "$(cat "$1/.update/change-taken")" ]
+}
+
+# Takes a stop of the change that runs, when the journal has one: take_cluster_stop <folder> <reports folder>
+take_cluster_stop() {
+    local asked=$1/.update/asked-stop
+    run_in_installation_folder "$1" "$(print_request_listing)" extension-stop > "$asked" < /dev/null 2> /dev/null || return 0
+    [ -s "$asked" ] || return 0
+    cat "$asked" >> "$1/.update/asked"
+    sed -n 's/^extension-stop=//p' "$asked" > "$1/.update/requests/extension-stop.listed"
+    keep_request "$1" "$2" extension-stop "$1/.update/requests/extension-stop.listed"
+    rm -f -- "$1/.update/requests/extension-stop.listed" "$asked"
 }
 
 # Code for the app: prints each request as name=line, all of its lines as one, so a request of more than one line fits no

@@ -17,7 +17,7 @@ receive_extension_files() {
     {
         {
             status=0
-            run_stoppable docker compose exec -T app php artisan journal:extension-files "$version" < /dev/null ||
+            run_stoppable run_in_app php artisan journal:extension-files "$version" < /dev/null ||
                 status=$?
             echo "$status" > "$folder/status"
         } 2>&1 1>&3 | head -c 4000 > "$folder/refusal"
@@ -234,10 +234,10 @@ write_installed_list() {
     [ -f "$list" ] || printf '{"extensions":[]}\n' > "$list"
     # An entry an earlier journal wrote names its one domain alone; it gets a list as the others have.
     jq --arg package "$(cat "$folder/package")" --arg domains "$(cat "$folder/domains")" --arg version "$version" \
-        --arg commit "$(cat "$folder/commit")" \
+        --arg commit "$(cat "$folder/commit")" --arg digest "$(cat "$folder/digest")" \
         '.extensions |= (map(select(.package != $package) |
             if has("domain") then . + {domains: [.domain]} | del(.domain) else . end) +
-            [{package: $package, domains: ($domains | split(" ")), version: $version, commit: $commit, leftOut: ""}])' \
+            [{package: $package, domains: ($domains | split(" ")), version: $version, commit: $commit, digest: $digest, leftOut: ""}])' \
         "$list" > "$list.new" && mv -f "$list.new" "$list"
 }
 

@@ -242,8 +242,8 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup dumps build \
-        cluster-journal cluster-update rolling-release service-memory jq folder-access extension-files extension-copy \
-        extension-tables extension-change journal-records; do
+        cluster-journal cluster-update rolling-release service-memory jq folder-access try-containers extension-files \
+        extension-copy extension-tables extension-change extension-cluster journal-records; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -299,6 +299,10 @@ recover_interrupted_update() {
     local target pending= restart=
     [ -z "$3" ] || print_text update.earlier_stopped phase "$3" commit "$2"
     if [ -d "$1/change" ]; then
+        if runs_in_cluster .; then
+            with_cluster_settings recover_cluster_change "$1"
+            return $?
+        fi
         PATH=$(add_tools "$(provide_jq "$1")")
         recover_extension_change "$1"
         return $?
@@ -456,6 +460,10 @@ back_up_database() {
 # Writes the dump and names it in BACKUP_FILE; fails when the database gives none: write_backup <backups> <commit>
 write_backup() {
     local stamp file
+    if runs_in_cluster .; then
+        back_up_cluster_database "$(print_journal_namespace .)" "$1" "$2"
+        return
+    fi
     stamp=$(date +%Y%m%d-%H%M%S)
     file=$1/$stamp-$2.sql
     mkdir -p "$1"

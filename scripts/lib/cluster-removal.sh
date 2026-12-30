@@ -4,7 +4,7 @@
 
 load_cluster_libraries() {
     local library
-    for library in scripts/lib/settings scripts/lib/random scripts/lib/jq scripts/lib/cluster-journal scripts/lib/cluster-update \
+    for library in scripts/lib/settings scripts/lib/random scripts/lib/jq scripts/lib/build scripts/lib/cluster-journal scripts/lib/cluster-update \
         installer/lib/cluster installer/lib/cluster-steps resources/terminal/lib/texts; do
         # shellcheck disable=SC1090
         . "./$library.sh"
