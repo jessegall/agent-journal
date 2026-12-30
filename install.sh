@@ -492,11 +492,14 @@ run_with_progress() {
 }
 
 # Prints what the log gained after the first bytes already printed, to standard error so the details show it as it
-# comes, and prints how many bytes are printed now.
+# comes, and prints how many bytes are printed now: as many as before when the log cannot be read at that moment.
 print_new_lines() {
-    local size
-    size=$(wc -c < "$1" | tr -d ' ')
-    tail -c "+$(($2 + 1))" "$1" | head -c "$((size - $2))" >&2
+    local size printed=${2:-0}
+    size=$(wc -c < "$1" 2> /dev/null | tr -d ' ') || size=
+    size=${size:-$printed}
+    if [ "$size" -gt "$printed" ]; then
+        tail -c "+$((printed + 1))" "$1" 2> /dev/null | head -c "$((size - printed))" >&2 || :
+    fi
     printf '%s\n' "$size"
 }
 
