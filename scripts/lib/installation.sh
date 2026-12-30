@@ -370,7 +370,15 @@ prepare_database() {
 }
 
 # Builds the agent images in the background, so a first sign-in finds them ready; a failed start only means it builds
-# then.
+# then. It never copies its own input: the sh of a Mac that reads the installer from a pipe can crash on that.
 build_agent_images() {
-    run_limited "$APP_COPY_SECONDS" quietly run_in_app php artisan agent-images:build || :
+    local worker waited=0
+    quietly run_in_app php artisan agent-images:build < /dev/null &
+    worker=$!
+    while kill -0 "$worker" 2> /dev/null && [ "$waited" -lt "$APP_COPY_SECONDS" ]; do
+        sleep 1
+        waited=$((waited + 1))
+    done
+    stop_at_once "$worker"
+    wait "$worker" 2> /dev/null || :
 }
