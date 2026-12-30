@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\ShortLivedContainerRunner;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -17,6 +18,17 @@ use Tests\Support\EngineTestCase;
 final class ShortLivedContainerRunnerTest extends EngineTestCase
 {
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
+
+    #[TestWith(['ghcr.io/acme/box-check@sha256:0123456789abcdef', 'box-check'])]
+    #[TestWith(['localhost:5000/box_check:1.2', 'box-check12'])]
+    #[TestWith(['agent-journal-6-git-stage', 'agent-journal-6-git-stage'])]
+    public function test_a_container_gets_a_name_docker_takes_from_any_image(string $image, string $name): void
+    {
+        $start = ContainerStart::shortLived($image, new EnvironmentVariableBag(), []);
+
+        $this->assertSame($image, $start->image);
+        $this->assertMatchesRegularExpression("/^{$name}-[0-9a-z]{26}$/", $start->name);
+    }
 
     public function test_a_container_that_ended_gives_its_exit_code_and_output(): void
     {

@@ -106,7 +106,8 @@ final class ContainerStart extends JournalDto
      */
     public static function shortLived(string $image, EnvironmentVariableBag $environment, array $mounts): self
     {
-        $name = $image.'-'.Str::lower((string) Str::ulid());
+        $name = Str::afterLast(Str::before($image, '@'), '/');
+        $name = Str::slug($name).'-'.Str::lower((string) Str::ulid());
 
         return new self(
             image: $image,
