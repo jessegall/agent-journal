@@ -53,7 +53,8 @@ final class HeadlessScriptTest extends EngineTestCase
         . "$JOURNAL_BUNDLE/lib/headless.sh"
         case $1 in
             subagents) start_waiting_subagents "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" ;;
-            subagent) printf '%s token=%s parent=%s\n' "$(cat)" "${JOURNAL_TOKEN:-}" "${JOURNAL_PARENT_PID:+known}" > "$RESULT" ;;
+            subagent) printf '%s token=%s parent=%s place=%s\n' "$(cat)" "${JOURNAL_TOKEN:-}" "${JOURNAL_PARENT_PID:+known}" \
+                "$(nice)" > "$RESULT" ;;
         esac
         SH;
 
@@ -317,6 +318,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'REPORT_FILE' => "{$folder}/report.jsonl",
             'PROCESS_COMMAND' => File::get(base_path('domain/Terminals/resources/terminal/run-subagents.sh')),
             'SUBAGENT_SESSION' => 'run9',
+            'KEEPS_PLACE' => 'yes',
         ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
@@ -351,7 +353,12 @@ final class HeadlessScriptTest extends EngineTestCase
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
+
+        // It stands where every program of the user stands, and so do its hooks.
+        $place = trim(Process::run(['nice'])->output());
+        $started = "{\"session\":\"run9\"} token= parent=known place={$place}\n";
+
+        $this->assertSame($started, File::get("{$folder}/result"));
         $this->assertStringContainsString('"body":"logins=1"', File::get("{$folder}/report.jsonl"));
     }
 

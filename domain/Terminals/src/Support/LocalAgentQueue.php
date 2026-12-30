@@ -311,6 +311,7 @@ final readonly class LocalAgentQueue
             'process' => (string) Str::ulid(),
             'command' => $this->commandText(),
             'key' => Str::random(self::KEY_LENGTH),
+            'keepsPlace' => true,
         ]);
 
         // A parent whose terminal closed meanwhile has no waiter; its end already finished the child agent's start.

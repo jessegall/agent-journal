@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs a process of a terminal chat's agent in its project folder, and reports its start, its output and its exit code
 # with the key of the process, which it reads from the input so no other program sees it:
-#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder> [<runs elsewhere>]
+#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder> [<runs elsewhere>] \
+#       [<keeps its place>]
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
@@ -27,6 +28,7 @@ main() {
     folder=$2
     process=$3
     root=${5:-}
+    KEEPS_PLACE=${7:-false}
     read -r key
     log=$(log_file "$folder" "$process")
     # A terminal that closes ends every program below it, also this one: the end of the command is still to be reported.
@@ -116,9 +118,10 @@ start_command() {
     set +m
 }
 
-# Runs the command as the first of a new process group, behind the programs of the user: run_in_group <command...>
+# Runs the command as the first of a new process group, behind the programs of the user. One that starts agents keeps the
+# ordinary place, as they and each of their hooks inherit it: run_in_group <command...>
 run_in_group() {
-    set -- sh "$BUNDLE/give-way.sh" "$@"
+    [ "$KEEPS_PLACE" = true ] || set -- sh "$BUNDLE/give-way.sh" "$@"
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

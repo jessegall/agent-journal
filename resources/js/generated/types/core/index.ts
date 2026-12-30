@@ -4527,6 +4527,7 @@ readonly process: string,
 readonly command: string,
 readonly key: string,
 readonly isExternal: boolean,
+readonly keepsPlace: boolean,
 };
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],

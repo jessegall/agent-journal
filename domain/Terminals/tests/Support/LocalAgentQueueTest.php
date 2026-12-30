@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use App\Drivers\Contracts\TerminalProcessQueue;
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Database\Events\QueryExecuted;
@@ -53,6 +54,18 @@ final class LocalAgentQueueTest extends EngineTestCase
         $this->assertCount(3, $claims, implode("\n", $claims));
         $this->assertTrue($competed);
         $this->assertSame([], $second);
+    }
+
+    public function test_the_command_that_starts_agents_keeps_the_ordinary_place_so_no_hook_of_theirs_gives_way(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent, role: 'Ada');
+
+        $work = $this->app->make(TerminalProcessQueue::class)->take($parent->driver_run_id, [], []);
+
+        $this->assertCount(1, $work->starts);
+        $this->assertTrue($work->starts[0]->keepsPlace);
     }
 
     public function test_agents_that_start_together_take_one_command_of_the_terminal(): void

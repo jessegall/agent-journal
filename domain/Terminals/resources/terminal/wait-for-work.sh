@@ -531,17 +531,18 @@ take_reply() {
 # Every command runs in the project folder the waiter was started for:
 # start_processes <origin> <chat folder> <reply> <project folder>
 start_processes() {
-    local count index process key command is_external
+    local count index process key command is_external keeps_place
     count=$(jq '.starts | length' "$3")
     index=0
     while [ "$index" -lt "$count" ]; do
-        read -r process is_external << EOF
-$(jq -r ".starts[$index] | \"\(.process) \(.isExternal // false)\"" "$3")
+        read -r process is_external keeps_place << EOF
+$(jq -r ".starts[$index] | \"\(.process) \(.isExternal // false) \(.keepsPlace // false)\"" "$3")
 EOF
         key=$(jq -r ".starts[$index].key" "$3")
         command=$(jq -r ".starts[$index].command" "$3")
         printf '%s\n' "$key" |
-            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" "$is_external" > /dev/null 2>&1 &
+            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" "$is_external" "$keeps_place" \
+                > /dev/null 2>&1 &
         index=$(( index + 1 ))
     done
 }

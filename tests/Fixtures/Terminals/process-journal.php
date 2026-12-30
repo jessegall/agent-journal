@@ -9,7 +9,7 @@ declare(strict_types=1);
  * subagent SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and
  * has no work to wake the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers
  * every report of a process with the status SEGMENT_STATUS names when it is set; with IS_BUSY it takes no first report.
- * A waiter that can take a line gets WAKE_LINE alongside its first start. With one place for a process, it gives the
+ * A waiter that can take a line gets WAKE_LINE alongside its first start, which keeps its place with KEEPS_PLACE. With one place for a process, it gives the
  * start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every secret
  * is the-value.
  */
@@ -103,8 +103,10 @@ if ($path === '/hooks/journal/processes' && getenv('PROCESS_COMMAND') !== false 
     touch($given);
     header('Content-Type: application/json');
 
+    $start = ['process' => 'process-1', 'command' => getenv('PROCESS_COMMAND'), 'key' => 'key-of-process-1'];
+
     $work = [
-        'starts' => [['process' => 'process-1', 'command' => getenv('PROCESS_COMMAND'), 'key' => 'key-of-process-1']],
+        'starts' => [[...$start, 'keepsPlace' => getenv('KEEPS_PLACE') !== false]],
         'stops' => getenv('STOP_AT_ONCE') !== false ? ['process-1'] : [],
         'segments' => getenv('STOPPED_PART') !== false ? [getenv('STOPPED_PART')] : [],
     ];

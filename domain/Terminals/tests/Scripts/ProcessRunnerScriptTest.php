@@ -213,6 +213,39 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame("ran\n", File::get("{$project}/ran-here"));
     }
 
+    #[TestWith(['false', true])]
+    #[TestWith(['true', false])]
+    public function test_a_process_gives_way_and_one_that_starts_agents_keeps_the_ordinary_place(
+        string $keepsPlace,
+        bool $givesWay,
+    ): void {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        $project = realpath("{$folder}/my project");
+        $runner = $this->runnerIn($folder);
+        $chat = "{$folder}/chat";
+        $command = 'nice > place';
+
+        Process::timeout(20)
+            ->input("key\n")
+            ->run(['sh', $runner, $journal->address(), $chat, 'process-1', $command, $project, 'false', $keepsPlace])
+            ->throw();
+
+        $journal->stop();
+
+        $ordinary = (int) Process::run(['nice'])->output();
+        $place = (int) File::get("{$project}/place");
+
+        $this->assertSame($givesWay, $place > $ordinary);
+    }
+
     public function test_an_end_the_journal_refuses_for_good_is_reported_once(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
