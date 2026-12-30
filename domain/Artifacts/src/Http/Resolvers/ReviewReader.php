@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Dto\LinkAddress;
+use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Http\Data\ArtifactReviewData;
@@ -62,15 +63,16 @@ final readonly class ReviewReader
     /**
      * The reset time for the current copy when it has reached a viewer limit.
      *
+     * @param  string  $releaseId
      * @return Option<string>
      */
     private function limitOf(string $releaseId): Option
     {
         $summary = $this->disks->disk('artifact-viewer')->get('summary');
-        $limits = is_string($summary) ? json_decode($summary, true) : [];
+        $limits = $this->limitsOf($summary);
         $until = $limits[$releaseId] ?? 0;
         $now = Carbon::now()->timestamp;
-        $reset = is_int($until) && $until > $now ? Carbon::createFromTimestampUTC($until)->toIso8601String() : null;
+        $reset = $this->resetAt($until, $now);
 
         return Option::fromValue($reset);
     }
@@ -88,13 +90,7 @@ final readonly class ReviewReader
                 return [];
             }
 
-            return array_map(fn ($screen): ReleaseWordsData => ReleaseWordsData::from([
-                'position' => $screen->position,
-                'caption' => $screen->caption,
-                'words' => $this->disk->words($release->id, $screen->position)
-                    ->map(static fn (string $words): array => json_decode($words, true))
-                    ->getOrElse([]),
-            ]), ArtifactReleaseScreen::screensOf($release->id));
+            return array_map($this->wordsOfScreen($release->id, ?), ArtifactReleaseScreen::screensOf($release->id));
         }
 
         return [];
@@ -120,7 +116,7 @@ final readonly class ReviewReader
     }
 
     /**
-     * @return bool
+     * Whether the release is of the person's own copy.
      */
     private function isMine(ArtifactRelease $release): bool
     {
@@ -144,7 +140,7 @@ final readonly class ReviewReader
             'manifest' => $release->manifest_hash->map(static fn (string $hash): string => $hash),
             'holdsSystem' => $release->holds_system,
             'labelsHref' => $this->urls->route('artifacts.releases.labels', [$release->artifact_id, $release->id]),
-            'files' => $isMine ? $this->filesOf($release) : [],
+            'files' => $this->files($isMine, $release),
         ]);
     }
 
@@ -169,5 +165,59 @@ final readonly class ReviewReader
                 $screen->position,
             ]),
         ]), ArtifactReleaseScreen::screensOf($release->id));
+    }
+
+    /**
+     * The files of the release, for its maker only.
+     *
+     * @param  bool  $isMine
+     * @param  ArtifactRelease  $release
+     * @return list<ReleaseFileData>
+     */
+    private function files(bool $isMine, ArtifactRelease $release): array
+    {
+        if (! $isMine) {
+            return [];
+        }
+
+        return $this->filesOf($release);
+    }
+
+    /**
+     * The limits the summary gives.
+     */
+    private function limitsOf(mixed $summary): mixed
+    {
+        if (! is_string($summary)) {
+            return [];
+        }
+
+        return json_decode($summary, true);
+    }
+
+    /**
+     * When the limit starts again, when that is ahead.
+     */
+    private function resetAt(mixed $until, int|float|string $now): mixed
+    {
+        if (! is_int($until) || $until <= $now) {
+            return null;
+        }
+
+        return Carbon::createFromTimestampUTC($until)->toIso8601String();
+    }
+
+    /**
+     * The caption and words of the screen of the release.
+     */
+    private function wordsOfScreen(string $releaseId, ReleaseScreen $screen): ReleaseWordsData
+    {
+        return ReleaseWordsData::from([
+            'position' => $screen->position,
+            'caption' => $screen->caption,
+            'words' => $this->disk->words($releaseId, $screen->position)
+                ->map(static fn (string $words): array => json_decode($words, true))
+                ->getOrElse([]),
+        ]);
     }
 }

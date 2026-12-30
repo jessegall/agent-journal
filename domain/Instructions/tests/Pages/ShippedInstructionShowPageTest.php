@@ -57,6 +57,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
     public function test_a_visit_looks_the_record_of_the_piece_up_once(): void
     {
         $this->actingOwner();
+
         $this->rewrite($this->access(), 'Mine.');
 
         $queries = $this->queriesOn('shipped_instructions', $this->openAccess(...));

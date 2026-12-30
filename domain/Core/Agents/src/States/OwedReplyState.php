@@ -28,6 +28,7 @@ use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Generator;
 use Override;
 
@@ -167,6 +168,22 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     // ----------[ Events ]----------
 
     /**
+     * Ends the state once the agent ended a turn with a reply in the inbox after it took the owed message.
+     *
+     * @param  TurnReplyWritten  $event
+     * @return list<never>
+     */
+    #[ForActor('writerId')]
+    public function onTurnReplyWritten(TurnReplyWritten $event): array
+    {
+        if ($this->isCovered($event)) {
+            $this->isDone = true;
+        }
+
+        return [];
+    }
+
+    /**
      * Ends the debt with the agent's answer, and leaves the telling to a later message of a user in the same inbox.
      *
      * @param  MessageCreated  $event
@@ -265,6 +282,24 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     // ----------[ Internals ]----------
 
     /**
+     * Whether the reply is this agent's, in the inbox of the owed message it took.
+     */
+    private function isCovered(TurnReplyWritten $event): bool
+    {
+        return $event->origin->actorId === $this->actorId
+            && $event->inboxId === $this->inboxId
+            && $this->isTaken;
+    }
+
+    /**
+     * Whether an answer given now ends what the agent owes: each one does.
+     */
+    private function endsWithAnswer(): bool
+    {
+        return true;
+    }
+
+    /**
      * What the agent is told after a tool while it owes the answer; nothing unless the state says so.
      *
      * @return iterable<ContextLine>
@@ -298,7 +333,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
      */
     protected function isGivenBy(HookCall $prompt): bool
     {
-        return in_array($this->messageId, MessageTextWriter::messageIdsIn((string) $prompt->promptText()), true);
+        return in_array($this->messageId, MessageTextWriter::messageIdsIn($prompt->promptWords()), true);
     }
 
     /**

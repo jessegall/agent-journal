@@ -45,9 +45,7 @@ final readonly class ShareRecordDialog implements PageDialog
     public function content(): RecordReceiversData
     {
         $text = $this->request->recordId();
-        $record = $this->records->referenceTo($text);
-
-        $this->records->assertSharable($text);
+        $record = $this->records->sharableReferenceTo($text);
 
         $shared = RecordShare::query()->ofRecord($record)->get()
             ->map(static fn (RecordShare $share): Audience => $share->audience())

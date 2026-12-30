@@ -7,9 +7,9 @@ namespace App\Engine\Drivers\Dto;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Drivers\Exceptions\AgentChoiceRefused;
 
 /**
  * The driver, model and effort a new agent runs on, with those it may take when that driver has no usage left.
@@ -96,7 +96,7 @@ final readonly class AgentChoice
         $isNamed = $provider->isDefined() || $model->isDefined();
         $chosenModel = $driver->models()->currentNameOf($model->getOrElse($base->model));
 
-        $otherwise = $isNamed ? [] : array_map(self::withEffort(?, $effort), $this->otherwise);
+        $otherwise = $this->otherChoices($isNamed, $effort);
 
         return new self($driver, $chosenModel, $chosenEffort, $otherwise);
     }
@@ -106,7 +106,7 @@ final readonly class AgentChoice
      */
     private static function firstOf(AccountProvider $driver): self
     {
-        return new self($driver, self::modelsOf($driver)[0], $driver->models()->defaultEffort()->key());
+        return new self($driver, self::modelsOf($driver)[0], $driver->models()->defaultEffortKey());
     }
 
     /**
@@ -185,7 +185,11 @@ final readonly class AgentChoice
     private function runnerOf(string $model, AccountProviderRegistry $providers, array $offered): AccountProvider
     {
         $all = self::runnersOf($model, $providers->all(), $offered);
-        $held = array_values(array_filter($all, static fn (AccountProvider $one): bool => self::isAmong($one, $offered)));
+
+        $held = array_values(
+            array_filter($all, static fn (AccountProvider $one): bool => self::isAmong($one, $offered)),
+        );
+
         $runners = $held === [] ? $all : $held;
         $own = array_find($all, $this->driver->equals(...));
         $isGuess = $own === null && count($runners) > 1;
@@ -232,7 +236,7 @@ final readonly class AgentChoice
     {
         $runners = array_values(array_filter(
             $providers,
-            static fn (AccountProvider $provider): bool => $provider->models()->find($model)->isDefined(),
+            static fn (AccountProvider $provider): bool => $provider->models()->has($model),
         ));
 
         if ($runners === []) {
@@ -253,5 +257,21 @@ final readonly class AgentChoice
     private static function modelsOf(AccountProvider $driver): array
     {
         return array_map(static fn (DriverModel $model): string => $model->key(), $driver->models()->all());
+    }
+
+    /**
+     * The other choices at the effort, unless one was named.
+     *
+     * @param  bool  $isNamed
+     * @param  Option<string>  $effort
+     * @return list<self>
+     */
+    private function otherChoices(bool $isNamed, Option $effort = new None()): array
+    {
+        if ($isNamed) {
+            return [];
+        }
+
+        return array_map(self::withEffort(?, $effort), $this->otherwise);
     }
 }

@@ -437,6 +437,9 @@ final class ProfileShowPageTest extends EngineTestCase
         return $actor;
     }
 
+    /**
+     * @return ProfileResource
+     */
     private function profile(): ProfileResource
     {
         $this->actor();

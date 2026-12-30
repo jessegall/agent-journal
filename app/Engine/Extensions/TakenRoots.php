@@ -53,16 +53,18 @@ final readonly class TakenRoots
      */
     private function packageOf(string $folder, string $base): string
     {
-        while (str_starts_with($folder, "{$base}/")) {
-            $composer = "{$folder}/composer.json";
+        $above = $folder;
+
+        while (str_starts_with($above, "{$base}/")) {
+            $composer = "{$above}/composer.json";
 
             if ($this->files->isFile($composer)) {
-                return $this->files->json($composer)['name'] ?? basename($folder);
+                return $this->files->json($composer)['name'] ?? basename($above);
             }
 
-            $folder = dirname($folder);
+            $above = dirname($above);
         }
 
-        return basename($folder);
+        return basename($above);
     }
 }

@@ -379,9 +379,7 @@ final class PluginDashboard extends ChildModel
                 $buttons[] = DashboardButton::ofBlock($block);
             }
 
-            if (isset($block['blocks'])) {
-                array_push($buttons, ...self::buttonsIn($block['blocks']));
-            }
+            array_push($buttons, ...self::buttonsIn($block['blocks'] ?? []));
         }
 
         return $buttons;

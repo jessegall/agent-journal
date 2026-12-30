@@ -37,7 +37,7 @@ final readonly class CopyReader
             $this->searchIn($connection, self::CATALOG);
 
             foreach ($this->shape->of($connection) as $object) {
-                $placed = $name === $main ? $object : $object->within($name);
+                $placed = $this->placedObject($name, $main, $object);
 
                 $objects[$placed->key()] = $placed;
             }
@@ -53,9 +53,7 @@ final readonly class CopyReader
     }
 
     /**
-     * @param  Connection  $connection
-     * @param  string  $schema
-     * @return void
+     * Makes the connection look in the schema.
      */
     private function searchIn(Connection $connection, string $schema): void
     {
@@ -92,5 +90,17 @@ final readonly class CopyReader
             $journal->getDatabaseName() => $journal,
             $shell->getDatabaseName() => $shell,
         ];
+    }
+
+    /**
+     * The object under the name of its connection.
+     */
+    private function placedObject(string $name, string $main, ShapeObject $object): ShapeObject
+    {
+        if ($name === $main) {
+            return $object;
+        }
+
+        return $object->within($name);
     }
 }

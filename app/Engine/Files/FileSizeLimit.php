@@ -11,7 +11,7 @@ final class FileSizeLimit
 {
     public const int MEGABYTES = 20;
 
-    public const int BYTES = self::MEGABYTES * 1024 * 1024;
+    public const int BYTE_LIMIT = self::MEGABYTES * 1024 * 1024;
 
     /**
      * The limit as a rule of a request, which counts in kilobytes.

@@ -39,8 +39,10 @@ final class FolderGuardTest extends EngineTestCase
     public function test_a_child_on_the_users_machine_writes_only_in_its_copy(string $command): void
     {
         [$child] = $this->childWithRun();
+        $deep = str_repeat('( ', 33).'ls'.str_repeat(' )', 33);
 
         $this->assertTrue($this->isRefused($child, $command));
+        $this->assertTrue($this->isRefused($child, $deep));
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
     }
 
@@ -109,10 +111,10 @@ final class FolderGuardTest extends EngineTestCase
     }
 
     #[TestWith([ToolType::Read, 'app'])]
-    #[TestWith([ToolType::Write, '/tmp/found.txt'])]
-    #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
     #[TestWith([ToolType::Read, '../../notes.md'])]
+    #[TestWith([ToolType::Write, '/tmp/found.txt'])]
     #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
+    #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
     #[TestWith([ToolType::Read, self::FOLDER.'/app/User.php'])]
     #[TestWith([ToolType::Write, self::FOLDER.'/app/User.php'])]
     public function test_a_file_tool_opens_its_copy_and_reads_outside_it(ToolType $type, string $path): void
@@ -155,6 +157,7 @@ final class FolderGuardTest extends EngineTestCase
         [$child] = $this->childWithRun();
 
         $guard = $this->app->make(FolderGuard::class);
+
         $isRefused = fn (string $path): bool => $guard->fileRefusalOf($child->actorId(), $this->searchIn($path))
             ->isDefined();
 
@@ -171,6 +174,29 @@ final class FolderGuardTest extends EngineTestCase
 
         $this->assertFalse($this->isFileRefused($child, ToolType::Read, "{$folder}/skills/plans/SKILL.md"));
         $this->assertTrue($this->isFileRefused($child, ToolType::Read, "{$folder}/token"));
+    }
+
+    #[TestWith(['cat ~/.ssh/id_rsa; ls *(N)'])]
+    public function test_a_line_that_cannot_be_read_is_refused(string $command): void
+    {
+        [$child] = $this->childWithRun();
+        $deep = str_repeat('( ', 33).'ls'.str_repeat(' )', 33);
+
+        $this->assertTrue($this->isRefused($child, $command));
+        $this->assertTrue($this->isRefused($child, $deep));
+        $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
+    }
+
+    public function test_a_call_that_names_very_many_files_is_refused(): void
+    {
+        [$child] = $this->childWithRun();
+
+        $filePaths = array_map(static fn (int $place): string => self::FOLDER."/src/{$place}", range(1, 1001));
+        $call = new HookCall('PreToolUse', ['cwd' => self::FOLDER], ToolType::Write, filePaths: $filePaths);
+
+        $guard = $this->app->make(FolderGuard::class);
+
+        $this->assertSame(__('agents.prompts.too_much_to_check'), $guard->fileRefusalOf($child->actorId(), $call)->get());
     }
 
     /**

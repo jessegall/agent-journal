@@ -15,9 +15,7 @@ final class FirstValues
     private array $values = [];
 
     /**
-     * @param  string  $property
-     * @param  string  $value
-     * @return void
+     * Keeps the value of the property.
      */
     public function set(string $property, string $value): void
     {

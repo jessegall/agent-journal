@@ -186,6 +186,7 @@ final readonly class BooksDomain implements Domain
                 Icon::Books,
                 section: NavigationSection::Knowledge,
                 position: 22,
+                words: [__('books.navigation.words')],
             ),
         );
     }

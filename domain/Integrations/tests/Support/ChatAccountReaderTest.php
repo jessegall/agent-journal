@@ -46,6 +46,7 @@ final class ChatAccountReaderTest extends EngineTestCase
 
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->setUpSeedsIntegrations();
 
         $this->ada = $this->actor();
@@ -150,7 +151,8 @@ final class ChatAccountReaderTest extends EngineTestCase
     public function test_a_user_with_more_chats_than_one_query_gives_still_has_each_of_them_counted(): void
     {
         $this->setUpSeedsServices();
-        $this->fillWithChats(QueryLimit::MOST_RECORDS + 1);
+
+        $this->fillWithChats(QueryLimit::RECORD_LIMIT + 1);
 
         $weather = $this->weatherAccount($this->ada);
         $reader = $this->app->make(ChatAccountReader::class);
@@ -158,11 +160,11 @@ final class ChatAccountReaderTest extends EngineTestCase
         foreach ([$this->account, $weather] as $account) {
             $followingIds = $reader->followingIds($account);
 
-            $this->assertCount(QueryLimit::MOST_RECORDS + 1, $followingIds);
+            $this->assertCount(QueryLimit::RECORD_LIMIT + 1, $followingIds);
 
             $this->seedAsCommand(static fn () => ChatAccount::create($account, $followingIds[0], ChatAccountAccess::Off));
 
-            $this->assertCount(QueryLimit::MOST_RECORDS, $reader->followingIds($account));
+            $this->assertCount(QueryLimit::RECORD_LIMIT, $reader->followingIds($account));
             $this->assertEmpty($reader->olderAccesses($account->id));
         }
     }

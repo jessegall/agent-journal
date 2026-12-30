@@ -45,7 +45,7 @@ final readonly class PageRouteReader
     {
         $reflector = $this->reflectors->make($page);
 
-        $isChild = $reflector->attributesImplementing(ChildPlace::class)->first()->isDefined()
+        $isChild = $reflector->findImplementing(ChildPlace::class)->isDefined()
             || $reflector->hasAttribute(SharedTab::class);
 
         if (! $isChild) {

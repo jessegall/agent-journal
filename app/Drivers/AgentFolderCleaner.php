@@ -85,8 +85,14 @@ final readonly class AgentFolderCleaner
             return [];
         }
 
-        $isTurn = static fn (string $path): bool => Str::isUlid(strtoupper(basename($path)));
+        return array_values(array_filter($this->files->directories($folder), self::isTurn(...)));
+    }
 
-        return array_values(array_filter($this->files->directories($folder), $isTurn));
+    /**
+     * Whether the folder is named for a turn.
+     */
+    private static function isTurn(string $path): bool
+    {
+        return Str::isUlid(strtoupper(basename($path)));
     }
 }

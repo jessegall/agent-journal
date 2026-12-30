@@ -36,6 +36,8 @@ const { changed, undo } = useOthersChanges(() => props.draft, props.changes);
 
 // ----------[ Computed ]----------
 
+const action = computed(() => fields.value.action);
+
 const integrations = computed(() =>
     props.draft.integrations.filter(({ key }) => fields.value.integrations?.[key] !== undefined),
 );
@@ -118,8 +120,8 @@ function changeIntegrations(chosen: IntegrationsChange): void {
                 <template v-else-if="writing === 'action'"><WritingMark /></template>
             </template>
             <DoFields
-                :action-key="fields.action?.key ?? ''"
-                :input="fields.action?.input ?? {}"
+                :action-key="action?.key ?? ''"
+                :input="action?.input ?? {}"
                 :recipient="draft.recipient"
                 :is-writing="writing === 'action'"
                 :choices="choices"

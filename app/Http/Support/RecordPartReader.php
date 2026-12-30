@@ -13,6 +13,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\LeadingActionSignal;
+use App\Http\Attributes\SettingSignal;
 use App\Http\Data\ReaderActionsData;
 use App\Http\Data\ReaderAdditionData;
 use App\Http\Data\ReaderSettingData;
@@ -163,7 +164,9 @@ final readonly class RecordPartReader
             return [];
         }
 
-        return $this->ownEvents($record);
+        return Reflector::of($record)->findAttribute(SettingSignal::class)
+            ->map(fn (SettingSignal $signal): array => $this->eventsAt($record, $signal->groups))
+            ->getOrCall(fn (): array => $this->ownEvents($record));
     }
 
     /**

@@ -111,6 +111,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$folder}/my project");
 
         $environment = $this->containerEnvironmentIn($folder, "{$folder}/chat");
+
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => "{$folder}/report.jsonl",
         ]);
@@ -287,10 +288,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$folder}/chat");
         File::ensureDirectoryExists("{$folder}/my project");
         File::ensureDirectoryExists("{$folder}/bundle/bin");
+
         File::copy(
             base_path('app/Drivers/resources/journal-command-executor.sh'),
             "{$folder}/bundle/bin/journal-command-executor",
         );
+
         File::chmod("{$folder}/bundle/bin/journal-command-executor", 0755);
 
         $project = realpath("{$folder}/my project");
@@ -331,6 +334,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/chat");
         File::ensureDirectoryExists("{$folder}/elsewhere");
+
         File::link("{$folder}/elsewhere", "{$folder}/link");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
@@ -365,10 +369,14 @@ final class ProcessRunnerScriptTest extends EngineTestCase
     public function test_a_quiet_command_starts_ten_programs_a_minute_and_is_looked_at_again_soon_once_it_prints(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+
         $command = 'until [ -f ../speak ]; do /bin/sleep 0.05; done; echo spoke; '
             .'until [ -f ../stop ]; do /bin/sleep 0.05; done';
 
-        $started = $this->countedRunIn($folder, $command, ['speak' => 190, 'stop' => 240]);
+        $started = $this->countedRunIn($folder, $command, [
+            'speak' => 190,
+            'stop' => 240,
+        ]);
 
         // The looks at the memory slow down to one a minute first, and how soon depends on the speed of the machine.
         $steady = $started->filter(static fn (array $start): bool => $start['second'] >= 120 && $start['second'] < 180);
@@ -396,6 +404,8 @@ final class ProcessRunnerScriptTest extends EngineTestCase
     /**
      * Runs the command in the folder of its project while every program the runner starts is counted.
      *
+     * @param  string  $folder
+     * @param  string  $command
      * @param  array<string, int>  $moments
      * @return Collection<int, array{name: string, second: int, word: string}>
      */
@@ -410,7 +420,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         $runner = $this->runnerIn($folder);
         $project = realpath("{$folder}/my project");
-        
+
         $result = Process::env(['PATH' => $this->countingPathIn($folder, $moments)])
             ->timeout(50)
             ->input(self::KEY."\n")

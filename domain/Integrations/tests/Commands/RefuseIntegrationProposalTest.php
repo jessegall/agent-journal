@@ -9,7 +9,7 @@ use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchComm
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\RecordReplyUnwritten;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -60,9 +60,9 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
         $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            fn (AgentNoticeHeld $notice): bool => $notice->actorId === $this->agent->actorId()
-                && str_contains($notice->text, 'Weather'),
+            RecordReplyUnwritten::class,
+            fn (RecordReplyUnwritten $notice): bool => $notice->actorId === $this->agent->actorId()
+                && str_contains($notice->line, 'Weather'),
         );
     }
 

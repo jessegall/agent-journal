@@ -14,7 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
  * still the one it was made of; else it is made again of what stands there then.
  */
 #[Scoped]
-#[Bind(Utils\RedisSharedValues::class)]
+#[Bind(Utils\SharedValues::class)]
 interface SharedValues
 {
     /**

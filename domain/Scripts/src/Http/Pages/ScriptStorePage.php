@@ -31,9 +31,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A script with the values it keeps beside it.
  */
 #[TypeScript]
+#[PageRequest(ScriptStoreRequest::class)]
 #[PanelComponent('components/reader/ScriptStorePanel')]
 #[ChildScreen('store', 'scripts.store', 'scripts.pages.store.label', Icon::Records, 30)]
-#[PageRequest(ScriptStoreRequest::class)]
 final class ScriptStorePage extends ScriptPanelPageLayout
 {
     #[Hidden, FromContainer(ScriptStorePanelDataResolver::class)]

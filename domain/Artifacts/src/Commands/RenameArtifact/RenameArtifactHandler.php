@@ -15,7 +15,7 @@ final readonly class RenameArtifactHandler extends CommandHandler
     /**
      * Renames the artifact.
      */
-    public function handle(RenameArtifactCommand $command, Artifact $artifact, RenameArtifactData $data): Artifact
+    public function handle(Artifact $artifact, RenameArtifactData $data): Artifact
     {
         $artifact->rename($data);
 

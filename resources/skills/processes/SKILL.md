@@ -53,7 +53,7 @@ The journal refuses those. Your turn would hang, the user could not reach you, a
   is stopped after an hour. A `server` is left alone. A `monitor` or an external one is never stopped as stuck, and you
   are asked about it once an hour.
 - `processes_index` lists yours, with the filter `all` also those that ended. `processes_update` changes a type.
-- Read it with `processes_read` before you report its result.
+- Read it with `processes_read` before you report its result. Read again, it gives only the new lines; `all` gives it whole.
 
 ## What stays behind
 

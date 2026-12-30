@@ -54,7 +54,9 @@ final readonly class NamedFileReader
     {
         $names = [];
 
-        foreach ($this->projects->findMany(ProjectFilters::all()->only($plugin->project_id)->withConnection()) as $project) {
+        $filters = ProjectFilters::all()->only($plugin->project_id)->withConnection();
+
+        foreach ($this->projects->findMany($filters) as $project) {
             $names = [$project->name, ...$project->linkedFolder()->map(basename(...))];
         }
 
@@ -100,7 +102,9 @@ final readonly class NamedFileReader
     {
         $paths = [];
 
-        foreach (is_array($given) ? $given : [] as $place) {
+        $places = is_array($given) ? $given : [];
+
+        foreach ($places as $place) {
             $path = is_array($place) ? ($place[self::PATH_FIELD] ?? null) : $place;
 
             if (is_string($path)) {

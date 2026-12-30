@@ -6,19 +6,13 @@ namespace Tests\Everything;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Accounts\Jobs\WatchAccountLogin;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Secrets\Contracts\SecretStorage;
-use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Models\User;
-use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Scripts\ScriptsDomain;
-use Domain\Toolkits\Jobs\ObserveToolkitTarget;
-use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -31,6 +25,7 @@ use Tests\Everything\Calls\Caller;
 use Tests\Everything\Database\FullDatabase;
 use Tests\Everything\Database\MakesWholeJournal;
 use Tests\PageSwitches\PageTestCase;
+use Tests\Support\Extensions\ExtensionJobs;
 use Tests\Support\FakeSecretStorage;
 use Tests\Support\NamedHostResolver;
 
@@ -92,6 +87,7 @@ abstract class FullDatabaseTestCase extends PageTestCase
         self::$hasFailed = false;
 
         $secrets = $this->app->make(SecretStorage::class)->kept();
+
         $this->recordIds[self::ARTIFACTS] = json_encode(self::artifactFiles(), JSON_THROW_ON_ERROR);
         $this->recordIds[self::SECRETS] = json_encode($secrets, JSON_THROW_ON_ERROR);
 
@@ -101,9 +97,11 @@ abstract class FullDatabaseTestCase extends PageTestCase
 
         // The transaction around the test is ended for good, and another one takes its place for what ends the test.
         $pdo->commit();
+
         $pdo->beginTransaction();
 
         $this->tearDown();
+
         $this->setUp();
     }
 
@@ -125,32 +123,28 @@ abstract class FullDatabaseTestCase extends PageTestCase
         $kept = json_decode($this->recordIds[self::SECRETS], true, flags: JSON_THROW_ON_ERROR);
 
         $this->app->instance(SecretStorage::class, new FakeSecretStorage($kept));
+
         $this->fakeGithub();
         $this->reachWeather();
         $this->keepArtifacts();
 
         $this->app->bind(DockerService::class, static function (): SeenDocker {
             $docker = new SeenDocker();
+
             $docker->output = self::FREE_DISK;
 
             return $docker;
         });
 
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
         $this->installShownExtension();
 
         Queue::swap(Queue::getFacadeRoot()->queue);
 
         // An image is built, and the program of an agent or of a sign-in runs, outside the journal; the jobs for those
         // try again until it is there. Everything else a call leaves to a worker is done within it.
-        Queue::fake([
-            ObserveToolkitTarget::class,
-            PrepareProviderImage::class,
-            ReplyToMessage::class,
-            RunToolkitBuild::class,
-            StartWithNotice::class,
-            WatchAccountLogin::class,
-        ]);
+        Queue::fake(ExtensionJobs::OUTSIDE);
 
         $this->keepFiles();
 

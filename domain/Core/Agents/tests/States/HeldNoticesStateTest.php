@@ -24,14 +24,18 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StackWalk;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartForHeldNotices;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -50,6 +54,7 @@ use Tests\Support\EngineTestCase;
 final class HeldNoticesStateTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsAssignments;
     use SeedsInbox;
     use SeedsOutsiders;
 
@@ -81,6 +86,7 @@ final class HeldNoticesStateTest extends EngineTestCase
     public function test_a_prompt_gives_the_notices_that_fit_and_the_others_stay_held(): void
     {
         $actorId = $this->agentActor()->actorId();
+
         $texts = [
             'notice:1' => str_repeat('a', 3_900),
             'notice:2' => str_repeat('b', 3_900),
@@ -110,6 +116,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $first = $this->textKeysOf($actorId);
 
         $this->toolRequestOf($actorId);
+
         $this->dispatch($command);
 
         $second = $this->textKeysOf($actorId);
@@ -137,19 +144,21 @@ final class HeldNoticesStateTest extends EngineTestCase
     public function test_an_agent_that_was_stopped_wakes_for_a_message_and_for_no_other_news(): void
     {
         $actorId = $this->agentActor()->actorId();
-        $token = DriverRun::hashOf('token');
+        $tokenHash = DriverRun::hashOf('token');
 
         $run = $this->dispatch(
-            new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, DriverRunType::Terminal),
+            new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, DriverRunType::Terminal),
         );
 
         $this->dispatch(new StopDriverRunCommand($run->id));
+
         $this->dispatch(
             new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')),
         );
 
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
+
         $this->assertStringContainsString(
             'Your process ended.',
             $this->toolRequestOf($actorId)->context->getOrElse(''),
@@ -171,6 +180,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $run = $this->workInRun($agent, 'chat');
 
         $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+
         $this->dispatch(
             new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('process:7', 'It ended.')),
         );
@@ -322,20 +332,63 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $this->actor();
+
         $host = $this->host();
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
 
         $notice = TextNotice::of($child->actorId, self::INBOX_ID, 'Your tests ended.');
-        $this->domain(AgentsApi::class)->startWith($notice);
+        $data = HoldAgentNoticeData::new($notice->source(), $notice->text(), $notice->messageInboxId(), $notice->messageVersion());
+
+        $this->dispatch(new StartWithNoticeCommand($notice->actorId(), $data));
 
         Queue::assertNotPushed(StartWithNotice::class);
+
         $this->assertStringNotContainsString(
             'Your tests ended.',
             $this->toolRequestOf($host->actorId)->context->getOrElse(''),
         );
+
         $this->assertStringContainsString(
             'Your tests ended.',
             $this->toolRequestOf($child->actorId)->context->getOrElse(''),
+        );
+    }
+
+    public function test_news_starts_no_turn_of_a_new_agent_before_it_read_its_brief(): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverMessage::class, StartWithNotice::class]);
+
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $data = HoldAgentNoticeData::new('comment:1', 'A comment waits.');
+
+        $this->dispatch(new StartWithNoticeCommand($child->actorId, $data));
+
+        $this->app->call([new StartForHeldNotices(), 'handle']);
+
+        Queue::assertPushedTimes(StartWithNotice::class, 1);
+        $this->assertTrue($this->wakeOf($child->actorId)->context->isEmpty());
+
+        $this->asActor($child, fn () => $this->dispatch(new ReadShownMessagesCommand([$inboxId], [$briefId => 1])));
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.news_waiting')),
+            $this->wakeOf($child->actorId)->context->getOrElse(''),
+        );
+    }
+
+    public function test_news_of_a_new_agent_whose_brief_was_deleted_waits_for_nothing(): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverMessage::class, StartWithNotice::class]);
+
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->dispatch(new HoldAgentNoticeCommand($child->actorId, HoldAgentNoticeData::new('task:1', 'A task.')));
+        $this->dispatch(new DeleteMessageCommand($inboxId, $briefId));
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.news_waiting')),
+            $this->wakeOf($child->actorId)->context->getOrElse(''),
         );
     }
 
@@ -385,6 +438,7 @@ final class HeldNoticesStateTest extends EngineTestCase
     /**
      * The names of the texts the agent's next tool brings, as they stand on its card.
      *
+     * @param  string  $actorId
      * @return list<string>
      */
     private function textKeysOf(string $actorId): array

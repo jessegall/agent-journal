@@ -117,9 +117,9 @@ use Override;
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[Dialog(AddPhaseTaskDialog::class)]
+#[LeadingActionSignal(PlanEvent::class)]
 #[FoundAs(Icon::Flag, 'plans.search.plan')]
 #[ReloadSignal(PlanEvent::class, TaskRecordEvent::class)]
-#[LeadingActionSignal(PlanEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
 #[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [
@@ -201,6 +201,7 @@ final class Plan extends RootModel implements
         $plan = new self();
 
         $plan->setActor($actor);
+
         $plan->fillFromData($data);
 
         $plan->created_in_inbox_id = $inboxId;
@@ -269,6 +270,7 @@ final class Plan extends RootModel implements
     public function keepApprover(Actor $actor): void
     {
         $this->approved_by_actor_id = new Some($actor->actorId());
+
         $this->approval_id->clear();
     }
 
@@ -289,6 +291,7 @@ final class Plan extends RootModel implements
         $previousStatus = $this->status;
 
         $this->status = PlanStatus::AwaitingApproval;
+
         $this->approved_by_actor_id->clear();
         $this->approval_id->clear();
 

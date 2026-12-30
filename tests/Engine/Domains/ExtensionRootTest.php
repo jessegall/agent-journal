@@ -21,10 +21,10 @@ final class ExtensionRootTest extends EngineTestCase
         require_once base_path('tests/Fixtures/ExtensionRoots/BoxLabelsExtension.php');
     }
 
-    #[TestWith(['Acme\\TestLibrary\\Shelves\\Models\\Shelf', 'Acme\\TestLibrary\\', 'TestLibrary'])]
-    #[TestWith(['Acme\\TestLibrary\\TestLibraryExtension', 'Acme\\TestLibrary\\', 'TestLibrary'])]
-    #[TestWith(['BoxLabels\\Printing\\PrintingDomain', 'BoxLabels\\', 'BoxLabels'])]
     #[TestWith(['BoxLabels', 'BoxLabels\\', 'BoxLabels'])]
+    #[TestWith(['BoxLabels\\Printing\\PrintingDomain', 'BoxLabels\\', 'BoxLabels'])]
+    #[TestWith(['Acme\\TestLibrary\\TestLibraryExtension', 'Acme\\TestLibrary\\', 'TestLibrary'])]
+    #[TestWith(['Acme\\TestLibrary\\Shelves\\Models\\Shelf', 'Acme\\TestLibrary\\', 'TestLibrary'])]
     public function test_the_root_of_one_part_or_two_is_found_by_its_extension_class(
         string $class,
         string $namespace,
@@ -36,16 +36,16 @@ final class ExtensionRootTest extends EngineTestCase
         $this->assertSame($name, $root->name);
     }
 
+    #[TestWith(['Acme\\Crates\\CratesDomain'])]
     #[TestWith(['Domain\\BoxLabels\\BoxLabelsDomain'])]
     #[TestWith(['App\\Engine\\Domains\\DomainFolder'])]
-    #[TestWith(['Acme\\Crates\\CratesDomain'])]
     public function test_a_class_of_no_extension_of_several_domains_has_no_root(string $class): void
     {
         $this->assertTrue(ExtensionRoot::find($class)->isEmpty());
     }
 
-    #[TestWith(['Acme\\TestLibrary\\Shelves\\ShelvesDomain', 'Acme\\TestLibrary\\', 'Shelves'])]
     #[TestWith(['BoxLabels\\Printing\\PrintingDomain', 'BoxLabels\\', 'Printing'])]
+    #[TestWith(['Acme\\TestLibrary\\Shelves\\ShelvesDomain', 'Acme\\TestLibrary\\', 'Shelves'])]
     public function test_a_listed_domain_class_gives_its_root_without_being_loaded(
         string $class,
         string $namespace,
@@ -58,9 +58,9 @@ final class ExtensionRootTest extends EngineTestCase
         $this->assertSame($class, $root->domainClass($domain));
     }
 
+    #[TestWith([['Domain\\BoxLabels\\'], 'BoxLabels\\'])]
     #[TestWith([['BoxLabels\\', 'BoxLabels\\Printing\\'], 'BoxLabels\\'])]
     #[TestWith([['Acme\\BoxLabels\\', 'BoxLabels\\Printing\\'], 'Acme\\BoxLabels\\'])]
-    #[TestWith([['Domain\\BoxLabels\\'], 'BoxLabels\\'])]
     public function test_the_root_is_the_declared_namespace_that_ends_in_the_name(array $declared, string $root): void
     {
         $this->assertSame($root, ExtensionRoot::declaredFor('BoxLabels', $declared)->namespace);

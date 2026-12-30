@@ -318,9 +318,13 @@ final class LongCallBreaker extends RefactorTool
 
             $isNamed = ($tokens[$index + 1]->id ?? null) === T_STRING && ($tokens[$index + 2]->text ?? null) === ':';
 
+            if (! $isNamed) {
+                continue;
+            }
+
             $closingLine = $tokens[self::closingOf($tokens, $index)]->line;
 
-            if ($isNamed && $closingLine >= $lineNumber && $closingLine > $token->line) {
+            if ($closingLine >= $lineNumber && $closingLine > $token->line) {
                 $opening = $index;
             }
         }
@@ -457,7 +461,11 @@ final class LongCallBreaker extends RefactorTool
     {
         $depth = 0;
 
-        foreach (array_slice($tokens, $open, null, true) as $index => $token) {
+        $count = count($tokens);
+
+        for ($index = $open; $index < $count; $index++) {
+            $token = $tokens[$index];
+
             if (self::isOpening($token)) {
                 $depth++;
             }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BlockTask;
 
-use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Data\BlockTaskData;
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use Domain\Tasks\Jobs\OpenTaskAtTime;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
@@ -25,13 +25,12 @@ final readonly class BlockTaskHandler extends CommandHandler
     /**
      * Blocks the task and keeps what it waits for in place of what it waited for before.
      *
-     * @param  BlockTaskCommand  $command
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  BlockTaskData  $data
      * @return Generator<int, EndApprovedChecks|OpenTaskAtTime|WithdrawTaskNotice, mixed, Task>
      */
-    public function handle(BlockTaskCommand $command, Task $task, Actor $actor, BlockTaskData $data): Generator
+    public function handle(Task $task, Actor $actor, BlockTaskData $data): Generator
     {
         $task->block($actor, $data);
 

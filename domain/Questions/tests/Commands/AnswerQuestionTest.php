@@ -10,10 +10,10 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
-use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
+use Domain\Questions\Tests\Support\QuestionAssertableJournal;
 use Domain\Questions\Tests\Support\SeedsQuestions;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\TestSubject;
@@ -31,12 +31,13 @@ final class AnswerQuestionTest extends EngineTestCase
     {
         $question = $this->question();
 
-        $this->recordEvents();
+        $this->journal->dispatched([
+            $this->answer($question, ' Postgres. '),
+        ], function (QuestionAssertableJournal $journal) use ($question): void {
+            $journal->assertQuestionWasAnswered($question->id, 'Postgres.')
+                ->assertRaised(QuestionAnswered::class, times: 1);
+        });
 
-        $answered = $this->dispatch($this->answer($question, ' Postgres. '));
-
-        $this->assertSame([QuestionStatus::Answered, 'Postgres.'], [$answered->status, $answered->answer->get()]);
-        $this->assertRaised(QuestionAnswered::class);
         $this->assertDatabaseCount('automation_runs', 0);
     }
 

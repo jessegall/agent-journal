@@ -108,7 +108,9 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function taskIds(): array
     {
-        return array_merge(...array_map(static fn (PlanPhase $phase): array => $phase->taskIds, $this->phasesInOrder()));
+        return array_merge(
+            ...array_map(static fn (PlanPhase $phase): array => $phase->taskIds, $this->phasesInOrder()),
+        );
     }
 
     /**

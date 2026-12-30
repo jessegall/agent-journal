@@ -47,7 +47,9 @@ final readonly class ActorUserReader
     {
         $actorId = $actor->actorId();
 
-        return $actorId === $holderId || User::ownsJournal($actorId) || $this->userOf($actor) === $this->userIdOf($holderId);
+        return $actorId === $holderId
+            || User::ownsJournal($actorId)
+            || $this->userOf($actor) === $this->userIdOf($holderId);
     }
 
     /**

@@ -18,7 +18,7 @@ defineProps<{
 
 <template>
     <OverviewLine :name="line.name" :data-account-chat="line.key">
-        <template v-if="line.line !== ''">
+        <template v-if="line.line">
             <p class="m-0 truncate text-small text-text-3">{{ line.line }}</p>
         </template>
         <template #end>

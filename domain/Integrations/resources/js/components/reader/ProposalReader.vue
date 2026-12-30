@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import RecordReader from "@components/reader/RecordReader.vue";
 import ProposalDecision from "../ProposalDecision.vue";
+import DecidingReader from "./DecidingReader.vue";
 import type { IntegrationProposalPage } from "@generated/types/integrations";
 import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
@@ -19,11 +19,7 @@ defineOptions({
 </script>
 
 <template>
-    <RecordReader :reader="reader" v-bind="partsOf(props)">
-        <template #main>
-            <div class="px-6 pt-5 pb-7">
-                <ProposalDecision :decision="decision" />
-            </div>
-        </template>
-    </RecordReader>
+    <DecidingReader :reader="reader" v-bind="partsOf(props)">
+        <ProposalDecision :decision="decision" />
+    </DecidingReader>
 </template>

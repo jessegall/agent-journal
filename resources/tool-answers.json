@@ -134,6 +134,12 @@
                     "items": {
                         "type": "string"
                     }
+                },
+                "note": {
+                    "type": "string"
+                },
+                "failures": {
+                    "type": "string"
                 }
             },
             "required": [

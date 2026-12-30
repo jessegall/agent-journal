@@ -42,7 +42,7 @@ const shown = computed<DetailsPlace>(() => (!hasRoom.value && place.value === "b
 // ----------[ Methods ]----------
 
 function lookForRoom(): void {
-    hasRoom.value = (probe.value?.getClientRects().length ?? 0) > 0;
+    hasRoom.value = Boolean(probe.value?.getClientRects().length);
 }
 
 async function choose(chosen: DetailsPlace, event: MouseEvent): Promise<void> {

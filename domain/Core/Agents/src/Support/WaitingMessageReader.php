@@ -48,15 +48,27 @@ final readonly class WaitingMessageReader
     public function idsFor(ReplyToMessage $reply): array
     {
         $actor = $this->actors->actorOf($reply->actorId);
-        $filters = MessageFilters::inInbox($reply->inboxId)->unreadBy($actor);
-
-        $waitingIds = $this->inboxes->findMessages($filters, new Ids());
+        $waitingIds = $this->unreadIdsIn($reply->inboxId, $reply->actorId);
 
         if ($this->isStillOwed($reply, $actor)) {
             $waitingIds = array_values(array_unique([$reply->messageId, ...$waitingIds]));
         }
 
         return self::deliverableIdsOf($reply, $waitingIds);
+    }
+
+    /**
+     * The messages of the inbox the agent has not read.
+     *
+     * @param  string  $inboxId
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function unreadIdsIn(string $inboxId, string $actorId): array
+    {
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($this->actors->actorOf($actorId));
+
+        return $this->inboxes->findMessages($filters, new Ids());
     }
 
     /**

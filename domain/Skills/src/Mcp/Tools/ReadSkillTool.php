@@ -19,7 +19,6 @@ use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -61,7 +60,7 @@ final class ReadSkillTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        return parent::commandFor(new Request(['skills' => Arr::wrap($request->get('skill'))]));
+        return parent::commandFor(new Request(['skills' => $request->array('skill')]));
     }
 
     /**

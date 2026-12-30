@@ -140,7 +140,9 @@ final readonly class OfferedActionReader
      */
     private function getIn(TurnChats $chats, string $actorId, string $reference): OfferedAction
     {
-        $accountId = ActionReference::read($reference)->map(static fn (ActionReference $name): string => $name->accountId);
+        $accountId = ActionReference::read($reference)->map(
+            static fn (ActionReference $name): string => $name->accountId,
+        );
 
         $offer = array_find(
             $this->allIn($chats, $actorId, $accountId),

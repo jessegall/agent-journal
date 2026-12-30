@@ -10,25 +10,20 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
-use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\UsageData;
 use App\Http\Enums\StateTone;
-use Carbon\CarbonImmutable;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectFilesData;
-use Domain\Projects\Data\ProjectMovesData;
 use Domain\Projects\Data\ProjectPlaceData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Dto\RepositoryHost;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
-use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Support\FolderWorkQueue;
 use Domain\Projects\Support\RepositoryHostReader;
 use Illuminate\Support\Number;
@@ -159,15 +154,15 @@ final readonly class ProjectPlaceReader
             'state' => $presence->getOrCall(Optional::create(...)),
             'location' => $link->folder->getOrCall(Optional::create(...)),
             'note' => $isNoteShown ? $link->agentWorkLine() : Optional::create(),
-            'command' => ReaderFieldData::from([
+            'command' => [
                 'label' => __('projects.reader_open_line'),
                 'value' => self::OPEN_LINE,
                 'isCopyable' => true,
-            ]),
-            'moves' => ProjectMovesData::from([
-                'line' => self::sentLineOf($project),
+            ],
+            'moves' => [
+                'line' => $project->lastSentLine()->getOrCall(Optional::create(...)),
                 'actions' => $moves,
-            ]),
+            ],
             'actions' => [
                 ...ProjectActionsData::keepFilesActionOf($project),
                 ...ProjectActionsData::stopAgentsActionOf($project),
@@ -185,30 +180,6 @@ final readonly class ProjectPlaceReader
         }
 
         return ReaderStateData::of(__('projects.page.places.not_connected'), StateTone::Warn);
-    }
-
-    /**
-     * When files were last sent and how many, or that none ever were.
-     */
-    private static function sentLineOf(Project $project): string|Optional
-    {
-        if ($project->recentTransfers->isEmpty()) {
-            return __('projects.page.places.never_sent');
-        }
-
-        $sent = $project->recentTransfers->first(static fn (
-            ProjectTransfer $transfer,
-        ): bool => $transfer->direction->is(
-            TransferDirection::Send,
-        ));
-
-        return Option::fromValue($sent)
-            ->map(static fn (ProjectTransfer $transfer): string => trans_choice(
-                'projects.page.places.last_sent',
-                $transfer->countChosen(),
-                ['time' => $transfer->updated_at?->ago()],
-            ))
-            ->getOrCall(Optional::create(...));
     }
 
     /**
@@ -230,7 +201,7 @@ final readonly class ProjectPlaceReader
             'key' => ProjectPlaceData::SERVER,
             'icon' => Icon::Journal,
             'name' => __('projects.page.places.server'),
-            'state' => self::storageStateOf($storage),
+            'state' => ReaderStateData::of($storage->stateLine(), $storage->status->tone()),
             'location' => $isFolder ? $storage->location : Optional::create(),
             'note' => $storage->note->getOrElse($agentsNote),
             'space' => self::spaceOf($storage)
@@ -268,23 +239,6 @@ final readonly class ProjectPlaceReader
         ]);
 
         return new Some($usage);
-    }
-
-    /**
-     * How the files stand, and when ready ones were last checked.
-     */
-    private static function storageStateOf(ProjectStorage $storage): ReaderStateData
-    {
-        $label = $storage->status->label();
-
-        $checked = $storage->checked_at
-            ->filter(static fn (): bool => $storage->status->is(ProjectStorageStatus::Ready))
-            ->map(static fn (string $checkedAt): string => __('projects.page.places.checked', [
-                'state' => $label,
-                'time' => CarbonImmutable::parse($checkedAt)->ago(),
-            ]));
-
-        return ReaderStateData::of($checked->getOrElse($label), $storage->status->tone());
     }
 
     /**

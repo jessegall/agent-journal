@@ -382,6 +382,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Projects',
+    'navigation.words' => 'repositories, code',
 
     // ----------[ Operation ]----------
 

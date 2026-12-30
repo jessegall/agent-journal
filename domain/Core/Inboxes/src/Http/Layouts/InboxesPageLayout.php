@@ -50,4 +50,10 @@ abstract class InboxesPageLayout extends ListPageLayout
     {
         return route('inboxes.index');
     }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

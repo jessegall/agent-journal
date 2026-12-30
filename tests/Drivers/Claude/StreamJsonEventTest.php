@@ -27,9 +27,11 @@ final class StreamJsonEventTest extends EngineTestCase
                 'cache_read_input_tokens' => 0,
             ],
         ];
+
         $missingLine = JsonLine::fromArray(['message' => $message]);
 
         $message['usage']['output_tokens'] = 0;
+
         $zeroLine = JsonLine::fromArray(['message' => $message]);
 
         $this->assertTrue(new StreamJsonEvent($missingLine)->contextUsageIn($resultEvent)->isEmpty());
@@ -38,10 +40,26 @@ final class StreamJsonEventTest extends EngineTestCase
 
     public function test_a_session_and_a_message_of_the_agent_name_the_model_and_nothing_else_does(): void
     {
-        $start = ['type' => 'system', 'subtype' => 'init', 'model' => 'claude-opus-5-6'];
-        $answer = ['type' => 'assistant', 'message' => ['model' => 'claude-sonnet-5-6']];
-        $ofChild = [...$answer, 'parent_tool_use_id' => 'call-1'];
-        $written = ['type' => 'assistant', 'message' => ['model' => '<synthetic>']];
+        $start = [
+            'type' => 'system',
+            'subtype' => 'init',
+            'model' => 'claude-opus-5-6',
+        ];
+
+        $answer = [
+            'type' => 'assistant',
+            'message' => ['model' => 'claude-sonnet-5-6'],
+        ];
+
+        $ofChild = [
+            ...$answer,
+            'parent_tool_use_id' => 'call-1',
+        ];
+
+        $written = [
+            'type' => 'assistant',
+            'message' => ['model' => '<synthetic>'],
+        ];
 
         $this->assertSame('claude-opus-5-6', $this->modelOf($start)->get());
         $this->assertSame('claude-sonnet-5-6', $this->modelOf($answer)->get());

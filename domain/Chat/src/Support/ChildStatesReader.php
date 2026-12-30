@@ -8,7 +8,6 @@ use Domain\Chat\Data\StartedAgentStateData;
 use Domain\Chat\Entries\StartedAgentStateReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 
 /**
  * Reads how the child agents are doing that were started in a chat.
@@ -30,7 +29,7 @@ final readonly class ChildStatesReader
      */
     public function statesIn(string $inboxId): array
     {
-        $filters = AgentFilters::startedIn(InboxSubject::of($inboxId))->recentlyChanged();
+        $filters = AgentFilters::startedInInbox($inboxId)->recentlyChanged();
         $started = $this->agents->findMany($filters->limit(self::CHILDREN_LIMIT));
 
         return array_values($this->states->statesOf($started->values()));

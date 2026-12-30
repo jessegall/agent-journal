@@ -45,11 +45,7 @@ final class ReadIntegrationTool extends JournalTool
         $operation = $request->string('operation')->toString();
         $typed = trim($request->string('words')->toString());
 
-        if (mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT) {
-            return $this->argumentRefusal();
-        }
-
-        if (preg_match(self::OPERATION, $operation, $keys) !== 1) {
+        if (mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT || preg_match(self::OPERATION, $operation, $keys) !== 1) {
             return $this->argumentRefusal();
         }
 

@@ -31,7 +31,7 @@ abstract readonly class ChildPlace
     {
         $reflector = Reflector::of($child);
 
-        return $reflector->attributesImplementing(self::class)->first()
+        return $reflector->findImplementing(self::class)
             ->getOrCall(static fn (): self => self::of($reflector->attribute(SharedTab::class)->sibling));
     }
 

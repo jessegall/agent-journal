@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,7 +23,10 @@ final class ProjectBackupReport extends JournalDto
     /**
      * @param  array<string, string>  $values  each printed line by its first word
      */
-    public function __construct(public readonly array $values) {}
+    public function __construct(
+        #[RawData('the report as the backup script prints it')]
+        public readonly array $values,
+    ) {}
 
     /**
      * The report of the printed lines.

@@ -59,7 +59,10 @@ final readonly class ModelLevelsBlock implements DomainSettingsBlock
 
         $words = array_map(static fn (TaskComplexity $one): string => $one->label(), TaskComplexity::cases());
 
-        return new Some(new ModelLevelsData(array_map($this->driverOf(...), $signedIn), $words));
+        return new Some(ModelLevelsData::from([
+            'drivers' => array_map($this->driverOf(...), $signedIn),
+            'words' => $words,
+        ]));
     }
 
     /**
@@ -98,7 +101,11 @@ final readonly class ModelLevelsBlock implements DomainSettingsBlock
     {
         $levels = array_map($this->levelOf(...), $provider->models()->leveled());
 
-        return new ModelLevelDriverData($provider->label(), $provider->mark(), $levels);
+        return ModelLevelDriverData::from([
+            'driver' => $provider->label(),
+            'mark' => $provider->mark(),
+            'levels' => $levels,
+        ]);
     }
 
     /**
@@ -108,6 +115,9 @@ final readonly class ModelLevelsBlock implements DomainSettingsBlock
     {
         [$from, $upTo] = $this->settings->of([$model->levelSetting(), $model->reachSetting()]);
 
-        return new ModelLevelData($from, $upTo);
+        return ModelLevelData::from([
+            'from' => $from,
+            'upTo' => $upTo,
+        ]);
     }
 }

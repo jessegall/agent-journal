@@ -46,12 +46,7 @@ function pick(value: string): void {
         <TitledSection :title="word('profile_image.title')" :level="3" compact>
             <template #aside>
                 <SaveMark :status="status" />
-                <Menu
-                    :label="word('profile_image.pick')"
-                    :width="300"
-                    look="select"
-                    data-profile-image-pick
-                >
+                <Menu :label="word('profile_image.pick')" :width="300" look="select" data-profile-image-pick>
                     <template #trigger>
                         <span class="truncate">{{ picked?.label }}</span>
                         <Icon name="caret" :size="12" class="text-text-3" />

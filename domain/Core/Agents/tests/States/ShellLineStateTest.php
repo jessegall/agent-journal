@@ -78,12 +78,12 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['cd web && npm run build'])]
     #[TestWith(['vendor/bin/pint --test domain'])]
     #[TestWith(['sleep 4; cat log.txt; sleep 4'])]
+    #[TestWith(['until [ -f done ]; do read -t 4 line; done'])]
     #[TestWith(['npx prettier --check src --config settings.json'])]
     #[TestWith(['until [ -f done ]; do sleep 2; done; cat log.txt'])]
     #[TestWith(["for i in 1 2 3; do\n  curl -s localhost && break\n  sleep 1\ndone"])]
-    #[TestWith(["for i in 1 2 3; do curl -s localhost && break; perl -e 'select(undef,undef,undef,4.2)'; done"])]
     #[TestWith(["until [ -f done ]; do python3 -c 'import time; time.sleep(4)'; done"])]
-    #[TestWith(['until [ -f done ]; do read -t 4 line; done'])]
+    #[TestWith(["for i in 1 2 3; do curl -s localhost && break; perl -e 'select(undef,undef,undef,4.2)'; done"])]
     public function test_a_line_that_waits_or_runs_a_test_or_build_is_refused(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command);
@@ -101,9 +101,9 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['php -l app/User.php && sh -n run.sh'])]
     #[TestWith(['docker exec web php -l app/User.php'])]
     #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
-    #[TestWith(["for f in a b; do perl -ne 'print if /x/' \$f; done"])]
     #[TestWith(["echo 'while true; do sleep 60; done' > wait.sh"])]
     #[TestWith(['vendor/bin/pint --test app/User.php app/Team.php'])]
+    #[TestWith(["for f in a b; do perl -ne 'print if /x/' \$f; done"])]
     #[TestWith(["cat > wait.sh <<'E'\nwhile true; do sleep 60; done\nE"])]
     public function test_a_short_pause_and_a_line_that_only_names_a_wait_run(string $command): void
     {
@@ -191,28 +191,28 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
-    #[TestWith(['ps -xwwE -o pid=,ppid=,args='])]
+    #[TestWith(['env'])]
+    #[TestWith(['set'])]
     #[TestWith(['ps eww'])]
     #[TestWith(['ps auxe'])]
-    #[TestWith(['ps -p 12 -E'])]
-    #[TestWith(['cat /proc/12/environ'])]
-    #[TestWith(['tr \'\\0\' \'\\n\' < /proc/1/environ'])]
-    #[TestWith(['launchctl print gui/501/com.apple.Finder'])]
-    #[TestWith(['launchctl procinfo 12'])]
-    #[TestWith(['docker inspect web'])]
-    #[TestWith(['docker inspect --format \'{{json .Config}}\' web'])]
-    #[TestWith(['docker exec web env'])]
-    #[TestWith(['docker compose exec app printenv'])]
-    #[TestWith(['env'])]
-    #[TestWith(['env | grep TOKEN'])]
-    #[TestWith(['printenv JOURNAL_TOKEN'])]
-    #[TestWith(['set'])]
     #[TestWith(['export -p'])]
     #[TestWith(['declare -x'])]
-    #[TestWith(['echo "$JOURNAL_TOKEN"'])]
+    #[TestWith(['ps -p 12 -E'])]
     #[TestWith(['sh -c \'env\''])]
+    #[TestWith(['env | grep TOKEN'])]
+    #[TestWith(['docker inspect web'])]
+    #[TestWith(['docker exec web env'])]
+    #[TestWith(['cat /proc/12/environ'])]
+    #[TestWith(['launchctl procinfo 12'])]
+    #[TestWith(['echo "$JOURNAL_TOKEN"'])]
+    #[TestWith(['printenv JOURNAL_TOKEN'])]
+    #[TestWith(['ps -xwwE -o pid=,ppid=,args='])]
+    #[TestWith(['docker compose exec app printenv'])]
     #[TestWith(['for p in 1 2; do ps eww $p; done'])]
+    #[TestWith(['tr \'\\0\' \'\\n\' < /proc/1/environ'])]
+    #[TestWith(['launchctl print gui/501/com.apple.Finder'])]
     #[TestWith(['for p in 1 2; do cat /proc/$p/environ; done'])]
+    #[TestWith(['docker inspect --format \'{{json .Config}}\' web'])]
     public function test_a_line_that_prints_an_environment_is_refused_on_a_machine_and_in_a_container(
         string $command,
     ): void {
@@ -232,17 +232,17 @@ final class ShellLineStateTest extends EngineTestCase
 
     #[TestWith(['ps -ef'])]
     #[TestWith(['ps aux'])]
-    #[TestWith(['ps -p 12 -o etime,command'])]
-    #[TestWith(['ps axo pid,etime'])]
-    #[TestWith(['ps -u ada'])]
-    #[TestWith(['printenv HOME'])]
-    #[TestWith(['env FOO=1 ls'])]
     #[TestWith(['set -e'])]
-    #[TestWith(['export PATH=/bin'])]
-    #[TestWith(['docker inspect --format \'{{.State.Status}}\' web'])]
-    #[TestWith(['docker image inspect web'])]
     #[TestWith(['cat .env'])]
+    #[TestWith(['ps -u ada'])]
+    #[TestWith(['env FOO=1 ls'])]
+    #[TestWith(['printenv HOME'])]
+    #[TestWith(['ps axo pid,etime'])]
+    #[TestWith(['export PATH=/bin'])]
     #[TestWith(['echo \'$JOURNAL_TOKEN\''])]
+    #[TestWith(['docker image inspect web'])]
+    #[TestWith(['ps -p 12 -o etime,command'])]
+    #[TestWith(['docker inspect --format \'{{.State.Status}}\' web'])]
     public function test_a_line_that_prints_no_environment_runs(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
@@ -480,8 +480,8 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     #[TestWith(['go list /Users/ada/other'])]
-    #[TestWith(['npm --prefix /Users/ada/other ls'])]
     #[TestWith(['python /Users/ada/other/run.py'])]
+    #[TestWith(['npm --prefix /Users/ada/other ls'])]
     #[TestWith(['ssh -i ~/.ssh/id_ed25519 build.example.com'])]
     public function test_a_line_and_a_process_that_leave_the_folder_are_refused_with_the_same_words(
         string $command,
@@ -574,9 +574,14 @@ final class ShellLineStateTest extends EngineTestCase
             'name' => 'work',
             'command' => $command,
         ];
+
         $call = new HookCall(
             'PreToolUse',
-            [...$payload, 'cwd' => $currentFolder, 'tool_input' => $input],
+            [
+                ...$payload,
+                'cwd' => $currentFolder,
+                'tool_input' => $input,
+            ],
             ToolType::Journal,
             toolName: new Some('mcp__journal__processes_start'),
             toolSummary: None::create(),

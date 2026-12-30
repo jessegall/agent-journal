@@ -12,7 +12,9 @@ import { format } from "@generated/routes/scripts";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { pageComponent } from "@layouts/pageComponents";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
-import { COLOR_SCHEME_CHOICE, colorSchemes } from "@shared/colorSchemes";
+import { useAppContext } from "@/framework/appContext";
+import { saveCodeTheme } from "@shared/codeTheme";
+import { colorSchemes } from "@shared/colorSchemes";
 import { translate } from "@shared/translate";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import { useScriptCheck } from "../../composables/useScriptCheck";
@@ -67,10 +69,7 @@ const {
     onCheck: () => copy.keep(),
 });
 
-const schemeKey = useStoredChoice(
-    COLOR_SCHEME_CHOICE,
-    colorSchemes.map((scheme) => scheme.key),
-);
+const { installation } = useAppContext();
 
 const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
 const start = useStartingCopy(props.script);
@@ -91,6 +90,11 @@ const { isSaving, isChanged, isKeptHere, offeredText, taken, takeOver } = copy;
 
 const record = computed(() => shownRecordOf(props.reader, props));
 const problemCount = computed(() => problems.value.length);
+const isUnsavable = computed(() => !isChanged.value || isEmpty.value);
+const schemeKey = computed({
+    get: () => installation.value.codeTheme,
+    set: saveCodeTheme,
+});
 const scheme = computed(() => colorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
 
@@ -126,7 +130,7 @@ function save(): boolean {
 }
 
 function store(): void {
-    if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
+    if (problemCount.value > 0 || isUnsavable.value) return;
 
     copy.save(checking.forget);
 }
@@ -164,7 +168,7 @@ async function goToLine(line: number): Promise<void> {
             <ScriptStatus :problem-count="problemCount" :is-kept-here="isKeptHere" :is-changed="isChanged" />
             <PrimaryButton
                 :pending="isSaving"
-                :disabled="problemCount === 0 && (!isChanged || isEmpty)"
+                :disabled="problemCount === 0 && isUnsavable"
                 data-script-save
                 @click="save"
             >

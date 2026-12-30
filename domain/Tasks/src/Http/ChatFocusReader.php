@@ -132,7 +132,11 @@ final readonly class ChatFocusReader
             return $tasks;
         }
 
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($holderIds), $this->atWork)->keys()->values()->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($holderIds), $this->atWork)
+            ->keys()
+            ->values()
+            ->all();
+
         $atWorkIds = $this->agents->findMany(AgentFilters::all()->only($agentIds), new ActorIds());
 
         return $tasks->except(array_diff($holderIds, $atWorkIds));

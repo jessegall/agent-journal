@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Agents;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
@@ -30,6 +30,7 @@ final class NoStartsStateTest extends EngineTestCase
     public function test_no_agent_starts_while_switched_off_and_again_once_on(string $driver, string $tool): void
     {
         $this->actor();
+
         $agent = $this->newAgentOn($driver);
 
         $this->switchStarts($agent, false);
@@ -50,7 +51,11 @@ final class NoStartsStateTest extends EngineTestCase
 
     private function newAgentOn(string $driver): AgentResource
     {
-        return $driver === 'claude' ? $this->terminalAgent() : $this->agentOn($this->codexAccount('Codex'));
+        if ($driver === 'claude') {
+            return $this->terminalAgent();
+        }
+
+        return $this->agentOn($this->codexAccount('Codex'));
     }
 
     private function switchStarts(AgentResource $agent, bool $isAllowed): void

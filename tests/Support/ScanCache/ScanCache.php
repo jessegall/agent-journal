@@ -779,11 +779,16 @@ final class ScanCache
     /**
      * The code already read for a file, when it is still held.
      *
+     * @param  string  $file
      * @return Option<string>
      */
     public static function cachedCode(string $file): Option
     {
-        return isset(self::$codes[$file]) ? new Some(self::$codes[$file]) : new None();
+        if (isset(self::$codes[$file])) {
+            return new Some(self::$codes[$file]);
+        }
+
+        return new None();
     }
 
     /**

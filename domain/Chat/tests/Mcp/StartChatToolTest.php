@@ -41,7 +41,10 @@ final class StartChatToolTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
+    private const array CHAT = [
+        'title' => 'Fix the login',
+        'message' => 'The login page answers 500. Find out why.',
+    ];
 
     public function test_an_agent_starts_a_chat_between_its_user_and_a_new_agent_and_is_not_in_it(): void
     {
@@ -69,8 +72,10 @@ final class StartChatToolTest extends EngineTestCase
             [$user->actorId(), $started->actor_id],
             $chat->memberActorIds(),
         );
+
         $this->assertSame(self::CHAT['message'], $message->body);
         $this->assertSame($agent->actorId(), $message->actorId);
+
         $mark = ChatMark::query()->inInbox($first->inbox->id)->where('mark_key', StartedChatMark::KEY)->sole();
 
         $this->assertSame($message->inboxId, $mark->openedRecord()->get()->id);
@@ -80,12 +85,15 @@ final class StartChatToolTest extends EngineTestCase
     public function test_a_chat_start_with_nothing_remembered_stays_under_the_limit_of_the_tool(): void
     {
         $this->actor();
+
         $first = $this->conversation();
         $agent = $this->agentIn($first);
 
         $this->asActor($agent, function () use ($agent, $first): void {
             $this->workInRun($agent, $first->inbox->id);
+
             Queue::fake();
+
             $this->forgetSharedServices();
 
             JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasNoErrors();
@@ -105,7 +113,9 @@ final class StartChatToolTest extends EngineTestCase
 
         $count = function (string $inboxId) use ($agent): int {
             $this->workInRun($agent, $inboxId);
+
             $this->forgetSharedServices();
+
             $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
             $command = new StartChatCommand($inboxId, $data);
 
@@ -123,10 +133,14 @@ final class StartChatToolTest extends EngineTestCase
         $owner = $this->actor();
         $agent = $this->agentIn($this->conversation());
         $accountId = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+
         $this->dispatch(new ShareAccountCommand($accountId, false));
+
         $other = $this->newActor();
         $inbox = $this->openInbox('Many', [$other, $owner, $agent]);
+
         $this->workInRun($agent, $inbox->id);
+
         $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
         $command = new StartChatCommand($inbox->id, $data);
 
@@ -141,13 +155,20 @@ final class StartChatToolTest extends EngineTestCase
     public function test_the_first_user_is_the_fallback_when_none_may_use_the_starting_account(): void
     {
         $this->actor();
+
         $agent = $this->agentIn($this->conversation());
         $accountId = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get()->accountId;
+
         $this->dispatch(new ShareAccountCommand($accountId, false));
+
         $other = $this->newActor();
+
         $this->asActor($other, fn (): string => $this->codexAccount('Other'));
+
         $inbox = $this->openInbox('Other', [$other, $agent]);
+
         $this->workInRun($agent, $inbox->id);
+
         $data = new StartChatData(self::CHAT['title'], self::CHAT['message']);
         $command = new StartChatCommand($inbox->id, $data);
 
@@ -170,11 +191,18 @@ final class StartChatToolTest extends EngineTestCase
         $this->asActor($agent, function () use ($agent, $first): void {
             $this->workInRun($agent, $first->inbox->id);
 
-            $call = [...self::CHAT, 'requestKey' => 'review-of-the-routes'];
+            $call = [
+                ...self::CHAT,
+                'requestKey' => 'review-of-the-routes',
+            ];
 
             JournalServer::tool(StartChatTool::class, $call)->assertHasNoErrors();
             JournalServer::tool(StartChatTool::class, $call)->assertHasNoErrors();
-            JournalServer::tool(StartChatTool::class, [...$call, 'title' => 'Another one'])->assertHasErrors();
+
+            JournalServer::tool(StartChatTool::class, [
+                ...$call,
+                'title' => 'Another one',
+            ])->assertHasErrors();
         });
 
         $this->assertSame(2, Agent::query()->count());
@@ -194,7 +222,10 @@ final class StartChatToolTest extends EngineTestCase
 
             $refused = AgentChoiceRefused::unknownEffort('huge', new CodexAccountProvider()->models()->effortKeys());
 
-            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'effort' => 'huge'])
+            JournalServer::tool(StartChatTool::class, [
+                ...self::CHAT,
+                'effort' => 'huge',
+            ])
                 ->assertHasErrors([$refused->getMessage()]);
         });
 
@@ -213,7 +244,10 @@ final class StartChatToolTest extends EngineTestCase
 
             $refused = AgentChoiceRefused::unknownModel('gemini', new CodexAccountProvider()->models()->keys());
 
-            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'model' => 'gemini'])
+            JournalServer::tool(StartChatTool::class, [
+                ...self::CHAT,
+                'model' => 'gemini',
+            ])
                 ->assertHasErrors([$refused->getMessage()]);
         });
     }
@@ -228,7 +262,10 @@ final class StartChatToolTest extends EngineTestCase
         $this->asActor($agent, function () use ($agent, $first): void {
             $this->workInRun($agent, $first->inbox->id);
 
-            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'project' => 'none'])
+            JournalServer::tool(StartChatTool::class, [
+                ...self::CHAT,
+                'project' => 'none',
+            ])
                 ->assertHasErrors([__('chat.chat_start_refused.unknown_project')]);
         });
 

@@ -13,8 +13,8 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Finds the one task an agent works on now, and those it has beside it.
@@ -62,12 +62,7 @@ final readonly class TaskFocusReader
 
         return Task::query()->heldBy(...$actorIds)->startedLastFirst()->forFocus()->get()->toBase()
             ->groupBy(static fn (Task $task): string => $task->holder_actor_id->get())
-            ->map(static fn (Collection $held, string $actorId): Task => self::firstOfKept(
-                $held,
-                Option::fromArraysValue($states, $actorId)
-                    ->map(static fn (TasksRootState $state): array => $state->startedTaskIds)
-                    ->getOrElse([]),
-            ))
+            ->map(self::focusedTaskOf(?, ?, $states))
             ->sortByDesc(static fn (Task $task): array => [$task->started_at->getOrElse('0'), $task->number]);
     }
 
@@ -158,5 +153,22 @@ final readonly class TaskFocusReader
     private static function tasksOf(Actor $actor, array $statuses, Option $projectId = new None()): ModelQuery
     {
         return Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId)->withStatuses(...$statuses);
+    }
+
+    /**
+     * The task the holder is on, by what its state has started.
+     *
+     * @param  Collection<int, Task>  $held
+     * @param  string  $actorId
+     * @param  array<string, TasksRootState>  $states
+     * @return Task
+     */
+    private static function focusedTaskOf(Collection $held, string $actorId, array $states): Task
+    {
+        $startedIds = Option::fromArraysValue($states, $actorId)
+            ->map(static fn (TasksRootState $state): array => $state->startedTaskIds)
+            ->getOrElse([]);
+
+        return self::firstOfKept($held, $startedIds);
     }
 }

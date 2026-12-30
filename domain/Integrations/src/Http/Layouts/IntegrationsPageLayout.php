@@ -11,6 +11,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ListPageItemData;
@@ -25,6 +26,7 @@ use App\Http\Dto\ListedIntegration;
 use App\Http\Enums\IconStatus;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Support\ListedServiceReader;
+use Domain\Integrations\Commands\RefreshServiceIcons\RefreshServiceIconsCommand;
 use Domain\Integrations\Dto\ServiceChoice;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationSection;
@@ -151,7 +153,10 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         $services = $this->listedServices->all();
 
         foreach (Option::fromValue($this->searchWords()) as $words) {
-            $services = array_filter($services, static fn (ListedIntegration $service): bool => $service->isNamed($words));
+            $services = array_filter(
+                $services,
+                static fn (ListedIntegration $service): bool => $service->isNamed($words),
+            );
         }
 
         return array_values($services);
@@ -193,12 +198,17 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        return PageActionSetData::withPrimary(
-            PageActionData::dialog(
-                __('integrations.actions.label'),
-                DialogReferenceData::to(AddIntegrationDialog::class),
-            ),
+        $add = PageActionData::dialog(
+            __('integrations.actions.label'),
+            DialogReferenceData::to(AddIntegrationDialog::class),
         );
+
+        $refresh = PageActionData::post(
+            __('integrations.actions.refresh_icons'),
+            ReaderActionAddress::withoutRecord(RefreshServiceIconsCommand::class, ReaderActionAddress::QUIET),
+        );
+
+        return PageActionSetData::withMenu($add, [$refresh]);
     }
 
     /**

@@ -19,13 +19,16 @@ final class LetAnAgentStartAgentsAndAnswerForThemTest extends EngineTestCase
     public function test_an_agent_that_is_there_has_both_on(): void
     {
         $this->actor();
+
         $actorId = $this->agentActor()->actorId();
+
         $migration = require base_path(
             'domain/Core/Agents/database/migrations/'
                 .'2027_03_08_100000_let_an_agent_start_agents_and_answer_for_them.php',
         );
 
         $migration->down();
+
         $migration->up();
 
         $agent = DB::table('agents')->where('actor_id', $actorId);

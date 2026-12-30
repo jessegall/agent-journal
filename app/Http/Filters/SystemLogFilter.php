@@ -33,6 +33,9 @@ enum SystemLogFilter: string implements ListFilter
             ->getOrElse(self::All);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function label(): string
     {
@@ -43,6 +46,9 @@ enum SystemLogFilter: string implements ListFilter
         };
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function filter(Builder $query): void
     {

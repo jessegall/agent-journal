@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Contracts;
 
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Options\Option;
 use Closure;
 use Domain\Plugins\Dto\CheckerDescription;
@@ -28,6 +29,7 @@ interface PluginChecker
      * how many files were checked so far and how many there are, and says whether the check goes on.
      *
      * @param  string  $projectId  the project the copy is of
+     * @param  MountSource  $data  the folder the plugin keeps in the project, where a whole check leaves its report
      * @param  CheckerDescription  $description
      * @param  CheckoutSnapshot  $snapshot
      * @param  FilesToCheck  $files
@@ -36,6 +38,7 @@ interface PluginChecker
      */
     public function reportOn(
         string $projectId,
+        MountSource $data,
         CheckerDescription $description,
         CheckoutSnapshot $snapshot,
         FilesToCheck $files,

@@ -25,6 +25,7 @@ final class WaitingProposalSourceTest extends EngineTestCase
         $this->assertSame(route('integrations.proposals.show', $proposal->id), $waiting->address);
         $this->assertSame($this->chatId, $waiting->place->get()->id);
         $this->assertSame([], $this->waitingFor($this->newActor(), IntegrationProposal::class));
+        $this->assertOnlyItsAskerFinds($this->user, IntegrationProposal::class);
 
         $this->travelTo($proposal->expires_at->addMinute());
 

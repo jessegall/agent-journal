@@ -78,6 +78,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ! $command->usesRunHistory,
             fn (): RunOrigin => $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun()),
         );
+
         $parentsFilters = AgentFilters::forActors($actor->actorId());
         $parent = $this->agents->findFirst($parentsFilters)->getOrThrow(DelegationRefused::parentUnavailable());
 
@@ -90,6 +91,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
                 static fn (RunOrigin $live): DispatchRequest => DispatchRequest::of($live, $command->profileId, $data),
             )
             ->getOrCall(static fn (): DispatchRequest => DispatchRequest::forParent($command->profileId, $data));
+
         $filters = AssignmentFilters::ofRequest($actor->actorId(), $request->requestDigest);
 
         foreach ($this->agents->findAssignments($filters) as $assignment) {
@@ -103,6 +105,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $run = $origin->map($this->activeRunOf(...))->getOrCall(
             fn (): Option => new Some($this->parentRun($parent)),
         );
+
         $place = $origin->getOrCall(fn (): RunOrigin => $run->get()->origin());
 
         return $this->dispatchNew(
@@ -170,9 +173,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $machine = $data->machineChoice();
 
-        $mode = $machine->isDefined() ? WorkspaceMode::Worktree : $data->modeFor(
-            $profile->writesFiles() && self::worksInProject($run),
-        );
+        $mode = $this->modeOfWork($data, $profile, $machine, $run);
 
         $agentPlace = $machine
             ->map($this->places->onMachine(?, $data, $origin))
@@ -321,5 +322,23 @@ final readonly class DispatchAgentHandler extends CommandHandler
         return $this->runs->findFirst($openFilters)->getOrCall(
             fn (): DriverRunContract => $this->runs->findFirst($historyFilters)->getOrThrow(DelegationRefused::noRunHistory()),
         );
+    }
+
+    /**
+     * How the agent works in the project.
+     *
+     * @param  DispatchAgentData  $data
+     * @param  ProfileContract  $profile
+     * @param  Option<mixed>  $machine
+     * @param  Option<mixed>  $run
+     * @return WorkspaceMode
+     */
+    private function modeOfWork(DispatchAgentData $data, ProfileContract $profile, Option $machine = new None(), Option $run = new None()): WorkspaceMode
+    {
+        if ($machine->isDefined()) {
+            return WorkspaceMode::Worktree;
+        }
+
+        return $data->modeFor($profile->writesFiles() && self::worksInProject($run));
     }
 }

@@ -299,12 +299,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
 
         $diagnosticLinks = $this->sectionLinksOf($this->journalSections->diagnostics());
 
-        $extensionGroups = $extensionLinks === [] ? [] : [
-            SectionLinkGroupData::from([
-                'label' => __('core.pages.settings.groups.extensions'),
-                'links' => $extensionLinks,
-            ]),
-        ];
+        $extensionGroups = $this->extensionGroups($extensionLinks);
 
         return [
             SectionLinkGroupData::from([
@@ -407,5 +402,25 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     public function title(): string
     {
         return __('core.pages.settings.title');
+    }
+
+    /**
+     * The group of links to extensions, when there is any.
+     *
+     * @param  list<SectionLinkData>  $extensionLinks
+     * @return list<SectionLinkGroupData>
+     */
+    private function extensionGroups(array $extensionLinks): array
+    {
+        if ($extensionLinks === []) {
+            return [];
+        }
+
+        return [
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.extensions'),
+                'links' => $extensionLinks,
+            ]),
+        ];
     }
 }

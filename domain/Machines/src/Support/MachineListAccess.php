@@ -9,8 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Machines\Exceptions\MachineRefused;
 
@@ -38,6 +38,7 @@ final readonly class MachineListAccess
     {
         $inboxId = InboxSubject::inboxIdOf($origin->subject)->getOrThrow(MachineRefused::sharedChat());
         $filters = InboxFilters::forActor($actor)->only($inboxId)->withMembers();
+
         $private = $this->inboxes->findFirst($filters)->filter(
             fn (InboxContract $inbox): bool => $this->users->allUnder($ownerId, $inbox->memberActorIds()),
         );

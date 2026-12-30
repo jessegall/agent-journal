@@ -194,6 +194,25 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertTrue($writtenAt->equalTo($messages[0]->created_at));
     }
 
+    public function test_a_line_called_important_between_two_tools_is_kept_as_important_without_its_tag(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, "![[Important]]\n".self::LINE);
+
+        $this->toolRequestOf($agent);
+
+        $this->handleRead($origin, [[
+            'id' => 'terminal',
+            'text' => "![[Important]]\nIt is there.",
+            'secondsAgo' => 0,
+        ]]);
+
+        $this->assertSame([self::LINE, 'It is there.'], $this->bodies());
+        $this->assertSame([true, true], DB::table('messages')->orderBy('id')->pluck('is_important')->all());
+    }
+
     public function test_a_reply_a_worker_handles_later_does_not_take_in_what_the_agent_wrote_after_it(): void
     {
         $agent = $this->agentActor();
@@ -432,6 +451,7 @@ final class ShownTextWriterTest extends EngineTestCase
     ): void {
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
+
         $call = new HookProtocol()->callOf([
             'hook_event_name' => 'PreToolUse',
             'tool_name' => $tool,
@@ -697,6 +717,7 @@ final class ShownTextWriterTest extends EngineTestCase
     }
 
     /**
+     * @param  RunOrigin  $origin
      * @return string
      */
     private function inboxOf(RunOrigin $origin): string
@@ -802,6 +823,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $name = 'mcp__journal__messages_create';
         $callId = (string) Str::ulid();
         $call = new HookCall('PreToolUse', ['tool_use_id' => $callId], ToolType::Journal, toolName: new Some($name));
+
         $finish = [
             ...$payload,
             'tool_use_id' => $callId,

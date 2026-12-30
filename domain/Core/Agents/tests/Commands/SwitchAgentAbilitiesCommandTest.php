@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Settings\AppEnvironment;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Settings\AppEnvironment;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -24,6 +24,7 @@ final class SwitchAgentAbilitiesCommandTest extends EngineTestCase
     public function test_a_user_switches_each_ability_off_on_its_own(): void
     {
         $this->actor();
+
         $agent = $this->newAgent();
 
         $this->assertTrue($agent->startsAgents);
@@ -43,6 +44,7 @@ final class SwitchAgentAbilitiesCommandTest extends EngineTestCase
     public function test_no_agent_switches_them(): void
     {
         $this->actor();
+
         $agent = $this->newAgent();
         $data = SwitchAgentAbilitiesData::new(startsAgents: false, answersChildQuestions: false);
         $command = new SwitchAgentAbilitiesCommand($agent->id, $data);
@@ -55,22 +57,32 @@ final class SwitchAgentAbilitiesCommandTest extends EngineTestCase
     public function test_errors_of_the_journal_are_off_and_switched_on_only_while_it_is_developed(): void
     {
         $this->actor();
+
         $agent = $this->newAgent();
         $data = SwitchAgentAbilitiesData::new(hearsJournalErrors: true);
 
         $this->assertFalse($agent->hearsJournalErrors);
+
         $this->assertThrows(
             fn () => $this->dispatch(new SwitchAgentAbilitiesCommand($agent->id, $data)),
             AgentRefused::class,
         );
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'hears_journal_errors' => false]);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'hears_journal_errors' => false,
+        ]);
 
         config(['app.env' => 'local']);
+
         $this->app->forgetInstance(AppEnvironment::class);
 
         $this->dispatch(new SwitchAgentAbilitiesCommand($agent->id, $data));
 
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'hears_journal_errors' => true]);
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'hears_journal_errors' => true,
+        ]);
     }
 
     /**

@@ -1,3 +1,4 @@
+import { partsBelow } from "./partsBelow";
 import { onBeforeUnmount, watch, type Ref } from "vue";
 
 type TurnedWayOptions = { onUp: () => void; onDown: () => void };
@@ -71,12 +72,8 @@ export function useTurnedWay(list: Ref<HTMLElement | null>, { onUp, onDown }: Tu
 
 /** Whether something between the target and the list still has room of its own to scroll this way. */
 function movesInside(list: HTMLElement, target: EventTarget | null, distance: number): boolean {
-    let part = target instanceof Element ? target : null;
-
-    while (part !== null && part !== list) {
+    for (const part of partsBelow(target instanceof Element ? target : null, list)) {
         if (hasRoomToScroll(part, distance)) return true;
-
-        part = part.parentElement;
     }
 
     return false;

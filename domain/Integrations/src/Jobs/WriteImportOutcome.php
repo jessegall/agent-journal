@@ -23,7 +23,9 @@ final readonly class WriteImportOutcome implements Job
     public function handle(OutcomeWriter $outcomes): void
     {
         foreach (RepositoryImport::findById($this->importId) as $import) {
-            foreach (array_slice($import->work_subjects ?? [], 0, 1) as $subject) {
+            $worked = $import->work_subjects ?? [];
+
+            foreach (array_slice($worked, 0, 1) as $subject) {
                 foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
                     $outcomes->say($inboxId, $import->account->owner_actor_id, self::textOf($import));
                 }

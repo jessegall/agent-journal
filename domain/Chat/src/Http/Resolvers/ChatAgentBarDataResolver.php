@@ -26,7 +26,6 @@ use Domain\Chat\Support\ChatAgentBarReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerSwitches;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Data\AgentSwitchesData;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
@@ -88,11 +87,9 @@ final class ChatAgentBarDataResolver implements PageResolver
      */
     private function headingsOf(AgentContract $agent): array
     {
-        $headings = [...$this->journal->extensions()->implementing(AgentMenuHeading::class)->make()];
-
         return array_map(
             static fn (AgentMenuHeading $heading): AgentMenuHeadingData => $heading->headingOf($agent),
-            $headings,
+            [...$this->journal->extensions()->implementing(AgentMenuHeading::class)->make()],
         );
     }
 

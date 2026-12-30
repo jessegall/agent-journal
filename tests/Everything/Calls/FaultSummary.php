@@ -111,7 +111,10 @@ final class FaultSummary
         $file = getenv(self::FILE);
 
         if (is_string($file) && $file !== '') {
-            $line = json_encode(['calls' => self::$calls, 'faults' => self::$namesByFault], JSON_THROW_ON_ERROR);
+            $line = json_encode([
+                'calls' => self::$calls,
+                'faults' => self::$namesByFault,
+            ], JSON_THROW_ON_ERROR);
 
             file_put_contents($file, $line."\n", FILE_APPEND | LOCK_EX);
 
@@ -155,10 +158,10 @@ final class FaultSummary
 
         // What no input runs stands last, and of the others the one of the most calls first.
         uksort($faults, static fn (string $one, string $other): int => (
-            [
-                str_starts_with($one, self::NEVER_RAN),
-                count($faults[$other]),
-            ] <=> [str_starts_with($other, self::NEVER_RAN), count($faults[$one])]
+            [str_starts_with($one, self::NEVER_RAN), count($faults[$other])] <=> [
+                str_starts_with($other, self::NEVER_RAN),
+                count($faults[$one]),
+            ]
         ));
 
         $lines[] = '';
@@ -168,6 +171,7 @@ final class FaultSummary
             $isForEachCall = $fault === self::TAKEN || str_starts_with($fault, self::NEVER_RAN);
             $limit = $isForEachCall ? self::MOST_NAMES_OF_TAKEN : self::MOST_NAMES;
             $shown = implode(' | ', array_slice(array_unique($names), 0, $limit));
+
             $lines[] = count($names)." x {$fault}";
             $lines[] = "      in {$shown}";
         }

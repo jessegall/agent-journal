@@ -47,7 +47,7 @@ final class ModelQuery extends Builder
      */
     public function inParts(): LazyCollection
     {
-        return $this->lazy(QueryLimit::MOST_RECORDS);
+        return $this->lazy(QueryLimit::RECORD_LIMIT);
     }
 
     /**
@@ -59,10 +59,10 @@ final class ModelQuery extends Builder
     {
         return LazyCollection::make(function (): Generator {
             // Asked without an order, so an index on the condition finds them, not a walk through every id there is.
-            $records = $this->clone()->limit(QueryLimit::MOST_RECORDS)->get();
+            $records = $this->clone()->limit(QueryLimit::RECORD_LIMIT)->get();
 
-            if ($records->count() === QueryLimit::MOST_RECORDS) {
-                yield from $this->lazyById(QueryLimit::MOST_RECORDS);
+            if ($records->count() === QueryLimit::RECORD_LIMIT) {
+                yield from $this->lazyById(QueryLimit::RECORD_LIMIT);
 
                 return;
             }
@@ -112,20 +112,20 @@ final class ModelQuery extends Builder
             return $this->pluck($column, $keyColumn);
         }
 
-        $values = $this->clone()->limit(QueryLimit::MOST_RECORDS)->pluck($column, $keyColumn);
+        $values = $this->clone()->limit(QueryLimit::RECORD_LIMIT)->pluck($column, $keyColumn);
 
-        if ($values->count() < QueryLimit::MOST_RECORDS) {
+        if ($values->count() < QueryLimit::RECORD_LIMIT) {
             return $values;
         }
 
         // Records that stand equal in the order would else change places between two parts.
-        $ordered = $this->clone()->orderBy($key->getOrElse($column))->limit(QueryLimit::MOST_RECORDS);
+        $ordered = $this->clone()->orderBy($key->getOrElse($column))->limit(QueryLimit::RECORD_LIMIT);
         $values = new Collection();
 
         do {
             $part = $ordered->clone()->offset($values->count())->pluck($column, $keyColumn);
-            $values = $key->isDefined() ? $values->union($part) : $values->concat($part);
-        } while ($part->count() === QueryLimit::MOST_RECORDS);
+            $values = $this->joined($values, $part, $key);
+        } while ($part->count() === QueryLimit::RECORD_LIMIT);
 
         return $values;
     }
@@ -195,5 +195,22 @@ final class ModelQuery extends Builder
     public function labelledTextsOf(string $column, string $label): Query\Builder
     {
         return $this->toBase()->selectRaw("?::text as label, id::text as id, {$column}::text as text", [$label]);
+    }
+
+    /**
+     * The values with the next part added.
+     *
+     * @param  Collection<array-key, mixed>  $values
+     * @param  Collection<array-key, mixed>  $part
+     * @param  Option<string>  $key
+     * @return Collection<array-key, mixed>
+     */
+    private function joined(Collection $values, Collection $part, Option $key = new None()): Collection
+    {
+        if ($key->isDefined()) {
+            return $values->union($part);
+        }
+
+        return $values->concat($part);
     }
 }

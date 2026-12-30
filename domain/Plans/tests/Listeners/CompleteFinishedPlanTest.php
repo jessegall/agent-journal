@@ -11,8 +11,10 @@ use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Listeners\CompleteFinishedPlan;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Tests\Support\PlanAssertableJournal;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -58,11 +60,17 @@ final class CompleteFinishedPlanTest extends EngineTestCase
     {
         $this->startPlan($this->planId);
 
-        $this->finish($this->first, TaskStatus::Completed);
-        $this->assertSame(PlanStatus::Started, $this->planStatus());
+        $done = new UpdateTaskCommand($this->first, UpdateTaskData::fromTaskStatus(TaskStatus::Completed));
+        $cancelled = new UpdateTaskCommand($this->last, UpdateTaskData::fromTaskStatus(TaskStatus::Cancelled));
 
-        $this->finish($this->last, TaskStatus::Cancelled);
-        $this->assertSame(PlanStatus::Completed, $this->planStatus());
+        $this->journal
+            ->dispatched([$done], function (PlanAssertableJournal $journal): void {
+                $journal->assertPlanHasStatus($this->planId, PlanStatus::Started);
+            })
+            ->dispatched([$cancelled], function (PlanAssertableJournal $journal): void {
+                $journal->assertPlanHasStatus($this->planId, PlanStatus::Completed)
+                    ->assertRaised(PlanCompleted::class, times: 1);
+            });
     }
 
     public function test_taking_out_the_last_open_task_completes_the_plan(): void

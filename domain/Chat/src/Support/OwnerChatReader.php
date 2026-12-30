@@ -56,7 +56,7 @@ final class OwnerChatReader
     {
         $unread = array_values(array_diff($actorIds, array_keys($this->mainAgents)));
 
-        foreach (array_chunk($unread, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($unread, QueryLimit::RECORD_LIMIT) as $part) {
             $this->mainAgents += self::optionsFor($part, $this->readMainAgents($part));
         }
 
@@ -78,7 +78,7 @@ final class OwnerChatReader
         $known = $this->chats[$viewerId];
         $unread = array_values(array_diff($actorIds, array_keys($known)));
 
-        foreach (array_chunk($unread, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($unread, QueryLimit::RECORD_LIMIT) as $part) {
             $known += self::optionsFor($part, $this->readChats($part));
         }
 

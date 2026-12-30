@@ -29,6 +29,9 @@ final class ArtifactsIndexPageWithChatTest extends EngineTestCase
 
     private Actor $owner;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

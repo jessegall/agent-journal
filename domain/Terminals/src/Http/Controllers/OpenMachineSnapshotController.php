@@ -28,7 +28,14 @@ final readonly class OpenMachineSnapshotController
         $run = ActAsDriverRun::runOf($request);
         $machine = MachineAgent::query()->forRun($run->id)->firstOrFail();
         $branch = 'journal/snapshot-'.strtolower((string) Str::ulid());
-        $bundle = $this->projects->openBundle($machine->project_id, $run->id, $run->id, $branch, BundleSource::Snapshot);
+
+        $bundle = $this->projects->openBundle(
+            $machine->project_id,
+            $run->id,
+            $run->id,
+            $branch,
+            BundleSource::Snapshot,
+        );
 
         $payload = [
             'projectId' => $bundle->projectId,

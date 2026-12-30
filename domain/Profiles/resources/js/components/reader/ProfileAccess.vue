@@ -54,6 +54,10 @@ function flipReading(isOn: boolean): void {
     save({ access: { ...props.access, onlyReads: isOn } });
 }
 
+function flipCommitting(isOn: boolean): void {
+    save({ access: { ...props.access, onlyCommits: isOn } });
+}
+
 function accessWith(field: "tools" | "journalTools" | "folders"): (values: string[]) => RequestPayload {
     return (values) => ({ access: { ...props.access, [field]: values } });
 }
@@ -95,6 +99,18 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                     />
                 </template>
             </ProfileNameList>
+            <template v-if="isShellAllowed && !access.onlyReads">
+                <div class="-mx-2">
+                    <SettingLine :label="word('profile_access.only_commits')">
+                        <Toggle
+                            :label="word('profile_access.only_commits')"
+                            :model-value="access.onlyCommits"
+                            data-profile-only-commits
+                            @update:model-value="flipCommitting"
+                        />
+                    </SettingLine>
+                </div>
+            </template>
             <ProfileNameList
                 :title="word('profile_access.journal_tools')"
                 :chosen="access.journalTools"
@@ -112,31 +128,32 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                     />
                 </template>
             </ProfileNameList>
-            <ProfileNameList
-                v-if="!access.onlyReads"
-                :title="word('profile_access.folders')"
-                :chosen="access.folders"
-                :options="[]"
-                :all-label="word('profile_access.all_folders')"
-                field="access.folders"
-                :change-of="accessWith('folders')"
-            >
-                <template v-if="isShellAllowed" #note>
-                    <IconText
-                        icon="alert"
-                        :text="word('profile_access.shell_note')"
-                        class="text-small text-tone-warn"
-                        data-profile-shell-note
-                    />
-                </template>
-                <template #add="{ add }">
-                    <AddEntry
-                        :label="word('profile_access.add_folder')"
-                        :fields="FOLDER"
-                        @add="([folder], close) => add(folder ?? '', close)"
-                    />
-                </template>
-            </ProfileNameList>
+            <template v-if="!access.onlyReads">
+                <ProfileNameList
+                    :title="word('profile_access.folders')"
+                    :chosen="access.folders"
+                    :options="[]"
+                    :all-label="word('profile_access.all_folders')"
+                    field="access.folders"
+                    :change-of="accessWith('folders')"
+                >
+                    <template v-if="isShellAllowed" #note>
+                        <IconText
+                            icon="alert"
+                            :text="word('profile_access.shell_note')"
+                            class="text-small text-tone-warn"
+                            data-profile-shell-note
+                        />
+                    </template>
+                    <template #add="{ add }">
+                        <AddEntry
+                            :label="word('profile_access.add_folder')"
+                            :fields="FOLDER"
+                            @add="([folder], close) => add(folder ?? '', close)"
+                        />
+                    </template>
+                </ProfileNameList>
+            </template>
             <ProfileAddresses :access="access" :requests="requests" />
             <template v-for="grant in choices.grants" :key="grant.key">
                 <ProfileNameList

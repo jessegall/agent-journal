@@ -51,27 +51,7 @@ final readonly class TaskUserNeeds
      */
     public function narrow(Builder $query, Option $userId = new None()): void
     {
-        $query->where(function (Builder $tasks) use ($userId): void {
-            $tasks->where(function (Builder $blocked): void {
-                $blocked->where('status', TaskStatus::Blocked)->where($this->waitsForAUser(...));
-            });
-
-            foreach ($userId as $id) {
-                $tasks->orWhere(static function (Builder $held) use ($id): void {
-                    $held->where('holder_actor_id', $id)
-                        ->whereIn('status', [TaskStatus::Testing, TaskStatus::Blocked]);
-                });
-
-                $heldBack = $this->heldBackFrom($id);
-
-                $tasks->orWhere(static function (Builder $turn) use ($id, $heldBack): void {
-                    $turn->where('holder_actor_id', $id)
-                        ->where('giver_actor_id', '!=', $id)
-                        ->where('status', TaskStatus::Open)
-                        ->whereNotIn('id', $heldBack);
-                });
-            }
-        });
+        $query->where($this->neededFrom(?, $userId));
     }
 
     /**
@@ -105,7 +85,7 @@ final readonly class TaskUserNeeds
      *
      * @param  Builder<Task>  $query
      */
-    private function waitsForAUser(Builder $query): void
+    private function keepWaitingForAUser(Builder $query): void
     {
         $query->whereDoesntHave('waits', static function (Builder $waits): void {
             $waits->where('is_met', false);
@@ -139,7 +119,7 @@ final readonly class TaskUserNeeds
         }
 
         $openIds = Task::query()->heldBy($userId)->withStatuses(TaskStatus::Open)
-            ->limit(QueryLimit::MOST_RECORDS)
+            ->limit(QueryLimit::RECORD_LIMIT)
             ->pluck('id')
             ->values()
             ->all();
@@ -155,5 +135,60 @@ final readonly class TaskUserNeeds
         }
 
         return $heldIds;
+    }
+
+    /**
+     * Narrows the tasks to the blocked ones waiting for a user and those of the user who looks.
+     *
+     * @param  Builder<Task>  $tasks
+     * @param  Option<string>  $userId
+     */
+    private function neededFrom(Builder $tasks, Option $userId = new None()): void
+    {
+        $tasks->where($this->blockedOnAUser(...));
+
+        foreach ($userId as $id) {
+            $tasks->orWhere(self::heldToCheck(?, $id));
+
+            $heldBack = $this->heldBackFrom($id);
+
+            $tasks->orWhere(self::givenByAnother(?, $id, $heldBack));
+        }
+    }
+
+    /**
+     * Narrows the tasks to blocked ones that wait for a user.
+     *
+     * @param  Builder<Task>  $blocked
+     */
+    private function blockedOnAUser(Builder $blocked): void
+    {
+        $blocked->where('status', TaskStatus::Blocked)->where($this->keepWaitingForAUser(...));
+    }
+
+    /**
+     * Narrows the tasks to those the user holds that are in testing or blocked.
+     *
+     * @param  Builder<Task>  $held
+     * @param  string  $id
+     */
+    private static function heldToCheck(Builder $held, string $id): void
+    {
+        $held->where('holder_actor_id', $id)->whereIn('status', [TaskStatus::Testing, TaskStatus::Blocked]);
+    }
+
+    /**
+     * Narrows the tasks to open ones another gave the user, but for those held back.
+     *
+     * @param  Builder<Task>  $turn
+     * @param  string  $id
+     * @param  mixed  $heldBack
+     */
+    private static function givenByAnother(Builder $turn, string $id, mixed $heldBack): void
+    {
+        $turn->where('holder_actor_id', $id)
+            ->where('giver_actor_id', '!=', $id)
+            ->where('status', TaskStatus::Open)
+            ->whereNotIn('id', $heldBack);
     }
 }

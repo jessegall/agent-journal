@@ -116,10 +116,10 @@ use Override;
 #[TakesComments]
 #[SequenceNumber('number')]
 #[Table('user_instructions')]
-#[FoundAs(Icon::Journal, 'instructions.search.instruction')]
 #[Searchable('name', 'body')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
+#[FoundAs(Icon::Journal, 'instructions.search.instruction')]
 #[Mentionable(['instruction', 'rule'], [
     'name' => ColumnMatch::CloseText,
     'number' => ColumnMatch::Number,
@@ -151,12 +151,12 @@ final class UserInstruction extends RootModel implements
     /**
      * The most characters of the text that stand for a title.
      */
-    private const int TITLE_LENGTH = 60;
+    private const int TITLE_CHARACTER_LIMIT = 60;
 
     /**
      * The most characters of the text that are read to find the line that stands for a title.
      */
-    private const int BODY_START = 1_000;
+    private const int BODY_START_CHARACTER_LIMIT = 1_000;
 
     /**
      * What the key of each instruction starts with.
@@ -437,6 +437,14 @@ final class UserInstruction extends RootModel implements
         return $this->belongsTo(Models\Actor::class);
     }
 
+    /**
+     * Whether a user refused it.
+     */
+    public function isRefused(): bool
+    {
+        return $this->status->is(InstructionStatus::Refused);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -445,7 +453,7 @@ final class UserInstruction extends RootModel implements
     #[Override]
     public function shownTitle(): string
     {
-        $firstLine = Str::of($this->body)->trim()->before("\n")->ltrim('# ')->limit(self::TITLE_LENGTH)->toString();
+        $firstLine = Str::of($this->body)->trim()->before("\n")->ltrim('# ')->limit(self::TITLE_CHARACTER_LIMIT)->toString();
 
         if ($this->name !== self::EMPTY_TEXT || $firstLine === self::EMPTY_TEXT) {
             return $this->titleOrPlaceholder();
@@ -665,7 +673,9 @@ final class UserInstruction extends RootModel implements
     {
         $query
             ->select(['id', 'position', 'name'])
-            ->selectRaw("case when name = '' then left(body, ?) else '' end as body", [self::BODY_START]);
+            ->selectRaw("case when name = '' then left(body, ?) else '' end as body", [
+                self::BODY_START_CHARACTER_LIMIT,
+            ]);
     }
 
     /**

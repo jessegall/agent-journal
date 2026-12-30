@@ -42,25 +42,35 @@ final readonly class OnlyTalk
         }
 
         $safe = $this->tools->namesWith(SafeWithOutsiders::class);
-        $onThatChat = array_values(array_filter($safe, $this->isOnlyForThatChat(...)));
+        $fields = $this->chatFieldsOf($safe);
 
         $doesMore = ToolConditionData::everyTool()
             ->exceptToolSearch()
-            ->exceptJournalTools(array_values(array_diff($safe, $onThatChat)))
-            ->exceptGiven($onThatChat, $inboxId);
+            ->exceptJournalTools(array_values(array_diff($safe, array_keys($fields))))
+            ->exceptGiven($fields, [$inboxId, "inbox:{$inboxId}"]);
 
         return [ToolRuleData::deny($doesMore, self::refusalIn($inboxId))];
     }
 
     /**
-     * Whether the tool may be used only for the chat the agent talks in.
+     * The field that has to name the chat, for each of the tools that may be used only for the chat the agent talks in.
+     *
+     * @param  list<string>  $tools
+     * @return array<string, string>
      */
-    private function isOnlyForThatChat(string $tool): bool
+    private function chatFieldsOf(array $tools): array
     {
-        return $this->tools->classNamed($tool)
-            ->flatMap(SafeWithOutsiders::findOn(...))
-            ->filter(static fn (SafeWithOutsiders $mark): bool => $mark->onlyOnThatChat)
-            ->isDefined();
+        $fields = [];
+
+        foreach ($tools as $tool) {
+            foreach ($this->tools->classNamed($tool)->flatMap(SafeWithOutsiders::findOn(...)) as $mark) {
+                foreach ($mark->chatField as $field) {
+                    $fields[$tool] = $field;
+                }
+            }
+        }
+
+        return $fields;
     }
 
     /**

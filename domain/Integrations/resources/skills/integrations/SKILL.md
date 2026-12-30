@@ -1,6 +1,6 @@
 ---
 name: Integrations
-description: "Read before you propose or change an integration: the spec, what to send to change one, and what to do after the answer."
+description: "Read before you use, propose or change an integration, or when a repository is refused: the actions, the spec and Git."
 required: false
 ---
 
@@ -27,6 +27,8 @@ Outside services your user connected. Look in `integration_actions_index` for an
   in the chat.
 - **A repository is refused?** Your user is asked by itself when their account reaches it. Go on with other work: the
   answer comes in the chat. Off in this chat? Ask your user to turn GitHub on, under Integrations in the chat.
+- **Another Git server** your user connected, such as GitLab or Gitea: clone, fetch and push with its https address, also
+  without a login. For its issues and merge requests there is no command.
 - **Only some repositories allowed?** Name one with each `gh` command: `gh issue list -R owner/name`, and `repo:owner/name`
   in a search. The commands of `gh` itself work; use them before `gh api`, which passes only for what `gh` reads, and to
   write a comment or answer one in a review. A linked issue of another repository shows its address for a title.

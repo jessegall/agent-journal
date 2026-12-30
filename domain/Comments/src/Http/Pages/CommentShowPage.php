@@ -25,9 +25,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One comment beside the list. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/comments/{comment}', 'comments.show')]
 #[PageRequest(CommentShowRequest::class)]
 #[Policy(Comment::class, Authorize::Read)]
+#[Route('/comments/{comment}', 'comments.show')]
 final class CommentShowPage extends CommentsPageLayout
 {
     use HasRecordReader;

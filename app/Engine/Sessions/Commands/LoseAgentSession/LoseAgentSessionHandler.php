@@ -11,7 +11,7 @@ use App\Engine\Sessions\Models\AgentSession;
 #[Handles(LoseAgentSessionCommand::class)]
 final readonly class LoseAgentSessionHandler extends CommandHandler
 {
-    public function handle(LoseAgentSessionCommand $command, AgentSession $session): void
+    public function handle(AgentSession $session): void
     {
         $session->lose();
     }

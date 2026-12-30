@@ -53,16 +53,7 @@ final readonly class ChatRepositoryLineReader
      */
     public function linesOfAll(array $accounts, bool $isNamed): array
     {
-        return array_map(static fn (IntegrationAccount $account): ChatRepositoryLineData => new ChatRepositoryLineData(
-            key: $account->id,
-            owner: new None(),
-            name: __('integrations.chat_panel.all_repositories'),
-            line: Option::when($isNamed, __('integrations.chat_panel.as', ['account' => $account->shortName()])),
-            note: new Some(__('integrations.chat_panel.new_ones_too')),
-            remove: new None(),
-            undo: new None(),
-            ask: new None(),
-        ), $accounts);
+        return array_map(self::lineOfAll(?, $isNamed), $accounts);
     }
 
     /**
@@ -135,8 +126,11 @@ final readonly class ChatRepositoryLineReader
      * @param  Option<IntegrationAccount>  $lender  the account of somebody else it needs
      * @return ChatRepositoryLineData
      */
-    private function lineOf(ChatRepository $repository, Actor $viewer, Option $lender = new None()): ChatRepositoryLineData
-    {
+    private function lineOf(
+        ChatRepository $repository,
+        Actor $viewer,
+        Option $lender = new None(),
+    ): ChatRepositoryLineData {
         $isWhole = $repository->name->isEmpty();
         $all = __('integrations.chat_panel.of_owner', ['owner' => $repository->ownerName()]);
         $name = $repository->name->getOrElse($all);
@@ -145,29 +139,31 @@ final readonly class ChatRepositoryLineReader
         $label = __('integrations.chat_panel.remove', ['repository' => $name]);
         $answer = $lender->flatMap($this->answerOf($repository, ?));
 
-        return new ChatRepositoryLineData(
-            key: $repository->id,
-            owner: $owner,
-            name: $name,
-            line: $lender->map(fn (IntegrationAccount $account): string => $this->lenderLineOf($repository, $account)),
-            note: match (true) {
+        $lineBy = $this->lenderLineOf($repository, ?);
+
+        return ChatRepositoryLineData::from([
+            'key' => $repository->id,
+            'owner' => $owner,
+            'name' => $name,
+            'line' => $lender->map($lineBy),
+            'note' => match (true) {
                 $answer->isDefined() => $answer,
                 $isWhole => new Some(__('integrations.chat_panel.new_ones_too')),
                 $repository->project_id->isDefined() => new Some(__('integrations.chat_panel.project')),
                 default => new None(),
             },
-            remove: Option::when($canRemove, static fn (): PageActionData => PageActionData::ofCommand(
+            'remove' => Option::when($canRemove, static fn (): PageActionData => PageActionData::ofCommand(
                 $label,
                 RemoveChatRepositoryCommand::class,
                 $repository->id,
             )),
-            undo: Option::when($canRemove, static fn (): PageActionData => PageActionData::ofCommand(
+            'undo' => Option::when($canRemove, static fn (): PageActionData => PageActionData::ofCommand(
                 __('integrations.chat_panel.undo'),
                 RestoreChatRepositoryCommand::class,
                 $repository->id,
             )),
-            ask: $lender->flatMap($this->askOf($repository, $viewer, ?)),
-        );
+            'ask' => $lender->flatMap($this->askOf($repository, $viewer, ?)),
+        ]);
     }
 
     /**
@@ -215,7 +211,11 @@ final readonly class ChatRepositoryLineReader
     {
         $label = __('integrations.chat_panel.ask', ['name' => $this->names->nameOrGone($account->owner_actor_id)]);
 
-        return Option::when($this->canAsk($repository, $viewer, $account), static fn (): PageActionData => PageActionData::ofCommand(
+        return Option::when($this->canAsk(
+            $repository,
+            $viewer,
+            $account,
+        ), static fn (): PageActionData => PageActionData::ofCommand(
             $label,
             AskForChatRepositoryCommand::class,
             $repository->id,
@@ -266,17 +266,36 @@ final readonly class ChatRepositoryLineReader
         $filters = ProjectFilters::all()->withRepository()->only($givenIds);
 
         return $this->projects->findMany($filters, new EveryById())
-            ->map(static fn (ProjectContract $project): ChatRepositoryLineData => new ChatRepositoryLineData(
-                key: $project->id,
-                owner: new None(),
-                name: $project->name,
-                line: new Some(__('integrations.chat_panel.no_repository')),
-                note: new Some(__('integrations.chat_panel.project')),
-                remove: new None(),
-                undo: new None(),
-                ask: new None(),
-            ))
+            ->map(static fn (ProjectContract $project): ChatRepositoryLineData => ChatRepositoryLineData::from([
+                'key' => $project->id,
+                'owner' => new None(),
+                'name' => $project->name,
+                'line' => __('integrations.chat_panel.no_repository'),
+                'note' => __('integrations.chat_panel.project'),
+                'remove' => new None(),
+                'undo' => new None(),
+                'ask' => new None(),
+            ]))
             ->values()
             ->all();
+    }
+
+    /**
+     * The line of an account that is on for every repository.
+     */
+    private static function lineOfAll(IntegrationAccount $account, bool $isNamed): ChatRepositoryLineData
+    {
+        $as = __('integrations.chat_panel.as', ['account' => $account->shortName()]);
+
+        return ChatRepositoryLineData::from([
+            'key' => $account->id,
+            'owner' => new None(),
+            'name' => __('integrations.chat_panel.all_repositories'),
+            'line' => Option::when($isNamed, $as),
+            'note' => __('integrations.chat_panel.new_ones_too'),
+            'remove' => new None(),
+            'undo' => new None(),
+            'ask' => new None(),
+        ]);
     }
 }

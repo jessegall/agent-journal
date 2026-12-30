@@ -6,16 +6,11 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
-use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\ContextLine;
-use App\Engine\States\Enums\HookType;
-use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
@@ -25,6 +20,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
+use Override;
 
 /**
  * Gives a working agent, at its next tool, the messages written to it in another inbox than the one of its turn. It has
@@ -44,24 +40,16 @@ final class ElsewhereMessagesState extends NewMessagesState
         parent::__construct($inboxes, $writer, $actors);
     }
 
-    // ----------[ Hooks ]----------
+    // ----------[ Internals ]----------
 
     /**
-     * Gives the agent the messages with the tool it just finished.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * {@inheritDoc}
      */
-    #[Hook(HookType::ToolFinished)]
-    public function onToolFinished(HookCall $call): Generator
+    #[Override]
+    protected function toolHeading(): string
     {
-        foreach ($this->written($call->room) as $written) {
-            yield new ContextLine(self::textAfter(__('agents.prompts.message_elsewhere'), $written));
-            yield new OnDelivery(fn (): Generator => $this->handOver($written->versions));
-        }
+        return __('agents.prompts.message_elsewhere');
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * Lets go of the messages the agent was given, has its turn count for their chat and for what their writers
@@ -70,7 +58,8 @@ final class ElsewhereMessagesState extends NewMessagesState
      * @param  array<string, int>  $versions
      * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand>
      */
-    private function handOver(array $versions): Generator
+    #[Override]
+    protected function handOver(array $versions): Generator
     {
         $this->numbers = array_diff_key($this->numbers, $versions);
 

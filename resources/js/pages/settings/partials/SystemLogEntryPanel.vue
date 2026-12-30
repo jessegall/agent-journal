@@ -56,7 +56,9 @@ const exceptionFacts = computed(() => {
         <FactItem :term="systemLogEntry.lastLabel">{{ dateTime(entry.lastLoggedAt) }}</FactItem>
         <template v-if="entry.timesLogged > 1">
             <FactItem :term="systemLogEntry.eachTimeLabel">
-                <span v-for="time in entry.loggedTimes" :key="time" class="block">{{ dateTime(time) }}</span>
+                <template v-for="time in entry.loggedTimes" :key="time">
+                    <span class="block">{{ dateTime(time) }}</span>
+                </template>
             </FactItem>
         </template>
         <template v-for="fact in exceptionFacts" :key="fact.term">

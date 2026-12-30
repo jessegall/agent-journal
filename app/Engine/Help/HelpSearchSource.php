@@ -93,11 +93,13 @@ final readonly class HelpSearchSource implements SearchSource
         }
 
         foreach (explode("\n", $page->text) as $index => $line) {
-            if ($matcher->matches($line)) {
-                $shown = Str::squish($line);
-
-                $matches[] = new SearchMatch(self::TEXT, $index + 1, $matcher->excerptOf($shown), new None());
+            if (! $matcher->matches($line)) {
+                continue;
             }
+
+            $shown = Str::squish($line);
+
+            $matches[] = new SearchMatch(self::TEXT, $index + 1, $matcher->excerptOf($shown), new None());
         }
 
         return $matches;

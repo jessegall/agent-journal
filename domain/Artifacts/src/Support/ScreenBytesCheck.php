@@ -62,8 +62,7 @@ final readonly class ScreenBytesCheck
     }
 
     /**
-     * @param  string  $css
-     * @return bool
+     * Whether the style holds nothing forbidden.
      */
     private function isStyle(string $css): bool
     {
@@ -73,8 +72,7 @@ final readonly class ScreenBytesCheck
     }
 
     /**
-     * @param  string  $body
-     * @return bool
+     * Whether the body holds only listed elements and attributes.
      */
     private function isBody(string $body): bool
     {
@@ -108,9 +106,7 @@ final readonly class ScreenBytesCheck
     }
 
     /**
-     * @param  string  $element
-     * @param  string  $attributes
-     * @return bool
+     * Whether each attribute of the element is listed.
      */
     private function hasListed(string $element, string $attributes): bool
     {
@@ -126,10 +122,7 @@ final readonly class ScreenBytesCheck
     }
 
     /**
-     * @param  string  $element
-     * @param  string  $name
-     * @param  string  $value
-     * @return bool
+     * Whether the element may have the attribute with this value.
      */
     private function isListed(string $element, string $name, string $value): bool
     {

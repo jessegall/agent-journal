@@ -89,13 +89,14 @@ final class FadeMemoriesTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
-        $this->fillWithMemories($actor, QueryLimit::MOST_RECORDS + 1);
+
+        $this->fillWithMemories($actor, QueryLimit::RECORD_LIMIT + 1);
 
         $weightBefore = (int) Memory::query()->sum('weight');
 
         $this->dispatch(new FadeMemoriesCommand($actor->actorId()));
 
-        $this->assertSame($weightBefore - QueryLimit::MOST_RECORDS - 1, (int) Memory::query()->sum('weight'));
+        $this->assertSame($weightBefore - QueryLimit::RECORD_LIMIT - 1, (int) Memory::query()->sum('weight'));
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

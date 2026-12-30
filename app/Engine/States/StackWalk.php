@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Shell\Lines\AllowedLineMatcher;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Contracts\AgentLine;
+use App\Engine\States\Contracts\AgentLineKeeper;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
@@ -18,6 +22,7 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Enums\ToolRuleType;
+use App\Engine\States\Exceptions\StateRefused;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -35,7 +40,11 @@ final class StackWalk
      */
     private static array $hookMethods = [];
 
-    public function __construct(private readonly CurrentWalk $walk) {}
+    public function __construct(
+        private readonly CurrentWalk $walk,
+        private readonly Journal $journal,
+        private readonly AllowedLineMatcher $allowedLines,
+    ) {}
 
     /**
      * Passes the input to every state, from the top down.
@@ -118,13 +127,14 @@ final class StackWalk
         object $input,
     ): WalkResult {
         $result = new WalkResult();
+        $handled = $input;
 
         if ($input instanceof HookCall) {
             $result = new WalkResult($input->givenDecision);
-            $input = $input->withEmptyRoom();
+            $handled = $input->withEmptyRoom();
         }
 
-        $walk(fn () => $this->callFrames($result, $states, $handler, $input));
+        $walk(fn () => $this->callFrames($result, $states, $handler, $handled));
 
         $result->settle();
 
@@ -214,14 +224,14 @@ final class StackWalk
         HookCall $call,
     ): void {
         // The decision was given with the response, and so were the texts: only whoever has some of those is asked.
-        if ($call->hasResponse() && ! ($receiver instanceof ToolTextSource && $call->hasGivenTexts())) {
+        if ($call->hasResponse() && (! $receiver instanceof ToolTextSource || ! $call->hasGivenTexts())) {
             return;
         }
 
         $keys = [];
 
         foreach ($receiver->toolRules(ToolCaller::ofCall($call)) as $rule) {
-            if (! $rule->appliesTo($call) || ! $this->hasRoomFor($rule, $call)) {
+            if (! $rule->appliesTo($call) || $this->isAllowedLine($rule, $call) || ! $this->hasRoomFor($rule, $call)) {
                 continue;
             }
 
@@ -238,6 +248,22 @@ final class StackWalk
         if ($receiver instanceof ToolTextSource && $given !== []) {
             $result->add($receiver, new OnDelivery(static fn (): iterable => $receiver->releaseTexts($given)));
         }
+    }
+
+    /**
+     * Whether the rule names the only commands a line may run and the line of the call keeps to them.
+     */
+    private function isAllowedLine(ToolRuleData $rule, HookCall $call): bool
+    {
+        if ($rule->type->isNot(ToolRuleType::AllowedCommands) || $call->hasResponse()) {
+            return false;
+        }
+
+        foreach ($call->requestedLine() as $line) {
+            return $this->allowedLines->allows($line, $rule->allowedCommands);
+        }
+
+        return false;
     }
 
     /**
@@ -263,8 +289,26 @@ final class StackWalk
     private function addYields(WalkResult $result, StateReceiver $receiver, iterable $yields): void
     {
         foreach ($yields as $yielded) {
-            $result->add($receiver, $yielded);
+            $taken = $this->takenFrom($yielded, $receiver);
+
+            $result->add($receiver, $taken);
         }
+    }
+
+    /**
+     * The message that keeps the line for the agent of the state that yielded it; a behavior gives none.
+     */
+    private function commandOfLine(StateReceiver $receiver, AgentLine $line): BusMessage
+    {
+        if (! $receiver instanceof ActorState) {
+            throw StateRefused::strangeYield($receiver::class, $line::class);
+        }
+
+        foreach ($this->journal->extensions()->implementing(AgentLineKeeper::class)->make() as $keeper) {
+            return $line->commandFor($receiver->actorId, $keeper);
+        }
+
+        throw StateRefused::strangeYield($receiver::class, $line::class);
     }
 
     /**
@@ -313,5 +357,17 @@ final class StackWalk
         }
 
         return new None();
+    }
+
+    /**
+     * What the yielded value asks to be done.
+     */
+    private function takenFrom(mixed $yielded, StateReceiver $receiver): mixed
+    {
+        if (! $yielded instanceof AgentLine) {
+            return $yielded;
+        }
+
+        return $this->commandOfLine($receiver, $yielded);
     }
 }

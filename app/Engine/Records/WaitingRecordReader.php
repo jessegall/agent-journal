@@ -12,9 +12,10 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\Contracts\WaitingRecordSource;
 use App\Engine\Records\Dto\WaitingRecord;
+use App\Engine\Records\Dto\WaitingSelection;
 use App\Engine\Records\Dto\WaitingViewer;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads the waiting records of every running domain through the sources they name: a query for each model, however many
@@ -36,16 +37,17 @@ final readonly class WaitingRecordReader implements Contracts\WaitingRecordReade
     #[Override]
     public function findMany(WaitingRecordFilters $filters): array
     {
-        if (! $this->userType->includes($filters->viewer)) {
+        if ($filters->fitsNothing() || ! $this->userType->includes($filters->viewer)) {
             return [];
         }
 
         $viewer = new WaitingViewer($filters->viewer, $this->users->idsBeside($filters->viewer));
+        $selection = new WaitingSelection($viewer, $filters->most, $filters->askerActorIds);
         $found = [];
 
         foreach ($this->sources()->all() as $source) {
             if ($filters->includes($source->attribute(ForRecord::class)->model)) {
-                array_push($found, ...$source->make()->waitingFor($viewer, $filters->most));
+                array_push($found, ...$source->make()->waitingFor($selection));
             }
         }
 

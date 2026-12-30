@@ -275,13 +275,7 @@ function stopDraftingWithoutModal(): false {
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ form.cancel }}</GhostButton>
-            <component
-                :is="submitButton"
-                type="submit"
-                :form="FORM_ID"
-                :pending="values.processing"
-                data-creation-send
-            >
+            <component :is="submitButton" type="submit" :form="FORM_ID" :pending="values.processing" data-creation-send>
                 {{ dangerSubmit ?? form.submit }}
             </component>
         </template>

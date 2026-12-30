@@ -96,7 +96,9 @@ export function useDraft(chatKey: () => string, box: Box): { losesFiles: Compute
     async function fillFiles(chat: string): Promise<void> {
         const kept = await readFiles(filesKey(chat));
 
-        if (kept.length > 0 && chatKey() === chat && !heldFiles.has(chat)) files.value = [...kept, ...files.value];
+        const isStillOpen = chatKey() === chat && !heldFiles.has(chat);
+
+        if (kept.length > 0 && isStillOpen) files.value = [...kept, ...files.value];
     }
 
     function keep(chat: string): void {

@@ -67,7 +67,10 @@ final readonly class SystemScreens
 
         ksort($shared);
 
-        $pages = array_keys(array_filter($types, static fn (ArtifactFileType $type): bool => $type->is(ArtifactFileType::Page)));
+        $pages = array_keys(
+            array_filter($types, static fn (ArtifactFileType $type): bool => $type->is(ArtifactFileType::Page)),
+        );
+
         $screens = [];
 
         foreach ($pages as $page) {
@@ -87,9 +90,9 @@ final readonly class SystemScreens
         foreach ($screens as $name => [$title, $file]) {
             $height = $this->heightOf($digests[$file], Option::fromValue($sent[$file] ?? null));
             $source = json_encode([$digests[$file], $shared, self::WIDTH, $height], JSON_THROW_ON_ERROR);
-            $digest = hash('sha256', $source);
+            $sourceDigest = hash('sha256', $source);
 
-            $plans[] = new ScreenPlan((string) $name, $title, self::WIDTH, $height, count($plans), $digest);
+            $plans[] = new ScreenPlan((string) $name, $title, self::WIDTH, $height, count($plans), $sourceDigest);
         }
 
         return $plans;

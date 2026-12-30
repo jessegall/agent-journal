@@ -20,10 +20,11 @@ final readonly class WithdrawApprovalsOfRecordHandler extends CommandHandler
      */
     public function handle(WithdrawApprovalsOfRecordCommand $command): void
     {
-        $open = AheadApproval::query()->about($command->subject)->notWithdrawn()->limit(QueryLimit::MOST_RECORDS);
+        $open = AheadApproval::query()->about($command->subject)->notWithdrawn()->limit(QueryLimit::RECORD_LIMIT);
 
         foreach ($open->get() as $approval) {
             $approval->withdraw();
+
             $this->ahead->holdPlanOf($approval);
         }
     }

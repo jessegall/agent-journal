@@ -12,9 +12,9 @@ use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Installs a version of an agent's files in the shared publishing folder the agents' Docker mounts: writes the files into
@@ -66,7 +66,7 @@ final readonly class DockerFilePublisher implements FilePublisher
         $current = $this->folderOf($actorId).'/'.self::CURRENT_LINK;
         $target = self::versionFolderOf($digest);
         $next = "{$current}.".Str::random(12);
-        $previous = $this->files->isDirectory($current) ? $this->files->linkTarget($current) : new None();
+        $previous = $this->previousTarget($current);
 
         $this->files->link($target, $next);
 
@@ -193,5 +193,20 @@ final readonly class DockerFilePublisher implements FilePublisher
         );
 
         return $pointsAtTarget->isDefined();
+    }
+
+    /**
+     * The folder the current link points at, when there is one.
+     *
+     * @param  string  $current
+     * @return Option<string>
+     */
+    private function previousTarget(string $current): Option
+    {
+        if (! $this->files->isDirectory($current)) {
+            return new None();
+        }
+
+        return $this->files->linkTarget($current);
     }
 }

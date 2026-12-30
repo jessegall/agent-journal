@@ -9,7 +9,6 @@ use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Models\Plugin;
-use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\PluginListReader;
 use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Support\Collection;
@@ -72,19 +71,8 @@ final readonly class PluginOffersReader
      */
     private static function heldReleases(array $keys): Collection
     {
-        return Plugin::query()->named(...$keys)->get()->toBase()->flatMap(self::heldOf(...));
-    }
+        $plugins = Plugin::query()->named(...$keys)->get()->toBase();
 
-    /**
-     * The approved releases of the plugin, each as the plugin's key and its version.
-     *
-     * @param  Plugin  $plugin
-     * @return Collection<int, non-falsy-string>
-     */
-    private static function heldOf(Plugin $plugin): Collection
-    {
-        return $plugin->releases->toBase()
-            ->filter(static fn (PluginRelease $release): bool => $release->isUsable())
-            ->map(static fn (PluginRelease $release): string => "{$plugin->key} {$release->version}");
+        return $plugins->flatMap(static fn (Plugin $plugin): Collection => $plugin->usableReleaseKeys());
     }
 }

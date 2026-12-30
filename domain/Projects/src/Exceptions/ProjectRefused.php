@@ -16,6 +16,15 @@ use Throwable;
  */
 final class ProjectRefused extends DomainRefusal
 {
+    private const string FOLDER_LOCKED = 'project.folder_locked';
+
+    /**
+     * Who works in the folder; empty for any other refusal.
+     *
+     * @var list<string>
+     */
+    private array $holderNames = [];
+
     /**
      * The choice of executable preparation and private files belongs to the user.
      */
@@ -31,15 +40,6 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.bundle_owner', __('projects.bundle.owner'));
     }
-
-    private const string FOLDER_LOCKED = 'project.folder_locked';
-
-    /**
-     * Who works in the folder; empty for any other refusal.
-     *
-     * @var list<string>
-     */
-    private array $holderNames = [];
 
     /**
      * The shell rules of the agent refuse the command it wants to run on the machine.
@@ -125,7 +125,7 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * @return self
+     * The import's source is gone.
      */
     public static function importSourceGone(): self
     {
@@ -133,7 +133,7 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * @return self
+     * The project could not be copied.
      */
     public static function copyFailed(): self
     {

@@ -39,6 +39,8 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $doneLabel
      * @param  string  $loginUrl
      * @param  string  $startingText
+     * @param  string  $preparingText
+     * @param  string  $dockerAwayText
      * @param  string  $openingText
      * @param  string  $signInStepTitle
      * @param  string  $signInStepLine
@@ -67,6 +69,8 @@ final class AddAccountDialogData extends JournalData
         public readonly string $doneLabel,
         public readonly string $loginUrl,
         public readonly string $startingText,
+        public readonly string $preparingText,
+        public readonly string $dockerAwayText,
         public readonly string $openingText,
         public readonly string $signInStepTitle,
         public readonly string $signInStepLine,
@@ -154,6 +158,8 @@ final class AddAccountDialogData extends JournalData
             ->doneLabel(__('agents.add_account_dialog.of_providers.done_label'))
             ->loginUrl(route('accounts.logins.store'))
             ->startingText(__('agents.add_account_dialog.of_providers.starting_text'))
+            ->preparingText(__('agents.add_account_dialog.of_providers.preparing_text'))
+            ->dockerAwayText(__('agents.add_account_dialog.of_providers.docker_away_text'))
             ->openingText(__('agents.add_account_dialog.of_providers.opening_text'))
             ->signInStepTitle(__('agents.add_account_dialog.sign_in.title'))
             ->signInStepLine(__('agents.add_account_dialog.sign_in.line'))

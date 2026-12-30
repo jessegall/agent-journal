@@ -56,7 +56,13 @@ final class StoppedService extends JournalDto
         [$service, $outcome, $cause, $exitCode, $since] = $fields;
 
         return Option::fromValue(StoppedServiceOutcome::tryFrom($outcome))->map(
-            static fn (StoppedServiceOutcome $found): self => new self($service, $found, $cause, (int) $exitCode, (int) $since),
+            static fn (StoppedServiceOutcome $found): self => new self(
+                $service,
+                $found,
+                $cause,
+                (int) $exitCode,
+                (int) $since,
+            ),
         );
     }
 

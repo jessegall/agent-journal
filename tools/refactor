@@ -81,6 +81,17 @@ function toolsOf(array $words, array $options, array $listed, Container $app): a
 }
 
 $arguments = array_slice($argv, 1);
+
+if (in_array('--help', $arguments, true)) {
+    $name = $arguments[0] ?? '';
+    $class = RefactorToolRegistry::classOf($name);
+    $description = new ReflectionClass($class)->getDocComment();
+
+    echo "{$name}\n\n{$description}\n";
+
+    exit(0);
+}
+
 $isApplying = in_array('--apply', $arguments, true);
 $isChecking = in_array('--check', $arguments, true);
 $words = array_values(array_filter($arguments, static fn (string $argument) => ! str_starts_with($argument, '--')));

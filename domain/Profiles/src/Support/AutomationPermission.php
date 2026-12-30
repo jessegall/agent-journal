@@ -21,7 +21,7 @@ final readonly class AutomationPermission implements ChecksAutomationPermission
     #[Override]
     public function allows(string $actorId, string $tool): bool
     {
-        return $this->access->accessOf($actorId)->refusalOfJournalTool($tool)->isEmpty();
+        return $this->access->accessOf($actorId)->allowsJournalTool($tool);
     }
 
     #[Override]

@@ -440,7 +440,7 @@ final readonly class ProjectPageReader
         $delete = ProjectRowData::from([
             'key' => 'delete',
             'text' => __('projects.page.removal.delete'),
-            'line' => self::lossOf($project),
+            'line' => $project->removalLoss(),
             'actions' => [ProjectActionsData::deleteActionOf($project)->asDangerous()],
         ]);
 
@@ -461,26 +461,6 @@ final readonly class ProjectPageReader
             'line' => __('projects.page.removal.unlink_line'),
             'actions' => [$unlink->named(__('projects.actions.unlink_folder'))],
         ]);
-    }
-
-    /**
-     * What deleting this project loses.
-     */
-    private static function lossOf(Project $project): string
-    {
-        $holdsFiles = $project->storages->contains(
-            static fn (ProjectStorage $storage): bool => $storage->isReadyVolume(),
-        );
-
-        if ($holdsFiles) {
-            return __('projects.page.removal.files_lost');
-        }
-
-        if ($project->hasFolder()) {
-            return __('projects.page.removal.folder_stays');
-        }
-
-        return __('projects.page.removal.nothing_lost');
     }
 
     /**

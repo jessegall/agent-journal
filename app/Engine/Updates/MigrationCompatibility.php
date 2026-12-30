@@ -139,7 +139,9 @@ final class MigrationCompatibility
      */
     private function isDeclaration(Stmt $statement): bool
     {
-        return $statement instanceof Stmt\Declare_ || $statement instanceof Stmt\Use_ || $statement instanceof Stmt\GroupUse;
+        return $statement instanceof Stmt\Declare_
+            || $statement instanceof Stmt\Use_
+            || $statement instanceof Stmt\GroupUse;
     }
 
     /**
@@ -147,7 +149,8 @@ final class MigrationCompatibility
      */
     private function allowsMigration(Class_ $class): bool
     {
-        if ($class->extends?->toString() !== Migration::class || ! array_all($class->stmts, $this->isMigrationMember(...))) {
+        if ($class->extends?->toString() !== Migration::class
+            || ! array_all($class->stmts, $this->isMigrationMember(...))) {
             return false;
         }
 
@@ -182,7 +185,7 @@ final class MigrationCompatibility
     /**
      * Whether the statement creates a table or makes a compatible addition to an existing one.
      */
-    private function allowsSchemaStep(Stmt $step, bool $allowsOnlineIndex): bool
+    private function allowsSchemaStep(Stmt $step, bool $onlineIndex): bool
     {
         if (! $step instanceof Expression || ! $step->expr instanceof StaticCall) {
             return false;
@@ -190,7 +193,9 @@ final class MigrationCompatibility
 
         $call = $step->expr;
 
-        if (! $call->class instanceof Name || $call->class->toString() !== Schema::class || ! $call->name instanceof Identifier) {
+        if (! $call->class instanceof Name
+            || $call->class->toString() !== Schema::class
+            || ! $call->name instanceof Identifier) {
             return false;
         }
 
@@ -223,14 +228,14 @@ final class MigrationCompatibility
 
         return array_all(
             $body->stmts,
-            fn (Stmt $change): bool => $this->allowsTableStep($change, $variable, $createsTable, $allowsOnlineIndex),
+            fn (Stmt $change): bool => $this->allowsTableStep($change, $variable, $createsTable, $onlineIndex),
         );
     }
 
     /**
      * Whether a blueprint statement adds only columns or indexes that the installed code can use.
      */
-    private function allowsTableStep(Stmt $step, string $table, bool $createsTable, bool $allowsOnlineIndex): bool
+    private function allowsTableStep(Stmt $step, string $table, bool $createsTable, bool $onlineIndex): bool
     {
         if (! $step instanceof Expression) {
             return false;
@@ -266,11 +271,14 @@ final class MigrationCompatibility
             $isColumn = in_array($operation, self::COLUMNS, true);
             $isTableOperation = in_array($operation, self::NEW_TABLE_OPERATIONS, true);
 
-            return ($isColumn || $isTableOperation) && array_diff_key($modifiers, array_flip(self::NEW_TABLE_MODIFIERS)) === [];
+            return ($isColumn || $isTableOperation)
+                && array_diff_key($modifiers, array_flip(self::NEW_TABLE_MODIFIERS)) === [];
         }
 
         if ($operation === 'index') {
-            return $allowsOnlineIndex && array_keys($modifiers) === ['online'] && $this->isEnabled($modifiers['online']);
+            return $onlineIndex
+                && array_keys($modifiers) === ['online']
+                && $this->isEnabled($modifiers['online']);
         }
 
         return in_array($operation, self::COLUMNS, true) && $this->allowsNewColumn($modifiers);
@@ -343,7 +351,8 @@ final class MigrationCompatibility
             );
         }
 
-        return $this->isScalarValue($value) || ($value instanceof ConstFetch && $value->name->toLowerString() === 'null');
+        return $this->isScalarValue($value)
+            || ($value instanceof ConstFetch && $value->name->toLowerString() === 'null');
     }
 
     /**

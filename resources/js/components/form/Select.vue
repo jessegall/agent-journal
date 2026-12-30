@@ -270,13 +270,11 @@ function passOrOpen(event: KeyboardEvent): void {
                     >
                         {{ selected?.label ?? placeholder }}
                     </span>
-                    <span
-                        v-if="!isChip"
-                        class="min-w-0 flex-1 truncate text-badge text-text-3"
-                        :title="closedLine ?? undefined"
-                    >
-                        {{ closedLine }}
-                    </span>
+                    <template v-if="!isChip">
+                        <span class="min-w-0 flex-1 truncate text-badge text-text-3" :title="closedLine ?? undefined">
+                            {{ closedLine }}
+                        </span>
+                    </template>
                     <Icon name="caret" :size="14" class="text-text-3" />
                 </BaseButton>
             </template>

@@ -15,8 +15,8 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ReadsWaitingRecords;
 
-#[TestSubject(WaitingRepositorySource::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[TestSubject(WaitingRepositorySource::class)]
 final class WaitingRepositorySourceTest extends EngineTestCase
 {
     use ReadsWaitingRecords;
@@ -26,16 +26,17 @@ final class WaitingRepositorySourceTest extends EngineTestCase
     {
         $this->seedAda();
 
-        $chatId = $this->chatOf($this->bob, $this->ada);
-        $asked = RequestedRepositoryData::waiting(RepositoryAddress::on('github.com', 'acme/shop')->get(), true);
-        $command = new CreateRepositoryRequestCommand($this->account->id, $chatId, $asked);
+        $inboxId = $this->chatOf($this->bob, $this->ada);
+        $repository = RequestedRepositoryData::waiting(RepositoryAddress::on('github.com', 'acme/shop')->get(), true);
+        $command = new CreateRepositoryRequestCommand($this->account->id, $inboxId, $repository);
 
         $this->asActor($this->agent, fn () => $this->dispatch($command));
 
         [$waiting] = $this->waitingFor($this->ada, RepositoryRequest::class);
 
-        $this->assertSame($chatId, $waiting->place->get()->id);
+        $this->assertSame($inboxId, $waiting->place->get()->id);
         $this->assertSame($this->agent->actorId(), $waiting->askerActorId->get());
         $this->assertSame([], $this->waitingFor($this->bob, RepositoryRequest::class));
+        $this->assertOnlyItsAskerFinds($this->ada, RepositoryRequest::class);
     }
 }

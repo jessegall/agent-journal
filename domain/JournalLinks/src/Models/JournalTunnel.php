@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
 
@@ -152,6 +153,16 @@ final class JournalTunnel extends RootModel
     }
 
     // ----------[ Constructors ]----------
+
+    /**
+     * Every tunnel by the key of its service.
+     *
+     * @return Collection<string, self>
+     */
+    public static function byProvider(): Collection
+    {
+        return self::query()->get()->toBase()->keyBy('provider');
+    }
 
     /**
      * The tunnel of the service, made when it is used for the first time. It keeps its name, so a service that takes a
@@ -301,7 +312,14 @@ final class JournalTunnel extends RootModel
      */
     public function signOut(): void
     {
-        $this->clearAll($this->signer_actor_id, $this->key_reference, $this->username, $this->server, $this->own_address, $this->signed_in_at);
+        $this->clearAll(
+            $this->signer_actor_id,
+            $this->key_reference,
+            $this->username,
+            $this->server,
+            $this->own_address,
+            $this->signed_in_at,
+        );
 
         $this->is_key_shared = true;
         $this->origin = SignInOrigin::Form;
@@ -416,7 +434,9 @@ final class JournalTunnel extends RootModel
     public function isAddressTaken(): bool
     {
         return $this->is_renamed || $this->fault
-            ->filter(static fn (TunnelFault $fault): bool => $fault->isOneOf(TunnelFault::NameTaken, TunnelFault::InUse))
+            ->filter(
+                static fn (TunnelFault $fault): bool => $fault->isOneOf(TunnelFault::NameTaken, TunnelFault::InUse),
+            )
             ->isDefined();
     }
 

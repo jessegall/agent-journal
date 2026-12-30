@@ -544,6 +544,7 @@ readonly reactions: ChatReactionData[],
 readonly records: ChatMessageRecordData[],
 readonly isEdited: boolean,
 readonly requestsAnswer: boolean,
+readonly isImportant: boolean,
 readonly isMissed: boolean,
 readonly writtenFor: ChatAuthorData | null,
 readonly id: string,
@@ -1323,6 +1324,10 @@ readonly start: NewChatStartData,
 readonly entries: NewChatEntryData[],
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+};
+export type NewChatMenuActionData = {
+readonly href: string,
+type: string,
 };
 export type NewChatProjectsData = {
 readonly projects: ProjectChoiceData[],

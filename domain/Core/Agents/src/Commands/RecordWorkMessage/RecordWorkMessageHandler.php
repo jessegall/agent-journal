@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Commands\RecordWorkMessage;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Jobs\CloseReportedWork;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\WorkMessage;
@@ -35,7 +34,7 @@ final readonly class RecordWorkMessageHandler extends CommandHandler
             }
         }
 
-        $isReport = $command->words->type->is(WorkMessageType::Report);
+        $isReport = $command->words->isReport();
 
         if ($isReport) {
             $changedFiles = $this->countChangedFiles($agent);
@@ -56,7 +55,7 @@ final readonly class RecordWorkMessageHandler extends CommandHandler
         );
 
         // The job, what the parent asks later, and words written while the work goes on never end it.
-        $mayBeEnd = $command->words->type->isOneOf(WorkMessageType::Report, WorkMessageType::End);
+        $mayBeEnd = $command->words->mayEnd();
 
         if ($mayBeEnd) {
             yield new CloseReportedWork($agent->id);

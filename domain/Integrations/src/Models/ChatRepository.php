@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Events\ChatRepositoryUpdated;
 use Domain\Integrations\Models\Concerns\Api\ChatRepositoryRelationApi;
+use Domain\Integrations\Models\Concerns\CoversRepositories;
 use Domain\Integrations\Resources\ChatRepositoryResource;
 use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -60,6 +61,7 @@ use Override;
 final class ChatRepository extends RootModel
 {
     use ChatRepositoryRelationApi;
+    use CoversRepositories;
 
     /**
      * @return array<string, mixed>
@@ -95,7 +97,9 @@ final class ChatRepository extends RootModel
     ): self {
         $listed = self::query()->forChat($inboxId)->named($address)->option();
 
-        return $listed->map(self::listedAgain(...))->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
+        $again = $listed->map(self::listedAgain(...));
+
+        return $again->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
             $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
 
             $repository->name = $address->name;
@@ -282,7 +286,7 @@ final class ChatRepository extends RootModel
     #[Scope]
     protected function listedIn(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId)->whereNull('removed_at');
+        $query->forChat($inboxId)->whereNull('removed_at');
     }
 
     /**
@@ -306,7 +310,7 @@ final class ChatRepository extends RootModel
     #[Scope]
     protected function removedIn(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId)->whereNotNull('removed_at');
+        $query->forChat($inboxId)->whereNotNull('removed_at');
     }
 
     /**
@@ -380,20 +384,6 @@ final class ChatRepository extends RootModel
     #[Scope]
     protected function forWholeOwner(Builder $query, string $host, string $owner): void
     {
-        $query->where('host', $host)->where('owner', $owner)->whereNull('name');
-    }
-
-    /**
-     * Keeps the lines the repository falls under: its own, and that of its whole owner.
-     *
-     * @param  Builder<self>  $query
-     * @param  RepositoryAddress  $address
-     */
-    #[Scope]
-    protected function covering(Builder $query, RepositoryAddress $address): void
-    {
-        $query->where('host', $address->host)
-            ->where('owner', $address->owner)
-            ->where(static fn (Builder $names) => $names->whereNull('name')->orWhere('name', $address->name));
+        $query->onServer($host)->where('owner', $owner)->whereNull('name');
     }
 }

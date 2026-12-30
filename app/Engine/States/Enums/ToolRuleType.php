@@ -31,4 +31,6 @@ enum ToolRuleType: string
     case FolderPending = 'folder_pending';
 
     case RefusedCommands = 'refused_commands';
+
+    case AllowedCommands = 'allowed_commands';
 }

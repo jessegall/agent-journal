@@ -14,6 +14,7 @@ use Domain\Projects\Dto\PackedBundle;
 use Domain\Projects\Enums\BundleStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBundle;
+use Domain\Projects\Resources\ProjectBundleResource;
 use Domain\Projects\Support\BundleFiles;
 use Domain\Projects\Support\BundleGitRunner;
 use Domain\Projects\Support\PrivateBundleFiles;
@@ -50,17 +51,17 @@ final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
         $bundles = ProjectBundle::queryUnder($projects)->whereKey($this->bundleId)->option();
 
         foreach ($bundles as $bundle) {
-            if ($bundle->status->is(BundleStatus::Checking)) {
-                $resource = $bundle->asResource();
-
-                $packed = $bundle->hasPrivateFiles()
-                    ? $privateFiles->inspect($resource)
-                    : $this->checked($git, $resource);
-
-                $commands->dispatch(new RecordProjectBundleCommand($this->projectId, $bundle->id, $packed));
-
-                $files->forgetReceived($this->projectId, $bundle->id);
+            if ($bundle->status->isNot(BundleStatus::Checking)) {
+                continue;
             }
+
+            $resource = $bundle->asResource();
+
+            $packed = $this->packedBundle($bundle, $privateFiles, $resource, $git);
+
+            $commands->dispatch(new RecordProjectBundleCommand($this->projectId, $bundle->id, $packed));
+
+            $files->forgetReceived($this->projectId, $bundle->id);
         }
     }
 
@@ -86,5 +87,23 @@ final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
     public function failed(Throwable $failure): void
     {
         app(CommandBus::class)->dispatch(new RecordProjectBundleCommand($this->projectId, $this->bundleId));
+    }
+
+    /**
+     * The bundle as it was packed.
+     *
+     * @param  ProjectBundle  $bundle
+     * @param  PrivateBundleFiles  $privateFiles
+     * @param  ProjectBundleResource  $resource
+     * @param  BundleGitRunner  $git
+     * @return Option<mixed>
+     */
+    private function packedBundle(ProjectBundle $bundle, PrivateBundleFiles $privateFiles, ProjectBundleResource $resource, BundleGitRunner $git): Option
+    {
+        if ($bundle->hasPrivateFiles()) {
+            return $privateFiles->inspect($resource);
+        }
+
+        return $this->checked($git, $resource);
     }
 }

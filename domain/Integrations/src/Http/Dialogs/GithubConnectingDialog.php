@@ -90,7 +90,12 @@ final class GithubConnectingDialog extends GithubStepDialog
     private function nextStepNow(): NextStepData
     {
         return NextStepData::opening($this->setup->importedProjectId()
-            ->map(static fn (string $id): DialogReferenceData => DialogReferenceData::forRecord(ProjectAddedDialog::class, $id))
+            ->map(
+                static fn (string $id): DialogReferenceData => DialogReferenceData::forRecord(
+                    ProjectAddedDialog::class,
+                    $id,
+                ),
+            )
             ->getOrElse(DialogReferenceData::to(GithubRepositoriesDialog::class)));
     }
 

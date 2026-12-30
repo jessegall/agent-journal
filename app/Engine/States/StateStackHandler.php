@@ -167,7 +167,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function walkCalls(Actor $actor, KnownStack $stack, array $calls): Generator
     {
-        $states = array_map($this->stateOf(...), $stack->frames);
+        $known = $stack;
+        $states = array_map($this->stateOf(...), $known->frames);
         $results = [];
         $hasLeft = false;
 
@@ -182,24 +183,24 @@ abstract readonly class StateStackHandler extends CommandHandler
                 continue;
             }
 
-            $this->saveStates($stack, $states);
+            $this->saveStates($known, $states);
 
-            yield from $this->applyYields($actor, $stack, $result);
+            yield from $this->applyYields($actor, $known, $result);
 
             // A state that ended without a word left the stack, so the rules on the card no longer hold.
             $hasLeft = true;
 
-            $stack = $this->knownFrames->stackOf($actor);
-            $states = array_map($this->stateOf(...), $stack->frames);
+            $known = $this->knownFrames->stackOf($actor);
+            $states = array_map($this->stateOf(...), $known->frames);
 
             $this->walk->begin();
         }
 
-        $read = new ReadStack($stack, $states);
+        $read = new ReadStack($known, $states);
         $hasSettled = $this->isUnchanged($actor, $read, $results, $hasLeft);
 
         if (! $hasSettled) {
-            $this->saveStates($stack, $states);
+            $this->saveStates($known, $states);
         }
 
         foreach (array_slice($results, -1) as $last) {

@@ -88,11 +88,8 @@ final class PreparedRequestData extends JournalData
      */
     private function hasTextOfLines(): bool
     {
-        $isNamedText = static fn (mixed $value, int|string $name): bool => is_string($value)
-            && preg_match(self::NAME, (string) $name) === 1;
-
-        return array_all($this->body, $isNamedText)
-            && array_any($this->body, static fn (string $value): bool => preg_match(self::LINE_BREAK, $value) === 1);
+        return array_all($this->body, self::isNamedText(...))
+            && array_any($this->body, self::hasLineBreak(...));
     }
 
     /**
@@ -129,5 +126,21 @@ final class PreparedRequestData extends JournalData
     public function equals(self $other): bool
     {
         return $this->toArray() === $other->toArray();
+    }
+
+    /**
+     * Whether the value is text under a name that reads as one.
+     */
+    private static function isNamedText(mixed $value, int|string $name): bool
+    {
+        return is_string($value) && preg_match(self::NAME, (string) $name) === 1;
+    }
+
+    /**
+     * Whether the text has several lines.
+     */
+    private static function hasLineBreak(string $value): bool
+    {
+        return preg_match(self::LINE_BREAK, $value) === 1;
     }
 }

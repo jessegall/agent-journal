@@ -61,6 +61,7 @@ final class StartedAgentsCardTest extends EngineTestCase
     public function test_the_card_offers_the_switch_only_while_its_agent_starts_none(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
         $chat = $this->openInbox('Talk', [$this->actor(), $agent]);
         $found = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($agent->actorId()))->get();
@@ -68,6 +69,7 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertNull($this->cardIn($chat->id, StartedAgentsCard::class)['startSwitch']);
 
         $data = SwitchAgentAbilitiesData::new(startsAgents: false);
+
         $this->dispatch(new SwitchAgentAbilitiesCommand($found->id, $data));
 
         $switch = $this->cardIn($chat->id, StartedAgentsCard::class)['startSwitch'];
@@ -79,7 +81,11 @@ final class StartedAgentsCardTest extends EngineTestCase
     {
         $chat = $this->openInbox('Talk', [$this->actor()]);
         $key = ChildPlace::of(StartedAgentsCard::class)->key;
-        $address = route('chats.show', ['inbox' => $chat->id, 'card' => $key]);
+
+        $address = route('chats.show', [
+            'inbox' => $chat->id,
+            'card' => $key,
+        ]);
 
         $this->get(route('chats.subagents', $chat->id))->assertRedirect($address);
 
@@ -169,11 +175,13 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->asActor($host, fn () => $this->dispatch($command));
 
         $starting = $this->cardIn($chat->id, StartedAgentsCard::class)['items']['items'][0];
+
         $this->assertSame(IconStatus::Open->value, $starting['iconStatus']);
 
         $this->dispatch(new ListenEventCommand($child->actorId(), $event));
 
         $waiting = $this->cardIn($chat->id, StartedAgentsCard::class)['items']['items'][0];
+
         $this->assertSame(IconStatus::Resting->value, $waiting['iconStatus']);
         $this->assertSame(__('agents.work_status.wait.process'), $waiting['line']);
         $this->assertFalse($this->badgeIn($chat->id, StartedAgentsCard::class)['needsViewer']);
@@ -199,6 +207,7 @@ final class StartedAgentsCardTest extends EngineTestCase
     public function test_more_finished_children_take_no_more_queries_to_place(): void
     {
         [$chatId, $runId] = $this->hostInChat();
+
         $this->finishChildren($runId, 'first', 2);
 
         $queryCount = $this->countStandingQueries($chatId);
@@ -213,7 +222,9 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->freezeSecond();
 
         [$chatId, $runId] = $this->hostInChat();
+
         $this->finishChildren($runId, 'done', 2);
+
         $this->play($runId, 'claude', 'subagent start', 'busy');
 
         $held = $this->cardIn($chatId, StartedAgentsCard::class)['items'];
@@ -249,6 +260,7 @@ final class StartedAgentsCardTest extends EngineTestCase
         $standings = $this->app->make(WorkStandings::class);
 
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $agents->findMany($filters, $standings);

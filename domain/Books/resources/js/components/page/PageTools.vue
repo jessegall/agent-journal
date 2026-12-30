@@ -42,36 +42,42 @@ const isWriting = computed(() => props.pageState.status === "writing");
 </script>
 
 <template>
-    <template v-if="phonePlace === 'start'">
-        <template v-if="pageState.writerChat && shows !== 'editing'">
-            <AskIconButton :writer-chat="pageState.writerChat" />
+    <SwitchCase :value="phonePlace ?? 'bar'">
+        <template #start>
+            <template v-if="pageState.writerChat && shows !== 'editing'">
+                <AskIconButton :writer-chat="pageState.writerChat" />
+            </template>
         </template>
-    </template>
-    <template v-else-if="phonePlace === 'end'">
-        <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>
-        <template v-else><PhonePageMenu :page-state="pageState" :text-part="recordComments.textPart ?? null" /></template>
-    </template>
-    <div v-else class="flex w-full items-center gap-1" data-page-tools>
-        <SwitchCase :value="shows">
-            <template #deleted>
-                <template v-if="pageState.deletion">
-                    <DeletedTools :deletion="pageState.deletion" :next-href="article.next?.href ?? null" />
-                </template>
+        <template #end>
+            <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>
+            <template v-else>
+                <PhonePageMenu :page-state="pageState" :text-part="recordComments.textPart ?? null" />
             </template>
-            <template #editing>
-                <span class="flex-1" />
-                <EditingTools :href="pageState.href" />
-            </template>
-            <template #reading>
-                <template v-if="isWriting">
-                    <BookWriter :writer="{ ...pageState.writer, isWriting: true }" class="px-1 text-body" />
-                </template>
-                <template v-else-if="pageState.news?.sectionCount">
-                    <NewParts :news="pageState.news" :next-new-href="pageState.nextNewHref" />
-                </template>
-                <span class="flex-1" />
-                <ReadingTools :page-state="pageState" :text-part="recordComments.textPart ?? null" />
-            </template>
-        </SwitchCase>
-    </div>
+        </template>
+        <template #bar>
+            <div class="flex w-full items-center gap-1" data-page-tools>
+                <SwitchCase :value="shows">
+                    <template #deleted>
+                        <template v-if="pageState.deletion">
+                            <DeletedTools :deletion="pageState.deletion" :next-href="article.next?.href ?? null" />
+                        </template>
+                    </template>
+                    <template #editing>
+                        <span class="flex-1" />
+                        <EditingTools :href="pageState.href" />
+                    </template>
+                    <template #reading>
+                        <template v-if="isWriting">
+                            <BookWriter :writer="{ ...pageState.writer, isWriting: true }" class="px-1 text-body" />
+                        </template>
+                        <template v-else-if="pageState.news?.sectionCount">
+                            <NewParts :news="pageState.news" :next-new-href="pageState.nextNewHref" />
+                        </template>
+                        <span class="flex-1" />
+                        <ReadingTools :page-state="pageState" :text-part="recordComments.textPart ?? null" />
+                    </template>
+                </SwitchCase>
+            </div>
+        </template>
+    </SwitchCase>
 </template>

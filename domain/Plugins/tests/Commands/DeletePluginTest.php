@@ -6,6 +6,7 @@ namespace Domain\Plugins\Tests\Commands;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\NamedVolumeRemover;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Http\Menus\ContextMenuRegistry;
@@ -29,6 +30,7 @@ use Domain\Plugins\Jobs\DeleteCheckMemory;
 use Domain\Plugins\Jobs\RunDashboard;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Support\PluginDataVolume;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\WholeProjectChecker;
@@ -64,9 +66,9 @@ final class DeletePluginTest extends PluginPageTestCase
 
         $this->dispatch(new MakeDashboardCommand($pluginId, $second->id));
 
-        $give = GiveFindingsData::new('Repair', $this->owner->actorId(), false, new FindingFilter(), [], []);
+        $giveData = GiveFindingsData::new('Repair', $this->owner->actorId(), false, new FindingFilter(), [], []);
 
-        $this->dispatch(new GiveFindingsCommand($pluginId, $this->run->id, $give));
+        $this->dispatch(new GiveFindingsCommand($pluginId, $this->run->id, $giveData));
 
         $this->assertDatabaseHas('plugin_finding_tasks', ['plugin_id' => $pluginId]);
 
@@ -105,8 +107,14 @@ final class DeletePluginTest extends PluginPageTestCase
         $this->assertDatabaseMissing('plugins', ['id' => $pluginId]);
         $this->assertDatabaseMissing('plugin_findings', ['run_id' => $this->run->id]);
 
-        foreach (['project_plugins', 'plugin_releases', 'plugin_check_runs', 'plugin_finding_tasks',
-            'plugin_reviews', 'plugin_dashboards'] as $table) {
+        foreach ([
+            'project_plugins',
+            'plugin_releases',
+            'plugin_check_runs',
+            'plugin_finding_tasks',
+            'plugin_reviews',
+            'plugin_dashboards',
+        ] as $table) {
             $this->assertDatabaseMissing($table, ['plugin_id' => $pluginId]);
         }
 
@@ -123,8 +131,8 @@ final class DeletePluginTest extends PluginPageTestCase
 
         $this->deleteCheckMemories($docker, $this->choice->projectId, $project->id);
 
-        $source = StagePluginReleaseData::new(PluginSourceType::Folder, '2.0.0');
-        $new = $this->dispatch(new StagePluginReleaseCommand($source));
+        $sourceData = StagePluginReleaseData::new(PluginSourceType::Folder, '2.0.0');
+        $new = $this->dispatch(new StagePluginReleaseCommand($sourceData));
         $approved = $this->dispatch(new ApprovePluginReleaseCommand($new->pluginId, $new->id, $new->digest));
         $choice = $this->switchedOnFor($project, $approved);
 
@@ -187,10 +195,16 @@ final class DeletePluginTest extends PluginPageTestCase
             $name = WholeProjectChecker::memoryOf($projectId)->name;
 
             $docker->volumes[] = new VolumeInspection($name, '2026-12-26T20:00:00Z');
+
+            $dataName = PluginDataVolume::of($projectId, 'imported')->name;
+
+            $docker->volumes[] = new VolumeInspection($dataName, '2026-12-26T20:00:00Z');
         }
 
+        $volumes = new NamedVolumeRemover($docker);
+
         foreach (Queue::pushed(DeleteCheckMemory::class) as $job) {
-            $job->handle($docker);
+            $job->handle($volumes);
         }
 
         $this->assertSame([], $docker->volumes);

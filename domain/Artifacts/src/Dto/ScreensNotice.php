@@ -21,18 +21,6 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     private const int LENGTH_LIMIT = 240;
 
     /**
-     * The reasons whose names come out of CSS.
-     */
-    private const array CSS_REASONS = [
-        LeftOutReason::Address,
-        LeftOutReason::FromOutside,
-        LeftOutReason::ShapeFunction,
-        LeftOutReason::ShapeInSheet,
-        LeftOutReason::StyleFunction,
-        LeftOutReason::StyleProperty,
-    ];
-
-    /**
      * A name of CSS that is told: a short one of letters, digits and hyphens.
      */
     private const string NAME = '/\A@?[A-Za-z0-9-]{1,40}\z/';
@@ -110,14 +98,12 @@ final class ScreensNotice extends JournalDto implements AgentNotice
                 $lines[] = self::lineOf($screen, __('artifacts.prompts.screens.not_shown', ['reason' => $words]));
             }
 
-            foreach (array_intersect_key((array) $screen->left_out, ['notes' => true]) as $notes) {
-                foreach ($notes as $note) {
-                    $names = array_slice(array_values(array_map(strval(...), $note['names'])), 0, 2);
-                    $words = array_combine(array_slice(['what', 'where'], 0, count($names)), $names);
-                    $reason = self::toldReason($note['reason'], $names);
+            foreach ($screen->leftOutNotes() as $note) {
+                $names = array_slice($note->names, 0, 2);
+                $words = array_combine(array_slice(['what', 'where'], 0, count($names)), $names);
+                $reason = self::toldReason($note->reason->value, $names);
 
-                    $lines[] = self::lineOf($screen, __("artifacts.prompts.left_out.{$reason}", $words));
-                }
+                $lines[] = self::lineOf($screen, __("artifacts.prompts.left_out.{$reason}", $words));
             }
         }
 
@@ -135,7 +121,7 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     {
         $found = LeftOutReason::from($reason);
 
-        if (! in_array($found, self::CSS_REASONS, true)) {
+        if (! $found->isNamedByCss()) {
             return $reason;
         }
 
@@ -150,9 +136,7 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     }
 
     /**
-     * @param  ArtifactScreen  $screen
-     * @param  string  $line
-     * @return string
+     * The line about one screen, named.
      */
     private static function lineOf(ArtifactScreen $screen, string $line): string
     {

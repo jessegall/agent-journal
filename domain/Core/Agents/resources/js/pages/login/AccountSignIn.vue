@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import WaitingState from "@components/feedback/WaitingState.vue";
-import { watch } from "vue";
+import { computed, watch } from "vue";
 import { useAppearance } from "@shared/useAppearance";
 import { replaceWithSite } from "@shared/externalSite";
 import OutcomeNotice from "../../components/feedback/OutcomeNotice.vue";
+import { loginWaitText } from "../../components/account/loginWaitText";
 import type { AccountSignInPage } from "@generated/types/agents";
 
 /**
@@ -14,6 +15,10 @@ import type { AccountSignInPage } from "@generated/types/agents";
 // ----------[ Setup ]----------
 
 const props = defineProps<AccountSignInPage>();
+
+// ----------[ Computed ]----------
+
+const waitingText = computed(() => loginWaitText(props.accountLogins[0], props, props.openingText));
 
 // ----------[ Watchers ]----------
 
@@ -38,7 +43,7 @@ function openSignInPage(address: string | null | undefined): void {
             </OutcomeNotice>
         </template>
         <template v-else>
-            <WaitingState :text="openingText" data-opening />
+            <WaitingState :text="waitingText" data-opening />
         </template>
     </main>
 </template>

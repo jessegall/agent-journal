@@ -44,7 +44,7 @@ final class ArtifactReleaseScreen extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * @return self
+     * Stores the screen for the release.
      */
     public static function create(string $releaseId, ReleaseScreen $screen): self
     {
@@ -94,9 +94,7 @@ final class ArtifactReleaseScreen extends RootModel
     {
         $caption = $labels->captions[$at];
 
-        if (! ReleaseLabel::isPlain($caption)) {
-            throw LinkRefused::label();
-        }
+        self::assertPlain($caption);
 
         $this->caption = $caption;
 
@@ -133,6 +131,18 @@ final class ArtifactReleaseScreen extends RootModel
     public function asResource(): ArtifactReleaseScreenResource
     {
         return ArtifactReleaseScreenResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a caption that is not plain words.
+     */
+    private static function assertPlain(string $caption): void
+    {
+        if (! ReleaseLabel::isPlain($caption)) {
+            throw LinkRefused::label();
+        }
     }
 
     // ----------[ Scopes ]----------

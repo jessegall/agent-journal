@@ -19,11 +19,13 @@ defineSlots<{
 </script>
 
 <template>
-    <PagePanelLayout v-if="panel" :panel="panel">
-        <slot />
-        <template v-if="panel.component" #panel>
-            <slot name="panel" />
-        </template>
-    </PagePanelLayout>
-    <slot v-else />
+    <template v-if="panel">
+        <PagePanelLayout :panel="panel">
+            <slot />
+            <template v-if="panel.component" #panel>
+                <slot name="panel" />
+            </template>
+        </PagePanelLayout>
+    </template>
+    <template v-else><slot /></template>
 </template>

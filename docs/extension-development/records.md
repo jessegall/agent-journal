@@ -1,5 +1,7 @@
 # Records and tables
 
+The files here name texts such as `box_labels.status.open`. Add each to `lang/en/box_labels.php`.
+
 A record is what your extension keeps, such as one label. It has a table, a model, and a few small classes around them.
 This page goes on with the labels of [Your first extension](first-extension.md) and gives them a number, a note and a
 status.
@@ -109,6 +111,7 @@ namespace Domain\BoxLabels\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -124,6 +127,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\BoxLabels\Data\BoxLabelActionsData;
+use Domain\BoxLabels\Data\BoxLabelListItemData;
 use Domain\BoxLabels\Data\BoxLabelReaderData;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
 use Domain\BoxLabels\Data\UpdateBoxLabelData;
@@ -138,6 +142,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
@@ -165,6 +170,7 @@ final class BoxLabel extends RootModel implements
     SearchableRecord
 {
     use BelongsToOneActor;
+    use MatchesNumber;
 
     /**
      * What a new label starts with.
@@ -202,13 +208,21 @@ final class BoxLabel extends RootModel implements
      */
     public function updateWith(UpdateBoxLabelData $data): void
     {
-        if ($this->status->isEnded()) {
-            throw BoxLabelRefused::gone($this->number);
-        }
+        $this->assertStillHere();
 
         $this->fillFromData($data);
         $this->save();
-        $this->raise(new BoxLabelUpdated($this->id));
+        $this->raise(new BoxLabelUpdated($this->id, $this->actor_id));
+    }
+
+    /**
+     * Refuses a change to the label of a box that is gone.
+     */
+    private function assertStillHere(): void
+    {
+        if ($this->status->isEnded()) {
+            throw BoxLabelRefused::gone($this->number);
+        }
     }
 
     #[Override]
@@ -230,9 +244,7 @@ final class BoxLabel extends RootModel implements
     #[Override]
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'box-labels.show')
-            ->withLine(__('box_labels.line', ['number' => $this->number, 'status' => $this->status->label()]))
-            ->withIconStatus($this->status->iconStatus(), $this->status->label());
+        return BoxLabelListItemData::from($this);
     }
 
     #[Override]
@@ -267,6 +279,18 @@ final class BoxLabel extends RootModel implements
     }
 
     /**
+     * Keeps the labels that were last changed before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $time
+     */
+    #[Scope]
+    protected function changedBefore(Builder $query, Carbon $time): void
+    {
+        $query->where('updated_at', '<', $time);
+    }
+
+    /**
      * Keeps the labels with one of the statuses.
      *
      * @param  Builder<self>  $query
@@ -278,6 +302,10 @@ final class BoxLabel extends RootModel implements
     }
 }
 ```
+
+The model names classes that [Commands and events](commands-and-events.md) and [Pages](pages.md) show: the data of a
+change, the events, the reader and the actions. Add those before you load a page. `#[TakesComments]` also needs Comments
+under `optional:` in `dependencies()`; leave the line out if you do not want comments.
 
 What you see here:
 
@@ -292,6 +320,8 @@ What you see here:
 - `raise()` says what happened. The others hear it after the change is saved: see
   [Commands and events](commands-and-events.md).
 - `BelongsToOneActor` gives `setActor()` and the scopes `forActor()`, `forActorId()` and `forActorIds()`.
+- **`MatchesNumber` belongs to a numbered record.** Without it the tool that lists labels fails when asked for one.
+- **A check that refuses stands in a method that begins with `assert`.**
 - **Nobody types the lines `@property` and `@method`.** `composer extension:generate` writes them, from your tables and
   your scopes: see [Let the journal write it](journal-writes.md).
 
@@ -325,7 +355,7 @@ enum BoxLabelStatus: string
     case Gone = 'gone';
 
     /**
-     * The word people read.
+     * The word users read.
      */
     public function label(): string
     {
@@ -550,6 +580,19 @@ root.
 **`src/Models/LabelLine.php`**
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Models;
+
+use App\Engine\Domains\ChildModel;
+use Domain\BoxLabels\Data\LabelLineData;
+use Domain\BoxLabels\Resources\LabelLineResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
+
 /**
  * One line of text on a label.
  *
@@ -561,8 +604,6 @@ root.
 #[Table('box_labels_lines')]
 final class LabelLine extends ChildModel
 {
-    use LabelLineRelationApi;
-
     /**
      * Creates a line of the label. Made only by its label.
      */
@@ -608,8 +649,6 @@ The label has the other side, and makes its lines itself:
 **`src/Models/BoxLabel.php`**, a part
 
 ```php
-use BoxLabelRelationApi;
-
 /**
  * Adds a line to the label.
  */
@@ -617,7 +656,7 @@ public function addLine(LabelLineData $data): LabelLine
 {
     $line = $this->createLine($data);
 
-    $this->raise(new BoxLabelUpdated($this->id));
+    $this->raise(new LabelLineAdded($this->id, $this->actor_id));
 
     return $line;
 }
@@ -632,11 +671,33 @@ public function lines(): HasMany
 ```
 
 - `ChildModel` stands in `App\Engine\Domains`.
+- The child has a table of its own, here `box_labels_lines` with `label_id` and `text`, and a data class such as
+  `LabelLineData`.
 - **You read a child through its root, in a test too.** `LabelLine::query()` and `all()` are refused. Use `$label->lines()`,
   or what the journal writes for it: `$label->getLine($id)`, `hasLine($id)`, `allLines()`, `countLines()`.
-- **`createLine()`, `setBoxLabel()` and the two traits are written for you** by `composer extension:generate`. Run it
-  again when you change what `create()` of the child takes, or every label that makes a line fails with a `TypeError`.
-- **The event is that of the label**, as open pages follow the label.
+- **`createLine()`, `setBoxLabel()` and the two traits are written for you** by `composer extension:generate`, which also
+  adds the `use` lines. Do not write them yourself: the command loads your models, and stops at a trait that is not
+  there. For the same reason, first make an empty resource for a new model,
+  `final class LabelLineResource extends JournalResource {}` in `src/Resources`; the command fills it. Run your migrations
+  before it, and run it again when you change what `create()` of the child takes, or every label that makes a line fails
+  with a `TypeError`.
+- **The event is that of the label**, as open pages follow the label. It says what happened, and extends the updated one:
+
+**`src/Events/LabelLineAdded.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Events;
+
+/**
+ * A line was added to a label.
+ */
+final readonly class LabelLineAdded extends BoxLabelUpdated {}
+```
+
 
 A command names both, the root first. The journal finds the line under its label, so a line of another label is not found:
 
@@ -657,6 +718,9 @@ ReaderActionAddress::of(UpdateLabelLineCommand::class, $label->id, ['line' => $l
 ```
 
 ## A table that grows by itself
+
+**Every model says whether its rows stay.** For one that keeps all of them, write its name and the reason in your
+`composer.json`: `"extra": {"journal": {"retained-models": {"BoxLabel": "A label is what a user wrote."}}}`.
 
 Lines that come in all day, without a user who asks for each, must not fill the disk. Keep the newest rows only:
 

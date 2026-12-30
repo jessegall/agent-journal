@@ -17,6 +17,7 @@ services:
         command: ["sh", ".docker/dev/restart-on-change.sh", "sh", ".docker/app/serve.sh"]
         environment:
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
+            JOURNAL_CONTAINER_NODE_MODULES: 1
             OCTANE_STATE_FILE: ${JOURNAL_RELEASES_FOLDER:+/tmp/journal-octane.json}
             JOURNAL_UPDATE_HAND_OVER_FILE: ${JOURNAL_RELEASES_FOLDER:+/tmp/journal-handed-over}
             JOURNAL_RELEASES_FOLDER: ${JOURNAL_RELEASES_FOLDER:-}
@@ -107,10 +108,12 @@ services:
         environment:
             REDIS_SCAN_CACHE_HOST: test-redis
             JOURNAL_HOOKS_ADDRESS: http://hooks:54711
+            JOURNAL_CONTAINER_NODE_MODULES: 1
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
+            - /app/node_modules
             # The same test caches as the app's, on the Docker VM's own disk.
             - test-cache-data:/app/storage/framework/testing
 
@@ -295,8 +298,8 @@ services:
             - *web-configuration
 
     # Development only: keeps the requests and reports the way the host updater keeps an installation's, with the commit the
-    # checkout points to as the newest version. Update now in the settings migrates the database and starts the
-    # services again on that commit.
+    # checkout points to as the newest version. Update now in the settings migrates the project's own files and starts
+    # the services again on that commit; for a checkout of its own it asks for a release.
     updater:
         labels:
             journal.role: Development updater

@@ -6,8 +6,8 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEditedFileData;
-use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
+use Domain\Chat\Http\Resolvers\Concerns\ReadsFileEditDetails;
 use Domain\Chat\Support\ChatFileChanges;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -21,6 +21,8 @@ use Override;
  */
 final readonly class StartedAgentFilesResolver implements PageResolver
 {
+    use ReadsFileEditDetails;
+
     public function __construct(
         private StartedAgentRequest $request,
         private AgentsApi $agents,
@@ -36,22 +38,6 @@ final readonly class StartedAgentFilesResolver implements PageResolver
     public function resolve(): array
     {
         return $this->changes()->rows();
-    }
-
-    /**
-     * The changes of the files the viewer opened.
-     *
-     * @return list<ChatFileEditDetailsData>
-     */
-    public function details(): array
-    {
-        $keys = $this->request->fileEditKeys();
-
-        if ($keys === []) {
-            return [];
-        }
-
-        return $this->changes()->details($keys);
     }
 
     /**

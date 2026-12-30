@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Docker\Dto\MountSource;
 use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -97,7 +98,7 @@ final class StartPluginCheckTest extends EngineTestCase
         $checker->method('key')->willReturn('code-commandments');
 
         $checker->method('reportOn')->willReturnCallback(
-            static function (string $project, CheckerDescription $rules, CheckoutSnapshot $copy, FilesToCheck $files) use (&$seen) {
+            static function (string $project, MountSource $data, CheckerDescription $rules, CheckoutSnapshot $copy, FilesToCheck $files) use (&$seen) {
                 foreach (['app/Order.php', 'domain/Order.php', 'app/notes.md'] as $path) {
                     $seen[$path] = $files->holds($path);
                 }

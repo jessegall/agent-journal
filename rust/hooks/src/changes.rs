@@ -88,7 +88,9 @@ impl Changes {
 /// The files the line names as what it changes and that stay, each by its whole path. A name that is only known once the
 /// line runs is left out, and so is one below a home folder the line writes the short way.
 pub fn named_files(line: &ShellLine<'_>, does: &LineClassification<'_>, folder: &str) -> Vec<String> {
-    let commands = commands_knowing(line, folder, &[TEMPORARY_VARIABLE]);
+    let Some(commands) = commands_knowing(line, folder, &[TEMPORARY_VARIABLE]) else {
+        return Vec::new();
+    };
     let (of_segments, of_groups) = commands.split_at(line.segments.len());
     let writes_behind_group = line.compound_redirects.iter().any(shell::Redirect::writes_file);
     let mut named = BTreeSet::new();
@@ -119,7 +121,10 @@ pub fn is_temporary(path: &str) -> bool {
 
 /// Whether a command of the line, or a redirect behind a group of them, changes a file that stays.
 fn changes_any(line: &ShellLine<'_>, does: &LineClassification<'_>) -> bool {
-    let commands = commands_knowing(line, "", &[TEMPORARY_VARIABLE]);
+    // A line too large to work out counts as one that changes files.
+    let Some(commands) = commands_knowing(line, "", &[TEMPORARY_VARIABLE]) else {
+        return true;
+    };
     let (of_segments, of_groups) = commands.split_at(line.segments.len());
     let segments = line.segments.iter().zip(&does.segments).zip(of_segments);
 

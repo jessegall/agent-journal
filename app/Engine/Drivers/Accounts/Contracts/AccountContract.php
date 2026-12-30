@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 
 /**
  * An account as others get it: its name, its provider and what its driver reported.
@@ -52,4 +53,9 @@ interface AccountContract extends ApiRecord
      * @var list<UsageLimitData>
      */
     public array $usageLimits { get; }
+
+    /**
+     * When every limit that is used up is free again; now while none is.
+     */
+    public function freeAt(): CarbonImmutable;
 }

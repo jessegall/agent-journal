@@ -14,7 +14,7 @@ final readonly class ForgetRunSubjectsHandler extends CommandHandler
     /**
      * Takes away every subject that reached an earlier turn.
      */
-    public function handle(ForgetRunSubjectsCommand $command, DriverRun $run): void
+    public function handle(DriverRun $run): void
     {
         $run->forgetSubjects();
     }

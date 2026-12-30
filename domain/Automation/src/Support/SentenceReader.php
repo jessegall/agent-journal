@@ -85,12 +85,7 @@ final readonly class SentenceReader
      */
     private function fieldsWith(Option $trigger, string $words): Option
     {
-        return $trigger->flatMap(fn (array $known): Option => $this->actionFor($words)->map(
-            static fn (array $action): array => [
-                'trigger' => $known,
-                'action' => $action,
-            ],
-        ));
+        return $trigger->flatMap($this->triggerWithAction(?, $words));
     }
 
     /**
@@ -148,6 +143,7 @@ final readonly class SentenceReader
     private function saidTrigger(string $speaker, string $phrase, RecordReference $chat): Option
     {
         $name = mb_strtolower(trim($speaker));
+
         $said = [
             'type' => TriggerType::Said->value,
             'phrase' => SpokenText::of($phrase)->withoutQuotes()->text,
@@ -189,5 +185,32 @@ final readonly class SentenceReader
         }
 
         return new None();
+    }
+
+    /**
+     * The known trigger with the action the words ask for, when they ask for one.
+     *
+     * @param  array<string, mixed>  $known
+     * @param  string  $words
+     * @return Option<array{trigger: array<string, mixed>, action: array<string, mixed>}>
+     */
+    private function triggerWithAction(array $known, string $words): Option
+    {
+        return $this->actionFor($words)->map(self::withTrigger(?, $known));
+    }
+
+    /**
+     * The action beside the trigger.
+     *
+     * @param  array<string, mixed>  $action
+     * @param  array<string, mixed>  $trigger
+     * @return array{trigger: array<string, mixed>, action: array<string, mixed>}
+     */
+    private static function withTrigger(array $action, array $trigger): array
+    {
+        return [
+            'trigger' => $trigger,
+            'action' => $action,
+        ];
     }
 }

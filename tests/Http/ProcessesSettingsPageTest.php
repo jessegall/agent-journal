@@ -58,6 +58,9 @@ final class ProcessesSettingsPageTest extends EngineTestCase
 
     private Actor $agent;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -88,8 +91,12 @@ final class ProcessesSettingsPageTest extends EngineTestCase
                 $last,
             ])
             ->where('processes.slots', $this->slots(used: 1, short: 0))
-            ->where('processes.items.1.state.words', __('core.engine.shell.process_observation.queued', ['place' => '1st']))
-            ->where('processes.items.2.state.words', __('core.engine.shell.process_observation.queued', ['place' => '2nd']))
+            ->where('processes.items.1.state.words', __('core.engine.shell.process_observation.queued', [
+                'place' => '1st',
+            ]))
+            ->where('processes.items.2.state.words', __('core.engine.shell.process_observation.queued', [
+                'place' => '2nd',
+            ]))
             ->where('processes.items.1.stop.href', $stop)
             ->where('processes.items.1.iconStatus', IconStatus::Open->value)
             ->where('processes.openedId', null)
@@ -101,6 +108,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     {
         $id = $this->startAs(CreateBackgroundProcessData::new('elsewhere', 'make', isExternal: true));
         $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, microtime(true));
+
         $this->dispatch(new RecordShellSegmentSignalCommand($id, $data));
 
         $this->dispatch(new RecordProcessWaitCommand($id, true));
@@ -139,7 +147,10 @@ final class ProcessesSettingsPageTest extends EngineTestCase
                 $labels = array_map(self::labelOf(...), $lanes);
 
                 return $items->pluck('lane', 'name')->sortKeys()->all()
-                    === new Collection(['ended' => null, ...$labels])->sortKeys()->all();
+                    === new Collection([
+                        'ended' => null,
+                        ...$labels,
+                    ])->sortKeys()->all();
             })
             ->etc());
     }
@@ -148,6 +159,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     public function test_a_process_that_prints_how_far_it_is_shows_that_and_another_shows_nothing(): void
     {
         DB::table('processes')->where('id', $this->start('running'))->update(['started_at' => now()]);
+
         $this->start('next');
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
@@ -156,7 +168,10 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
 
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('processes.items.0.state.progress', ['percentage' => 45, 'step' => 1])
+            ->where('processes.items.0.state.progress', [
+                'percentage' => 45,
+                'step' => 1,
+            ])
             ->where('processes.items.1.state.progress', null)
             ->etc());
     }
@@ -168,7 +183,9 @@ final class ProcessesSettingsPageTest extends EngineTestCase
 
         foreach (ProcessType::cases() as $type) {
             $name = "icon-{$type->value}";
+
             $this->startAs(CreateBackgroundProcessData::new($name, 'make', $type));
+
             $icons[$name] = $type->icon()->value;
         }
 
@@ -187,7 +204,11 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $this->start('running');
         $this->start('next');
 
-        $memory = UsedMemoryData::from(['bytes' => 332 * 1024 ** 2, 'isIncomplete' => true]);
+        $memory = UsedMemoryData::from([
+            'bytes' => 332 * 1024 ** 2,
+            'isIncomplete' => true,
+        ]);
+
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('outputOf')->andReturn(new None());
@@ -206,7 +227,11 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     {
         Queue::fake([DeliverNotice::class]);
 
-        $memory = UsedMemoryData::from(['bytes' => 200 * 1024 ** 2, 'isIncomplete' => false]);
+        $memory = UsedMemoryData::from([
+            'bytes' => 200 * 1024 ** 2,
+            'isIncomplete' => false,
+        ]);
+
         $data = FinishProcessData::new(exitCode: 0, memory: new Some($memory));
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
@@ -214,6 +239,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $launcher->shouldReceive('usedMemoryOf')->andReturn(new None());
 
         $this->dispatch(new FinishProcessCommand($this->start('ended'), $data));
+
         $this->start('running');
         $this->start('next');
 
@@ -232,8 +258,11 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     public function test_what_ended_last_stands_first_below_it_with_its_exit_code_and_no_stop(): void
     {
         $failed = $this->start('failed');
+
         $this->end($failed, 2, 5);
+
         $passed = $this->start('passed');
+
         $this->end($passed, 0, 1);
 
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -280,6 +309,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     public function test_who_does_not_own_the_journal_sees_no_process_of_an_agent(): void
     {
         $this->start('running');
+
         $this->actor();
 
         $this->get(route('settings.processes'))
@@ -316,8 +346,10 @@ final class ProcessesSettingsPageTest extends EngineTestCase
     public function test_a_queue_position_reads_no_processes_behind_the_one_shown(): void
     {
         $this->start('running');
+
         $next = $this->start('next');
         $last = $this->start('last');
+
         $this->addCopies($last, 120);
 
         $read = function () use ($next): void {
@@ -407,7 +439,12 @@ final class ProcessesSettingsPageTest extends EngineTestCase
      */
     private function slots(int $used, int $short): string
     {
-        return __('core.process.slots', ['used' => $used, 'limit' => 1, 'short' => $short, 'shortLimit' => 1]);
+        return __('core.process.slots', [
+            'used' => $used,
+            'limit' => 1,
+            'short' => $short,
+            'shortLimit' => 1,
+        ]);
     }
 
     /**

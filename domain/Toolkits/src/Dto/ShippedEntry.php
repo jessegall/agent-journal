@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 
 /**
@@ -52,7 +51,7 @@ final class ShippedEntry extends JournalDto
      */
     public function holdsLinesDigest(): bool
     {
-        return ToolkitDigest::of($this->definition->value['inputs']) === $this->definition->recipeDigest();
+        return $this->definition->installStep()->namesDigestOfInputs();
     }
 
     /**

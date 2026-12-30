@@ -20,6 +20,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -86,9 +87,10 @@ use Override;
  */
 #[FoundFirst]
 #[Table('tags')]
-#[FoundAs(Icon::Tag, 'tags.search.tag')]
 #[Searchable('name')]
+#[LeadingActionSignal]
 #[ReloadSignal(TagEvent::class)]
+#[FoundAs(Icon::Tag, 'tags.search.tag')]
 #[Dialog(RenameTagDialog::class, JoinTagDialog::class)]
 final class Tag extends RootModel implements ActionableRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
@@ -104,12 +106,12 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     /**
      * The most records a tag is put on or taken off at once.
      */
-    public const int RECORDS_AT_ONCE = 100;
+    public const int TAGGED_RECORD_LIMIT = 100;
 
     /**
      * The most tags a record has.
      */
-    public const int TAGS_PER_RECORD = 10;
+    public const int RECORD_TAG_LIMIT = 10;
 
     protected const string WORDS_COLUMN = 'name';
 

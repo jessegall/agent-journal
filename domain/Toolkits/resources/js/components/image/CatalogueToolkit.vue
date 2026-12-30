@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import { translate } from "@shared/translate";
 import type { ImageToolkitData } from "@generated/types/toolkits";
 
@@ -58,9 +59,7 @@ function lift(event: DragEvent): void {
         <template v-if="isOpen">
             <div class="flex flex-col gap-2 pt-2">
                 <template v-for="tool in toolkit.tools" :key="tool.name">
-                    <pre class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text">{{
-                        tool.recipe
-                    }}</pre>
+                    <CodeLines class="rounded-control px-2 py-1.5 text-small" language="sh" :code="tool.recipe" />
                 </template>
             </div>
         </template>

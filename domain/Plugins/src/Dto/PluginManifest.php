@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -39,6 +40,7 @@ final readonly class PluginManifest
         'settings',
         'tools',
         'dashboard',
+        'profiles',
     ];
 
     /**
@@ -50,6 +52,16 @@ final readonly class PluginManifest
      * The permission of a release that adds tools for agents.
      */
     private const string TOOLS_PERMISSION = 'tools.run';
+
+    /**
+     * The permission of a release that brings profiles for agents.
+     */
+    private const string PROFILES_PERMISSION = 'profiles.publish';
+
+    /**
+     * The most profiles of one plugin.
+     */
+    private const int PROFILES_LIMIT = 3;
 
     /**
      * The permission of a release that shows a dashboard on the page of a project.
@@ -87,6 +99,7 @@ final readonly class PluginManifest
         'skills.publish',
         self::TOOLS_PERMISSION,
         self::DASHBOARD_PERMISSION,
+        self::PROFILES_PERMISSION,
     ];
 
     /**
@@ -118,8 +131,10 @@ final readonly class PluginManifest
      * @param  list<PluginToolDescription>  $tools
      * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      * @param  Option<DashboardDescription>  $dashboard  none for a plugin that shows none
+     * @param  list<PluginProfileDescription>  $profiles
      */
     private function __construct(
+        #[RawData('the manifest as the plugin wrote it')]
         public array $fields,
         public string $key,
         public string $name,
@@ -133,6 +148,7 @@ final readonly class PluginManifest
         public array $tools,
         public Option $checker = new None(),
         public Option $dashboard = new None(),
+        public array $profiles = [],
     ) {}
 
     /**
@@ -150,6 +166,7 @@ final readonly class PluginManifest
         $manifest->assertImage();
         $manifest->assertTools();
         $manifest->assertDashboard();
+        $manifest->assertProfiles();
 
         return $manifest;
     }
@@ -187,6 +204,17 @@ final readonly class PluginManifest
         $checker = Option::fromArraysValue($manifest, 'checker')
             ->map(CheckerDescription::declared(?, $files));
 
+        $toolIds = array_column($tools, 'id');
+
+        $profiles = array_map(
+            static fn (mixed $declared): PluginProfileDescription => PluginProfileDescription::declared(
+                $declared,
+                $files,
+                $toolIds,
+            ),
+            array_values((array) ($manifest['profiles'] ?? [])),
+        );
+
         if ($checks === []) {
             $checks = self::filesByChecker($checker);
         }
@@ -205,6 +233,7 @@ final readonly class PluginManifest
             tools: $tools,
             checker: $checker,
             dashboard: Option::fromArraysValue($manifest, 'dashboard')->map(DashboardDescription::declared(...)),
+            profiles: $profiles,
         );
     }
 
@@ -504,7 +533,11 @@ final readonly class PluginManifest
     private function allowsDashboard(DashboardDescription $dashboard): bool
     {
         $readsProject = $dashboard->readsProject();
-        $needed = [self::DASHBOARD_PERMISSION, ...($readsProject ? [self::READ_PERMISSION] : [])];
+        $needed = [self::DASHBOARD_PERMISSION];
+
+        if ($readsProject) {
+            $needed[] = self::READ_PERMISSION;
+        }
 
         return $this->manifestVersion === self::TOOLS_VERSION
             && array_diff($needed, $this->permissions) === []
@@ -522,11 +555,37 @@ final readonly class PluginManifest
     }
 
     /**
+     * Refuses profiles the release does not ask to bring, too many of them and a key named twice.
+     */
+    private function assertProfiles(): void
+    {
+        if ($this->profiles === []) {
+            return;
+        }
+
+        $keys = array_column($this->profiles, 'key');
+
+        $isAllowed = in_array(self::PROFILES_PERMISSION, $this->permissions, true)
+            && count($keys) <= self::PROFILES_LIMIT
+            && count(array_unique($keys)) === count($keys);
+
+        if (! $isAllowed) {
+            throw PluginRefused::invalidProfile($keys[0]);
+        }
+    }
+
+    /**
      * Whether something can run the tool: one that runs as a process needs the checker of the plugin.
      */
     private function isRunnable(PluginToolDescription $tool): bool
     {
         if ($tool->filesField->isDefined() && ! in_array(self::NAMED_PERMISSION, $this->permissions, true)) {
+            return false;
+        }
+
+        $readsProject = $tool->takes(PluginToolDescription::COPY) || $tool->takes(PluginToolDescription::REPORT);
+
+        if ($readsProject && ! in_array(self::READ_PERMISSION, $this->permissions, true)) {
             return false;
         }
 
@@ -562,7 +621,11 @@ final readonly class PluginManifest
      */
     private static function textOf(mixed $value): string
     {
-        return is_string($value) ? $value : '';
+        if (is_string($value)) {
+            return $value;
+        }
+
+        return '';
     }
 
     /**

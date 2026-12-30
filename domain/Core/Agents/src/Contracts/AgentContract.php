@@ -160,4 +160,11 @@ interface AgentContract extends Actor, ApiRecord
      * keeps its own settings.
      */
     public function hasChoosableSettings(): bool;
+
+    /**
+     * How many commits of its branch the agent's own copy misses; none while it misses none.
+     *
+     * @return Option<int>
+     */
+    public function commitsBehind(): Option;
 }

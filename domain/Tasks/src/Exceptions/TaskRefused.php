@@ -64,8 +64,11 @@ final class TaskRefused extends DomainRefusal
     {
         return new self(
             'task.held_by_another',
-            __('tasks.refused.held_by_another', ['task' => $label, 'holder' => $holder]),
-            nextStep: __('tasks.prompts.refused.held_by_another', ['holder' => $holder]),
+            __('tasks.refused.held_by_another', [
+                'task' => $label,
+                'holder' => $holder,
+            ]),
+            nextStep: self::heldByAnotherPrompt($holder),
         );
     }
 
@@ -280,5 +283,13 @@ final class TaskRefused extends DomainRefusal
     public static function needsReason(int $number): self
     {
         return new self('task.needs_reason', __('tasks.refused.needs_reason', ['number' => $number]));
+    }
+
+    /**
+     * What the agent does next when another actor has the task.
+     */
+    private static function heldByAnotherPrompt(string $holder): string
+    {
+        return __('tasks.prompts.refused.held_by_another', ['holder' => $holder]);
     }
 }

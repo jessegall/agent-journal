@@ -8,14 +8,14 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
+use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Data\RenameArtifactData;
-use Domain\Artifacts\Jobs\MakeStillScreens;
-use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Jobs\MakeStillScreens;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Support\ReleaseRules;
 use Generator;
@@ -29,6 +29,7 @@ trait MakesArtifactEvents
     /**
      * A design that gets another title, summary and version, and is restored, and another that is deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function artifactEvents(PageEvent $event): Generator
@@ -62,12 +63,16 @@ trait MakesArtifactEvents
 
         $version = Artifact::query()->findOrFail($artifactId)->version;
 
-        $this->publish($this->viewer(), $artifactId, $version, [
-            [
-                'path' => 'screens/home.html',
-                'text' => '<h1>One more time</h1>',
-            ],
-        ]);
+        if (in_array($artifactId, $this->designSystems, true)) {
+            $this->publishNewSystem($artifactId, $version);
+        } else {
+            $this->publish($this->viewer(), $artifactId, $version, [
+                [
+                    'path' => 'screens/home.html',
+                    'text' => '<h1>One more time</h1>',
+                ],
+            ]);
+        }
 
         yield 'an artifact gets a version';
 
@@ -79,6 +84,12 @@ trait MakesArtifactEvents
 
         yield 'an earlier version is restored';
 
+        if (in_array($artifactId, $this->designSystems, true)) {
+            $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($artifactId)));
+
+            yield 'the design system is chosen for the journal';
+        }
+
         $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new()));
 
         yield 'the design system of the journal changes';
@@ -86,6 +97,25 @@ trait MakesArtifactEvents
         $this->dispatch(new DeleteArtifactCommand($this->artifact()));
 
         yield 'another artifact is deleted';
+    }
+
+    /**
+     * Gives the design system a next version with other rules and another blue.
+     */
+    private function publishNewSystem(string $systemId, int $basedOn): void
+    {
+        $tokens = str_replace('#2f6cc9', '#1f5cb9', $this->systemFiles()['tokens.json']);
+
+        $this->publish($this->viewer(), $systemId, $basedOn, [
+            [
+                'path' => 'README.md',
+                'text' => "- Version {$basedOn} and one more.",
+            ],
+            [
+                'path' => 'tokens.json',
+                'text' => $tokens,
+            ],
+        ]);
     }
 
     /**

@@ -33,7 +33,9 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     #[Override]
     public function ofActor(string $actorId): ContextSize
     {
-        return $this->of(Agent::query()->forActorId($actorId)->firstOrFail());
+        $agent = Agent::query()->forActorId($actorId)->firstOrFail();
+
+        return $this->of($agent);
     }
 
     /**
@@ -42,7 +44,9 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     #[Override]
     public function inheritedByActor(string $actorId): ContextSize
     {
-        return $this->inheritedBy(Agent::query()->forActorId($actorId)->firstOrFail());
+        $agent = Agent::query()->forActorId($actorId)->firstOrFail();
+
+        return $this->inheritedBy($agent);
     }
 
     /**
@@ -62,7 +66,7 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
      */
     public function inheritedBy(Agent $agent): ContextSize
     {
-        return $this->fittedTo($agent, $this->sizeGivenBy(self::parentsOf($agent)));
+        return $this->fittedTo($agent, $this->sizeGivenBy($agent->ancestors()));
     }
 
     /**
@@ -108,26 +112,5 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
         return $this->runs->findFirst(DriverRunFilters::byActors($agent->actor_id)->reportingContextWindow())
             ->flatMap(static fn (DriverRunContract $run): Option => $run->contextWindow)
             ->getOrElse(0);
-    }
-
-    /**
-     * The parent of the agent, the one of that, and so on.
-     *
-     * @param  Agent  $agent
-     * @return list<Agent>
-     */
-    private static function parentsOf(Agent $agent): array
-    {
-        if ($agent->parent_id->isEmpty()) {
-            return [];
-        }
-
-        $parents = [];
-
-        foreach ($agent->findParent() as $parent) {
-            $parents = [$parent, ...self::parentsOf($parent)];
-        }
-
-        return $parents;
     }
 }

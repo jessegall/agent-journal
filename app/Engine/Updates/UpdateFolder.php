@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\SignIns\Dto\FoundSignIn;
@@ -154,6 +155,24 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * {@inheritDoc}
      */
     #[Override]
+    public function installedByStatus(): Option
+    {
+        return $this->status()->installed;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function extensionRun(): Option
+    {
+        return $this->status()->extension;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function requestedExtensionVersion(): Option
     {
         return $this->requestedExtensionId(ExtensionChange::Install);
@@ -192,7 +211,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     private function requestedExtensionId(ExtensionChange ...$changes): Option
     {
         $written = $this->shared->textOf($this->requestPath(self::EXTENSION_REQUEST));
-        $idIn = static fn (string $line): Option => self::requestedIdIn($line, ...$changes);
+        $idIn = self::requestedIdAmong(?, $changes);
 
         if ($written->isDefined()) {
             return $written->flatMap($idIn);
@@ -200,7 +219,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
 
         return $this->shared->textOf($this->reportPath('taken-'.self::EXTENSION_REQUEST))
             ->filter($this->isJustTaken(...))
-            ->filter(fn (string $report): bool => ! $this->hasStatusSince($report))
+            ->filterNot($this->hasStatusSince(...))
             ->flatMap($idIn);
     }
 
@@ -309,10 +328,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         $taken = (int) end($words);
         $id = Option::fromArraysValue($words, 1);
 
-        return $this->status()->extension->filter(
-            static fn (ExtensionRun $found): bool => $id->select($found->id)->isDefined()
-                && $found->started->filter(static fn ($at): bool => $at->getTimestamp() >= $taken)->isDefined(),
-        )->isDefined();
+        return $this->status()->extension->filter(self::isRunSince(?, $taken, $id))->isDefined();
     }
 
     /**
@@ -578,5 +594,31 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     private function requestedAt(): Option
     {
         return $this->pending->of('request')->map(static fn (PendingRequest $request): CarbonImmutable => $request->at);
+    }
+
+    /**
+     * Whether the run is the one of the id and began at or after the moment.
+     *
+     * @param  ExtensionRun  $found
+     * @param  int  $taken
+     * @param  Option<string>  $id
+     * @return bool
+     */
+    private static function isRunSince(ExtensionRun $found, int $taken, Option $id = new None()): bool
+    {
+        return $id->select($found->id)->isDefined()
+            && $found->started->filter(static fn ($at): bool => $at->getTimestamp() >= $taken)->isDefined();
+    }
+
+    /**
+     * The id the written line asks for, when it is one of the changes.
+     *
+     * @param  string  $line
+     * @param  array<array-key, ExtensionChange>  $changes
+     * @return Option<string>
+     */
+    private static function requestedIdAmong(string $line, array $changes): Option
+    {
+        return self::requestedIdIn($line, ...$changes);
     }
 }

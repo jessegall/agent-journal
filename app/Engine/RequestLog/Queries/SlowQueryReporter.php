@@ -61,13 +61,13 @@ final readonly class SlowQueryReporter
         }
 
         $container = Container::getInstance();
-        $sql = self::kindOf($query->sql);
-        $kind = hash('xxh128', $sql);
-        $isNew = $container->make(Repository::class)->add("slow-query:{$kind}", true, now()->addDays(self::DAYS_BETWEEN));
+        $sql = self::shapeOf($query->sql);
+        $type = hash('xxh128', $sql);
+        $isNew = $container->make(Repository::class)->add("slow-query:{$type}", true, now()->addDays(self::DAYS_BETWEEN));
 
         if ($isNew) {
             $place = QueryCaller::place()->getOrElse('unknown');
-            $found = new SlowQueryFound($kind, Str::limit($sql, self::SQL_LIMIT), (int) round($query->time), $place);
+            $found = new SlowQueryFound($type, Str::limit($sql, self::SQL_LIMIT), (int) round($query->time), $place);
 
             $container->make(Dispatcher::class)->dispatch(new ReportSlowQuery($found, new Some($query->sql)));
         }
@@ -76,7 +76,7 @@ final readonly class SlowQueryReporter
     /**
      * The query without how many values it was given, as that alone makes no other kind.
      */
-    private static function kindOf(string $sql): string
+    private static function shapeOf(string $sql): string
     {
         $shortLists = (string) preg_replace('/\?(\s*,\s*\?)+/', '?', $sql);
 

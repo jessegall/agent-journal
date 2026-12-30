@@ -119,8 +119,7 @@ Your domain class names your PHP classes. Some files are found by their place in
 | `resources/js/menuActions.ts` | what a menu item does in the browser |
 | `resources/css/journal.css` | colours |
 | `resources/instructions/*.md` | a few lines for agents, in the skill “The journal” |
-| `resources/skills/*/SKILL.md` | a skill of its own |
-| `resources/skills/<name>/SKILL.md` | skills agents can open |
+| `resources/skills/*/SKILL.md` | a skill of its own that agents can open |
 | `replaces/` | Vue files that take the place of the journal's own |
 
 ## What happens when the journal starts

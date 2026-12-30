@@ -32,7 +32,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7;
+use GuzzleHttp\Psr7\Request;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -51,6 +53,11 @@ final class SeenDocker implements DockerService
      * @param  Option<Closure(ContainerStart): void>  $onStart
      */
     public function __construct(private readonly Option $onStart = new None()) {}
+
+    /**
+     * Whether nothing can connect to this Docker.
+     */
+    public bool $isAway = false;
 
     /**
      * What Docker answers when it is asked to mount a folder it does not reach.
@@ -321,6 +328,12 @@ final class SeenDocker implements DockerService
     #[Override]
     public function imageMachine(): ImageMachine
     {
+        if ($this->isAway) {
+            $cause = new ConnectException('Failed to connect', new Request('GET', 'http://docker/info'));
+
+            throw new ConnectionException($cause->getMessage(), previous: $cause);
+        }
+
         $recordedDetails = file_get_contents(base_path('tests/Recordings/DockerApi/info.json'));
 
         return ImageMachine::from(json_decode((string) $recordedDetails, true, flags: JSON_THROW_ON_ERROR));
@@ -429,6 +442,7 @@ final class SeenDocker implements DockerService
     public function inspectNamed(string $name): Option
     {
         $this->inspectionCount++;
+
         $this->assertReachable();
 
         // Docker takes the id of a container in the place of its name.
@@ -453,6 +467,7 @@ final class SeenDocker implements DockerService
     public function containers(): array
     {
         $this->containerListings++;
+
         $this->assertReachable();
 
         $summaries = [];

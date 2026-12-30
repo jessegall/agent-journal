@@ -52,10 +52,7 @@ final readonly class ShownCommentFilter
 
         $actorIds = $this->users->idsBeside($viewer);
 
-        $comments->where(function (Builder $either) use ($viewer, $private, $actorIds): void {
-            $either->whereIn('actor_id', $actorIds)
-                ->orWhere(fn (Builder $seen) => $this->keepSeen($seen, $viewer, $private));
-        });
+        $comments->where($this->ownOrSeen(?, $viewer, $private, $actorIds));
     }
 
     /**
@@ -70,9 +67,7 @@ final readonly class ShownCommentFilter
         foreach ($types as $type) {
             $shown = $this->namesShownTo($type, $viewer);
 
-            $comments->where(static function (Builder $either) use ($type, $shown): void {
-                $either->whereNot(static fn (Builder $ofType) => $ofType->onTypes([$type]))->orWhereIn('record', $shown);
-            });
+            $comments->where(self::offTypeOrShown(?, $type, $shown));
         }
     }
 
@@ -89,5 +84,41 @@ final readonly class ShownCommentFilter
         $key = $records->getModel()->getQualifiedKeyName();
 
         return $records->select([])->selectRaw("?::text || {$key}", ["{$type}:"])->toBase();
+    }
+
+    /**
+     * Keeps the comments of the actors beside the viewer and those on what the viewer may see.
+     *
+     * @param  Builder<Comment>  $either
+     * @param  Actor  $viewer
+     * @param  list<string>  $private
+     * @param  array<array-key, string>  $actorIds
+     */
+    private function ownOrSeen(Builder $either, Actor $viewer, array $private, array $actorIds): void
+    {
+        $either->whereIn('actor_id', $actorIds)->orWhere($this->keepSeen(?, $viewer, $private));
+    }
+
+    /**
+     * Keeps the comments on no record of the type, or on one of those shown.
+     *
+     * @param  Builder<Comment>  $either
+     * @param  string  $type
+     * @param  Query\Builder  $shown
+     */
+    private static function offTypeOrShown(Builder $either, string $type, Query\Builder $shown): void
+    {
+        $either->whereNot(self::onType(?, $type))->orWhereIn('record', $shown);
+    }
+
+    /**
+     * Keeps the comments on records of the type.
+     *
+     * @param  Builder<Comment>  $comments
+     * @param  string  $type
+     */
+    private static function onType(Builder $comments, string $type): void
+    {
+        $comments->onTypes([$type]);
     }
 }

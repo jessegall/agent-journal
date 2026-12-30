@@ -32,7 +32,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> chosenByUser()
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
- * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
@@ -40,6 +40,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> setTo(\Domain\Integrations\Enums\ChatAccountAccess $access)
+ * @method static \App\Engine\Domains\ModelQuery<static> turnedOff()
  * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
  * @method static \App\Engine\Domains\ModelQuery<static> unchosen()
  *
@@ -209,12 +210,12 @@ final class ChatAccount extends RootModel
      * Keeps what is set for the accounts of the actor.
      *
      * @param  Builder<self>  $query
-     * @param  string  $ownerActorId
+     * @param  string  $actorId
      */
     #[Scope]
-    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    protected function forAccountOwner(Builder $query, string $actorId): void
     {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$actorId]));
     }
 
     /**
@@ -248,5 +249,16 @@ final class ChatAccount extends RootModel
     protected function turnedOn(Builder $query): void
     {
         $query->where('access', '!=', ChatAccountAccess::Off);
+    }
+
+    /**
+     * Keeps what a user turned off.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function turnedOff(Builder $query): void
+    {
+        $query->chosenByUser()->where('access', ChatAccountAccess::Off);
     }
 }

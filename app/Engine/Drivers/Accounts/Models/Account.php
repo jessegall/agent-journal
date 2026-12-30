@@ -30,6 +30,7 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -312,7 +313,7 @@ final class Account extends RootModel implements ApiRecordProvider
     public function isUsedUp(): bool
     {
         return $this->usage_limits->toCollection()->contains(
-            static fn (UsageLimitData $limit): bool => $limit->isUsedUp() && ! $limit->isOver(),
+            static fn (UsageLimitData $limit): bool => $limit->stillBlocks(),
         );
     }
 
@@ -340,6 +341,30 @@ final class Account extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The keys of the drivers its provider runs on.
+     *
+     * @return list<string>
+     */
+    public function driverKeys(): array
+    {
+        return array_map(static fn (string $driver): string => $driver::key(), $this->provider->drivers());
+    }
+
+    /**
+     * Whose agents alone may use it, by their ids; none for one for everyone.
+     *
+     * @return Option<list<string>>
+     */
+    public function limitedToOwnerIds(): Option
+    {
+        if ($this->is_for_everyone) {
+            return new None();
+        }
+
+        return new Some([$this->owner_actor_id, ...$this->user_ids]);
+    }
 
     /**
      * The tokens the account's turns used this week; none in a week without a turn.

@@ -28,6 +28,7 @@ trait MakesDraftEvents
     /**
      * A draft that is filled in, moved, handed over, tried and turned on, and another that is deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function automationDraftEvents(PageEvent $event): Generator
@@ -76,15 +77,15 @@ trait MakesDraftEvents
         yield 'another draft is deleted';
 
         // One that was just tried still runs, so another is turned on.
-        $tried = $this->automationDraft();
+        $triedDraftId = $this->automationDraft();
 
-        $this->dispatch(new ChangeAutomationDraftCommand($tried, ChangeAutomationDraftData::new($fields)));
+        $this->dispatch(new ChangeAutomationDraftCommand($triedDraftId, ChangeAutomationDraftData::new($fields)));
 
         yield 'another draft is filled in';
 
-        $version = AutomationDraft::query()->findOrFail($tried)->version;
+        $version = AutomationDraft::query()->findOrFail($triedDraftId)->version;
 
-        $this->dispatch(new TurnOnAutomationDraftCommand($tried, $version));
+        $this->dispatch(new TurnOnAutomationDraftCommand($triedDraftId, $version));
 
         yield 'a draft is turned on';
     }
@@ -92,6 +93,7 @@ trait MakesDraftEvents
     /**
      * A chat that holds drafts is deleted, which takes them along.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function automationDraftsEvents(PageEvent $event): Generator

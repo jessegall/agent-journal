@@ -28,7 +28,7 @@ final class HookEventSignal
     /**
      * The longest time to sleep, in milliseconds.
      */
-    private const int SLEEP_MILLISECONDS = 1000;
+    private const int SLEEP_MILLISECOND_LIMIT = 1000;
 
     /**
      * The connection that listens; none before the first wait.
@@ -50,7 +50,7 @@ final class HookEventSignal
     public function wait(WorkerShare $share): void
     {
         $connection = $this->listen();
-        $endsAt = hrtime(true) + self::SLEEP_MILLISECONDS * 1_000_000;
+        $endsAt = hrtime(true) + self::SLEEP_MILLISECOND_LIMIT * 1_000_000;
 
         while ($connection instanceof Pgsql && ($left = intdiv($endsAt - hrtime(true), 1_000_000)) > 0) {
             $notice = $connection->getNotify(PDO::FETCH_ASSOC, $left);

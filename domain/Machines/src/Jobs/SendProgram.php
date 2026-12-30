@@ -50,13 +50,13 @@ final class SendProgram implements Job, ShouldQueue
             foreach (MachineProgram::kept($version) as $program) {
                 $carried = $offer->carried($version, $machine->system->get());
 
-                $choice = new ProgramChoiceData(
-                    $machine->id,
-                    $machine->process_meeting_id->get(),
-                    $version,
-                    $program->list_digest,
-                    now()->getTimestamp(),
-                );
+                $choice = ProgramChoiceData::from([
+                    'machine' => $machine->id,
+                    'meeting' => $machine->process_meeting_id->get(),
+                    'version' => $version,
+                    'list' => $program->list_digest,
+                    'signedAt' => now()->getTimestamp(),
+                ]);
 
                 $signed = $key->sign(SignedRequest::Program, $choice);
 

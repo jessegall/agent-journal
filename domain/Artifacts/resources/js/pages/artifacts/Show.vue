@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { shallowRef, useTemplateRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { useReadingKeys } from "@/composables/useReadingKeys";
 import { translate } from "@shared/translate";
 import type { ReaderTitleExtensionData } from "@generated/types/core";
-import type { ArtifactHeadData, ArtifactLineData, ArtifactSheetData, SystemPageData } from "@generated/types/artifacts";
+import type {
+    ArtifactHeadData,
+    ArtifactLineData,
+    ArtifactSheetData,
+    SystemHeadData,
+    SystemOverviewData,
+} from "@generated/types/artifacts";
 import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import ArtifactLine from "../../components/ArtifactLine.vue";
 import ScreenFrame from "../../components/ScreenFrame.vue";
@@ -15,6 +21,7 @@ import ScreenPager from "../../components/ScreenPager.vue";
 import ScreenRows from "../../components/ScreenRows.vue";
 import ScreenStage from "../../components/ScreenStage.vue";
 import SystemOverview from "../../components/system/SystemOverview.vue";
+import SystemShell from "../../components/system/SystemShell.vue";
 
 /**
  * A version of an artifact: one screen in a frame, or every screen in its rows. A newer version that comes while the
@@ -28,7 +35,8 @@ const props = defineProps<{
     line: ArtifactLineData;
     titleExtensions: ReaderTitleExtensionData[];
     sheet: ArtifactSheetData;
-    system: SystemPageData | null;
+    systemHead: SystemHeadData | null;
+    system: SystemOverviewData | null;
 }>();
 
 defineOptions({
@@ -46,6 +54,10 @@ const page = usePage();
 const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
 
 useReadingKeys({ previous: previousScreen, next: nextScreen }, () => null);
+
+// ----------[ Computed ]----------
+
+const shownSheet = computed(() => shown.value.sheet);
 
 // ----------[ Watchers ]----------
 
@@ -76,54 +88,65 @@ function visitScreen(href: string | null): void {
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-1 flex-col" data-artifact-page>
-        <ArtifactHeader :head="head" :line="shown.line" open="screens">
-            <IconButton
-                v-if="shown.sheet.screen !== null"
-                icon="wide"
-                size="lg"
-                round
-                :label="translate('artifacts.frontend.full_screen')"
-                data-full-screen
-                @click="stage?.enter()"
-            />
-        </ArtifactHeader>
-        <SystemOverview v-if="system !== null" :system="system" />
-        <ArtifactLine v-else :head="head" :line="shown.line" :title-extensions="titleExtensions">
-            <ScreenPager
-                v-if="shown.sheet.screen !== null && shown.sheet.total > 1"
-                :position="shown.sheet.position"
-                :total="shown.sheet.total"
-                :previous-href="shown.sheet.previousHref"
-                :next-href="shown.sheet.nextHref"
-            />
-        </ArtifactLine>
-        <div v-if="system === null" class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
-            <ScreenRows v-if="shown.sheet.rows.length > 0" :rows="shown.sheet.rows" />
-            <ScreenStage v-else-if="shown.sheet.screen !== null" ref="stage" :is-paged="shown.sheet.total > 1">
-                <template #default="{ isFull }">
-                    <ScreenFrame
-                        v-if="shown.sheet.screen.frame !== null"
-                        :frame="shown.sheet.screen.frame"
-                        :fills="isFull"
+    <template v-if="system !== null && systemHead !== null">
+        <SystemShell :head="head" :line="shown.line" :system-head="systemHead">
+            <SystemOverview :overview="system" />
+        </SystemShell>
+    </template>
+    <template v-else>
+        <div class="flex h-full min-h-0 flex-1 flex-col" data-artifact-page>
+            <ArtifactHeader :head="head" :line="shown.line" open="screens">
+                <template v-if="shownSheet.screen !== null">
+                    <IconButton
+                        icon="wide"
+                        size="lg"
+                        round
+                        :label="translate('artifacts.frontend.full_screen')"
+                        data-full-screen
+                        @click="stage?.enter()"
                     />
-                    <EmptyState v-else :title="shown.sheet.screen.line ?? ''" role="status">
-                        <template v-if="shown.sheet.screen.tryAgain !== null" #actions>
-                            <PageActionButton :action="shown.sheet.screen.tryAgain" class="mt-3" />
-                        </template>
-                    </EmptyState>
                 </template>
-                <template #pager>
+            </ArtifactHeader>
+            <ArtifactLine :head="head" :line="shown.line" :title-extensions="titleExtensions">
+                <template v-if="shownSheet.screen !== null && shownSheet.total > 1">
                     <ScreenPager
-                        v-if="shown.sheet.total > 1"
-                        :position="shown.sheet.position"
-                        :total="shown.sheet.total"
-                        :previous-href="shown.sheet.previousHref"
-                        :next-href="shown.sheet.nextHref"
+                        :position="shownSheet.position"
+                        :total="shownSheet.total"
+                        :previous-href="shownSheet.previousHref"
+                        :next-href="shownSheet.nextHref"
                     />
                 </template>
-            </ScreenStage>
-            <EmptyState v-else :title="translate('artifacts.frontend.none')" />
+            </ArtifactLine>
+            <div class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
+                <template v-if="shownSheet.rows.length > 0"><ScreenRows :rows="shownSheet.rows" /></template>
+                <template v-else-if="shownSheet.screen !== null">
+                    <ScreenStage ref="stage" :is-paged="shownSheet.total > 1">
+                        <template #default="{ isFull }">
+                            <template v-if="shownSheet.screen.frame !== null">
+                                <ScreenFrame :frame="shownSheet.screen.frame" :fills="isFull" />
+                            </template>
+                            <template v-else>
+                                <EmptyState :title="shownSheet.screen.line ?? ''" role="status">
+                                    <template v-if="shownSheet.screen.tryAgain !== null" #actions>
+                                        <PageActionButton :action="shownSheet.screen.tryAgain" class="mt-3" />
+                                    </template>
+                                </EmptyState>
+                            </template>
+                        </template>
+                        <template #pager>
+                            <template v-if="shownSheet.total > 1">
+                                <ScreenPager
+                                    :position="shownSheet.position"
+                                    :total="shownSheet.total"
+                                    :previous-href="shownSheet.previousHref"
+                                    :next-href="shownSheet.nextHref"
+                                />
+                            </template>
+                        </template>
+                    </ScreenStage>
+                </template>
+                <template v-else><EmptyState :title="translate('artifacts.frontend.none')" /></template>
+            </div>
         </div>
-    </div>
+    </template>
 </template>

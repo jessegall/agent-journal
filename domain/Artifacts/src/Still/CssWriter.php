@@ -119,21 +119,19 @@ final readonly class CssWriter
     }
 
     /**
-     * @param  string  $name
-     * @return string
+     * The name of a hash, written so it reads back the same.
      */
     private function hashName(string $name): string
     {
         return (string) preg_replace_callback(
             '/[^A-Za-z0-9_\-\x80-\xFF]/',
-            fn (array $found): string => $found[0] === '<' ? $this->numbered('<') : '\\'.$found[0],
+            $this->escapedIn(...),
             $name,
         );
     }
 
     /**
-     * @param  CssPiece  $number
-     * @return string
+     * The unit of a dimension, written so it is not read as a power.
      */
     private function unit(CssPiece $number): string
     {
@@ -151,11 +149,25 @@ final readonly class CssWriter
     }
 
     /**
-     * @param  string  $character
-     * @return string
+     * The character written as an escape by its number.
      */
     private function numbered(string $character): string
     {
         return '\\'.dechex(Utf8::number($character)).' ';
+    }
+
+    /**
+     * The found character as CSS takes it in a name.
+     *
+     * @param  array<array-key, string>  $found
+     * @return string
+     */
+    private function escapedIn(array $found): string
+    {
+        if ($found[0] === '<') {
+            return $this->numbered('<');
+        }
+
+        return '\\'.$found[0];
     }
 }

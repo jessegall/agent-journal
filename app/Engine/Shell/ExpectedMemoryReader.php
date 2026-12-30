@@ -92,7 +92,7 @@ final readonly class ExpectedMemoryReader
          * @var Collection<int, Process> $runs
          */
         $runs = new Collection();
-        $keysPerQuery = intdiv(QueryLimit::MOST_RECORDS, self::READ_LIMIT);
+        $keysPerQuery = intdiv(QueryLimit::RECORD_LIMIT, self::READ_LIMIT);
 
         foreach (array_chunk($repeatKeys, $keysPerQuery) as $keys) {
             $read = Process::query()
@@ -124,14 +124,14 @@ final readonly class ExpectedMemoryReader
         }
 
         $counted = $ended->merge(self::cutShortSince($ended, $runs));
-        $held = (int) (self::mostHeldIn($counted) * (1 + self::MARGIN));
+        $bytes = (int) (self::mostHeldIn($counted) * (1 + self::MARGIN));
 
         // What was not measured of it may be the most of it.
         if ($counted->contains(static fn (Process $run): bool => $run->is_memory_incomplete)) {
-            return self::largestOf($estimate, $held, $ended->count());
+            return self::largestOf($estimate, $bytes, $ended->count());
         }
 
-        return new ExpectedMemory($held, $ended->count());
+        return new ExpectedMemory($bytes, $ended->count());
     }
 
     /**

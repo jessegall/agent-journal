@@ -69,8 +69,7 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  Extension  $extension
-     * @return void
+     * Drops the tables and sequences the extension has in the database.
      */
     private function dropRelations(Extension $extension): void
     {
@@ -97,8 +96,7 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  ExtensionFacts  $facts
-     * @return void
+     * Removes the rows of the extension's own migrations.
      */
     private function forgetMigrations(ExtensionFacts $facts): void
     {
@@ -110,8 +108,7 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  ExtensionFacts  $facts
-     * @return void
+     * Removes the settings the extension declared.
      */
     private function forgetSettings(ExtensionFacts $facts): void
     {
@@ -148,8 +145,7 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  ExtensionFacts  $facts
-     * @return void
+     * Removes the states of the extension's types.
      */
     private function forgetStates(ExtensionFacts $facts): void
     {
@@ -176,8 +172,7 @@ final readonly class ExtensionDataDeleter
     }
 
     /**
-     * @param  Extension  $extension
-     * @return void
+     * Removes the failed jobs of the extension.
      */
     private function forgetFailedJobs(Extension $extension): void
     {

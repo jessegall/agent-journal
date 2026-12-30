@@ -39,6 +39,18 @@ final class CreateMessageToolTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_message_of_only_the_important_tag_is_refused(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+
+        JournalServer::tool(CreateMessageTool::class, [
+            'to' => $inbox->id,
+            'body' => "![[Important]]\n",
+        ])->assertHasErrors();
+
+        $this->assertDatabaseMissing('messages', ['inbox_id' => $inbox->id]);
+    }
+
     public function test_an_inbox_of_others_takes_no_message(): void
     {
         $inbox = $this->inboxWith($this->actor());

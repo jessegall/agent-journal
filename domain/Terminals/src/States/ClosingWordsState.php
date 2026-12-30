@@ -25,11 +25,13 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\AssignmentReader;
+use Domain\Core\Agents\Contracts\AssignmentWait;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
+use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
@@ -81,7 +83,9 @@ final class ClosingWordsState extends ActorState
         private readonly OutsiderReader $outsiders,
         private readonly UserChats $userChats,
         private readonly TaggedReply $replies,
+        private readonly ImportantTag $important,
         private readonly AssignmentReader $assignments,
+        private readonly AssignmentWait $waits,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -124,7 +128,9 @@ final class ClosingWordsState extends ActorState
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
-            $isWaiting = $questions->isEmpty() && $this->isWaitingIn($chat->inbox_id);
+
+            $isWaiting = $questions->isEmpty()
+                && $this->waits->keepsWordsBack($chat->inbox_id, $this->actorId);
 
             if ($isWaiting && $this->replies->textOf($words)->replies === []) {
                 $this->writtenWords = new Some($words);
@@ -135,7 +141,10 @@ final class ClosingWordsState extends ActorState
             }
 
             $subject = InboxSubject::of($chat->inbox_id);
-            $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
+
+            // Closing words called important are for the user also after an answer sent with a tool.
+            $hasJustAnswered = ! $this->important->isIn($words)
+                && $this->questions->onlyCloseReply($words, $subject, $origin);
 
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
                 $text = __('terminals.prompts.closing_repeats', ['words' => TurnReply::NOTHING_NEW]);
@@ -148,7 +157,7 @@ final class ClosingWordsState extends ActorState
             }
 
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
-            $closing = $this->isNothingNew($chat, $words) ? '' : $this->newPartOf($words);
+            $closing = $this->closingWords($chat, $words);
             $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
 
             if ($texts === []) {
@@ -221,28 +230,47 @@ final class ClosingWordsState extends ActorState
 
     /**
      * Whether the words only repeat what the agent wrote in the chat since somebody else last did, and it was not asked
-     * for the news in this turn yet.
+     * for the news in this turn yet. Words called important repeat only what was called important too.
      */
     private function isFirstRepeat(TerminalChat $chat, string $words): bool
     {
-        return $this->repeatedWords->isEmpty() && RepeatedWords::areIn($words, $this->ownTextsIn($chat));
+        $earlier = $this->ownMessagesIn($chat);
+
+        if ($this->important->isIn($words)) {
+            $earlier = array_filter($earlier, static fn (MessageContract $message): bool => $message->isImportant);
+        }
+
+        $said = $this->important->without($words);
+
+        return $this->repeatedWords->isEmpty() && RepeatedWords::areIn($said, self::bodiesOf($earlier));
     }
 
     /**
      * What the agent wrote in the chat since somebody else last did, the oldest first.
      *
      * @param  TerminalChat  $chat
-     * @return list<string>
+     * @return list<MessageContract>
      */
-    private function ownTextsIn(TerminalChat $chat): array
+    private function ownMessagesIn(TerminalChat $chat): array
     {
-        $bodies = [];
+        $own = [];
 
         foreach ($this->lastMessagesIn($chat) as $message) {
-            $bodies = $message->actorId === $this->actorId ? [...$bodies, $message->body] : [];
+            $own = $message->actorId === $this->actorId ? [...$own, $message] : [];
         }
 
-        return $bodies;
+        return $own;
+    }
+
+    /**
+     * The words of each message.
+     *
+     * @param  array<MessageContract>  $messages
+     * @return list<string>
+     */
+    private static function bodiesOf(array $messages): array
+    {
+        return array_values(array_map(static fn (MessageContract $message): string => $message->body, $messages));
     }
 
     /**
@@ -263,16 +291,16 @@ final class ClosingWordsState extends ActorState
      */
     private function isNothingNew(TerminalChat $chat, string $words): bool
     {
-        return TurnReply::saysNothingNew($words) && ($this->ownTextsIn($chat) !== [] || $this->hasReactedIn($chat));
+        return TurnReply::saysNothingNew($words) && ($this->ownMessagesIn($chat) !== [] || $this->hasReactedIn($chat));
     }
 
     /**
-     * Whether the agent answered the newest message of the chat with a reaction.
+     * Whether the agent put a reaction on the newest message of the chat, also one that says it only saw it.
      */
     private function hasReactedIn(TerminalChat $chat): bool
     {
         return Option::fromValue(array_last($this->lastMessagesIn($chat)))
-            ->filter(fn (MessageContract $message): bool => $message->isClosedByReactionOf($this->actorId))
+            ->filter(fn (MessageContract $message): bool => $message->hasReactionOf($this->actorId))
             ->isDefined();
     }
 
@@ -354,11 +382,24 @@ final class ClosingWordsState extends ActorState
             fn (MessageContract $message): bool => $message->actorId === $this->actorId,
         );
 
-        $known = [...array_column($own, 'body'), ...$texts];
+        // A message holds its words without the tag, so they are compared without it.
+        $known = array_map($this->important->without(...), [...array_column($own, 'body'), ...$texts]);
 
-        return $refused
-            ->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)))
-            ->filterNot(self::isMadeOf(?, $known));
+        return $refused->filterNot(fn (string $words): bool => $this->isAmong($words, $known));
+    }
+
+    /**
+     * Whether the words stand in the texts, whole in one or cut over several.
+     *
+     * @param  string  $words
+     * @param  list<string>  $texts
+     * @return bool
+     */
+    private function isAmong(string $words, array $texts): bool
+    {
+        $said = $this->important->without($words);
+
+        return array_any($texts, str_contains(?, $said)) || self::isMadeOf($said, $texts);
     }
 
     /**
@@ -408,41 +449,49 @@ final class ClosingWordsState extends ActorState
 
     /**
      * What the turn leaves in the inbox: every text of it, or only the closing words where someone of another journal
-     * reads along; nothing when the agent just answered there, or handed in its work and adds nothing.
+     * reads along, or where another agent gave the work and no user does; nothing when the agent just answered there, or
+     * handed in its work and adds nothing.
      *
      * @param  string  $inboxId
      * @param  TerminalChat  $chat
-     * @param  string  $closingWords
+     * @param  Option<string>  $closingWords
      * @param  bool  $hasJustAnswered
      * @return list<string>
      */
-    private function textsIn(string $inboxId, TerminalChat $chat, string $closingWords, bool $hasJustAnswered): array
+    private function textsIn(string $inboxId, TerminalChat $chat, Option $closingWords, bool $hasJustAnswered): array
     {
         if (! $this->outsiders->isIn($inboxId)) {
             // What an agent says on its way to a report is of its own work, not a second answer to who gave it.
-            if (Option::fromValue($closingWords)->isEmpty() && $this->hasHandedInWork($inboxId)) {
+            if ($closingWords->isEmpty() && $this->hasHandedInWork($inboxId)) {
                 return [];
             }
 
-            return $this->textsOf($chat, $closingWords, $hasJustAnswered);
+            return $this->textsOf($chat, $closingWords, $hasJustAnswered, $this->isReportOnly($inboxId));
         }
 
         if ($hasJustAnswered) {
             return [];
         }
 
-        return [...Option::fromValue($closingWords)];
+        return [...$closingWords];
     }
 
     /**
-     * Whether the agent waits for a command in work another agent gave it there, where no user reads along: then its words
-     * answer nothing and are no report, as the end of that command puts it back to work.
+     * Whether another agent gave the work of the inbox and no user reads along, so what the agent wrote on the way is
+     * for nobody there.
      */
-    private function isWaitingIn(string $inboxId): bool
+    private function isReportOnly(string $inboxId): bool
     {
         return $this->assignments->standingWorkOf($inboxId, $this->actorId)->isDefined()
-            && $this->userChats->userIn($inboxId)->isEmpty()
-            && $this->answered->answeredBy($inboxId, $this->actorId)->isEmpty();
+            && $this->userChats->userIn($inboxId)->isEmpty();
+    }
+
+    /**
+     * Whether the text holds a reply command, which sends it where it says.
+     */
+    private function isTagged(string $text): bool
+    {
+        return $this->replies->textOf($text)->replies !== [];
     }
 
     /**
@@ -467,38 +516,49 @@ final class ClosingWordsState extends ActorState
      * in the chat meanwhile, is left out, and so is a text another holds.
      *
      * @param  TerminalChat  $chat
-     * @param  string  $closingWords
+     * @param  Option<string>  $closingWords
      * @param  bool  $hasJustAnswered
+     * @param  bool  $isReportOnly  whether of the texts before the closing words only those with a reply command go out
      * @return list<string>
      */
-    private function textsOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): array
-    {
+    private function textsOf(
+        TerminalChat $chat,
+        Option $closingWords,
+        bool $hasJustAnswered,
+        bool $isReportOnly,
+    ): array {
         $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
         $texts = $this->withoutRepeated($chat, $shown);
+        $texts = $isReportOnly ? array_values(array_filter($texts, $this->isTagged(...))) : $texts;
 
-        $closing = $this->run->origin()
-            ->map($this->texts->unwrittenPartOf(?, $closingWords))
-            ->getOrElse($closingWords);
-
-        $ending = $hasJustAnswered ? '' : $closing;
-        $isLastTextCut = $texts !== [] && str_starts_with($ending, array_last($texts));
+        $closing = $closingWords->map($this->unwrittenPartOf(...));
+        $ending = $hasJustAnswered ? [] : [...$closing];
+        $isLastTextCut = $texts !== [] && array_any($ending, static fn (string $text): bool => str_starts_with($text, array_last($texts)));
 
         if ($isLastTextCut) {
             array_pop($texts);
         }
 
-        $lost = $this->lostWordsOf($chat, [...$shown, $closing]);
+        $lost = $this->lostWordsOf($chat, [...$shown, ...$closing]);
 
         if ($hasJustAnswered) {
-            $texts = array_diff($texts, [$closingWords]);
+            $texts = array_diff($texts, [...$closingWords]);
         }
 
         $filled = array_filter(
-            [...$lost, ...$texts, $ending],
-            static fn (string $text): bool => Option::fromValue($text)->isDefined(),
+            [...$lost, ...$texts, ...$ending],
+            fn (string $text): bool => Option::fromValue($text)->isDefined() && ! $this->important->isAlone($text),
         );
 
         return self::withoutRepeats(array_values($filled));
+    }
+
+    /**
+     * The part of the words that the run has not written yet.
+     */
+    private function unwrittenPartOf(string $words): string
+    {
+        return $this->run->origin()->map($this->texts->unwrittenPartOf(?, $words))->getOrElse($words);
     }
 
     /**
@@ -533,6 +593,26 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
+     * The message of the work the words answer: never one written after them, which the turn was not given.
+     *
+     * @param  string  $inboxId
+     * @param  Option<CarbonInterface>  $writtenAt
+     * @return Option<string>
+     */
+    private function workAnsweredIn(string $inboxId, Option $writtenAt = new None()): Option
+    {
+        $received = $this->answered->answeredBy($inboxId, $this->actorId);
+
+        foreach ($writtenAt as $time) {
+            return $received->flatMap(
+                fn (string $id): Option => $this->assignments->answeredAt($inboxId, $this->actorId, $id, $time),
+            );
+        }
+
+        return $received;
+    }
+
+    /**
      * The commands that write the texts in the inbox as the agent: the last is the reply, and each before it stands
      * where the agent wrote it. Those of a child agent are together its answer to what it received last of its parent,
      * unless it goes on.
@@ -549,7 +629,7 @@ final class ClosingWordsState extends ActorState
         bool $isTurnReply,
         Option $writtenAt = new None(),
     ): Generator {
-        $workId = $this->answered->answeredBy($inboxId, $this->actorId);
+        $workId = $this->workAnsweredIn($inboxId, $writtenAt);
         $repliesToMessageId = $workId->filter(static fn (): bool => $isTurnReply);
         $lines = $this->linesIn($texts, $workId);
         $reply = implode("\n\n", array_slice($texts, count($lines)));
@@ -658,5 +738,21 @@ final class ClosingWordsState extends ActorState
         foreach ($this->run->origin() as $origin) {
             $this->texts->close($origin, $this->writtenWords->getOrElse(''));
         }
+    }
+
+    /**
+     * The words that are new since the last ones.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $words
+     * @return Option<string>
+     */
+    private function closingWords(TerminalChat $chat, string $words): Option
+    {
+        if ($this->isNothingNew($chat, $words)) {
+            return new None();
+        }
+
+        return Option::fromValue($this->newPartOf($words));
     }
 }

@@ -41,7 +41,14 @@ final readonly class ExtensionAddsReader
             $moreLabel = trans_choice('core.pages.settings.extensions.adds_more', count($folded));
             $fewerLabel = __('core.pages.settings.extensions.adds_fewer');
 
-            $rows[] = new ExtensionAddsData($name, $what, count($names), $folded, $moreLabel, $fewerLabel);
+            $rows[] = ExtensionAddsData::from([
+                'name' => $name,
+                'what' => $what,
+                'count' => count($names),
+                'folded' => $folded,
+                'moreLabel' => $moreLabel,
+                'fewerLabel' => $fewerLabel,
+            ]);
         }
 
         return $rows;
@@ -136,11 +143,11 @@ final readonly class ExtensionAddsReader
     {
         $parts = array_map(static fn (string $tool): array => explode('_', $tool), $tools);
         $firsts = array_unique(array_column($parts, 0));
-        $isPrefixed = count($firsts) === 1 && array_all($parts, static fn (array $words): bool => count($words) > 2);
+        $isPrefixed = count($firsts) === 1 && array_all($parts, self::hasMoreThanTwo(...));
         $names = [];
 
         foreach ($parts as $words) {
-            $own = $isPrefixed ? array_slice($words, 1) : $words;
+            $own = self::ownWords($isPrefixed, $words);
             $verb = (string) array_pop($own);
 
             $names[] = self::sentenceOf(trim("{$verb} ".implode(' ', $own)));
@@ -159,7 +166,7 @@ final readonly class ExtensionAddsReader
     {
         $tables = self::tablesWithoutSequencesOf($facts);
         $parts = array_map(static fn (string $table): array => explode('_', $table), $tables);
-        $shared = count($parts) > 1 ? self::sharedPartsOf($parts) : self::keyPartsOf($facts, $tables);
+        $shared = self::sharedParts($parts, $facts, $tables);
 
         return array_map(static fn (array $words): string => self::nameAfter($words, $shared), $parts);
     }
@@ -186,10 +193,7 @@ final readonly class ExtensionAddsReader
      */
     private static function tablesWithoutSequencesOf(ExtensionFacts $facts): array
     {
-        $isSequence = static fn (string $name): bool => str_ends_with($name, '_seq')
-            && array_any($facts->tables, static fn (string $table): bool => str_starts_with($name, "{$table}_"));
-
-        return array_values(array_filter($facts->tables, static fn (string $name): bool => ! $isSequence($name)));
+        return array_values(array_filter($facts->tables, static fn (string $name): bool => ! self::isSequenceOf($name, $facts)));
     }
 
     /**
@@ -245,5 +249,61 @@ final readonly class ExtensionAddsReader
     private static function sentenceOf(string $name): string
     {
         return Str::ucfirst(Str::lower(Str::headline($name)));
+    }
+
+    /**
+     * The words without the prefix.
+     *
+     * @param  bool  $isPrefixed
+     * @param  list<string>  $words
+     * @return list<string>
+     */
+    private static function ownWords(bool $isPrefixed, array $words): array
+    {
+        if (! $isPrefixed) {
+            return $words;
+        }
+
+        return array_slice($words, 1);
+    }
+
+    /**
+     * The parts the tables share.
+     *
+     * @param  list<list<string>>  $parts
+     * @param  ExtensionFacts  $facts
+     * @param  list<string>  $tables
+     * @return int
+     */
+    private static function sharedParts(array $parts, ExtensionFacts $facts, array $tables): int
+    {
+        if (count($parts) > 1) {
+            return self::sharedPartsOf($parts);
+        }
+
+        return self::keyPartsOf($facts, $tables);
+    }
+
+    /**
+     * Whether the name is the sequence of one of the tables.
+     */
+    private static function isSequenceOf(string $name, ExtensionFacts $facts): bool
+    {
+        if (! str_ends_with($name, '_seq')) {
+            return false;
+        }
+
+        return array_any($facts->tables, static fn (string $table): bool => str_starts_with($name, "{$table}_"));
+    }
+
+    /**
+     * Whether there are more than two words.
+     *
+     * @param  list<string>  $words
+     * @return bool
+     */
+    private static function hasMoreThanTwo(array $words): bool
+    {
+        return count($words) > 2;
     }
 }

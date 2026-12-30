@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Projects\ComparablePath;
 use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Shell\Lines\Dto\CommandSegment;
 use App\Engine\Shell\Lines\Dto\ShellLine;
@@ -21,22 +22,29 @@ use Closure;
 final readonly class FolderReach
 {
     /**
-     * The first folders of a path on the user's own machine; an argument that starts elsewhere, such as a search
-     * pattern like /hooks/journal, is no path.
+     * The first folders of a path on the user's own machine, as they are compared; an argument that starts elsewhere,
+     * such as a search pattern like /hooks/journal, is no path.
      */
     private const array COMPUTER_ROOTS = [
-        'Users',
+        'users',
         'home',
         'private',
         'tmp',
         'var',
         'etc',
         'opt',
-        'Volumes',
+        'volumes',
         'usr',
-        'System',
-        'Library',
-        'Applications',
+        'system',
+        'library',
+        'applications',
+        'mnt',
+        'srv',
+        'root',
+        'media',
+        'data',
+        'run',
+        'proc',
     ];
 
     /**
@@ -157,10 +165,12 @@ final readonly class FolderReach
         }
 
         $resolved = LineVariableResolver::resolve($line);
+
         $isHandedOn = array_any(
             $resolved->segments,
             static fn (CommandSegment $segment): bool => $segment->programName()->select(self::HANDS_ON)->isDefined(),
         );
+
         $walked = [];
 
         foreach ($this->commandsOf($line) as [$words, $folder, $segment]) {
@@ -188,9 +198,23 @@ final readonly class FolderReach
             return [];
         }
 
-        $isAllowed = ! PrivatePathRule::holdsSignIns($path) && ($this->mayReach($path) || $isReadable($path));
+        if ($this->isAllowed($path, $isReadable)) {
+            return [];
+        }
 
-        return $isAllowed ? [] : [$name];
+        return [$name];
+    }
+
+    /**
+     * Whether the path holds no sign-ins and may be reached or read.
+     *
+     * @param  string  $path
+     * @param  Closure(string): bool  $isReadable
+     * @return bool
+     */
+    private function isAllowed(string $path, Closure $isReadable): bool
+    {
+        return ! PrivatePathRule::holdsSignIns($path) && ($this->mayReach($path) || $isReadable($path));
     }
 
     /**
@@ -210,9 +234,17 @@ final readonly class FolderReach
      */
     public function pathOf(string $file): string
     {
-        $isWhole = str_starts_with($file, '/') || $this->isFromHome($file);
+        $named = $this->isWhole($file) ? $file : "{$this->currentFolder}/{$file}";
 
-        return $this->wholeOf($isWhole ? $file : "{$this->currentFolder}/{$file}");
+        return $this->wholeOf($named);
+    }
+
+    /**
+     * Whether the file is named by a whole path, from the root or from home.
+     */
+    private function isWhole(string $file): bool
+    {
+        return str_starts_with($file, '/') || $this->isFromHome($file);
     }
 
     /**
@@ -263,6 +295,7 @@ final readonly class FolderReach
             }
 
             $inside = ScriptPath::from($words[$place + 1], new Some($folder));
+
             $commands[] = [array_slice($words, 0, $place + 2), $folder, $segment];
             $commands[] = [array_slice($words, $place + 2), $inside, $segment];
         }
@@ -288,6 +321,7 @@ final readonly class FolderReach
         foreach ($words as $word) {
             foreach ($this->pathIn($word, $folder, $runsOutside) as $path) {
                 $isNamed = true;
+
                 array_push($walked, ...$this->walkOf($word, $path, $isReadable));
             }
         }
@@ -344,7 +378,11 @@ final readonly class FolderReach
      */
     private function namesOf(string $word, string $path, Closure $isPrivate): array
     {
-        return $isPrivate($path) && ! $isPrivate($word) ? [$word, $path] : [$word];
+        if ($isPrivate($path) && ! $isPrivate($word)) {
+            return [$word, $path];
+        }
+
+        return [$word];
     }
 
     /**
@@ -361,11 +399,14 @@ final readonly class FolderReach
         $home = preg_quote($this->home(), '#');
         $user = preg_quote($this->user(), '#');
 
-        preg_match_all("#(?<![^\\s'\"=:;|&<>(])(?:~(?:{$user})?|{$home})/[^\\s'\"`;|&<>()$]+#", $source, $found);
+        $start = "(?<![^\\s'\"=:;|&<>(])(?<path>(?:~(?:{$user})?|{$home})/[^\\s'\"`;|&<>()$:]+)";
+
+        // Caseless with Unicode, so another spelling of the home folder is found too.
+        preg_match_all("#{$start}(?=(?<rest>:[^\\s'\"`;|&<>()$]*)?)#iu", $source, $found, PREG_SET_ORDER);
 
         $outside = [];
 
-        foreach ($found[0] as $word) {
+        foreach (self::writtenPaths($found) as $word) {
             $path = $this->wholeOf($word);
 
             if ($this->isClosed($path, $isReadable)) {
@@ -374,6 +415,29 @@ final readonly class FolderReach
         }
 
         return array_values(array_unique($outside));
+    }
+
+    /**
+     * The paths found in the text, each ended by a colon; one that goes up behind a colon counts whole too.
+     *
+     * @param  list<array<string, string>>  $found
+     * @return list<string>
+     */
+    private static function writtenPaths(array $found): array
+    {
+        $paths = [];
+
+        foreach ($found as $match) {
+            $rest = $match['rest'] ?? '';
+
+            $paths[] = $match['path'];
+
+            if (str_contains($rest, '/..')) {
+                $paths[] = $match['path'].$rest;
+            }
+        }
+
+        return $paths;
     }
 
     /**
@@ -444,19 +508,17 @@ final readonly class FolderReach
      */
     private function isOnMachine(string $path): bool
     {
-        if ($path === '/') {
-            return true;
-        }
-
         if (! str_starts_with($path, '/')) {
             return false;
         }
 
-        $steps = array_filter(explode('/', $path), static fn (string $step): bool => $step !== '' && $step !== '.');
-        $first = array_first($steps) ?? '';
-        $isHome = self::contains(strtolower($this->home()), strtolower(self::normalized($path)));
+        $whole = self::normalized($path);
+        $first = explode('/', $whole)[1];
+        // Steps up that end at the root reach it too.
+        $isRoot = $path === '/' || ($first === '' && str_contains($path, '..'));
+        $isHome = self::contains(ComparablePath::of($this->home()), ComparablePath::of($whole));
 
-        return in_array($first, self::COMPUTER_ROOTS, true) || $isHome;
+        return $isRoot || in_array(ComparablePath::folded($first), self::COMPUTER_ROOTS, true) || $isHome;
     }
 
     /**
@@ -499,9 +561,9 @@ final readonly class FolderReach
             return $this->withOwnHome(self::normalized($path));
         }
 
-        [$user, $inside] = array_pad(explode('/', substr($path, 1), 2), 2, '');
-        $isOwn = $user === '' || $user === $this->user();
-        $home = $isOwn ? $this->home() : dirname($this->home())."/{$user}";
+        [$user, $inside] = array_pad(explode('/', substr($path, 1), 2), 2, null);
+        $isOwn = Option::fromValue($user)->isEmpty() || $user === $this->user();
+        $home = $this->homeOf($isOwn, $user);
 
         return $this->withOwnHome(self::normalized("{$home}/{$inside}"));
     }
@@ -512,12 +574,14 @@ final readonly class FolderReach
     private function withOwnHome(string $path): string
     {
         $home = $this->home();
+        $parts = explode('/', $path);
+        $count = count(explode('/', $home));
 
-        if (! self::contains(strtolower($home), strtolower($path))) {
+        if (ComparablePath::of(implode('/', array_slice($parts, 0, $count))) !== ComparablePath::of($home)) {
             return $path;
         }
 
-        return $home.substr($path, strlen($home));
+        return implode('/', [$home, ...array_slice($parts, $count)]);
     }
 
     /**
@@ -577,5 +641,17 @@ final readonly class FolderReach
         }
 
         return '/'.implode('/', $kept);
+    }
+
+    /**
+     * The home folder of the user.
+     */
+    private function homeOf(bool $isOwn, string $user): string
+    {
+        if ($isOwn) {
+            return $this->home();
+        }
+
+        return dirname($this->home())."/{$user}";
     }
 }

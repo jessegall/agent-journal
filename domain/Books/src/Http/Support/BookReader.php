@@ -355,7 +355,9 @@ final readonly class BookReader
      */
     private static function isChanging(ReadingLinkData $page): bool
     {
-        return $page->mark->filterNot(static fn (ReadingMark $mark): bool => $mark->is(ReadingMark::Planned))->isDefined();
+        return $page->mark->filterNot(
+            static fn (ReadingMark $mark): bool => $mark->is(ReadingMark::Planned),
+        )->isDefined();
     }
 
     /**

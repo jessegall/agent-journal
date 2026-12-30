@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -38,6 +38,6 @@ final class ReportMachineWaitTest extends EngineTestCase
         $this->dispatch(new ReportMachineWaitCommand($work->id));
 
         $this->assertTrue($work->refresh()->wait_reported_at->isDefined());
-        $this->assertRaisedTimes(AgentNoticeHeld::class, 1);
+        $this->assertRaisedTimes(TerminalNewsReported::class, 1);
     }
 }

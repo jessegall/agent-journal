@@ -25,7 +25,9 @@ final readonly class RecordReceiverReader
      */
     public function all(): array
     {
-        return $this->withChatsFirst($this->offered(static fn (RecordReceiverSource $source): array => $source->receivers()));
+        return $this->withChatsFirst(
+            $this->offered(static fn (RecordReceiverSource $source): array => $source->receivers()),
+        );
     }
 
     /**

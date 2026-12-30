@@ -48,7 +48,7 @@ final readonly class GroupSliceTable
             ->select(['id', 'list_group'])
             ->whereColumn('laravel_row', '<=', 'list_size')
             ->orderBy('id')
-            ->lazy(QueryLimit::MOST_RECORDS)
+            ->lazy(QueryLimit::RECORD_LIMIT)
             ->pluck('list_group', 'id')
             ->map(static fn (int|string $group): int => (int) $group)
             ->all();

@@ -41,7 +41,9 @@ final class GraphqlDocument
      */
     public static function mutationsIn(string $text): Option
     {
-        return GraphqlTokenizer::tokensOf($text)->flatMap(static fn (array $tokens): Option => new self($tokens)->mutations());
+        return GraphqlTokenizer::tokensOf($text)->flatMap(
+            static fn (array $tokens): Option => new self($tokens)->mutations(),
+        );
     }
 
     /**

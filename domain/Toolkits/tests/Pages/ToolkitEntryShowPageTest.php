@@ -66,17 +66,21 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
     {
         foreach (range(1, 23) as $number) {
             $name = sprintf('Image %02d', $number);
+
             $this->createImage($name, ['web-development']);
         }
 
         $address = $this->addressOf('web-development');
+
         $show = fn () => $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.1.count', 23)
             ->has('reader.sections.1.lines', 21)
             ->where('reader.sections.1.lines.0.text', 'Image 01')
             ->where('reader.sections.1.lines.19.text', 'Image 20')
             ->where('reader.sections.1.lines.20.text', trans_choice('toolkits.reader.images_more', 3)));
+
         $queries = $this->queriesOn('toolkit_images', $show);
+
         $listed = array_filter(
             $queries,
             static fn (string $sql): bool => str_contains($sql, 'select "id", "name", "status"'),

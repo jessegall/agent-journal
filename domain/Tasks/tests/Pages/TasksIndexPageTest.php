@@ -65,6 +65,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_the_list_says_why_a_task_nobody_can_get_waits(): void
     {
         $this->actor();
+
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the plug', holder: 'anyone')));
 
         $this->get('/tasks')->assertInertia(function (AssertableInertia $page): void {
@@ -108,6 +109,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
         $events = $this->liveEventsOf('/tasks', 'landing');
+
         $logOf = static fn (TaskResource $task): string => ltrim(DataResolver::broadcastNameAt(
             TaskLogEvent::class,
             RecordReference::to(Task::class, $task->id),

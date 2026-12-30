@@ -81,7 +81,7 @@ final readonly class ChatPolicy
             return new Collection();
         }
 
-        $filters = $this->permissions->coversAll($viewer) ? InboxFilters::all() : InboxFilters::visibleTo($viewer);
+        $filters = $this->seenBy($viewer);
 
         return $this->inboxes->findMany($filters->withMembers()->only($chatIds));
     }
@@ -96,7 +96,7 @@ final readonly class ChatPolicy
         }
 
         $actor = $this->current->actor();
-        $filters = $this->permissions->coversAll($actor) ? InboxFilters::all() : InboxFilters::changeableBy($actor);
+        $filters = $this->changedBy($actor);
 
         return $this->inboxes->exists($filters->only($chatId));
     }
@@ -132,13 +132,13 @@ final readonly class ChatPolicy
      */
     public function writableAmong(array $chatIds): array
     {
-        $chatIds = array_values(array_filter($chatIds, self::hasId(...)));
+        $withId = array_values(array_filter($chatIds, self::hasId(...)));
 
-        if ($chatIds === []) {
+        if ($withId === []) {
             return [];
         }
 
-        $writable = $this->inboxes->findMany($this->writableTo($this->current->actor())->only($chatIds));
+        $writable = $this->inboxes->findMany($this->writableTo($this->current->actor())->only($withId));
 
         return array_keys($writable->all());
     }
@@ -148,7 +148,7 @@ final readonly class ChatPolicy
      */
     private function writableTo(Actor $viewer): InboxFilters
     {
-        return $this->permissions->coversAll($viewer) ? InboxFilters::all() : InboxFilters::writableBy($viewer);
+        return $this->writtenIn($viewer);
     }
 
     /**
@@ -157,5 +157,41 @@ final readonly class ChatPolicy
     private static function hasId(string $id): bool
     {
         return Option::fromValue(trim($id))->isDefined();
+    }
+
+    /**
+     * The chats the viewer sees.
+     */
+    private function seenBy(Actor $viewer): InboxFilters
+    {
+        if ($this->permissions->coversAll($viewer)) {
+            return InboxFilters::all();
+        }
+
+        return InboxFilters::visibleTo($viewer);
+    }
+
+    /**
+     * The chats the actor changes.
+     */
+    private function changedBy(Actor $actor): InboxFilters
+    {
+        if ($this->permissions->coversAll($actor)) {
+            return InboxFilters::all();
+        }
+
+        return InboxFilters::changeableBy($actor);
+    }
+
+    /**
+     * The chats the viewer writes in.
+     */
+    private function writtenIn(Actor $viewer): InboxFilters
+    {
+        if ($this->permissions->coversAll($viewer)) {
+            return InboxFilters::all();
+        }
+
+        return InboxFilters::writableBy($viewer);
     }
 }

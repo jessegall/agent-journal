@@ -14,11 +14,6 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class TerminalAgentData extends CommandData
 {
-    /**
-     * @param  string  $name
-     * @param  string  $model
-     * @param  string  $effort
-     */
     public function __construct(
         #[Trimmed]
         #[Filled, Max(120)]

@@ -40,9 +40,7 @@ final readonly class OpenTasksWaitingForAgent
             return;
         }
 
-        $actorIds = $event instanceof DriverRunEnded
-            ? [$event->actorId]
-            : $this->agents->findMany(AgentFilters::givenWorkIn($event->inboxId))->pluck('actorId')->values()->all();
+        $actorIds = $this->actorsOf($event);
 
         $awaited = $this->awaitedAmong($actorIds);
 
@@ -87,5 +85,20 @@ final readonly class OpenTasksWaitingForAgent
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * The actors the event is about.
+     *
+     * @param  DriverRunEnded|InboxArchived|InboxDeleted|InboxMemberRemoved  $event
+     * @return list<string>
+     */
+    private function actorsOf(DriverRunEnded|InboxArchived|InboxDeleted|InboxMemberRemoved $event): array
+    {
+        if ($event instanceof DriverRunEnded) {
+            return [$event->actorId];
+        }
+
+        return $this->agents->findMany(AgentFilters::givenWorkIn($event->inboxId))->pluck('actorId')->values()->all();
     }
 }

@@ -31,7 +31,7 @@ final readonly class ChatAgentUsageReader
      */
     public function usageOf(AgentContract $agent, Option $contextPercent = new None()): Option
     {
-        $percent = $contextPercent->isDefined() ? $contextPercent : $this->contextPercentOf($agent);
+        $percent = $this->percent($agent, $contextPercent);
         $context = $percent->map(UsageData::ofContext(...));
 
         $accountLimits = $this->accounts->accountOf($agent)->flatMap(
@@ -56,5 +56,21 @@ final readonly class ChatAgentUsageReader
     {
         return $this->runs->findFirst(DriverRunFilters::byActors($agent->actorId)->reportingContext())
             ->flatMap(static fn (DriverRunContract $run): Option => $run->contextPercent);
+    }
+
+    /**
+     * The context percentage given, or else the one the run reports.
+     *
+     * @param  AgentContract  $agent
+     * @param  Option<int>  $contextPercent
+     * @return Option<int>
+     */
+    private function percent(AgentContract $agent, Option $contextPercent = new None()): Option
+    {
+        if ($contextPercent->isDefined()) {
+            return $contextPercent;
+        }
+
+        return $this->contextPercentOf($agent);
     }
 }

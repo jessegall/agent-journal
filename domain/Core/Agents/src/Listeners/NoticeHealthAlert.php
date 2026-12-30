@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Listeners;
 
-use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Dto\MeasureState;
@@ -13,10 +13,9 @@ use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
-use Domain\Core\Agents\Dto\RecordNotice;
+use Domain\Core\Agents\Events\HealthAlertNoticed;
 use Domain\Core\Agents\Support\JournalDeveloperReader;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Lets the agents that work on the code of the journal know of an alert on its health, once for each alert, as what
@@ -27,7 +26,7 @@ final readonly class NoticeHealthAlert
     public function __construct(
         private HealthStateReader $states,
         private JournalDeveloperReader $developers,
-        private CommandBus $commands,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -47,14 +46,14 @@ final readonly class NoticeHealthAlert
     }
 
     /**
-     * Hands the line to every agent at work on the code of the journal that is in a chat with a user.
+     * Raises the alert for every agent at work on the code of the journal that is in a chat with a user.
      */
     private function notify(RecordReference $alert, string $line): void
     {
-        foreach ($this->developers->atWork() as $agent) {
-            $data = HoldAgentNoticeData::ofNotice(new RecordNotice($agent->actorId(), $alert, $line));
+        $actorIds = $this->developers->atWork()->map(static fn (Actor $agent): string => $agent->actorId())->values()->all();
 
-            $this->commands->dispatch(new StartWithNoticeCommand($agent->actorId(), $data));
+        if ($actorIds !== []) {
+            $this->events->dispatch(new HealthAlertNoticed($actorIds, $alert->toText(), $line));
         }
     }
 

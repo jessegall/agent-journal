@@ -19,6 +19,7 @@ use Domain\Notes\Commands\DeleteNote\DeleteNoteCommand;
 use Domain\Notes\Commands\MoveNotesOfProject\MoveNotesOfProjectCommand;
 use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
 use Domain\Notes\Commands\UpdateNote\UpdateNoteCommand;
+use Domain\Notes\Http\Extensions\NewNoteSpotlight;
 use Domain\Notes\Http\Menus\NoteTextMenuExtension;
 use Domain\Notes\Http\NoteCard;
 use Domain\Notes\Http\NotePanelItemSource;
@@ -62,6 +63,7 @@ use Override;
     ],
     pages: [NotesIndexPage::class, NoteShowPage::class, ChatNotesPage::class, ChatNotePage::class],
     extensions: [
+        NewNoteSpotlight::class,
         NoteCard::class,
         NoteOverviewSection::class,
         NotePanelItemSource::class,
@@ -127,6 +129,7 @@ final readonly class NotesDomain implements Domain
                 Icon::Note,
                 section: NavigationSection::Knowledge,
                 position: 25,
+                words: [__('notes.navigation.words')],
             ),
         );
     }

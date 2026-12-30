@@ -58,10 +58,30 @@ tools" and the list of tools before they approve the plugin.
 
 **`now`** is for what is done at once. The agent waits for it, at most 25 seconds.
 
-- `{input}` in the command becomes the path of a JSON file with the fields the agent gave.
+- The command names what it needs [in braces](#what-the-command-can-name), such as `{input}`.
 - The files of the plugin below `tools/` are there, in the folder the command starts in.
 - What the command prints is what the agent gets. Any exit code but 0 is a failure.
-- There is no network, no key and no project, except the files the agent names.
+- There is no network and no key, and of the project only what the command names.
+
+### What the command can name
+
+| The command holds | It becomes |
+|---|---|
+| `{input}` | the path of a JSON file with the fields the agent gave |
+| `{input.rule}` | the value of the field `rule`: the word is left out without it, and repeated for each item of a list |
+| `{files}` | a folder with [the files the agent names](#files-the-agent-names) |
+| `{copy}` | a folder with the copy of the project the calling agent works in, to read |
+| `{data}` | a folder the plugin keeps for this project, to write in, from one call to the next |
+| `{report}` | the report of the newest scan of the whole project, in that folder |
+| `{agent}` | the id of the calling agent |
+| `{agents}` | the ids of the agents at work in the project, with commas between them |
+| `{projectId}` | the id of the project |
+
+`{copy}` and `{report}` ask for the permission `project.read`. A copy that is on a user's machine is sent first: the agent
+is told so, and gets the answer when the tool ran. `{report}` is there once your
+[scanner wrote it](plugin-checkers.md#what-a-scanner-can-name).
+
+The command also has `JOURNAL_AGENT`, `JOURNAL_PROJECT` and `JOURNAL_AGENTS_AT_WORK` in its environment.
 
 ### Files the agent names
 
@@ -104,6 +124,66 @@ ask for the permission `project.read-named`.
 - The field `reach` says what the checker reads: `changes` or `project`. When the agent leaves it out, the `default` of
   that field in your manifest counts, and without one the whole project.
 - The agent gets the number of the check at once, and reads its findings with `plugin_checks_read`.
+
+## Profiles for your tools
+
+A plugin can bring up to three profiles, for agents that do its work. Each shows with the other profiles while the plugin
+is on in some project.
+
+```json
+{
+    "key": "words",
+    "version": "1.0.0",
+    "manifestVersion": 2,
+    "protocolVersion": 1,
+    "permissions": ["tools.run", "skills.publish", "profiles.publish"],
+    "files": ["tools/count.sh", "skills/words.md"],
+    "tools": [
+        {
+            "id": "count",
+            "title": "Count words",
+            "description": "Counts the words of a text. Use it before you shorten one.",
+            "input": {"type": "object", "properties": {}},
+            "runs": "now",
+            "command": ["sh", "tools/count.sh"]
+        }
+    ],
+    "profiles": [
+        {
+            "key": "editor",
+            "name": "Editor",
+            "description": "Shortens long texts.",
+            "skills": ["skills/words.md"],
+            "tools": ["count"],
+            "may": ["files.read", "files.edit"]
+        }
+    ]
+}
+```
+
+| Field | What it is |
+|---|---|
+| `key` | small letters, numbers and `-` |
+| `name` | at most 80 characters |
+| `description` | at most 100 characters |
+| `skills` | files of the plugin its agents read first |
+| `tools` | the `id` of each tool its agents have, at least one |
+| `may` | `files.read`, `files.edit` and `git.commit`; an agent with `git.commit` runs no other commands |
+
+## Settings of a project
+
+A manifest can name values a user chooses for each project, on the page of the plugin there. The journal checks and keeps
+them. It does not hand them to your commands.
+
+```json
+"settings": {
+    "level": {"type": "choice", "choices": ["low", "high"], "default": "high"},
+    "notes": {"type": "flag", "default": true}
+}
+```
+
+A `type` is `flag`, `text` (at most 200 characters), `number` (a whole one), `choice` or `paths` (at most 50 file
+patterns). Each has a `default`. A key is small letters, numbers and `_`.
 
 ## Good to know
 

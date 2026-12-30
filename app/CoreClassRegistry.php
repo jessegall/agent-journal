@@ -27,22 +27,23 @@ use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCo
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
+use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginWait\ShowAccountLoginWaitCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
-use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
-use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
-use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
-use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
 use App\Engine\Extensions\Commands\DeleteExtensionData\DeleteExtensionDataCommand;
+use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionFiles\HandOverExtensionFilesCommand;
-use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
+use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
+use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
+use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
 use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
-use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Jobs\ResumeExtensionChange;
+use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
@@ -111,8 +112,8 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Commands\RecordToolFailure\RecordToolFailureCommand;
-use App\Engine\Sessions\Commands\ReportRunModel\ReportRunModelCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
+use App\Engine\Sessions\Commands\ReportRunModel\ReportRunModelCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -131,12 +132,12 @@ use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
-use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
@@ -147,6 +148,7 @@ use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Overview\ProcessOverviewSection;
 use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
+use App\Engine\States\Commands\KeepGivenText\KeepGivenTextCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
@@ -154,6 +156,7 @@ use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
+use App\Engine\States\GivenTextState;
 use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\ToolLinesState;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
@@ -167,8 +170,8 @@ use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Engine\Updates\Commands\RestartDocker\RestartDockerCommand;
 use App\Http\Menus\CodeBlockMenu;
-use App\Http\Menus\HelpMenuExtension;
 use App\Http\Menus\ExtensionMenu;
+use App\Http\Menus\HelpMenuExtension;
 use App\Http\Menus\ListGroupMenu;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
@@ -278,7 +281,7 @@ use Laravel\Mcp\Server\Tool;
     ],
     commands: self::COMMANDS,
     tools: self::TOOLS,
-    states: [ToolLinesState::class],
+    states: [ToolLinesState::class, GivenTextState::class],
     pages: self::PAGES,
     extensions: [
         ...self::MENUS,
@@ -394,6 +397,7 @@ final class CoreClassRegistry
         RecordUsageLimitsCommand::class,
         StartAccountLoginCommand::class,
         ShowAccountLoginChallengeCommand::class,
+        ShowAccountLoginWaitCommand::class,
         FinishAccountLoginCommand::class,
         SubmitAccountLoginCodeCommand::class,
         CancelAccountLoginCommand::class,
@@ -462,6 +466,7 @@ final class CoreClassRegistry
         ListenHooksCommand::class,
         MarkToolCardsStaleCommand::class,
         RenewToolCardCommand::class,
+        KeepGivenTextCommand::class,
         ListenEventCommand::class,
         PushRootStatesCommand::class,
         RestoreRootStatesCommand::class,

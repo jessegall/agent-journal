@@ -27,7 +27,8 @@ const OPENABLE_ITEM_CLASS =
     "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 const PHONE_TABLE_CLASS = "@max-[760px]/table:block";
-const PHONE_ITEM_CLASS = "@max-[760px]/table:flex @max-[760px]/table:flex-wrap @max-[760px]/table:items-center @max-[760px]/table:py-1.5";
+const PHONE_ITEM_CLASS =
+    "@max-[760px]/table:flex @max-[760px]/table:flex-wrap @max-[760px]/table:items-center @max-[760px]/table:py-1.5";
 
 // ----------[ Computed ]----------
 

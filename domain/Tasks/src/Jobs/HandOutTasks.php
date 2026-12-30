@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
@@ -38,9 +39,7 @@ final readonly class HandOutTasks implements Job, ShouldQueue
      */
     public static function of(Task $task): self
     {
-        $asText = static fn (string $id): string => $id;
-
-        return new self($task->project_id->map($asText), $task->holder_actor_id->map($asText));
+        return new self($task->project_id->map(self::asText(...)), $task->holder_actor_id->map(self::asText(...)));
     }
 
     /**
@@ -77,7 +76,7 @@ final readonly class HandOutTasks implements Job, ShouldQueue
         $handOuts = [];
 
         $freeIds = $agents->findMany($filters->limit(self::AGENTS_LIMIT), $free);
-        $working = $this->projectId->isDefined() ? $projects->projectsOf($freeIds) : [];
+        $working = $this->workingProjects($projects, $freeIds);
 
         foreach (self::cheapestFirst($agents, $freeIds, $settings) as $actorId) {
             $isElsewhere = ! $this->projectId->isSameAs(Option::fromArraysValue($working, $actorId));
@@ -132,14 +131,44 @@ final readonly class HandOutTasks implements Job, ShouldQueue
             return $actorIds;
         }
 
-        $holderIds = Task::query()
-            ->heldByAnyOf($actorIds)
-            ->withStatuses(TaskStatus::Open)
-            ->holderIds()
-            ->toBase()
-            ->pluck('holder_actor_id')
-            ->all();
+        $holderIds = [];
 
-        return array_values(array_map(strval(...), $holderIds));
+        foreach (array_chunk($actorIds, QueryLimit::RECORD_LIMIT) as $part) {
+            $found = Task::query()
+                ->heldByAnyOf($part)
+                ->withStatuses(TaskStatus::Open)
+                ->holderIds()
+                ->toBase()
+                ->pluck('holder_actor_id')
+                ->all();
+
+            array_push($holderIds, ...array_map(strval(...), array_values($found)));
+        }
+
+        return $holderIds;
+    }
+
+    /**
+     * The projects the free agents work in.
+     *
+     * @param  WorkingProjectReader  $projects
+     * @param  list<string>  $freeIds
+     * @return array<string, string>
+     */
+    private function workingProjects(WorkingProjectReader $projects, array $freeIds): array
+    {
+        if (! $this->projectId->isDefined()) {
+            return [];
+        }
+
+        return $projects->projectsOf($freeIds);
+    }
+
+    /**
+     * The id as text.
+     */
+    private static function asText(string $id): string
+    {
+        return $id;
     }
 }

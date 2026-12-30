@@ -56,7 +56,11 @@ final readonly class AutomationApi implements Contracts\AutomationApi
         array $input,
         Limit $limit,
     ): AutomationContract {
-        $trigger = new CheckTriggerData($target, $command, $everyMinutes);
+        $trigger = CheckTriggerData::from([
+            'target' => $target,
+            'command' => $command,
+            'everyMinutes' => $everyMinutes,
+        ]);
 
         $action = ChosenActionData::from([
             'key' => $actionKey,

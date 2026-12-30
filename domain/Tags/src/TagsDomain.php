@@ -110,6 +110,7 @@ final readonly class TagsDomain implements Domain, SharedPropsProvider
                 Icon::Tag,
                 section: NavigationSection::Knowledge,
                 position: 27,
+                words: [__('tags.navigation.words')],
             ),
         );
     }

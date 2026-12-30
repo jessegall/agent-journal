@@ -171,7 +171,9 @@ function closeUnlessTyped(): void {
 }
 
 function pressOutside(event: PointerEvent): void {
-    if (cardKey.value === null || isPhone.value || card.value?.contains(event.target as Node)) return;
+    if (cardKey.value === null || isPhone.value) return;
+
+    if (card.value?.contains(event.target as Node)) return;
 
     closeUnlessTyped();
 }

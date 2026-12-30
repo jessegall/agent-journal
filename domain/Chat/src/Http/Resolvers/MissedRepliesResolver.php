@@ -39,7 +39,7 @@ final readonly class MissedRepliesResolver implements PageResolver
         foreach ($this->current->acting() as $viewer) {
             $filters = MessageFilters::inInbox($this->chat->recordId())
                 ->unreadBy($viewer)
-                ->replyingTo($viewer)
+                ->meantFor($viewer)
                 ->last(self::SHOWN_LIMIT);
 
             return array_values(MissedReplyData::collect($this->inboxes->findMessages($filters)->all()));

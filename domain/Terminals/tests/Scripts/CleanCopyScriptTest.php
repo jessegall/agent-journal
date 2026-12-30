@@ -50,13 +50,11 @@ final class CleanCopyScriptTest extends EngineTestCase
         find "$CLEAN_COPIES" "$HOME/copies" -name '*.lock' -o -name '*.clone' -o -name '.clone-*' 2> /dev/null
         SH;
 
+    #[TestWith(['never', 0])]
     #[TestWith(['clones', 2])]
     #[TestWith(['breaks', 2])]
-    #[TestWith(['never', 0])]
     public function test_copies_that_are_made_at_once_are_whole_and_apart_also_where_a_clone_fails(string $way, int $clean): void
     {
-        $result = $this->linesOf($way);
-
         $this->assertSame([
             'ada: work/ada, 1 changed, changed, whole',
             'bob: work/bob, 0 changed, one, whole',
@@ -64,7 +62,7 @@ final class CleanCopyScriptTest extends EngineTestCase
             'dee: two',
             'eve: 0 changed',
             "clean copies: {$clean}",
-        ], $result);
+        ], $this->linesOf($way));
     }
 
     #[TestWith(['occupied'])]
@@ -72,6 +70,7 @@ final class CleanCopyScriptTest extends EngineTestCase
     public function test_a_failed_clone_keeps_the_worktree_and_its_registration(string $failure): void
     {
         $folder = sys_get_temp_dir().'/clean-copy-'.Str::random(8);
+
         File::ensureDirectoryExists($folder);
 
         $script = <<<'SH'
@@ -100,7 +99,9 @@ final class CleanCopyScriptTest extends EngineTestCase
             [ ! -e "$HOME/copies/ada.clone" ] || exit 1
             [ "$(cat "$HOME/copies/ada/.git")" != "$(cat "$HOME/copies/bob/.git")" ] || exit 1
             SH;
+
         $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path(), $failure]);
+
         File::deleteDirectory($folder);
 
         $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
@@ -110,7 +111,9 @@ final class CleanCopyScriptTest extends EngineTestCase
     public function test_a_file_placed_during_cloning_is_not_overwritten(): void
     {
         $folder = sys_get_temp_dir().'/clean-copy-'.Str::random(8);
+
         File::ensureDirectoryExists($folder);
+
         $script = <<<'SH'
             export HOME="$1"
             mkdir -p "$HOME/project" "$HOME/copies" "$HOME/clean" && cd "$HOME/project" || exit 1
@@ -125,7 +128,9 @@ final class CleanCopyScriptTest extends EngineTestCase
             [ "$(git -C "$HOME/copies/ada" branch --show-current)" = work/ada ] || exit 1
             [ ! -e "$HOME/copies/ada.clone" ] || exit 1
             SH;
+
         $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
+
         File::deleteDirectory($folder);
 
         $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
@@ -135,6 +140,7 @@ final class CleanCopyScriptTest extends EngineTestCase
     /**
      * What the script prints, line by line.
      *
+     * @param  string  $way
      * @return list<string>
      */
     private function linesOf(string $way): array

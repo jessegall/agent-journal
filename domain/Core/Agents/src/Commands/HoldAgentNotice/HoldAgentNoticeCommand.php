@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Commands\HoldAgentNotice;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 
 /**
@@ -22,12 +21,4 @@ final readonly class HoldAgentNoticeCommand extends Command
         public string $actorId,
         public HoldAgentNoticeData $data,
     ) {}
-
-    /**
-     * Keeps the notice for the agent it is to.
-     */
-    public static function ofNotice(AgentNotice $notice): self
-    {
-        return new self($notice->actorId(), HoldAgentNoticeData::ofNotice($notice));
-    }
 }

@@ -53,17 +53,32 @@ final readonly class AgentStopAccess
      * Refuses unless the actor may stop each of the open runs, or, without one, may stop the agent's work.
      *
      * @param  Actor  $actor
-     * @param  string  $agentActorId
+     * @param  string  $actorId
      * @param  Collection<string, covariant DriverRunContract>  $open
      */
-    public function requireStop(Actor $actor, string $agentActorId, Collection $open): void
+    public function requireStop(Actor $actor, string $actorId, Collection $open): void
     {
-        $mayStop = $open->isEmpty()
-            ? $this->allowsActor($actor, $agentActorId)
-            : $open->every($this->allowsRun($actor, ?));
+        $mayStop = $this->mayStopAll($open, $actor, $actorId);
 
         if (! $mayStop) {
             throw AgentRefused::cannotStop();
         }
+    }
+
+    /**
+     * Whether the actor may stop every open run.
+     *
+     * @param  Collection<string, covariant DriverRunContract>  $open
+     * @param  Actor  $actor
+     * @param  string  $actorId
+     * @return bool
+     */
+    private function mayStopAll(Collection $open, Actor $actor, string $actorId): bool
+    {
+        if ($open->isEmpty()) {
+            return $this->allowsActor($actor, $actorId);
+        }
+
+        return $open->every($this->allowsRun($actor, ?));
     }
 }

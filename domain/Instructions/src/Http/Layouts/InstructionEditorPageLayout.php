@@ -95,7 +95,7 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function isLocked(): bool
     {
-        return $this->request->record()->status->is(InstructionStatus::Refused);
+        return $this->request->record()->isRefused();
     }
 
     #[Override]
@@ -128,9 +128,6 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
         return [UserInstructionEvent::class];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     final protected function actionReloadSignals(): array
     {

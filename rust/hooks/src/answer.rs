@@ -309,12 +309,13 @@ impl Sending<'_> {
             return Ok(Ok(reply));
         }
 
+        let unchecked = outside.as_ref().and_then(|outside| outside.unchecked);
         let refused_paths = match (reach, outside) {
             (Some(reach), Some(outside)) => Some(Self::refused_paths(run, reach, outside, output_owners).await?),
             (Some(_), None) => None,
             (None, _) => Some(Vec::new()),
         };
-        let findings = Findings { line: self.line.as_ref(), refused_paths: refused_paths.as_deref() };
+        let findings = Findings { line: self.line.as_ref(), refused_paths: refused_paths.as_deref(), unchecked };
         // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
         let response = match hook.event {
             Event::ToolFinished => Some(Response::default()),
@@ -377,6 +378,7 @@ impl Sending<'_> {
             has_private: outside.has_private,
             walked: outside.walked.clone(),
             outputs: Vec::new(),
+            unchecked: outside.unchecked,
         };
         reached.named.extend(foreign.iter().map(|(name, _)| name.clone()));
         if !reach.refuses(&reached) {
@@ -384,7 +386,8 @@ impl Sending<'_> {
         }
 
         let hook = &self.hook;
-        let findings = Findings { line: self.line.as_ref(), refused_paths: Some(&reached.named) };
+        let findings =
+            Findings { line: self.line.as_ref(), refused_paths: Some(&reached.named), unchecked: reached.unchecked };
         let Some(response) =
             card.response_to(&hook.tool, hook.event, findings).filter(|response| response.decision == Decision::Deny)
         else {
@@ -645,6 +648,14 @@ mod tests {
     use crate::hook::PARSES;
     use crate::test_support;
     use crate::test_support::agent::{Agent, php_answers, rule};
+
+    #[test]
+    fn the_card_of_another_run_judges_nothing() {
+        let run = super::Run { id: "run-2".to_owned(), actor_id: "agent".to_owned(), working_folder: None, card: None };
+
+        assert!(super::card_in(&json!({ "runId": "run-1", "frames": [] }), &run).is_none());
+        assert!(super::card_in(&json!({ "runId": "run-2", "frames": [] }), &run).is_some());
+    }
 
     #[ignore = "needs a Postgres"]
     #[laravel::test(app = test_support::at_postgres)]

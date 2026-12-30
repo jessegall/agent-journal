@@ -75,7 +75,10 @@ function draftOf(values: object = {}): AutomationDraftData {
 }
 
 async function draw(values: object = {}) {
-    const shown = mount(Draft, { props: { draft: draftOf(values), breadcrumbs: [] }, attachTo: document.body });
+    const shown = mount(Draft, {
+        props: { draft: draftOf(values), draftRuns: [], breadcrumbs: [] },
+        attachTo: document.body,
+    });
 
     await flushPromises();
 

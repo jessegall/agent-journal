@@ -4,7 +4,10 @@ import { h } from "vue";
 
 const posts: { data: unknown }[] = [];
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post: (_url: string, data: unknown) => posts.push({ data }) } }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
+    router: { post: (_url: string, data: unknown) => posts.push({ data }) },
+}));
 
 const { mountInProfile } = await import("../../testing/profileHost");
 const { default: ProfileNameList } = await import("./ProfileNameList.vue");

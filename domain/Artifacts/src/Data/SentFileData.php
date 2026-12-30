@@ -43,4 +43,17 @@ final class SentFileData extends CommandData
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
+
+    /**
+     * How many bytes of text it sends: of the whole file, and of the old and new words of its edits.
+     */
+    public function textBytes(): int
+    {
+        $edits = array_map(
+            static fn (TextEditData $edit): int => strlen($edit->old) + strlen($edit->new),
+            $this->edits->getOrElse([]),
+        );
+
+        return $this->text->map(strlen(...))->getOrElse(0) + array_sum($edits);
+    }
 }

@@ -6,13 +6,18 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\HookRoom;
+use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Messages\MessageRoom;
@@ -72,6 +77,23 @@ abstract class NewMessagesState extends ActorState
         return $this->numbers === [];
     }
 
+    // ----------[ Hooks ]----------
+
+    /**
+     * Gives the agent the messages with the tool it just finished.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine|OnDelivery>
+     */
+    #[Hook(HookType::ToolFinished)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        foreach ($this->written($call->room) as $written) {
+            yield new ContextLine(self::textAfter($this->toolHeading(), $written));
+            yield new OnDelivery(fn (): Generator => $this->handOver($written->versions));
+        }
+    }
+
     // ----------[ Events ]----------
 
     /**
@@ -105,6 +127,19 @@ abstract class NewMessagesState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What stands above the messages that come with a tool.
+     */
+    abstract protected function toolHeading(): string;
+
+    /**
+     * Lets go of the messages the agent was given with a tool and records what follows from that.
+     *
+     * @param  array<string, int>  $versions
+     * @return Generator<mixed, object>
+     */
+    abstract protected function handOver(array $versions): Generator;
 
     /**
      * Lets go of every message of the inbox when this state is about it.

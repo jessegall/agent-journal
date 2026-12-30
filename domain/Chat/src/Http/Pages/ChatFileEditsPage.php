@@ -39,7 +39,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     /**
      * The least time between two reads of the files while an agent edits one after the other.
      */
-    private const int PAUSE_MILLISECONDS = 1000;
+    private const int PAUSE_MILLISECOND_MINIMUM = 1000;
 
     #[Hidden, FromContainer(ChatFileEditsDataResolver::class)]
     public ChatFileEditsDataResolver $fileEdits;
@@ -53,7 +53,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[DataResolver(
         ChatFileEditsDataResolver::class,
         reloadSignals: [FileChangeEvent::class],
-        reloadPauseMilliseconds: new Some(self::PAUSE_MILLISECONDS),
+        reloadPauseMilliseconds: new Some(self::PAUSE_MILLISECOND_MINIMUM),
     )]
     public LiveProp|array $items;
 

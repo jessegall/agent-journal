@@ -28,7 +28,8 @@ final readonly class PluginUpdateFinder
     public function latestOf(StagePluginReleaseData $source, bool $allowsPreReleases): Option
     {
         if ($source->source->is(PluginSourceType::Shipped)) {
-            $label = $this->shipped->packageOf($source->location)->manifest->version;
+            $package = $this->shipped->packageOf($source->location);
+            $label = $package->manifest->version;
 
             return self::eligible($label, $allowsPreReleases)
                 ->map(static fn (PluginVersion $version): array => [$label, $version, $source]);

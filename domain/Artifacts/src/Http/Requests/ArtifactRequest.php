@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Http\Requests\OptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
@@ -95,7 +96,7 @@ class ArtifactRequest extends RecordRequest
      */
     public function namesScreen(): bool
     {
-        return $this->query('screen') !== null;
+        return OptionalInput::addressStringOf($this, 'screen')->isDefined();
     }
 
     /**
@@ -103,7 +104,7 @@ class ArtifactRequest extends RecordRequest
      */
     public function isOverview(): bool
     {
-        return $this->query('view') === 'screens';
+        return OptionalInput::addressStringOf($this, 'view')->select('screens')->isDefined();
     }
 
     /**

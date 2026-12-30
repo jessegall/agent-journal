@@ -44,9 +44,12 @@ final class PlansIndexPageTest extends EngineTestCase
         $newest = $this->plan();
 
         DB::enableQueryLog();
+
         DB::flushQueryLog();
+
         $response = $this->get('/plans');
         $queries = DB::getQueryLog();
+
         DB::disableQueryLog();
 
         $this->assertLessThanOrEqual(24, count($queries), implode("\n", array_column($queries, 'query')));

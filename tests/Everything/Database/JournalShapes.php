@@ -201,8 +201,12 @@ final readonly class JournalShapes
 
         foreach ($gone->chunk(500) as $ids) {
             $this->connection->table('tasks')->whereIn('project_id', $ids)->update(
-                ['project_id' => null, 'place' => 'outside'],
+                [
+                    'project_id' => null,
+                    'place' => 'outside',
+                ],
             );
+
             $this->connection->table('notes')->whereIn('project_id', $ids)->update(['project_id' => null]);
             $this->connection->table('projects')->whereIn('id', $ids)->delete();
         }

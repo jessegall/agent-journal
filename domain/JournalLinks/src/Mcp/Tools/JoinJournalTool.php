@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Mcp\Tools;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Attributes\SensitiveTool;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\JournalLinks\Data\JoinJournalData;
@@ -22,6 +23,7 @@ use Override;
  */
 #[SensitiveTool]
 #[Name('journal_links_join')]
+#[RequiresSkill('journal-links')]
 #[UseWords('journal-links.mcp.join.done')]
 #[Description('journal-links.mcp.join.description')]
 final class JoinJournalTool extends JournalTool

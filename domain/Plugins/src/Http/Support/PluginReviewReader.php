@@ -23,6 +23,7 @@ final readonly class PluginReviewReader
     public function read(PluginRelease $release): PluginReviewData
     {
         $preview = PluginReleasePreviewData::fromPluginReleaseResource($release->asResource());
+        $source = $preview->source;
 
         $approval = Option::when(
             $release->isStaged(),
@@ -35,8 +36,8 @@ final readonly class PluginReviewReader
         return PluginReviewData::from([
             'name' => $preview->name,
             'version' => $preview->version,
-            'source' => $preview->source->type->label(),
-            'place' => SourcePlace::of($preview->source->location),
+            'source' => $source->type->label(),
+            'place' => SourcePlace::of($source->location),
             'origin' => ReleaseContentsBuilder::originOf($release),
             'state' => StateLabelData::fromPluginReleaseStatus($preview->status),
             'contents' => ReleaseContentsBuilder::contentsOf($release),

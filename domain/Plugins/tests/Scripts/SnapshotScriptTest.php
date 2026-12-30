@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -71,7 +72,11 @@ final class SnapshotScriptTest extends EngineTestCase
         $this->git(['mv', 'renamed.php', 'moved.php']);
         $this->git(['rm', '-q', 'deleted.php']);
 
-        $lines = $this->capture(['REACH' => 'changes', 'PRIVATE_FILES' => '.env', 'MAX_FILE_BYTES' => '1024']);
+        $lines = $this->capture([
+            'REACH' => 'changes',
+            'PRIVATE_FILES' => '.env',
+            'MAX_FILE_BYTES' => '1024',
+        ]);
 
         $this->assertContains("change\tA \tstaged.php", $lines);
         $this->assertContains("change\t M\tedited.php", $lines);
@@ -94,10 +99,15 @@ final class SnapshotScriptTest extends EngineTestCase
     public function test_the_changes_count_from_where_the_branch_left_the_main_branch(): void
     {
         $this->git(['checkout', '-q', '-b', 'work']);
+
         $this->commit('edited.php', "one\ntwo");
+
         File::put("{$this->root}/checkout/untracked.php", 'untracked');
 
-        $lines = $this->capture(['REACH' => 'changes', 'MAIN_BRANCH' => 'main']);
+        $lines = $this->capture([
+            'REACH' => 'changes',
+            'MAIN_BRANCH' => 'main',
+        ]);
 
         $this->assertContains("reach\tchanges", $lines);
         $this->assertContains("change\tM \tedited.php", $lines);
@@ -112,11 +122,105 @@ final class SnapshotScriptTest extends EngineTestCase
 
         $this->commit('edited.php', 'two');
 
-        $since = $this->capture(['REACH' => 'changes', 'SINCE' => $checked]);
-        $unknown = $this->capture(['REACH' => 'changes', 'SINCE' => str_repeat('a', 40)]);
+        $since = $this->capture([
+            'REACH' => 'changes',
+            'SINCE' => $checked,
+        ]);
+
+        $unknown = $this->capture([
+            'REACH' => 'changes',
+            'SINCE' => str_repeat('a', 40),
+        ]);
 
         $this->assertContains("change\tM \tedited.php", $since);
         $this->assertSame([], preg_grep('/^change/', $unknown));
+    }
+
+    public function test_it_says_which_part_of_the_copy_is_done_and_only_when_asked(): void
+    {
+        $command = 'sh "$0" 3>&1 > "$REPORT"';
+
+        $settings = [
+            'FOLDER' => "{$this->root}/checkout",
+            'TARGET' => "{$this->root}/copy",
+            'REPORT' => "{$this->root}/report",
+        ];
+
+        $run = static fn (array $more): string => Process::env([...$settings, ...$more])
+            ->run(['sh', '-c', $command, base_path(self::SCRIPT)])
+            ->throw()
+            ->output();
+
+        $this->assertSame('', $run([]));
+
+        File::deleteDirectory("{$this->root}/copy");
+
+        $shares = array_map(intval(...), explode("\n", trim($run(['SAYS_SHARE' => 'yes']))));
+
+        $this->assertSame(80, end($shares));
+        $this->assertSame(array_values(array_unique($shares)), $shares);
+        $this->assertStringEndsWith("result\tcaptured\n", File::get("{$this->root}/report"));
+    }
+
+    #[TestWith([0])]
+    #[TestWith([3])]
+    #[TestWith([40])]
+    public function test_against_a_commit_only_the_files_that_differ_are_copied(int $changed): void
+    {
+        foreach (range(1, 5000) as $number) {
+            File::put("{$this->root}/checkout/file{$number}.php", 'one');
+        }
+
+        $this->git(['add', '-A']);
+        $this->git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'many']);
+
+        $head = trim($this->git(['rev-parse', 'HEAD'])->output());
+
+        foreach (range(1, $changed) as $number) {
+            if ($changed > 0) {
+                File::put("{$this->root}/checkout/file{$number}.php", 'two');
+            }
+        }
+
+        $lines = $this->capture(['AGAINST' => $head]);
+
+        $this->assertCount($changed, File::allFiles("{$this->root}/copy", true));
+        $this->assertCount($changed, preg_grep('/^file\t/', $lines));
+        $this->assertContains("result\tcaptured", $lines);
+    }
+
+    public function test_against_a_commit_what_is_gone_is_named_and_what_was_uncommitted_then_travels(): void
+    {
+        $head = trim($this->git(['rev-parse', 'HEAD'])->output());
+
+        File::delete("{$this->root}/checkout/deleted.php");
+
+        $lines = $this->capture([
+            'AGAINST' => $head,
+            'DIRTY' => "kept.php\nundone-and-gone.php",
+        ]);
+
+        $this->assertContains("removed\tdeleted.php", $lines);
+        $this->assertContains("removed\tundone-and-gone.php", $lines);
+        $this->assertSame('kept', File::get("{$this->root}/copy/kept.php"));
+        $this->assertCount(1, File::allFiles("{$this->root}/copy", true));
+    }
+
+    public function test_an_unknown_commit_copies_nothing(): void
+    {
+        $lines = $this->capture(['AGAINST' => str_repeat('a', 40)]);
+
+        $this->assertSame(["result\tunknown-base"], $lines);
+    }
+
+    public function test_a_whole_check_names_what_is_not_committed(): void
+    {
+        File::put("{$this->root}/checkout/edited.php", 'two');
+        File::put("{$this->root}/checkout/new.php", 'new');
+
+        $dirty = preg_grep('/^dirty\t/', $this->capture([]));
+
+        $this->assertEqualsCanonicalizing(["dirty\tedited.php", "dirty\tnew.php"], array_values($dirty));
     }
 
     public function test_a_check_of_the_whole_project_names_no_changes(): void
@@ -146,7 +250,10 @@ final class SnapshotScriptTest extends EngineTestCase
 
         $this->git(['worktree', 'add', '-q', "{$this->root}/worktree"]);
 
-        $this->assertContains($line, $this->capture([...$settings, 'FOLDER' => "{$this->root}/worktree"]));
+        $this->assertContains($line, $this->capture([
+            ...$settings,
+            'FOLDER' => "{$this->root}/worktree",
+        ]));
     }
 
     public function test_settings_that_are_private_or_lie_behind_a_link_do_not_go_along(): void
@@ -159,7 +266,10 @@ final class SnapshotScriptTest extends EngineTestCase
         File::link("{$this->root}/elsewhere", "{$this->root}/checkout/linked");
 
         foreach (['.env', '.git/config', 'linked/config.json'] as $file) {
-            $lines = $this->capture(['SETTINGS_FILE' => $file, 'PRIVATE_FILES' => '.env']);
+            $lines = $this->capture([
+                'SETTINGS_FILE' => $file,
+                'PRIVATE_FILES' => '.env',
+            ]);
 
             $this->assertSame([], preg_grep('/^config/', $lines));
         }
@@ -216,6 +326,7 @@ final class SnapshotScriptTest extends EngineTestCase
      * Runs Git in the checkout.
      *
      * @param  list<string>  $arguments
+     * @return ProcessResult
      */
     private function git(array $arguments): ProcessResult
     {

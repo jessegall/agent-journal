@@ -25,7 +25,7 @@ enum TaskPriority: int
     /**
      * The highest number a priority can have.
      */
-    public const int HIGHEST = 50;
+    public const int PRIORITY_MAX = 50;
 
     /**
      * The priority as users read it: the nearest one, and of two as near the lower.

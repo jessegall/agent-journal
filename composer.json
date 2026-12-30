@@ -114,6 +114,7 @@
             "Domain\\Core\\Agents\\Tests\\": "domain/Core/Agents/tests/",
             "Domain\\Core\\Inboxes\\Tests\\": "domain/Core/Inboxes/tests/",
             "Domain\\TestExtension\\": "tests/Fixtures/Packages/test-extension/src/",
+            "Domain\\TestExtension\\Tests\\": "tests/Fixtures/Packages/test-extension/tests/",
             "Acme\\TestLibrary\\": "tests/Fixtures/Packages/test-library/src/",
             "Acme\\TestLibrary\\Shelves\\": "tests/Fixtures/Packages/test-library/domain/Shelves/src/",
             "Acme\\TestLibrary\\Loans\\": "tests/Fixtures/Packages/test-library/domain/Loans/src/",
@@ -259,6 +260,10 @@
         "extension:check": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/extension.php check"
+        ],
+        "test:extension": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php tests/bin/extension.php test"
         ],
         "extension:generate": [
             "Composer\\Config::disableProcessTimeout",

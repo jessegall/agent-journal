@@ -22,12 +22,12 @@ final readonly class RecordPruner
     /**
      * How many records are deleted at once, so no table is held for long.
      */
-    private const int BATCH_SIZE = QueryLimit::MOST_RECORDS;
+    private const int BATCH_LIMIT = QueryLimit::RECORD_LIMIT;
 
     /**
      * How often records are deleted from one table in one run; the next run deletes the rest.
      */
-    private const int MOST_BATCHES = 40;
+    private const int BATCH_COUNT_LIMIT = 40;
 
     public function __construct(
         private Journal $journal,
@@ -55,9 +55,9 @@ final readonly class RecordPruner
      */
     private function prune(Prunable $model, int $kept): void
     {
-        $beyond = $model->prunable()->offset(max(1, $kept))->limit(self::BATCH_SIZE);
+        $beyond = $model->prunable()->offset(max(1, $kept))->limit(self::BATCH_LIMIT);
 
-        for ($batch = 0; $batch < self::MOST_BATCHES; $batch++) {
+        for ($batch = 0; $batch < self::BATCH_COUNT_LIMIT; $batch++) {
             $ids = (clone $beyond)->pluck('id')->values()->all();
 
             if ($ids === []) {

@@ -39,29 +39,11 @@ final readonly class KeptDriverDigest
             $start->driver,
             $lastingArguments,
             $start->workingFolder,
-            $this->environmentOf($start),
+            $start->environment->sortedEntriesWithout(DriverStartOptions::TOKEN_VARIABLE),
             $this->loginOf($start),
             $this->instructionsOf($start),
-            $this->updates->status()->installed->getOrElse(''),
+            $this->updates->installedByStatus(),
         ], JSON_THROW_ON_ERROR));
-    }
-
-    /**
-     * The environment without the token, which each turn has its own of.
-     *
-     * @param  DriverProcessOptions  $start
-     * @return list<string>
-     */
-    private function environmentOf(DriverProcessOptions $start): array
-    {
-        $entries = array_filter(
-            $start->environment->entries(),
-            static fn (string $entry): bool => ! str_starts_with($entry, DriverStartOptions::TOKEN_VARIABLE.'='),
-        );
-
-        sort($entries);
-
-        return $entries;
     }
 
     /**

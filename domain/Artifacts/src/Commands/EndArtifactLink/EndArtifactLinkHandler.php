@@ -39,11 +39,13 @@ final readonly class EndArtifactLinkHandler extends CommandHandler
         $ended = ArtifactLink::end($artifact->id, $command->generation, LinkEndReason::Ended);
 
         foreach ($shown->flatMap(static fn (ArtifactLink $link): Option => $link->release_id) as $releaseId) {
-            if ($ended) {
-                ArtifactRelease::query()->whereKey($releaseId)->delete();
-
-                yield new RemoveReleaseFolder($releaseId);
+            if (! $ended) {
+                continue;
             }
+
+            ArtifactRelease::query()->whereKey($releaseId)->delete();
+
+            yield new RemoveReleaseFolder($releaseId);
         }
 
         $now = ArtifactLink::findById($artifact->id);

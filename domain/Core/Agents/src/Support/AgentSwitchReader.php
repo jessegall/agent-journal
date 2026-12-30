@@ -46,7 +46,7 @@ final readonly class AgentSwitchReader implements Contracts\AgentSwitchReader
         }
 
         $starting = self::startingOf($agent, $isStarting, $lock);
-        $apart = $this->environment->isDevelopment() ? [self::journalErrorsOf($agent)] : [];
+        $apart = $this->apart($agent);
 
         return new Some(new AgentSwitchesData($starting, $whileStarting, $isStarting, $apart));
     }
@@ -78,6 +78,7 @@ final readonly class AgentSwitchReader implements Contracts\AgentSwitchReader
     /**
      * What keeps the agent from starting agents; none when only its switch decides.
      *
+     * @param  AgentContract  $agent
      * @return Option<string>
      */
     private function lockOf(AgentContract $agent): Option
@@ -121,5 +122,20 @@ final readonly class AgentSwitchReader implements Contracts\AgentSwitchReader
             'isSwitch' => true,
             'lockedBy' => $lock,
         ]);
+    }
+
+    /**
+     * The errors of the journal, shown in development only.
+     *
+     * @param  AgentContract  $agent
+     * @return list<ReaderSettingData>
+     */
+    private function apart(AgentContract $agent): array
+    {
+        if (! $this->environment->isDevelopment()) {
+            return [];
+        }
+
+        return [self::journalErrorsOf($agent)];
     }
 }

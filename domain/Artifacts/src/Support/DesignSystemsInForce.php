@@ -48,6 +48,7 @@ final readonly class DesignSystemsInForce
             }
 
             $asked[$pair] = true;
+
             $found = $this->held($choice, SystemSource::Named);
 
             if ($found->isDefined()) {
@@ -70,6 +71,93 @@ final readonly class DesignSystemsInForce
     }
 
     /**
+     * The named one as it counts for the project: as chosen there or for the journal, else as chosen anywhere.
+     *
+     * @param  string  $systemId
+     * @param  Option<string>  $projectKey
+     * @return Option<SystemInForce>
+     */
+    public function namedFor(string $systemId, Option $projectKey = new None()): Option
+    {
+        $counting = $this->forProject($projectKey)
+            ->filter(static fn (SystemInForce $found): bool => $found->system->id === $systemId);
+
+        if ($counting->isDefined()) {
+            return $counting;
+        }
+
+        return $this->named($systemId);
+    }
+
+    /**
+     * The named one as it counts for the project; refused for one nobody chose.
+     *
+     * @param  string  $systemId
+     * @param  Option<string>  $projectKey
+     * @return SystemInForce
+     */
+    public function requireNamedFor(string $systemId, Option $projectKey = new None()): SystemInForce
+    {
+        return $this->namedFor($systemId, $projectKey)->getOrThrow(ArtifactRefused::systemNotChosen());
+    }
+
+    /**
+     * Each choice that holds, with the key of the project it is for; none for the one of the journal.
+     *
+     * @return list<array{found: SystemInForce, project: Option<string>}>
+     */
+    public function chosen(): array
+    {
+        $chosen = [];
+        $held = [];
+
+        foreach (ArtifactSystemChoice::query()->inParts() as $choice) {
+            $project = $choice->projectKey();
+
+            if ($project->isDefined() && ! $this->areProjectsOn()) {
+                continue;
+            }
+
+            $source = $project->isDefined() ? SystemSource::Project : SystemSource::Journal;
+            // Who chose which version decides whether it holds, so each such choice is looked at once.
+            $pair = "{$choice->chosen_by}@{$choice->artifact_id}@{$choice->version}";
+
+            $held[$pair] ??= $this->held($choice, $source);
+
+            foreach ($held[$pair] as $found) {
+                $isApproved = $choice->hasApprovedRules();
+
+                $chosen[] = [
+                    'found' => new SystemInForce($found->system, $choice->version, $isApproved, $source),
+                    'project' => $project,
+                ];
+            }
+        }
+
+        $versions = array_map(static fn (array $choice): int => $choice['found']->version, $chosen);
+
+        array_multisort($versions, SORT_DESC, $chosen);
+
+        return $chosen;
+    }
+
+    /**
+     * The names of the projects by their keys; none when the journal has no projects.
+     *
+     * @return array<string, string>
+     */
+    public function projectNames(): array
+    {
+        $names = [];
+
+        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
+            $names += $source->names();
+        }
+
+        return $names;
+    }
+
+    /**
      * The one of the project, else that of the journal; none when neither holds.
      *
      * @param  Option<string>  $projectKey
@@ -83,7 +171,7 @@ final readonly class DesignSystemsInForce
             $scope = ArtifactSystemChoice::scopeOfProject($key);
 
             foreach (ArtifactSystemChoice::query()->inScope($scope)->get() as $choice) {
-                $found = $this->areProjectsOn() ? $this->held($choice, SystemSource::Project) : new None();
+                $found = $this->heldForProject($choice);
 
                 if ($found->isDefined()) {
                     return $found;
@@ -150,7 +238,7 @@ final readonly class DesignSystemsInForce
             $system = Artifact::query()->visibleTo($chooser)->forType(ArtifactType::System)
                 ->whereKey($choice->artifact_id)->first();
 
-            if ($system === null || $system->versionNumbered($choice->version)->isEmpty()) {
+            if ($system === null || $system->versions()->numbered($choice->version)->doesntExist()) {
                 break;
             }
 
@@ -172,5 +260,20 @@ final readonly class DesignSystemsInForce
     private function areProjectsOn(): bool
     {
         return $this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() !== [];
+    }
+
+    /**
+     * The system held for the project, when projects are on.
+     *
+     * @param  ArtifactSystemChoice  $choice
+     * @return Option<SystemInForce>
+     */
+    private function heldForProject(ArtifactSystemChoice $choice): Option
+    {
+        if (! $this->areProjectsOn()) {
+            return new None();
+        }
+
+        return $this->held($choice, SystemSource::Project);
     }
 }

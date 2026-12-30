@@ -13,14 +13,14 @@ use App\Engine\Options\Option;
 final class RaisedGroupCollector
 {
     /**
-     * @var array<string, true>
-     */
-    private array $names = [];
-
-    /**
      * @var Option<string>
      */
     public private(set) Option $actionId;
+
+    /**
+     * @var array<string, true>
+     */
+    private array $names = [];
 
     public function __construct()
     {

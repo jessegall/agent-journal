@@ -40,12 +40,24 @@ final readonly class Trimmed implements Cast, GetsCast
     #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): mixed
     {
-        $trimmed = is_string($value) ? trim($value) : $value;
+        $trimmed = $this->trimmed($value);
 
         if ($property->type->acceptsType(Option::class)) {
             return new OptionCast()->cast($property, $trimmed, $properties, $context);
         }
 
         return $trimmed;
+    }
+
+    /**
+     * The value without surrounding space when it is text.
+     */
+    private function trimmed(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        return trim($value);
     }
 }

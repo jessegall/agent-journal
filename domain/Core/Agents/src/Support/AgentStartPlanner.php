@@ -8,19 +8,19 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\AccountChooser;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentStartDriver;
 use Domain\Core\Agents\Data\NewAgentData;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Exceptions\AmbiguousAgentPlace;
 use Domain\Core\Agents\Models\Agent;
-use LogicException;
 
 /**
  * Finds the start driver of a place, and refuses what that decides when it is not what was chosen or allowed.
@@ -43,7 +43,7 @@ final readonly class AgentStartPlanner
         $accepting = array_filter($drivers, static fn (AgentStartDriver $driver): bool => $driver->accepts($place));
 
         if (count($accepting) > 1) {
-            throw new LogicException('Several start drivers accept the place '.$place::class.'.');
+            throw AmbiguousAgentPlace::of($place);
         }
 
         return array_first($accepting) ?? throw match (true) {
@@ -77,7 +77,10 @@ final readonly class AgentStartPlanner
         $choices = [$preferred, ...$otherwise];
 
         foreach ($this->accountAmong($driver, $request, $choices) as $account) {
-            $choice = array_find($choices, static fn (AgentChoice $one): bool => $one->driver->equals($account->provider));
+            $choice = array_find(
+                $choices,
+                static fn (AgentChoice $one): bool => $one->driver->equals($account->provider),
+            );
 
             return NewAgentData::new(
                 $choice->driver->key(),

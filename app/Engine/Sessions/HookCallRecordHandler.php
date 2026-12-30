@@ -18,11 +18,11 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Dto\ObservedHookCall;
-use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Shell\Contracts\ShellLineReader;
+use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Support\ProcessMentions;
@@ -136,9 +136,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
     {
         $command = $call->shellCall->map(static fn (ShellCall $shell): string => $shell->command);
 
-        return $changes->call->flatMap(fn (string $id): Option => $command
-            ->flatMap(fn (string $line): Option => GitMoveReader::read($this->lines, $line))
-            ->map(static fn (GitMoveType $type): GitMove => new GitMove($type, $id)));
+        return $changes->call->flatMap($this->moveOfCall(?, $command));
     }
 
     /**
@@ -154,5 +152,27 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
         $shellCall = $changes !== [] && $call->toolType === ToolType::Shell ? $call->toolUseId() : new None();
 
         return RecordFileChangesData::new($changes, $shellCall);
+    }
+
+    /**
+     * The Git move the command makes, noted for the call.
+     *
+     * @param  string  $id
+     * @param  Option<string>  $command
+     * @return Option<GitMove>
+     */
+    private function moveOfCall(string $id, Option $command = new None()): Option
+    {
+        return $command
+            ->flatMap(GitMoveReader::read($this->lines, ?))
+            ->map(self::moveFor(?, $id));
+    }
+
+    /**
+     * The move of the type made by the call.
+     */
+    private static function moveFor(GitMoveType $type, string $id): GitMove
+    {
+        return new GitMove($type, $id);
     }
 }

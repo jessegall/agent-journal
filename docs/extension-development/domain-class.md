@@ -23,7 +23,7 @@ You leave out what you do not have.
 | `models` | the records others can open or point to, by the name of their type | [Records and tables](records.md) |
 | `commands` | every command; the journal finds the handler beside it | [Commands and events](commands-and-events.md) |
 | `tools` | what agents can call | [Tools and instructions for agents](agents.md) |
-| `states` | what steers an agent; only the first of each tree | [Tools and instructions for agents](agents.md) |
+| `states` | what steers an agent | [Drive an agent with states](states.md) |
 | `pages` | pages with an address, and tabs beside pages of others | [Pages](pages.md) |
 | `extensions` | what you add to the parts of others: a menu item, a line in the overview, a job on a clock | [Work with other domains](other-domains.md) |
 | `disables` | what goes out of the journal while your domain runs | [Change what is there](change-the-journal.md) |
@@ -115,6 +115,8 @@ Name it with your package and the icon, such as `new ExtensionIcon('box-labels:l
 `acme/box-labels`, and bring one SVG as `resources/js/exports/icons/Label.vue`. The file `GoalFlag.vue` is the icon
 `goal-flag`. Build the page files again after you add one.
 
+**`resources/js/exports/icons/Label.vue`**
+
 ```vue
 <template>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -162,7 +164,8 @@ final readonly class WarehouseNavigation implements NavigationExtension
     public function arrange(Navigation $navigation): Navigation
     {
         return $navigation
-            ->withHeading('box-labels-warehouse', __('box_labels.navigation.warehouse'), ShelfRows::KEY, 'documents.index')
+            ->withHeading('box-labels-warehouse', __('box_labels.navigation.warehouse'), ShelfNavigationSource::KEY,
+                'documents.index')
             ->withGroup('box-labels-more', __('box_labels.navigation.more'), Icon::Layers, 'skills.index', 'plugins.index')
             ->startingWith('box-labels.index', 'tasks.index', 'box-labels-warehouse')
             ->hiding('toolkits.images.index');
@@ -198,7 +201,7 @@ contract of their own.
 The menu can show a row for each of your records, such as every shelf of a warehouse: its name, an icon, the page it opens
 and a number behind it. Write a class with `NavigationRowSource`, and name it in `extensions:` too:
 
-**`src/Http/ShelfRows.php`**
+**`src/Http/ShelfNavigationSource.php`**
 
 ```php
 <?php
@@ -210,7 +213,7 @@ namespace Domain\BoxLabels\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Engine\Domains\NavigationRow;
-use App\Engine\Options\Some;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use Domain\BoxLabels\Events\BoxLabelEvent;
@@ -221,7 +224,7 @@ use Override;
  * A row for each shelf of the viewer, with how many boxes stand on it.
  */
 #[ReloadSignal(BoxLabelEvent::class)]
-final readonly class ShelfRows implements NavigationRowSource
+final readonly class ShelfNavigationSource implements NavigationRowSource
 {
     public const string KEY = 'box-labels.shelves';
 
@@ -236,17 +239,15 @@ final readonly class ShelfRows implements NavigationRowSource
     {
         return Shelf::query()
             ->forActor($viewer)
-            ->withCount('boxes')
-            ->orderBy('name')
-            ->offset($offset)
-            ->limit(NavigationRow::LIMIT + 1)
+            ->listedByName()
+            ->window($offset, NavigationRow::LIMIT + 1)
             ->get()
             ->map(static fn (Shelf $shelf): NavigationRow => new NavigationRow(
                 $shelf->name,
                 Icon::Layers,
                 'box-labels.shelves.show',
                 ['shelf' => $shelf->id],
-                new Some($shelf->boxes_count),
+                Option::fromValue($shelf->boxes_count),
             ))
             ->values()
             ->all();
@@ -264,6 +265,13 @@ final readonly class ShelfRows implements NavigationRowSource
         return 'box-labels.shelves.index';
     }
 }
+```
+
+`Shelf` is a second record of your own, made as `BoxLabel` is. A query is filtered and ordered through scopes of the
+model, here these two:
+
+```php
+
 ```
 
 - **Give only what this user may see.** `$viewer` is who looks at the page.
@@ -304,7 +312,7 @@ final readonly class LoanRows implements NavigationRowAddition
     #[Override]
     public function key(): string
     {
-        return ShelfRows::KEY;
+        return ShelfNavigationSource::KEY;
     }
 
     #[Override]
@@ -328,7 +336,7 @@ A page of yours in the menu can show a number, such as how many boxes wait to be
 
 ```php
 #[ReloadSignal(BoxLabelEvent::class)]
-final readonly class WaitingBoxes implements NavigationCountSource
+final readonly class WaitingBoxCount implements NavigationCountSource
 {
     #[Override]
     public function routes(): array
@@ -339,7 +347,7 @@ final readonly class WaitingBoxes implements NavigationCountSource
     #[Override]
     public function countsFor(Actor $viewer): array
     {
-        $count = BoxLabel::query()->forActor($viewer)->waiting()->count();
+        $count = BoxLabel::query()->forActor($viewer)->withStatuses(BoxLabelStatus::Open)->count();
 
         return ['box-labels.index' => new NavigationCount($count, waitsOnViewer: true)];
     }
@@ -361,6 +369,9 @@ final readonly class WaitingBoxes implements NavigationCountSource
 Should some users not get a page? Write a class with `PageVisibility`, and name it in `extensions:`:
 
 ```php
+use Domain\BoxLabels\Events\MembershipEvent;
+use Domain\BoxLabels\Models\Membership;
+
 #[ReloadSignal(MembershipEvent::class)]
 final readonly class WarehouseVisibility implements PageVisibility
 {

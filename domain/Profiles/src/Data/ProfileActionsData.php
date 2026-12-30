@@ -54,7 +54,12 @@ final class ProfileActionsData extends RecordActionsData
         $actions = self::of([$preview, $duplicate, $agents]);
 
         if ($profile->isShipped()) {
-            $actions = $actions->withShippedActions($profile, $profile->id, self::shippedCommands(), self::partLabels());
+            $actions = $actions->withShippedActions(
+                $profile,
+                $profile->id,
+                self::shippedCommands(),
+                self::partLabels(),
+            );
         }
 
         if ($profile->isShipped() && $profile->isEssential()) {

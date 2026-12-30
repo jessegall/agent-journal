@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Mcp\Attributes\AlwaysLoaded;
-use App\Mcp\CommandTool;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -15,7 +14,7 @@ use Override;
 #[AlwaysLoaded]
 #[Name('memories_create')]
 #[Description('memory.mcp.tools.create.description')]
-final class CreateMemoryTool extends CommandTool
+final class CreateMemoryTool extends MemoryWriteTool
 {
     protected string $command = CreateMemoryCommand::class;
 

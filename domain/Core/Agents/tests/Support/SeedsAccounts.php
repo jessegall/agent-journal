@@ -41,6 +41,18 @@ trait SeedsAccounts
      */
     private function heldAccount(AccountProvider $provider, string $label): string
     {
+        $accountId = $this->ownAccount($provider, $label);
+
+        $this->dispatch(new ShareAccountCommand($accountId, isAllowed: true));
+
+        return $accountId;
+    }
+
+    /**
+     * An account of the provider that only the user who acts may use, by its id.
+     */
+    private function ownAccount(AccountProvider $provider, string $label): string
+    {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts')]);
 
         $this->current()->acting()->getOrCall($this->actor(...));
@@ -52,7 +64,6 @@ trait SeedsAccounts
 
         $this->dispatch(new FinishAccountLoginCommand($login->id, true));
         $this->dispatch(new UpdateAccountCommand($login->id, UpdateAccountData::new(label: $label)));
-        $this->dispatch(new ShareAccountCommand($login->id, isAllowed: true));
 
         return $login->id;
     }

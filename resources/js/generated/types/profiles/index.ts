@@ -101,6 +101,7 @@ readonly grants: Record<string, string[]>,
 readonly addresses: ProfileAddressData[],
 readonly canOpenAddresses: boolean,
 readonly onlyReads: boolean,
+readonly onlyCommits: boolean,
 };
 export type ProfileAccessPage = {
 reader: RecordReaderData,
@@ -444,6 +445,7 @@ readonly description: string | null,
 readonly brief: string,
 readonly briefHtml: string,
 readonly agentsLabel: string,
+readonly broughtBy: string | null,
 };
 export type ProfilesIndexPage = {
 results: ListResultsData,

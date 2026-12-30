@@ -295,10 +295,7 @@ final class PluginCheckState extends ActorState
      */
     private function reportedRun(): Option
     {
-        return $this->reportedRunId->flatMap(
-            fn (string $runId): Option => Plugin::findById($this->pluginId)
-                ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option()),
-        );
+        return $this->reportedRunId->flatMap($this->runOfPlugin(...));
     }
 
     /**
@@ -405,5 +402,28 @@ final class PluginCheckState extends ActorState
         }
 
         return CheckoutScope::Own;
+    }
+
+    /**
+     * The run of the plugin with the id, when both are still there.
+     *
+     * @param  string  $runId
+     * @return Option<PluginCheckRun>
+     */
+    private function runOfPlugin(string $runId): Option
+    {
+        return Plugin::findById($this->pluginId)->flatMap(self::runIn(?, $runId));
+    }
+
+    /**
+     * The check run of the plugin with the id.
+     *
+     * @param  Plugin  $plugin
+     * @param  string  $runId
+     * @return Option<PluginCheckRun>
+     */
+    private static function runIn(Plugin $plugin, string $runId): Option
+    {
+        return $plugin->checkRuns()->whereKey($runId)->option();
     }
 }

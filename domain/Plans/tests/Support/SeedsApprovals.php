@@ -41,9 +41,11 @@ trait SeedsApprovals
     {
         $this->user = $this->actor();
         $this->agent = $this->agentActor();
+
         $this->signedIn($this->user);
 
         $record = RecordReference::to(Plan::class, $this->written($this->agent)->id);
+
         $this->signedIn($this->user);
 
         return $record;
@@ -61,27 +63,47 @@ trait SeedsApprovals
         return $plan->refresh();
     }
 
+    /**
+     * @param  string  $taskId
+     * @return void
+     */
     private function startTask(string $taskId): void
     {
         $this->app['auth']->forgetGuards();
+
         $this->current()->actAs($this->agent);
+
         $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
     }
 
+    /**
+     * @param  Actor  $user
+     * @return void
+     */
     private function deleteUser(Actor $user): void
     {
         $this->actingOwner();
+
         $this->dispatch(new DeleteUserCommand($user->actorId()));
     }
 
+    /**
+     * @param  Actor  $user
+     * @return void
+     */
     private function signedIn(Actor $user): void
     {
         Assert::assertInstanceOf(User::class, $user);
 
         $this->actingAs($user);
+
         $this->current()->actAs($user);
     }
 
+    /**
+     * @param  RecordReference  $subject
+     * @return ApprovedAhead
+     */
     private function yesTo(RecordReference $subject): ApprovedAhead
     {
         return new ApprovedAhead($this->domain(PlansApi::class)->approveAhead($subject), $subject);
@@ -90,7 +112,7 @@ trait SeedsApprovals
     /**
      * A plan of the agent, written as a job of the journal writes it: with nobody signed in.
      */
-    private function written(Actor $agent, ?ApprovedAhead $ahead = null): PlanContract
+    private function written(Actor $agent, ApprovedAhead|null $ahead = null): PlanContract
     {
         $this->app['auth']->forgetGuards();
 
@@ -99,15 +121,22 @@ trait SeedsApprovals
             title: 'Ship it',
             brief: 'Release 6.',
             projectId: 'none',
-            phases: [new PlannedPhase('Build', 'It runs.', [
-                new PlannedTask('Wire it', 'Do it.'),
-                new PlannedTask('Ship it', 'Do it.'),
-            ])],
+            phases: [
+                new PlannedPhase('Build', 'It runs.', [
+                    new PlannedTask('Wire it', 'Do it.'),
+                    new PlannedTask('Ship it', 'Do it.'),
+                ]),
+            ],
             approval: PlanApproval::LeftToUser,
             ahead: Option::fromValue($ahead),
         );
     }
 
+    /**
+     * @param  string  $code
+     * @param  callable  $work
+     * @return void
+     */
     private function assertRefused(string $code, callable $work): void
     {
         try {

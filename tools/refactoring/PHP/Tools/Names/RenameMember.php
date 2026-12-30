@@ -27,6 +27,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
     /**
      * @param  list<list<string>>  $renames
      * @param  list<string>  $with
+     * @param  string  $root
      */
     public function __construct(
         private readonly array $renames,
@@ -177,7 +178,12 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'a method gets its calls through another method of its class, also one named without calling it; the method itself and one of the name on another class stay',
                         new RenameMember([
-                            ['method', 'Tests\\Fixtures\\RefactorTools\\RenameThrough\\Boat', 'hoist', 'rigging()->hoist'],
+                            [
+                                'method',
+                                'Tests\\Fixtures\\RefactorTools\\RenameThrough\\Boat',
+                                'hoist',
+                                'rigging()->hoist',
+                            ],
                         ], []),
                         [
                             'tests/Fixtures/RefactorTools/RenameThrough/Boat.php',

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Copies the files a check may read from the checkout FOLDER into the new folder TARGET, within PRIVATE_FILES, MAX_FILE_BYTES
 # and MAX_TOTAL_BYTES, and prints each change, file and file left out, then the result. With REACH=changes the changes count
-# from where the branch left MAIN_BRANCH, or on it from SINCE. A file that changes meanwhile empties the copy.
+# from where the branch left MAIN_BRANCH, or on it from SINCE. A file that changes meanwhile empties the copy. With
+# SAYS_SHARE=yes it prints on output 3 which part of the work is done, such as 40%.
 set -eu
 
 NEWLINE='
@@ -9,8 +10,12 @@ NEWLINE='
 
 CONFIG_BYTES_MOST=65536
 
+# The times the work goes over all files: to look at each, to copy, to hash the copy, to compare it, and to send it.
+ROUNDS=5
+
 main() {
     local folder=${FOLDER:?} target=${TARGET:?} before after
+    [ "${SAYS_SHARE:-}" = yes ] || exec 3> /dev/null
     mkdir -p "$target"
     cd "$folder"
     if ! git_plainly rev-parse --git-dir > /dev/null 2>&1; then
@@ -19,6 +24,10 @@ main() {
     fi
     WORK=$(mktemp -d "${TMPDIR:-/tmp}/listed.XXXXXX")
     trap 'rm -rf -- "$WORK"' EXIT
+    if [ -n "${AGAINST:-}" ] && ! git_plainly cat-file -e "$AGAINST^{commit}" 2> /dev/null; then
+        printf 'result\tunknown-base\n'
+        return 0
+    fi
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
     printf 'reach\t%s\n' "${REACH:-project}"
@@ -28,8 +37,13 @@ main() {
         print_changed_lines
     fi
     print_config
+    if [ -n "${AGAINST:-}" ]; then
+        print_removed
+    elif [ "${REACH:-project}" = project ]; then
+        print_dirty
+    fi
     copy_allowed "$target"
-    [ -z "${SETTINGS_FILE:-}" ] || copy_config "$target/$SETTINGS_FILE"
+    [ -z "${SETTINGS_FILE:-}" ] || [ -n "${AGAINST:-}" ] || copy_config "$target/$SETTINGS_FILE"
     after=$(state_of_checkout)
     if [ "$before" != "$after" ] || ! is_copy_current; then
         find "$target" -mindepth 1 -delete
@@ -186,31 +200,65 @@ print_lines() {
         done
 }
 
+# Every tracked and untracked path, or with AGAINST only those that differ from that commit and those of DIRTY.
 list_paths() {
+    if [ -n "${AGAINST:-}" ]; then
+        differing_paths
+        return 0
+    fi
     { git_plainly ls-files --cached; git_plainly ls-files --others --exclude-standard; } | sort -u
+}
+
+differing_paths() {
+    {
+        git_plainly diff --name-only --no-renames --no-ext-diff --no-textconv "$AGAINST"
+        git_plainly ls-files --others --exclude-standard
+        printf '%s\n' "${DIRTY:-}"
+    } | sed '/^$/d' | sort -u
+}
+
+# The paths that differ and are gone from the folder.
+print_removed() {
+    local path
+    differing_paths | while IFS= read -r path; do
+        [ -e "$path" ] || [ -L "$path" ] || is_private "$path" || printf 'removed\t%s\n' "$path"
+    done
+}
+
+# The paths that are not committed, which a later comparison with this commit would not name once they are undone.
+print_dirty() {
+    local path
+    git_plainly status --porcelain=v1 --no-renames --untracked-files=all | sed 's/^...//' | while IFS= read -r path; do
+        is_private "$path" || printf 'dirty\t%s\n' "$path"
+    done
 }
 
 # Copies each tracked or untracked file present in the folder, within the limits, and prints what it did. Each step takes
 # all files together, as a program started for each one takes minutes in a large project.
 copy_allowed() {
-    list_paths | print_readable > "$WORK/readable"
+    list_paths > "$WORK/listed"
+    TOTAL=$(wc -l < "$WORK/listed")
+    print_readable < "$WORK/listed" > "$WORK/readable"
     grep '^denied' "$WORK/readable" || :
     sed -n 's/^read	//p' "$WORK/readable" | measure_paths | leave_out_large > "$WORK/sized"
     grep '^denied' "$WORK/sized" || :
     sed -n 's/^copy	[0-9]*	//p' "$WORK/sized" > "$WORK/paths"
     [ -s "$WORK/paths" ] || return 0
+    TOTAL=$(wc -l < "$WORK/paths")
     COPYFILE_DISABLE=1 tar -cf "$WORK/copy.tar" -T "$WORK/paths"
-    tar -xpf "$WORK/copy.tar" -C "$1"
+    keep_counted 1 "$WORK/unpacked" tar -xpvf "$WORK/copy.tar" -C "$1"
     rm -f "$WORK/copy.tar"
-    (cd "$1" && hash_paths < "$WORK/paths") > "$WORK/hashes"
+    (cd "$1" && keep_counted 2 "$WORK/hashes" hash_paths < "$WORK/paths")
     print_copied
 }
 
 # Each path as "read", or as "denied" for a private one; a link, what lies behind one and a file that is gone say nothing.
 # A name with a backslash is left out too, as tar and shasum write it in a way of their own.
 print_readable() {
-    local path
+    local path count=0
     while IFS= read -r path; do
+        count=$((count + 1))
+        say_share 0 "$count"
         if is_private "$path"; then
             printf 'denied\tprivate\t%s\n' "$path"
         elif [ -f "$path" ] && ! is_linked "$path"; then
@@ -252,7 +300,34 @@ print_copied() {
 # Whether every copied file still has, in the folder, the bytes its copy has.
 is_copy_current() {
     [ -s "$WORK/paths" ] || return 0
-    hash_paths < "$WORK/paths" 2> /dev/null | cmp -s - "$WORK/hashes"
+    keep_counted 3 "$WORK/compared" hash_paths < "$WORK/paths" && cmp -s "$WORK/compared" "$WORK/hashes"
+}
+
+# Runs a command that prints a line for each file, keeps what it prints in a file and says how far it is; it fails when the
+# command does:
+#   keep_counted <rounds before it> <file> <command> <arguments>
+keep_counted() {
+    local round=$1 kept=$2
+    shift 2
+    rm -f "$WORK/failed"
+    { "$@" 2>&1 || : > "$WORK/failed"; } | tee "$kept" | follow_round "$round"
+    [ ! -e "$WORK/failed" ]
+}
+
+follow_round() {
+    local line count=0
+    while IFS= read -r line; do
+        count=$((count + 1))
+        say_share "$1" "$count"
+    done
+}
+
+# Prints which part of all rounds is done, each time it is a percent more: say_share <rounds before this one> <files of this one>
+say_share() {
+    local share=$(((100 * $1 + 100 * $2 / TOTAL) / ROUNDS))
+    [ "$share" -gt "${SHARE:-0}" ] || return 0
+    SHARE=$share
+    printf '%s%%\n' "$share" >&3
 }
 
 main "$@"

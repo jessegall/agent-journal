@@ -23,8 +23,12 @@ const connects = computed(() =>
     <div class="px-settings pt-5.5 pb-8" data-machine>
         <h2 class="m-0 truncate text-title font-medium">{{ name.name }}</h2>
         <MachineName :machine="name" />
-        <p v-if="presence.updateNotice" class="text-tone-warn">{{ presence.updateNotice }}</p>
-        <p v-if="presence.updateNotice" class="text-text-3">{{ translate("machines.frontend.status_advice") }}</p>
+        <template v-if="presence.updateNotice">
+            <p class="text-tone-warn">{{ presence.updateNotice }}</p>
+        </template>
+        <template v-if="presence.updateNotice">
+            <p class="text-text-3">{{ translate("machines.frontend.status_advice") }}</p>
+        </template>
         <MachineLines :lines="lines" :actions="connects" />
         <MachineRight
             :title="translate('machines.frontend.runs_processes')"
@@ -32,8 +36,12 @@ const connects = computed(() =>
             :status="presence.runsProcesses"
         >
             <template v-if="rights.runsProcesses.isOn">
-                <p v-if="allowed.allowed" class="text-text-3">{{ allowed.allowed }}</p>
-                <p v-if="allowed.walls" class="text-text-3">{{ allowed.walls }}</p>
+                <template v-if="allowed.allowed">
+                    <p class="text-text-3">{{ allowed.allowed }}</p>
+                </template>
+                <template v-if="allowed.walls">
+                    <p class="text-text-3">{{ allowed.walls }}</p>
+                </template>
                 <p class="text-text-3">{{ translate("machines.frontend.who") }}</p>
             </template>
         </MachineRight>

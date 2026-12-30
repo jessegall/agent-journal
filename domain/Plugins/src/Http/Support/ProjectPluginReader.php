@@ -72,7 +72,11 @@ final readonly class ProjectPluginReader
             'review' => $this->reviews->read($choice),
             'access' => Option::when(
                 $isOwner,
-                static fn (): ProjectPluginAccessFormData => ProjectPluginAccessFormData::of($choice, $project, $release),
+                static fn (): ProjectPluginAccessFormData => ProjectPluginAccessFormData::of(
+                    $choice,
+                    $project,
+                    $release,
+                ),
             ),
         ]);
     }

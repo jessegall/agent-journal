@@ -51,6 +51,8 @@ final class ProjectNameReader
     /**
      * @param  list<string>  $paths
      * @param  list<string>  $frontendRoots
+     * @param  string  $packageRoot
+     * @param  bool  $keepsCode
      * @return list<DeclaredName>
      */
     public static function projectNames(
@@ -58,13 +60,14 @@ final class ProjectNameReader
         array $frontendRoots = [],
         string $packageRoot = '',
         bool $keepsCode = false,
-    ): array
-    {
+    ): array {
         $root = $packageRoot === '' ? dirname(__DIR__, 3) : $packageRoot;
+
         $files = $packageRoot === '' ? self::projectFiles($paths) : array_map(
             fn (string $path): string => self::projectPath($path, $root),
             DomainFileReader::extensionFiles($root),
         );
+
         $skipsOldCode = ! array_any($paths, str_contains(?, self::DEPRECATED_FOLDER));
         $php = [];
         $frontend = [];
@@ -87,6 +90,7 @@ final class ProjectNameReader
         $phpScan = new PhpNamesValidator();
         $shellScan = new ShellNamesScan($root);
         $frontendScan = new FrontendNamesValidator();
+
         $roots = array_map(
             fn (string $path) => self::projectPath(realpath($path) ?: $path, $root),
             $frontendRoots ?: $paths,
@@ -118,13 +122,11 @@ final class ProjectNameReader
             ScanCache::forget();
         }
 
-
         array_push($names, ...ScanCache::findings($shellScan, $shell), ...self::fileNames($files));
 
         if (! $keepsCode) {
             ScanCache::forget();
         }
-
 
         return $names;
     }

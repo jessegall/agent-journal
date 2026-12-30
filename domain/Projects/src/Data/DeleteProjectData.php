@@ -30,8 +30,10 @@ final class DeleteProjectData extends CommandData
      * @param  string|Option<string>  $destination
      * @return static
      */
-    public static function new(string|Option $agreedDigest = new None(), string|Option $destination = new None()): static
-    {
+    public static function new(
+        string|Option $agreedDigest = new None(),
+        string|Option $destination = new None(),
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

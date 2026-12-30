@@ -15,6 +15,7 @@ use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Override;
 
 /**
@@ -68,10 +69,7 @@ final readonly class ProjectFilters extends ResourceFilters
      */
     public static function mountedBy(DriverRunContract $run): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->whereHas(
-            'checkouts',
-            static fn (Builder $checkouts): Builder => $checkouts->forRun($run),
-        ));
+        return self::all()->whereBounded(self::whereCheckoutOf(?, $run));
     }
 
     /**
@@ -89,9 +87,7 @@ final readonly class ProjectFilters extends ResourceFilters
     {
         $digest = ProjectLink::digestOf($key);
 
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query
-            ->with(Project::CONNECTION)
-            ->with(['link' => static fn ($link) => $link->where('key_digest', $digest)]));
+        return $this->loading(self::withLinkOf(?, $digest));
     }
 
     /**
@@ -175,5 +171,51 @@ final readonly class ProjectFilters extends ResourceFilters
     private static function selectFills(HasMany $operations): void
     {
         $operations->filling();
+    }
+
+    /**
+     * Narrows the projects to those with a checkout of the run.
+     *
+     * @param  ModelQuery<Project>  $query
+     * @param  DriverRunContract  $run
+     * @return ModelQuery<Project>
+     */
+    private static function whereCheckoutOf(ModelQuery $query, DriverRunContract $run): ModelQuery
+    {
+        return $query->whereHas('checkouts', self::ofRun(?, $run));
+    }
+
+    /**
+     * Narrows the checkouts to those of the run.
+     *
+     * @param  Builder<ProjectCheckout>  $checkouts
+     * @param  DriverRunContract  $run
+     */
+    private static function ofRun(Builder $checkouts, DriverRunContract $run): void
+    {
+        $checkouts->forRun($run);
+    }
+
+    /**
+     * Loads the connection of each project and the link with the digest.
+     *
+     * @param  ModelQuery<Project>  $query
+     * @param  string  $digest
+     * @return ModelQuery<Project>
+     */
+    private static function withLinkOf(ModelQuery $query, string $digest): ModelQuery
+    {
+        return $query->with(Project::CONNECTION)->with(['link' => self::ofDigest(?, $digest)]);
+    }
+
+    /**
+     * Narrows the link to the one of the digest.
+     *
+     * @param  Relation<ProjectLink, Project, mixed>  $link
+     * @param  string  $digest
+     */
+    private static function ofDigest(Relation $link, string $digest): void
+    {
+        $link->where('key_digest', $digest);
     }
 }

@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" } }));
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props: {} }), Link: { template: "<a><slot /></a>" } }));
 
 const { default: QuietLine } = await import("./QuietLine.vue");
 

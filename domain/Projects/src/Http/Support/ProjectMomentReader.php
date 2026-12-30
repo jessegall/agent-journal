@@ -36,9 +36,9 @@ final readonly class ProjectMomentReader
 
         return [
             ...$project->recentTransfers->map(self::transferMomentOf(...)),
-            ...$project->recentCopies->map(static fn (ProjectCheckout $copy): ProjectMomentData => self::copyMomentOf(
-                $copy,
-                $names[$copy->actor_id],
+            ...$project->recentCopies->map(static fn (ProjectCheckout $copy): ProjectMomentData => ProjectMomentData::at(
+                $copy->created_at,
+                $copy->momentText($names[$copy->actor_id]),
             )),
             ...$project->recentBackups->map(self::backupMomentOf(...)),
             ...$project->recentMoves->map(self::moveMomentOf(...)),
@@ -80,21 +80,6 @@ final readonly class ProjectMomentReader
         };
 
         return ProjectMomentData::at($transfer->updated_at, trans_choice($key, $transfer->countChosen()));
-    }
-
-    /**
-     * A separate copy an agent got, with its branch.
-     */
-    private static function copyMomentOf(ProjectCheckout $copy, string $name): ProjectMomentData
-    {
-        $text = $copy->branch
-            ->map(static fn (string $branch): string => __('projects.page.moments.copy_on_branch', [
-                'name' => $name,
-                'branch' => $branch,
-            ]))
-            ->getOrCall(static fn (): string => __('projects.page.moments.copy', ['name' => $name]));
-
-        return ProjectMomentData::at($copy->created_at, $text);
     }
 
     /**

@@ -108,4 +108,13 @@ abstract class SecretsPageLayout extends ListPageLayout
     {
         return __('secrets.landing.way_line');
     }
+
+    /**
+     * Its landing page holds no count and no record, so nothing that happens changes it.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

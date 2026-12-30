@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Tasks;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\TaskFilters;
@@ -43,6 +45,26 @@ interface TasksApi extends ResourceApi
      * Gives a task to the named actor or to anyone.
      */
     public function assign(string $taskId, string $holderActorId): void;
+
+    /**
+     * Changes the words and the priority of a task that are given; the rest stays.
+     *
+     * @param  string  $taskId
+     * @param  Option<string>  $title
+     * @param  Option<string>  $brief
+     * @param  Option<int>  $priority
+     */
+    public function change(
+        string $taskId,
+        Option $title = new None(),
+        Option $brief = new None(),
+        Option $priority = new None(),
+    ): void;
+
+    /**
+     * Cancels a task, with the reason as its outcome.
+     */
+    public function cancel(string $taskId, string $reason): void;
 
     /**
      * Hands free agents their next tasks, after something of another domain made tasks ready.

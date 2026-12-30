@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Models;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
@@ -12,6 +13,7 @@ use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Resources\ArtifactScreenResource;
+use Domain\Artifacts\Still\LeftOutNote;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,6 +59,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('artifact_screens')]
+#[RawData('the decoded JSON of the column, read here alone', 'left_out')]
 final class ArtifactScreen extends RootModel
 {
     /**
@@ -264,6 +267,16 @@ final class ArtifactScreen extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * What the screen does not show of what it was given; empty before it was made.
+     *
+     * @return list<LeftOutNote>
+     */
+    public function leftOutNotes(): array
+    {
+        return array_values(array_map(LeftOutNote::stored(...), $this->left_out['notes'] ?? []));
+    }
+
+    /**
      * Whether the screen waits to be made or is being made.
      */
     public function isWaiting(): bool
@@ -319,7 +332,7 @@ final class ArtifactScreen extends RootModel
             $parts['writer'] = substr($rules, 0, self::MADE_LENGTH);
         }
 
-        return $parts === [] ? '' : '?'.http_build_query($parts);
+        return $this->queryOf($parts);
     }
 
     /**
@@ -420,5 +433,20 @@ final class ArtifactScreen extends RootModel
     {
         $query->whereIn('source_digest', $sources)->where('rules', $rules)
             ->whereIn('state', [ScreenState::Shown, ScreenState::NotShown]);
+    }
+
+    /**
+     * The query part of the address.
+     *
+     * @param  array<string, mixed>  $parts
+     * @return string
+     */
+    private function queryOf(array $parts): string
+    {
+        if ($parts === []) {
+            return '';
+        }
+
+        return '?'.http_build_query($parts);
     }
 }

@@ -38,6 +38,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->folder = sys_get_temp_dir().'/dev-updater-'.Str::random(8);
 
         File::ensureDirectoryExists("{$this->folder}/storage/installation/requests");
+
         File::put("{$this->folder}/.installed-commit", self::INSTALLED."\n");
     }
 
@@ -144,34 +145,31 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertSame('install', $status['step']);
     }
 
-    public function test_a_checkout_of_its_own_moves_to_the_projects_newest_commit_and_not_to_what_is_not_committed(): void
+    public function test_a_checkout_of_its_own_without_a_folder_for_its_versions_is_refused_and_left_alone(): void
     {
         [$first, $newest] = $this->projectWithACheckout();
+        $checkout = "{$this->folder}/checkout";
+        $updates = "{$checkout}/storage/installation/reports";
 
-        File::put("{$this->folder}/project/app.txt", 'half done');
-        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
+        File::put(dirname($updates).'/requests/request', "yes\n");
 
-        $this->assertTrue($this->roundOfCheckout()->successful());
+        $run = $this->roundOfCheckout();
 
-        $this->assertNotSame($first, $newest);
-        $this->assertSame($newest, trim(File::get("{$this->folder}/checkout/.installed-commit")));
-        $this->assertSame('new', File::get("{$this->folder}/checkout/app.txt"));
-    }
+        $this->assertTrue($run->successful(), $run->errorOutput());
 
-    public function test_a_checkout_of_its_own_goes_back_when_the_migration_fails(): void
-    {
-        [$first, $newest] = $this->projectWithACheckout();
+        $status = File::get("{$updates}/status");
 
-        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
-
-        $this->assertTrue($this->roundOfCheckout(['MIGRATE_STATUS' => '1'])->successful());
-
-        $status = File::get("{$this->folder}/checkout/storage/installation/reports/status");
-
-        $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
-        $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
         $this->assertStringContainsString("newest={$newest}", $status);
         $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('running=no', $status);
+        $this->assertStringContainsString('run-from.sh checkout', File::get("{$updates}/last.log"));
+        $this->assertFileDoesNotExist("{$checkout}/.update/requests/request");
+        $this->assertFileDoesNotExist("{$updates}/taken-request");
+        $this->assertFileDoesNotExist("{$updates}/development-release");
+        $this->assertSame($first, trim(File::get("{$checkout}/.installed-commit")));
+        $this->assertSame('old', File::get("{$checkout}/app.txt"));
+        $this->assertNotContains('artisan down', $this->callsOfCheckout());
+        $this->assertNotContains('artisan migrate --force', $this->callsOfCheckout());
     }
 
     public function test_a_checkout_with_releases_leaves_the_update_for_the_host(): void
@@ -179,6 +177,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         [$first, $newest] = $this->projectWithACheckout();
         $checkout = "{$this->folder}/checkout";
         $updates = "{$checkout}/storage/installation/reports";
+
         File::put(dirname($updates).'/requests/request', "yes\n");
 
         $run = $this->roundOfCheckout(['JOURNAL_RELEASES_FOLDER' => '/srv/journal/releases']);
@@ -192,52 +191,37 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertNotContains('artisan migrate --force', $this->callsOfCheckout());
     }
 
-    public function test_a_checkout_of_its_own_builds_the_page_files_before_requests_wait_and_serves_them_after(): void
+    public function test_a_checkout_of_its_own_with_nothing_newer_only_forgets_the_request(): void
     {
-        $this->projectWithACheckout();
-        $this->commitPageFilesScript('printf "page files $1\\n" >> php-calls');
+        [, $newest] = $this->projectWithACheckout();
+        $checkout = "{$this->folder}/checkout";
+        $updates = "{$checkout}/storage/installation/reports";
 
-        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
+        File::put("{$checkout}/.installed-commit", "{$newest}\n");
+        File::put(dirname($updates).'/requests/request', "yes\n");
 
-        $this->assertTrue($this->roundOfCheckout()->successful());
+        $run = $this->roundOfCheckout(['JOURNAL_RELEASES_FOLDER' => '/srv/journal/releases']);
 
-        $calls = File::lines("{$this->folder}/checkout/php-calls")
-            ->filter(static fn (string $call): bool => Str::startsWith($call, ['artisan ', 'page files ']))
-            ->reject('artisan journal:update-reported')
-            ->values()
-            ->all();
-
-        $this->assertSame([
-            'page files build',
-            'artisan down',
-            'artisan migrate --force',
-            'page files serve',
-            'artisan journal:hand-over',
-            'artisan up',
-            'artisan agent-images:build',
-        ], $calls);
+        $this->assertTrue($run->successful(), $run->errorOutput());
+        $this->assertStringNotContainsString('result=failed', File::get("{$updates}/status"));
+        $this->assertFileDoesNotExist("{$checkout}/.update/requests/request");
+        $this->assertFileDoesNotExist("{$updates}/taken-request");
+        $this->assertFileDoesNotExist("{$updates}/development-release");
+        $this->assertSame(['artisan journal:update-reported'], $this->callsOfCheckout());
     }
 
-    public function test_the_list_of_classes_waits_until_requests_go_on_but_forgets_deleted_classes_before(): void
+    public function test_the_list_of_classes_is_made_before_the_database_migrates(): void
     {
-        $this->projectWithACheckout();
-        $map = $this->updateWithoutGoneClass(composerJson: '{}');
-        $calls = $this->callsOfCheckout();
+        File::ensureDirectoryExists("{$this->folder}/bin");
+        File::put("{$this->folder}/bin/composer", "#!/bin/sh\nprintf 'composer %s\\n' \"\$*\" >> php-calls\n");
+        File::chmod("{$this->folder}/bin/composer", 0755);
+        File::put("{$this->folder}/storage/installation/requests/request", "yes\n");
 
-        $this->assertStringContainsString("'/app/Kept.php'", $map);
-        $this->assertStringNotContainsString("'/app/Gone.php'", $map);
-        $this->assertGreaterThan(
-            array_search('artisan up', $calls, strict: true),
-            array_search('composer dump-autoload --quiet', $calls, strict: true),
-        );
-    }
+        $path = "{$this->folder}/bin:".base_path('tests/Fixtures/Development/bin').':'.getenv('PATH');
 
-    public function test_a_new_namespace_has_the_list_of_classes_made_before_the_database_migrates(): void
-    {
-        $this->projectWithACheckout();
-        $this->updateWithoutGoneClass(composerJson: '{"autoload": {"psr-4": {"New\\\\": "new/"}}}');
+        $this->assertTrue($this->round(['PATH' => $path])->successful());
 
-        $calls = $this->callsOfCheckout();
+        $calls = $this->phpCalls();
 
         $this->assertLessThan(
             array_search('artisan migrate --force', $calls, strict: true),
@@ -247,9 +231,10 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_an_update_that_changes_the_image_of_the_app_names_the_command_that_builds_it(): void
     {
-        $this->projectWithACheckout();
+        $this->projectFiles();
 
         File::ensureDirectoryExists("{$this->folder}/project/.docker/app");
+
         File::put("{$this->folder}/project/.docker/app/requests.ini", 'max_input_time=3600');
 
         $this->commitOf("{$this->folder}/project", 'with a setting of PHP');
@@ -259,80 +244,29 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
     public function test_an_update_that_changes_only_code_names_no_command(): void
     {
-        $this->projectWithACheckout();
+        $this->projectFiles();
+        $this->commitOf("{$this->folder}/project", 'new');
 
         $this->assertStringNotContainsString('docker compose', $this->logOfUpdate());
-        $this->assertFileExists("{$this->folder}/checkout/storage/installation/reports/development-services");
+        $this->assertFileExists("{$this->folder}/project/storage/installation/reports/development-services");
     }
 
     public function test_an_update_that_adds_a_service_names_the_host_compose_command(): void
     {
-        [$before] = $this->projectWithACheckout();
+        $before = $this->projectFiles();
         $project = "{$this->folder}/project";
+
         File::put("{$project}/compose.yaml", "services:\n    copies:\n        image: journal-development\n");
+
         $after = $this->commitOf($project, 'with another worker');
 
         $log = $this->logOfUpdate();
 
         $this->assertStringContainsString('docker compose build app hooks && docker compose up -d', $log);
-        $request = File::get("{$this->folder}/checkout/storage/installation/reports/development-services");
+
+        $request = File::get("{$project}/storage/installation/reports/development-services");
+
         $this->assertSame("$before $after\n", $request);
-    }
-
-    public function test_page_files_that_do_not_build_leave_the_checkout_and_its_requests_alone(): void
-    {
-        [$first] = $this->projectWithACheckout();
-        $this->commitPageFilesScript('exit 1');
-
-        File::put("{$this->folder}/checkout/storage/installation/requests/request", "yes\n");
-
-        $this->assertTrue($this->roundOfCheckout()->successful());
-
-        $status = File::get("{$this->folder}/checkout/storage/installation/reports/status");
-
-        $this->assertStringContainsString('result=failed', $status);
-        $this->assertStringContainsString('step=build', $status);
-        $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
-        $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
-        $this->assertStringNotContainsString('artisan down', File::get("{$this->folder}/checkout/php-calls"));
-    }
-
-    /**
-     * Updates a checkout whose list holds a class the newest commit deletes, and gives that list as it is afterwards.
-     *
-     * @param  string  $composerJson  what the newest commit has in composer.json, where the checkout has {}
-     * @return string
-     */
-    private function updateWithoutGoneClass(string $composerJson): string
-    {
-        $project = "{$this->folder}/project";
-        $checkout = "{$this->folder}/checkout";
-        $map = "{$checkout}/vendor/composer/autoload_classmap.php";
-
-        File::ensureDirectoryExists("{$project}/app");
-        File::put("{$project}/composer.json", '{}');
-        File::put("{$project}/app/Gone.php", '<?php');
-
-        $before = $this->commitOf($project, 'with a class');
-
-        $this->git($checkout, 'fetch', '--quiet', $project, $before);
-        $this->git($checkout, 'checkout', '--quiet', '--detach', $before);
-
-        File::ensureDirectoryExists(dirname($map));
-        File::put($map, "    'Gone' => \$baseDir . '/app/Gone.php',\n    'Kept' => \$baseDir . '/app/Kept.php',\n");
-        File::delete("{$project}/app/Gone.php");
-        File::put("{$project}/composer.json", $composerJson);
-
-        $this->commitOf($project, 'without the class');
-
-        File::ensureDirectoryExists("{$this->folder}/bin");
-        File::put("{$this->folder}/bin/composer", "#!/bin/sh\nprintf 'composer %s\\n' \"\$*\" >> php-calls\n");
-        File::chmod("{$this->folder}/bin/composer", 0755);
-        File::put("{$checkout}/storage/installation/requests/request", "yes\n");
-
-        $this->assertTrue($this->roundOfCheckout()->successful());
-
-        return File::get($map);
     }
 
     /**
@@ -346,28 +280,42 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
     }
 
     /**
-     * Commits a script of the page files with the line to the project.
-     */
-    private function commitPageFilesScript(string $line): void
-    {
-        File::ensureDirectoryExists("{$this->folder}/project/.docker/dev");
-        File::put("{$this->folder}/project/.docker/dev/page-files.sh", "#!/bin/sh\n{$line}\n");
-
-        $this->commitOf("{$this->folder}/project", 'with page files');
-    }
-
-    /**
-     * Updates the checkout and gives what the update printed.
+     * Updates the journal that runs from the project's own files and gives what the update printed.
      */
     private function logOfUpdate(): string
     {
-        $updates = "{$this->folder}/checkout/storage/installation/reports";
+        $updates = "{$this->folder}/project/storage/installation/reports";
 
         File::put(dirname($updates).'/requests/request', "yes\n");
 
-        $this->assertTrue($this->roundOfCheckout(['UPDATER_RESTART_SECONDS' => '1'])->successful());
+        $run = $this->roundIn('project', [
+            'JOURNAL_PROJECT_REPOSITORY' => false,
+            'UPDATER_RESTART_SECONDS' => '1',
+        ]);
+
+        $this->assertTrue($run->successful(), $run->errorOutput());
 
         return File::get("{$updates}/last.log");
+    }
+
+    /**
+     * A project that runs the journal from its own files, started on its first commit, which this gives.
+     */
+    private function projectFiles(): string
+    {
+        $project = "{$this->folder}/project";
+
+        File::ensureDirectoryExists("{$project}/storage/installation/requests");
+
+        $this->git($project, 'init', '--quiet', '--initial-branch=version-6');
+
+        File::put("{$project}/.gitignore", "storage/\n.installed-commit\nphp-calls\n.update/\n");
+
+        $first = $this->commitOf($project, 'old');
+
+        File::put("{$project}/.installed-commit", "{$first}\n");
+
+        return $first;
     }
 
     /**
@@ -389,6 +337,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->git($this->folder, 'clone', '--quiet', $project, $checkout);
 
         File::ensureDirectoryExists("{$checkout}/storage/installation/requests");
+
         File::put("{$checkout}/.installed-commit", "{$first}\n");
 
         return [$first, $this->commitOf($project, 'new')];
@@ -416,12 +365,27 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
     }
 
     /**
-     * Runs one round of the updater in the checkout that follows the project, with the real Git and PHP standing in.
+     * Runs one round of the updater in the checkout that follows the project.
      *
      * @param  array<string, string>  $environment
      * @return ProcessResult
      */
     private function roundOfCheckout(array $environment = []): ProcessResult
+    {
+        return $this->roundIn('checkout', [
+            'JOURNAL_PROJECT_REPOSITORY' => "{$this->folder}/project/.git",
+            ...$environment,
+        ]);
+    }
+
+    /**
+     * Runs one round of the updater in the folder of that name, with the real Git and PHP standing in.
+     *
+     * @param  string  $name
+     * @param  array<string, string|false>  $environment
+     * @return ProcessResult
+     */
+    private function roundIn(string $name, array $environment): ProcessResult
     {
         $programs = "{$this->folder}/bin";
 
@@ -429,12 +393,14 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         File::copy(base_path('tests/Fixtures/Development/bin/php'), "{$programs}/php");
         File::chmod("{$programs}/php", 0755);
 
-        return Process::path("{$this->folder}/checkout")
+        return Process::path("{$this->folder}/{$name}")
             ->env([
                 'PATH' => $programs.':'.getenv('PATH'),
                 'UPDATER_ROUND' => 'once',
                 'UPDATER_BEAT_SECONDS' => '0.1',
-                'JOURNAL_PROJECT_REPOSITORY' => "{$this->folder}/project/.git",
+                'JOURNAL_BUNDLE' => base_path('resources/terminal'),
+                'JOURNAL_TEXTS' => false,
+                'JOURNAL_RELEASES_FOLDER' => false,
                 ...$environment,
             ])
             ->timeout(20)
@@ -458,6 +424,8 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
                 'UPDATER_ROUND' => 'once',
                 'UPDATER_BEAT_SECONDS' => '0.1',
                 'CHECKOUT_COMMIT' => self::CHECKOUT,
+                'JOURNAL_PROJECT_REPOSITORY' => false,
+                'JOURNAL_RELEASES_FOLDER' => false,
                 ...$environment,
             ])
             ->timeout(20)
@@ -476,6 +444,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
 
         foreach ($lines === false ? [] : $lines as $line) {
             [$name, $value] = explode('=', $line, 2);
+
             $status[$name] = $value;
         }
 

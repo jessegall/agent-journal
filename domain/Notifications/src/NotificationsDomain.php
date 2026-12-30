@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Notifications;
 
-use App\Engine\Extensions\Events\ExtensionInstallEnded;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Extensions\Events\ExtensionInstallEnded;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Automation\AutomationDomain;
-use Domain\Notifications\Listeners\NotifyOfEndedInstall;
 use Domain\Notifications\Automation\NoticeExamples;
 use Domain\Notifications\Automation\NotifyRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
@@ -24,6 +23,7 @@ use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
+use Domain\Notifications\Listeners\NotifyOfEndedInstall;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -118,6 +118,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
             section: NavigationSection::Main,
             position: 50,
             isInSidebar: false,
+            words: [__('notifications.navigation.words')],
         ));
     }
 

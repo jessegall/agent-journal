@@ -61,11 +61,19 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the messages that answer one of the actor.
+     * Keeps the messages the actor has to see for itself: what answers one of its own, and what its writer called important.
      */
-    public function replyingTo(Actor $actor): self
+    public function meantFor(Actor $actor): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->replyingTo($actor));
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->meantFor($actor));
+    }
+
+    /**
+     * Keeps the messages their writers called important.
+     */
+    public function calledImportant(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->calledImportant());
     }
 
     /**
@@ -129,6 +137,7 @@ final readonly class MessageFilters extends ResourceFilters
      *
      * @param  string  $inboxId
      * @param  list<string>  $actorIds
+     * @return self
      */
     public static function newestUnreadPerReader(string $inboxId, array $actorIds): self
     {

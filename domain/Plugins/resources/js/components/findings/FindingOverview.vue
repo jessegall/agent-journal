@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import type { FindingOverviewData, PluginRunPageData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
+import { incompleteCoverage } from "../../composables/findingCoverage";
 import { findingsHref, overviewHref, type FindingRun } from "../../composables/findingLinks";
 import FindingBars from "./FindingBars.vue";
 import FindingLocations from "./FindingLocations.vue";
@@ -30,11 +31,7 @@ const filter = computed(() => props.findings.filter);
 const hasChanges = computed(() => !props.isLast && props.findings.totals.new !== null);
 const unchecked = computed(() => (props.isLast ? [] : props.run.missedFolders));
 
-const coverage = computed(() => {
-    const report = props.isLast ? null : props.run.coverage;
-
-    return report !== null && report.missedFiles + report.skipped.length > 0 ? report : null;
-});
+const coverage = computed(() => incompleteCoverage(props.isLast ? null : props.run.coverage));
 
 // ----------[ Methods ]----------
 

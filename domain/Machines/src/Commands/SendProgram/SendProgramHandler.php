@@ -22,11 +22,10 @@ final readonly class SendProgramHandler extends CommandHandler
     /**
      * Sends nothing to a machine that is away, has no right Runs processes or is up to date.
      *
-     * @param  SendProgramCommand  $command
      * @param  Machine  $machine
      * @return Generator<int, SendProgram, mixed, null>
      */
-    public function handle(SendProgramCommand $command, Machine $machine): Generator
+    public function handle(Machine $machine): Generator
     {
         if ($this->download->isDueFor($machine)) {
             yield new SendProgram($machine->id);

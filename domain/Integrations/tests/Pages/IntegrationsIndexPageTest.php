@@ -95,6 +95,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $cards = $this->get(route('integrations.index'))->inertiaProps('landingCards');
+
         $offered = array_map(
             static fn (array $card): array => [$card['title'], $card['line'], $card['icon'], $card['action']['dialog']],
             $cards,
@@ -108,6 +109,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         ])->all() == $offered;
 
         $this->assertCount(6, $offered);
+
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
             AddIntegrationDialog::class,
         ), static fn (AssertableInertia $page) => $page->where('dialog.choice.layout.options', $isTheSame));

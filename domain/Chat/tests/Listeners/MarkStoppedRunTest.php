@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
+use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -41,6 +42,7 @@ final class MarkStoppedRunTest extends EngineTestCase
     public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $actorId = $this->user->actorId();
         $runId = $this->startChatRun($this->user, $this->chatId);
 
@@ -58,6 +60,7 @@ final class MarkStoppedRunTest extends EngineTestCase
     public function test_a_second_stop_of_the_same_run_draws_no_second_mark(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $actorId = $this->user->actorId();
         $runId = $this->startChatRun($this->user, $this->chatId);
         $events = $this->app->make(Dispatcher::class);
@@ -79,8 +82,9 @@ final class MarkStoppedRunTest extends EngineTestCase
     public function test_each_turn_of_a_terminal_that_is_stopped_draws_a_mark_of_its_own(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
-        $runId = $this->startChatRun($this->user, $this->chatId);
+
         $events = $this->app->make(Dispatcher::class);
+        $runId = $this->startChatRun($this->user, $this->chatId);
 
         foreach (['turn-1', 'turn-1', 'turn-2'] as $turnId) {
             $events->dispatch(
@@ -107,8 +111,11 @@ final class MarkStoppedRunTest extends EngineTestCase
     {
         $actorId = $this->user->actorId();
 
-        $this->app->make(Dispatcher::class)->dispatch(
-            new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"),
+        $stop = new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}");
+
+        $this->assertThrows(
+            fn (): mixed => $this->app->make(Dispatcher::class)->dispatch($stop),
+            ChatMarkRefused::class,
         );
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);

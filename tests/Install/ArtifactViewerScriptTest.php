@@ -26,8 +26,10 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         parent::setUp();
 
         $this->folder = sys_get_temp_dir().'/journal-viewer-'.bin2hex(random_bytes(4));
+
         File::ensureDirectoryExists("{$this->folder}/rust/artifact-viewer/src");
         File::ensureDirectoryExists("{$this->folder}/.docker/hooks");
+
         File::put("{$this->folder}/rust/artifact-viewer/Cargo.toml", "[package]\n");
         File::put("{$this->folder}/rust/artifact-viewer/src/main.rs", "fn main() {}\n");
         File::put("{$this->folder}/rust/Cargo.lock", "version = 3\n");
@@ -87,8 +89,8 @@ final class ArtifactViewerScriptTest extends EngineTestCase
     }
 
     #[TestWith(['', true])]
-    #[TestWith(["SESSION_DOMAIN=null\n", true])]
     #[TestWith(["SESSION_DOMAIN=\n", true])]
+    #[TestWith(["SESSION_DOMAIN=null\n", true])]
     #[TestWith(["SESSION_DOMAIN=.example.com\n", false])]
     public function test_only_a_cookie_of_the_journals_own_address_is_accepted(string $setting, bool $accepted): void
     {
@@ -97,6 +99,9 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         $this->assertSame($accepted, $this->shell('has_host_only_session')->successful());
     }
 
+    /**
+     * @return void
+     */
     private function prepare(): void
     {
         $result = $this->shell('prepare_viewer');
@@ -104,6 +109,9 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
     }
 
+    /**
+     * @return string
+     */
     private function buildNumber(): string
     {
         $this->prepare();
@@ -113,6 +121,10 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         return $matches[1];
     }
 
+    /**
+     * @param  string  $call
+     * @return ProcessResult
+     */
     private function shell(string $call): ProcessResult
     {
         $script = 'cd "$2"; for name in settings random artifact-viewer; do . "$1/scripts/lib/$name.sh"; done; '.$call;

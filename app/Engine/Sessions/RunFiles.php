@@ -144,8 +144,7 @@ final readonly class RunFiles
      */
     public function callPathKey(string $call, string $path): string
     {
-        $path = $this->pathInProject($path);
-        $parts = [$call, $path];
+        $parts = [$call, $this->pathInProject($path)];
         $identity = json_encode($parts, JSON_THROW_ON_ERROR);
 
         return hash('sha256', $identity);
@@ -198,7 +197,7 @@ final readonly class RunFiles
      */
     private function isInWorktree(DriverRunFileChange $change): bool
     {
-        return $this->run->hooks()->nativeOfWorktree($change->path)->isDefined();
+        return $this->run->isNativeWorktree($change->path);
     }
 
     /**

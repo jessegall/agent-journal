@@ -107,7 +107,7 @@ final readonly class MachineSignInReader
 
         return FoundSignInData::from([
             'line' => self::ownerLineOf($service, $found),
-            'answers' => self::filledInBy($found),
+            'answers' => Tunler::answersOf($found->username, $found->server),
             'use' => PageActionData::post(__('journal-links.machine.use'), $use),
         ]);
     }
@@ -124,26 +124,5 @@ final readonly class MachineSignInReader
         }
 
         return implode(' · ', $parts);
-    }
-
-    /**
-     * What the sign-in fills in, by the name of the field.
-     *
-     * @param  FoundSignIn  $found
-     * @return array<string, string>
-     */
-    private static function filledInBy(FoundSignIn $found): array
-    {
-        $answers = [];
-
-        foreach ($found->username as $username) {
-            $answers[Tunler::USERNAME] = $username;
-        }
-
-        foreach ($found->server as $server) {
-            $answers[Tunler::SERVER] = $server;
-        }
-
-        return $answers;
     }
 }

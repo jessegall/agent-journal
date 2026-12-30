@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use Domain\Chat\Jobs\NameChat;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -11,6 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
@@ -54,6 +56,43 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
         $this->inboxes()->send($this->chatId, self::MESSAGE);
 
         $this->assertSame('The export of invoices crashes when a…', $this->nameOf($this->chatId));
+    }
+
+    public function test_a_chat_is_named_on_the_account_of_its_own_user(): void
+    {
+        $owner = $this->actor();
+        $own = $this->ownAccount(new ClaudeAccountProvider(), 'Own');
+
+        $this->actor();
+
+        $this->ownAccount(new ClaudeAccountProvider(), 'Other');
+
+        $this->docker->output = File::get(base_path('tests/Recordings/Drivers/claude-disposable.json'));
+
+        $this->asActor($owner, function () use ($owner): void {
+            $chat = $this->openInbox(__('chat.unnamed'), [$owner]);
+
+            $this->inboxes()->send($chat->id, self::MESSAGE);
+        });
+
+        $this->assertCount(1, $this->docker->startedContainers);
+        $this->assertStringContainsString($own, $this->docker->startedContainers[0]->mounts[2]->source->get());
+    }
+
+    public function test_a_chat_whose_user_has_no_account_keeps_its_name_and_that_is_logged_once(): void
+    {
+        $this->ownAccount(new ClaudeAccountProvider(), 'Other');
+
+        $chatId = $this->chatNamed(__('chat.unnamed'));
+
+        Log::spy();
+
+        $this->inboxes()->send($chatId, self::MESSAGE);
+
+        $this->assertSame('The export of invoices crashes when a…', $this->nameOf($chatId));
+        $this->assertSame([], $this->docker->startedContainers);
+
+        Log::shouldHaveReceived('warning')->once();
     }
 
     public function test_a_message_of_only_a_file_names_the_chat_after_the_file(): void

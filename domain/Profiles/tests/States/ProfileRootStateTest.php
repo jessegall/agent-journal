@@ -86,8 +86,8 @@ final class ProfileRootStateTest extends EngineTestCase
 
     public function test_a_researcher_opens_web_pages(): void
     {
-        $researcher = $this->app->make(ShippedProfiles::class)->all()['researcher'];
-        $profile = $this->dispatch(new CreateProfileCommand($researcher));
+        $data = $this->app->make(ShippedProfiles::class)->all()['researcher'];
+        $profile = $this->dispatch(new CreateProfileCommand($data));
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->actorId()));
 
@@ -119,8 +119,8 @@ final class ProfileRootStateTest extends EngineTestCase
         ], $decisions);
     }
 
-    #[TestWith(['go mod tidy', 'go version', 'go test ./...'])]
     #[TestWith(['npm install', 'npm --version', 'npm test'])]
+    #[TestWith(['go mod tidy', 'go version', 'go test ./...'])]
     #[TestWith(['python -m pip install requests', 'python --version', 'python -m pytest'])]
     public function test_a_reader_changes_nothing_by_a_line_or_a_process(
         string $change,
@@ -136,6 +136,38 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Neutral, $this->runLine($look)->decision);
         $this->assertSame(HookDecision::Neutral, $this->runProcess($look)->decision);
         $this->assertSame(HookDecision::Neutral, $this->runProcess($test)->decision);
+    }
+
+    #[TestWith(['git add . >/dev/null'])]
+    #[TestWith(['git -C . commit -m done 2>&1'])]
+    #[TestWith(['git add . && git commit -m "a: b"'])]
+    public function test_an_agent_that_only_commits_runs_its_commits(string $line): void
+    {
+        $this->limitTo(['onlyCommits' => true]);
+
+        $this->assertSame(HookDecision::Neutral, $this->runLine($line)->decision);
+    }
+
+    #[TestWith(['rm -rf src'])]
+    #[TestWith(['./git add .'])]
+    #[TestWith(['git -C $folder add .'])]
+    #[TestWith(['git add . > src/app.php'])]
+    #[TestWith(['A=rm; $A -rf src; git add .'])]
+    #[TestWith(['git --exec-path=/tmp/x add .'])]
+    #[TestWith(['git add $((1 + $(rm -rf src)))'])]
+    #[TestWith(['git() { rm -rf src; }; git add .'])]
+    #[TestWith(["GIT_EDITOR='rm -rf src' git commit"])]
+    #[TestWith(['git --config-env=core.editor=X commit'])]
+    #[TestWith(["env GIT_EDITOR='rm -rf src' git commit"])]
+    #[TestWith(["git -c core.fsmonitor='rm -rf src' add ."])]
+    #[TestWith(['git add .; case x in x) rm -rf src;; esac'])]
+    public function test_an_agent_that_only_commits_runs_nothing_else(string $line): void
+    {
+        $this->limitTo(['onlyCommits' => true]);
+
+        $refusal = __('profiles.prompts.only_commits');
+
+        $this->assertStringContainsString($refusal, $this->runLine($line)->reason->getOrElse(''));
     }
 
     public function test_only_the_named_journal_tools_and_those_for_talking_are_allowed(): void

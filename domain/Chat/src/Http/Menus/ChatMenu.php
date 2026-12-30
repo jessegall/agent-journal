@@ -77,14 +77,15 @@ final readonly class ChatMenu implements LazyMenu
             return MenuData::forSubject(self::KEY, $chat->id, [
                 $open,
                 $cards,
-                MenuGroupData::ofActions(MenuGroupData::RELATED, ChatActionsData::forReader($chat, $isFavorite)->actions),
+                MenuGroupData::ofActions(
+                    MenuGroupData::RELATED,
+                    ChatActionsData::forReader($chat, $isFavorite)->actions,
+                ),
                 MenuGroupData::items('tab', $tabs),
             ]);
         }
 
-        $actions = $this->policy->update($chat->id)
-            ? ChatActionsData::fromChat($chat, $isFavorite)
-            : ChatActionsData::forMember($chat, $isFavorite);
+        $actions = $this->actionsFor($chat, $isFavorite);
 
         return MenuData::forSubject(self::KEY, $chat->id, [
             $open,
@@ -121,5 +122,17 @@ final readonly class ChatMenu implements LazyMenu
             ->filter(static fn (ChildCardData $card): bool => $card->isInMenu)
             ->values()
             ->all();
+    }
+
+    /**
+     * The actions of the chat for the viewer.
+     */
+    private function actionsFor(InboxContract $chat, bool $isFavorite): ChatActionsData
+    {
+        if ($this->policy->update($chat->id)) {
+            return ChatActionsData::fromChat($chat, $isFavorite);
+        }
+
+        return ChatActionsData::forMember($chat, $isFavorite);
     }
 }

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Contracts\RecordReplyWriter;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\RecordNotice;
+use Domain\Core\Agents\Events\RecordReplyUnwritten;
+use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
 /**
@@ -19,7 +18,7 @@ use Override;
  */
 final readonly class RecordReplySender implements Contracts\RecordReplySender
 {
-    public function __construct(private Journal $journal, private CommandBus $commands) {}
+    public function __construct(private Journal $journal, private Dispatcher $events) {}
 
     /**
      * {@inheritDoc}
@@ -61,9 +60,9 @@ final readonly class RecordReplySender implements Contracts\RecordReplySender
         }
 
         foreach ($notices as $notice) {
-            $data = HoldAgentNoticeData::ofNotice($notice);
+            $record = $notice->record->toText();
 
-            $this->commands->dispatch(new StartWithNoticeCommand($notice->actorId(), $data));
+            $this->events->dispatch(new RecordReplyUnwritten($notice->actorId(), $record, $notice->line));
         }
     }
 }

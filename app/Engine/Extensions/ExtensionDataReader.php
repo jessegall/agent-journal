@@ -15,11 +15,6 @@ use Illuminate\Support\Str;
  */
 final readonly class ExtensionDataReader
 {
-    /**
-     * A name that stands safely in a statement.
-     */
-    private const string PLAIN_NAME = '~^[a-z][a-z0-9_]*$~D';
-
     public function __construct(private DatabaseManager $database) {}
 
     /**
@@ -33,7 +28,7 @@ final readonly class ExtensionDataReader
         $owners = [];
 
         foreach ($extensions as $extension) {
-            foreach ($this->namesOf($extension) as $name) {
+            foreach ($extension->plainTableNames() as $name) {
                 $owners[$name] = $extension->id;
             }
         }
@@ -45,7 +40,7 @@ final readonly class ExtensionDataReader
         $marks = implode(', ', array_fill(0, count($owners), '?'));
 
         $found = $this->database->connection()->select(
-            'SELECT c.relname AS name, c.relkind AS kind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace '
+            'SELECT c.relname AS name, c.relkind AS type FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace '
             ."WHERE n.nspname = 'public' AND c.relname IN ({$marks}) ORDER BY c.relname",
             array_keys($owners),
         );
@@ -60,9 +55,9 @@ final readonly class ExtensionDataReader
                 'sequences' => [],
             ];
 
-            if (in_array($relation->kind, ['r', 'p'], true)) {
+            if (in_array($relation->type, ['r', 'p'], true)) {
                 $relations[$owner]['tables'][] = $relation->name;
-            } elseif ($relation->kind === 'S') {
+            } elseif ($relation->type === 'S') {
                 $relations[$owner]['sequences'][] = $relation->name;
             }
         }
@@ -93,10 +88,7 @@ final readonly class ExtensionDataReader
 
                 $labels[] = [$id, $this->labelOf($table, $prefixes[$id])];
 
-                $selects[] = __('core.engine.extensions.counts_of', [
-                    'place' => $place,
-                    'table' => $table,
-                ]);
+                $selects[] = "SELECT {$place} AS place, count(*) AS amount FROM public.\"{$table}\"";
             }
         }
 
@@ -155,35 +147,28 @@ final readonly class ExtensionDataReader
     }
 
     /**
-     * The names kept for the extension that follow from its key.
+     * The words of a table's name after the prefix.
      *
-     * @param  Extension  $extension
-     * @return list<string>
-     */
-    private function namesOf(Extension $extension): array
-    {
-        $kept = [];
-
-        foreach ($extension->installedFacts() as $facts) {
-            $kept = array_values(array_filter(
-                $facts->tables,
-                static fn (string $name): bool => preg_match(self::PLAIN_NAME, $name) === 1
-                    && ExtensionTableName::belongsTo($name, $extension->key),
-            ));
-        }
-
-        return $kept;
-    }
-
-    /**
      * @param  string  $table
      * @param  string  $prefix
      * @return string
      */
     private function labelOf(string $table, string $prefix): string
     {
-        $rest = $table === $prefix ? $table : Str::after($table, "{$prefix}_");
+        $rest = $this->restOfTable($table, $prefix);
 
         return str_replace('_', ' ', $rest);
+    }
+
+    /**
+     * The table name after the prefix.
+     */
+    private function restOfTable(string $table, string $prefix): string
+    {
+        if ($table === $prefix) {
+            return $table;
+        }
+
+        return Str::after($table, "{$prefix}_");
     }
 }

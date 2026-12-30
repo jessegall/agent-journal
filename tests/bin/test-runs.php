@@ -13,7 +13,7 @@ const PARALLEL_RUNNER_OPTIONS = ['--runner=Tests\Support\Parallel\CrashTolerantP
 
 /**
  * Runs a command in the given environment: its output answered when kept, otherwise shown as it comes and its exit
- * code answered.
+ * code answered. A command whose output is kept and that fails is an error that holds that output.
  *
  * @param  list<string>  $command
  * @param  array<string, string>  $environment
@@ -38,6 +38,12 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
 
     $output = $shouldKeepOutput ? (string) stream_get_contents($pipes[1]) : '';
     $exitCode = proc_close($process);
+
+    if ($shouldKeepOutput && $exitCode !== 0) {
+        $line = implode(' ', $command);
+
+        throw new RuntimeException("{$line} failed with exit code {$exitCode}:\n{$output}");
+    }
 
     if ($shouldKeepOutput) {
         return $output;
@@ -127,7 +133,7 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
     $digest = run(['php', 'tests/bin/migration-fingerprint.php'], $environment, $root, true);
 
     if (preg_match('/\A[0-9a-f]{64}\z/', $digest) !== 1) {
-        throw new RuntimeException('Could not read the migration fingerprint of the test database.');
+        throw new RuntimeException("Could not read the migration fingerprint of the test database, but:\n{$digest}");
     }
 
     $stored = $server->prepare(

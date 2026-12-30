@@ -64,8 +64,8 @@ final class RecordRunModelTest extends EngineTestCase
         $this->assertSame(['claude-haiku-5-5'], $heard);
     }
 
-    #[TestWith(['claude-next'])]
     #[TestWith(['haiku'])]
+    #[TestWith(['claude-next'])]
     public function test_a_name_without_a_version_keeps_the_chosen_word(string $reported): void
     {
         $agent = $this->terminalAgent();
@@ -80,6 +80,7 @@ final class RecordRunModelTest extends EngineTestCase
     {
         $agent = $this->terminalAgent();
         $run = $this->workInRun($agent, $this->openInbox('Talk', [$agent])->id);
+
         $this->report($run, ['journal_answering_model' => 'claude-haiku-5-5']);
 
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(model: 'opus')));
@@ -104,6 +105,7 @@ final class RecordRunModelTest extends EngineTestCase
     /**
      * Has the hook of the run come in with what the hook script adds.
      *
+     * @param  DriverRun  $run
      * @param  array<string, mixed>  $payload
      */
     private function report(DriverRun $run, array $payload): void

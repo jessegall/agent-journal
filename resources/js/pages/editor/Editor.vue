@@ -152,63 +152,69 @@ function loadSavedText(): void {
     <template v-if="comparison.isOpen.value && shipped">
         <ShippedComparison :name="shownTitle" :state="shipped" :parts="originals" @close="comparison.close" />
     </template>
-    <EditorPageLayout
-        v-else
-        :title="shownTitle"
-        :text="text"
-        :text-fields="textFields"
-        :panels="panels"
-        :panel="panel"
-        :shipped="shipped"
-        @compare="comparison.open"
-    >
-        <template v-if="isComparing">
-            <CompareView :yours="typedText" :other="other" @keep-yours="saveTypedText" @keep-other="loadSavedText" />
-        </template>
-        <template v-else>
-            <TextEditor
-                ref="editor"
-                v-model:title="title"
-                v-model:body="body"
-                class="px-6 pt-22 pb-15 max-[760px]:px-5 max-[760px]:pt-7"
-                :title-placeholder="textFields.titlePlaceholder"
-                :title-limit="textFields.titleLimit"
-                :body-placeholder="textFields.bodyPlaceholder"
-                :is-readonly="!text.saveHref"
-                :is-title-fixed="textFields.isTitleFixed"
-                :quote-label="quotePanel?.label"
-                :placeholders="textFields.placeholders"
-                :record-names="text.recordNames"
-                :files-href="textFields.filesHref"
-                :previous-body="text.previousBody ?? undefined"
-                :marked-words="WORDS.marked.value"
-                :pointed-words="WORDS.pointed.value"
-                @quote="quote"
-                @files="filesLine = $event"
-            >
-                <template #author>
-                    <ActorAvatar :name="text.authorName" />
-                    <span role="status">{{ authorLine }}</span>
-                    <template v-for="part in titleExtensions" :key="part.component.path">
-                        <PageComponent :named="part.component" :part="part" />
+    <template v-else>
+        <EditorPageLayout
+            :title="shownTitle"
+            :text="text"
+            :text-fields="textFields"
+            :panels="panels"
+            :panel="panel"
+            :shipped="shipped"
+            @compare="comparison.open"
+        >
+            <template v-if="isComparing">
+                <CompareView
+                    :yours="typedText"
+                    :other="other"
+                    @keep-yours="saveTypedText"
+                    @keep-other="loadSavedText"
+                />
+            </template>
+            <template v-else>
+                <TextEditor
+                    ref="editor"
+                    v-model:title="title"
+                    v-model:body="body"
+                    class="px-6 pt-22 pb-15 max-[760px]:px-5 max-[760px]:pt-7"
+                    :title-placeholder="textFields.titlePlaceholder"
+                    :title-limit="textFields.titleLimit"
+                    :body-placeholder="textFields.bodyPlaceholder"
+                    :is-readonly="!text.saveHref"
+                    :is-title-fixed="textFields.isTitleFixed"
+                    :quote-label="quotePanel?.label"
+                    :placeholders="textFields.placeholders"
+                    :record-names="text.recordNames"
+                    :files-href="textFields.filesHref"
+                    :previous-body="text.previousBody ?? undefined"
+                    :marked-words="WORDS.marked.value"
+                    :pointed-words="WORDS.pointed.value"
+                    @quote="quote"
+                    @files="filesLine = $event"
+                >
+                    <template #author>
+                        <ActorAvatar :name="text.authorName" />
+                        <span role="status">{{ authorLine }}</span>
+                        <template v-for="part in titleExtensions" :key="part.component.path">
+                            <PageComponent :named="part.component" :part="part" />
+                        </template>
                     </template>
-                </template>
-                <template #offers="{ words, hide }">
-                    <TextWordsOffers :offers="wordsOffers" :words="words" is-icon @taken="hide" />
-                </template>
-            </TextEditor>
-        </template>
-        <template v-if="notice && !isComparing" #notice>
-            <FloatingNotice :text="notice.text">
-                <template v-if="notice.action">
-                    <SecondaryButton size="small" @click="notice.run">
-                        {{ notice.action }}
-                    </SecondaryButton>
-                </template>
-            </FloatingNotice>
-        </template>
-        <template v-if="panel.component" #panel>
-            <component :is="pageComponent(panel.component)" v-bind="$attrs" :text="text" />
-        </template>
-    </EditorPageLayout>
+                    <template #offers="{ words, hide }">
+                        <TextWordsOffers :offers="wordsOffers" :words="words" is-icon @taken="hide" />
+                    </template>
+                </TextEditor>
+            </template>
+            <template v-if="notice && !isComparing" #notice>
+                <FloatingNotice :text="notice.text">
+                    <template v-if="notice.action">
+                        <SecondaryButton size="small" @click="notice.run">
+                            {{ notice.action }}
+                        </SecondaryButton>
+                    </template>
+                </FloatingNotice>
+            </template>
+            <template v-if="panel.component" #panel>
+                <component :is="pageComponent(panel.component)" v-bind="$attrs" :text="text" />
+            </template>
+        </EditorPageLayout>
+    </template>
 </template>

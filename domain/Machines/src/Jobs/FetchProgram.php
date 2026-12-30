@@ -7,6 +7,7 @@ namespace Domain\Machines\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use Domain\Machines\Commands\SendProgram\SendProgramCommand;
+use Domain\Machines\Exceptions\ProgramServiceRefused;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Support\ConnectionSecrets;
@@ -29,12 +30,12 @@ use Throwable;
 #[Backoff([60, 300, 900, 3600])]
 final class FetchProgram implements Job, ShouldQueue
 {
-    public string $connection = 'long';
-
     /**
      * The most machines the journal has connected at once.
      */
     private const int MACHINES_LIMIT = 50;
+
+    public string $connection = 'long';
 
     /**
      * Keeps the verified release and the digests of the files fetched directly from GitHub.
@@ -66,11 +67,11 @@ final class FetchProgram implements Job, ShouldQueue
             foreach ($download->release($version) as $name => $body) {
                 $digests[$name] = hash('sha256', $body);
 
-                $this->requireStatus($connection->withBody($body, 'application/octet-stream')->put("{$address}/{$name}"), 204);
+                $this->assertStatus($connection->withBody($body, 'application/octet-stream')->put("{$address}/{$name}"), 204);
             }
 
             foreach ($download->trust() as $name => $body) {
-                $this->requireStatus($connection->withBody($body, 'application/octet-stream')->put("{$address}/{$name}"), 204);
+                $this->assertStatus($connection->withBody($body, 'application/octet-stream')->put("{$address}/{$name}"), 204);
             }
 
             $listDigest = $digests['manifest.json'];
@@ -83,7 +84,7 @@ final class FetchProgram implements Job, ShouldQueue
                 return;
             }
 
-            $this->requireStatus($answer, 200);
+            $this->assertStatus($answer, 200);
 
             if (! $this->hasDownloadedFiles($files, $version, $digests)) {
                 MachineProgram::refuse($version, 'files');
@@ -134,11 +135,9 @@ final class FetchProgram implements Job, ShouldQueue
         foreach ($digests as $name => $digest) {
             $path = ProgramDownload::FOLDER."/{$version}/{$name}";
 
-            if (! $files->isFile($path) || $files->size($path) > ProgramDownload::PROGRAM_BYTES) {
-                return false;
-            }
+            $isMissing = ! $files->isFile($path) || $files->size($path) > ProgramDownload::PROGRAM_BYTES;
 
-            if ($files->hash($path, 'sha256') !== $digest) {
+            if ($isMissing || $files->hash($path, 'sha256') !== $digest) {
                 return false;
             }
         }
@@ -149,10 +148,10 @@ final class FetchProgram implements Job, ShouldQueue
     /**
      * Requires the connection service's acknowledgement for this step.
      */
-    private function requireStatus(Response $response, int $status): void
+    private function assertStatus(Response $response, int $status): void
     {
         if ($response->status() !== $status) {
-            throw new RuntimeException("The machine program service returned HTTP {$response->status()}.");
+            throw ProgramServiceRefused::withStatus($response->status());
         }
     }
 }

@@ -6,10 +6,10 @@ namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
-use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
@@ -41,6 +41,24 @@ final class UpdateTaskTest extends EngineTestCase
 
         $this->assertSame([self::TITLE, TaskStatus::Started], [$updated->title, $updated->status]);
         $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
+    }
+
+    public function test_a_task_that_opens_again_says_so_once(): void
+    {
+        $task = $this->task();
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
+        $this->recordEvents();
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Open)));
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(title: 'Fix the lamp')));
+
+        $this->assertRaisedTimes(TaskUpdated::class, 2);
+
+        $this->assertRaised(
+            TaskUpdated::class,
+            static fn (TaskUpdated $event): bool => $event->isReopened && $event->status->is(TaskStatus::Open),
+        );
     }
 
     public function test_a_new_task_is_of_normal_priority_and_takes_another_and_a_complexity(): void
@@ -87,6 +105,7 @@ final class UpdateTaskTest extends EngineTestCase
         $data = BlockTaskData::new('It waits for the release.');
         $blocked = $this->dispatch(new BlockTaskCommand($task->id, $data));
         $renamed = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(title: 'Fix both sockets')));
+
         $started = $this->dispatch(
             new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)),
         );

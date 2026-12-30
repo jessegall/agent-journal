@@ -67,45 +67,55 @@ provideActionScope(() => props.recordActions?.forms ?? []);
                 @close="shipped.close"
             />
         </template>
-        <Reader v-else>
-            <template #header>
-                <RecordHeader
-                    :title="word('profile_reader.type')"
-                    :icon="reader?.icon ?? 'id-card'"
-                    :context-menu="reader?.contextMenu"
-                    title-on-page="none"
-                >
-                    <SaveMark :status="LATEST" />
-                    <template v-if="profile.shipped">
-                        <ShippedMark :state="profile.shipped" @view="shipped.open" />
-                    </template>
-                    <RecordActions v-if="record" :reader="record" />
-                    <PageActionButton v-for="action in formActions" :key="action.label" :action="action" />
-                </RecordHeader>
-            </template>
-            <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
-                <ProfileTop :top="profile.top" />
-                <ProfileTabs
-                    :tabs="tabs ?? []"
-                    :tab="tab ?? 'all'"
-                    :profile="profile"
-                    :profile-agent="profileAgent"
-                    :profile-image="profileImage"
-                    :address-requests="addressRequests"
-                    :profile-options="profileOptions"
-                />
-                <template v-if="record?.sectionPart">
-                    <div class="px-6 pt-4">
-                        <PageComponent :named="record.sectionPart.component" :part="record.sectionPart" :text="null" />
-                    </div>
+        <template v-else>
+            <Reader>
+                <template #header>
+                    <RecordHeader
+                        :title="word('profile_reader.type')"
+                        :icon="reader?.icon ?? 'id-card'"
+                        :context-menu="reader?.contextMenu"
+                        title-on-page="none"
+                    >
+                        <SaveMark :status="LATEST" />
+                        <template v-if="profile.shipped">
+                            <ShippedMark :state="profile.shipped" @view="shipped.open" />
+                        </template>
+                        <template v-if="record"><RecordActions :reader="record" /></template>
+                        <template v-for="action in formActions" :key="action.label">
+                            <PageActionButton :action="action" />
+                        </template>
+                    </RecordHeader>
                 </template>
-                <div v-for="section in formSections" :key="section.path" class="px-6 pt-4">
-                    <PageComponent :named="section" v-bind="$attrs" />
-                </div>
-            </fieldset>
-        </Reader>
+                <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
+                    <ProfileTop :top="profile.top" />
+                    <ProfileTabs
+                        :tabs="tabs ?? []"
+                        :tab="tab ?? 'all'"
+                        :profile="profile"
+                        :profile-agent="profileAgent"
+                        :profile-image="profileImage"
+                        :address-requests="addressRequests"
+                        :profile-options="profileOptions"
+                    />
+                    <template v-if="record?.sectionPart">
+                        <div class="px-6 pt-4">
+                            <PageComponent
+                                :named="record.sectionPart.component"
+                                :part="record.sectionPart"
+                                :text="null"
+                            />
+                        </div>
+                    </template>
+                    <template v-for="section in formSections" :key="section.path">
+                        <div class="px-6 pt-4">
+                            <PageComponent :named="section" v-bind="$attrs" />
+                        </div>
+                    </template>
+                </fieldset>
+            </Reader>
+        </template>
         <template #panel>
-            <PageComponent v-if="panel?.component" :named="panel.component" v-bind="$attrs" />
+            <template v-if="panel?.component"><PageComponent :named="panel.component" v-bind="$attrs" /></template>
         </template>
     </OptionalPagePanel>
 </template>

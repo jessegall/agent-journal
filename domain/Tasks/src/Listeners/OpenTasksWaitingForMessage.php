@@ -14,7 +14,6 @@ use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Tasks\Commands\MeetTaskWaits\MeetTaskWaitsCommand;
 use Domain\Tasks\Models\Task;
-use Illuminate\Support\Collection;
 
 /**
  * Opens the tasks that waited for the answer to a message once it is answered, taken back or its chat is gone.
@@ -76,16 +75,22 @@ final readonly class OpenTasksWaitingForMessage
     /**
      * The message when a task waits for it.
      *
+     * @param  string  $messageId
      * @return list<string>
      */
     private function awaitedAmong(string $messageId): array
     {
-        return Task::query()->awaiting('message', $messageId)->exists() ? [$messageId] : [];
+        if (Task::query()->awaiting('message', $messageId)->exists()) {
+            return [$messageId];
+        }
+
+        return [];
     }
 
     /**
      * The awaited messages of the inbox.
      *
+     * @param  string  $inboxId
      * @return list<string>
      */
     private function awaitedIn(string $inboxId): array

@@ -20,11 +20,6 @@ enum ProcessType: string
     case Command = 'command';
 
     /**
-     * The types that need no place in the line: a server stays on for the others, and one that waits uses nothing.
-     */
-    public const array STARTING_AT_ONCE = [self::Server, self::Monitor];
-
-    /**
      * The type in a word.
      */
     public function label(): string
@@ -66,5 +61,24 @@ enum ProcessType: string
     public function mayWriteFiles(): bool
     {
         return ! $this->isOneOf(self::Server, self::Monitor);
+    }
+
+    /**
+     * Whether one of this type needs no place in the line: a server stays on for the others, and one that waits uses
+     * nothing.
+     */
+    public function startsAtOnce(): bool
+    {
+        return $this->isOneOf(self::Server, self::Monitor);
+    }
+
+    /**
+     * The types that need no place in the line.
+     *
+     * @return list<self>
+     */
+    public static function startingAtOnce(): array
+    {
+        return array_values(array_filter(self::cases(), static fn (self $type): bool => $type->startsAtOnce()));
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Http\Pages;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\Contracts\WaitingRecordReader;
+use App\Engine\Records\WaitingRecordFilters;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
@@ -13,6 +16,8 @@ use Domain\Chat\Contracts\AgentWorkReader;
 use Domain\Chat\Data\StartedAgentActivityData;
 use Domain\Chat\Data\StartedAgentCallData;
 use Domain\Chat\Data\TalkMessageData;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\TestExtension\Http\Requests\NotesAgentRequest;
 use Inertia\Inertia;
 use Inertia\LiveProp;
@@ -41,6 +46,15 @@ final class NotesAgentPage extends PageObject implements Screen
     #[Hidden, FromContainer(NotesAgentRequest::class)]
     public NotesAgentRequest $request;
 
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    #[Hidden, FromContainer(WaitingRecordReader::class)]
+    public WaitingRecordReader $waiting;
+
     /**
      * What the agent did with its tools.
      *
@@ -61,6 +75,17 @@ final class NotesAgentPage extends PageObject implements Screen
     #[TypeScriptType('list<'.TalkMessageData::class.'>')]
     public LiveProp|array $agentTalk {
         get => DataResolver::liveReadWithLateEvents($this->talk(...), $this->talkEvents(...));
+    }
+
+    /**
+     * What the agent asked that the viewer still has to answer.
+     *
+     * @var LiveProp|list<string>
+     */
+    #[Computed]
+    #[TypeScriptType('list<string>')]
+    public LiveProp|array $agentWaiting {
+        get => DataResolver::liveReadWithLateSignals($this->askedByAgent(...), $this->waiting->reloadSignals(...));
     }
 
     /**
@@ -137,6 +162,20 @@ final class NotesAgentPage extends PageObject implements Screen
     private function talkEvents(): array
     {
         return $this->work->talkEvents($this->request->agentId());
+    }
+
+    /**
+     * The titles of what the agent asked, the one that waits longest first.
+     *
+     * @return list<string>
+     */
+    private function askedByAgent(): array
+    {
+        $agents = $this->agents->findManyById([$this->request->agentId()]);
+        $actorIds = array_values($agents->map(static fn (AgentContract $agent): string => $agent->actorId)->all());
+        $filters = WaitingRecordFilters::for($this->current->actor())->askedBy(...$actorIds);
+
+        return array_column($this->waiting->findMany($filters), 'title');
     }
 
     /**

@@ -8,10 +8,12 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Dto\ComposeProject;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Notifies an agent of the containers the journal stopped for it and of a project of Docker Compose it left running. The
@@ -25,7 +27,7 @@ final readonly class ContainerNotices
     private const int PROJECT_MINUTES = 30;
 
     public function __construct(
-        private AgentsApi $agents,
+        private Dispatcher $events,
         private IdleAgentReader $idleAgents,
         private SweepLog $log,
         private ActorNameReader $names,
@@ -88,6 +90,7 @@ final readonly class ContainerNotices
         ];
 
         $this->log->recordUnusedProject($project, $chat->agent_actor_id);
+
         $this->hold($chat, __('terminals.containers.project_unused', $words));
 
         foreach ($chat->parent_actor_id as $parentActorId) {
@@ -102,6 +105,8 @@ final readonly class ContainerNotices
      */
     private function hold(TerminalChat $chat, string $text): void
     {
-        $this->agents->holdText($chat->agent_actor_id, $chat->inbox_id, $text);
+        $notice = TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text);
+
+        $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
     }
 }

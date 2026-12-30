@@ -15,8 +15,10 @@ use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Mcp\Tools\IndexArtifactsTool;
+use Domain\Artifacts\Mcp\Tools\IndexDesignSystemsTool;
 use Domain\Artifacts\Mcp\Tools\PublishArtifactTool;
 use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
+use Domain\Artifacts\Mcp\Tools\SearchDesignSystemsTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -33,17 +35,17 @@ final class ArtifactsSkillTest extends EngineTestCase
      * @param  class-string<Driver>  $driver
      * @param  string  $model
      */
-    #[TestWith([StreamJsonDriver::class, 'haiku'], 'Claude in a container')]
+    #[TestWith([AppServerDriver::class, 'gpt-6-luna'], 'Codex')]
     #[TestWith([TerminalDriver::class, 'haiku'], 'Claude in a terminal')]
     #[TestWith([PrintDriver::class, 'haiku'], 'Claude without a window')]
-    #[TestWith([AppServerDriver::class, 'gpt-6-luna'], 'Codex')]
+    #[TestWith([StreamJsonDriver::class, 'haiku'], 'Claude in a container')]
     public function test_every_agent_is_told_of_artifacts(string $driver, string $model): void
     {
         $this->actor();
 
         $data = CreateAgentData::new(driver: $driver, model: $model, effort: 'low');
-        $account = $driver === AppServerDriver::class ? $this->codexAccount('Codex') : $this->accountId();
-        $agent = $this->dispatch(new CreateAgentCommand($account, $data));
+        $accountId = $driver === AppServerDriver::class ? $this->codexAccount('Codex') : $this->accountId();
+        $agent = $this->dispatch(new CreateAgentCommand($accountId, $data));
         $actor = $this->app->make(ActorResolver::class)->actorOf($agent->actorId);
 
         $given = array_column($this->app->make(InstructionComposer::class)->readingOrderFor($actor), 'key');
@@ -66,6 +68,8 @@ final class ArtifactsSkillTest extends EngineTestCase
             PublishArtifactTool::class,
             ReadArtifactTool::class,
             IndexArtifactsTool::class,
+            IndexDesignSystemsTool::class,
+            SearchDesignSystemsTool::class,
         ];
 
         foreach ($tools as $tool) {

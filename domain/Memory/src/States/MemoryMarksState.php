@@ -16,6 +16,7 @@ use App\Engine\States\StartWithHook;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Support\ContextMarks;
+use Domain\Memory\Support\PermanentReview;
 use Generator;
 
 /**
@@ -25,11 +26,6 @@ use Generator;
 #[State(AgentActorType::class, 'memory.marks', uniqueBy: new Some([]))]
 final class MemoryMarksState extends ActorState
 {
-    /**
-     * From this many permanent memories on, the agent goes through them once after each compaction.
-     */
-    private const int PERMANENT_REVIEW_MINIMUM = 10;
-
     /**
      * The highest context mark the agent passed since its session began or was compacted, also when it was left out; 0
      * before the first.
@@ -43,6 +39,7 @@ final class MemoryMarksState extends ActorState
 
     public function __construct(
         private readonly ContextMarks $marks,
+        private readonly PermanentReview $permanents,
         private readonly StateBuilder $states,
     ) {}
 
@@ -122,9 +119,9 @@ final class MemoryMarksState extends ActorState
                 yield new StartWithHook($this->states->build(WeighMemoriesState::class, [], $this->actorId));
             }
 
-            $permanentCount = $this->permanentCount();
+            $permanentCount = $this->permanents->countOf($this->actorId);
 
-            if ($isFirstMark && $permanentCount >= self::PERMANENT_REVIEW_MINIMUM) {
+            if ($isFirstMark && $permanentCount >= $this->permanents->reviewFrom()) {
                 yield new ContextLine(__('memory.prompts.go_through_permanent', ['count' => $permanentCount]));
             }
         }
@@ -136,13 +133,5 @@ final class MemoryMarksState extends ActorState
     private function holdsMemory(): bool
     {
         return Memory::query()->forActor($this->actorId)->active()->exists();
-    }
-
-    /**
-     * How many permanent memories the agent holds, which it goes through after a compaction once there are enough.
-     */
-    private function permanentCount(): int
-    {
-        return Memory::query()->forActor($this->actorId)->permanent()->count();
     }
 }

@@ -44,7 +44,11 @@ final readonly class PageEvent
     {
         $chat = $this->pageRecordOf('inbox')->map(static fn (string $id): string => "inbox:{$id}");
 
-        return str_contains($this->name, '@') ? Str::after($this->name, '@') : $chat->getOrElse('');
+        if (str_contains($this->name, '@')) {
+            return Str::after($this->name, '@');
+        }
+
+        return $chat->getOrElse('');
     }
 
     /**
@@ -60,6 +64,7 @@ final readonly class PageEvent
     /**
      * The record of the type it happens in, or else the one the page is about; none for a page about no such record.
      *
+     * @param  string  $type
      * @return Option<string>
      */
     public function idOf(string $type): Option
@@ -86,6 +91,7 @@ final readonly class PageEvent
     /**
      * The record of the type in its name.
      *
+     * @param  string  $type
      * @return Option<string>
      */
     private function recordIn(string $type): Option
@@ -98,6 +104,7 @@ final readonly class PageEvent
     /**
      * The record of the type in the address of the page.
      *
+     * @param  string  $type
      * @return Option<string>
      */
     private function pageRecordOf(string $type): Option

@@ -21,8 +21,8 @@ use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * Starts the agent that reviews a check, as an owner of the journal approved for its project, and says when that is
@@ -34,7 +34,7 @@ final readonly class ReviewStarter
     /**
      * The most characters of the name of a chat.
      */
-    private const int LABEL_LENGTH = 120;
+    private const int LABEL_LIMIT = 120;
 
     public function __construct(
         private Journal $journal,
@@ -50,9 +50,7 @@ final readonly class ReviewStarter
      */
     public function chats(): Option
     {
-        $starters = $this->journal->extensions()->implementing(ReviewChatStarter::class)->make();
-
-        return Option::fromValue(array_first($starters));
+        return $this->journal->extensions()->implementing(ReviewChatStarter::class)->makeFirst();
     }
 
     /**
@@ -131,9 +129,7 @@ final readonly class ReviewStarter
             return new None();
         }
 
-        return $consent->filter(
-            fn (ReviewConsentData $given): bool => $this->accounts->accountFor($given->accountId, $actorId)->isDefined(),
-        );
+        return $consent->filter($this->hasAccount(?, $actorId));
     }
 
     /**
@@ -153,7 +149,7 @@ final readonly class ReviewStarter
             ->map(static fn (ProjectContract $project): string => $project->name)
             ->getOrElse(__('plugins.run.title'));
 
-        return Str::substr(__('plugins.review_chat.label', ['project' => $project]), 0, self::LABEL_LENGTH);
+        return Str::substr(__('plugins.review_chat.label', ['project' => $project]), 0, self::LABEL_LIMIT);
     }
 
     /**
@@ -178,5 +174,13 @@ final readonly class ReviewStarter
             ->flatMap(static fn (ProviderModels $models): Option => $models->find($consent->model))
             ->map(static fn (DriverModel $model): string => $model->label())
             ->getOrElse($consent->model);
+    }
+
+    /**
+     * Whether the actor may use the account that was consented.
+     */
+    private function hasAccount(ReviewConsentData $given, string $actorId): bool
+    {
+        return $this->accounts->accountFor($given->accountId, $actorId)->isDefined();
     }
 }

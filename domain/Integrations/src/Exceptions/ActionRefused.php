@@ -61,13 +61,17 @@ final class ActionRefused extends DomainRefusal
 
     /**
      * An action that is not offered to the agent: unknown, changed since, switched off or of a service that is gone.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
      */
-    public static function unavailable(): self
+    public static function unavailable(Option|Throwable $cause = new None()): self
     {
         return new self(
             'action.unavailable',
             __('integrations.action_refused.unavailable'),
-            nextStep: __('integrations.prompts.action_refused.unavailable'),
+            previous: $cause,
+            nextStep: self::unavailablePrompt(),
         );
     }
 
@@ -165,5 +169,13 @@ final class ActionRefused extends DomainRefusal
     public static function notPublic(Option|Throwable $cause = new None()): self
     {
         return new self('action.not_public', __('integrations.action_refused.not_public'), previous: $cause);
+    }
+
+    /**
+     * What the agent does next when an action is not offered.
+     */
+    private static function unavailablePrompt(): string
+    {
+        return __('integrations.prompts.action_refused.unavailable');
     }
 }

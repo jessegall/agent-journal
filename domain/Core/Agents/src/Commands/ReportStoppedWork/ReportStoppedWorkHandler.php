@@ -33,9 +33,7 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
      */
     public function handle(ReportStoppedWorkCommand $command, AgentAssignment $assignment): AgentAssignment
     {
-        $isReported = ! $command->isInTurn && $this->answers->isAnswered($assignment);
-
-        if ($isReported) {
+        if ($this->isReported($command, $assignment)) {
             return $assignment;
         }
 
@@ -43,15 +41,23 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
         $key = sprintf(self::REPORT_KEY, $command->runId);
         $copy = MessageCopy::keyed($key, 1);
 
-        $send = fn (): mixed => $this->inboxes->send(
+        $send = $this->inboxes->send(
             $assignment->inbox_id,
             $command->report,
             new Some($instructionId),
             copy: new Some($copy),
-        );
+            ...);
 
-        HeldBackMessages::unlessHeldBack(fn (): mixed => $this->current->actingAs($assignment->child_actor_id, $send));
+        HeldBackMessages::unlessHeldBack($this->current->actingAs($assignment->child_actor_id, $send, ...));
 
         return $assignment;
+    }
+
+    /**
+     * Whether the work that stopped between turns was already answered.
+     */
+    private function isReported(ReportStoppedWorkCommand $command, AgentAssignment $assignment): bool
+    {
+        return ! $command->isInTurn && $this->answers->isAnswered($assignment);
     }
 }

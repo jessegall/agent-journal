@@ -14,3 +14,12 @@ export function talksOf(comments: PanelCommentData[]): CommentTalk[] {
 
     return talks;
 }
+
+/** The talks by where they belong: on words in the order of the text, on words that are gone, and on the whole. */
+export function talksByPlace(talks: CommentTalk[], placedKeys: readonly string[]) {
+    return {
+        onWords: placedKeys.flatMap((key) => talks.filter((talk) => talk.key === key)),
+        onGoneWords: talks.filter((talk) => talk.start.quote !== null && !placedKeys.includes(talk.key)),
+        onWhole: talks.filter((talk) => talk.start.quote === null),
+    };
+}

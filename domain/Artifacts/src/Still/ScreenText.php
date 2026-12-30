@@ -24,7 +24,7 @@ final readonly class ScreenText
      */
     public function checked(string $text): string
     {
-        $unmarked = str_starts_with($text, "\u{FEFF}") ? substr($text, 3) : $text;
+        $unmarked = $this->unmarked($text);
         $plain = str_replace("\r\n", "\n", $unmarked);
 
         if (preg_match('//u', $plain) !== 1) {
@@ -60,5 +60,17 @@ final readonly class ScreenText
     public function bodyOf(HTMLDocument $document): Element
     {
         return $document->body ?? $document->createElement('body');
+    }
+
+    /**
+     * The text without its byte order mark.
+     */
+    private function unmarked(string $text): string
+    {
+        if (! str_starts_with($text, "\u{FEFF}")) {
+            return $text;
+        }
+
+        return substr($text, 3);
     }
 }

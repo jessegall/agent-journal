@@ -115,6 +115,7 @@ trait MakesPageEvents
             'ScriptStoreValueEvent' => $this->scriptStoreValueEvents($event),
             'SecretEvent' => $this->secretEvents($event),
             'SettingEvent' => $this->settingEvents(),
+            'ShippedInstructionEvent' => $this->shippedInstructionEvents(),
             'SetupRunEvent' => $this->setupRunEvents(),
             'SkillEvent' => $this->skillEvents($event),
             'StartedAgentAddedEvent' => $this->addedAgentEvents($event),

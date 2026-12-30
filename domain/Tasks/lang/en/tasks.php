@@ -205,6 +205,7 @@ return [
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.check.description' => 'With blocked: a command that opens it once it passes. Your user approves it first.',
     'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
+    'mcp.tools.update.held' => 'Started. You read this task and nothing written on it changed since, so it is not repeated here: task_overview gives it whole.',
     'mcp.tools.update.no_opener' => 'Don\'t block a task that nothing opens again, unless there\'s a good reason. Built, and only to be looked at? Set it to testing. Waits for a task, an answer or a time? Name that. Otherwise: whose decision does it wait for?',
     'mcp.tools.update.no_opener_named' => "Don't block without an opener unless there's a good reason. Built, only to be looked at? Set it to testing. Waits for a task, answer or time? Name it. Otherwise: whose decision does it wait for?\nName :record in waitsFor.",
     'mcp.tools.update.opens_when.description' => 'With blocked: all, the default, or any of what it waits for.',
@@ -232,6 +233,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tasks',
+    'navigation.words' => 'work, to do',
 
     // ----------[ Needs User ]----------
 

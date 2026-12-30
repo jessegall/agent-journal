@@ -30,7 +30,7 @@ final class StartNotesReaderTool extends CommandTool
     {
         return [
             'profile' => $schema->string()->description(__('test_extension.tools.start_reader.profile'))->required(),
-            'question' => $schema->string()->description(__('test_extension.tools.start_reader.question'))->required(),
+            'question' => $schema->string()->description(__('test_extension.tools.start_reader.question'))->max(2000)->required(),
         ];
     }
 }

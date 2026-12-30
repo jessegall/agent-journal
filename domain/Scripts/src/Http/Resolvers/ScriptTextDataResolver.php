@@ -38,6 +38,9 @@ final readonly class ScriptTextDataResolver implements PageResolver, PlacedResol
     {
         $script = $this->request->record();
 
-        return ScriptTextData::from(['id' => $script->id, 'source' => $script->source]);
+        return ScriptTextData::from([
+            'id' => $script->id,
+            'source' => $script->source,
+        ]);
     }
 }

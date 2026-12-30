@@ -114,10 +114,7 @@ final class ReflectedParameter
     public function optionType(): Option
     {
         return Reflector::documentationOf($this->parameter->getDeclaringFunction()->getDocComment())
-            ->flatMap(fn (string $comment): Option => Option::fromValue(array_find(
-                self::PLAIN_TYPES,
-                fn (string $type): bool => Str::isMatch("/@param  Option<{$type}>  \\\${$this->name()}\b/", $comment),
-            )));
+            ->flatMap($this->plainTypeIn(...));
     }
 
     /**
@@ -215,5 +212,24 @@ final class ReflectedParameter
     private function hasReadType(): bool
     {
         return isset($this->type);
+    }
+
+    /**
+     * The plain type the documentation gives the Option of this parameter.
+     *
+     * @param  string  $comment
+     * @return Option<string>
+     */
+    private function plainTypeIn(string $comment): Option
+    {
+        return Option::fromValue(array_find(self::PLAIN_TYPES, $this->isDocumentedAs(?, $comment)));
+    }
+
+    /**
+     * Whether the documentation names this parameter as an Option of the type.
+     */
+    private function isDocumentedAs(string $type, string $comment): bool
+    {
+        return Str::isMatch("/@param  Option<{$type}>  \\\${$this->name()}\b/", $comment);
     }
 }

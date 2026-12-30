@@ -20,12 +20,12 @@ use Domain\Terminals\Dto\AtApprovedTerminal;
 use Domain\Terminals\Dto\InTerminal;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Exceptions\UnsupportedStart;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalRunStarter;
 use Generator;
-use LogicException;
 use Override;
 
 /**
@@ -76,7 +76,7 @@ final readonly class TerminalStartDriver implements AgentStartDriver
             return $this->prepareReturn($request, $place, $data);
         }
 
-        throw new LogicException('A terminal starts a new agent, and one of a chat its owner allows there.');
+        throw UnsupportedStart::atTerminal();
     }
 
     /**

@@ -159,10 +159,8 @@ final class PendingExtensionChange extends RootModel
         $target = Str::lower($this->target_id);
         $since = $this->requested_at->getTimestamp();
 
-        return ! $status->isUpdating($now) && $status->extension->filter(
-            static fn (ExtensionRun $run): bool => $run->id === $target
-                && $run->started->filter(static fn ($at): bool => $at->getTimestamp() >= $since)->isDefined(),
-        )->isDefined();
+        return ! $status->isUpdating($now)
+            && $status->extension->filter(self::isRunSince(?, $target, $since))->isDefined();
     }
 
     // ----------[ Scopes ]----------
@@ -186,5 +184,14 @@ final class PendingExtensionChange extends RootModel
     protected function forTarget(Builder $query, string $targetId): void
     {
         $query->where('target_id', $targetId);
+    }
+
+    /**
+     * Whether the run is that of the target and began at or after the moment.
+     */
+    private static function isRunSince(ExtensionRun $run, string $target, int $since): bool
+    {
+        return $run->id === $target
+            && $run->started->filter(static fn ($at): bool => $at->getTimestamp() >= $since)->isDefined();
     }
 }

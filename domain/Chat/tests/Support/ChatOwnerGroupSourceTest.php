@@ -99,6 +99,7 @@ final class ChatOwnerGroupSourceTest extends EngineTestCase
     /**
      * The group of each actor, by the id of the actor.
      *
+     * @param  Actor  ...$actors
      * @return array<string, OwnerGroup>
      */
     private function groupsOf(Actor ...$actors): array

@@ -13,12 +13,10 @@ use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\ArtifactIndexData;
-use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactGuide;
-use Domain\Artifacts\Support\DesignSystemsInForce;
 use Domain\Artifacts\Support\SystemAnswer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,7 +39,6 @@ final class CreateArtifactTool extends CommandTool
         private readonly ArtifactGuide $guide,
         private readonly CurrentActor $current,
         private readonly WorkingFolderReader $folders,
-        private readonly DesignSystemsInForce $systems,
         private readonly SystemAnswer $answer,
     ) {}
 
@@ -74,12 +71,8 @@ final class CreateArtifactTool extends CommandTool
     {
         $artifact = Artifact::query()->findOrFail($result->id);
 
-        if ($artifact->systemTie()->isDefined()) {
-            $found = $this->foundFor($artifact);
-
-            foreach ($found as $system) {
-                return $this->answer->of($system);
-            }
+        foreach ($this->answer->ofTie($artifact) as $system) {
+            return $system;
         }
 
         if ($result->type->is(ArtifactType::Design)) {
@@ -95,26 +88,6 @@ final class CreateArtifactTool extends CommandTool
     private function noSystemPrompt(): string
     {
         return __('artifacts.prompts.system.none');
-    }
-
-    /**
-     * The choice the artifact was tied by.
-     *
-     * @param  Artifact  $artifact
-     * @return Option<SystemInForce>
-     */
-    private function foundFor(Artifact $artifact): Option
-    {
-        $tied = (string) $artifact->system_artifact_id;
-
-        $counting = $this->systems->forProject(Option::fromValue($artifact->project_key->getOrElse(null)))
-            ->filter(static fn (SystemInForce $found): bool => $found->system->id === $tied);
-
-        if ($counting->isDefined()) {
-            return $counting;
-        }
-
-        return $this->systems->named($tied);
     }
 
     /**

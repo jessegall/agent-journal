@@ -32,7 +32,7 @@ final readonly class ChooseTunnelHandler extends CommandHandler
     {
         $service = $this->services->get($command->provider);
 
-        $this->asked->requireStill($command->seen);
+        $this->asked->assertStill($command->seen);
 
         foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
             if ($chosen->provider === $service->key()) {

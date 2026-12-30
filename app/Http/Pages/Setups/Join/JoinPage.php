@@ -27,8 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Where the link of an owner leads an added user: they choose a password, which signs them in.
  */
 #[TypeScript]
-#[Route('/join/{user}', 'join', ['guest', 'signed:relative', JoinGuard::class])]
 #[PageRequest(JoinPageRequest::class)]
+#[Route('/join/{user}', 'join', ['guest', 'signed:relative', JoinGuard::class])]
 final class JoinPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(Request::class)]
@@ -112,6 +112,9 @@ final class JoinPage extends SetupStepPageLayout
      */
     private function user(): User
     {
-        return User::query()->findOrFail((string) $this->visit->route()?->originalParameter('user'));
+        $route = $this->visit->route();
+        $userId = (string) $route?->originalParameter('user');
+
+        return User::query()->findOrFail($userId);
     }
 }

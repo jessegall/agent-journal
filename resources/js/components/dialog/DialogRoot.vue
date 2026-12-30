@@ -57,7 +57,11 @@ watch(
 
 // ----------[ Lifecycle ]----------
 
-useShortcuts(translate("core.frontend.dialog.root.anywhere"), [{ keys: ["Esc"], does: translate("core.frontend.dialog.root.close") }], () => props.open);
+useShortcuts(
+    translate("core.frontend.dialog.root.anywhere"),
+    [{ keys: ["Esc"], does: translate("core.frontend.dialog.root.close") }],
+    () => props.open,
+);
 
 onMounted(() => {
     document.addEventListener("keydown", keepLostFocus);

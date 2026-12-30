@@ -32,19 +32,23 @@ final readonly class UpdatePlanHandler extends CommandHandler
     {
         $previousStatus = $plan->status;
 
-        if ($data->status === PlanStatus::Approved && ! $this->users->includes($this->current->actor())) {
-            throw PlanRefused::onlyUsersApprove($plan->number);
-        }
+        $isApproval = $data->status === PlanStatus::Approved;
 
-        if ($data->status === PlanStatus::Approved && $plan->status->isNot(PlanStatus::Approved)) {
-            $approver = $this->current->actor();
+        if ($isApproval) {
+            if (! $this->users->includes($this->current->actor())) {
+                throw PlanRefused::onlyUsersApprove($plan->number);
+            }
 
-            $plan->keepApprover($approver);
+            if ($plan->status->isNot(PlanStatus::Approved)) {
+                $approver = $this->current->actor();
+
+                $plan->keepApprover($approver);
+            }
         }
 
         $plan->updateWith($data);
 
-        yield from $this->followUps->after($plan, $previousStatus, $data->status === PlanStatus::Approved);
+        yield from $this->followUps->after($plan, $previousStatus, $isApproval);
 
         return $plan;
     }

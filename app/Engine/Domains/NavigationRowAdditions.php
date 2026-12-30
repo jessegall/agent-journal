@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 
 /**
@@ -59,17 +60,32 @@ final class NavigationRowAdditions extends JournalDto
     private function rowAt(int $place, NavigationRow $row): NavigationRow
     {
         $added = $this->counts[$place] ?? 0;
-        $count = $added === 0 ? $row->count : new Some($added + $row->count->getOrElse(0));
 
         return new NavigationRow(
             $row->label,
             $row->icon,
             $row->routeName,
             $row->parameters,
-            $count,
+            $this->countWith($added, $row),
             [...$row->rows, ...$this->under[$place] ?? []],
             $row->mark,
             $row->hint,
         );
+    }
+
+    /**
+     * The count of the row with what was added.
+     *
+     * @param  int  $added
+     * @param  NavigationRow  $row
+     * @return Option<int>
+     */
+    private function countWith(int $added, NavigationRow $row): Option
+    {
+        if ($added === 0) {
+            return $row->count;
+        }
+
+        return new Some($added + $row->count->getOrElse(0));
     }
 }

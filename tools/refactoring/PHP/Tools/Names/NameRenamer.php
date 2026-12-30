@@ -16,8 +16,8 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\DeclaredName;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\ProjectNameReader;
-use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
@@ -141,6 +141,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
             if ($folders !== []) {
                 $git = new Process([...ProjectNameReader::projectGit(), 'check-ignore', '--', ...$folders]);
+
                 $git->run();
 
                 if ($git->getExitCode() > 1) {
@@ -196,6 +197,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
         if ($moves !== []) {
             $root = $tree->isPackage() ? $tree->root() : $this->root;
+
             new MoveClassesStep($moves, $root)($tree);
         }
     }
@@ -204,6 +206,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * What the map renames, worked out once from the names the project declares: the class moves, the member renames
      * and the frontend renames.
      *
+     * @param  CodebaseTree  $tree
      * @return array{types: array<string, string>, members: list<list<string>>, frontend: list<string>}
      */
     private function plan(CodebaseTree $tree): array

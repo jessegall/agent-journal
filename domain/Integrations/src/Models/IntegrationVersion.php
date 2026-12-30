@@ -113,6 +113,24 @@ final class IntegrationVersion extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * Who proposed and approved the version, in words.
+     *
+     * @param  array<string, string>  $names  by actor id
+     * @return string
+     */
+    public function credit(array $names): string
+    {
+        $approver = $names[$this->approver_actor_id];
+
+        return $this->proposer_actor_id
+            ->map(static fn (string $proposer): string => __('integrations.history.proposed', [
+                'agent' => $names[$proposer],
+                'name' => $approver,
+            ]))
+            ->getOrElse(__('integrations.history.by', ['name' => $approver]));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

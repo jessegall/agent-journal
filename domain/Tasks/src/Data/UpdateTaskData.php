@@ -26,7 +26,7 @@ final class UpdateTaskData extends CommandData
         public readonly string|Optional $brief = new Optional(),
         public readonly TaskStatus|Optional $status = new Optional(),
         public readonly string|Optional $outcome = new Optional(),
-        #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
+        #[Between(TaskPriority::LOWEST, TaskPriority::PRIORITY_MAX)]
         public readonly int|Optional $priority = new Optional(),
         #[Between(TaskComplexity::LOWEST, TaskComplexity::HIGHEST)]
         public readonly int|Optional $complexity = new Optional(),
@@ -66,6 +66,7 @@ final class UpdateTaskData extends CommandData
 
         return array_values(array_diff($given, $texts));
     }
+
     /**
      * Whether a priority is given.
      */

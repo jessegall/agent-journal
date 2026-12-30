@@ -73,7 +73,9 @@ export function useAccountSignIn(props: AccountSignInOptions) {
     }
 
     function follow(id: string | undefined): void {
-        if (!id || followedLoginId.value === id || step.value !== "login") return;
+        if (!id || followedLoginId.value === id) return;
+
+        if (step.value !== "login") return;
 
         followedLoginId.value = id;
         signInTab?.location.replace(signInPageRoute({ query: { login: id } }).url);

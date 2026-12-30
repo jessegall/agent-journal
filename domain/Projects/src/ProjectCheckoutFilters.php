@@ -16,6 +16,9 @@ use Override;
  */
 final readonly class ProjectCheckoutFilters extends ResourceFilters
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function inDefaultOrder(): static
     {

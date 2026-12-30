@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkspaceMode;
@@ -25,7 +26,6 @@ use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -89,6 +89,7 @@ final readonly class CreateChatHandler extends CommandHandler
 
         if ($command->workspace->filter(static fn (WorkspaceMode $mode): bool => $mode->isWorktree())->isDefined()) {
             $project = $command->project->getOrThrow(ChatStartRefused::worktreeNeedsProject());
+
             $this->projects->requireOffered($project);
 
             if (! $place instanceof OnServer) {

@@ -159,7 +159,7 @@ final class Upload extends ChildModel implements ApiRecordProvider
 
         // The parent may be gone by then, so the table itself says which files another upload still uses.
         $connection->afterCommit(static function () use ($paths, $connection, $model): void {
-            foreach (array_chunk(array_values(array_unique($paths)), QueryLimit::MOST_RECORDS) as $part) {
+            foreach (array_chunk(array_values(array_unique($paths)), QueryLimit::RECORD_LIMIT) as $part) {
                 $uploads = $connection->table($model->getTable())->whereIn('stored_path', $part);
                 $used = $uploads->distinct()->pluck('stored_path')->all();
 

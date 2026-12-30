@@ -56,6 +56,10 @@ const form = useForm<Choices>(storedChoices());
 
 // ----------[ Computed ]----------
 
+const agentsShare = computed(() => props.resources.agents);
+const commandsShare = computed(() => props.resources.commands);
+const shortShare = computed(() => props.resources.shortCommands);
+
 const total = computed(() => form.total ?? props.resources.calculated);
 const division = computed(() => divisionOf(total.value, props.resources.divisions));
 const agentMemory = computed(() => form.agentMemory ?? division.value.agents);
@@ -234,7 +238,7 @@ function writeMemory(value: number): string {
                         v-model="form.agents"
                         :label="translate('core.frontend.pages.settings.resources.working_agents')"
                         :note="translate('core.frontend.pages.settings.resources.working_agents_note')"
-                        :stops="numbersBetween(resources.agents.least, resources.agents.most)"
+                        :stops="numbersBetween(agentsShare.least, agentsShare.most)"
                         ends-without-limit
                         :calculated="counts.agents"
                         :write="String"
@@ -246,7 +250,7 @@ function writeMemory(value: number): string {
                     <ResourceSlider
                         v-model="form.commands"
                         :label="translate('core.frontend.pages.settings.resources.commands')"
-                        :stops="numbersBetween(resources.commands.least, resources.commands.most)"
+                        :stops="numbersBetween(commandsShare.least, commandsShare.most)"
                         :calculated="counts.commands"
                         :write="String"
                         :write-calculated="String"
@@ -259,7 +263,7 @@ function writeMemory(value: number): string {
                         class="@2xl/page:col-start-2"
                         :label="translate('core.frontend.pages.settings.resources.short_commands')"
                         :note="translate('core.frontend.pages.settings.resources.short_commands_note')"
-                        :stops="numbersBetween(resources.shortCommands.least, resources.shortCommands.most)"
+                        :stops="numbersBetween(shortShare.least, shortShare.most)"
                         :calculated="shortCommands"
                         :write="String"
                         :write-calculated="String"

@@ -68,15 +68,15 @@ describe("ChatFileEditPanel", () => {
 
         expect(panelViewOptions()).toHaveLength(2);
         expect(view.get("[data-chat-edited-file] [aria-expanded]").attributes("aria-expanded")).toBe("false");
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(0);
 
         choosePanelView("open");
         await flushPromises();
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(2);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(2);
 
         choosePanelView("whole");
         await flushPromises();
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(3);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(3);
         expect(window.localStorage.getItem("chat-file-edits:panel:opening")).toBe("open");
         expect(window.localStorage.getItem("chat-file-edits:panel:lines")).toBe("whole");
 
@@ -92,7 +92,7 @@ describe("ChatFileEditPanel", () => {
         });
         await flushPromises();
 
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(3);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(3);
 
         view.unmount();
     });

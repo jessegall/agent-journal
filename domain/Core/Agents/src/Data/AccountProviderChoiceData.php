@@ -33,6 +33,11 @@ final class AccountProviderChoiceData extends JournalData
      */
     public static function fromProvider(AccountProvider $provider): self
     {
-        return new self($provider->key(), $provider->mark(), $provider->signIn()->company(), $provider->signIn()->opensPage());
+        return new self(
+            $provider->key(),
+            $provider->mark(),
+            $provider->signIn()->company(),
+            $provider->signIn()->opensPage(),
+        );
     }
 }

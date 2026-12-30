@@ -8,6 +8,8 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
@@ -34,6 +36,8 @@ use Override;
  * @property string $change
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $system_artifact_id
+ * @property int|null $system_version
  * @property-read Artifact $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -79,6 +83,9 @@ final class ArtifactVersion extends ChildModel implements Prunable
         $version->artifact_id = $artifact->id;
         $version->number = $artifact->version;
         $version->change = $change;
+
+        $version->setAttribute('system_artifact_id', $artifact->getAttribute('system_artifact_id'));
+        $version->setAttribute('system_version', $artifact->getAttribute('system_version'));
 
         $version->save();
 
@@ -149,6 +156,50 @@ final class ArtifactVersion extends ChildModel implements Prunable
     public function files(): Collection
     {
         return ArtifactFile::query()->forVersion($this->id)->inPartsById()
+            ->keyBy(static fn (ArtifactFile $file): string => $file->name->get())
+            ->collect();
+    }
+
+    /**
+     * The design system version it was drawn with as one text; none for one without.
+     *
+     * @return Option<string>
+     */
+    public function systemTie(): Option
+    {
+        $system = $this->getAttribute('system_artifact_id');
+
+        if ($system === null) {
+            return new None();
+        }
+
+        return new Some("{$system}@{$this->getAttribute('system_version')}");
+    }
+
+    /**
+     * The files it draws with of the version of the design system it was drawn with; none without one.
+     *
+     * @return Collection<string, ArtifactFile>
+     */
+    public function systemFiles(): Collection
+    {
+        $version = (int) $this->getAttribute('system_version');
+
+        return Option::fromValue($this->getAttribute('system_artifact_id'))
+            ->flatMap(Artifact::findById(...))
+            ->flatMap(static fn (Artifact $system): Option => $system->versionNumbered($version))
+            ->map(static fn (ArtifactVersion $kept): Collection => $kept->drawingFiles())
+            ->getOrCall(static fn (): Collection => new Collection());
+    }
+
+    /**
+     * The files of it that a screen drawn with a design system takes: its values, stylesheet and fonts.
+     *
+     * @return Collection<string, ArtifactFile>
+     */
+    public function drawingFiles(): Collection
+    {
+        return ArtifactFile::query()->forVersion($this->id)->drawnWith()->inPartsById()
             ->keyBy(static fn (ArtifactFile $file): string => $file->name->get())
             ->collect();
     }
@@ -239,7 +290,11 @@ final class ArtifactVersion extends ChildModel implements Prunable
             ->whereNotExists(static fn (Query\Builder $made): Query\Builder => $made
                 ->from('artifacts')
                 ->whereColumn('artifacts.system_artifact_id', 'artifact_versions.artifact_id')
-                ->whereColumn('artifacts.system_version', 'artifact_versions.number'));
+                ->whereColumn('artifacts.system_version', 'artifact_versions.number'))
+            ->whereNotExists(static fn (Query\Builder $drawn): Query\Builder => $drawn
+                ->from('artifact_versions', 'drawn')
+                ->whereColumn('drawn.system_artifact_id', 'artifact_versions.artifact_id')
+                ->whereColumn('drawn.system_version', 'artifact_versions.number'));
     }
 
     /**

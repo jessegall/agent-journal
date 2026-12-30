@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Progress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use App\Engine\Shell\Contracts\ProgressFormat;
 use App\Engine\Shell\Dto\ProcessProgress;
 
@@ -20,6 +21,11 @@ final readonly class ProcessProgressReader
      * The sequence with its state and percentage, closed by a bell or a string terminator.
      */
     private const string SEQUENCE = '/\x1b\]9;4;(\d)(?:;(\d{1,3}))?(?:\x07|\x1b\\\\)/';
+
+    /**
+     * The same sequence, with the end of its line when nothing else stands on it.
+     */
+    private const string SEQUENCE_WITH_LINE = '/(?:^(?:\x1b\]9;4;[\d;]*(?:\x07|\x1b\\\\))+\R)|\x1b\]9;4;[\d;]*(?:\x07|\x1b\\\\)/m';
 
     /**
      * The states of the sequence that come with a percentage: at work, failed and paused.
@@ -79,23 +85,22 @@ final readonly class ProcessProgressReader
     /**
      * Whether the last sequence says the program waits for something elsewhere; none for output without a sequence.
      *
+     * @param  string  $output
      * @return Option<bool>
      */
     public function waitIn(string $output): Option
     {
-        if (preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER) === 0) {
-            return new None();
-        }
+        preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER);
 
-        return new Some(self::isWait(array_last($sequences)));
+        return Option::given(array_last($sequences))->map(self::isWait(...));
     }
 
     /**
-     * The output without the sequences, for who reads it.
+     * The output without the sequences and the lines that hold nothing else, for who reads it.
      */
     public function withoutSequences(string $output): string
     {
-        return (string) preg_replace(self::SEQUENCE, '', $output);
+        return MatchRemover::remove(self::SEQUENCE_WITH_LINE, $output);
     }
 
     /**
@@ -149,18 +154,18 @@ final readonly class ProcessProgressReader
     {
         preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
 
-        $work = '';
+        $pieces = [];
         $from = 0;
         $isWaiting = false;
         $hasBegun = false;
 
         foreach ($sequences as $sequence) {
             [$found, $at] = $sequence[0];
-            $work .= $isWaiting ? '' : substr($output, $from, $at - $from);
+            $pieces = [...$pieces, ...self::outputBetween($isWaiting, $output, $from, $at)];
             $waits = $sequence[1][0] === self::STATE_WAITING && ! isset($sequence[2]);
 
             if ($isWaiting && ! $waits && ! $hasBegun) {
-                $work = '';
+                $pieces = [];
                 $hasBegun = true;
             }
 
@@ -169,10 +174,10 @@ final readonly class ProcessProgressReader
         }
 
         if (! $isWaiting) {
-            return $work.substr($output, $from);
+            return implode([...$pieces, substr($output, $from)]);
         }
 
-        return $hasBegun ? $work : '';
+        return implode($hasBegun ? $pieces : []);
     }
 
     /**
@@ -224,5 +229,23 @@ final readonly class ProcessProgressReader
         }
 
         return new ProcessProgress($highest, $step);
+    }
+
+    /**
+     * The output between two places, none while it is waiting.
+     *
+     * @param  bool  $isWaiting
+     * @param  string  $output
+     * @param  int  $from
+     * @param  int  $at
+     * @return list<string>
+     */
+    private static function outputBetween(bool $isWaiting, string $output, int $from, int $at): array
+    {
+        if ($isWaiting) {
+            return [];
+        }
+
+        return [substr($output, $from, $at - $from)];
     }
 }

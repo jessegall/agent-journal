@@ -7,8 +7,8 @@ namespace App\Engine\Records;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Records\Models\Link;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The links between records: what a page or a tool reads.
@@ -108,7 +108,7 @@ final readonly class LinkReader implements Contracts\LinkReader
 
         return Link::query()
             ->joiningAny($morphClass, $ids, new $class()->getMorphClass())
-            ->lazyById(QueryLimit::MOST_RECORDS)
+            ->lazyById(QueryLimit::RECORD_LIMIT)
             ->map(static fn (Link $link): string => $link->endOutside($morphClass, $ids)->id)
             ->collect()
             ->unique()

@@ -111,6 +111,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.label' => 'Add integration',
+    'actions.refresh_icons' => 'Refresh icons',
 
     // ----------[ Approve ]----------
 
@@ -163,6 +164,7 @@ return [
     'change_message.refused' => 'I denied ":title".',
     'change_message.sent' => 'I allowed ":title", and it was sent.',
     'change_message.unknown' => 'I allowed ":title", but the service gave no answer. It may still have gone through.',
+    'change_message.with_reason' => ':message Reason: :reason',
 
     // ----------[ Change Refused ]----------
 
@@ -275,6 +277,7 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.calls.title' => 'Calls',
+    'frontend.change_decision.reason' => 'Reason to deny (optional)',
     'frontend.change_review.ends_allow_all' => 'Turns off "Without asking"',
     'frontend.chat_panel.add' => 'Add',
     'frontend.chat_panel.add_repository' => 'Add repository',
@@ -549,6 +552,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Integrations',
+    'navigation.words' => 'GitHub, Sentry, Git',
 
     // ----------[ New Token ]----------
 

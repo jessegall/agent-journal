@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Domains\ValuesDigest;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -75,9 +76,7 @@ final class ToolListHistory
      */
     public function isCurrentFor(string $runId, string $version): bool
     {
-        $read = fn (): string => $this->currentSnapshot()->version;
-
-        return $this->cache->remember(self::currentKey($runId), self::CURRENT_SECONDS, $read) === $version;
+        return $this->cache->remember(self::currentKey($runId), self::CURRENT_SECONDS, $this->versionNow(...)) === $version;
     }
 
     /**
@@ -169,7 +168,7 @@ final class ToolListHistory
                 'inputs' => $this->inputs->inputsOf($tool['inputSchema']),
             ]);
 
-            $toolVersion = self::digestOf($description->toArray());
+            $toolVersion = ValuesDigest::of($description->toArray());
 
             $descriptions[$name] = $description;
 
@@ -178,7 +177,7 @@ final class ToolListHistory
             $kept[self::toolKey($toolVersion)] = $description->toArray();
         }
 
-        $version = self::digestOf($tools);
+        $version = ValuesDigest::of($tools);
 
         $kept[self::listKey($version)] = $toolVersions;
 
@@ -189,17 +188,6 @@ final class ToolListHistory
             'toolVersions' => $toolVersions,
             'descriptions' => $descriptions,
         ]);
-    }
-
-    /**
-     * The values as one short text.
-     *
-     * @param  array<array-key, mixed>  $values
-     * @return string
-     */
-    private static function digestOf(array $values): string
-    {
-        return hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -232,5 +220,13 @@ final class ToolListHistory
     private static function toolKey(string $toolVersion): string
     {
         return "mcp-tool:{$toolVersion}";
+    }
+
+    /**
+     * The version of the list the run would read now.
+     */
+    private function versionNow(): string
+    {
+        return $this->currentSnapshot()->version;
     }
 }

@@ -47,16 +47,6 @@ abstract readonly class ProviderModels
     }
 
     /**
-     * The models its accounts can run on one line, such as Opus, Sonnet.
-     */
-    final public function line(): string
-    {
-        $names = array_map(static fn (DriverModel $model): string => $model->label(), $this->all());
-
-        return implode(', ', $names);
-    }
-
-    /**
      * How hard an agent on the provider may think, from the least to the most.
      *
      * @return list<DriverEffort>
@@ -146,6 +136,38 @@ abstract readonly class ProviderModels
     }
 
     /**
+     * The name of the effort an agent on the provider starts on when none is chosen.
+     */
+    final public function defaultEffortKey(): string
+    {
+        return $this->defaultEffort()->key();
+    }
+
+    /**
+     * The name of the provider's model for everyday work.
+     */
+    final public function everydayKey(): string
+    {
+        return $this->everyday()->key();
+    }
+
+    /**
+     * The name of the provider's effort of the level, or of the nearest it has.
+     */
+    final public function nearestEffortKeyOf(string $level): string
+    {
+        return $this->nearestEffortOf($level)->key();
+    }
+
+    /**
+     * The name of the model that does here what the model of the other provider does there.
+     */
+    final public function counterpartKeyOf(self $other, string $model): string
+    {
+        return $this->counterpartOf($other, $model)->key();
+    }
+
+    /**
      * Where the level stands among all levels, the least first; the usual one for a level nobody has.
      */
     private static function rankOf(string $level): int
@@ -176,11 +198,19 @@ abstract readonly class ProviderModels
     }
 
     /**
+     * Whether the provider has a model of the name.
+     */
+    final public function has(string $model): bool
+    {
+        return $this->find($model)->isDefined();
+    }
+
+    /**
      * Whether the provider has the model and the effort.
      */
     final public function offers(string $model, string $effort): bool
     {
-        return $this->find($model)->isDefined() && in_array($effort, $this->effortKeys(), true);
+        return $this->has($model) && in_array($effort, $this->effortKeys(), true);
     }
 
     /**
@@ -261,9 +291,7 @@ abstract readonly class ProviderModels
      */
     public function effortReportedAs(string $reported): Option
     {
-        $isReported = static fn (DriverEffort $known): bool => $known->key() === $reported;
-
-        return Option::fromValue(array_find($this->efforts(), $isReported));
+        return Option::fromValue(array_find($this->efforts(), self::isKnownAs(?, $reported)));
     }
 
     /**
@@ -272,5 +300,13 @@ abstract readonly class ProviderModels
     public function effortOf(string $name): DriverEffort
     {
         return $this->effortReportedAs($name)->getOrThrow(DriverSettingRefused::effortUnknown($this->provider, $name));
+    }
+
+    /**
+     * Whether a driver reports the effort by the word.
+     */
+    private static function isKnownAs(DriverEffort $known, string $reported): bool
+    {
+        return $known->key() === $reported;
     }
 }

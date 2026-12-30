@@ -33,7 +33,7 @@ final class CreateTaskData extends CommandData
         #[Max(200)]
         public readonly string $title,
         public readonly Option $brief,
-        #[Between(TaskPriority::LOWEST, TaskPriority::HIGHEST)]
+        #[Between(TaskPriority::LOWEST, TaskPriority::PRIORITY_MAX)]
         public readonly int $priority = TaskPriority::Normal->value,
         #[Between(TaskComplexity::LOWEST, TaskComplexity::HIGHEST)]
         public readonly Option $complexity = new None(),

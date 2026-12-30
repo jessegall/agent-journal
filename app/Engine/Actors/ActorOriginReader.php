@@ -6,8 +6,8 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\ActorOriginSource;
 use App\Engine\Domains\Contracts\Journal;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads which actors come from another journal, from every source the enabled domains offer.
@@ -34,5 +34,20 @@ final readonly class ActorOriginReader implements Contracts\ActorOriginReader
         }
 
         return $origins;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorIdsFromElsewhere(): array
+    {
+        $actorIds = [];
+
+        foreach ($this->journal->extensions()->implementing(ActorOriginSource::class)->make() as $source) {
+            array_push($actorIds, ...$source->actorIdsFromElsewhere());
+        }
+
+        return $actorIds;
     }
 }

@@ -85,6 +85,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Tags',
+    'navigation.words' => 'labels, subjects',
 
     // ----------[ Overview ]----------
 

@@ -32,9 +32,7 @@ final readonly class FindingTaskReader
      */
     public function writer(): Option
     {
-        $writers = $this->journal->extensions()->implementing(FindingTaskWriter::class)->make();
-
-        return Option::fromValue(array_first($writers));
+        return $this->journal->extensions()->implementing(FindingTaskWriter::class)->makeFirst();
     }
 
     /**
@@ -52,7 +50,11 @@ final readonly class FindingTaskReader
         }
 
         $taskIds = $made->pluck('task_id')->values()->all();
-        $marks = $this->writer()->map(static fn (FindingTaskWriter $writer): array => $writer->openMarks($taskIds))->getOrElse([]);
+
+        $marks = $this->writer()
+            ->map(static fn (FindingTaskWriter $writer): array => $writer->openMarks($taskIds))
+            ->getOrElse([]);
+
         $open = [];
 
         foreach ($made as $task) {

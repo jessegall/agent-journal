@@ -26,7 +26,9 @@ export function useArrivalPanel(
     function openArrival(arrived: readonly ChatEntry[]): void {
         const href = arrived.map(panelHrefOf).findLast((address) => address !== null);
 
-        if (!href || !isBeside.value || panel().openKey !== undefined || closedChats.has(chatKey())) return;
+        const isPanelFree = isBeside.value && panel().openKey === undefined && !closedChats.has(chatKey());
+
+        if (!href || !isPanelFree) return;
 
         visitAutomatically(href, { preserveScroll: true, preserveState: true });
     }

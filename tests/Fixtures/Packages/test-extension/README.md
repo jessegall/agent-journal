@@ -16,6 +16,7 @@ Do you want to make an extension? Start with the guide,
 | keep a task from being done until something of yours is there | `src/Tasks/NoteBeforeDone.php` |
 | refuse what an agent writes, and keep a list of the refusals | `src/Messages/NotesMessageGuard.php`, `src/Listeners/KeepRefusedMessage.php`, `src/Mcp/Tools/AddNoteTool.php` |
 | read along with an agent on a page and in a tool | `src/Http/Pages/NotesAgentPage.php`, `resources/js/pages/test-notes/Agent.vue`, `src/Mcp/Tools/ReadAgentTool.php` |
+| list what an agent asked that a user still has to answer | `src/Http/Pages/NotesAgentPage.php` |
 | decide the order of the menu, its groups and what leaves it | `src/Http/NotesNavigation.php` |
 | put rows of your own records in the menu, each with a number | `src/Http/NoteTitleRows.php` |
 | send a page value with the signals that refresh it | `src/Http/Resolvers/WaitingCountReader.php` |

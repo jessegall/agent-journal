@@ -8,6 +8,11 @@ final class NoteTextsData
 {
     private const string EMPTY_NOTICE = 'Nothing here yet.';
 
+    public function notice(): array
+    {
+        return ['label' => self::EMPTY_NOTICE];
+    }
+
     public function title(int $count): string
     {
         return "All {$count} notes";

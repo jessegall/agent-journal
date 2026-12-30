@@ -46,7 +46,9 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
         $issue = $command->issue;
         $current = ArtifactLink::findById($artifact->id);
 
-        foreach ($current->flatMap(fn (ArtifactLink $link): Option => $this->receiptAgain($link, $person, $issue)) as $receipt) {
+        foreach ($current->flatMap(
+            fn (ArtifactLink $link): Option => $this->receiptAgain($link, $person, $issue),
+        ) as $receipt) {
             return $receipt;
         }
 
@@ -67,14 +69,20 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
             yield new RemoveReleaseFolder($releaseId);
         }
 
-        return self::receiptOf(ArtifactLink::query()->findOrFail($artifact->id), $release);
+        $link = ArtifactLink::query()->findOrFail($artifact->id);
+
+        return self::receiptOf($link, $release);
     }
 
     /**
      * The ready copy the person reviewed and can still approve.
      */
-    private static function approvable(Artifact $artifact, Actor $person, LinkIssue $issue, string $rules): ArtifactRelease
-    {
+    private static function approvable(
+        Artifact $artifact,
+        Actor $person,
+        LinkIssue $issue,
+        string $rules,
+    ): ArtifactRelease {
         return ArtifactRelease::query()->forArtifact($artifact->id)->reviewOpen()->whereKey($issue->releaseId)
             ->option()
             ->filter(static fn (ArtifactRelease $release): bool => $release->isApprovableBy($person, $issue, $rules))

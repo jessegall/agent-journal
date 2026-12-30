@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\RecordActionsData;
@@ -53,10 +54,11 @@ use Override;
  * @property Carbon $expires_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $reason
  * @property-read IntegrationAccount $account
  * @property-read Inbox|null $inbox
  *
- * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -67,6 +69,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> sendingInTime()
  * @method static \App\Engine\Domains\ModelQuery<static> sendingTooLong()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
  * @mixin \Eloquent
@@ -111,6 +114,7 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
             'request' => PreparedRequestData::class,
             'inbox_id' => ClearableOption::class,
             'output' => ClearableOption::class,
+            'reason' => ClearableOption::class,
             'expires_at' => 'datetime',
         ];
     }
@@ -156,10 +160,16 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     /**
-     * Ends the change without sending it; refused as allowing it is.
+     * Ends the change without sending it, keeping the reason when one is given; refused as allowing it is.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $reason
+     * @return void
      */
-    public function refuse(Actor $actor): void
+    public function refuse(Actor $actor, Option $reason = new None()): void
     {
+        $this->reason = $reason;
+
         $this->decide($actor, IntegrationChangeStatus::Refused);
     }
 
@@ -314,12 +324,26 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
      * Keeps the changes the accounts of the user make.
      *
      * @param  Builder<self>  $query
-     * @param  string  $ownerActorId
+     * @param  string  $actorId
      */
     #[Scope]
-    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    protected function forAccountOwner(Builder $query, string $actorId): void
     {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$actorId]));
+    }
+
+    /**
+     * Limits the query to the changes the actor may read, as the policy says: its own, and those of its accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        $actorId = $actor->actorId();
+
+        $query->where(self::byOrOfActor(?, $actorId));
     }
 
     /**
@@ -377,5 +401,27 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     protected function outdated(Builder $query): void
     {
         $query->where('updated_at', '<', now()->subHours(self::KEPT_HOURS));
+    }
+
+    /**
+     * Narrows the changes to those the actor made and those of accounts the actor owns.
+     *
+     * @param  Builder<self>  $either
+     * @param  string  $actorId
+     */
+    private static function byOrOfActor(Builder $either, string $actorId): void
+    {
+        $either->where('actor_id', $actorId)->orWhereHas('account', self::ownedBy(?, $actorId));
+    }
+
+    /**
+     * Narrows the accounts to those the actor owns.
+     *
+     * @param  Builder<IntegrationAccount>  $accounts
+     * @param  string  $actorId
+     */
+    private static function ownedBy(Builder $accounts, string $actorId): void
+    {
+        $accounts->forOwners([$actorId]);
     }
 }

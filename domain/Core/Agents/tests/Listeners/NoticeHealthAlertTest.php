@@ -9,7 +9,7 @@ use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\Models\HealthAlert;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\HealthAlertNoticed;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
 use Domain\Core\Agents\Tests\Support\WorksOnJournal;
@@ -29,6 +29,7 @@ final class NoticeHealthAlertTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $worker = $this->workerTalkingWith($this->actor());
+
         $this->letWorkOnJournal($worker);
 
         $cause = new HealthCauseData('Tests', '3 GB', [HealthFactData::ofPair('Container', 'night-test')]);
@@ -38,13 +39,13 @@ final class NoticeHealthAlertTest extends EngineTestCase
             $this->showAlert(HealthMeasure::Pages),
         );
 
-        $this->assertRaisedTimes(AgentNoticeHeld::class, 1);
+        $this->assertRaisedTimes(HealthAlertNoticed::class, 1);
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => $held->actorId === $worker->actorId()
-                && str_contains($held->text, HealthMeasure::Memory->alertTitle())
-                && str_contains($held->text, 'Tests, 3 GB (Container: night-test)'),
+            HealthAlertNoticed::class,
+            static fn (HealthAlertNoticed $held): bool => $held->actorIds === [$worker->actorId()]
+                && str_contains($held->line, HealthMeasure::Memory->alertTitle())
+                && str_contains($held->line, 'Tests, 3 GB (Container: night-test)'),
         );
     }
 
@@ -59,9 +60,9 @@ final class NoticeHealthAlertTest extends EngineTestCase
         $this->notifyOf($this->showAlert(HealthMeasure::SecondJournal, 120, $cause));
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => str_contains($held->text, 'journal-copy')
-                && ! str_contains($held->text, __('agents.prompts.health_alert.act')),
+            HealthAlertNoticed::class,
+            static fn (HealthAlertNoticed $held): bool => str_contains($held->line, 'journal-copy')
+                && ! str_contains($held->line, __('agents.prompts.health_alert.act')),
         );
     }
 
@@ -72,17 +73,18 @@ final class NoticeHealthAlertTest extends EngineTestCase
 
         $this->notifyOf($this->showAlert(HealthMeasure::Memory));
 
-        $this->assertNotRaised(AgentNoticeHeld::class);
+        $this->assertNotRaised(HealthAlertNoticed::class);
     }
 
     public function test_an_agent_that_talks_with_no_user_gets_nothing(): void
     {
         $worker = $this->workerTalkingWith($this->agentActor());
+
         $this->letWorkOnJournal($worker);
 
         $this->notifyOf($this->showAlert(HealthMeasure::Memory));
 
-        $this->assertNotRaised(AgentNoticeHeld::class);
+        $this->assertNotRaised(HealthAlertNoticed::class);
     }
 
     /**

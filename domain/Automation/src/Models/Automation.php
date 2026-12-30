@@ -157,7 +157,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * The most runs taken out of its history at once; a setting that was made much lower takes several runs to reach.
      */
-    private const int PRUNED_RUNS = 1000;
+    private const int PRUNED_RUN_LIMIT = 1000;
 
     /**
      * What the request key of a press on Run now starts with.
@@ -403,9 +403,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $before = $this->trigger->check();
         $after = $data->trigger->check();
 
-        $same = $before->filter(
-            static fn (CheckTriggerData $check): bool => $after->filter(static fn (CheckTriggerData $next): bool => $next->runs($check->target, $check->command))->isDefined(),
-        );
+        $same = $before->filter(self::isRunBy(?, $after));
 
         if ($same->isEmpty()) {
             $this->check_state->clear();
@@ -449,8 +447,8 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $isAgent = $access->isAgent($editor);
 
-        if ($data->isOn && $isAgent && $this->is_off_by_user) {
-            throw AutomationRefused::turnedOffByUser();
+        if ($data->isOn && $isAgent) {
+            $this->assertNotOffByUser();
         }
 
         $this->skipMissedTimes();
@@ -662,21 +660,19 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->check_attempt->clear();
 
-        if ($opensOnPass) {
-            $result = $result->withoutOutput();
-        }
+        $finished = $opensOnPass ? $result->withoutOutput() : $result;
 
         $hadFailed = $this->check_state->map(static fn (CheckStateData $state): bool => $state->wasFailing)
             ->getOrElse(false);
 
         $now = CarbonImmutable::now();
-        $waiting = $result->status->isUnfinished();
-        $failed = $result->status->isFailure();
+        $waiting = $finished->status->isUnfinished();
+        $failed = $finished->status->isFailure();
 
         $isCurrent = $this->edited_version === $version;
 
         if ($isCurrent) {
-            $this->check_state = $this->checkStateAfter($result, $now);
+            $this->check_state = $this->checkStateAfter($finished, $now);
         }
 
         $this->scheduleCheck($waiting && $isCurrent);
@@ -684,7 +680,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->raise(new AutomationCheckFinished($this->id, $this->place));
 
         $isNews = $opensOnPass
-            ? $result->status === CheckStatus::Passing
+            ? $finished->status === CheckStatus::Passing
             : $failed && (! $hadFailed || $manual);
 
         if (! $isCurrent || ! $isNews) {
@@ -697,7 +693,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'version' => $this->version,
             'cause' => RunCause::Check,
             'subject' => $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
-            'checkOutput' => $result->report(),
+            'checkOutput' => $finished->report(),
             'manualCheck' => $manual,
         ]);
 
@@ -737,7 +733,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     public function keepNewestRuns(int $kept): void
     {
-        $oldIds = $this->runs()->ended()->latest('id')->offset($kept)->limit(self::PRUNED_RUNS)
+        $oldIds = $this->runs()->ended()->latest('id')->offset($kept)->limit(self::PRUNED_RUN_LIMIT)
             ->pluck('id')->map(strval(...));
 
         if ($oldIds->isEmpty()) {
@@ -748,9 +744,9 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->advanceHistory();
 
-        $removed = $oldIds->values()->all();
+        $runIds = $oldIds->values()->all();
 
-        $this->raise(new AutomationHistoryPruned($this->id, $this->place, $removed));
+        $this->raise(new AutomationHistoryPruned($this->id, $this->place, $runIds));
     }
 
     /**
@@ -1045,6 +1041,16 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses an automation that a user switched off.
+     */
+    private function assertNotOffByUser(): void
+    {
+        if ($this->is_off_by_user) {
+            throw AutomationRefused::turnedOffByUser();
+        }
+    }
 
     /**
      * Refuses a change made on another version of the automation than it has now.
@@ -1891,5 +1897,25 @@ final class Automation extends RootModel implements ApiRecordProvider
     protected function due(Builder $query, CarbonInterface $time): void
     {
         $query->where('status', AutomationStatus::On)->where('next_at', '<=', $time);
+    }
+
+    /**
+     * Whether the check after the change runs the same as the one before.
+     *
+     * @param  CheckTriggerData  $check
+     * @param  Option<CheckTriggerData>  $after
+     * @return bool
+     */
+    private static function isRunBy(CheckTriggerData $check, Option $after = new None()): bool
+    {
+        return $after->filter(self::runsSameAs(?, $check))->isDefined();
+    }
+
+    /**
+     * Whether the one check runs the target and command of the other.
+     */
+    private static function runsSameAs(CheckTriggerData $next, CheckTriggerData $check): bool
+    {
+        return $next->runs($check->target, $check->command);
     }
 }

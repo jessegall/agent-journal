@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 
 /**
  * A rule a check did not look with, at one file or at all of them, and why.
@@ -27,12 +29,19 @@ final class SkippedRuleData extends JournalData
      * @param  Option<string>  $rule
      * @param  Option<string>  $file  none for a rule left out for every file
      * @param  Option<string>  $reason
+     * @param  Option<string>  $detail  what the checker said about a rule that stopped
      */
     public function __construct(
         public readonly Option $rule,
         public readonly Option $file,
         public readonly Option $reason,
+        public readonly Option $detail = new None(),
     ) {}
+
+    /**
+     * The most characters kept of what the checker wrote about a rule.
+     */
+    private const int DETAIL_LIMIT = 300;
 
     /**
      * The file no rule looked at.
@@ -58,6 +67,23 @@ final class SkippedRuleData extends JournalData
     }
 
     /**
+     * The same, with why it stopped, when the errors of the checker say that of this rule.
+     */
+    public function explainedBy(string $errors): self
+    {
+        foreach ($this->rule as $rule) {
+            $line = '/^⚠ '.preg_quote($rule, '/').' (?:was stopped|failed) .*?everything else still ran: (.*)$/mu';
+            $said = Option::fromValue(Str::match($line, $errors))->filter(filled(...));
+
+            foreach ($said as $why) {
+                return clone ($this, ['detail' => new Some(Str::limit($why, self::DETAIL_LIMIT))]);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
      * Its file, rule and reason together, which no other one left out has.
      */
     public function identity(): string
@@ -70,9 +96,15 @@ final class SkippedRuleData extends JournalData
      */
     public function isWholeFile(): bool
     {
-        $isEveryRule = $this->rule->isEmpty() || $this->rule->isSameAs(new Some(self::EVERY_RULE));
+        return $this->file->isDefined() && $this->isEveryRule();
+    }
 
-        return $this->file->isDefined() && $isEveryRule;
+    /**
+     * Whether no single rule is named.
+     */
+    private function isEveryRule(): bool
+    {
+        return $this->rule->isEmpty() || $this->rule->isSameAs(new Some(self::EVERY_RULE));
     }
 
     /**

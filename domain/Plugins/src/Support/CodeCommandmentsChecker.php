@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerResult;
@@ -15,6 +14,7 @@ use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -98,6 +98,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     #[Override]
     public function reportOn(
         string $projectId,
+        MountSource $data,
         CheckerDescription $description,
         CheckoutSnapshot $snapshot,
         FilesToCheck $files,
@@ -116,7 +117,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         }
 
         try {
-            $report = $this->reportOfFiles($projectId, $snapshot, $files, $judged, $advance)
+            $report = $this->reportOfFiles($projectId, $data, $snapshot, $files, $judged, $advance)
                 ->withoutRules($config->isDisabled(...));
 
             $unreadable = $description->settingsFile
@@ -178,6 +179,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      * takes seconds; a file of another language needs the project around it.
      *
      * @param  string  $projectId
+     * @param  MountSource  $data
      * @param  CheckoutSnapshot  $snapshot
      * @param  FilesToCheck  $files
      * @param  non-empty-list<array{path: string, lines?: list<array{int, int}>}>  $judged
@@ -186,13 +188,16 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     private function reportOfFiles(
         string $projectId,
+        MountSource $data,
         CheckoutSnapshot $snapshot,
         FilesToCheck $files,
         array $judged,
         Closure $advance,
     ): CheckReport {
         if ($snapshot->reach->is(RunReach::Project)) {
-            return $this->projectReport($this->projects->resultOf($projectId, $snapshot, $files, [], $advance), $files);
+            $result = $this->projects->resultOf($projectId, $snapshot, $files, [], $advance, new Some($data));
+
+            return $this->projectReport($result, $files);
         }
 
         $isOnlyPhp = array_all($judged, static fn (array $file): bool => str_ends_with($file['path'], self::PHP_FILE));
@@ -201,7 +206,9 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             return $this->joinedReport($snapshot->folder, $judged, $advance);
         }
 
-        return $this->projectReport($this->projects->resultOf($projectId, $snapshot, $files, $judged, $advance), $files);
+        $report = $this->projects->resultOf($projectId, $snapshot, $files, $judged, $advance);
+
+        return $this->projectReport($report, $files);
     }
 
     /**

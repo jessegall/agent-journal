@@ -18,11 +18,10 @@ final readonly class RestoreRootStatesHandler extends StateStackHandler
      * Removes the frame that says the stack was cleared and pushes the roots the actor does not hold. Mostly it holds
      * them all, and then its rules stay as they were written.
      *
-     * @param  RestoreRootStatesCommand  $command
      * @param  Actor  $actor
      * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
-    public function handle(RestoreRootStatesCommand $command, Actor $actor): Generator
+    public function handle(Actor $actor): Generator
     {
         yield from $this->restoreRoots($actor);
     }

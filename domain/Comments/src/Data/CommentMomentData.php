@@ -8,7 +8,6 @@ use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Chat\ChatDomain;
@@ -75,7 +74,7 @@ final class CommentMomentData extends RecordMomentData
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
         $label = __('comments.comment_label', ['number' => $shown->number]);
 
-        $href = self::messageAddressOf($shown)
+        $href = $shown->messageAddress()
             ->orElse($record->href)
             ->getOrCall(static fn (): string => route('comments.show', $comment->id));
 
@@ -91,19 +90,5 @@ final class CommentMomentData extends RecordMomentData
             $isResolved,
             $answer,
         );
-    }
-
-    /**
-     * The chat opened at the message the comment is about; none for a comment on any other record.
-     *
-     * @param  Comment  $comment
-     * @return Option<string>
-     */
-    private static function messageAddressOf(Comment $comment): Option
-    {
-        return $comment->message_id->map(static fn (string $messageId): string => route('chats.show', [
-            'inbox' => RecordReference::fromText($comment->record)->id,
-            'message' => $messageId,
-        ]));
     }
 }

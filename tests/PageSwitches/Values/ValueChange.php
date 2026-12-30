@@ -50,6 +50,7 @@ final class ValueChange
     public static function between(mixed $before, mixed $after): self
     {
         $change = new self();
+
         $change->compare('', $before, $after);
 
         return $change;
@@ -127,6 +128,7 @@ final class ValueChange
     {
         if ($before === $after) {
             $bytes = $isList ? self::bytesOfShown($after) : self::bytesOf($after);
+
             $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + $bytes;
 
             return;
@@ -137,6 +139,7 @@ final class ValueChange
         $isWithinItem = $bytesUnchanged <= self::MOST_BYTES_OF_ITEM;
 
         $this->changed[$path] = ($this->changed[$path] ?? 0) + array_sum($change->changed);
+
         $this->unchanged[$path] = ($this->unchanged[$path] ?? 0) + ($isWithinItem ? 0 : $bytesUnchanged);
     }
 
@@ -147,7 +150,11 @@ final class ValueChange
     {
         $bytes = self::bytesOf($item);
 
-        return $bytes < LeaveOutShownItems::LEAST_BYTES ? $bytes : self::DIGEST_BYTES;
+        if ($bytes < LeaveOutShownItems::LEAST_BYTES) {
+            return $bytes;
+        }
+
+        return self::DIGEST_BYTES;
     }
 
     /**
@@ -191,6 +198,9 @@ final class ValueChange
     /**
      * Whether the content is an object with fields of its own.
      *
+     * @param  mixed  $content
+     * @return bool
+     *
      * @phpstan-assert-if-true array<string, mixed> $content
      */
     private static function isFields(mixed $content): bool
@@ -215,6 +225,9 @@ final class ValueChange
 
     /**
      * Whether the content is a list of objects, or of anything by the id of its record. An empty list is one too.
+     *
+     * @param  mixed  $content
+     * @return bool
      *
      * @phpstan-assert-if-true array<array-key, mixed> $content
      */
@@ -248,6 +261,7 @@ final class ValueChange
 
         foreach ($items as $place => $item) {
             $name = array_find(self::ITEM_NAMES, static fn (string $name): bool => is_scalar($item[$name] ?? null));
+
             $byName[$name === null ? "#{$place}" : "{$name}:{$item[$name]}"] = $item;
         }
 

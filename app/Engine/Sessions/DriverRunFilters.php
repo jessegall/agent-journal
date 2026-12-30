@@ -34,7 +34,9 @@ final readonly class DriverRunFilters extends ResourceFilters
      */
     public static function atExecutionHost(string $host): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->where('execution_host', $host));
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->where('execution_host', $host),
+        );
     }
 
     /**
@@ -45,7 +47,9 @@ final readonly class DriverRunFilters extends ResourceFilters
      */
     public static function atExecutionHosts(array $hosts): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->whereIn('execution_host', $hosts));
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->whereIn('execution_host', $hosts),
+        );
     }
 
     /**
@@ -118,7 +122,9 @@ final readonly class DriverRunFilters extends ResourceFilters
      */
     public static function newestOfActors(array $actorIds): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->newestOfActors($actorIds));
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->newestOfActors($actorIds),
+        );
     }
 
     /**
@@ -134,7 +140,9 @@ final readonly class DriverRunFilters extends ResourceFilters
      */
     public static function observedQuietSince(CarbonInterface $since): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->observedQuietSince($since));
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->observedQuietSince($since),
+        );
     }
 
     /**

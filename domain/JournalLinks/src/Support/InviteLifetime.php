@@ -25,7 +25,7 @@ final readonly class InviteLifetime
     /**
      * The most hours an invite works.
      */
-    private const int MOST_HOURS = 168;
+    private const int HOUR_LIMIT = 168;
 
     public function __construct(private Settings $settings) {}
 
@@ -34,7 +34,7 @@ final readonly class InviteLifetime
      */
     public function end(): CarbonImmutable
     {
-        $hours = min(self::MOST_HOURS, max(1, $this->settings->numberOf(self::HOURS)));
+        $hours = min(self::HOUR_LIMIT, max(1, $this->settings->numberOf(self::HOURS)));
 
         return CarbonImmutable::now()->addHours($hours);
     }

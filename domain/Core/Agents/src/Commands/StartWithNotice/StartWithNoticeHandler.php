@@ -11,18 +11,16 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\StartWithNotice;
-use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Generator;
 
 #[Handles(StartWithNoticeCommand::class)]
 final readonly class StartWithNoticeHandler extends CommandHandler
 {
-    public function __construct(private AgentRunnerResolver $runners, private OwnerInboxReader $ownerInboxes) {}
+    public function __construct(private OwnerInboxReader $ownerInboxes) {}
 
     /**
-     * Raises the held notice, and then starts a turn in the inbox where work waits for the agent; an agent that runs in
-     * a place of its own is started there.
+     * Raises the held notice, and then starts the agent for it in the inbox where work waits for it.
      *
      * @param  StartWithNoticeCommand  $command
      * @param  Actor  $actor
@@ -31,11 +29,14 @@ final readonly class StartWithNoticeHandler extends CommandHandler
      */
     public function handle(StartWithNoticeCommand $command, Actor $actor, HoldAgentNoticeData $data): Generator
     {
-        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text, $data->inboxId, $data->version);
-
-        if ($this->runners->claimingRunnerOf($command->actorId)->isDefined()) {
-            return;
-        }
+        yield new AgentNoticeHeld(
+            $command->actorId,
+            $data->source,
+            $data->text,
+            startsAgent: true,
+            inboxId: $data->inboxId,
+            version: $data->version,
+        );
 
         foreach ($this->ownerInboxes->inboxAwaiting($actor) as $inboxId) {
             yield new StartWithNotice($command->actorId, $inboxId, $data->source);

@@ -74,7 +74,7 @@ final readonly class DashboardBlockBuilder
             DashboardBlockType::SideBySide => DashboardSideBySideBlockData::from($this->withInner($values, $choice)),
             DashboardBlockType::Card => DashboardCardBlockData::from($this->withInner($values, $choice)),
             DashboardBlockType::Heading => DashboardHeadingBlockData::from($values),
-            DashboardBlockType::Text => new DashboardTextBlockData(SafeMarkdown::htmlOf($values['text'])),
+            DashboardBlockType::Text => DashboardTextBlockData::from(['html' => SafeMarkdown::htmlOf($values['text'])]),
             DashboardBlockType::Number => DashboardNumberBlockData::from($values),
             DashboardBlockType::Bars => DashboardBarsBlockData::from($values),
             DashboardBlockType::Progress => DashboardProgressBlockData::from($values),
@@ -85,7 +85,7 @@ final readonly class DashboardBlockBuilder
             DashboardBlockType::File => DashboardFileBlockData::from($values),
             DashboardBlockType::Trend => DashboardTrendBlockData::ofBlock($values, self::historyOf($choice)),
             DashboardBlockType::Button => $this->buttons->read(DashboardButton::ofBlock($stored), $choice),
-            DashboardBlockType::Unsupported => new DashboardUnsupportedBlockData(),
+            DashboardBlockType::Unsupported => DashboardUnsupportedBlockData::from(),
         };
     }
 

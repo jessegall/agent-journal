@@ -24,7 +24,7 @@ final readonly class DeleteCommentsOfDeletedRecord
      */
     public function handle(RecordDeletedEvent|RecordsDeletedEvent $event): void
     {
-        foreach (array_chunk(DeletedRecords::textsOf($event), QueryLimit::MOST_RECORDS) as $records) {
+        foreach (array_chunk(DeletedRecords::textsOf($event), QueryLimit::RECORD_LIMIT) as $records) {
             foreach (Comment::query()->onRecords($records)->distinct()->textsOf('record') as $record) {
                 $this->commands->dispatch(new DeleteCommentsOfRecordCommand($record));
             }

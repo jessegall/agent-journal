@@ -6,6 +6,7 @@ namespace Domain\Memory\Tests\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Settings;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -110,9 +111,30 @@ final class MemoryMarksStateTest extends EngineTestCase
      * @param  array<int, int>  $tokensAt  the tokens in use, by the percent the driver gives
      * @param  list<int>  $marks
      */
-    #[TestWith([[50 => 100_000, 80 => 160_180, 90 => 179_880], [50, 80]])]
-    #[TestWith([[50 => 100_000, 80 => 159_900, 90 => 180_200], [50, 90]])]
-    #[TestWith([[50 => 300_000, 80 => 480_000, 90 => 540_000], [50, 80, 90]])]
+    #[TestWith([
+        [
+            50 => 100_000,
+            80 => 160_180,
+            90 => 179_880,
+        ],
+        [50, 80],
+    ])]
+    #[TestWith([
+        [
+            50 => 100_000,
+            80 => 159_900,
+            90 => 180_200,
+        ],
+        [50, 90],
+    ])]
+    #[TestWith([
+        [
+            50 => 300_000,
+            80 => 480_000,
+            90 => 540_000,
+        ],
+        [50, 80, 90],
+    ])]
     public function test_a_mark_is_judged_once_from_the_last_reminder_however_the_size_is_rounded(
         array $tokensAt,
         array $marks,
@@ -136,9 +158,9 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertSame($marks, $told);
     }
 
+    #[TestWith(['SessionStart', ['source' => 'clear'], true])]
     #[TestWith(['SessionStart', ['source' => 'compact'], true])]
     #[TestWith(['SessionStart', ['source' => 'startup'], true])]
-    #[TestWith(['SessionStart', ['source' => 'clear'], true])]
     #[TestWith(['SessionResume', ['source' => 'resume'], false])]
     public function test_a_mark_asks_again_in_a_context_that_starts_over(
         string $event,
@@ -199,6 +221,34 @@ final class MemoryMarksStateTest extends EngineTestCase
         );
     }
 
+    public function test_another_number_in_the_settings_moves_the_request_after_a_compaction(): void
+    {
+        $agent = $this->agent();
+
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::PERMANENT_REVIEW_FROM, 3));
+
+        $this->remember($agent, 'Keep the diff small.', 5);
+        $this->rememberPermanentMemories($agent, 2);
+
+        $beforeTheNumber = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $this->assertStringNotContainsString(
+            __('memory.prompts.go_through_permanent', ['count' => 2]),
+            $beforeTheNumber->context->getOrElse(''),
+        );
+
+        $this->rememberPermanently($agent, 'Permanent memory 3.');
+
+        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
+
+        $fromTheNumber = $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $this->assertStringContainsString(
+            __('memory.prompts.go_through_permanent', ['count' => 3]),
+            $fromTheNumber->context->getOrElse(''),
+        );
+    }
+
     public function test_the_permanent_memories_are_gone_through_once_after_each_compaction_at_its_first_mark(): void
     {
         $agent = $this->agent();
@@ -218,6 +268,7 @@ final class MemoryMarksStateTest extends EngineTestCase
             'UserPromptSubmit',
             ['journal_context_percent' => 55],
         )->context->getOrElse('');
+
         $secondAfterCompaction = $this->hook(
             $agent,
             'PostToolUse',

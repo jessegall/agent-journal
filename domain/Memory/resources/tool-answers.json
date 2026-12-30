@@ -25,6 +25,9 @@
                         "faded",
                         "permanent"
                     ]
+                },
+                "note": {
+                    "type": "string"
                 }
             },
             "required": [
@@ -126,6 +129,9 @@
                         "faded",
                         "permanent"
                     ]
+                },
+                "note": {
+                    "type": "string"
                 }
             },
             "required": [

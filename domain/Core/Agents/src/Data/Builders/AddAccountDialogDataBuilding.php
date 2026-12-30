@@ -28,6 +28,8 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'doneLabel',
         'loginUrl',
         'startingText',
+        'preparingText',
+        'dockerAwayText',
         'openingText',
         'signInStepTitle',
         'signInStepLine',
@@ -152,6 +154,28 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function startingText(string $startingText): self
     {
         return $this->with('startingText', $startingText);
+    }
+
+    /**
+     * The builder with the preparing text set.
+     *
+     * @param  string  $preparingText
+     * @return self
+     */
+    public function preparingText(string $preparingText): self
+    {
+        return $this->with('preparingText', $preparingText);
+    }
+
+    /**
+     * The builder with the docker away text set.
+     *
+     * @param  string  $dockerAwayText
+     * @return self
+     */
+    public function dockerAwayText(string $dockerAwayText): self
+    {
+        return $this->with('dockerAwayText', $dockerAwayText);
     }
 
     /**

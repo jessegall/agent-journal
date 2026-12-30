@@ -21,8 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One toolkit or install step beside the list of toolkits.
  */
 #[TypeScript]
-#[Route('/toolkits/{entry}', 'toolkits.show')]
 #[PageRequest(ToolkitShowRequest::class)]
+#[Route('/toolkits/{entry}', 'toolkits.show')]
 final class ToolkitEntryShowPage extends ToolkitCataloguePageLayout
 {
     use HasRecordReader;

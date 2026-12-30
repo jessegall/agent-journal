@@ -54,10 +54,10 @@ final class ProviderModelsTest extends EngineTestCase
         $this->assertSame(900_000, $models->fittingCompactWindow(BoatModel::Rowing, 900_000));
     }
 
-    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-sonnet-5-6', 'Sonnet 5.6'])]
-    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-haiku-5-5-20271001', 'Haiku 5.5'])]
-    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-mythos-6[1m]', 'Mythos 6'])]
     #[TestWith([Codex\CodexAccountProvider::class, 'gpt-6.2-sol', 'Sol 6.2'])]
+    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-sonnet-5-6', 'Sonnet 5.6'])]
+    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-mythos-6[1m]', 'Mythos 6'])]
+    #[TestWith([Claude\ClaudeAccountProvider::class, 'claude-haiku-5-5-20271001', 'Haiku 5.5'])]
     public function test_a_reported_name_reads_with_its_version(string $provider, string $reported, string $label): void
     {
         $this->assertSame($label, new $provider()->models()->reportedLabelOf($reported)->get());

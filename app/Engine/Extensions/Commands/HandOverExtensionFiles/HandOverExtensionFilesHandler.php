@@ -7,9 +7,10 @@ namespace App\Engine\Extensions\Commands\HandOverExtensionFiles;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Extensions\Dto\HandedOverExtension;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Models\PendingExtensionChange;
+use App\Engine\Options\Option;
 
 #[Handles(HandOverExtensionFilesCommand::class)]
 final readonly class HandOverExtensionFilesHandler extends CommandHandler
@@ -23,7 +24,11 @@ final readonly class HandOverExtensionFilesHandler extends CommandHandler
     {
         $handed = $version->handOver($command->now, $this->owners);
 
-        PendingExtensionChange::query()->forTarget($version->id)->first()?->handedOver($command->now);
+        $pending = PendingExtensionChange::query()->forTarget($version->id)->first();
+
+        foreach (Option::fromValue($pending) as $change) {
+            $change->handedOver($command->now);
+        }
 
         return $handed;
     }

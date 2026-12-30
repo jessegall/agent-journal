@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Requests\OptionalInput;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
@@ -121,13 +122,8 @@ class RelayGitRequest extends GitRequest
     public function service(): Option
     {
         if ($this->isDiscovery()) {
-            $service = $this->query('service');
-
-            if (! is_string($service)) {
-                return new None();
-            }
-
-            return $this->serviceNamed($service, Request::METHOD_GET);
+            return OptionalInput::addressStringOf($this, 'service')
+                ->flatMap(fn (string $service): Option => $this->serviceNamed($service, Request::METHOD_GET));
         }
 
         return $this->serviceNamed($this->operation(), Request::METHOD_POST);

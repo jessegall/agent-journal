@@ -233,6 +233,7 @@ final class StartedAgentPageTest extends EngineTestCase
         $reader = $this->newActor();
 
         $this->dispatch(new AddInboxMemberCommand($chatId, $reader->actorId(), InboxAccess::Read));
+
         $runId = $this->startChatRun($child, $inboxId);
 
         $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
@@ -241,6 +242,7 @@ final class StartedAgentPageTest extends EngineTestCase
             ->where('child.stop.label', __('chat.pages.started_agents.stop')));
 
         $this->actingAs($reader);
+
         $this->current()->actAs($reader);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page

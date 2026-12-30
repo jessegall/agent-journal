@@ -112,7 +112,9 @@ final class PublishedTextState extends ActorState implements ToolTextSource
 
             $this->keepSent($text);
 
-            return array_values(array_filter($changes, static fn (object $change): bool => $change instanceof ActorState));
+            return array_values(
+                array_filter($changes, static fn (object $change): bool => $change instanceof ActorState),
+            );
         }
 
         return [];

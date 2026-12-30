@@ -21,13 +21,13 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
-use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedClass;
-use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedNameAndType;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpNamedTypeNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpTypeNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpUnionTypeNode;
+use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedClass;
+use Spatie\TypeScriptTransformer\TypeResolvers\Data\ParsedNameAndType;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 
@@ -80,7 +80,11 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
         PhpClassNode $phpClassNode,
         ParsedClass|null $parsedClass,
     ): array {
-        [$annotation, $annotationClass] = parent::resolvePropertyAnnotation($phpPropertyNode, $phpClassNode, $parsedClass);
+        [$annotation, $annotationClass] = parent::resolvePropertyAnnotation(
+            $phpPropertyNode,
+            $phpClassNode,
+            $parsedClass,
+        );
 
         return [$annotation, self::traitDeclaring($phpPropertyNode)->getOrElse($annotationClass)];
     }

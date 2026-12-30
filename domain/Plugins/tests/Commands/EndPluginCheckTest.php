@@ -28,6 +28,17 @@ final class EndPluginCheckTest extends EngineTestCase
         $this->assertEndsOnce($run, self::passedEnd($run), CheckRunState::Passed);
     }
 
+    public function test_the_run_keeps_what_was_not_committed_when_its_files_were_copied(): void
+    {
+        $run = $this->queuedRun();
+        $claim = $run->claimFor(60)->get();
+        $snapshot = CheckoutSnapshot::fromPrinted('folder', "dirty\tsrc/edited.php\n".self::CAPTURED);
+
+        $this->dispatch(new EndPluginCheckCommand($run->plugin_id, $run->id, $claim, $snapshot, self::passed()));
+
+        $this->assertSame(['src/edited.php'], $run->refresh()->snapshot_dirty);
+    }
+
     public function test_a_run_of_a_release_that_was_revoked_meanwhile_is_cancelled_and_keeps_no_result(): void
     {
         $run = $this->queuedRun();

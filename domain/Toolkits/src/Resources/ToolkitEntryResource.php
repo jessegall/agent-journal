@@ -76,12 +76,12 @@ final class ToolkitEntryResource extends JournalResource implements CreatedAddre
         return route('toolkits.show', $this->id);
     }
 
-    /**
-     * The version of the entry a toolkit holds.
-     */
     #[Override]
     public function createdReference(): string
     {
-        return new EntryReferenceData($this->key, $this->version)->pin();
+        return EntryReferenceData::from([
+            'key' => $this->key,
+            'version' => $this->version,
+        ])->pin();
     }
 }

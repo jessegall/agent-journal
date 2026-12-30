@@ -75,9 +75,7 @@ final readonly class PlaceAccessRegistry
             foreach ($this->accessOf(array_first($ofType)) as $access) {
                 $ids = array_keys($ofType);
 
-                $allowed = $access instanceof ListsReadablePlaces
-                    ? $access->readableAmong($actor, $ids)
-                    : array_filter($ids, static fn (string $id): bool => $access->mayRead($actor, $id));
+                $allowed = $this->allowedAmong($access, $actor, $ids);
 
                 foreach ($allowed as $id) {
                     $readable[] = $ofType[$id]->toText();
@@ -150,5 +148,22 @@ final readonly class PlaceAccessRegistry
         return $this->types->findClassOf($place->type)
             ->flatMap(Option::fromArraysValue($byRecord, ?))
             ->map(static fn (JournalClass $class): PlaceAccess => $class->make());
+    }
+
+    /**
+     * The places the actor may read.
+     *
+     * @param  PlaceAccess  $access
+     * @param  Actor  $actor
+     * @param  list<string>  $ids
+     * @return array<int, string>
+     */
+    private function allowedAmong(PlaceAccess $access, Actor $actor, array $ids): array
+    {
+        if ($access instanceof ListsReadablePlaces) {
+            return $access->readableAmong($actor, $ids);
+        }
+
+        return array_filter($ids, static fn (string $id): bool => $access->mayRead($actor, $id));
     }
 }

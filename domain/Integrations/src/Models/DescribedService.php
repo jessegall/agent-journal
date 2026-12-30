@@ -149,7 +149,7 @@ final class DescribedService extends RootModel implements ConnectedService
         $this->assertReplaceableWith($sealed);
 
         $this->version++;
-        $this->definition = $sealed->service->definition->replacing($this->definition, $this->version);
+        $this->definition = $sealed->service->definitionReplacing($this->definition, $this->version);
 
         if ($this->definition->changesWritesIn($this->version)) {
             $this->account->endOutrightUse();
@@ -416,7 +416,7 @@ final class DescribedService extends RootModel implements ConnectedService
     {
         $this->assertVersion($sealed->service->version);
 
-        if ($sealed->signInReference->isEmpty() && ! $sealed->service->definition->takesSignInOf($this->definition)) {
+        if ($sealed->signInReference->isEmpty() && ! $sealed->service->takesSignInOf($this->definition)) {
             throw ServiceDraftRefused::signInMissing();
         }
     }

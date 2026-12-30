@@ -297,4 +297,8 @@ return [
     // ----------[ Unreachable ]----------
 
     'unreachable' => 'No journal found. Are both on the same network?',
+
+    // ----------[ Spotlight ]----------
+
+    'spotlight.connect' => 'Connect machine',
 ];

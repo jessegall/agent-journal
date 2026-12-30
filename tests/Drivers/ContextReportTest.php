@@ -66,14 +66,14 @@ final class ContextReportTest extends EngineTestCase
         $this->assertEqualsCanonicalizing($covered, $this->app->make(DriverRegistry::class)->keys());
     }
 
-    #[TestWith([Claude\StreamJsonDriver::class])]
-    #[TestWith([Claude\PrintDriver::class])]
-    #[TestWith([Claude\TerminalDriver::class])]
-    #[TestWith([Claude\RelayDriver::class])]
-    #[TestWith([Codex\AppServerDriver::class])]
     #[TestWith([Codex\ExecDriver::class])]
-    #[TestWith([Codex\TerminalDriver::class])]
     #[TestWith([Codex\RelayDriver::class])]
+    #[TestWith([Claude\PrintDriver::class])]
+    #[TestWith([Claude\RelayDriver::class])]
+    #[TestWith([Codex\TerminalDriver::class])]
+    #[TestWith([Claude\TerminalDriver::class])]
+    #[TestWith([Codex\AppServerDriver::class])]
+    #[TestWith([Claude\StreamJsonDriver::class])]
     public function test_an_agent_on_this_driver_is_reminded_at_each_mark_before_its_context_is_full(string $driver): void
     {
         $this->folder = sys_get_temp_dir().'/context-report-'.Str::random(8);
@@ -101,15 +101,18 @@ final class ContextReportTest extends EngineTestCase
         $this->assertSame([50, 80, 90], $reminders);
     }
 
-    #[TestWith([Claude\TerminalDriver::class, 'claude-sonnet-5-6'])]
     #[TestWith([Codex\TerminalDriver::class, 'gpt-6.2-sol'])]
+    #[TestWith([Claude\TerminalDriver::class, 'claude-sonnet-5-6'])]
     public function test_the_hook_names_the_model_that_did_the_newest_work(string $driver, string $model): void
     {
         $this->folder = sys_get_temp_dir().'/context-report-'.Str::random(8);
+
         File::ensureDirectoryExists($this->folder);
+
         $provider = new ($driver::provider())();
         $isClaude = $provider instanceof Claude\ClaudeAccountProvider;
         $record = $isClaude ? self::claudeModels('claude-opus-5-6', $model, '<synthetic>') : self::codexModels('gpt-6-luna', $model);
+
         File::put("{$this->folder}/transcript.jsonl", $record);
 
         $payload = $this->relayed("{$provider->files()->resourceFolder()}/context-usage.jq", $provider->key(), 0);
@@ -127,7 +130,11 @@ final class ContextReportTest extends EngineTestCase
         $lines = array_map(static fn (string $model, int $number): string => json_encode([
             'type' => 'assistant',
             'uuid' => "line-{$number}",
-            'message' => ['id' => "answer-{$number}", 'model' => $model, 'content' => []],
+            'message' => [
+                'id' => "answer-{$number}",
+                'model' => $model,
+                'content' => [],
+            ],
         ], JSON_THROW_ON_ERROR), $models, array_keys($models));
 
         return implode("\n", $lines)."\n";

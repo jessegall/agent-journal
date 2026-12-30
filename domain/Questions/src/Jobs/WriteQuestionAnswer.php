@@ -10,13 +10,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\RecordReplySender;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Questions\Events\AnswerUnwritten;
 use Domain\Questions\Models\Question;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Gives the answer to a question to the agent that raised it, in its chat or as a notice, so it goes on.
@@ -44,7 +45,7 @@ final readonly class WriteQuestionAnswer implements Job
         RecordReplySender $replies,
         InboxesApi $inboxes,
         UserChats $chats,
-        AgentsApi $agents,
+        Dispatcher $events,
         CurrentActor $current,
     ): void {
         $question = Question::query()->findOrFail($this->questionId);
@@ -57,7 +58,7 @@ final readonly class WriteQuestionAnswer implements Job
             $writer = $this->writerFor($chats, $inboxId, $writerId, $isMember);
 
             if ($question->shown_inbox_id->isDefined() || $writer->isEmpty()) {
-                $agents->startWith($notice);
+                $events->dispatch(new AnswerUnwritten($notice->actorId(), $notice->source(), $notice->text()));
 
                 continue;
             }

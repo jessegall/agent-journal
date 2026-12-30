@@ -58,7 +58,7 @@ final class ReadArtifactTool extends JournalTool
         $paths = array_values(array_filter($request->array('files'), is_string(...)));
 
         foreach ($artifacts as $artifact) {
-            $version = $request->filled('version') ? $request->integer('version') : $artifact->version;
+            $version = $this->versionAsked($request, $artifact);
 
             try {
                 return self::textResponseOf($this->content->of($artifact, $version, $paths));
@@ -131,5 +131,17 @@ final class ReadArtifactTool extends JournalTool
                 ->description(__('artifacts.mcp.tools.read.files.description')),
             'version' => $schema->integer()->description(__('artifacts.mcp.tools.read.version.description')),
         ];
+    }
+
+    /**
+     * The version that is asked for, or the newest.
+     */
+    private function versionAsked(Request $request, Artifact $artifact): int
+    {
+        if (! $request->filled('version')) {
+            return $artifact->version;
+        }
+
+        return $request->integer('version');
     }
 }

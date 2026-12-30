@@ -10,9 +10,9 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
-use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Http\Support\WorkingAgentReader;
@@ -53,6 +53,7 @@ final class WorkingAgentReaderTest extends EngineTestCase
     public function test_an_agent_whose_work_is_over_no_longer_works_in_the_project(): void
     {
         $this->actor();
+
         $this->dockerWriter();
 
         $project = Project::query()->sole();
@@ -68,6 +69,7 @@ final class WorkingAgentReaderTest extends EngineTestCase
         $this->assertCount(2, $this->app->make(WorkingAgentReader::class)->agentsOf($project));
 
         $this->asActor($child, fn (): string => $this->write($inboxId, 'The work is done.'));
+
         $this->app->forgetScopedInstances();
 
         $this->assertCount(1, $this->app->make(WorkingAgentReader::class)->agentsOf($project));
@@ -76,13 +78,14 @@ final class WorkingAgentReaderTest extends EngineTestCase
     public function test_a_project_with_more_open_checkouts_than_one_query_gives_still_shows_everyone_in_it(): void
     {
         $this->actor();
+
         $this->dockerWriter();
 
         $project = Project::query()->sole();
 
-        $this->fillWithReaders($project->checkouts()->sole(), QueryLimit::MOST_RECORDS);
+        $this->fillWithReaders($project->checkouts()->sole(), QueryLimit::RECORD_LIMIT);
 
-        $everyone = QueryLimit::MOST_RECORDS + 1;
+        $everyone = QueryLimit::RECORD_LIMIT + 1;
         $filters = ProjectFilters::all()->only($project->id)->withOpenCheckouts();
         $found = $this->domain(ProjectsApi::class)->findFirst($filters)->get();
 

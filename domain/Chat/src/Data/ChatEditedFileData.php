@@ -79,8 +79,7 @@ final class ChatEditedFileData extends JournalData implements Contextual
      */
     private static function gitMoveOf(DriverRunFileChangeResource $change): Option
     {
-        return $change->gitMoveType->flatMap(static fn (GitMoveType $type): Option => $change->gitMoveCall
-            ->map(static fn (string $call): ChatGitMoveData => new ChatGitMoveData($type, $call)));
+        return $change->gitMoveType->flatMap(self::gitMoveFrom(?, $change));
     }
 
     /**
@@ -89,5 +88,25 @@ final class ChatEditedFileData extends JournalData implements Contextual
     public function withContextMenu(MenuReferenceData $menu): self
     {
         return clone ($this, ['contextMenu' => new Some($menu)]);
+    }
+
+    /**
+     * The move of the type, when the call of the command is known.
+     *
+     * @param  GitMoveType  $type
+     * @param  DriverRunFileChangeResource  $change
+     * @return Option<ChatGitMoveData>
+     */
+    private static function gitMoveFrom(GitMoveType $type, DriverRunFileChangeResource $change): Option
+    {
+        return $change->gitMoveCall->map(self::gitMoveBy($type, ?));
+    }
+
+    /**
+     * The move of the type made by the call.
+     */
+    private static function gitMoveBy(GitMoveType $type, string $call): ChatGitMoveData
+    {
+        return new ChatGitMoveData($type, $call);
     }
 }

@@ -105,7 +105,7 @@ final readonly class ProcessObservation
     {
         $process = $this->process->toArray();
 
-        $details = [
+        return array_filter([
             'number' => $process['number'],
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
@@ -114,9 +114,7 @@ final readonly class ProcessObservation
             'exitCode' => $process['exitCode'],
             'runningNow' => $this->holderLabels(),
             'output' => $process['output'],
-        ];
-
-        return array_filter($details, static fn (mixed $value): bool => $value !== null && $value !== []);
+        ], static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 
     /**

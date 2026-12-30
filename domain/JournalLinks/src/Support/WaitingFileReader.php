@@ -31,7 +31,7 @@ final readonly class WaitingFileReader
      */
     public function find(JournalLink $link, string $fileId): Option
     {
-        foreach (array_chunk($link->changedMessageIds(), QueryLimit::MOST_RECORDS) as $messageIds) {
+        foreach (array_chunk($link->changedMessageIds(), QueryLimit::RECORD_LIMIT) as $messageIds) {
             $filters = MessageFilters::inInbox($link->inbox_id->get())->only($messageIds)->withQuoteAndFiles();
 
             $files = $this->inboxes->findMessages($filters)

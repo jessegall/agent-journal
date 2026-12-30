@@ -50,10 +50,10 @@ final readonly class UntaggedRecordReader
             return;
         }
 
-        $full = TaggedRecord::queryUnder(Tag::query())->forRecords($records)->withTagsPerRecord(Tag::TAGS_PER_RECORD);
+        $full = TaggedRecord::queryUnder(Tag::query())->forRecords($records)->withTagsPerRecord(Tag::RECORD_TAG_LIMIT);
 
         if ($full->toBase()->exists()) {
-            throw TagRefused::full(Tag::TAGS_PER_RECORD);
+            throw TagRefused::full(Tag::RECORD_TAG_LIMIT);
         }
     }
 }

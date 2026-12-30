@@ -8,6 +8,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\WaitingRecordSource;
 use App\Engine\Records\Dto\WaitingRecord;
+use App\Engine\Records\Dto\WaitingSelection;
 use App\Engine\Records\Dto\WaitingViewer;
 use Override;
 
@@ -23,11 +24,11 @@ abstract readonly class WaitingQuerySource implements WaitingRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    final public function waitingFor(WaitingViewer $viewer, int $most): array
+    final public function waitingFor(WaitingSelection $selection): array
     {
-        return $this->answerableBy($viewer, $this->waiting())
+        return $this->selected($selection)
             ->oldest($this->sinceColumn())
-            ->limit($most)
+            ->limit($selection->most)
             ->get()
             ->map($this->entryOf(...))
             ->values()
@@ -60,6 +61,15 @@ abstract readonly class WaitingQuerySource implements WaitingRecordSource
     abstract protected function answerableBy(WaitingViewer $viewer, ModelQuery $waiting): ModelQuery;
 
     /**
+     * Those of the waiting records that one of these actors asked; a source without askers keeps none.
+     *
+     * @param  ModelQuery<TModel>  $waiting
+     * @param  list<string>  $actorIds
+     * @return ModelQuery<TModel>
+     */
+    abstract protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery;
+
+    /**
      * What is shown of the record.
      *
      * @param  TModel  $record
@@ -73,5 +83,18 @@ abstract readonly class WaitingQuerySource implements WaitingRecordSource
     protected function sinceColumn(): string
     {
         return 'created_at';
+    }
+
+    /**
+     * The waiting records the viewer may answer, of the askers the selection names.
+     *
+     * @param  WaitingSelection  $selection
+     * @return ModelQuery<TModel>
+     */
+    private function selected(WaitingSelection $selection): ModelQuery
+    {
+        $answerable = $this->answerableBy($selection->viewer, $this->waiting());
+
+        return $selection->askerActorIds->map($this->askedBy($answerable, ?))->getOrElse($answerable);
     }
 }

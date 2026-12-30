@@ -52,7 +52,7 @@ class TabRequest extends FormRequest
 
             $requested[$segments[1]] ??= [];
 
-            if (isset($segments[2])) {
+            if (count($segments) === 3) {
                 $requested[$segments[1]][] = $segments[2];
             } else {
                 $wholeKeys[] = $segments[1];

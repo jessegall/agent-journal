@@ -62,7 +62,11 @@ final class ServiceHealthTest extends EngineTestCase
 
         $this->writeProgram($folder, 'sleep', 'echo waits');
 
-        $environment = [...$this->environmentIn($folder), 'PATH' => "{$folder}/bin"];
+        $environment = [
+            ...$this->environmentIn($folder),
+            'PATH' => "{$folder}/bin",
+        ];
+
         $before = Process::env($environment)->run(['/bin/sh', ...array_slice($command, 1)]);
 
         $this->writeProgram($folder, 'connections', 'echo runs');
@@ -78,6 +82,7 @@ final class ServiceHealthTest extends EngineTestCase
     {
         $compose = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS);
         $service = $compose['services']['connections'];
+
         $users = array_filter(
             $compose['services'],
             static fn (array $other): bool => array_key_exists('connections', (array) ($other['networks'] ?? []))
@@ -109,6 +114,7 @@ final class ServiceHealthTest extends EngineTestCase
         $compose = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS);
         $services = $compose['services'];
         $viewer = $services['artifact-viewer'];
+
         $members = array_filter(
             $services,
             static fn (array $service): bool => array_key_exists('artifact-viewer', (array) ($service['networks'] ?? []))
@@ -124,12 +130,15 @@ final class ServiceHealthTest extends EngineTestCase
         $this->assertTrue($viewer['read_only']);
         $this->assertArrayNotHasKey('ports', $viewer);
         $this->assertArrayNotHasKey('env_file', $viewer);
+
         $this->assertSame([
             'artifact-releases-data:/srv/journal/artifact-releases:ro',
             'artifact-viewer-socket:/run/artifact-viewer',
             'artifact-viewer-counters:/data',
         ], $viewer['volumes']);
+
         $this->assertContains('artifact-viewer-socket:/run/artifact-viewer:ro', $services['web']['volumes']);
+
         $this->assertDoesNotMatchRegularExpression(
             '/:-0}$/',
             $viewer['environment']['VIEWER_PERIOD_REQUESTS'].$viewer['environment']['VIEWER_PERIOD_BYTES'],
@@ -139,6 +148,7 @@ final class ServiceHealthTest extends EngineTestCase
     public function test_the_other_job_workers_hold_the_volumes_of_the_queue_but_those_secrets(): void
     {
         $services = $this->services();
+
         $shared = array_values(array_filter(
             $services['queue']['volumes'],
             static fn (string $volume): bool => ! str_starts_with($volume, 'connections-keys:'),
@@ -161,6 +171,7 @@ final class ServiceHealthTest extends EngineTestCase
     {
         $services = $this->services();
         $tunnel = $services['tunnel'];
+
         $peers = array_filter($services, static function (array $service): bool {
             $networks = $service['networks'] ?? [];
 
@@ -179,9 +190,16 @@ final class ServiceHealthTest extends EngineTestCase
         $this->assertArrayNotHasKey('env_file', $tunnel);
     }
 
+    /**
+     * @param  string  $folder
+     * @param  string  $name
+     * @param  string  $line
+     * @return void
+     */
     private function writeProgram(string $folder, string $name, string $line): void
     {
         File::put("{$folder}/bin/{$name}", "#!/bin/sh\n{$line}\n");
+
         File::chmod("{$folder}/bin/{$name}", 0755);
     }
 

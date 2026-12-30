@@ -31,9 +31,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
     ): DriverRunContract {
         $registration = TerminalRegistration::ofReturn($command);
 
-        $runId = $terminalChat->isRegisteredBy($registration)
-            ? $terminalChat->driver_run_id
-            : $this->goOn($command, $terminalChat, $project, $registration);
+        $runId = $this->runIdOf($terminalChat, $registration, $command, $project);
 
         return $this->runs->findOrFailById($runId);
     }
@@ -50,8 +48,19 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $place = new AtApprovedTerminal($chat->id, $project, $command->tokenHash, $command->proof, $registration);
 
-        return $this->agents->resume($place, $agent->id, $chat->inbox_id)
-            ->runId
+        return $this->agents->resume($place, $agent->id, $chat->inbox_id)->runId
             ->getOrThrow(new LogicException('The agent of a terminal has no run.'));
+    }
+
+    /**
+     * The run the chat goes on in.
+     */
+    private function runIdOf(TerminalChat $terminalChat, TerminalRegistration $registration, ReconnectTerminalChatCommand $command, ProjectContract $project): string
+    {
+        if ($terminalChat->isRegisteredBy($registration)) {
+            return $terminalChat->driver_run_id;
+        }
+
+        return $this->goOn($command, $terminalChat, $project, $registration);
     }
 }

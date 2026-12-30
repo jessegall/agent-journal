@@ -112,4 +112,18 @@ enum CodeLanguage: string
             self::Xml => __('core.code_language.xml'),
         };
     }
+
+    /**
+     * What the language of the file extension is called; the extension itself for an unknown one, empty without one.
+     *
+     * @param  Option<string>  $language
+     * @return string
+     */
+    public static function labelOfExtension(Option $language = new None()): string
+    {
+        return $language->flatMap(self::ofExtension(...))
+            ->map(static fn (self $known): string => $known->label())
+            ->orElse($language)
+            ->getOrElse('');
+    }
 }

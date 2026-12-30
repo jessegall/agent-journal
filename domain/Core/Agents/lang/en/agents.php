@@ -63,14 +63,16 @@ return [
     'add_account_dialog.of_providers.continue_label' => 'Continue',
     'add_account_dialog.of_providers.device_code_text' => 'Copy this code',
     'add_account_dialog.of_providers.device_page_text' => 'Enter it on the sign-in page',
+    'add_account_dialog.of_providers.docker_away_text' => 'Docker for agents is not running',
     'add_account_dialog.of_providers.done_label' => 'Done',
     'add_account_dialog.of_providers.failed_title' => 'Sign-in failed',
     'add_account_dialog.of_providers.name_label' => 'Name',
     'add_account_dialog.of_providers.open_link_label' => 'Open sign-in page',
     'add_account_dialog.of_providers.opening_text' => 'Opening the sign-in page…',
+    'add_account_dialog.of_providers.preparing_text' => 'Preparing, first time only',
     'add_account_dialog.of_providers.provider_label' => 'Provider',
     'add_account_dialog.of_providers.send_code_label' => 'Connect',
-    'add_account_dialog.of_providers.starting_text' => 'Starting sign-in… May take a minute after an update',
+    'add_account_dialog.of_providers.starting_text' => 'Starting sign-in…',
     'add_account_dialog.of_providers.title' => 'Add an account',
     'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish',
     'add_account_dialog.sign_in.line' => 'Sign-in page opened in a new tab',
@@ -158,7 +160,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends.',
+    'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends. While you wait, what you write reaches nobody. Something the agent above you needs now? Send it with messages_create.',
     'mcp.tools.await_process.description' => 'Says you wait for a process you started with processes_start, so you may end your turn while you hold a started task. The journal wakes you when the process ends.',
     'mcp.tools.await_process.done' => 'Waits for a process',
     'mcp.tools.await_process.ended' => 'This process has ended already. Read what it printed with processes_read.',
@@ -233,13 +235,16 @@ return [
 
     // ----------[ Navigation ]----------
 
+    'navigation.accounts_words' => 'sign in, usage, Claude, Codex',
     'navigation.label.accounts' => 'Accounts',
     'navigation.label.agents' => 'Agents',
+    'navigation.words' => 'team',
 
     // ----------[ Overview ]----------
 
     'overview.assigned_work' => 'Your work',
     'overview.assigned_work_line' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, reply there with what you found or changed.',
+    'overview.assigned_work_read' => 'Its words are in :messages. Unless you have them in front of you, as you do not after a compaction, read them with messages_read before you go on.',
     'overview.conversation' => 'What was said last in this chat',
     'overview.journal' => 'How to work with the journal',
     'overview.message' => '- Message :number (:message) in inbox :inbox',
@@ -489,4 +494,9 @@ return [
     'work_status.wait.agent' => 'Waiting for :name',
     'work_status.wait.process' => 'Waiting for a process',
     'work_status.wait.user' => 'Needs you',
+
+    // ----------[ Spotlight ]----------
+
+    'spotlight.stop' => 'Stop agent',
+    'spotlight.stop_question' => 'Stop :name?',
 ];

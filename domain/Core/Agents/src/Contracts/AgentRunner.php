@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
+
 /**
  * A place an agent runs other than the journal's containers, such as a terminal on the user's machine: it claims its
  * agents, and work for them is handed to it instead of starting a turn.
@@ -24,7 +27,11 @@ interface AgentRunner
     public function claimedAmong(array $actorIds): array;
 
     /**
-     * Hands the agent work that waits for it, which it takes up in its own place.
+     * Has the agent take up, in its own place, work that is held for it, and gives why its program could not be started
+     * when it had to be.
+     *
+     * @param  AgentNotice  $notice
+     * @return Option<DomainRefusal>
      */
-    public function deliver(AgentNotice $notice): void;
+    public function deliver(AgentNotice $notice): Option;
 }

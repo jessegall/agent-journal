@@ -292,6 +292,7 @@ final readonly class ScriptsDomain implements Domain
                 Icon::Command,
                 section: NavigationSection::Knowledge,
                 position: 60,
+                words: [__('scripts.navigation.words')],
             ),
         );
     }

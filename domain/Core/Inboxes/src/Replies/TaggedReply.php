@@ -53,11 +53,11 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         $replies = [];
         $isBlockOpen = false;
 
-        foreach ($this->piecesOf($words) as $piece) {
+        foreach ($this->withTagsMovedDown($this->piecesOf($words)) as $piece) {
             $reply = $this->read($piece->text);
 
             if ($reply->isDefined()) {
-                $replies[] = $piece->isEnded ? $reply->get()->ended() : $reply->get();
+                $replies[] = $this->replyIn($piece, $reply->get());
 
                 $isBlockOpen = ! $piece->isEnded;
 
@@ -78,7 +78,47 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         $after = implode($afterPieces);
         $lead = implode($leadPieces);
 
-        return new TaggedReplyText($lead, self::joinedByMessage($replies), $after);
+        return new TaggedReplyText($lead, self::joinedByMessage($replies), Option::fromValue($after));
+    }
+
+    /**
+     * The pieces with a tag that stands right above a command moved to the words of that command.
+     *
+     * @param  list<TaggedPiece>  $pieces
+     * @return list<TaggedPiece>
+     */
+    private function withTagsMovedDown(array $pieces): array
+    {
+        $tag = new ImportantTag();
+
+        foreach (array_keys($pieces) as $index) {
+            $next = $index + 1;
+
+            if (! isset($pieces[$next]) || $pieces[$index]->isEnded || $this->read($pieces[$next]->text)->isEmpty()) {
+                continue;
+            }
+
+            foreach ($tag->beforeClosing($pieces[$index]->text) as $rest) {
+                $pieces[$index] = new TaggedPiece($rest);
+                $pieces[$next] = new TaggedPiece($pieces[$next]->text, $pieces[$next]->isEnded, isImportant: true);
+            }
+        }
+
+        return array_values($pieces);
+    }
+
+    /**
+     * The reply the piece holds, as its end and the tag above it leave it.
+     */
+    private function replyIn(TaggedPiece $piece, TaggedReplyBody $reply): TaggedReplyBody
+    {
+        $ended = $piece->isEnded ? $reply->ended() : $reply;
+
+        if ($piece->isImportant) {
+            return $ended->calledImportant();
+        }
+
+        return $ended;
     }
 
     /**
@@ -225,15 +265,19 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         $lines = preg_split('/(?<=\n)/', $words) ?: [$words];
 
         foreach ($lines as $line) {
-            $isInCode = $fence->takes($line);
+            if ($fence->takes($line)) {
+                $text .= $line;
 
-            if (! $isInCode && Option::fromValue($text)->isDefined() && str_starts_with($line, self::OPENING)) {
+                continue;
+            }
+
+            if (Option::fromValue($text)->isDefined() && str_starts_with($line, self::OPENING)) {
                 $pieces[] = new TaggedPiece($text);
 
                 $text = '';
             }
 
-            if (! $isInCode && rtrim($line) === self::END && $this->read($text)->isDefined()) {
+            if (rtrim($line) === self::END && $this->read($text)->isDefined()) {
                 $pieces[] = new TaggedPiece($text, isEnded: true);
 
                 $text = '';

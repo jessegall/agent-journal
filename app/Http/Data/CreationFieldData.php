@@ -116,7 +116,10 @@ final class CreationFieldData extends JournalData
      */
     public function enabledWhile(string $field, string $value): self
     {
-        return clone ($this, ['enabledWhile' => new Some(new CreationConditionData($field, $value))]);
+        return clone ($this, ['enabledWhile' => new Some(CreationConditionData::from([
+            'field' => $field,
+            'value' => $value,
+        ]))]);
     }
 
     /**

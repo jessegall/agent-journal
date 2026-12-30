@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Agents\Dto\ChatPrompt;
 use Domain\Core\Agents\Messages;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Illuminate\Container\Attributes\Bind;
@@ -59,10 +60,8 @@ interface TurnQuestionReader
     /**
      * The question the journal's own prompt started the turn for, as questionFor() takes it.
      *
-     * @param  string  $prompt
-     * @param  string  $actorId
-     * @param  string  $chatInboxId
+     * @param  ChatPrompt  $prompt
      * @return Option<MessageContract>
      */
-    public function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option;
+    public function questionStartedBy(ChatPrompt $prompt): Option;
 }

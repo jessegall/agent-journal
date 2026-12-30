@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\HandleHookEvents;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -36,7 +35,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     /**
      * The most hooks handled in one go, so the next hook of the agent never waits long for them.
      */
-    private const int MOST = 50;
+    private const int HOOK_LIMIT = 50;
 
     public function __construct(
         private CommandBus $commands,
@@ -55,12 +54,11 @@ final readonly class HandleHookEventsHandler extends CommandHandler
      * What came from a run that is gone is only let go of.
      *
      * @param  HandleHookEventsCommand  $command
-     * @param  Actor  $actor
      * @return Generator<int, RecordShellSegmentRunsCommand, mixed, int>
      */
-    public function handle(HandleHookEventsCommand $command, Actor $actor): Generator
+    public function handle(HandleHookEventsCommand $command): Generator
     {
-        $events = $this->events->waitingFor($command->actorId, self::MOST);
+        $events = $this->events->waitingFor($command->actorId, self::HOOK_LIMIT);
 
         if ($events === []) {
             return 0;

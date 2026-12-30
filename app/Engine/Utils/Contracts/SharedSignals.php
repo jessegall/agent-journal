@@ -10,7 +10,7 @@ use Illuminate\Container\Attributes\Bind;
 /**
  * Signals one program gives and others wait for, without any of them looking again and again.
  */
-#[Bind(Utils\RedisSharedSignals::class)]
+#[Bind(Utils\SharedSignals::class)]
 interface SharedSignals
 {
     /**

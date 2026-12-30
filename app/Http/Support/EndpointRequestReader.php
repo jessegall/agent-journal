@@ -11,9 +11,9 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Controllers\OpenChildCardController;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Attributes\PageRequest;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which form request belongs to the endpoint a route opens: the one its page names, or its controller takes.
@@ -33,7 +33,9 @@ final readonly class EndpointRequestReader
     {
         foreach (RouteClass::of($route) as $entry) {
             if ($this->opensScreen($route)) {
-                return $this->reflectors->make($entry)->findAttribute(PageRequest::class)
+                $reflector = $this->reflectors->make($entry);
+
+                return $reflector->findAttribute(PageRequest::class)
                     ->map(static fn (PageRequest $request): string => $request->class);
             }
 
@@ -67,7 +69,9 @@ final readonly class EndpointRequestReader
     {
         $name = $method === $controller ? '__invoke' : $method;
 
-        foreach ($this->reflectors->make($controller)->method($name)->parameters() as $parameter) {
+        $action = $this->reflectors->make($controller)->method($name);
+
+        foreach ($action->parameters() as $parameter) {
             foreach ($parameter->typeAssignableTo(FormRequest::class) as $form) {
                 return new Some($form);
             }

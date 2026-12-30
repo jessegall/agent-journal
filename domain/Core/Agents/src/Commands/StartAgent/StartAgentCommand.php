@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,7 +19,6 @@ use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentSetup;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\ObservedInRun;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -68,7 +68,37 @@ final readonly class StartAgentCommand extends AgentCommand implements Authentic
             throw AgentRefused::startChanged();
         }
 
-        $this->agentId = $data instanceof ResumeAgentData ? new Some($data->agentId) : new None();
-        $this->hostId = $place instanceof ObservedInRun ? new Some($place->hostId) : new None();
+        $this->agentId = $this->resumedAgentId($data);
+        $this->hostId = $this->observedHostId($place);
+    }
+
+    /**
+     * The agent that is resumed, when one is.
+     *
+     * @param  NewAgentData|ResumeAgentData|NativeSubagentData  $data
+     * @return Option<string>
+     */
+    private function resumedAgentId(NewAgentData|ResumeAgentData|NativeSubagentData $data): Option
+    {
+        if (! $data instanceof ResumeAgentData) {
+            return new None();
+        }
+
+        return new Some($data->agentId);
+    }
+
+    /**
+     * The run the agent was seen in, when it was.
+     *
+     * @param  AgentPlace  $place
+     * @return Option<string>
+     */
+    private function observedHostId(AgentPlace $place): Option
+    {
+        if (! $place instanceof ObservedInRun) {
+            return new None();
+        }
+
+        return new Some($place->hostId);
     }
 }

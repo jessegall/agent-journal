@@ -68,7 +68,7 @@ describe("colorCode", () => {
 describe("coloredLines", () => {
     it("gives each line its pieces by the ending of the file, with every word kept", async () => {
         const code = "<?php\n\n/** The\n * note. */\nfinal class A {}";
-        const lines = await coloredLines(code, "src/A.php");
+        const lines = await coloredLines(code, "php");
 
         expect(lines.map((pieces) => pieces.map((piece) => piece.text).join("")).join("\n")).toBe(code);
         expect(lines[3]!.some((piece) => piece.classes.includes("tok-comment"))).toBe(true);
@@ -76,6 +76,6 @@ describe("coloredLines", () => {
     });
 
     it("leaves a file it has no grammar for plain", async () => {
-        expect(await coloredLines("a\nb", "notes.txt")).toEqual(plainLines("a\nb"));
+        expect(await coloredLines("a\nb", "txt")).toEqual(plainLines("a\nb"));
     });
 });

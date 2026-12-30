@@ -10,7 +10,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
@@ -162,7 +161,13 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
             if ($reaches->is(RepositoryReach::Reached)) {
                 $option = $this->optionOf($repository, $repository);
-                $group = new RepositoryGroupData('found', new None(), $this->addHrefOf($account), [$option]);
+
+                $group = RepositoryGroupData::from([
+                    'key' => 'found',
+                    'name' => new None(),
+                    'addHref' => $this->addHrefOf($account),
+                    'options' => [$option],
+                ]);
 
                 return ChatRepositoryPickerData::ofGroups([$group]);
             }
@@ -214,12 +219,12 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
 
         $options = array_map(fn (string $name): RepositoryOptionData => $this->optionOf($name, $name), $repositories);
 
-        return [new RepositoryGroupData(
-            'projects',
-            new Some(__('integrations.chat_panel.projects')),
-            $this->addHrefOf($accounts[0]),
-            $options,
-        )];
+        return [RepositoryGroupData::from([
+            'key' => 'projects',
+            'name' => __('integrations.chat_panel.projects'),
+            'addHref' => $this->addHrefOf($accounts[0]),
+            'options' => $options,
+        ])];
     }
 
     /**
@@ -235,12 +240,15 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             static fn (AccountRepositoryData $repository): string => Str::beforeLast($repository->fullName, '/'),
         );
 
-        return $byOwner->map(fn (Collection $found, string $owner): RepositoryGroupData => new RepositoryGroupData(
-            "{$account->id}/{$owner}",
-            new Some($owner),
-            $this->addHrefOf($account),
-            [$this->wholeOwnerOf($account->repositoryHost(), $owner), ...$found->map($this->optionIn(...))],
-        ))->values()->all();
+        return $byOwner->map(fn (Collection $found, string $owner): RepositoryGroupData => RepositoryGroupData::from([
+            'key' => "{$account->id}/{$owner}",
+            'name' => $owner,
+            'addHref' => $this->addHrefOf($account),
+            'options' => [
+                $this->wholeOwnerOf($account->repositoryHost(), $owner),
+                ...$found->map($this->optionIn(...)),
+            ],
+        ]))->values()->all();
     }
 
     /**
@@ -274,21 +282,19 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         Option $note = new None(),
     ): RepositoryOptionData {
         $listed = RepositoryAddress::typed($repository)
-            ->flatMap(fn (RepositoryAddress $address): Option => Option::fromValue($this->listed()->first(
-                static fn (ChatRepository $line): bool => $line->isFor($address),
-            )));
+            ->flatMap($this->listedAt(...));
 
         $removeHref = $listed->flatMap($this->removeHrefOf(...));
 
-        return new RepositoryOptionData(
-            $repository,
-            $label,
-            false,
-            $line,
-            $note,
-            $removeHref,
-            $listed->isDefined(),
-        );
+        return RepositoryOptionData::from([
+            'repository' => $repository,
+            'label' => $label,
+            'isWholeOwner' => false,
+            'line' => $line,
+            'note' => $note,
+            'removeHref' => $removeHref,
+            'isListed' => $listed->isDefined(),
+        ]);
     }
 
     /**
@@ -302,15 +308,15 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             static fn (ChatRepository $line): bool => $line->isForAllOf($host, $repository),
         );
 
-        return new RepositoryOptionData(
-            $repository,
-            __('integrations.chat_panel.of_owner', ['owner' => $owner]),
-            true,
-            new Some(__('integrations.chat_panel.new_ones_too')),
-            new None(),
-            Option::fromValue($listed)->flatMap($this->removeHrefOf(...)),
-            $listed !== null,
-        );
+        return RepositoryOptionData::from([
+            'repository' => $repository,
+            'label' => __('integrations.chat_panel.of_owner', ['owner' => $owner]),
+            'isWholeOwner' => true,
+            'line' => __('integrations.chat_panel.new_ones_too'),
+            'note' => new None(),
+            'removeHref' => Option::fromValue($listed)->flatMap($this->removeHrefOf(...)),
+            'isListed' => $listed !== null,
+        ]);
     }
 
     /**
@@ -365,5 +371,24 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             ->listedIn($this->request->recordId())
             ->get()
             ->toBase());
+    }
+
+    /**
+     * The line the chat lists for the address, when it lists one.
+     *
+     * @param  RepositoryAddress  $address
+     * @return Option<ChatRepository>
+     */
+    private function listedAt(RepositoryAddress $address): Option
+    {
+        return Option::fromValue($this->listed()->first(self::isLineFor(?, $address)));
+    }
+
+    /**
+     * Whether the line is for the address.
+     */
+    private static function isLineFor(ChatRepository $line, RepositoryAddress $address): bool
+    {
+        return $line->isFor($address);
     }
 }

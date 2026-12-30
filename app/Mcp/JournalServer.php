@@ -40,7 +40,7 @@ final class JournalServer extends Server
     protected function boot(): void
     {
         $this->name = __('core.mcp.journal_server.name');
-        $this->instructions = Container::getInstance()->make(ServerInstructions::class)->text();
+        $this->instructions = __('core.mcp.journal_server.instructions');
 
         $this->addMethod('tools/call', CallJournalTool::class);
         $this->addMethod('tools/list', ListJournalTools::class);
@@ -77,13 +77,15 @@ final class JournalServer extends Server
     {
         $index = Container::getInstance()->make(ToolIndex::class);
 
+        $served = $context;
+
         if (self::needsAddedTools($request, $index)) {
             $this->tools = [...$index->classes(), ...$index->added()];
 
-            $context = parent::createContext();
+            $served = parent::createContext();
         }
 
-        $response = parent::runMethodHandle($request, $context);
+        $response = parent::runMethodHandle($request, $served);
         $notice = Container::getInstance()->make(ToolListNotice::class);
 
         if ($request->method === 'tools/list') {

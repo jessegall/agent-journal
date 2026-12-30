@@ -72,10 +72,11 @@ final class NotesIndexPageTest extends EngineTestCase
     public function test_the_list_opens_with_the_notes_of_more_writers_than_one_query_gives(): void
     {
         $this->actor();
-        $this->fillWithWriters(QueryLimit::MOST_RECORDS + 1);
+
+        $this->fillWithWriters(QueryLimit::RECORD_LIMIT + 1);
 
         $this->get('/notes')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.total', QueryLimit::MOST_RECORDS + 1));
+            ->where('results.total', QueryLimit::RECORD_LIMIT + 1));
     }
 
     /**

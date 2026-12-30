@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\Claude\Exceptions\HookOutputMissing;
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
 use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ScriptReply;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Drivers\Subagents\NativeSubagentMessage;
 use App\Engine\Options\None;
@@ -19,7 +21,6 @@ use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
-use LogicException;
 use Override;
 
 /**
@@ -240,9 +241,12 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     private function isMovedToBackground(HookCall $call): bool
     {
+        $isMonitor = $call->toolName->select('Monitor')->isDefined();
+        $idField = $isMonitor ? 'taskId' : 'backgroundTaskId';
+
         $commandId = Option::fromArraysValue($call->payload, 'tool_response')
             ->filter(is_array(...))
-            ->flatMap(Option::fromArraysValue(?, 'backgroundTaskId'))
+            ->flatMap(Option::fromArraysValue(?, $idField))
             ->filter(is_string(...));
 
         return $commandId->isDefined() || $call->responseText()->filter(BackgroundedResponse::isIn(...))->isDefined();
@@ -263,7 +267,7 @@ final readonly class HookProtocol extends JsonHookProtocol
             return new None();
         }
 
-        $input = Arr::only((array) ($call->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
+        $input = Arr::only($call->toolInput(), self::STOPPED_ID_FIELDS);
         $stoppedId = array_first($input);
 
         return Option::fromValue($stoppedId)
@@ -410,7 +414,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * there is one.
      */
     #[Override]
-    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array
+    public function withShownContext(ScriptReply $reply, HookCall $call, HookResponse $response): ScriptReply
     {
         if ($response->decision->isRefusal()) {
             return $reply;
@@ -420,7 +424,7 @@ final readonly class HookProtocol extends JsonHookProtocol
             $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
             if ($isToolHook) {
-                $printed = $reply['stdout'] ?? throw new LogicException('A tool hook with context must have output.');
+                $printed = $reply->stdout->getOrThrow(HookOutputMissing::forContext());
                 $output = json_decode($printed, true, flags: JSON_THROW_ON_ERROR);
             } else {
                 $output = [
@@ -431,10 +435,12 @@ final readonly class HookProtocol extends JsonHookProtocol
                 ];
             }
 
-            $reply['stdout'] = json_encode([
+            $shown = json_encode([
                 ...$output,
                 'systemMessage' => $context,
             ], JSON_THROW_ON_ERROR);
+
+            $reply = new ScriptReply($reply->exitCode, new Some($shown), $reply->stderr);
         }
 
         return $reply;
@@ -446,10 +452,10 @@ final readonly class HookProtocol extends JsonHookProtocol
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     * @return ScriptReply
      */
     #[Override]
-    protected function passedReplyOf(HookCall $call, HookResponse $response): array
+    protected function passedReplyOf(HookCall $call, HookResponse $response): ScriptReply
     {
         $isToolRequest = $call->isOf(HookType::ToolRequested);
         $hasHookOutput = $response->shellCommand->isDefined() || $response->context->isDefined();
@@ -469,12 +475,9 @@ final readonly class HookProtocol extends JsonHookProtocol
             $output['additionalContext'] = $context;
         }
 
-        $reply = ['hookSpecificOutput' => $output];
+        $printed = json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR);
 
-        return [
-            'stdout' => json_encode($reply, JSON_THROW_ON_ERROR),
-            'exitCode' => 0,
-        ];
+        return new ScriptReply(stdout: new Some($printed));
     }
 
     /**
@@ -493,7 +496,7 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         $input = [
-            ...$call->payload['tool_input'],
+            ...$call->toolInput(),
             'command' => $response->shellCommand->get(),
         ];
 

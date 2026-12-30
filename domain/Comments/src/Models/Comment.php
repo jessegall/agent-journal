@@ -25,6 +25,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Enums\Icon;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -114,6 +115,7 @@ use Override;
  */
 #[Table('comments')]
 #[Searchable('text')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
 #[ReloadSignal(CommentEvent::class)]
 #[FoundAs(Icon::Reply, 'comments.search.comment')]
@@ -221,13 +223,17 @@ final class Comment extends RootModel implements
             Option::when($isMoved, $recordBefore),
         ));
 
-        if ($this->is_resolved && ! $wasResolved) {
-            $this->resolve();
+        if ($this->is_resolved === $wasResolved) {
+            return;
         }
 
-        if (! $this->is_resolved && $wasResolved) {
-            $this->reopen();
+        if ($this->is_resolved) {
+            $this->resolve();
+
+            return;
         }
+
+        $this->reopen();
     }
 
     /**
@@ -385,6 +391,19 @@ final class Comment extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The chat opened at the message the comment is about; none for a comment on any other record.
+     *
+     * @return Option<string>
+     */
+    public function messageAddress(): Option
+    {
+        return $this->message_id->map(fn (string $messageId): string => route('chats.show', [
+            'inbox' => RecordReference::fromText($this->record)->id,
+            'message' => $messageId,
+        ]));
+    }
 
     /**
      * {@inheritDoc}

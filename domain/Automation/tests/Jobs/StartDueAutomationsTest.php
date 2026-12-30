@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Jobs;
 
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Enums\AutomationStatus;
@@ -178,7 +177,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new UpdateSettingCommand(CatchUpPacer::MOST, 2));
+        $this->dispatch(new UpdateSettingCommand(CatchUpPacer::MISSED_TIME_LIMIT, 2));
         $this->dispatch(new UpdateSettingCommand(CatchUpPacer::MINUTES_BETWEEN, 10));
 
         $this->everyTwoHours(CatchUp::EveryOne);
@@ -286,7 +285,7 @@ final class StartDueAutomationsTest extends EngineTestCase
             'type' => RepeatType::Hours,
             'hours' => 2,
             'missedTimes' => $missedTimes,
-            'until' => new Some('2027-02-01'),
+            'until' => '2027-02-01',
         ]);
 
         return $this->automationAt('2027-02-01T14:00', $text, $repeat, $limit);

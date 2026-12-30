@@ -50,6 +50,15 @@ final readonly class WaitingInstructionSource extends WaitingQuerySource
      * {@inheritDoc}
      */
     #[Override]
+    protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery
+    {
+        return $waiting->whereIn('text_actor_id', $actorIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
         return new WaitingRecord(
@@ -59,7 +68,7 @@ final readonly class WaitingInstructionSource extends WaitingQuerySource
             route('instructions.show', $record->id),
             $record->created_at,
             new None(),
-            $record->drafter_id,
+            $record->text_actor_id,
         );
     }
 }

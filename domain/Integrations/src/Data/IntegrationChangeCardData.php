@@ -61,7 +61,7 @@ final class IntegrationChangeCardData extends RecordCardData
         };
 
         $card = new self(
-            $integrationChange->getAccount()->service_name,
+            $integrationChange->account->service_name,
             $integrationChange->title,
             $badge,
             $status,

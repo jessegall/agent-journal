@@ -22,6 +22,7 @@ use Domain\Projects\Models\Project;
 use Domain\Tasks\Contracts\TaskCheck;
 use Domain\Tasks\Dto\TaskCheckOutcome;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Generator;
 use Override;
 
 /**
@@ -38,15 +39,9 @@ final readonly class TaskChecks implements TaskCheck
     #[Override]
     public function assertCanRun(Actor $actor, Option $projectId = new None()): void
     {
-        foreach ($this->targetsOf($actor, $projectId) as $target) {
-            foreach ($this->runners() as $runner) {
-                if ($runner->serves($target) && $runner->allows($actor, $target)) {
-                    return;
-                }
-            }
+        if (! $this->allowedRunnersOf($actor, $projectId)->valid()) {
+            throw TaskRefused::noCheckFolder();
         }
-
-        throw TaskRefused::noCheckFolder();
     }
 
     /**
@@ -55,15 +50,29 @@ final readonly class TaskChecks implements TaskCheck
     #[Override]
     public function run(Actor $actor, string $command, Option $projectId = new None()): TaskCheckOutcome
     {
-        foreach ($this->targetsOf($actor, $projectId) as $target) {
-            foreach ($this->runners() as $runner) {
-                if ($runner->serves($target) && $runner->allows($actor, $target)) {
-                    return self::outcomeOf($runner->run($actor, $target, $command));
-                }
-            }
+        foreach ($this->allowedRunnersOf($actor, $projectId) as $target => $runner) {
+            return self::outcomeOf($runner->run($actor, $target, $command));
         }
 
         return new TaskCheckOutcome(false, new Some(__('tasks.refused.no_check_folder')));
+    }
+
+    /**
+     * Each place the actor may run a command in, with what runs it there, the first choice first.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $projectId
+     * @return Generator<RecordReference, CheckRunner>
+     */
+    private function allowedRunnersOf(Actor $actor, Option $projectId = new None()): Generator
+    {
+        foreach ($this->targetsOf($actor, $projectId) as $target) {
+            foreach ($this->runners() as $runner) {
+                if ($runner->serves($target) && $runner->allows($actor, $target)) {
+                    yield $target => $runner;
+                }
+            }
+        }
     }
 
     /**

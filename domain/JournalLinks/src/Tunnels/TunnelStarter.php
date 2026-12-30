@@ -44,7 +44,12 @@ final readonly class TunnelStarter
 
         $command = $service->command($request);
         $environment = $this->environmentFor($service, $tunnel);
-        $launch = json_encode(['command' => $command, 'environment' => $environment], JSON_THROW_ON_ERROR);
+
+        $launch = json_encode([
+            'command' => $command,
+            'environment' => $environment,
+        ], JSON_THROW_ON_ERROR);
+
         $client = base_path('.docker/app/tunnel-client.php');
 
         $process = $this->processes->newPendingProcess()

@@ -111,16 +111,20 @@ final class TaskPriorityReaderTest extends EngineTestCase
         $decided = new DecidedPriority($priority->value, self::LINE, 'Decider 1', url('/decider'));
 
         $source = $this->createStub(TaskPrioritySource::class);
+
         $source->method('prioritiesOf')->willReturnCallback(
             static fn (array $ids): array => in_array($taskId, $ids, true) ? [$taskId => $decided] : [],
         );
+
         $this->app->instance(TaskPrioritySource::class, $source);
 
         $extension = new JournalClass(TaskPrioritySource::class, JournalClass::ENGINE);
         $journal = $this->createStub(Journal::class);
+
         $journal->method('extensions')->willReturn(new ClassSelection([$extension]));
 
         $reader = new TaskPriorityReader($journal, $this->app->make(PageMemory::class));
+
         $this->app->instance(TaskPriorityReader::class, $reader);
     }
 }

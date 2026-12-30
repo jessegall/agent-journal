@@ -6,6 +6,8 @@ namespace Domain\Profiles\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ToolIndex;
+use App\Engine\Options\Option;
+use App\Http\Requests\OptionalInput;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
@@ -51,6 +53,26 @@ final class ProfileChangeRequest extends ProfileRequest
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
             ...$this->settingRules($tools, $grants, $this->record()->access),
         ];
+    }
+
+    /**
+     * The skill the change adds; none for a change that adds none.
+     *
+     * @return Option<string>
+     */
+    public function addedSkill(): Option
+    {
+        return OptionalInput::stringOf($this, 'addSkill');
+    }
+
+    /**
+     * The skill the change takes away; none for a change that takes none.
+     *
+     * @return Option<string>
+     */
+    public function removedSkill(): Option
+    {
+        return OptionalInput::stringOf($this, 'removeSkill');
     }
 
     /**

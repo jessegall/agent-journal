@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Dto\SearchMatch;
+use App\Engine\Search\Dto\SearchPart;
 
 /**
  * A record that holds the words searched for: the record, its title, a line about it when it has one and the address
@@ -48,6 +49,29 @@ final readonly class SearchHit
         $address = route($route, $record->getKey());
 
         return new self($reference, $title, $address);
+    }
+
+    /**
+     * The first of its places, one for each part that holds the words, at most as many as shown.
+     *
+     * @param  int  $shown
+     * @return list<SearchMatch>
+     */
+    public function shownMatches(int $shown): array
+    {
+        if ($shown >= count($this->matches)) {
+            return $this->matches;
+        }
+
+        $places = [];
+
+        foreach ($this->matches as $index => $match) {
+            $key = $match->part->map(static fn (SearchPart $part): string => $part->id)->getOrElse((string) $index);
+
+            $places[$key] ??= $match;
+        }
+
+        return array_slice(array_values($places), 0, $shown);
     }
 
     /**

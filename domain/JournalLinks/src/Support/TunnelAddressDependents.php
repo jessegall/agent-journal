@@ -41,7 +41,9 @@ final readonly class TunnelAddressDependents
      */
     public function count(): int
     {
-        return array_sum(array_map(static fn (TunnelAddressDependent $dependent): int => $dependent->count(), $this->all()));
+        return array_sum(
+            array_map(static fn (TunnelAddressDependent $dependent): int => $dependent->count(), $this->all()),
+        );
     }
 
     /**

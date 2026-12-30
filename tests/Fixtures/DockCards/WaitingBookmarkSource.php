@@ -46,6 +46,15 @@ final readonly class WaitingBookmarkSource extends WaitingQuerySource
      * {@inheritDoc}
      */
     #[Override]
+    protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery
+    {
+        return $waiting->whereKey([]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
         return new WaitingRecord(

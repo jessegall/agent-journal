@@ -28,12 +28,12 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final class RunTaskChecks implements BusMessage, ShouldQueue
 {
+    private const int BATCH_SIZE = 10;
+
     /**
      * The queue for work that takes long, as a command may.
      */
     public string $connection = 'long';
-
-    private const int BATCH_SIZE = 10;
 
     /**
      * Meets each wait whose command passes.

@@ -37,7 +37,7 @@ final readonly class TunnelIntegrationReader
      */
     public function read(Tunnel $service): TunnelIntegrationData
     {
-        $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
+        $tunnels = JournalTunnel::byProvider();
         $tunnel = Option::fromValue($tunnels->get($service->key()));
         $signedIn = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isSignedIn());
         $working = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isOpen());

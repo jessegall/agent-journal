@@ -12,7 +12,7 @@ HOOK_ENDED=no
 IN_PANIC=no
 
 # A driver such as Codex runs the tool of a hook that ends with anything but 2, so a hook that falls over before a tool
-# ends with 2. One of the journal's own tools, or one in a panic, ends with 1, which holds no tool.
+# ends with 2. A tool that is always free, or one in a panic, ends with 1, which holds no tool.
 end_hook() {
     local code=$1
     if [ "$HOOK_ENDED" = no ] && [ "$HOOK_TYPE" = PreToolUse ]; then
@@ -26,14 +26,41 @@ end_hook() {
 
 # The hook may have stopped before its facts were read, so the tool's name is then looked up in what was received.
 is_free_of_a_crash() {
-    local line=''
+    local line='' name
     [ "$IN_PANIC" != yes ] || return 0
-    case "$HOOK_TOOL" in mcp__journal__*) return 0 ;; ?*) return 1 ;; esac
+    [ -z "$HOOK_TOOL" ] || { is_always_free "$HOOK_TOOL" && return 0 || return 1; }
     [ -f "$HOOK_SCRATCH/received" ] || return 1
     while IFS= read -r line || [ -n "$line" ]; do
-        case "$line" in *'"tool_name":"mcp__journal__'*) return 0 ;; esac
+        case "$line" in
+            *'"tool_name":"mcp__journal__'*)
+                name=${line#*'"tool_name":"'}
+                is_always_free "${name%%'"'*}" && return 0 || return 1
+                ;;
+        esac
     done < "$HOOK_SCRATCH/received"
     return 1
+}
+
+# Whether the tool is one of the journal's own that goes on also without an answer: the overview, what only reads or
+# searches, writing a message and waiting for a process.
+is_always_free() {
+    case "$1" in mcp__journal__*) ;; *) return 1 ;; esac
+    case "${1#mcp__journal__}" in
+        overview_read | task_overview | plan_overview | search) ;;
+        messages_create | messages_create_many | processes_await) ;;
+        agents_index | artifacts_index | artifacts_read | automation_drafts_index | automations_index) ;;
+        automations_read | book_pages_read | books_index | books_read | comments_index | documents_index) ;;
+        documents_read | folder_read | help_read | instructions_index | integration_actions_index) ;;
+        integration_actions_read | integration_changes_read | integration_definitions_read) ;;
+        integration_proposals_read | integrations_index | integrations_read | journal_invites_index) ;;
+        machines_index | memories_index | messages_index | messages_read | notes_index | notes_read) ;;
+        plans_index | plugin_checks_read | plugin_files_index | plugin_files_read | plugin_releases_read) ;;
+        plugin_sources_index | plugins_index | processes_index | processes_read | profiles_index) ;;
+        projects_index | questions_index | script_language_read | scripts_read | skills_index | skills_read) ;;
+        system_log_index | system_log_read | tags_index | tags_read | tasks_index | toolkit_images_index) ;;
+        toolkits_index | uploads_read) ;;
+        *) return 1 ;;
+    esac
 }
 
 trap 'end_hook "$?"' EXIT
@@ -179,7 +206,7 @@ answer_hook() {
     add_manifests "$folder/received"
     merge_facts "$folder/received" "$folder/payload"
     keep_session
-    ! is_journal_tool || failure=0
+    ! goes_on_unanswered "$hook_type" || failure=0
     relay_until_answered "$origin" "$protocol" "$folder" "$limit" || explain_curl_exit "$?" "$failure"
     read -r status < "$folder/status" || [ -n "$status" ] || status=000
     # A closed session stays closed, also in a panic and for the journal's own tools.
@@ -618,9 +645,11 @@ relay_until_answered() {
     return "$code"
 }
 
-# Whether the hook is about one of the journal's own tools, which nothing but the journal's own answer may hold.
-is_journal_tool() {
+# Whether nothing but an answer of the journal holds what the hook is about: one of the journal's own tools, and before
+# it runs only one that is always free.
+goes_on_unanswered() {
     case "$HOOK_TOOL" in mcp__journal__*) ;; *) return 1 ;; esac
+    [ "$1" != PreToolUse ] || is_always_free "$HOOK_TOOL"
 }
 
 explain_curl_exit() {

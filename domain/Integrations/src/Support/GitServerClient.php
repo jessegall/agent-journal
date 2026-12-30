@@ -7,8 +7,10 @@ namespace Domain\Integrations\Support;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\Exceptions\TransportFailure;
 use App\Engine\Http\PausedTransfer;
 use App\Engine\Http\ResponseSizeLimit;
+use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
@@ -102,8 +104,10 @@ final readonly class GitServerClient
                 ),
                 self::BYTE_LIMIT,
             );
-        } catch (ConnectionException) {
-            throw IntegrationAccountRefused::unreachable((string) parse_url($repository, PHP_URL_HOST));
+        } catch (ConnectionException $lost) {
+            $host = (string) parse_url($repository, PHP_URL_HOST);
+
+            throw IntegrationAccountRefused::unreachable($host, new Some(TransportFailure::of($lost)));
         }
 
         if (in_array($transfer->status(), self::LOGIN_REFUSALS, true)) {

@@ -15,6 +15,7 @@ watch_stopped_services() {
     local folder=$1 updates=$2 mode=$3 kept=$1/.update/services given_up now service file
     [ ! -d "$folder/.update/lock" ] || ! lock_is_held "$folder/.update/lock" || return 0
     given_up=$(print_given_up "$updates/services")
+    [ "$mode" != start ] || given_up=$(print_with_agent_docker "$updates/services" "$given_up")
     set -- "$kept"/*
     [ -n "$given_up" ] || [ -e "$1" ] || return 0
     read -r now < "$updates/reported" || return 0
@@ -46,6 +47,26 @@ print_given_up() {
         case $found in *" $2 "*) ;; *) found="$found$2 " ;; esac
     done < "$1"
     printf '%s\n' "${found# }"
+}
+
+# Prints the services given up on, with the Docker of agents added when it does not run, as when it was never made or
+# was stopped: every journal needs it: print_with_agent_docker <report> <services>
+print_with_agent_docker() {
+    local line tab
+    tab=$(printf '\t')
+    while IFS= read -r line; do
+        case $line in
+            *"$tab"agent-docker"$tab"*"$tab"running"$tab"* | *"$tab"agent-docker"$tab"*"$tab"restarting"$tab"* | \
+                *"$tab"agent-docker"$tab"*"$tab"paused"$tab"*)
+                printf '%s\n' "$2"
+                return
+                ;;
+        esac
+    done < "$1"
+    case " $2 " in
+        *" agent-docker "*) printf '%s\n' "$2" ;;
+        *) printf '%s\n' "${2:+$2 }agent-docker" ;;
+    esac
 }
 
 # Prints the service, state, exit code and reason of one line of the report.

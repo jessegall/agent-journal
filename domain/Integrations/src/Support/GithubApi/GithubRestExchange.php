@@ -300,12 +300,14 @@ final readonly class GithubRestExchange
         }
 
         foreach ($request->path as $path) {
-            if (array_key_exists('Link', $headers)) {
-                $named = "https://api.github.com/repos/{$path->address->fullName()}";
-                $links = preg_replace('#https://api\.github\.com/repositories/\d+#', $named, $headers['Link']);
-
-                $headers['Link'] = (string) $links;
+            if (! array_key_exists('Link', $headers)) {
+                continue;
             }
+
+            $named = "https://api.github.com/repos/{$path->address->fullName()}";
+            $links = preg_replace('#https://api\.github\.com/repositories/\d+#', $named, $headers['Link']);
+
+            $headers['Link'] = (string) $links;
         }
 
         return $headers;

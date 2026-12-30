@@ -61,7 +61,7 @@ final readonly class CheckRunner
      */
     private function check(PluginCheckRun $run, string $claim, CheckoutSnapshot $snapshot): void
     {
-        $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
+        $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS, ...);
 
         $this->endWith($run, $claim, $snapshot, $this->checker->reportOn($run, $snapshot, $advance));
     }

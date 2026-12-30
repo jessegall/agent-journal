@@ -45,12 +45,12 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     /**
      * The most commands of the project the agent is shown.
      */
-    private const int SHOWN_COMMANDS = 12;
+    private const int SHOWN_COMMAND_LIMIT = 12;
 
     /**
      * The most files written by earlier lines that are remembered.
      */
-    private const int REMEMBERED_FILES = 20;
+    private const int REMEMBERED_FILE_LIMIT = 20;
 
     /**
      * The commands the project declares.
@@ -224,7 +224,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
         $recentWrites = array_reverse($paths);
         $writtenPaths = array_unique([...$recentWrites, ...$this->writtenPaths]);
 
-        $this->writtenPaths = array_slice($writtenPaths, 0, self::REMEMBERED_FILES);
+        $this->writtenPaths = array_slice($writtenPaths, 0, self::REMEMBERED_FILE_LIMIT);
     }
 
     /**
@@ -259,7 +259,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
      */
     private function promptText(): string
     {
-        $shown = array_slice($this->manifestCommands, 0, self::SHOWN_COMMANDS);
+        $shown = array_slice($this->manifestCommands, 0, self::SHOWN_COMMAND_LIMIT);
 
         if ($shown === []) {
             return __('agents.prompts.own_script');

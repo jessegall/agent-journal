@@ -72,7 +72,10 @@ final readonly class PreviewCheck implements ShouldBeEncrypted, ShouldQueue
     {
         app(CheckExecutions::class)->finish($this->trigger, $this->attempt);
 
-        $result = new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.cannot_start'));
+        $result = CheckResultData::from([
+            'status' => CheckStatus::CouldNotRun,
+            'reason' => __('automation.check.reason.cannot_start'),
+        ]);
 
         app(Dispatcher::class)->dispatch(new CheckPreviewShown($this->viewerId, $this->trial, $result));
     }

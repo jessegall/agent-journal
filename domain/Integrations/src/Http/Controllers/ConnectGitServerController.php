@@ -58,7 +58,7 @@ final readonly class ConnectGitServerController
         #[SensitiveParameter] SignInAnswers $typed,
     ): ConnectGitServerCommand {
         $signIn = $service->signIn($typed);
-        $server = $signIn->details->server->getOrThrow(IntegrationAccountRefused::unavailable());
+        $server = $signIn->server()->getOrThrow(IntegrationAccountRefused::unavailable());
         $details = $this->keys->detailsOf($service->key(), $server, $signIn->key);
 
         return new ConnectGitServerCommand($signIn, $service->key(), $details);

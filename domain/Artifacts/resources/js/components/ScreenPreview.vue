@@ -26,9 +26,11 @@ defineProps<{
             <template v-if="screen.frame">
                 <ScreenFrame :frame="screen.frame" is-lazy is-contained />
             </template>
-            <span v-else class="flex h-full items-center justify-center p-2 text-center text-small text-text-3">
-                {{ screen.line }}
-            </span>
+            <template v-else>
+                <span class="flex h-full items-center justify-center p-2 text-center text-small text-text-3">
+                    {{ screen.line }}
+                </span>
+            </template>
         </span>
         <span class="truncate text-small text-text-2">{{ screen.title }}</span>
     </Link>

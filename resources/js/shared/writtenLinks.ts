@@ -24,7 +24,9 @@ export function pressedJournalLink(event: MouseEvent): URL | null {
     const opensElsewhere = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
     const link = event.target instanceof HTMLElement ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
 
-    if (event.defaultPrevented || opensElsewhere || link === null || link.isContentEditable) return null;
+    if (event.defaultPrevented || opensElsewhere) return null;
+
+    if (link === null || link.isContentEditable) return null;
     if ((link.target !== "" && link.target !== "_self") || link.hasAttribute("download")) return null;
 
     const url = new URL(link.href, window.location.href);

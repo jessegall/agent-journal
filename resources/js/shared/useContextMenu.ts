@@ -118,8 +118,17 @@ export function createMenuHost() {
         execute(action, context);
     }
 
-    /** Runs the item of a menu the page holds in a place of its own, such as the account menu, for the binding. */
-    function run(item: MenuItemData, element: HTMLElement, pageActions: MenuPageActions, binding: MenuBinding): void {
+    /**
+     * Runs the item of a menu the page holds in a place of its own, such as the account menu, for the binding, with the
+     * words and forms given to it.
+     */
+    function run(
+        item: MenuItemData,
+        element: HTMLElement,
+        pageActions: MenuPageActions,
+        binding: MenuBinding,
+        given: Partial<Pick<Execution, "selectedText" | "forms">> = {},
+    ): void {
         const action = item.action;
 
         if (action === null || item.disabledReason !== null) return;
@@ -130,6 +139,7 @@ export function createMenuHost() {
             binding,
             forms: [],
             pageActions,
+            ...given,
         };
 
         execute(action, context);

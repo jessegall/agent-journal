@@ -12,6 +12,8 @@ use Domain\Scripts\Attributes\WithReplies;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Dto\ScriptNotice;
+use Domain\Scripts\Events\ScriptTextSent;
+use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
 /**
@@ -21,7 +23,7 @@ use Override;
 #[ActorKey('Agent')]
 final readonly class AgentRecipient implements ScriptRecipient
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private AgentsApi $agents, private Dispatcher $events) {}
 
     #[Override]
     public function includes(Actor $actor): bool
@@ -32,6 +34,8 @@ final readonly class AgentRecipient implements ScriptRecipient
     #[Override]
     public function send(string $actorId, ScriptDeliveryData $delivery, string $text): void
     {
-        $this->agents->holdNotice(new ScriptNotice($actorId, $delivery->occurrenceKey->get(), $text));
+        $notice = new ScriptNotice($actorId, $delivery->occurrenceKey->get(), $text);
+
+        $this->events->dispatch(new ScriptTextSent($notice->actorId(), $notice->source(), $notice->text()));
     }
 }

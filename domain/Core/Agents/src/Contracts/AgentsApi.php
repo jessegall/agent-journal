@@ -108,26 +108,6 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
-     * Holds work that waits for an agent running in a place of its own, which its driver is sent at its next hook.
-     */
-    public function holdNotice(AgentNotice $notice): void;
-
-    /**
-     * Holds this text for the agent in the inbox, as holdNotice does.
-     */
-    public function holdText(string $actorId, string $inboxId, string $text): void;
-
-    /**
-     * Holds work for the agent until its next hook, and starts a turn of it when it runs none.
-     */
-    public function startWith(AgentNotice $notice): void;
-
-    /**
-     * Holds this line about the record for the agent, as startWith does.
-     */
-    public function startWithRecord(string $actorId, RecordReference $record, string $line): void;
-
-    /**
      * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it.
      */
     public function stop(string $agentId): void;

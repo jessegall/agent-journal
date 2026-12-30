@@ -79,6 +79,9 @@ final readonly class ExtensionShapeValidator extends CodeValidator
     /**
      * What is wrong with an extension class and with the domains it lists.
      *
+     * @param  Class_  $class
+     * @param  ExtensionPlace  $place
+     * @param  string  $at
      * @return list<string>
      */
     private static function faultsOfExtension(Class_ $class, ExtensionPlace $place, string $at): array
@@ -112,6 +115,7 @@ final readonly class ExtensionShapeValidator extends CodeValidator
     /**
      * The classes a domains() that only returns a written list names.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function writtenList(ClassMethod $method): array
@@ -139,6 +143,8 @@ final readonly class ExtensionShapeValidator extends CodeValidator
      * A listed domain without its class, and a folder under domain/ that is not listed.
      *
      * @param  list<string>  $listed
+     * @param  ExtensionPlace  $place
+     * @param  string  $at
      * @return list<string>
      */
     private static function faultsOfList(array $listed, ExtensionPlace $place, string $at): array

@@ -56,7 +56,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
     /**
      * The most recent agents and profiles offered by the form.
      */
-    private const int CHOICES = 200;
+    private const int CHOICE_LIMIT = 200;
 
     public function __construct(
         private CommandBus $commands,
@@ -119,7 +119,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
     {
         $parents = [];
         $owner = $this->ownerOf($this->current->actor());
-        $ownedFilters = AgentFilters::all()->ownedBy($owner)->listed()->undismissed()->limit(self::CHOICES);
+        $ownedFilters = AgentFilters::all()->ownedBy($owner)->listed()->undismissed()->limit(self::CHOICE_LIMIT);
 
         foreach ($this->agents->findMany($ownedFilters) as $agent) {
             $parents[] = CreationOptionData::from([
@@ -129,9 +129,9 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
         }
 
         $profiles = [];
-        $offered = ProfileFilters::all()->limit(self::CHOICES);
+        $offeredFilters = ProfileFilters::all()->limit(self::CHOICE_LIMIT);
 
-        foreach ($this->profiles->findMany($offered) as $profile) {
+        foreach ($this->profiles->findMany($offeredFilters) as $profile) {
             $profiles[] = CreationOptionData::from([
                 'value' => $profile->id,
                 'label' => $profile->name,
@@ -188,7 +188,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
             $found['parent'] = $agent->actorId;
         }
 
-        foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::CHOICES)) as $profile) {
+        foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::CHOICE_LIMIT)) as $profile) {
             if ($name->select(mb_strtolower($profile->name))->isDefined()) {
                 $found['profile'] ??= $profile->id;
             }
@@ -203,7 +203,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
     #[Override]
     public function actorId(ActionData $action): string
     {
-        return $action->input['parent'];
+        return $action->inputOf('parent');
     }
 
     /**
@@ -264,13 +264,13 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
         }
 
         $owner = $this->ownerOf($maker);
-        $agents = AgentFilters::forActors($data->parent)->undismissed();
-        $parent = $this->agents->findFirst($agents);
+        $agentsFilters = AgentFilters::forActors($data->parent)->undismissed();
+        $parent = $this->agents->findFirst($agentsFilters);
         $agent = $parent->getOrThrow(DelegationRefused::parentUnavailable());
         $actor = $this->actors->actorOf($agent->actorId);
-        $home = InboxFilters::writableBy($actor)->only($place->id);
+        $homeFilters = InboxFilters::writableBy($actor)->only($place->id);
 
-        if ($agent->ownerActorId->select($owner)->isEmpty() || ! $this->inboxes->exists($home)) {
+        if ($agent->ownerActorId->select($owner)->isEmpty() || ! $this->inboxes->exists($homeFilters)) {
             throw DelegationRefused::parentUnavailable();
         }
 
@@ -288,8 +288,8 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
             return $id;
         }
 
-        $agents = AgentFilters::forActors($id)->undismissed();
-        $agent = $this->agents->findFirst($agents);
+        $filters = AgentFilters::forActors($id)->undismissed();
+        $agent = $this->agents->findFirst($filters);
         $reason = DelegationRefused::parentUnavailable();
 
         return $agent->getOrThrow($reason)->ownerActorId->getOrThrow($reason);

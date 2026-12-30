@@ -13,6 +13,7 @@ mod line_report;
 mod lint;
 mod pauses;
 mod places;
+mod plain_line;
 pub mod private;
 mod push;
 pub mod reach;

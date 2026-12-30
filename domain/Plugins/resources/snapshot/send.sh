@@ -11,7 +11,7 @@ main() {
     trap 'rm -rf -- "$WORK"' EXIT
     trap 'exit 1' HUP INT TERM
     mkdir "$WORK/files"
-    capture > "$WORK/report" 2> /dev/null || printf 'result\tunavailable\n' > "$WORK/report"
+    capture 3>&1 > "$WORK/report" 2> /dev/null || printf 'result\tunavailable\n' > "$WORK/report"
     # Without it, tar on a Mac adds a file of its own beside each one that has extended attributes.
     COPYFILE_DISABLE=1 tar -czf "$WORK/sent.tar.gz" -C "$WORK" report files
     post "$origin$CHECK_PATH" "$WORK/sent.tar.gz"
@@ -21,7 +21,8 @@ main() {
 capture() {
     env GIT_OPTIONAL_LOCKS=0 FOLDER="$FOLDER" TARGET="$WORK/files" SETTINGS_FILE="$SETTINGS_FILE" \
         REACH="$REACH" MAIN_BRANCH="${MAIN_BRANCH:-}" SINCE="${SINCE:-}" \
-        PRIVATE_FILES="$PRIVATE_FILES" TMPDIR="$WORK" sh -c "$CAPTURE"
+        AGAINST="${AGAINST:-}" DIRTY="${DIRTY:-}" \
+        PRIVATE_FILES="$PRIVATE_FILES" TMPDIR="$WORK" SAYS_SHARE=yes sh -c "$CAPTURE"
 }
 
 # The key reaches curl on its standard input; the file is read as it is sent.

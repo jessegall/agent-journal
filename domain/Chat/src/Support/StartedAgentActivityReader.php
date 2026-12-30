@@ -19,8 +19,8 @@ use Domain\Chat\Data\StartedAgentCallData;
 use Domain\Chat\Data\StartedAgentNowData;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Core\Agents\Enums\WorkStatus;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * Says in plain words what a child agent did and does, from the tools it used. Files it read or changed in a row are
@@ -334,7 +334,9 @@ final readonly class StartedAgentActivityReader
      */
     private static function fileOf(DriverRunToolCall $call): string
     {
-        return FolderRemover::remove($call->request->detail->get(), $call->workingFolder);
+        $request = $call->request;
+
+        return FolderRemover::remove($request->detail->get(), $call->workingFolder);
     }
 
     /**

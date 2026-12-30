@@ -253,16 +253,9 @@ final class MenuData extends JournalData implements ActionOffer
             }
         }
 
-        $opens = static fn (CreationFormData $form): bool => array_any(
-            $actions,
-            static fn (PageActionData $action): bool => $action->dialog
-                ->filter(static fn (DialogReferenceData $dialog): bool => $dialog->key === $form->dialog->key)
-                ->isDefined(),
-        );
-
         return ReaderActionsData::from([
             'actions' => $actions,
-            'forms' => array_values(array_filter($this->forms, $opens)),
+            'forms' => array_values(array_filter($this->forms, self::isOpenedByAny(?, $actions))),
         ]);
     }
 
@@ -350,5 +343,27 @@ final class MenuData extends JournalData implements ActionOffer
     private static function isDelete(MenuGroupData $group): bool
     {
         return $group->key === MenuGroupData::DELETE;
+    }
+
+    /**
+     * Whether one of the actions opens the dialog of the form.
+     *
+     * @param  CreationFormData  $form
+     * @param  list<PageActionData>  $actions
+     * @return bool
+     */
+    private static function isOpenedByAny(CreationFormData $form, array $actions): bool
+    {
+        return array_any($actions, self::opensDialog(?, $form));
+    }
+
+    /**
+     * Whether the action opens the dialog of the form.
+     */
+    private static function opensDialog(PageActionData $action, CreationFormData $form): bool
+    {
+        return $action->dialog
+            ->filter(static fn (DialogReferenceData $dialog): bool => $dialog->key === $form->dialog->key)
+            ->isDefined();
     }
 }

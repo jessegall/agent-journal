@@ -21,11 +21,11 @@ final class DomainFolderTest extends EngineTestCase
         require_once base_path('tests/Fixtures/ExtensionRoots/BoxLabelsExtension.php');
     }
 
-    #[TestWith(['Domain\\BoxLabels\\BoxLabelsDomain', 'BoxLabels', 'BoxLabels'])]
     #[TestWith(['Domain\\Core\\Agents\\AgentsDomain', 'Core/Agents', 'Agents'])]
+    #[TestWith(['Domain\\BoxLabels\\BoxLabelsDomain', 'BoxLabels', 'BoxLabels'])]
+    #[TestWith(['BoxLabels\\Printing\\Models\\Label', 'BoxLabels/Printing', 'BoxLabelsPrinting'])]
     #[TestWith(['Acme\\TestLibrary\\Shelves\\ShelvesDomain', 'TestLibrary/Shelves', 'TestLibraryShelves'])]
     #[TestWith(['Acme\\TestLibrary\\Shelves\\Models\\Shelf', 'TestLibrary/Shelves', 'TestLibraryShelves'])]
-    #[TestWith(['BoxLabels\\Printing\\Models\\Label', 'BoxLabels/Printing', 'BoxLabelsPrinting'])]
     public function test_the_folder_and_the_name_are_read_from_the_class_name(
         string $class,
         string $folder,
@@ -36,9 +36,9 @@ final class DomainFolderTest extends EngineTestCase
         $this->assertSame($folder, DomainFolder::find($class)->getOrElse(''));
     }
 
-    #[TestWith(['Acme\\TestLibrary\\Shelves\\ShelvesDomain', 'TestLibrary'])]
     #[TestWith(['Domain\\BoxLabels\\BoxLabelsDomain', 'BoxLabels'])]
     #[TestWith(['BoxLabels\\Printing\\PrintingDomain', 'BoxLabels'])]
+    #[TestWith(['Acme\\TestLibrary\\Shelves\\ShelvesDomain', 'TestLibrary'])]
     public function test_the_name_of_an_extension_is_that_of_its_one_domain_or_of_all_together(
         string $class,
         string $name,
@@ -46,10 +46,10 @@ final class DomainFolderTest extends EngineTestCase
         $this->assertSame($name, DomainFolder::extensionNameOf($class));
     }
 
-    #[TestWith(['App\\Engine\\Domains\\DomainFolder'])]
-    #[TestWith(['Acme\\TestLibrary\\TestLibraryExtension'])]
     #[TestWith(['Illuminate\\Support\\Str'])]
     #[TestWith(['BoxLabels\\BoxLabelsExtension'])]
+    #[TestWith(['App\\Engine\\Domains\\DomainFolder'])]
+    #[TestWith(['Acme\\TestLibrary\\TestLibraryExtension'])]
     public function test_a_class_of_no_domain_has_no_folder(string $class): void
     {
         $this->assertTrue(DomainFolder::find($class)->isEmpty());

@@ -15,7 +15,6 @@ use App\Engine\Shell\Enums\ProcessStage;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
-use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Data\CheckProgressData;
 use Domain\Plugins\Data\PluginCheckLineData;
 use Domain\Plugins\Data\PluginFactData;
@@ -28,6 +27,7 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\FindingTaskReader;
+use Domain\Plugins\Support\FolderCopySupervisor;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -58,6 +58,7 @@ final readonly class PluginRunReader
         private ProjectsApi $projects,
         private JournalProcessSupervisor $processes,
         private PluginRunReviewReader $reviews,
+        private FolderCopySupervisor $copies,
     ) {}
 
     /**
@@ -78,6 +79,8 @@ final readonly class PluginRunReader
                 $run->files_total > 0,
                 static fn (): CheckProgressData => CheckProgressData::of($run->files_checked, $run->files_total),
             ),
+            'stage' => $run->stageLabel(),
+            'copyPercentage' => $this->copyPercentageOf($run),
             'rules' => $this->reports->rulesOf($run),
             'files' => $this->reports->filesOf($run),
             'missedFolders' => $this->reports->missedFoldersOf($run),
@@ -89,6 +92,7 @@ final readonly class PluginRunReader
                 ...PluginFactData::listOf(__('plugins.facts.commit'), Option::fromValue($run->head)),
                 ...PluginFactData::listOf(__('plugins.facts.checkout'), $run->checkout_id),
                 ...PluginFactData::listOf(__('plugins.facts.check'), [$run->id]),
+                ...PluginFactData::listOf(__('plugins.facts.work'), $run->coverage->work),
             ],
             'actions' => $this->actionsOf($run),
         ]);
@@ -142,26 +146,6 @@ final readonly class PluginRunReader
     }
 
     /**
-     * What the run read of each language, on one line; none for a run of only some files.
-     *
-     * @param  PluginCheckRun  $run
-     * @return list<string>
-     */
-    private static function languagesOf(PluginCheckRun $run): array
-    {
-        $lines = array_map(
-            static fn (CheckedLanguageData $read): string => $read->line(),
-            $run->coverage->languages,
-        );
-
-        if ($lines === []) {
-            return [];
-        }
-
-        return [implode(' · ', $lines)];
-    }
-
-    /**
      * The place of the run in the line of processes; none for one that waits for its files, runs or ended.
      *
      * @param  PluginCheckRun  $run
@@ -204,7 +188,7 @@ final readonly class PluginRunReader
             ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
             ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
             ...PluginFactData::listOf(__('plugins.facts.reach'), [$run->reach->label()]),
-            ...PluginFactData::listOf(__('plugins.facts.languages'), self::languagesOf($run)),
+            ...PluginFactData::listOf(__('plugins.facts.languages'), $run->coverage->languageLines()),
             ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
         ];
     }
@@ -265,5 +249,20 @@ final readonly class PluginRunReader
                 static fn (): string => route('plugins.projects.show', [$run->plugin_id, $run->project_id]),
             ),
         ]);
+    }
+
+    /**
+     * How far the folder is copied, while the run waits for it.
+     *
+     * @param  PluginCheckRun  $run
+     * @return Option<int>
+     */
+    private function copyPercentageOf(PluginCheckRun $run): Option
+    {
+        if (! $run->isWaitingForFolder()) {
+            return new None();
+        }
+
+        return $this->copies->percentageOf($run->project_id);
     }
 }

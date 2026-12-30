@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\SignIns\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\SignIns\Enums\SignInOrigin;
 use SensitiveParameter;
 
@@ -32,6 +33,16 @@ final class SignIn extends JournalDto
      */
     public function takenOver(): self
     {
-        return new self($this->key, $this->details, $this->isKeyShared, SignInOrigin::Machine);
+        return clone ($this, ['origin' => SignInOrigin::Machine]);
+    }
+
+    /**
+     * The server the sign-in is on; none for a service with one address for all.
+     *
+     * @return Option<string>
+     */
+    public function server(): Option
+    {
+        return $this->details->server;
     }
 }

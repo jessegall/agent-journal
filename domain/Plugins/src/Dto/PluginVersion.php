@@ -34,7 +34,9 @@ final readonly class PluginVersion
             return new None();
         }
 
-        $preRelease = isset($parts[4]) ? explode('.', $parts[4]) : [];
+        $preRelease = Option::given($parts[4] ?? null)
+            ->map(static fn (string $written): array => explode('.', $written))
+            ->getOrElse([]);
 
         foreach ($preRelease as $part) {
             if (ctype_digit($part) && strlen($part) > 1 && $part[0] === '0') {

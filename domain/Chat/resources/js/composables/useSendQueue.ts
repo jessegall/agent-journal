@@ -1,5 +1,6 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, toRef, watch } from "vue";
+import { newBrowserKey } from "@shared/browserKey";
 import { translate } from "@shared/translate";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
@@ -9,7 +10,6 @@ import {
     forgetUnsent,
     keepUnsent,
     keepUnsentFiles,
-    newMessageKey,
     unsentFiles,
     type UnsentMessage,
     unsentMessages,
@@ -130,7 +130,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
 
     function send(replyTo: ChatReplyData | null, beforeSend: (send: () => void) => void): void {
         const sent: SentMessage = {
-            key: newMessageKey(),
+            key: newBrowserKey(),
             chat: chatKey(),
             body: body.value,
             files: files.value,

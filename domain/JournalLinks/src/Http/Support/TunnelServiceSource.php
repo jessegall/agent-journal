@@ -14,6 +14,7 @@ use App\Http\Pages\Contracts\ListedServiceSource;
 use App\Http\Support\OwnerCheck;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Data\TunnelIntegrationData;
+use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Enums\TunnelServiceStatus;
 use Domain\JournalLinks\Events\JournalInviteEvent;
 use Domain\JournalLinks\Events\JournalLinkEvent;
@@ -45,7 +46,7 @@ final readonly class TunnelServiceSource implements ListedServiceSource
             return [];
         }
 
-        $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
+        $tunnels = JournalTunnel::byProvider();
 
         $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
         $chats = $this->chats->read();
@@ -56,10 +57,9 @@ final readonly class TunnelServiceSource implements ListedServiceSource
                 $use = $this->offers->offer($service, $chats, $tunnel, $chosen);
 
                 $status = TunnelServiceStatus::of($tunnel);
-                $opens = $use->isDefined() ? TunnelServiceReader::opensWith($chats, $status, $chosen) : new None();
-                $notes = [...$opens, ...($use->isDefined() ? TunnelServiceReader::cautionOf($service) : new None())];
+                $opens = $this->opensOf($chats, $status, $use, $chosen);
 
-                return self::listed($service, $status, $notes, $use);
+                return self::listed($service, $status, [...$opens, ...($this->cautionsOf($service, $use))], $use);
             },
             $this->services->all(),
         );
@@ -126,5 +126,39 @@ final readonly class TunnelServiceSource implements ListedServiceSource
             $status->is(TunnelServiceStatus::NeedsUser),
             $use,
         );
+    }
+
+    /**
+     * What the service opens, when it is used.
+     *
+     * @param  AddressUsage  $chats
+     * @param  TunnelServiceStatus  $status
+     * @param  Option<mixed>  $use
+     * @param  Option<mixed>  $chosen
+     * @return Option<string>
+     */
+    private function opensOf(AddressUsage $chats, TunnelServiceStatus $status, Option $use = new None(), Option $chosen = new None()): Option
+    {
+        if (! $use->isDefined()) {
+            return new None();
+        }
+
+        return TunnelServiceReader::opensWith($chats, $status, $chosen);
+    }
+
+    /**
+     * The cautions of the service, when it is used.
+     *
+     * @param  Tunnel  $service
+     * @param  Option<mixed>  $use
+     * @return Option<string>
+     */
+    private function cautionsOf(Tunnel $service, Option $use = new None()): Option
+    {
+        if (! $use->isDefined()) {
+            return new None();
+        }
+
+        return TunnelServiceReader::cautionOf($service);
     }
 }

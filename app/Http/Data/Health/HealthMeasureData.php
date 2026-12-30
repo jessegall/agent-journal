@@ -8,7 +8,9 @@ use App\Engine\Data\JournalData;
 use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
+use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Health\Models\HealthPoint;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -71,8 +73,8 @@ final class HealthMeasureData extends JournalData
         $isNoneLeft = $isNoneAllowed && (float) $point->value === 0.0;
         $share = $point->journal_share->map(static fn (string|float $taken): string => $unit->write((float) $taken));
 
-        $value = $isNoneLeft ? __('core.engine.health.none') : $unit->write($point->value);
-        $limit = $isNoneAllowed ? __('core.engine.health.none_allowed') : $unit->write($point->limit);
+        $value = self::shownValue($isNoneLeft, $unit, $point);
+        $limit = self::shownLimit($isNoneAllowed, $unit, $point);
 
         $ignored = $state->alert
             ->filter(static fn (HealthAlert $alert): bool => $alert->isIgnored())
@@ -95,5 +97,29 @@ final class HealthMeasureData extends JournalData
             href: route('settings.health.show', $measure),
             isOpen: $isOpen,
         );
+    }
+
+    /**
+     * The value as it is written, or that there is none.
+     */
+    private static function shownValue(bool $isNoneLeft, HealthUnit $unit, HealthPoint $point): string
+    {
+        if ($isNoneLeft) {
+            return __('core.engine.health.none');
+        }
+
+        return $unit->write($point->value);
+    }
+
+    /**
+     * The limit as it is written, or that none is allowed.
+     */
+    private static function shownLimit(bool $isNoneAllowed, HealthUnit $unit, HealthPoint $point): string
+    {
+        if ($isNoneAllowed) {
+            return __('core.engine.health.none_allowed');
+        }
+
+        return $unit->write($point->limit);
     }
 }

@@ -10,9 +10,9 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatEditedFileData;
-use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Resolvers\Concerns\ReadsFileEditDetails;
 use Domain\Chat\Support\ChatFileChanges;
 use Override;
 
@@ -23,6 +23,8 @@ use Override;
  */
 final readonly class ChatFileEditsDataResolver implements PageResolver, PlacedResolver
 {
+    use ReadsFileEditDetails;
+
     public function __construct(private ChatRequest $request, private DriverRunStore $runs) {}
 
     /**
@@ -50,22 +52,6 @@ final readonly class ChatFileEditsDataResolver implements PageResolver, PlacedRe
     public function place(): RecordReference
     {
         return $this->request->place();
-    }
-
-    /**
-     * The file edit details explicitly requested by the panel.
-     *
-     * @return list<ChatFileEditDetailsData>
-     */
-    public function details(): array
-    {
-        $keys = $this->request->fileEditKeys();
-
-        if ($keys === []) {
-            return [];
-        }
-
-        return $this->changes()->details($keys);
     }
 
     /**

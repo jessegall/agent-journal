@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Domains\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Shell\Dto\ProcessProgress;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use Domain\Plugins\Contracts\LinkedFolderShell;
 use Domain\Plugins\Dto\FolderRequest;
 use Domain\Plugins\Models\Plugin;
@@ -26,7 +31,11 @@ final readonly class FolderCopySupervisor
      */
     private const int SECONDS_TO_NEXT = 300;
 
-    public function __construct(private Journal $journal, private FolderRequestLock $requests) {}
+    public function __construct(
+        private Journal $journal,
+        private FolderRequestLock $requests,
+        private ProcessProgressReader $progress,
+    ) {}
 
     /**
      * Whether the linked folder of the project can be copied now. A request nothing comes of any more is closed.
@@ -42,6 +51,37 @@ final readonly class FolderCopySupervisor
         }
 
         return true;
+    }
+
+    /**
+     * Which part of the copy its machine did, in percent; none while no machine copies the folder of the project or reported it.
+     *
+     * @param  string  $projectId
+     * @return Option<int>
+     */
+    public function percentageOf(string $projectId): Option
+    {
+        return $this->requests->findOpen($projectId)
+            ->flatMap($this->printedFor(...))
+            ->flatMap($this->progress->progressIn(...))
+            ->map(static fn (ProcessProgress $progress): int => $progress->percentage);
+    }
+
+    /**
+     * What the machine of the request printed so far.
+     *
+     * @param  FolderRequest  $request
+     * @return Option<string>
+     */
+    private function printedFor(FolderRequest $request): Option
+    {
+        foreach ($this->shells() as $shell) {
+            foreach ($shell->printedBy($request->processId) as $printed) {
+                return new Some($printed);
+            }
+        }
+
+        return new None();
     }
 
     /**

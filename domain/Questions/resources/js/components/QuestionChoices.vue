@@ -9,7 +9,7 @@ import type { QuestionChoiceData } from "@generated/types/questions";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     label: string;
     choices: readonly QuestionChoiceData[];
     takesSeveral: boolean;
@@ -24,8 +24,8 @@ const NAME = useId();
 
 // ----------[ Methods ]----------
 
-function choose(label: string, isChosen: boolean, takesSeveral: boolean): void {
-    if (!takesSeveral) chosen.value = [label];
+function choose(label: string, isChosen: boolean): void {
+    if (!props.takesSeveral) chosen.value = [label];
     else if (isChosen) chosen.value = [...chosen.value, label];
     else chosen.value = chosen.value.filter((other) => other !== label);
 }
@@ -49,7 +49,7 @@ function choose(label: string, isChosen: boolean, takesSeveral: boolean): void {
                     :checked="chosen.includes(choice.label)"
                     :disabled="isLocked"
                     class="mt-0.75 size-3.75 flex-none accent-brand outline-none"
-                    @change="choose(choice.label, ($event.target as HTMLInputElement).checked, takesSeveral)"
+                    @change="choose(choice.label, ($event.target as HTMLInputElement).checked)"
                 />
                 <span class="min-w-0 flex-1">
                     <span class="block text-body break-words text-text">{{ choice.label }}</span>

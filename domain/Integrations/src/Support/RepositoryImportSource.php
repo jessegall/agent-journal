@@ -80,7 +80,8 @@ final readonly class RepositoryImportSource implements ImportSource
     #[Override]
     public function canBringAgain(string $fillId, Actor $actor): bool
     {
-        $account = self::importOf($fillId)->getAccount();
+        $import = self::importOf($fillId);
+        $account = $import->getAccount();
 
         return $account->canClone() && $this->accounts->use($actor, $account);
     }

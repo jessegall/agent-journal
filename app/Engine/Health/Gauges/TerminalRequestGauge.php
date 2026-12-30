@@ -53,7 +53,7 @@ final readonly class TerminalRequestGauge implements HealthGauge
 
         $highest = max([0, ...array_values($busiest)]);
         $ids = array_keys($busiest);
-        $names = $ids === [] ? [] : $this->names->namesOrGone($ids);
+        $names = $this->busiestNames($ids);
         $causes = [];
 
         foreach ($busiest as $actorId => $count) {
@@ -64,5 +64,20 @@ final readonly class TerminalRequestGauge implements HealthGauge
         }
 
         return new Some(new HealthReading(HealthMeasure::TerminalRequests, $highest, self::LIMIT, $causes));
+    }
+
+    /**
+     * The names of the busiest actors.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    private function busiestNames(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->names->namesOrGone($ids);
     }
 }

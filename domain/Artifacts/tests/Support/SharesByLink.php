@@ -62,6 +62,7 @@ trait SharesByLink
     {
         $replaces = ArtifactRelease::query()->forArtifact($artifactId)->pending()->option()
             ->map(static fn (ArtifactRelease $pending): string => $pending->id);
+
         $release = $this->dispatch(new PrepareArtifactReleaseCommand($artifactId, 1, $replaces));
 
         return ArtifactRelease::query()->findOrFail($release->id);
@@ -103,6 +104,7 @@ trait SharesByLink
         $this->lease();
 
         $release = $this->readyRelease($artifactId);
+
         $generation = ArtifactLink::query()->whereKey($artifactId)->option()
             ->map(static fn (ArtifactLink $link): int => $link->generation)
             ->getOrElse(0);

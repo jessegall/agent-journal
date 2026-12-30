@@ -10,20 +10,20 @@ namespace Tests\Everything\Calls;
 final class UncallableRegistry
 {
     private const array NAMES = [
-        'The protocol of the tools takes only a POST here, and refuses a GET.' => [
-            'GET agent/mcp/v1',
-            'GET mcp',
-        ],
+        'The protocol of the tools takes only a POST here, and refuses a GET.' => ['GET agent/mcp/v1', 'GET mcp'],
         'It passes on what a Git host answers, which is outside the journal.' => [
             'GET git/github/{host}/{path?}',
             'GET git/github/{owner}/{repository}/{operation}',
             'GET git/server/{host}/{path}/{operation}',
         ],
         'It needs the other side at work: a journal, a tunnel or a machine that sends its files.' => [
+            'GET install/m/{number}',
+            'GET install/m/{number}/{system}',
             'GET journal-invites/{code}',
             'GET journal-links/{link}/files/{file}',
             'GET journal-tunnels/line/{code}',
             'GET machine-tunnel/check',
+            'GET machines/service/state',
             'GET projects/bundles/{project}/{bundle}/parts/{part}',
             'GET projects/transfers/{transfer}/files',
         ],
@@ -38,16 +38,14 @@ final class UncallableRegistry
         ],
         'It gives a file from a disk that a test empties: the tests of the artifacts read it.' => [
             'GET artifact-screens/{screen?}',
-            'GET artifacts/{artifact}/versions/{version}/source',
+            'GET artifact-screens/releases/{release}/{position}',
+            'GET artifacts/{artifact}/releases/{release}/screens/{position}/file',
             'GET uploads/texts/{type}/{record}/{folder}/{name}',
         ],
         'It needs a change an agent prepared at a service: IntegrationPageSwitchTest opens it.' => [
             'GET integrations/changes/{change}',
         ],
-        'The protocol of the tools ends no session here, and refuses it.' => [
-            'DELETE agent/mcp/v1',
-            'DELETE mcp',
-        ],
+        'The protocol of the tools ends no session here, and refuses it.' => ['DELETE agent/mcp/v1', 'DELETE mcp'],
         'It needs the other side at work: a tunnel, a Git host, a service or another journal.' => [
             'ChooseTunnelCommand',
             'CreateRepositoryPublicationCommand',
@@ -89,7 +87,8 @@ final class UncallableRegistry
         ],
         'It needs a machine or a container at work, which no test starts.' => [
             'AllowTerminalChatContinuationCommand',
-            'CloneProjectRepositoryCommand',
+            'ApproveMachineCommand',
+            'OfferProcessLineCommand',
             'POST line-tokens/secret/{secret}',
             'POST automation-checks/preview',
             'POST machines/connect',

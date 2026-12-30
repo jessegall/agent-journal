@@ -40,6 +40,8 @@ const { isSaving, save } = useSavedInTurn();
 
 // ----------[ Computed ]----------
 
+const section = computed(() => props.content?.section);
+
 const groups = computed(() => {
     const wanted = props.content?.searchesServer ? "" : words.value.trim().toLowerCase();
 
@@ -107,8 +109,8 @@ function send(): void {
                 <template v-if="content.note">
                     <p class="m-0 px-4 pt-2 text-small text-text-2" data-receivers-note>{{ content.note }}</p>
                 </template>
-                <template v-if="content.section">
-                    <PageComponent :named="content.section.component" :content="content.section.content" />
+                <template v-if="section">
+                    <PageComponent :named="section.component" :content="section.content" />
                 </template>
                 <div class="px-3 pt-3 pb-2">
                     <SearchField

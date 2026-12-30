@@ -55,13 +55,12 @@ final readonly class MarkupWriter
         for ($at = count($parent->children) - 1; $at >= 0; $at--) {
             $child = $parent->children[$at];
 
-            $stack[] = is_string($child) ? htmlspecialchars($child, ENT_NOQUOTES | ENT_HTML5, 'UTF-8') : $child;
+            $stack[] = $this->writtenChild($child);
         }
     }
 
     /**
-     * @param  StillElement  $element
-     * @return string
+     * The opening tag of the element with its attributes.
      */
     private function opening(StillElement $element): string
     {
@@ -91,5 +90,17 @@ final readonly class MarkupWriter
         }
 
         return [];
+    }
+
+    /**
+     * The child as markup.
+     */
+    private function writtenChild(StillElement|string $child): StillElement|string
+    {
+        if (! is_string($child)) {
+            return $child;
+        }
+
+        return htmlspecialchars($child, ENT_NOQUOTES | ENT_HTML5, 'UTF-8');
     }
 }

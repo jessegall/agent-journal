@@ -32,7 +32,8 @@ final class RequestLiveImageBuilds implements BusMessage, ShouldQueue
         $providerKeys = [];
 
         foreach ($providers->all() as $provider) {
-            if ($images->existingProviderImage($provider)->isEmpty() || $targets->currentTarget($provider)->isDefined()) {
+            if ($images->existingProviderImage($provider)->isEmpty()
+                || $targets->currentTarget($provider)->isDefined()) {
                 continue;
             }
 

@@ -12,6 +12,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Automation\Events\AutomationDraftChanged;
 use Domain\Automation\Events\AutomationDraftCreated;
 use Domain\Automation\Events\AutomationDraftDeleted;
@@ -233,6 +234,18 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The runs its agent makes on its place; none without an agent.
+     *
+     * @return Option<DriverRunFilters>
+     */
+    public function agentRuns(): Option
+    {
+        return $this->agent_actor_id->map(
+            fn (string $id): DriverRunFilters => DriverRunFilters::byActors($id)->forSubjects($this->place),
+        );
+    }
 
     /**
      * What is known of the automation so far.

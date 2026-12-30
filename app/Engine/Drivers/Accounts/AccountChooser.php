@@ -35,7 +35,7 @@ final readonly class AccountChooser
     {
         return ! array_any(
             $account->usageLimits,
-            static fn (UsageLimitData $limit): bool => $limit->isUsedUp() && ! $limit->isOver(),
+            static fn (UsageLimitData $limit): bool => $limit->stillBlocks(),
         );
     }
 }

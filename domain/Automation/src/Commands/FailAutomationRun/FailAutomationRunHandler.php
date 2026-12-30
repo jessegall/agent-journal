@@ -30,11 +30,13 @@ final readonly class FailAutomationRunHandler extends CommandHandler
     public function handle(FailAutomationRunCommand $command, Option $run = new None()): Option
     {
         foreach ($run as $found) {
-            if ($found->status->is(RunStatus::Waiting) && $command->version->reject($found->version)->isEmpty()) {
-                $failure = FailureData::because($command->reason);
-
-                $found->automation->fail($found, $failure, $this->history->kept(), $this->waiters);
+            if ($found->status->isNot(RunStatus::Waiting) || $command->version->reject($found->version)->isDefined()) {
+                continue;
             }
+
+            $failure = FailureData::because($command->reason);
+
+            $found->automation->fail($found, $failure, $this->history->kept(), $this->waiters);
         }
 
         return $run->map(static fn (AutomationRun $found): AutomationRunResource => $found->asResource());

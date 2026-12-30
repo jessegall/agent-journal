@@ -22,7 +22,7 @@ final readonly class MachineFilters extends ResourceFilters
     /**
      * The most machines one read gives.
      */
-    private const int MOST = 500;
+    private const int MACHINE_LIMIT = 500;
 
     /**
      * By name, then by age.
@@ -39,7 +39,7 @@ final readonly class MachineFilters extends ResourceFilters
     public static function forUser(string $userId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forActorId($userId))
-            ->limit(self::MOST);
+            ->limit(self::MACHINE_LIMIT);
     }
 
     /**
@@ -48,7 +48,7 @@ final readonly class MachineFilters extends ResourceFilters
     public static function quiet(): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->quietForAWhile())
-            ->limit(self::MOST);
+            ->limit(self::MACHINE_LIMIT);
     }
 
     /**
@@ -56,9 +56,7 @@ final readonly class MachineFilters extends ResourceFilters
      */
     public function withRoom(): self
     {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->afterQuery(
-            static fn (Collection $machines) => app(MachineRoomLoader::class)->load($machines),
-        ));
+        return $this->loading(self::thenLoadRoom(...));
     }
 
     /**
@@ -99,5 +97,26 @@ final readonly class MachineFilters extends ResourceFilters
     public function withKeyDigest(#[SensitiveParameter] string $digest): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->where('key_digest', $digest));
+    }
+
+    /**
+     * Loads the room of the machines once they are read.
+     *
+     * @param  ModelQuery<Machine>  $query
+     * @return ModelQuery<Machine>
+     */
+    private static function thenLoadRoom(ModelQuery $query): ModelQuery
+    {
+        return $query->afterQuery(self::loadRoom(...));
+    }
+
+    /**
+     * Gives each of the machines its room.
+     *
+     * @param  Collection<int, Machine>  $machines
+     */
+    private static function loadRoom(Collection $machines): void
+    {
+        app(MachineRoomLoader::class)->load($machines);
     }
 }

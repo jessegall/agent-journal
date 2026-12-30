@@ -26,6 +26,7 @@ import {
     overviewHref,
     type FindingPosition,
 } from "../../composables/findingLinks";
+import { incompleteCoverage } from "../../composables/findingCoverage";
 import { useFindingSelection } from "../../composables/findingSelection";
 import { fileFindings, pickedFindings, type GivenFindings } from "../../composables/givenFindings";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
@@ -67,11 +68,7 @@ const isOpen = computed(() => state.value === "queued" || state.value === "runni
 const isLast = computed(() => props.findings !== null && props.findings.runId !== props.run.runId);
 const isClean = computed(() => props.findings?.totals.findings === 0);
 
-const missed = computed(() => {
-    const report = props.findings === null ? props.run.coverage : null;
-
-    return report !== null && report.missedFiles + report.skipped.length > 0 ? report : null;
-});
+const missed = computed(() => incompleteCoverage(props.findings === null ? props.run.coverage : null));
 
 const content = computed<FindingView | "none">(() => {
     if (props.findings?.listed === 0 && isNarrowed(props.findings.filter)) return "none";

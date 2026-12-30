@@ -22,7 +22,7 @@ final class OutsiderTurnLimitTest extends EngineTestCase
 
     public function test_messages_from_another_journal_above_the_limit_wait_for_a_user(): void
     {
-        $this->dispatch(new UpdateSettingCommand(OutsiderTurnLimit::TURNS_PER_HOUR, 2));
+        $this->dispatch(new UpdateSettingCommand(OutsiderTurnLimit::TURNS_PER_HOUR_LIMIT, 2));
 
         $reader = $this->agentOn($this->codexAccount('Reader'));
         $outsider = $this->outsider();
@@ -30,10 +30,7 @@ final class OutsiderTurnLimitTest extends EngineTestCase
         $inbox = $this->sharedInbox($outsider, $user, $reader);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
-        $firstIds = [
-            $this->writeAs($outsider, $inbox->id, 'One'),
-            $this->writeAs($outsider, $inbox->id, 'Two'),
-        ];
+        $firstIds = [$this->writeAs($outsider, $inbox->id, 'One'), $this->writeAs($outsider, $inbox->id, 'Two')];
 
         $this->assertTrue($triggers->heldFor($reader, $inbox->id)->isEmpty());
 

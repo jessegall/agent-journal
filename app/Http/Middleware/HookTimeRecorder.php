@@ -28,7 +28,7 @@ final readonly class HookTimeRecorder
     /**
      * The longest wait at the door that is believed, in milliseconds; the door itself lets go of a call long before.
      */
-    private const int DOOR_LIMIT_MS = 600_000;
+    private const int DOOR_MILLISECOND_LIMIT = 600_000;
 
     public function __construct(
         private HookTimer $timer,
@@ -82,6 +82,6 @@ final readonly class HookTimeRecorder
         return Option::fromValue($request->header(self::DOOR_HEADER))
             ->filter(ctype_digit(...))
             ->map(static fn (string $atDoor): int => HookTiming::millisecondsBetween((int) $atDoor / 1000, $cameAt))
-            ->filter(static fn (int $waited): bool => $waited <= self::DOOR_LIMIT_MS);
+            ->filter(static fn (int $waited): bool => $waited <= self::DOOR_MILLISECOND_LIMIT);
     }
 }

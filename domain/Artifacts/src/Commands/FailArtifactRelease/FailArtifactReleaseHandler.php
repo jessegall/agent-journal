@@ -19,7 +19,9 @@ final readonly class FailArtifactReleaseHandler extends CommandHandler
     {
         foreach (ArtifactRelease::findById($command->releaseId) as $release) {
             if ($release->isPreparing()) {
-                $release->fail(Artifact::query()->findOrFail($release->artifact_id), $command->fault);
+                $artifact = Artifact::query()->findOrFail($release->artifact_id);
+
+                $release->fail($artifact, $command->fault);
             }
         }
     }

@@ -40,7 +40,11 @@ onUnmounted(() => window.clearTimeout(timer));
 
 <template>
     <span class="relative size-1.5 flex-none self-center" data-panel-item-focus :data-alive="isAlive || undefined">
-        <span class="absolute inset-0 rounded-full" :class="isAlive ? 'bg-tone-work' : 'bg-text-4'" aria-hidden="true" />
+        <span
+            class="absolute inset-0 rounded-full"
+            :class="isAlive ? 'bg-tone-work' : 'bg-text-4'"
+            aria-hidden="true"
+        />
         <template v-if="isAlive">
             <span
                 class="absolute inset-0 rounded-full bg-tone-work motion-safe:animate-ping motion-reduce:hidden"

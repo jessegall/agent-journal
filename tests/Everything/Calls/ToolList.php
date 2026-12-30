@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Everything\Calls;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
+use Tests\Support\Extensions\WalkedExtension;
 
 /**
  * Every tool of the journal, as its MCP server names them.
@@ -34,7 +35,11 @@ final class ToolList
      */
     public static function callerOf(string $name): Caller
     {
-        return in_array($name, self::OF_OWNER, true) ? Caller::User : Caller::Agent;
+        if (in_array($name, self::OF_OWNER, true)) {
+            return Caller::User;
+        }
+
+        return Caller::Agent;
     }
 
     /**
@@ -46,8 +51,12 @@ final class ToolList
     {
         $app = ListedJournal::app();
 
-        foreach ($app->make(ToolIndex::class)->names() as $name) {
-            yield $name => [$name];
+        $tools = $app->make(ToolIndex::class);
+
+        foreach ($tools->names() as $name) {
+            if (WalkedExtension::includes($tools->classNamed($name)->get())) {
+                yield $name => [$name];
+            }
         }
     }
 }

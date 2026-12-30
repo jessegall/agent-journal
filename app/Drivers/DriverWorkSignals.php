@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Closure;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps a revision file for each connected driver that can check for work without calling the app.
@@ -141,6 +141,8 @@ final readonly class DriverWorkSignals
     /**
      * Writes the signal of a run that goes on. An absent file means the waiter has not asked for one.
      *
+     * @param  string  $runId
+     * @param  bool  $offer
      * @return Option<string>
      */
     private function signalFor(string $runId, bool $offer = false): Option
@@ -154,6 +156,7 @@ final readonly class DriverWorkSignals
      * The file name and revision the waiter was offered before, read without a lock as a file is only ever replaced
      * whole; none before the first.
      *
+     * @param  string  $name
      * @return Option<string>
      */
     private function offeredSignalNamed(string $name): Option
@@ -170,6 +173,8 @@ final readonly class DriverWorkSignals
     /**
      * Creates a file on request, or atomically advances a file the waiter already reads.
      *
+     * @param  DriverRun  $run
+     * @param  bool  $offer
      * @return Option<string>
      */
     private function writeSignal(DriverRun $run, bool $offer): Option
@@ -228,6 +233,9 @@ final readonly class DriverWorkSignals
      */
     private function recordFailure(Throwable $failure): void
     {
-        $this->log->warning('Driver work signal unavailable', ['failure' => $failure::class, RecordSystemLogEntryData::COULD_NOT_WORK => true]);
+        $this->log->warning('Driver work signal unavailable', [
+            'failure' => $failure::class,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
+        ]);
     }
 }

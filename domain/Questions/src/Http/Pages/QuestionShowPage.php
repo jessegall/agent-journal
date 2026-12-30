@@ -35,9 +35,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One question beside the list, answered on the page itself. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/questions/{question}', 'questions.show')]
 #[PageRequest(QuestionShowRequest::class)]
 #[Policy(Question::class, Authorize::Read)]
+#[Route('/questions/{question}', 'questions.show')]
 final class QuestionShowPage extends QuestionsPageLayout
 {
     use HasRecordReader;

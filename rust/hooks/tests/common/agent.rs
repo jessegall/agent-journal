@@ -124,7 +124,7 @@ pub fn rule(effect: &str, text: Option<&str>) -> Value {
         "type": effect,
         "condition": {
             "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [], "folders": [],
-            "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+            "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
         },
         "text": text,
         "key": text.map(|_| "text-1"),

@@ -58,7 +58,11 @@ final readonly class CreateCheckoutOfNewAgent
         try {
             $this->giveFolder($event);
         } catch (DomainRefusal $refusal) {
-            $this->inboxes->send($event->inboxId, $refusal->getMessage(), guarding: new Some(MessageGuarding::JournalWords));
+            $this->inboxes->send(
+                $event->inboxId,
+                $refusal->getMessage(),
+                guarding: new Some(MessageGuarding::JournalWords),
+            );
 
             return false;
         }
@@ -79,12 +83,22 @@ final readonly class CreateCheckoutOfNewAgent
             return;
         }
 
-        $mode = $wantsWorktree
-            ? FolderMode::Worktree
-            : $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
+        $mode = $this->folderMode($wantsWorktree, $event);
         $data = CreateProjectCheckoutData::fromFolderMode($mode);
         $inboxId = new Some($event->inboxId);
 
         $this->commands->dispatch(new CreateProjectCheckoutCommand($event->project, $data, $inboxId));
+    }
+
+    /**
+     * The kind of folder the agent gets.
+     */
+    private function folderMode(bool $wantsWorktree, ChatStartedInProject $event): FolderMode
+    {
+        if ($wantsWorktree) {
+            return FolderMode::Worktree;
+        }
+
+        return $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
     }
 }

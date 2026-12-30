@@ -108,7 +108,9 @@ final class TurnDispatcherRunner extends Command
         $this->isStopping = true;
     }
 
-    /** Stops taking turns and leaves each current worker running until it finishes. */
+    /**
+     * Stops taking turns and leaves each current worker running until it finishes.
+     */
     private function retire(): void
     {
         $this->isRetiring = true;

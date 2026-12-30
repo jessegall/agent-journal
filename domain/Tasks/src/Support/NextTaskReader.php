@@ -88,7 +88,7 @@ final readonly class NextTaskReader
         $groups = $this->groupsOf($actorId, self::idsOf($counted));
         $free = [];
 
-        foreach (array_chunk(self::inOrder($counted, $groups), QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk(self::inOrder($counted, $groups), QueryLimit::RECORD_LIMIT) as $part) {
             $free = $this->holds->freeIds($part);
 
             if ($free !== []) {
@@ -157,7 +157,7 @@ final readonly class NextTaskReader
      */
     private function linesOf(array $holderIds): array
     {
-        $filters = AgentFilters::forActors($holderIds)->limit(QueryLimit::MOST_RECORDS);
+        $filters = AgentFilters::forActors($holderIds)->limit(QueryLimit::RECORD_LIMIT);
         $agentIds = $this->agents->findMany($filters)->pluck('actorId')->values()->all();
 
         if ($agentIds === []) {
@@ -176,7 +176,7 @@ final readonly class NextTaskReader
             ->filter(static fn (Task $task): bool => self::isWorkable($task, $projects))
             ->keyBy('id');
 
-        $decided = $this->priorities->decidedFor(self::idsOf($own));
+        $decided = $this->priorities->decidedForKeys($own);
         $counted = [];
 
         foreach ($own->groupBy(static fn (Task $task): string => $task->holder_actor_id->get()) as $holderId => $held) {
@@ -240,7 +240,7 @@ final readonly class NextTaskReader
         $own = Task::query()->heldBy($actorId)->workableIn($projectId);
         $pool = self::prioritiesOf($own)->union($this->freePrioritiesOf($actorId, $projectId));
 
-        $decided = $this->priorities->decidedFor(self::idsOf($pool));
+        $decided = $this->priorities->decidedForKeys($pool);
 
         return $pool
             ->map(static fn (mixed $priority, string $id): int => self::countedOf($id, (int) $priority, $decided))
@@ -315,17 +315,18 @@ final readonly class NextTaskReader
             return [];
         }
 
-        $tasks = $tasks->sortByDesc(static fn (Task $task): int => (int) $priorities[$task->id]);
+        $byPriority = $tasks->sortByDesc(static fn (Task $task): int => (int) $priorities[$task->id]);
 
         $left = [];
 
-        $senderIds = $tasks->map(static fn (Task $task): string => $task->giver_actor_id->getOrElse($task->actor_id))
+        $senderIds = $byPriority
+            ->map(static fn (Task $task): string => $task->giver_actor_id->getOrElse($task->actor_id))
             ->unique()->values()->all();
 
         foreach ($agents as $agent) {
             $openSenders = $this->senders->allowedOf($senderIds, $agent->actorId);
 
-            $task = $tasks->first(fn (Task $open): bool => ! isset($left[$open->id])
+            $task = $byPriority->first(fn (Task $open): bool => ! isset($left[$open->id])
                 && $this->isFitFor($open, $agent, $openSenders));
 
             if ($task !== null) {
@@ -434,11 +435,9 @@ final readonly class NextTaskReader
      */
     private static function countedOf(string $taskId, int $own, array $decided): int
     {
-        if (isset($decided[$taskId])) {
-            return $decided[$taskId]->priority;
-        }
-
-        return $own;
+        return Option::given($decided[$taskId] ?? null)
+            ->map(static fn (DecidedPriority $priority): int => $priority->priority)
+            ->getOrElse($own);
     }
 
     /**

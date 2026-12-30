@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Models\Concerns\Api\RepositoryGrantRelationApi;
+use Domain\Integrations\Models\Concerns\CoversRepositories;
 use Domain\Integrations\Resources\RepositoryGrantResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -35,6 +36,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> covering(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -46,6 +48,7 @@ use Override;
 #[Table('repository_grants')]
 final class RepositoryGrant extends RootModel
 {
+    use CoversRepositories;
     use RepositoryGrantRelationApi;
 
     /**
@@ -179,6 +182,18 @@ final class RepositoryGrant extends RootModel
     }
 
     /**
+     * Keeps the grants of the accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function forAccounts(Builder $query, array $accountIds): void
+    {
+        $query->whereIn('account_id', $accountIds);
+    }
+
+    /**
      * Keeps what holds in the chat: given for it, or for every chat.
      *
      * @param  Builder<self>  $query
@@ -188,20 +203,6 @@ final class RepositoryGrant extends RootModel
     protected function holdingIn(Builder $query, string $inboxId): void
     {
         $query->where(static fn (Builder $chats) => $chats->whereNull('inbox_id')->orWhere('inbox_id', $inboxId));
-    }
-
-    /**
-     * Keeps the grants the repository falls under: its own, and that of its whole owner.
-     *
-     * @param  Builder<self>  $query
-     * @param  RepositoryAddress  $address
-     */
-    #[Scope]
-    protected function covering(Builder $query, RepositoryAddress $address): void
-    {
-        $query->where('host', $address->host)
-            ->where('owner', $address->owner)
-            ->where(static fn (Builder $names) => $names->whereNull('name')->orWhere('name', $address->name));
     }
 
     /**

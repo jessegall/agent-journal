@@ -171,9 +171,7 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [
-            DriverImagePublished::class => [BuildLiveImages::class],
-        ];
+        return [DriverImagePublished::class => [BuildLiveImages::class]];
     }
 
     /**
@@ -217,6 +215,7 @@ final readonly class ToolkitsDomain implements Domain
                 section: NavigationSection::Knowledge,
                 position: 50,
                 tabRoutes: ['toolkits.index'],
+                words: [__('toolkits.navigation.words')],
             ),
         );
     }

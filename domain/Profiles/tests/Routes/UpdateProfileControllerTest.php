@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Controllers\UpdateProfileController;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
@@ -24,8 +26,10 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_one_skill_change_keeps_the_other_choices(): void
     {
         $profile = $this->seeded();
+
         $this->change($profile, ['skillIds' => ['first']])->assertSessionHasNoErrors();
         $this->change($profile, ['addSkill' => 'second'])->assertSessionHasNoErrors();
+
         $this->assertSame(['first', 'second'], $this->reread($profile)->skill_ids);
         $this->change($profile, ['removeSkill' => 'second'])->assertSessionHasNoErrors();
         $this->assertSame(['first'], $this->reread($profile)->skill_ids);
@@ -55,6 +59,28 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->change($profile, ['access' => ['canOpenAddresses' => true]])->assertSessionHasNoErrors();
 
         $this->assertTrue($this->reread($profile)->access->canOpenAddresses);
+    }
+
+    public function test_a_save_keeps_the_shell_to_commits_and_the_tools_of_a_plugin(): void
+    {
+        $profile = $this->seeded();
+
+        $access = [
+            'journalTools' => ['words_next'],
+            'onlyCommits' => true,
+        ];
+
+        $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::new(access: ProfileAccessData::from($access))));
+
+        $this->change($profile, ['access' => [
+            ...$access,
+            'folders' => ['app'],
+        ]])->assertSessionHasNoErrors();
+
+        $saved = $this->reread($profile)->access;
+
+        $this->assertTrue($saved->onlyCommits);
+        $this->assertSame(['words_next'], $saved->journalTools);
     }
 
     public function test_a_new_brief_is_saved_and_a_blank_one_is_refused(): void
@@ -129,8 +155,10 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->change($profile, ['access' => ['journalTools' => ['nothing_here']]])
             ->assertSessionHasErrors('access.journalTools.0');
+
         $this->change($profile, ['access' => ['folders' => ['../other']]])
             ->assertSessionHasErrors('access.folders');
+
         $this->change($profile, ['access' => ['canStartNativeAgents' => true]])
             ->assertSessionHasErrors('access.canStartAgents');
 
@@ -140,13 +168,26 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_an_address_with_its_port_is_saved_and_a_private_one_is_refused(): void
     {
         $profile = $this->seeded();
-        $server = ['address' => '203.0.113.7', 'port' => 22];
-        $private = ['address' => '10.43.0.10', 'port' => 22];
+
+        $server = [
+            'address' => '203.0.113.7',
+            'port' => 22,
+        ];
+
+        $private = [
+            'address' => '10.43.0.10',
+            'port' => 22,
+        ];
 
         $this->change($profile, ['access' => ['addresses' => [$server]]])->assertSessionHasNoErrors();
+
         $this->change($profile, ['access' => ['addresses' => [$server, $private]]])
             ->assertSessionHasErrors('access.addresses.1.address');
-        $this->change($profile, ['access' => ['addresses' => [['address' => '203.0.113.7', 'port' => 70000]]]])
+
+        $this->change($profile, ['access' => ['addresses' => [[
+            'address' => '203.0.113.7',
+            'port' => 70000,
+        ]]]])
             ->assertSessionHasErrors('access.addresses.0.port');
 
         $this->assertSame(['203.0.113.7:22'], $this->reread($profile)->access->addressLabels());
@@ -155,10 +196,18 @@ final class UpdateProfileControllerTest extends EngineTestCase
     public function test_the_checks_are_saved_and_a_chain_of_commands_is_refused(): void
     {
         $profile = $this->seeded();
-        $tests = ['name' => 'Tests', 'command' => 'composer test:affected'];
+
+        $tests = [
+            'name' => 'Tests',
+            'command' => 'composer test:affected',
+        ];
 
         $this->change($profile, ['requirements' => [$tests]])->assertSessionHasNoErrors();
-        $this->change($profile, ['requirements' => [['name' => 'Both', 'command' => 'a && b']]])
+
+        $this->change($profile, ['requirements' => [[
+            'name' => 'Both',
+            'command' => 'a && b',
+        ]]])
             ->assertSessionHasErrors('requirements.0.command');
 
         $saved = array_map(
@@ -179,6 +228,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
     private function seeded(): ProfileResource
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         return $this->profile();

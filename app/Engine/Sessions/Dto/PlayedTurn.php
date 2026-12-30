@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Sessions\TurnCollector;
 
 /**
@@ -18,4 +19,12 @@ final readonly class PlayedTurn
         public RunOrigin $origin,
         public TurnCollector $collector,
     ) {}
+
+    /**
+     * Who is told that the driver took the prompt: who asked for the turn, and the collector of this one.
+     */
+    public function delivery(): PromptDelivery
+    {
+        return $this->request->delivery->alsoTakenBy($this->collector->takePrompt(...));
+    }
 }

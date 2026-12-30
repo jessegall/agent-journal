@@ -88,7 +88,10 @@ final readonly class ReportMachineHandler extends CommandHandler
         $machine = $this->machines->findFirst($filters)->get();
         $start = $this->queue->next($machine, $command->reading);
         $digest = $start->map(fn (): string => $this->bundle->digest());
-        $project = $start->flatMap(fn (TerminalAgentStartData $start) => $this->files->forStart($resource, $start->session));
+
+        $project = $start->flatMap(
+            fn (TerminalAgentStartData $start) => $this->files->forStart($resource, $start->session),
+        );
 
         return MachineReplyData::from([
             'status' => $status,

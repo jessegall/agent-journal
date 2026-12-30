@@ -99,7 +99,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     /**
      * The most names looked at for a free one.
      */
-    private const int NAMES_LOOKED_AT = 200;
+    private const int LOOKED_NAME_LIMIT = 200;
 
     protected $hidden = ['actor_id'];
 
@@ -179,7 +179,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      */
     private static function freeNameFrom(string $name): string
     {
-        $taken = self::query()->namedFrom($name)->limit(self::NAMES_LOOKED_AT)->pluck('name');
+        $taken = self::query()->namedFrom($name)->limit(self::LOOKED_NAME_LIMIT)->pluck('name');
         $free = $name;
 
         for ($number = 2; $taken->contains($free); $number++) {
@@ -239,6 +239,14 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $this->status = ImageStatus::Building;
 
         $this->changed();
+    }
+
+    /**
+     * Takes the end of the build of its selection, with what that build reaches.
+     */
+    public function takeOutcomeOf(ToolkitBuild $build): void
+    {
+        $this->takeBuildOutcome($build->status, $build->manifest->keys());
     }
 
     /**
@@ -336,6 +344,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * When it was built, in words.
+     */
+    public function builtLine(): string
+    {
+        return $this->built_at
+            ->map(static fn (string $at): string => __('toolkits.images_page.built', [
+                'when' => Carbon::parse($at)->diffForHumans(),
+            ]))
+            ->getOrElse(__('toolkits.images_page.not_built'));
+    }
 
     /**
      * What the image's builds on the driver are called among the built images.

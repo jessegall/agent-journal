@@ -46,26 +46,27 @@ const value = computed(() => current.value?.label ?? translate("core.frontend.re
             <SwitchMark :checked="isOn" />
         </BaseButton>
     </template>
-    <Menu
-        v-else
-        :label="`${setting.title}: ${value}`"
-        align="left"
-        :keeps-mounted="false"
-        look="bordered"
-        sheet-on-phone
-        :data-setting-menu="setting.title.toLowerCase()"
-    >
-        <template #trigger>
-            <span class="text-text-3">{{ setting.title }}</span>
-            <template v-if="setting.mark">
-                <LevelMark :mark="setting.mark" :level="current?.level ?? null" />
+    <template v-else>
+        <Menu
+            :label="`${setting.title}: ${value}`"
+            align="left"
+            :keeps-mounted="false"
+            look="bordered"
+            sheet-on-phone
+            :data-setting-menu="setting.title.toLowerCase()"
+        >
+            <template #trigger>
+                <span class="text-text-3">{{ setting.title }}</span>
+                <template v-if="setting.mark">
+                    <LevelMark :mark="setting.mark" :level="current?.level ?? null" />
+                </template>
+                {{ value }}
+                <Icon name="caret" :size="12" class="text-text-3" />
             </template>
-            {{ value }}
-            <Icon name="caret" :size="12" class="text-text-3" />
-        </template>
-        <template #header>
-            <p class="m-0 px-3.5 pt-2 text-small text-text-3">{{ setting.title }}</p>
-        </template>
-        <SettingChoices :setting="setting" :current="current?.label" />
-    </Menu>
+            <template #header>
+                <p class="m-0 px-3.5 pt-2 text-small text-text-3">{{ setting.title }}</p>
+            </template>
+            <SettingChoices :setting="setting" :current="current?.label" />
+        </Menu>
+    </template>
 </template>

@@ -26,6 +26,7 @@ final readonly class ViewerSwitches
     /**
      * The switches of the agent; none for an agent without them or a viewer who may not turn them.
      *
+     * @param  AgentContract  $agent
      * @return Option<AgentSwitchesData>
      */
     public function offeredFor(AgentContract $agent): Option
@@ -41,7 +42,7 @@ final readonly class ViewerSwitches
     private function limited(AgentSwitchesData $data): AgentSwitchesData
     {
         $viewer = $this->current->actor();
-        $offered = fn (ReaderSettingData $setting): ReaderSettingData => $this->access->limit($setting, $viewer);
+        $offered = $this->access->limit(?, $viewer);
         $whileStarting = ReaderSettingData::withChoices(array_map($offered, $data->whileStarting));
 
         $apart = array_map($offered, $data->apart);

@@ -47,10 +47,11 @@ function show(): void {
 }
 
 function editorOf(text: string): Editor {
-    const made = new Editor({
-        extensions: [...TEXT_EXTENSIONS, DiagramDrawings, ...(props.isReading ? [NoteQuotes] : [])],
-        editable: false,
-    });
+    const extensions = [...TEXT_EXTENSIONS, DiagramDrawings];
+
+    if (props.isReading) extensions.push(NoteQuotes);
+
+    const made = new Editor({ extensions, editable: false });
 
     new MarkdownText(made).open(text);
 

@@ -22,7 +22,10 @@ final readonly class SourceFile
     public function write(Artifact $artifact, int $number): void
     {
         foreach ($artifact->filesAt($number)->sortKeys() as $path => $file) {
-            $text = Option::when(! $file->type->is(ArtifactFileType::Font), fn (): string => $this->disk->read($file->digest))
+            $text = Option::when(
+                ! $file->type->is(ArtifactFileType::Font),
+                fn (): string => $this->disk->read($file->digest),
+            )
                 ->filter(static fn (string $read): bool => mb_check_encoding($read, 'UTF-8'));
 
             foreach ($text as $read) {

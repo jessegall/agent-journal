@@ -31,12 +31,11 @@ final readonly class AnnounceEndedInstall
     ) {}
 
     /**
-     * @param  UpdateChanged  $changed
-     * @return void
+     * Announces each ended install of an extension once.
      */
     public function handle(UpdateChanged $changed): void
     {
-        foreach ($this->folder->status()->extension->filter($this->isEndedInstall(...)) as $run) {
+        foreach ($this->folder->extensionRun()->filter($this->isEndedInstall(...)) as $run) {
             $finished = $run->finished->map(static fn ($at): int => $at->getTimestamp())->getOrElse(0);
 
             if ($this->cache->add("extensions.ended.{$run->id}.{$finished}", true, self::REMEMBERED_SECONDS)) {
@@ -56,8 +55,7 @@ final readonly class AnnounceEndedInstall
     }
 
     /**
-     * @param  ExtensionRun  $run
-     * @return void
+     * Raises that the run's install ended, when an actor approved its version.
      */
     private function announce(ExtensionRun $run): void
     {

@@ -121,11 +121,17 @@ final readonly class ChatAccountLineReader
             default => $account->readiness()->label(),
         };
 
+        $parts = $this->holderOf($account, $chatId, $viewer);
+
+        if (Option::fromValue($line)->isDefined()) {
+            array_unshift($parts, $line);
+        }
+
         return new ChatIntegrationData(
             key: $account->id,
             icon: $account->icon(),
             name: $account->displayName(),
-            line: implode(' · ', [...$line === '' ? [] : [$line], ...$this->holderOf($account, $chatId, $viewer)]),
+            line: implode(' · ', $parts),
             needsViewer: $isViewers && ! $isWorking,
             isOff: $access->is(ChatAccountAccess::Off),
             access: $access->label(),
@@ -211,8 +217,14 @@ final readonly class ChatAccountLineReader
      */
     private static function choicesOf(IntegrationAccount $account, string $chatId, ChatAccountAccess $current): array
     {
-        return array_map(static function (ChatAccountAccess $access) use ($account, $chatId, $current): ReaderChoiceData {
-            $values = ['inboxId' => $chatId, 'access' => $access];
+        return array_map(static function (
+            ChatAccountAccess $access,
+        ) use ($account, $chatId, $current): ReaderChoiceData {
+            $values = [
+                'inboxId' => $chatId,
+                'access' => $access,
+            ];
+
             $action = PageActionData::ofCommand($access->label(), SetChatAccountCommand::class, $account->id, $values);
             $readsCard = $action->reading([IntegrationsCard::valueName('integrations')]);
 

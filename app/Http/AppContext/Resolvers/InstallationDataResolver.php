@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Settings\AppEnvironment;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\Enums\CodeTheme;
 use App\Engine\Settings\InstallationName;
 use App\Http\AppContext\InstallationData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -12,7 +14,7 @@ use Illuminate\Http\Request;
 use Override;
 
 /**
- * The journal installation the page is served from: its name, version and host.
+ * The journal installation the page is served from: its name, version, host and the theme of its code.
  *
  * @implements PageResolver<InstallationData>
  */
@@ -24,10 +26,11 @@ final readonly class InstallationDataResolver implements PageResolver
         private Request $request,
         private InstallationName $installationName,
         private AppEnvironment $environment,
+        private Settings $settings,
     ) {}
 
     /**
-     * The installation's name, version and host.
+     * The installation's name, version, host and the theme of its code.
      */
     #[Override]
     public function resolve(): InstallationData
@@ -41,6 +44,7 @@ final readonly class InstallationDataResolver implements PageResolver
             'versionLabel' => $versionLabel,
             'host' => $host,
             'isDevelopment' => $this->environment->isDevelopment(),
+            'codeTheme' => CodeTheme::chosen($this->settings),
         ]);
     }
 }

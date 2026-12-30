@@ -19,4 +19,9 @@ interface ToolCallerReader
      * @return Option<ToolCaller>
      */
     public function callerOf(string $actorId): Option;
+
+    /**
+     * Whether a native child of the actor works now.
+     */
+    public function hasNativeAtWork(string $actorId): bool;
 }

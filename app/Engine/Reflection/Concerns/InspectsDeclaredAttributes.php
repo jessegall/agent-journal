@@ -57,6 +57,19 @@ trait InspectsDeclaredAttributes
     }
 
     /**
+     * The first attribute of this class or of one that extends or implements it, built; none when it carries none.
+     *
+     * @template A of object
+     *
+     * @param  class-string<A>  $type
+     * @return Option<A>
+     */
+    public function findImplementing(string $type): Option
+    {
+        return $this->declaredAttributes()->findImplementing($type);
+    }
+
+    /**
      * The declaration's first own attribute of exactly this class, built; none when it carries none.
      *
      * @template A of object

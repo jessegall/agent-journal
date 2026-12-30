@@ -67,6 +67,14 @@ final class InboxRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a message that is the tag that calls it important and nothing else.
+     */
+    public static function markWithoutWords(): self
+    {
+        return new self('inbox.mark_without_words', __('inboxes.inbox_refused.mark_without_words'));
+    }
+
+    /**
      * The refusal for someone of another journal in any inbox but the one shared with that journal.
      */
     public static function outsiderElsewhere(string $name): self

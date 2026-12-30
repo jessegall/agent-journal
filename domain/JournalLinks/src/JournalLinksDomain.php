@@ -48,8 +48,8 @@ use Domain\JournalLinks\Http\Pages\TunnelsPage;
 use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Http\Support\ArtifactAddressSource;
+use Domain\JournalLinks\Http\Support\TunnelProviderSites;
 use Domain\JournalLinks\Http\Support\TunnelServiceSource;
-use Domain\JournalLinks\Support\ArtifactTunnelLinks;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
@@ -64,6 +64,7 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
+use Domain\JournalLinks\Support\ArtifactTunnelLinks;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\LinkedJournalSender;
 use Domain\JournalLinks\Support\LinkedMessageListener;
@@ -127,6 +128,7 @@ use Override;
         LeaveChatMenuExtension::class,
         TunnelsSection::class,
         TunnelServiceSource::class,
+        TunnelProviderSites::class,
         ArtifactAddressSource::class,
         ArtifactTunnelLinks::class,
         SharedChatsBlock::class,

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
+    usePage: () => ({ props: {} }),
 }));
 
 const { default: Select } = await import("@components/form/Select.vue");

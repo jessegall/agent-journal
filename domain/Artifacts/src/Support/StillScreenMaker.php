@@ -67,7 +67,7 @@ final readonly class StillScreenMaker
         try {
             $this->prepare($folder, $versionId, $screens);
 
-            if (! $this->container->runs($run, count($screens))) {
+            if (! $this->container->runs($run, $screens)) {
                 return $this->notMade($screens);
             }
 
@@ -92,7 +92,7 @@ final readonly class StillScreenMaker
     {
         $version = ArtifactVersion::queryUnder(Artifact::query())->whereKey($versionId)->firstOrFail();
         $artifact = $version->root;
-        $files = $artifact->filesAt($version->number);
+        $files = $version->files();
 
         $job = [
             'screens' => [],
@@ -133,7 +133,7 @@ final readonly class StillScreenMaker
             }
         }
 
-        $this->addSystem($folder, $artifact, $job);
+        $this->addSystem($folder, $version, $job);
 
         foreach ($screens as $screen) {
             $job['screens'][] = [
@@ -148,11 +148,12 @@ final readonly class StillScreenMaker
     }
 
     /**
-     * Puts the values, the stylesheet and the fonts of the design system the artifact is made with before its own, and
+     * Puts the values, the stylesheet and the fonts of the design system the version is drawn with before its own, and
      * counts its stylesheets.
      *
      * @param  string  $folder
-     * @param  Artifact  $artifact
+     * @param  ArtifactVersion  $version
+     * @param  array  $job
      * @param  array{
      *     screens: list<mixed>,
      *     styles: list<string>,
@@ -162,11 +163,11 @@ final readonly class StillScreenMaker
      * }  $job
      * @return void
      */
-    private function addSystem(string $folder, Artifact $artifact, array &$job): void
+    private function addSystem(string $folder, ArtifactVersion $version, array &$job): void
     {
         $sheets = [];
 
-        foreach ($artifact->systemFiles() as $name => $file) {
+        foreach ($version->systemFiles() as $name => $file) {
             $isUsed = in_array(
                 $file->type,
                 [ArtifactFileType::Tokens, ArtifactFileType::Bundle, ArtifactFileType::Font],
@@ -231,10 +232,7 @@ final readonly class StillScreenMaker
     }
 
     /**
-     * @param  ArtifactScreen  $screen
-     * @param  string  $folder
-     * @param  int  $number
-     * @return ScreenOutcome
+     * What became of the screen, read from what the container wrote.
      */
     private function outcomeOf(ArtifactScreen $screen, string $folder, int $number): ScreenOutcome
     {
@@ -245,7 +243,7 @@ final readonly class StillScreenMaker
         }
 
         $result = json_decode($this->files->get($written), true);
-        $tookMs = is_array($result) && is_int($result['tookMs'] ?? null) ? max(0, $result['tookMs']) : 0;
+        $tookMs = $this->tookMilliseconds($result);
 
         if (is_array($result) && is_string($result['reason'] ?? null)) {
             $reason = NotShownReason::tryFrom($result['reason']);
@@ -263,6 +261,8 @@ final readonly class StillScreenMaker
     }
 
     /**
+     * The outcome of a written screen, kept when it is whole and passes the check.
+     *
      * @param  ArtifactScreen  $screen
      * @param  string  $path
      * @param  array<mixed>  $result
@@ -289,22 +289,18 @@ final readonly class StillScreenMaker
 
         $this->disk->keep($held);
 
-        $more = is_int($result['more'] ?? null) ? max(0, $result['more']) : 0;
-
         return new ScreenOutcome(
             $screen->id,
             $tookMs,
             fileDigest: new Some($held->digest),
             fileSize: $held->size,
             leftOut: $this->leftOutOf($result['leftOut'] ?? null),
-            more: $more,
+            more: $this->moreLeftOut($result),
         );
     }
 
     /**
-     * @param  ArtifactScreen  $screen
-     * @param  int  $tookMs
-     * @return ScreenOutcome
+     * The outcome of a screen that did not pass the check.
      */
     private function notChecked(ArtifactScreen $screen, int $tookMs): ScreenOutcome
     {
@@ -314,10 +310,7 @@ final readonly class StillScreenMaker
     }
 
     /**
-     * @param  ArtifactScreen  $screen
-     * @param  string  $reason
-     * @param  int  $tookMs
-     * @return ScreenOutcome
+     * The outcome of a screen that was not made, with the reason.
      */
     private function failed(ArtifactScreen $screen, string $reason, int $tookMs): ScreenOutcome
     {
@@ -336,11 +329,12 @@ final readonly class StillScreenMaker
         $entries = is_array($notes) ? $notes : [];
 
         foreach ($entries as $note) {
-            $reason = is_array($note) && is_string($note['reason'] ?? null)
-                ? LeftOutReason::tryFrom($note['reason'])
-                : null;
+            if (! is_array($note) || ! is_string($note['reason'] ?? null)) {
+                continue;
+            }
 
-            $names = is_array($note['names'] ?? null) ? array_filter($note['names'], is_string(...)) : [];
+            $reason = LeftOutReason::tryFrom($note['reason']);
+            $names = $this->namesOf($note);
 
             if ($reason !== null) {
                 $kept->add($reason, ...array_slice($names, 0, 2));
@@ -354,5 +348,47 @@ final readonly class StillScreenMaker
             ],
             $kept->notes(),
         );
+    }
+
+    /**
+     * How long the drawing took.
+     */
+    private function tookMilliseconds(mixed $result): int
+    {
+        if (! is_array($result) || ! is_int($result['tookMs'] ?? null)) {
+            return 0;
+        }
+
+        return max(0, $result['tookMs']);
+    }
+
+    /**
+     * How many more were left out.
+     *
+     * @param  array<string, mixed>  $result
+     * @return int
+     */
+    private function moreLeftOut(array $result): int
+    {
+        if (! is_int($result['more'] ?? null)) {
+            return 0;
+        }
+
+        return max(0, $result['more']);
+    }
+
+    /**
+     * The names the note gives.
+     *
+     * @param  array<string, mixed>  $note
+     * @return array<string>
+     */
+    private function namesOf(array $note): array
+    {
+        if (! is_array($note['names'] ?? null)) {
+            return [];
+        }
+
+        return array_filter($note['names'], is_string(...));
     }
 }

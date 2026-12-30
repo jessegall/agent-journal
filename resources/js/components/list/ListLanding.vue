@@ -24,19 +24,21 @@ const drawnComponent = computed(() => (props.landing.component ? pageComponent(p
 </script>
 
 <template>
-    <component :is="drawnComponent" v-if="drawnComponent" v-bind="landing" />
-    <section v-else class="flex min-h-full flex-col" data-list-landing>
-        <div class="h-11 flex-none border-b border-line" />
-        <div class="flex flex-col gap-5 px-6 py-5">
-            <template v-if="landing.line">
-                <p class="text-body text-text-3 tabular-nums" data-list-landing-line>{{ landing.line }}</p>
-            </template>
-            <template v-if="cards.length > 0">
-                <WayCards :ways="cards" />
-            </template>
-            <template v-for="section in landing.sections" :key="section.title">
-                <LandingLines :section="section" />
-            </template>
-        </div>
-    </section>
+    <template v-if="drawnComponent"><component :is="drawnComponent" v-bind="landing" /></template>
+    <template v-else>
+        <section class="flex min-h-full flex-col" data-list-landing>
+            <div class="h-11 flex-none border-b border-line" />
+            <div class="flex flex-col gap-5 px-6 py-5">
+                <template v-if="landing.line">
+                    <p class="text-body text-text-3 tabular-nums" data-list-landing-line>{{ landing.line }}</p>
+                </template>
+                <template v-if="cards.length > 0">
+                    <WayCards :ways="cards" />
+                </template>
+                <template v-for="section in landing.sections" :key="section.title">
+                    <LandingLines :section="section" />
+                </template>
+            </div>
+        </section>
+    </template>
 </template>

@@ -19,7 +19,9 @@ final class ExtensionReaderTest extends EngineTestCase
     public function test_the_first_extension_guide_passes_the_reader(): void
     {
         $guide = File::get(base_path('docs/extension-development/first-extension.md'));
+
         preg_match_all('/\*\*`([^`]+)`\*\*\s*```(?:php|json)\n(.*?)\n```/s', $guide, $blocks, PREG_SET_ORDER);
+
         $files = [];
 
         foreach ($blocks as $block) {
@@ -29,30 +31,40 @@ final class ExtensionReaderTest extends EngineTestCase
                 } else {
                     json_decode($block[2], true, flags: JSON_THROW_ON_ERROR);
                 }
+
                 $files[$block[1]] = $block[2];
             }
         }
 
         $this->assertArrayHasKey('composer.json', $files);
         $this->assertArrayHasKey('src/Models/BoxLabel.php', $files);
+
         preg_match('/\*\*`src\/BoxLabelsDomain\.php`\*\*\s*```php\n(use App\\\\Engine\\\\Domains\\\\NavigationItem;.*?)\n```/s', $guide, $changed);
+
         $this->assertNotEmpty($changed);
+
         preg_match('/\A(.*?)\n\n(#\[Registers\(.*?\)\])/s', $changed[1], $parts);
+
         $this->assertCount(3, $parts);
+
         $domain = $files['src/BoxLabelsDomain.php'];
         $domain = str_replace('use Override;', $parts[1]."\nuse Override;", $domain);
+
         $files['src/BoxLabelsDomain.php'] = str_replace('#[Registers]', $parts[2], $domain);
 
         $reading = new ExtensionReader()->read($files);
+
         $this->assertSame([], $reading->refusals);
         $this->assertContains('Domain\\BoxLabels\\Http\\Pages\\BoxLabelsIndexPage', $reading->facts->pages);
 
         $broken = $files;
+
         $broken['src/Models/BoxLabel.php'] = str_replace(
             '#[ReloadSignal(BoxLabelEvent::class)]',
             '#[ReloadSignal(BoxLabelCreated::class)]',
             $broken['src/Models/BoxLabel.php'],
         );
+
         $this->assertNotSame($files['src/Models/BoxLabel.php'], $broken['src/Models/BoxLabel.php']);
         $this->assertNotEmpty(new ExtensionReader()->read($broken)->refusals);
 
@@ -60,7 +72,9 @@ final class ExtensionReaderTest extends EngineTestCase
 
         foreach (['records', 'commands-and-events', 'pages', 'domain-class'] as $name) {
             $chapter = File::get(base_path("docs/extension-development/{$name}.md"));
+
             preg_match_all('/\*\*`([^`]+)`\*\*\s*```(?:php|json)\n(.*?)\n```/s', $chapter, $examples, PREG_SET_ORDER);
+
             $chapterFiles = [];
 
             foreach ($examples as $example) {
@@ -70,12 +84,15 @@ final class ExtensionReaderTest extends EngineTestCase
                     } else {
                         json_decode($example[2], true, flags: JSON_THROW_ON_ERROR);
                     }
+
                     $chapterFiles[$example[1]] = $example[2];
                 }
             }
 
             $reading = new ExtensionReader()->read(array_replace($files, $chapterFiles));
+
             $this->assertSame([], $reading->refusals, $name);
+
             $chapters[$name] = $chapterFiles;
         }
 
@@ -86,6 +103,7 @@ final class ExtensionReaderTest extends EngineTestCase
                 }
 
                 $reading = new ExtensionReader()->read(array_replace($files, $first, $second));
+
                 $this->assertSame([], $reading->refusals, "{$firstName} and {$secondName}");
             }
         }
@@ -237,7 +255,7 @@ final class ExtensionReaderTest extends EngineTestCase
         $this->assertContains('Domain\\Scripts\\ScriptsDomain', $facts->disables);
         $this->assertSame(['test_notes_start_reader', 'test_notes_add', 'test_notes_read_agent'], $facts->tools);
         $this->assertSame(['test-note'], $facts->recordTypes);
-        $this->assertCount(1, $facts->states);
+        $this->assertCount(2, $facts->states);
 
         $this->assertSame(['test-notes.index'], array_map(
             static fn (ExtensionMenuRowData $row): string => $row->route,
@@ -266,10 +284,12 @@ final class ExtensionReaderTest extends EngineTestCase
 
         $this->assertSame([], $reading->refusals);
         $this->assertSame('Library', $reading->facts->title->get());
+
         $this->assertSame(
             ['Library\\Shelves\\ShelvesDomain', 'Library\\Loans\\LoansDomain'],
             $reading->facts->domains,
         );
+
         $this->assertSame([], $reading->facts->requiredDomains);
         $this->assertSame(['library_loans', 'library_shelves'], $reading->facts->tables);
         $this->assertSame(['domain/Loans/resources/instructions/loans.md'], $reading->facts->agentTexts);

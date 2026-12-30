@@ -66,6 +66,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Skills',
+    'navigation.words' => 'how to',
 
     // ----------[ Overview ]----------
 

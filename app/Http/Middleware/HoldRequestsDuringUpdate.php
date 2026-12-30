@@ -164,7 +164,9 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private function canRepeat(Request $request): bool
     {
-        $isOfProgram = MachineRoute::isReached($request) || ToolRoute::isReached($request) || PolledRoute::isReached($request);
+        $isOfProgram = MachineRoute::isReached($request)
+            || ToolRoute::isReached($request)
+            || PolledRoute::isReached($request);
 
         return $request->isMethod('GET') && ! $isOfProgram && ! SensitiveRoute::isSensitive($request)
             && ! $request->cookies->has(self::REPEATED);
@@ -227,15 +229,18 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private function waitOn(HoldStatus $status, int $waited): HoldStatus
     {
-        while ($status->isNot(HoldStatus::Open) && $this->canWaitOn($waited)) {
+        $seen = $status;
+        $spent = $waited;
+
+        while ($seen->isNot(HoldStatus::Open) && $this->canWaitOn($spent)) {
             Sleep::for(self::LOOK_INTERVAL)->milliseconds();
 
-            [$status, $lookTime] = Benchmark::value($this->look(...));
+            [$seen, $lookTime] = Benchmark::value($this->look(...));
 
-            $waited += self::LOOK_INTERVAL + (int) $lookTime;
+            $spent += self::LOOK_INTERVAL + (int) $lookTime;
         }
 
-        return $status;
+        return $seen;
     }
 
     /**

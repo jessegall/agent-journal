@@ -363,11 +363,7 @@ final class InstallScriptTest extends EngineTestCase
                 'pull-failed',
                 'compose pull --ignore-buildable',
             ],
-            'the database' => [
-                self::MIGRATE,
-                'migration-failed',
-                'compose run --rm app php artisan migrate --force',
-            ],
+            'the database' => [self::MIGRATE, 'migration-failed', 'compose run --rm app php artisan migrate --force'],
         ];
     }
 
@@ -793,6 +789,7 @@ final class InstallScriptTest extends EngineTestCase
         $github = PrivateGithub::in($docker);
 
         $github->signInCommand();
+
         $docker->respondOnceFrom($this->recording('build-failed'), 'compose build');
 
         $run = $this->install($docker, ['JOURNAL_REPOSITORY' => PrivateGithub::ADDRESS]);
@@ -921,13 +918,16 @@ final class InstallScriptTest extends EngineTestCase
     public function test_the_installer_sizes_service_memory_from_docker_capacity(): void
     {
         $docker = $this->installedDocker();
+
         $docker->respondOnceFrom($this->recording('docker-memory-capacity'), 'info --format {{.MemTotal}}');
         $docker->respondOnceFrom($this->recording('docker-memory-capacity'), 'info --format {{.NCPU}}');
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $settings = $this->settings($docker);
+
         $this->assertSame('128m', $settings['JOURNAL_MEMORY_SMALL']);
         $this->assertSame('512m', $settings['JOURNAL_MEMORY_MEDIUM']);
         $this->assertSame('1024m', $settings['JOURNAL_MEMORY_LARGE']);

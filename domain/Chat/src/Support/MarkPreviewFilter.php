@@ -10,8 +10,8 @@ use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Dto\CommandSegment;
 use Domain\Chat\Dto\PreviewLine;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * Turns what an agent ran into the few safe words a chat shows of it: a known tool's words or a known program's
@@ -203,7 +203,9 @@ final readonly class MarkPreviewFilter
      */
     private static function doesMoreThanChangeFolder(CommandSegment $segment): bool
     {
-        return self::baseNameIn($segment)->filter(static fn (string $name): bool => $name === self::FOLDER_CHANGE)->isEmpty();
+        return self::baseNameIn($segment)
+            ->filter(static fn (string $name): bool => $name === self::FOLDER_CHANGE)
+            ->isEmpty();
     }
 
     /**

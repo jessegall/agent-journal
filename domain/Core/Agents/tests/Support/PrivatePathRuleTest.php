@@ -14,38 +14,42 @@ use Tests\Support\EngineTestCase;
 final class PrivatePathRuleTest extends EngineTestCase
 {
     #[TestWith(['~/.ssh/config'])]
+    #[TestWith(['/Users/ada/.*'])]
     #[TestWith(['/Users/ada/.aws'])]
     #[TestWith(['/Users/ada/.npmrc'])]
     #[TestWith(['/home/ada/.pgpass'])]
-    #[TestWith(['/Users/ada/Library/Keychains/login.keychain-db'])]
-    #[TestWith(['/Users/ada/project/.env.production'])]
-    #[TestWith(['/Users/ada/project/auth.json'])]
-    #[TestWith(['/Users/ada/keys/id_ed25519.pub'])]
-    #[TestWith(['/Users/ada/certificates/server.pem'])]
-    #[TestWith(['/Users/ada/project/.journal/localhost'])]
+    #[TestWith(['$HOME/.codex/auth'])]
+    #[TestWith(['/Users/ada/*/config'])]
+    #[TestWith(['/Users/ada/.SSH/ID_RSA'])]
+    #[TestWith(['/Users/ada/.ßh/config'])]
     #[TestWith(['~/.claude/settings.json'])]
     #[TestWith(['/Users/ada/.claude.json'])]
-    #[TestWith(['$HOME/.codex/auth'])]
-    #[TestWith(['/Users/ada/.*'])]
-    #[TestWith(['/Users/ada/*/config'])]
+    #[TestWith(['/Users/ada/.zsh_history'])]
+    #[TestWith(['/Users/ada/.ſſh/id_rſa'])]
+    #[TestWith(['/Users/ada/project/auth.json'])]
     #[TestWith(['/Users/ada/certificates/*.key'])]
+    #[TestWith(['/Users/ada/keys/id_ed25519.pub'])]
     #[TestWith(['/Users/ada/other/{.env,x}.local'])]
     #[TestWith(['/Users/ada/backups/today.sql.gz'])]
-    #[TestWith(['/Users/ada/Library/Application Support/Google/Chrome/Default/Login Data'])]
-    #[TestWith(['/Users/ada/.zsh_history'])]
-    #[TestWith(['/Users/ada/.cargo/credentials.toml'])]
     #[TestWith(['/Users/ada/.config/gh/hosts.yml'])]
+    #[TestWith(['/Users/ada/.config/./gh/hosts.yml'])]
+    #[TestWith(['/Users/ada/project/.env.production'])]
+    #[TestWith(['/Users/ada/certificates/server.pem'])]
+    #[TestWith(['/Users/ada/.cargo/credentials.toml'])]
+    #[TestWith(['/Users/ada/project/.journal/localhost'])]
+    #[TestWith(['/Users/ada/Library/Keychains/login.keychain-db'])]
+    #[TestWith(['/Users/ada/Library/Application Support/Google/Chrome/Default/Login Data'])]
     public function test_keys_sign_ins_and_patterns_that_could_stand_for_them_are_private(string $path): void
     {
         $this->assertTrue($this->app->make(PrivatePathRule::class)->matches($path), $path);
     }
 
-    #[TestWith(['/Users/ada/plans/day.md'])]
     #[TestWith(['/Users/ada/plans/*.md'])]
-    #[TestWith(['/Users/ada/project/.env.example'])]
-    #[TestWith(['/Users/ada/project/.claude/worktrees/next/app/User.php'])]
-    #[TestWith(['/Users/ada/project/.codex/rules.md'])]
+    #[TestWith(['/Users/ada/plans/day.md'])]
     #[TestWith(['/Users/ada/project/keyboard.ts'])]
+    #[TestWith(['/Users/ada/project/.env.example'])]
+    #[TestWith(['/Users/ada/project/.codex/rules.md'])]
+    #[TestWith(['/Users/ada/project/.claude/worktrees/next/app/User.php'])]
     public function test_ordinary_files_and_the_folders_a_project_keeps_for_a_driver_are_not(string $path): void
     {
         $this->assertFalse($this->app->make(PrivatePathRule::class)->matches($path), $path);

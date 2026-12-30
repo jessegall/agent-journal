@@ -10,9 +10,9 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Closure;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
+use Domain\Chat\Http\Requests\Concerns\RefusesLargeFiles;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Illuminate\Container\Attributes\Scoped;
-use Override;
 
 /**
  * A new chat: its name, the project it works in, and the account, model and effort its agent runs on.
@@ -21,6 +21,7 @@ use Override;
 final class CreateChatRequest extends ChatRequest
 {
     use ParsesOptionalInput;
+    use RefusesLargeFiles;
 
     /**
      * The rules the new chat's choices follow.
@@ -44,23 +45,6 @@ final class CreateChatRequest extends ChatRequest
             'requestKey' => ['nullable', 'string', 'max:120'],
             'choices' => ['array'],
             'choices.*' => ['nullable', 'string'],
-        ];
-    }
-
-    /**
-     * What a file that is too large is refused with, also when it did not come in at all.
-     *
-     * @return array<string, string>
-     */
-    #[Override]
-    public function messages(): array
-    {
-        $tooLarge = __('chat.message_request.file_too_large', ['megabytes' => FileSizeLimit::MEGABYTES]);
-
-        return [
-            'files.*.max' => $tooLarge,
-            'files.*.uploaded' => $tooLarge,
-            'files.max' => __('chat.message_request.too_many_files'),
         ];
     }
 

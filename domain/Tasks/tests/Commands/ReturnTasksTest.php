@@ -97,7 +97,7 @@ final class ReturnTasksTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
 
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
-        $this->fillWithTasks($child, QueryLimit::MOST_RECORDS + 1);
+        $this->fillWithTasks($child, QueryLimit::RECORD_LIMIT + 1);
 
         // The states follow two events of each task, which is not what is proven here.
         $this->recordEvents();
@@ -105,7 +105,7 @@ final class ReturnTasksTest extends EngineTestCase
         $this->dispatch(new ReturnTasksCommand($child->actorId, $parent->actorId));
 
         $this->assertSame(0, Task::query()->heldBy($child->actorId)->count());
-        $this->assertSame(QueryLimit::MOST_RECORDS + 1, Task::query()->heldBy($parent->actorId)->count());
+        $this->assertSame(QueryLimit::RECORD_LIMIT + 1, Task::query()->heldBy($parent->actorId)->count());
     }
 
     public function test_giving_back_tasks_stores_no_message_for_each_but_their_own_events(): void
@@ -117,9 +117,11 @@ final class ReturnTasksTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
 
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+
         $this->fillWithTasks($child, 30);
 
         $stored = 0;
+
         DB::listen(static function (QueryExecuted $query) use (&$stored): void {
             if (str_starts_with($query->sql, 'insert into "bus_outbox"')) {
                 $stored += intdiv(count($query->bindings), 3);
@@ -127,6 +129,7 @@ final class ReturnTasksTest extends EngineTestCase
         });
 
         $withdrawn = [];
+
         Event::listen(AgentNoticeWithdrawn::class, static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
             $withdrawn[$notice->actorId] = count($notice->sources);
         });

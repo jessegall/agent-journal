@@ -14,9 +14,10 @@ use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the current start of an agent in an inbox.
@@ -56,8 +57,7 @@ final readonly class AgentStartsReader
             ->inInbox($inboxId)
             ->whereIn('status', [AgentStartStatus::Running, AgentStartStatus::Failed]);
 
-        return $this->page->remember(self::class.$inboxId, static fn (): Collection => $starts->get()->toBase()
-            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource()));
+        return $this->page->remember(self::class.$inboxId, self::resourcesOf($starts, ...));
     }
 
     /**
@@ -141,5 +141,16 @@ final readonly class AgentStartsReader
         }
 
         return new Some(StartProgressData::lineOf($start->status, $start->steps));
+    }
+
+    /**
+     * The starts the query finds, as their resources.
+     *
+     * @param  Builder<AgentStart>  $starts
+     * @return Collection<int, AgentStartResource>
+     */
+    private static function resourcesOf(Builder $starts): Collection
+    {
+        return $starts->get()->toBase()->map(static fn (AgentStart $start): AgentStartResource => $start->asResource());
     }
 }

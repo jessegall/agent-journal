@@ -8,7 +8,6 @@ use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
-use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
@@ -129,7 +128,11 @@ final readonly class ChatAccountReader
 
         $owned = $this->inboxes->findMany(InboxFilters::ownedBy([$ownerId])->only($chatId)->withMembers());
 
-        return $this->idsWithoutOutsiders($owned) === [] ? new Collection() : $others;
+        if ($this->idsWithoutOutsiders($owned) === []) {
+            return new Collection();
+        }
+
+        return $others;
     }
 
     /**
@@ -206,13 +209,10 @@ final readonly class ChatAccountReader
             return $ids;
         }
 
-        $ownedIds = $this->inboxes->findMany(InboxFilters::ownedBy([$account->owner_actor_id]), new Ids());
-
-        foreach (array_chunk($ownedIds, QueryLimit::MOST_RECORDS) as $part) {
-            $owned = $this->inboxes->findMany(InboxFilters::all()->only($part)->withMembers());
-
-            $ids = [...$ids, ...$this->idsWithoutOutsiders($owned)];
-        }
+        $ownedFilters = InboxFilters::ownedBy([$account->owner_actor_id]);
+        $withFilters = $ownedFilters->withAnyOf($this->origins->actorIdsFromElsewhere());
+        $sharedIds = $this->inboxes->findMany($withFilters, new Ids());
+        $ids = [...$ids, ...array_diff($this->inboxes->findMany($ownedFilters, new Ids()), $sharedIds)];
 
         return array_values(array_unique($ids));
     }
@@ -307,7 +307,9 @@ final readonly class ChatAccountReader
      */
     public function opensIn(array $chatIds, IntegrationAccount $account, RepositoryAddress $address): bool
     {
-        return array_all($chatIds, $this->opens(?, $account, $address));
+        return array_all($chatIds, fn (string $chatId): bool => $this
+            ->openIn($chatId, new Collection([$account]))
+            ->includes($account, $address));
     }
 
     /**
@@ -355,48 +357,23 @@ final readonly class ChatAccountReader
     }
 
     /**
-     * Whether the chat opens the repository to the account.
+     * What the chat opens to the accounts, read once for all of them.
+     *
+     * @param  string  $chatId
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @return OpenRepositories
      */
-    private function opens(string $chatId, IntegrationAccount $account, RepositoryAddress $address): bool
+    public function openIn(string $chatId, Collection $accounts): OpenRepositories
     {
-        return match ($this->accessIn($chatId, $account)) {
-            ChatAccountAccess::All => true,
-            ChatAccountAccess::Chosen => $this->isAddedByUser($chatId, $account, $address)
-                || $this->isGiven($chatId, $account, $address),
-            default => ! $this->isTurnedOff($chatId, $account) && $this->isGiven($chatId, $account, $address),
-        };
-    }
+        $accountIds = $accounts->map(static fn (IntegrationAccount $account): string => $account->id)->values()->all();
+        $turnedOff = ChatAccount::query()->forChat($chatId)->forAccounts($accountIds)->turnedOff();
 
-    /**
-     * Whether the repository is on the list of the chat because the user of the account put it there.
-     */
-    private function isAddedByUser(string $chatId, IntegrationAccount $account, RepositoryAddress $address): bool
-    {
-        return ChatRepository::query()
-            ->listedIn($chatId)
-            ->addedBy($account->owner_actor_id)
-            ->covering($address)
-            ->exists();
-    }
-
-    /**
-     * Whether the repository is on the list of the chat, and the user of the account gave it for that chat or for every
-     * chat.
-     */
-    private function isGiven(string $chatId, IntegrationAccount $account, RepositoryAddress $address): bool
-    {
-        return RepositoryGrant::query()->forAccount($account->id)->holdingIn($chatId)->covering($address)->exists()
-            && ChatRepository::query()->listedIn($chatId)->covering($address)->exists();
-    }
-
-    /**
-     * Whether a user turned the account off in the chat.
-     */
-    private function isTurnedOff(string $chatId, IntegrationAccount $account): bool
-    {
-        return $this->setIn($chatId, $account)->filter(
-            static fn (ChatAccount $set): bool => $set->is_chosen && $set->access->is(ChatAccountAccess::Off),
-        )->isDefined();
+        return new OpenRepositories(
+            $this->accessesIn($chatId, $accounts),
+            $turnedOff->textsOf('account_id'),
+            ChatRepository::query()->listedIn($chatId)->inPartsById()->collect(),
+            RepositoryGrant::query()->forAccounts($accountIds)->holdingIn($chatId)->inPartsById()->collect(),
+        );
     }
 
     /**
@@ -433,17 +410,5 @@ final readonly class ChatAccountReader
         $user = $this->actors->actorOf($ownerId);
 
         return $this->inboxes->exists(InboxFilters::writableBy($user)->only($chatId));
-    }
-
-    /**
-     * What is kept for the account in the chat.
-     *
-     * @param  string  $chatId
-     * @param  IntegrationAccount  $account
-     * @return Option<ChatAccount>
-     */
-    private function setIn(string $chatId, IntegrationAccount $account): Option
-    {
-        return ChatAccount::query()->forChat($chatId)->forAccount($account->id)->option();
     }
 }

@@ -24,5 +24,15 @@ final class ArtifactLinkLeaseResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
-    public function __construct(public readonly string $id, public readonly Option $leasedUntil, public readonly Option $origin, public readonly Option $door, public readonly Option $writerRules, public readonly Option $viewerBuild, public readonly int $revision, public readonly Carbon $createdAt, public readonly Carbon $updatedAt) {}
+    public function __construct(
+        public readonly string $id,
+        public readonly Option $leasedUntil,
+        public readonly Option $origin,
+        public readonly Option $door,
+        public readonly Option $writerRules,
+        public readonly Option $viewerBuild,
+        public readonly int $revision,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+    ) {}
 }

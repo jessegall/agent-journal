@@ -133,7 +133,12 @@ final readonly class Ngrok implements SharedAddressTunnel, SignInLine, Tunnel
         $label = __('journal-links.ngrok.authtoken');
         $note = new Some(__('journal-links.ngrok.authtoken_note'));
 
-        return [new SignInFieldData(self::KEY, $label, SignInFieldType::Key, $note)];
+        return [SignInFieldData::from([
+            'name' => self::KEY,
+            'label' => $label,
+            'type' => SignInFieldType::Key,
+            'note' => $note,
+        ])];
     }
 
     /**

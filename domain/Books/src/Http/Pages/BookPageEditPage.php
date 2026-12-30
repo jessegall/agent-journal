@@ -75,9 +75,6 @@ final class BookPageEditPage extends BookPagePanelLayout
      */
     private function textOf(): EditorTextData
     {
-        return $this->texts->newestOf(
-            $this->request->record(),
-            saveCommand: new Some(UpdateBookPageCommand::class),
-        );
+        return $this->texts->newestOf($this->request->record(), saveCommand: new Some(UpdateBookPageCommand::class));
     }
 }

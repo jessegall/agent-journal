@@ -47,7 +47,7 @@ final class StartAgentData extends JournalDto
      */
     public function under(string $actorId): self
     {
-        return new self($actorId, $this->profile, $this->role, $this->work);
+        return clone ($this, ['parent' => $actorId]);
     }
 
     /**

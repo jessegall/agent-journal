@@ -11,7 +11,7 @@ use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Builds the agent image of every account provider, so a first sign-in or a first turn finds its image ready.
+ * Builds each account provider's agent image that is missing or outdated, so a sign-in or first turn finds it ready.
  */
 final class BuildEveryAgentImage implements BusMessage, ShouldQueue
 {
@@ -51,12 +51,14 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     }
 
     /**
-     * Builds the image of each provider.
+     * Builds the image of each provider that has none; one that is there is only looked at.
      */
     public function handle(AccountProviderRegistry $providers, DriverImageResolver $images): void
     {
         foreach ($providers->all() as $provider) {
-            $images->providerImage($provider);
+            if ($images->existingProviderImage($provider)->isEmpty()) {
+                $images->providerImage($provider);
+            }
         }
     }
 }

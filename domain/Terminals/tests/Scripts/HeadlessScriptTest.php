@@ -69,6 +69,7 @@ final class HeadlessScriptTest extends EngineTestCase
             JOURNAL_SERVER_FOLDER="$2"
             start_subagent unused
             SH;
+
         $result = Process::run(['sh', '-c', $script, 'sh', base_path(), sys_get_temp_dir()]);
 
         $this->assertSame(1, $result->exitCode());
@@ -81,7 +82,9 @@ final class HeadlessScriptTest extends EngineTestCase
     public function test_a_copy_is_finished_before_it_takes_its_place(string $case): void
     {
         $folder = sys_get_temp_dir().'/headless-copy-'.Str::random(8);
+
         File::ensureDirectoryExists($folder);
+
         $script = <<<'SH'
             export HOME="$1"
             JOURNAL_PROJECT_ROOT="$HOME/project" COPIES="$HOME/copies"
@@ -107,7 +110,9 @@ final class HeadlessScriptTest extends EngineTestCase
                 [ "$(cat "$copy/mine")" = keep ] || exit 1
             fi
             SH;
+
         $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path(), $case]);
+
         File::deleteDirectory($folder);
 
         $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());

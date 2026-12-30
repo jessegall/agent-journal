@@ -22,7 +22,6 @@ final readonly class RenewRepositoryImportHandler extends CommandHandler
      * The import of the same branch, which clones its newest commit with the account the project uses now.
      */
     public function handle(
-        RenewRepositoryImportCommand $command,
         RepositoryImport $import,
         Actor $actor,
         RenewRepositoryImportData $data,

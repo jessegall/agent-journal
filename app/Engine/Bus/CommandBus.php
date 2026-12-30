@@ -8,13 +8,13 @@ use App\Engine\Actors\RunningJobs;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Contracts\CompletingCommand;
+use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Contracts\StagesData;
-use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
+use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
@@ -46,12 +46,12 @@ final class CommandBus implements Contracts\CommandBus
     /**
      * How often a command is done at most, when others keep changing what it read.
      */
-    private const int ATTEMPTS = 10;
+    private const int ATTEMPT_LIMIT = 10;
 
     /**
      * The longest rest before a command is done again, as a power of two in milliseconds.
      */
-    private const int LONGEST_PAUSE_POWER = 6;
+    private const int PAUSE_POWER_LIMIT = 6;
 
     /**
      * The code of a failure after which Laravel does a transaction again.
@@ -190,7 +190,7 @@ final class CommandBus implements Contracts\CommandBus
     private function stage(Command $command): array
     {
         $handler = $this->container->make($this->handlers->handlerOf($command::class));
-        $own = $handler instanceof StagesData ? [$handler->stagedFor($this->boundFor($command))] : [];
+        $own = $this->stagedData($handler, $command);
 
         foreach ([...self::stagedIn($command), ...$own] as $data) {
             $this->staged[] = $data;
@@ -332,11 +332,8 @@ final class CommandBus implements Contracts\CommandBus
 
         try {
             return retry(
-                self::ATTEMPTS,
-                fn (): array => $this->database->transactionAgainst(
-                    $level,
-                    fn (): array => $this->attempt($command, $staged),
-                ),
+                self::ATTEMPT_LIMIT,
+                $this->database->transactionAgainst($level, $this->attempt($command, $staged, ...), ...),
                 self::pauseAfter(...),
                 $this->isDoneAgain(...),
             );
@@ -422,7 +419,7 @@ final class CommandBus implements Contracts\CommandBus
      */
     private static function pauseAfter(int $attempt): int
     {
-        return random_int(1, 2 ** min($attempt, self::LONGEST_PAUSE_POWER));
+        return random_int(1, 2 ** min($attempt, self::PAUSE_POWER_LIMIT));
     }
 
     /**
@@ -442,11 +439,13 @@ final class CommandBus implements Contracts\CommandBus
      */
     private static function causeOf(Throwable $failure): Throwable
     {
-        while ($failure instanceof DeadlockException && $failure->getPrevious() !== null) {
-            $failure = $failure->getPrevious();
+        $cause = $failure;
+
+        while ($cause instanceof DeadlockException && $cause->getPrevious() !== null) {
+            $cause = $cause->getPrevious();
         }
 
-        return $failure;
+        return $cause;
     }
 
     /**
@@ -601,5 +600,21 @@ final class CommandBus implements Contracts\CommandBus
         } finally {
             $running->end();
         }
+    }
+
+    /**
+     * What the handler staged ahead, when it stages data.
+     *
+     * @param  object  $handler
+     * @param  Command  $command
+     * @return list<mixed>
+     */
+    private function stagedData(object $handler, Command $command): array
+    {
+        if (! $handler instanceof StagesData) {
+            return [];
+        }
+
+        return [$handler->stagedFor($this->boundFor($command))];
     }
 }

@@ -276,18 +276,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     #[Scope]
     protected function oneOfEachInstall(Builder $query): void
     {
-        $newest = static fn (Query\Builder $volumes): Query\Builder => $volumes->from('unused_volumes')
-            ->selectRaw('distinct on (installation_id) id')
-            ->where('fault', VolumeFault::OtherJournal)
-            ->orderBy('installation_id')
-            ->orderByDesc('made_at')
-            ->orderByDesc('id');
-
-        $query->where(
-            static fn (Builder $kept): Builder => $kept
-                ->whereNot('fault', VolumeFault::OtherJournal)
-                ->orWhereIn('id', $newest),
-        );
+        $query->where(self::ownOrNewestOfInstall(...));
     }
 
     /**
@@ -419,5 +408,28 @@ final class UnusedVolume extends RootModel implements ListedRecord
     protected function byName(Builder $query): void
     {
         $query->orderBy('name');
+    }
+
+    /**
+     * Narrows the volumes to those of this journal and the newest of each other install.
+     *
+     * @param  Builder<self>  $kept
+     */
+    private static function ownOrNewestOfInstall(Builder $kept): void
+    {
+        $kept->whereNot('fault', VolumeFault::OtherJournal)->orWhereIn('id', self::newestOfEachInstall(...));
+    }
+
+    /**
+     * Selects the id of the newest volume of each other install.
+     */
+    private static function newestOfEachInstall(Query\Builder $volumes): void
+    {
+        $volumes->from('unused_volumes')
+            ->selectRaw('distinct on (installation_id) id')
+            ->where('fault', VolumeFault::OtherJournal)
+            ->orderBy('installation_id')
+            ->orderByDesc('made_at')
+            ->orderByDesc('id');
     }
 }

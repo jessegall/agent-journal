@@ -5,7 +5,7 @@ import type { ChatMomentEntryData } from "@generated/types/chat";
 
 const visit = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ router: { visit } }));
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props: {} }), router: { visit } }));
 
 const { openAutomationId } = await import("../../openAutomation");
 const { default: AutomationRunLines } = await import("./AutomationRunLines.vue");

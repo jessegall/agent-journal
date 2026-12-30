@@ -59,7 +59,7 @@ final readonly class OpenTasksWaitingForRecord
         $awaited = [];
 
         foreach (new Collection($records)->groupBy('type') as $type => $ofType) {
-            foreach ($ofType->pluck('id')->chunk(QueryLimit::MOST_RECORDS) as $ids) {
+            foreach ($ofType->pluck('id')->chunk(QueryLimit::RECORD_LIMIT) as $ids) {
                 $tasks = Task::query()->awaiting($type, ...$ids->values())->with('waits')->inPartsById();
 
                 foreach ($tasks as $task) {

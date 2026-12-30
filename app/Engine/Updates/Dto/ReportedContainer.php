@@ -119,7 +119,9 @@ final class ReportedContainer extends JournalDto
      */
     public function role(): Option
     {
-        return Option::fromArraysValue(self::ROLES, $this->service)->map(static fn (string $label): string => (string) __($label));
+        return Option::fromArraysValue(self::ROLES, $this->service)->map(
+            static fn (string $label): string => (string) __($label),
+        );
     }
 
     /**

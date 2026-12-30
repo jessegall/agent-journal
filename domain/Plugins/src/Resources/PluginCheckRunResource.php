@@ -53,6 +53,7 @@ final class PluginCheckRunResource extends JournalResource
      * @param  int  $filesChecked
      * @param  int  $filesTotal
      * @param  Option<WaitReason>  $waitsFor
+     * @param  Option<array<array-key, mixed>>  $snapshotDirty
      * @param  Collection<int, PluginFindingResource>  $findings
      * @param  Option<PluginReleaseResource>  $release
      * @param  Option<PluginResource>  $root
@@ -84,6 +85,7 @@ final class PluginCheckRunResource extends JournalResource
         public readonly int $filesChecked,
         public readonly int $filesTotal,
         public readonly Option $waitsFor,
+        public readonly Option $snapshotDirty,
         #[RelatedResourceOf(PluginFinding::class)]
         #[DataCollectionOf(PluginFindingResource::class)]
         public readonly Collection $findings,

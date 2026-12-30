@@ -61,11 +61,14 @@ abstract class ExtensionSetupStepPageLayout extends SetupStepPageLayout
             ? __('core.pages.setups.extension.done')
             : __('core.pages.setups.extension.next');
 
-        return new Some(new SetupActionData($label, new Some($this->stageAfter())));
+        return new Some(SetupActionData::from([
+            'label' => $label,
+            'href' => $this->stageAfter(),
+        ]));
     }
 
     /**
-     * @return ExtensionSetupFrameData
+     * The frame around the step of the extension's setup.
      */
     private function buildFrame(): ExtensionSetupFrameData
     {
@@ -77,12 +80,12 @@ abstract class ExtensionSetupStepPageLayout extends SetupStepPageLayout
             ],
         ));
 
-        return new ExtensionSetupFrameData(
-            __('core.engine.settings.group.extensions.label'),
-            route('settings.extensions'),
-            __('core.pages.setups.extension.here'),
-            $stepWord->getOrElse(''),
-            __('core.pages.setups.extension.later'),
-        );
+        return ExtensionSetupFrameData::from([
+            'pathLabel' => __('core.engine.settings.group.extensions.label'),
+            'pathHref' => route('settings.extensions'),
+            'here' => __('core.pages.setups.extension.here'),
+            'stepWord' => $stepWord->getOrElse(''),
+            'laterLabel' => __('core.pages.setups.extension.later'),
+        ]);
     }
 }

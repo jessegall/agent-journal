@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
 import ToolButton from "@components/button/ToolButton.vue";
+import { provideAgentUsage } from "../../composables/agentUsage";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import ChatWorkMenu from "./ChatWorkMenu.vue";
@@ -14,7 +15,7 @@ import type { ChatAgentTurnData, ChatShowPage, ChatWorkOptionData } from "@gener
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     bar: ChatShowPage["agentBar"];
     turn: ChatAgentTurnData;
     activity: ChatShowPage["agentActivity"];
@@ -24,6 +25,10 @@ defineProps<{
     workOptions?: ChatWorkOptionData[];
     workSettings?: PageActionData[];
 }>();
+
+// ----------[ Composables ]----------
+
+provideAgentUsage(() => props.usage);
 </script>
 
 <template>
@@ -59,7 +64,7 @@ defineProps<{
                 :class="{ 'ml-auto': !bar.location && !workOptions?.length }"
                 data-chat-agent-menu
             >
-                <ChatAgentMenu :menu="menu" :usage="usage" />
+                <ChatAgentMenu :menu="menu" />
             </span>
         </template>
     </div>

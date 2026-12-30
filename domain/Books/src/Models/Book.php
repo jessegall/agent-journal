@@ -108,8 +108,8 @@ use Override;
 #[ListedByOwner]
 #[Table('books')]
 #[SequenceNumber('number')]
-#[FoundAs(Icon::Books, 'books.search.book')]
 #[Searchable('title', 'summary')]
+#[FoundAs(Icon::Books, 'books.search.book')]
 #[ReloadSignal(BookEvent::class, BookPageEvent::class, BookPagesEvent::class)]
 #[Mentionable(['book'], [
     'number' => ColumnMatch::Number,
@@ -335,6 +335,16 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Getters ]----------
 
     /**
+     * What its type of book is called; none for a type without a name.
+     *
+     * @return Option<string>
+     */
+    public function typeLabel(): Option
+    {
+        return $this->type->label();
+    }
+
+    /**
      * The chapters of the book in their order, each with its pages and only the start of their texts, read in parts.
      *
      * @return Collection<int, BookChapter>
@@ -404,7 +414,9 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function pageWithDeleted(string $pageId): Option
     {
-        return Option::fromValue($this->getPagesWithDeleted([$pageId])->first());
+        $pages = $this->getPagesWithDeleted([$pageId]);
+
+        return Option::fromValue($pages->first());
     }
 
     /**
@@ -510,7 +522,9 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     private function chapterWithDeleted(string $chapterId): Option
     {
-        return Option::fromValue($this->getChaptersWithDeleted([$chapterId])->first());
+        $chapters = $this->getChaptersWithDeleted([$chapterId]);
+
+        return Option::fromValue($chapters->first());
     }
 
     /**

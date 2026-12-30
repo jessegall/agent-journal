@@ -22,8 +22,11 @@ final class JoinTagDialogTest extends EngineTestCase
     public function test_the_dialog_shows_more_choices_than_one_query_can_return(): void
     {
         $this->actor();
+
         $tag = $this->tag('parcels', $this->bookmarkReference());
-        $this->manyTags($this->bookmarkReference(), QueryLimit::MOST_RECORDS + 1);
+
+        $this->manyTags($this->bookmarkReference(), QueryLimit::RECORD_LIMIT + 1);
+
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
         $reference = DialogReferenceData::forRecord(JoinTagDialog::class, $tag->id);

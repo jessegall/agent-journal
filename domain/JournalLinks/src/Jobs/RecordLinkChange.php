@@ -45,8 +45,12 @@ final readonly class RecordLinkChange implements RecoverableJob, ShouldQueue
     /**
      * Keeps the change when the chat is shared and someone of this journal made it.
      */
-    public function handle(CommandBus $commands, InboxesApi $inboxes, LocalMemberReader $members, Dispatcher $jobs): void
-    {
+    public function handle(
+        CommandBus $commands,
+        InboxesApi $inboxes,
+        LocalMemberReader $members,
+        Dispatcher $jobs,
+    ): void {
         foreach (JournalLink::query()->notEnded()->forInbox($this->inboxId)->option() as $link) {
             $change = match ($this->type) {
                 LinkChangeType::Written => $this->wordsOf($inboxes, $members),

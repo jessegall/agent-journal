@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\CommandTool;
@@ -22,7 +23,7 @@ use Override;
 #[AlwaysAvailable]
 #[Name('messages_read')]
 #[Policy(Inbox::class, Authorize::Read)]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[SafeWithOutsiders(chatField: new Some('inbox'))]
 #[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 final class ReadMessageTool extends CommandTool
 {

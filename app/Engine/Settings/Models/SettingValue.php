@@ -90,8 +90,11 @@ final class SettingValue extends RootModel
      * @param  Option<int>  $default  the number that holds once the value is gone
      * @return void
      */
-    public static function reset(string $key, SettingBounds $bounds = new SettingBounds(), Option $default = new None()): void
-    {
+    public static function reset(
+        string $key,
+        SettingBounds $bounds = new SettingBounds(),
+        Option $default = new None(),
+    ): void {
         foreach ($default as $number) {
             $bounds->assertHolds($number);
         }

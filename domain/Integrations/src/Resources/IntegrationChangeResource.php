@@ -35,6 +35,7 @@ final class IntegrationChangeResource extends JournalResource
      * @param  Carbon  $expiresAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $reason
      * @param  Option<IntegrationAccountResource>  $account
      */
     public function __construct(
@@ -50,6 +51,7 @@ final class IntegrationChangeResource extends JournalResource
         public readonly Carbon $expiresAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $reason,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
     ) {}

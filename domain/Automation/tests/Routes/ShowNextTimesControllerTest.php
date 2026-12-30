@@ -57,6 +57,7 @@ final class ShowNextTimesControllerTest extends EngineTestCase
     public function test_a_trigger_that_does_not_exist_is_refused(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $this->postJson('/automation-times', [

@@ -42,21 +42,19 @@ function isFolded(run: ShippedRunData, index: number): boolean {
                 </BaseButton>
             </template>
             <template v-else>
-                <p
-                    v-for="(line, place) in run.lines"
-                    :key="place"
-                    class="min-h-5 text-body leading-6 wrap-anywhere whitespace-pre-wrap text-text"
-                >
-                    <span
-                        :class="{
-                            'rounded-control bg-[color-mix(in_srgb,var(--color-tone-good)_18%,transparent)] box-decoration-clone px-0.5':
-                                isMarked && line.isDifferent,
-                        }"
-                        :data-shipped-different="isMarked && line.isDifferent ? '' : undefined"
-                    >
-                        {{ line.text }}
-                    </span>
-                </p>
+                <template v-for="(line, place) in run.lines" :key="place">
+                    <p class="min-h-5 text-body leading-6 wrap-anywhere whitespace-pre-wrap text-text">
+                        <span
+                            :class="{
+                                'rounded-control bg-[color-mix(in_srgb,var(--color-tone-good)_18%,transparent)] box-decoration-clone px-0.5':
+                                    isMarked && line.isDifferent,
+                            }"
+                            :data-shipped-different="isMarked && line.isDifferent ? '' : undefined"
+                        >
+                            {{ line.text }}
+                        </span>
+                    </p>
+                </template>
             </template>
         </template>
     </div>

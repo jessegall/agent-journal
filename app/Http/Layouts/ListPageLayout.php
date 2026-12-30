@@ -194,7 +194,10 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|Option $dialogDraft {
-        get => DataResolver::liveReadWithLateSignals($this->dialogDrafts->resolve(...), $this->dialogDrafts->reloadSignals(...));
+        get => DataResolver::liveReadWithLateSignals(
+            $this->dialogDrafts->resolve(...),
+            $this->dialogDrafts->reloadSignals(...),
+        );
     }
 
     /**
@@ -339,7 +342,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function landingReloadSignals(): array
     {
         return array_map(
-            static fn (string $group): string => $group === RecordShareEvent::class ? RecordTransferEvent::class : $group,
+            static fn (string $group): string => $group === RecordShareEvent::class
+                ? RecordTransferEvent::class
+                : $group,
             $this->resultReloadSignals(),
         );
     }
@@ -371,7 +376,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function eventsOf(array $groups): array
     {
-        $listened = $this->hasTransfers() ? $groups : array_values(array_diff($groups, [RecordTransferEvent::class]));
+        $listened = $this->listenedGroups($groups);
         $events = array_map(DataResolver::broadcastNameOf(...), $listened);
 
         if (! in_array(RecordTransferEvent::class, $groups, true)) {
@@ -541,7 +546,11 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function shownCardSignals(): array
     {
-        return $this->showsCards() ? $this->cardReloadSignals() : [];
+        if ($this->showsCards()) {
+            return $this->cardReloadSignals();
+        }
+
+        return [];
     }
 
     /**
@@ -1347,5 +1356,20 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         return DataResolver::liveReadOf($this->pendingAction(...), $events);
+    }
+
+    /**
+     * The groups of events the list listens to.
+     *
+     * @param  list<class-string>  $groups
+     * @return list<class-string>
+     */
+    private function listenedGroups(array $groups): array
+    {
+        if ($this->hasTransfers()) {
+            return $groups;
+        }
+
+        return array_values(array_diff($groups, [RecordTransferEvent::class]));
     }
 }

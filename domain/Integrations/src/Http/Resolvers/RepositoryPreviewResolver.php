@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Integrations\Data\BranchPickerData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\KeyPermit;
@@ -54,7 +53,10 @@ final readonly class RepositoryPreviewResolver
             $preview = $this->read();
             $listed = $this->reads->get(ProviderRead::Branches, $this->permit(), $this->repository());
         } catch (DomainRefusal $refusal) {
-            return new BranchPickerData([], failure: new Some($refusal->getMessage()));
+            return BranchPickerData::from([
+                'branches' => [],
+                'failure' => $refusal->getMessage(),
+            ]);
         }
 
         foreach ($preview as $default) {
@@ -65,7 +67,10 @@ final readonly class RepositoryPreviewResolver
             }
         }
 
-        return new BranchPickerData([], isPending: true);
+        return BranchPickerData::from([
+            'branches' => [],
+            'isPending' => true,
+        ]);
     }
 
     /**

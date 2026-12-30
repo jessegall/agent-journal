@@ -35,7 +35,8 @@ final readonly class ProfileOriginalsResolver implements PageResolver
         $parts = [];
 
         foreach ($this->shipped->versionOf($profile) as $version) {
-            $originalIds = json_decode($version->parts['skills'], true);
+            $originalIds = json_decode($version->textOf('skills'), true);
+
             $parts = ShippedPartData::changedIn(
                 $profile,
                 $version,

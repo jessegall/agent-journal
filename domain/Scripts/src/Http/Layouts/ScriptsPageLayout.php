@@ -58,4 +58,10 @@ abstract class ScriptsPageLayout extends ListPageLayout
     {
         return __('scripts.landing.way_line');
     }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

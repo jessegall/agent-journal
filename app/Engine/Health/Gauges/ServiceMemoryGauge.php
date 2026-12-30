@@ -17,7 +17,9 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Number;
 use Override;
 
-/** Shows the services whose memory report exceeded the installed limit. */
+/**
+ * Shows the services whose memory report exceeded the installed limit.
+ */
 final readonly class ServiceMemoryGauge implements HealthGauge
 {
     public function __construct(

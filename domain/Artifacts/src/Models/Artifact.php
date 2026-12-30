@@ -187,6 +187,28 @@ final class Artifact extends RootModel implements
     }
 
     /**
+     * Draws the artifact without a design system from here on.
+     */
+    public function untie(): void
+    {
+        $this->setAttribute('system_artifact_id', null);
+        $this->setAttribute('system_version', null);
+
+        $this->save();
+    }
+
+    /**
+     * Draws the artifact again with what the earlier version was drawn with.
+     */
+    public function tieAs(ArtifactVersion $drawn): void
+    {
+        $this->setAttribute('system_artifact_id', $drawn->getAttribute('system_artifact_id'));
+        $this->setAttribute('system_version', $drawn->getAttribute('system_version'));
+
+        $this->save();
+    }
+
+    /**
      * Gives the artifact another title, and another summary when the data has one.
      */
     public function rename(RenameArtifactData $data): void
@@ -238,7 +260,7 @@ final class Artifact extends RootModel implements
     public function keepNewestVersions(KeptVersionsData $kept): void
     {
         $beyond = $this->versions()->scopes(['unheld' => []])->orderByDesc('number')
-            ->offset($kept->count)->limit(QueryLimit::MOST_RECORDS)->pluck('id');
+            ->offset($kept->count)->limit(QueryLimit::RECORD_LIMIT)->pluck('id');
 
         if ($beyond->isNotEmpty()) {
             $this->versions()->whereKey($beyond->all())->delete();
@@ -258,7 +280,9 @@ final class Artifact extends RootModel implements
      */
     public function announceScreens(ArtifactVersion $version): void
     {
-        $this->raise(new ArtifactScreensMade($this->id, $this->number, $this->actor_id, $version->actor_id, $version->id));
+        $this->raise(
+            new ArtifactScreensMade($this->id, $this->number, $this->actor_id, $version->actor_id, $version->id),
+        );
     }
 
     /**
@@ -323,7 +347,9 @@ final class Artifact extends RootModel implements
         }
 
         if ($this->holds_chat_file && ! $container->make(UserActorType::class)->includes($actor)) {
-            throw ArtifactRefused::sharedByPersonOnly($container->make(ActorNameReader::class)->nameOrGone($this->user_id));
+            throw ArtifactRefused::sharedByPersonOnly(
+                $container->make(ActorNameReader::class)->nameOrGone($this->user_id),
+            );
         }
     }
 
@@ -391,21 +417,6 @@ final class Artifact extends RootModel implements
         }
 
         return new Some("{$system}@{$this->getAttribute('system_version')}");
-    }
-
-    /**
-     * The files of the version of the design system it is made with; none without one.
-     *
-     * @return Collection<string, ArtifactFile>
-     */
-    public function systemFiles(): Collection
-    {
-        $version = (int) $this->getAttribute('system_version');
-
-        return Option::fromValue($this->getAttribute('system_artifact_id'))
-            ->flatMap(self::findById(...))
-            ->map(static fn (self $system): Collection => $system->filesAt($version))
-            ->getOrCall(static fn (): Collection => new Collection());
     }
 
     /**

@@ -31,9 +31,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A plugin on one project: whether it is on there, its settings, its last checks and its release.
  */
 #[TypeScript]
+#[PageRequest(PluginProjectShowRequest::class)]
 #[Policy(ProjectPlugin::class, Authorize::Read)]
 #[Route('/plugins/{plugin}/projects/{project}', 'plugins.projects.show')]
-#[PageRequest(PluginProjectShowRequest::class)]
 final class PluginProjectPage extends PluginsPageLayout
 {
     use HasPluginSteps;
@@ -103,7 +103,9 @@ final class PluginProjectPage extends PluginsPageLayout
      */
     private function readOffers(): array
     {
-        return $this->offers->offersFor($this->request->record(), $this->request->folderList(), $this->request->words());
+        $choice = $this->request->record();
+
+        return $this->offers->offersFor($choice, $this->request->folderList(), $this->request->words());
     }
 
     /**

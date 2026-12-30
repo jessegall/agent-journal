@@ -32,12 +32,16 @@ final class HandOutTriggersTest extends EngineTestCase
     public function test_a_task_made_given_opened_or_set_to_start_queues_a_hand_out(): void
     {
         Queue::fake([HandOutTasks::class, StartWithNotice::class]);
+
         $task = $this->task();
+
         $this->assertHandsOut(fn () => $this->task());
 
         $agentId = $this->agentActor()->actorId();
-                $this->assertHandsOut(fn () => $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new($agentId))));
+
+        $this->assertHandsOut(fn () => $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new($agentId))));
         $this->assertHandsOut(fn () => $this->dispatch(new ChooseTaskStartCommand([$task->id], TaskStart::ByChoice)));
+
         $this->assertHandsOut(fn () => $this->dispatch(
             new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Open)),
         ));

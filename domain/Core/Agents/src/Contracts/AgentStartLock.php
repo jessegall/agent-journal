@@ -14,6 +14,7 @@ interface AgentStartLock
     /**
      * A few words on what keeps it from that; none when nothing does.
      *
+     * @param  AgentContract  $agent
      * @return Option<string>
      */
     public function reasonFor(AgentContract $agent): Option;

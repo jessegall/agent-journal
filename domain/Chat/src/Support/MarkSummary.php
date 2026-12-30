@@ -46,10 +46,8 @@ final readonly class MarkSummary
     }
 
     /**
-     * The details the mark's line and dialog show: the safe words its action wrote beside it, the few
-     * words of a request that are no secret, what a tool answered in its own few words, and a refusal as a plain line; any
-     * other detail is left out. That the tool failed comes first, as a line has room for one detail; a refused tool did
-     * not fail.
+     * The details the mark's line and dialog show, only words that are safe to show; any other is left out. That the
+     * tool failed comes first, as a line has room for one detail; a refused tool did not fail.
      *
      * @param  ChatMarkResource  $mark
      * @return list<ChatMarkDetailData>
@@ -69,11 +67,9 @@ final readonly class MarkSummary
 
         foreach ($mark->details as $detail) {
             foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
-                if ($isRefused && $type->is(MarkDetailType::Failure)) {
-                    continue;
-                }
+                $isRepeated = $isRefused && $type->is(MarkDetailType::Failure);
 
-                if ($type->is(MarkDetailType::Given) && $this->isKeptOut($mark, $detail->value)) {
+                if ($isRepeated || $type->is(MarkDetailType::Given) && $this->isKeptOut($mark, $detail->value)) {
                     continue;
                 }
 

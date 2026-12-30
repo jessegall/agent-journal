@@ -6,6 +6,7 @@ namespace Domain\Profiles\Support;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Option;
 use Domain\Profiles\Data\DriverChoiceData;
 
 /**
@@ -27,18 +28,41 @@ final readonly class DriverChoices
     {
         $byDriver = array_column($stored, null, 'driver');
 
-        if (! isset($byDriver[$preferred->key()])) {
-            return [];
+        foreach (Option::given($byDriver[$preferred->key()] ?? null) as $from) {
+            return array_map(
+                fn (AccountProvider $provider): DriverChoiceData => self::choiceOf(
+                    $provider,
+                    $preferred,
+                    $from,
+                    $byDriver,
+                ),
+                $this->providers->all(),
+            );
         }
 
-        $from = $byDriver[$preferred->key()];
+        return [];
+    }
 
-        return array_map(
-            fn (AccountProvider $provider): DriverChoiceData => isset($byDriver[$provider->key()])
-                ? self::current($provider, $byDriver[$provider->key()])
-                : self::counterpart($provider, $preferred, $from),
-            $this->providers->all(),
-        );
+    /**
+     * The driver's stored choice, or the one that matches the preferred driver's when it has none.
+     *
+     * @param  AccountProvider  $provider
+     * @param  AccountProvider  $preferred
+     * @param  array{driver: string, model: string, effort: string}  $from
+     * @param  array<string, array{driver: string, model: string, effort: string}>  $byDriver
+     * @return DriverChoiceData
+     */
+    private static function choiceOf(
+        AccountProvider $provider,
+        AccountProvider $preferred,
+        array $from,
+        array $byDriver,
+    ): DriverChoiceData {
+        foreach (Option::given($byDriver[$provider->key()] ?? null) as $own) {
+            return self::current($provider, $own);
+        }
+
+        return self::counterpart($provider, $preferred, $from);
     }
 
     /**
@@ -72,8 +96,8 @@ final readonly class DriverChoices
     ): DriverChoiceData {
         return DriverChoiceData::from([
             'driver' => $provider->key(),
-            'model' => $provider->models()->counterpartOf($preferred->models(), $choice['model'])->key(),
-            'effort' => $provider->models()->nearestEffortOf($choice['effort'])->key(),
+            'model' => $provider->models()->counterpartKeyOf($preferred->models(), $choice['model']),
+            'effort' => $provider->models()->nearestEffortKeyOf($choice['effort']),
         ]);
     }
 }

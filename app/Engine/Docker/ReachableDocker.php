@@ -12,7 +12,7 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Log;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists what the Docker of agents holds for work the clock runs, and nothing while it cannot be reached.
@@ -40,6 +40,7 @@ final readonly class ReachableDocker
         private Repository $cache,
         #[Config('journal.docker.socket')]
         private string $socket,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -83,7 +84,9 @@ final readonly class ReachableDocker
         $isStillAway = $now - $this->cache->get(self::AWAY_KEY, $now) >= self::AWAY_SECONDS;
 
         if ($isStillAway && $this->cache->add(self::NOTED_KEY, true)) {
-            Log::warning('The Docker of agents cannot be reached.', [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
+            $this->log->warning('The Docker of agents cannot be reached.', [
+                RecordSystemLogEntryData::COULD_NOT_WORK => true,
+            ]);
         }
     }
 

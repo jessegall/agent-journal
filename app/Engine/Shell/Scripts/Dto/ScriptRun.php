@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Scripts\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Closure;
 
 /**
  * A script a shell line runs: the file that holds it, or how many lines the program written inside the line has.
@@ -42,6 +43,20 @@ final readonly class ScriptRun
         $lineCount = preg_match_all('/^.*\S.*$/m', $source);
 
         return new self((int) $lineCount, $isInContainer);
+    }
+
+    /**
+     * Whether it runs one of the files that are found by the name of the file it runs.
+     *
+     * @param  Closure(string): list<string>  $filesNamed
+     * @return bool
+     */
+    public function isAmongNamed(Closure $filesNamed): bool
+    {
+        return $this->path
+            ->map(static fn (string $path): array => $filesNamed(basename($path)))
+            ->filter(fn (array $paths): bool => array_any($paths, $this->isOfFile(...)))
+            ->isDefined();
     }
 
     /**

@@ -48,6 +48,7 @@ final class StillRulesTest extends EngineTestCase
         $rules()->record();
 
         $recorded = $rules()->number();
+
         $files->walks = 0;
 
         $this->assertSame($recorded, $rules()->number());
@@ -68,11 +69,13 @@ final class StillRulesTest extends EngineTestCase
         $files = new CountingFilesystem();
 
         $this->app->bind(StillRules::class, static fn (): StillRules => new StillRules($files, $root, $root.'/record'));
+
         $this->artisan('journal:record-build-values')->assertSuccessful();
 
         $files->walks = 0;
 
         Storage::fake('artifacts');
+
         $this->actor();
 
         [, , $screen] = $this->publishedScreen();

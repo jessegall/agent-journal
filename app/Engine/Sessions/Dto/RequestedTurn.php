@@ -25,4 +25,12 @@ final readonly class RequestedTurn
         public string $prompt,
         public PromptDelivery $delivery,
     ) {}
+
+    /**
+     * The id of the agent that is to make the turn.
+     */
+    public function actorId(): string
+    {
+        return $this->agent->actorId();
+    }
 }

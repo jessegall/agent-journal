@@ -34,7 +34,14 @@ final readonly class ReceiveBundlePartHandler extends CommandHandler
             }
 
             $folder = $this->files->openFolder($bundle->project_id, $bundle->id);
-            $received = $this->files->receive($folder, $command->manifest, $command->part, $command->digest, $command->bytes);
+
+            $received = $this->files->receive(
+                $folder,
+                $command->manifest,
+                $command->part,
+                $command->digest,
+                $command->bytes,
+            );
 
             if ($received) {
                 $bundle->recordManifest($command->manifest);

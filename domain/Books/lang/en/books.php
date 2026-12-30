@@ -36,6 +36,10 @@ return [
     'domain.description' => 'Write designs, manuals and research together with your agents, page by page, in chapters.',
     'domain.title' => 'Books',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.words' => 'guide, manual',
+
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

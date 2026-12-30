@@ -18,11 +18,6 @@ export interface UnsentMessage {
     refusal?: { reason: string | null };
 }
 
-/** A key no other message has; also on a page without https, where the browser makes no UUID. */
-export function newMessageKey(): string {
-    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
-
 /** The messages of the chat this browser did not hear back about, the first written first. */
 export function unsentMessages(chat: string): UnsentMessage[] {
     return (

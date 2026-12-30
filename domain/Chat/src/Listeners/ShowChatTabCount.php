@@ -58,11 +58,9 @@ final readonly class ShowChatTabCount implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof MessageCountEvent) {
-            return new None();
-        }
+        $isLeftOut = $event instanceof ChoosesItsGroups && ! $event->isInGroup(MessageCountEvent::class);
 
-        if ($event instanceof ChoosesItsGroups && ! $event->isInGroup(MessageCountEvent::class)) {
+        if (! $event instanceof MessageCountEvent || $isLeftOut) {
             return new None();
         }
 

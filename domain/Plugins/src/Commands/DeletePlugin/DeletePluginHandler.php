@@ -45,12 +45,14 @@ final readonly class DeletePluginHandler extends CommandHandler
         $runIds = array_map(strval(...), array_keys($foldersByRun->all()));
         $snapshots = $foldersByRun->filter()->values()->all();
 
+        $key = $plugin->key;
+
         $plugin->remove($actor);
 
         yield new DeletePluginFiles($digests->values()->all(), $runIds, $snapshots);
 
         foreach ($projects as $projectId) {
-            yield new DeleteCheckMemory($projectId);
+            yield new DeleteCheckMemory($projectId, [$key]);
         }
 
         return null;

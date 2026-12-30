@@ -15,6 +15,11 @@ use Tests\Support\ScanCache\DomainFileReader;
 final class ExtensionCheck
 {
     /**
+     * The checks, in the order they run.
+     */
+    private const array STEPS = ['Layout', 'PHP types', 'Architecture', 'Screen types', 'Frontend tests', 'PHP tests'];
+
+    /**
      * @var array<string, int>
      */
     private array $ruleCounts = [];
@@ -22,7 +27,10 @@ final class ExtensionCheck
     private int|null $judgedFiles = null;
 
     /**
+     * @param  string  $root
+     * @param  ExtensionPackage  $package
      * @param  list<string>  $files
+     * @param  ExtensionGenerator  $generator
      * @param  array<string, string|false>  $testEnvironment  the invoking shell's values, before Laravel loads .env
      * @param  list<string>  $rules  the short names of the architecture rules to apply, every rule when empty
      */
@@ -40,26 +48,10 @@ final class ExtensionCheck
      */
     public function run(): int
     {
-        $checks = [
-            'Layout' => $this->layout(...),
-            'PHP types' => $this->phpTypes(...),
-            'Architecture' => $this->architecture(...),
-            'Screen types' => $this->screenTypes(...),
-            'Frontend tests' => $this->frontendTests(...),
-            'PHP tests' => $this->phpTests(...),
-        ];
-
         $summary = [];
 
-        foreach ($checks as $name => $check) {
-            fwrite(STDOUT, "\n== {$name}\n");
-
-            try {
-                $summary[$name] = $check();
-            } catch (RuntimeException $error) {
-                fwrite(STDERR, $error->getMessage()."\n");
-                $summary[$name] = false;
-            }
+        foreach (self::STEPS as $name) {
+            $summary[$name] = $this->step($name);
         }
 
         fwrite(STDOUT, "\n");
@@ -82,13 +74,42 @@ final class ExtensionCheck
             fwrite(STDOUT, sprintf("Judged %d extension files.\n", $this->judgedFiles));
         }
 
-        return in_array(false, $summary, true) ? 1 : 0;
+        if (in_array(false, $summary, true)) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    /**
+     * Streams the check with the name and gives how it ended; none for one with nothing to check.
+     */
+    public function step(string $name): bool|null
+    {
+        fwrite(STDOUT, "\n== {$name}\n");
+
+        try {
+            return match ($name) {
+                'Layout' => $this->layout(),
+                'PHP types' => $this->phpTypes(),
+                'Architecture' => $this->architecture(),
+                'Screen types' => $this->screenTypes(),
+                'Frontend tests' => $this->frontendTests(),
+                'PHP tests' => $this->phpTests(),
+            };
+        } catch (RuntimeException $error) {
+            fwrite(STDERR, $error->getMessage()."\n");
+
+            return false;
+        }
     }
 
     /**
      * Whether the file lies in one of the folders.
      *
+     * @param  string  $file
      * @param  list<string>  $folders
+     * @return bool
      */
     private static function liesIn(string $file, array $folders): bool
     {
@@ -112,6 +133,7 @@ final class ExtensionCheck
     private function phpTypes(): bool|null
     {
         $sources = array_values($this->package->sourceFolders());
+
         $files = array_filter(
             $this->files,
             static fn (string $file): bool => self::liesIn($file, $sources) && str_ends_with($file, '.php'),
@@ -126,6 +148,7 @@ final class ExtensionCheck
         try {
             $included = json_encode($this->root.'/phpstan.neon', JSON_THROW_ON_ERROR);
             $bootstrap = json_encode($this->root.'/tests/bin/extension-autoload.php', JSON_THROW_ON_ERROR);
+
             $override = <<<NEON
                 includes:
                     - {$included}
@@ -137,7 +160,9 @@ final class ExtensionCheck
                     bootstrapFiles:
                         - {$bootstrap}
                 NEON;
+
             file_put_contents($config, $override);
+
             $command = ['vendor/bin/phpstan', 'analyse', '--memory-limit=2G', '--configuration='.$config];
 
             return $this->process([...$command, ...$files]);
@@ -155,6 +180,7 @@ final class ExtensionCheck
             static fn (string $folder): array => glob("{$folder}/*Domain.php") ?: [],
             array_values($this->package->sourceFolders()),
         ));
+
         $result = CodeValidatorRegistry::extensionFindings(
             $this->package->path,
             $this->package->namespace,
@@ -174,8 +200,11 @@ final class ExtensionCheck
 
         foreach ($result['findings'] as $rule => $findings) {
             $name = class_basename($rule);
+
             $this->ruleCounts[$name] = count($findings);
+
             $message = CodeValidatorRegistry::messageForExtension($rule);
+
             fwrite(STDOUT, "{$name} · {$message}\n");
 
             foreach ($findings as $finding) {
@@ -215,6 +244,7 @@ final class ExtensionCheck
 
         try {
             $types = $this->root.'/resources/js/**/*.d.ts';
+
             $content = json_encode([
                 'extends' => $this->root.'/tsconfig.json',
                 'files' => $files,
@@ -237,10 +267,13 @@ final class ExtensionCheck
     {
         $compiler = ['node', 'node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '--pretty', 'false', '--project'];
         $process = new Process([...$compiler, $config], $this->root);
+
         $process->setTimeout(null);
+
         $process->run();
 
         $errors = ScreenTypeErrors::in($process->getOutput(), $this->root, $this->package->path);
+
         fwrite(STDOUT, $errors->ofPackage);
         fwrite(STDERR, $process->getErrorOutput());
 
@@ -264,7 +297,7 @@ final class ExtensionCheck
 
         $include = json_encode($files, JSON_THROW_ON_ERROR);
 
-        return $this->process(['node_modules/.bin/vp', 'test', 'run'], [
+        return $this->process(['sh', 'tests/bin/extension-frontend.sh'], [
             'JOURNAL_EXTENSION_TEST_FILES' => $include,
             'WAYFINDER_GENERATED' => '1',
         ]);
@@ -276,6 +309,7 @@ final class ExtensionCheck
     private function phpTests(): bool|null
     {
         $folders = array_values($this->package->testFolders());
+
         $files = array_filter(
             $this->files,
             static fn (string $file): bool => self::liesIn($file, $folders) && str_ends_with($file, 'Test.php'),
@@ -356,10 +390,15 @@ final class ExtensionCheck
      *
      * @param  list<string>  $command
      * @param  list<string>  $files
+     * @return bool|null
      */
     private function onFiles(array $command, array $files): bool|null
     {
-        return $files === [] ? null : $this->process([...$command, ...$files]);
+        if ($files === []) {
+            return null;
+        }
+
+        return $this->process([...$command, ...$files]);
     }
 
     /**
@@ -367,6 +406,7 @@ final class ExtensionCheck
      *
      * @param  list<string>  $command
      * @param  array<string, string|false>  $environment
+     * @return bool
      */
     private function process(array $command, array $environment = []): bool
     {
@@ -375,7 +415,9 @@ final class ExtensionCheck
             'APP_ENV' => 'testing',
             ...$this->package->environment(),
         ]);
+
         $process->setTimeout(null);
+
         $process->run(static function (string $stream, string $output): void {
             fwrite($stream === Process::ERR ? STDERR : STDOUT, $output);
         });

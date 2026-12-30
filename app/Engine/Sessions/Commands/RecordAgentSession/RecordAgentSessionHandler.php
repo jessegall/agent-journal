@@ -20,8 +20,12 @@ final readonly class RecordAgentSessionHandler extends CommandHandler
      * Records the agent's session on the driver with the id the provider gave it, the image its open run ran on and the
      * account it ran on.
      */
-    public function handle(RecordAgentSessionCommand $command, Actor $agent, DriverRun $run, Account $account): AgentSession
-    {
+    public function handle(
+        RecordAgentSessionCommand $command,
+        Actor $agent,
+        DriverRun $run,
+        Account $account,
+    ): AgentSession {
         $data = new RecordAgentSessionData(
             $command->driver,
             $command->providerSessionId,

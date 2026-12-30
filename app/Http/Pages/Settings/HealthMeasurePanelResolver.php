@@ -91,10 +91,10 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
 
         return Option::when(
             $isLowPriority && $this->docker->canResizeDocker() && $isRestarting->isEmpty(),
-            fn (): DockerRestartData => new DockerRestartData(
-                ReaderActionAddress::withoutRecord(RestartDockerCommand::class),
-                $this->docker->projects(),
-            ),
+            fn (): DockerRestartData => DockerRestartData::from([
+                'href' => ReaderActionAddress::withoutRecord(RestartDockerCommand::class),
+                'projects' => $this->docker->projects(),
+            ]),
         );
     }
 
@@ -150,7 +150,9 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
 
         $led = $open->ledAmong($states);
 
-        return array_values(array_filter($led, static fn (MeasureState $state): bool => $state->measure()->isNot($second)));
+        return array_values(
+            array_filter($led, static fn (MeasureState $state): bool => $state->measure()->isNot($second)),
+        );
     }
 
     /**

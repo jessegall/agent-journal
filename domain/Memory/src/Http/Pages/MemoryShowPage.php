@@ -25,9 +25,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One memory beside the list. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/memories/{memory}', 'memories.show')]
 #[PageRequest(MemoryShowRequest::class)]
 #[Policy(Memory::class, Authorize::Read)]
+#[Route('/memories/{memory}', 'memories.show')]
 final class MemoryShowPage extends MemoryPageLayout
 {
     use HasRecordReader;

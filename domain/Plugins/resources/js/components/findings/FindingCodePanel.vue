@@ -43,14 +43,19 @@ const path = computed(() => splitPath(props.open.path));
 const isPicked = computed(() => props.selection.isPicked(props.open.path, props.open.id));
 const text = computed(() => (props.code?.path === props.open.path ? props.code.text : null));
 
-const keys = computed(() => [
-    { key: "J", does: translate("plugins.frontend.findings.next") },
-    { key: "K", does: translate("plugins.frontend.findings.previous") },
-    { key: "N", does: translate("plugins.frontend.findings.next_file") },
-    { key: "X", does: translate("plugins.frontend.findings.select") },
-    { key: "C", does: translate("plugins.frontend.findings.copy_path") },
-    ...(props.canGive ? [{ key: "G", does: translate("plugins.frontend.findings.give") }] : []),
-]);
+const keys = computed(() => {
+    const listed = [
+        { key: "J", does: translate("plugins.frontend.findings.next") },
+        { key: "K", does: translate("plugins.frontend.findings.previous") },
+        { key: "N", does: translate("plugins.frontend.findings.next_file") },
+        { key: "X", does: translate("plugins.frontend.findings.select") },
+        { key: "C", does: translate("plugins.frontend.findings.copy_path") },
+    ];
+
+    if (props.canGive) listed.push({ key: "G", does: translate("plugins.frontend.findings.give") });
+
+    return listed;
+});
 </script>
 
 <template>

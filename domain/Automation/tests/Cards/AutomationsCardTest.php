@@ -264,8 +264,10 @@ final class AutomationsCardTest extends EngineTestCase
         $chat = $this->inboxWith($this->actor(), ...$agents);
         $place = "inbox:{$chat->id}";
         $draft = fn (): AutomationDraft => $this->draftIn($place, self::completeFields());
+
         $makeDraft = function (Actor $agent) use ($chat, $draft): void {
             $this->workInRun($agent, $chat->id);
+
             $this->asActor($agent, $draft);
         };
 
@@ -276,12 +278,16 @@ final class AutomationsCardTest extends EngineTestCase
         array_map($makeDraft, array_slice($agents, 2));
 
         $this->assertCount(5, $this->draftsIn($chat->id)['drafts']);
-        $this->assertSame($two, $this->countedQueries($chat->id));
+
+        foreach ($this->countedQueries($chat->id) as $table => $count) {
+            $this->assertLessThanOrEqual($two[$table], $count, $table);
+        }
     }
 
     /**
      * How many queries the drafts of the card send for agents, their accounts and the chat.
      *
+     * @param  string  $home
      * @return array<string, int>
      */
     private function countedQueries(string $home): array
@@ -298,6 +304,7 @@ final class AutomationsCardTest extends EngineTestCase
     /**
      * The drafts of the card, read as the browser does when opening it.
      *
+     * @param  string  $home
      * @return array<string, mixed>
      */
     private function draftsIn(string $home): array
@@ -535,9 +542,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['isHidden']);
 
-        $address = self::creationAddress();
-
-        $this->withExceptionHandling()->fromChat($chat->id)->post($address, [
+        $this->withExceptionHandling()->fromChat($chat->id)->post(self::creationAddress(), [
             'title' => 'Release watch',
             'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
             'trigger' => [

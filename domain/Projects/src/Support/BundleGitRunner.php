@@ -218,11 +218,9 @@ final readonly class BundleGitRunner
         $file = $this->bundles->pathOf($work);
         $output = $this->bundles->pathOf($staged);
 
-        if (! $result->hasExitedWith(0) || ! self::isCommit($commit) || ! $this->files->isFile($file)) {
-            return new None();
-        }
+        $isPacked = $result->hasExitedWith(0) && self::isCommit($commit) && $this->files->isFile($file);
 
-        if (! $this->files->move($file, $output)) {
+        if (! $isPacked || ! $this->files->move($file, $output)) {
             return new None();
         }
 

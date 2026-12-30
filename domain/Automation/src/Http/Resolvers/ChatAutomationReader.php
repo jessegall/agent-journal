@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\EveryById;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -39,7 +38,7 @@ use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\TriggerRegistry;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ComposerInsertion;
+use Domain\Chat\Support\InsertedTextNames;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -63,10 +62,10 @@ final readonly class ChatAutomationReader
         private CheckDisplay $checks,
         private ReachReviewReader $reviews,
         private PlaceAccessRegistry $access,
-        private Journal $journal,
         private InboxesApi $inboxes,
         private ActorNameReader $names,
         private CurrentActor $current,
+        private InsertedTextNames $insertedTexts,
     ) {}
 
     /**
@@ -95,7 +94,7 @@ final readonly class ChatAutomationReader
             reviews: $this->reviews->reviewsFor($viewer, self::idsOf($automations)),
             checks: $this->checks->displaysOf($viewer, self::idsOf($automations->filter(self::isCheck(...)))),
             destinationIds: $destinationIds,
-            insertedTextNames: $this->insertedTextNames(),
+            insertedTextNames: $this->insertedTexts->all(),
             integrations: $this->standingsFor($place, $automations),
         );
 
@@ -334,18 +333,6 @@ final readonly class ChatAutomationReader
             'label' => $inbox->label,
             'place' => RecordReference::to(Inbox::class, $inbox->id)->toText(),
         ]);
-    }
-
-    /**
-     * What each text a button of the message field puts in a text is shown as to the viewer, by that text.
-     *
-     * @return array<string, string>
-     */
-    private function insertedTextNames(): array
-    {
-        $insertions = $this->journal->extensions()->implementing(ComposerInsertion::class)->make();
-
-        return array_merge(...array_map(static fn (ComposerInsertion $one): array => $one->names(), $insertions));
     }
 
     /**

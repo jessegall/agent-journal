@@ -277,7 +277,9 @@ final class AgentPublication extends RootModel
      */
     public function snapshotInUse(): Option
     {
-        return $this->versionInUse()->map(fn (PublicationVersion $version): PublicationSnapshot => new PublicationSnapshot(
+        return $this->versionInUse()->map(fn (
+            PublicationVersion $version,
+        ): PublicationSnapshot => new PublicationSnapshot(
             $this->actor_id,
             $version->digest,
             self::filesOf($version),

@@ -37,8 +37,13 @@ final class RunFromScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->folder}/project/.docker/web");
         File::ensureDirectoryExists("{$this->folder}/project/scripts/lib");
 
-        foreach (['.docker/dev/run-from.sh', 'scripts/lib/development-release.sh', 'scripts/lib/settings.sh',
-            'scripts/lib/random.sh', 'scripts/lib/artifact-viewer.sh'] as $script) {
+        foreach ([
+            '.docker/dev/run-from.sh',
+            'scripts/lib/development-release.sh',
+            'scripts/lib/settings.sh',
+            'scripts/lib/random.sh',
+            'scripts/lib/artifact-viewer.sh',
+        ] as $script) {
             File::copy(base_path($script), "{$this->folder}/project/{$script}");
         }
 
@@ -48,6 +53,7 @@ final class RunFromScriptTest extends EngineTestCase
         File::put("{$this->folder}/project/.env", "APP_NAME=Journal\nAPP_KEY=secret\n");
         File::put("{$this->folder}/project/.installed-commit", "aaaa\n");
         File::put("{$this->folder}/bin/docker", "#!/bin/sh\nprintf '%s\\n' \"\$*\" >> '{$this->folder}/docker-calls'\n");
+
         File::chmod("{$this->folder}/bin/docker", 0755);
 
         $commit = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '-m', 'first'];
@@ -78,10 +84,12 @@ final class RunFromScriptTest extends EngineTestCase
         $this->assertFileExists("{$checkout}/.docker/dev/run-from.sh");
         $this->assertFileExists("{$checkout}/vendor/autoload.php");
         $this->assertFileExists("{$releases}/.web/Caddyfile");
+
         $this->assertSame(
             basename($checkout)."\n",
             File::get("{$this->folder}/project/storage/installation/reports/development-current"),
         );
+
         $this->assertSame('/app/storage/installation/development/.env', readlink("{$checkout}/.env"));
 
         $this->assertSame(
@@ -99,13 +107,16 @@ final class RunFromScriptTest extends EngineTestCase
             ['compose rm --stop --force vite', 'compose up --detach --remove-orphans'],
             array_slice($calls, 1),
         );
+
         $this->assertFileDoesNotExist("{$checkout}/public/hot");
     }
 
     public function test_a_journal_that_answers_from_a_checkout_keeps_its_server_and_only_its_updater_starts_again(): void
     {
         $this->runFrom('checkout')->throw();
+
         File::delete("{$this->folder}/docker-calls");
+
         File::append("{$this->folder}/bin/docker", "case \"\$*\" in *'ps --quiet'*) echo 0a1b ;; esac\n");
 
         $this->runFrom('checkout')->throw();

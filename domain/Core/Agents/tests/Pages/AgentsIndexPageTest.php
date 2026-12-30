@@ -83,6 +83,7 @@ final class AgentsIndexPageTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
 
         $events = $this->liveEventsOf(route('agents.index'), 'results');
+
         $runsOf = static fn (AgentResource $agent): string => LiveGroup::listenedNameAt(
             DriverRunShownEvent::class,
             RecordReference::toActor($agent->actorId),
@@ -142,6 +143,7 @@ final class AgentsIndexPageTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('token');
 
         $this->dispatch(new CreateDriverRunCommand($working->actorId(), '7', $tokenHash, AppServerDriver::class));
+
         $this->asActor($idle, fn () => $this->dispatch(new RecordActorPresenceCommand($idle->actorId())));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
@@ -236,6 +238,7 @@ final class AgentsIndexPageTest extends EngineTestCase
     /**
      * Opens a run of the agent that has no turn running.
      *
+     * @param  AgentResource  $agent
      * @param  class-string<Driver>  $driver
      */
     private function openRunOutsideATurn(AgentResource $agent, string $driver): void

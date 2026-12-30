@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Enums\ContainerPurpose;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -22,6 +23,7 @@ use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\DisposableAgents\PromptAnswer;
 use App\Engine\Drivers\DisposableAgents\Reply;
 use App\Engine\Drivers\Enums\PromptFailure;
+use App\Engine\Drivers\Exceptions\DisposableAgentRefused;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
@@ -95,15 +97,19 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * {@inheritDoc}
      */
     #[Override]
-    public function ask(string $prompt, string $reply, Option $requestKey = new None()): Option
-    {
+    public function ask(
+        string $prompt,
+        string $reply,
+        Option $requestKey = new None(),
+        Option $userId = new None(),
+    ): Option {
         $key = $requestKey->getOrCall(static fn (): string => (string) Str::ulid());
 
         if ($this->attempts->mayBeAnswered($key)) {
             return new None();
         }
 
-        return $this->firstReply($key, $prompt, $reply);
+        return $this->firstReply($key, $prompt, $reply, $userId);
     }
 
     /**
@@ -115,14 +121,15 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  string  $key
      * @param  string  $prompt
      * @param  class-string<TReply>  $reply
+     * @param  Option<string>  $userId
      * @return Option<TReply>
      */
-    private function firstReply(string $key, string $prompt, string $reply): Option
+    private function firstReply(string $key, string $prompt, string $reply, Option $userId): Option
     {
         $lastStart = CarbonImmutable::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
         $triedIds = $this->attempts->triedAccountIds($key);
 
-        foreach ($this->accountsExcept($triedIds) as $index => $account) {
+        foreach ($this->accountsExcept($triedIds, $userId) as $index => $account) {
             if (CarbonImmutable::now()->isAfter($lastStart)) {
                 break;
             }
@@ -146,24 +153,60 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     }
 
     /**
-     * The accounts with a login and something left of their limits, the one of the setting first and the others newest
-     * first, without those tried before.
+     * The accounts to try for the user, without those tried before.
      *
      * @param  list<string>  $triedIds
+     * @param  Option<string>  $userId
+     * @return Collection<int, Account>
+     *
+     * @throws DisposableAgentRefused when no account that may be used can answer
+     */
+    private function accountsExcept(array $triedIds, Option $userId): Collection
+    {
+        $accounts = $this->answeringAccounts($userId);
+
+        if ($accounts->isEmpty()) {
+            throw DisposableAgentRefused::noAccount();
+        }
+
+        return $accounts
+            ->reject(static fn (Account $account): bool => in_array($account->id, $triedIds, true))
+            ->take(max(0, self::ACCOUNTS_LIMIT - count($triedIds)))
+            ->values();
+    }
+
+    /**
+     * The accounts with a login and something left of their limits that may be used for the user: the one of the setting
+     * first, then the user's own, and the others newest first.
+     *
+     * @param  Option<string>  $userId
      * @return Collection<int, Account>
      */
-    private function accountsExcept(array $triedIds): Collection
+    private function answeringAccounts(Option $userId): Collection
     {
         $preferredId = $this->settings->accountId();
 
-        return Account::query()->held()->allowedForAllUsers()->newestFirst()->get()
-            ->reject(static fn (Account $account): bool => in_array($account->id, $triedIds, true))
+        return self::accountsFor($userId)->newestFirst()->get()
             ->reject(static fn (Account $account): bool => $account->isUsedUp())
             ->filter(fn (Account $account): bool => $this->drivers->disposableFor($account->provider)->isDefined())
             ->filter(fn (Account $account): bool => $this->logins->hasLogin($account->id, $account->provider))
-            ->sortByDesc(static fn (Account $account): bool => $account->id === $preferredId)
-            ->take(max(0, self::ACCOUNTS_LIMIT - count($triedIds)))
-            ->values();
+            ->sortByDesc(static fn (Account $account): array => [
+                $account->id === $preferredId,
+                $userId->isSameAs(new Some($account->owner_actor_id)),
+            ]);
+    }
+
+    /**
+     * The logins the journal holds that the user may use; without a user, those every user may use.
+     *
+     * @param  Option<string>  $userId
+     * @return ModelQuery<Account>
+     */
+    private static function accountsFor(Option $userId): ModelQuery
+    {
+        return $userId
+            ->map(static fn (string $id): ModelQuery => Account::query()->readyFor($id))
+            ->getOrCall(static fn (): ModelQuery => Account::query()->held()->allowedForAllUsers());
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
@@ -28,6 +29,15 @@ final readonly class QuestionCard extends RecordCard
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function idsSeenBy(array $recordIds, Actor $viewer): array
+    {
+        return Question::query()->visibleTo($viewer)->whereKey($recordIds)->textsOf('id');
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * The names of those who answered are read at once for all the questions.
      */
@@ -35,9 +45,11 @@ final readonly class QuestionCard extends RecordCard
     protected function recordsOf(array $recordIds): iterable
     {
         $questions = Question::query()->findMany($recordIds);
+
         $answerers = $questions->flatMap(
             static fn (Question $question): array => [...$question->answered_by_actor_id],
         );
+
         $names = $this->names->namesOrGone($answerers->unique()->values()->all());
 
         foreach ($questions as $question) {

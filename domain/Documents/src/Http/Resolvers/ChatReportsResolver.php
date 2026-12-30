@@ -59,7 +59,10 @@ final readonly class ChatReportsResolver implements PageResolver
             ->select('id')
             ->get();
 
-        return $this->lists->listOf($reports->map(PanelListEntry::ofUngroupedRecord(...))->values()->all(), $this->itemsOf(...));
+        return $this->lists->listOf(
+            $reports->map(PanelListEntry::ofUngroupedRecord(...))->values()->all(),
+            $this->itemsOf(...),
+        );
     }
 
     /**

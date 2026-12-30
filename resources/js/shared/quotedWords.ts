@@ -1,4 +1,5 @@
-/** Words of a text, with what stands around them to tell them from the same words elsewhere in it. */
+import { sharedLength } from "./sharedLength";
+/** Words of a text, with what stands around them to set them apart from the same words elsewhere in it. */
 export type QuotedWords = {
     words: string;
     before: string;
@@ -89,7 +90,7 @@ export function findQuote(text: string, quoted: QuotedWords): WordsPlace | null 
 
     if (starts.length === 0) return null;
 
-    const agreements = starts.map((start) => agreementAt(text, start, start + words.length, quoted));
+    const agreements = starts.map((start) => agreementAt(text, { start, end: start + words.length }, quoted));
     const best = Math.max(...agreements);
     const candidates = starts.filter((_, index) => agreements[index] === best);
     const start = nearestTo(quoted.start ?? 0, candidates);
@@ -113,20 +114,14 @@ function startsOf(text: string, words: string): number[] {
 }
 
 /** How many characters before and after the place are as they were around the quoted words. */
-function agreementAt(text: string, start: number, end: number, quoted: QuotedWords): number {
+function agreementAt(text: string, { start, end }: WordsPlace, quoted: QuotedWords): number {
     // What is stored has lost the white space at its ends, so neither side counts it.
     const before = [...text.slice(Math.max(0, start - AROUND_LENGTH), start).trimEnd()].reverse();
     const after = [...text.slice(end, end + AROUND_LENGTH).trimStart()];
 
-    return (
-        sharedStart(before, [...quoted.before.trimEnd()].reverse()) + sharedStart(after, [...quoted.after.trimStart()])
-    );
-}
+    const sharedBefore = sharedLength(before, [...quoted.before.trimEnd()].reverse());
 
-function sharedStart(one: string[], other: string[]): number {
-    const difference = one.findIndex((letter, index) => letter !== other[index]);
-
-    return difference === -1 ? one.length : difference;
+    return sharedBefore + sharedLength(after, [...quoted.after.trimStart()]);
 }
 
 function nearestTo(place: number, starts: number[]): number {

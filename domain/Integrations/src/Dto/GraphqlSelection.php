@@ -46,4 +46,12 @@ final class GraphqlSelection extends JournalDto
     {
         return $this->name === self::OF_TYPE;
     }
+
+    /**
+     * The value given to the argument; null when the field is given none.
+     */
+    public function argument(string $name): mixed
+    {
+        return $this->arguments[$name] ?? null;
+    }
 }

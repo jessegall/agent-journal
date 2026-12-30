@@ -48,6 +48,9 @@ final class AgentChangeData extends JournalData
      */
     public function explainedBy(Option $label, Option $action): self
     {
-        return clone ($this, ['label' => $label, 'action' => $action]);
+        return clone ($this, [
+            'label' => $label,
+            'action' => $action,
+        ]);
     }
 }

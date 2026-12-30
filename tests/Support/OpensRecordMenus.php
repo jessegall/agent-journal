@@ -53,6 +53,7 @@ trait OpensRecordMenus
     private function menuAt(string $mark): array
     {
         $menu = [];
+
         $asked = http_build_query([
             'menuTarget' => $mark,
             'menuOpening' => 'first',
@@ -63,6 +64,7 @@ trait OpensRecordMenus
             static function (AssertableInertia $page) use (&$menu): void {
                 $page->reloadOnly('menuReply', static function (AssertableInertia $reload) use (&$menu): void {
                     $menu = $reload->toArray()['props']['menuReply']['menu'];
+
                     $reload->etc();
                 });
             },

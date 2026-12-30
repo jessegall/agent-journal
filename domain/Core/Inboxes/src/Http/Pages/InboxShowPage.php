@@ -35,9 +35,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One inbox beside the list: the inbox and its messages, newest first. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/inboxes/{inbox}', 'inboxes.show')]
 #[PageRequest(InboxShowRequest::class)]
 #[Policy(Inbox::class, Authorize::Read)]
+#[Route('/inboxes/{inbox}', 'inboxes.show')]
 final class InboxShowPage extends InboxesPageLayout
 {
     use HasRecordReader;

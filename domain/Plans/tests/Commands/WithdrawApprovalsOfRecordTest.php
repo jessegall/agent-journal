@@ -18,6 +18,7 @@ final class WithdrawApprovalsOfRecordTest extends EngineTestCase
     public function test_every_yes_about_the_record_is_taken_back(): void
     {
         $subject = $this->record();
+
         $this->yesTo($subject);
 
         $this->dispatch(new WithdrawApprovalsOfRecordCommand($subject));

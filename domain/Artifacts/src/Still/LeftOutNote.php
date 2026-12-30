@@ -14,4 +14,15 @@ final readonly class LeftOutNote
      * @param  list<string>  $names
      */
     public function __construct(public LeftOutReason $reason, public array $names = []) {}
+
+    /**
+     * The note as a made screen keeps it.
+     *
+     * @param  array{reason: string, names?: list<string>}  $note
+     * @return self
+     */
+    public static function stored(array $note): self
+    {
+        return new self(LeftOutReason::from($note['reason']), $note['names'] ?? []);
+    }
 }

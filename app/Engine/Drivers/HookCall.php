@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Attributes\ToolUse;
@@ -166,6 +167,7 @@ final readonly class HookCall
      */
     public function __construct(
         public string $event,
+        #[RawData('the hook of a driver as it came in')]
         public array $payload,
         public ToolType $toolType,
         public array $targetFiles = [],
@@ -404,14 +406,27 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the call is of a tool of the journal that was given the value, such as the id of the message it opens.
+     * Whether the call is of a tool of the journal that was given the value, such as the id of the message it opens:
+     * alone, with its type before it, as in task:01J..., or in a list.
      */
     public function isJournalToolWith(string $value): bool
     {
         return Option::fromArraysValue($this->payload, 'tool_input')
             ->filter(fn (): bool => $this->toolType->is(ToolType::Journal))
-            ->filter(static fn (mixed $input): bool => is_array($input) && in_array($value, $input, true))
+            ->filter(is_array(...))
+            ->filter(self::isAnyGiven(?, $value))
             ->isDefined();
+    }
+
+    /**
+     * Whether the call is of a tool of the journal whose field of that name holds the value and nothing else.
+     */
+    public function isGivenAs(string $field, string $value): bool
+    {
+        $isValue = static fn (mixed $given): bool => $given === $value;
+
+        return $this->toolType->is(ToolType::Journal)
+            && Option::fromArraysValue($this->toolInput(), $field)->filter($isValue)->isDefined();
     }
 
     /**
@@ -556,6 +571,24 @@ final readonly class HookCall
     }
 
     /**
+     * The input the driver gave the tool; empty when it gave none.
+     *
+     * @return array<string, mixed>
+     */
+    public function toolInput(): array
+    {
+        return (array) ($this->payload['tool_input'] ?? []);
+    }
+
+    /**
+     * The name the driver reported the hook under, else the one it came in as.
+     */
+    public function reportedEvent(): string
+    {
+        return $this->payload['hook_event_name'] ?? $this->event;
+    }
+
+    /**
      * The folder the driver works in, as its hook reports it; none when it reports none.
      *
      * @return Option<string>
@@ -588,6 +621,31 @@ final readonly class HookCall
             ->filter(fn (mixed $input): bool => $this->toolType->is(ToolType::Journal) && is_array($input))
             ->flatMap(Option::fromArraysValue(?, 'command'))
             ->filter(is_string(...));
+    }
+
+    /**
+     * The shell line the call asks to run, by the program's own shell or as a process; none for any other call.
+     *
+     * @return Option<string>
+     */
+    public function requestedLine(): Option
+    {
+        foreach ($this->shellCommand() as $line) {
+            return new Some($line);
+        }
+
+        return Option::fromArraysValue($this->payload, 'tool_input')
+            ->filter(is_array(...))
+            ->flatMap(Option::fromArraysValue(?, 'command'))
+            ->filter(is_string(...));
+    }
+
+    /**
+     * The words of the prompt as a text; empty for a call without one.
+     */
+    public function promptWords(): string
+    {
+        return (string) $this->promptText();
     }
 
     /**
@@ -744,9 +802,7 @@ final readonly class HookCall
         $tokens = Option::fromValue($this->payload[self::CONTEXT_TOKENS] ?? null)->filter(is_int(...));
         $percent = $this->reportedPercent()->filter(static fn (int $reported): bool => $reported > 0);
 
-        $workedOut = $percent->flatMap(static fn (int $reported): Option => $tokens->map(
-            static fn (int $held): int => intdiv($held * 100, $reported),
-        ));
+        $workedOut = $percent->flatMap(self::windowFrom(?, $tokens));
 
         return $this->reportedWindow()->orElse($workedOut);
     }
@@ -979,5 +1035,49 @@ final readonly class HookCall
         }
 
         return [];
+    }
+
+    /**
+     * Whether the input holds the value, alone or in one of its lists.
+     *
+     * @param  array<array-key, mixed>  $input
+     * @param  string  $value
+     * @return bool
+     */
+    private static function isAnyGiven(array $input, string $value): bool
+    {
+        return array_any($input, self::isGivenOrListed(?, $value));
+    }
+
+    /**
+     * Whether what was given is the value, or a list that holds it.
+     */
+    private static function isGivenOrListed(mixed $given, string $value): bool
+    {
+        if (is_array($given)) {
+            return array_any($given, self::isValue(?, $value));
+        }
+
+        return self::isValue($given, $value);
+    }
+
+    /**
+     * Whether what was given is the value, alone or with its type before it.
+     */
+    private static function isValue(mixed $given, string $value): bool
+    {
+        return is_string($given) && ($given === $value || str_ends_with($given, ":{$value}"));
+    }
+
+    /**
+     * The size of the window the percentage and the tokens held give.
+     *
+     * @param  int  $reported
+     * @param  Option<int>  $tokens
+     * @return Option<int>
+     */
+    private static function windowFrom(int $reported, Option $tokens = new None()): Option
+    {
+        return $tokens->map(static fn (int $held): int => intdiv($held * 100, $reported));
     }
 }

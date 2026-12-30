@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Takes a notice to where its agent runs.
@@ -22,7 +20,7 @@ final readonly class NoticeHandover
 {
     public function __construct(
         private AgentRunnerResolver $runners,
-        private CommandBus $commands,
+        private Dispatcher $events,
         private DriverRunStore $runs,
     ) {}
 
@@ -38,9 +36,7 @@ final readonly class NoticeHandover
         }
 
         if ($this->isStopped($notice)) {
-            $data = HoldAgentNoticeData::ofNotice($notice);
-
-            $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
+            $this->events->dispatch(AgentWorkArrived::ofNotice($notice));
 
             return true;
         }
@@ -54,6 +50,8 @@ final readonly class NoticeHandover
     private function deliver(TextNotice $notice): bool
     {
         foreach ($this->runners->claimingRunnerOf($notice->agentActorId) as $claimingRunner) {
+            $this->events->dispatch(AgentWorkArrived::ofNotice($notice));
+
             $claimingRunner->deliver($notice);
 
             return true;
@@ -67,7 +65,7 @@ final readonly class NoticeHandover
      */
     private function isStopped(TextNotice $notice): bool
     {
-        $filters = DriverRunFilters::byActors($notice->agentActorId)->forSubjects(InboxSubject::of($notice->inboxId));
+        $filters = InboxSubject::runsOf($notice->agentActorId, $notice->inboxId);
 
         return $this->runs->findFirst($filters)
             ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)

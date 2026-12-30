@@ -78,7 +78,7 @@ final readonly class SearchHitReader
 
         return ChatSearchHitData::from([
             'title' => Str::limit($title, self::TITLE_LIMIT, '…'),
-            'href' => $href->isDefined() ? $href : $result->record->flatMap($this->addressOf(...)),
+            'href' => $this->hrefOf($href, $result),
             'record' => $result->record,
             'line' => self::lineOf($result, $title, $words, $texts),
             'messageCount' => $result->messages,
@@ -187,5 +187,21 @@ final readonly class SearchHitReader
     {
         return RecordReference::findInText($record)->flatMap($this->addresses->openActionOf(...))
             ->flatMap(static fn (PageActionData $action): Option => $action->href);
+    }
+
+    /**
+     * Where the result is read.
+     *
+     * @param  Option<string>  $href
+     * @param  SearchToolHit  $result
+     * @return Option<string>
+     */
+    private function hrefOf(Option $href, SearchToolHit $result): Option
+    {
+        if ($href->isDefined()) {
+            return $href;
+        }
+
+        return $result->record->flatMap($this->addressOf(...));
     }
 }

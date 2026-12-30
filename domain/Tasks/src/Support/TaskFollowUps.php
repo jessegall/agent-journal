@@ -58,15 +58,39 @@ final class TaskFollowUps
     public function jobs(): Generator
     {
         foreach ($this->withdrawnIds as $holderId => $taskIds) {
-            yield count($taskIds) === 1
-                ? new WithdrawTaskNotice($taskIds[0], $holderId)
-                : new WithdrawTaskNotices($holderId, $taskIds);
+            yield $this->withdrawalNotice($taskIds, $holderId);
         }
 
         if ($this->handedIds !== []) {
-            yield count($this->handedIds) === 1
-                ? new TellWorkerOfComments($this->handedIds[0])
-                : new TellWorkersOfComments($this->handedIds);
+            yield $this->commentNotice();
         }
+    }
+
+    /**
+     * The notice of the comments on the tasks.
+     */
+    private function commentNotice(): TellWorkerOfComments|TellWorkersOfComments
+    {
+        if (count($this->handedIds) === 1) {
+            return new TellWorkerOfComments($this->handedIds[0]);
+        }
+
+        return new TellWorkersOfComments($this->handedIds);
+    }
+
+    /**
+     * The notice of the cancelled tasks.
+     *
+     * @param  list<string>  $taskIds
+     * @param  string  $holderId
+     * @return WithdrawTaskNotice|WithdrawTaskNotices
+     */
+    private function withdrawalNotice(array $taskIds, string $holderId): WithdrawTaskNotice|WithdrawTaskNotices
+    {
+        if (count($taskIds) === 1) {
+            return new WithdrawTaskNotice($taskIds[0], $holderId);
+        }
+
+        return new WithdrawTaskNotices($holderId, $taskIds);
     }
 }

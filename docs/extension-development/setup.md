@@ -53,9 +53,24 @@ key, or with a key that is taken, is refused. That also means one setup to a pac
 **`src/Http/Pages/Setup/BoxSetupPage.php`**
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Http\Pages\Setup;
+
+use App\Http\Layouts\Setups\ExtensionSetupStepPageLayout;
+use App\Http\Middleware\OwnerGuard;
+use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\PageRequest;
+use App\Http\Screens\Attributes\Route;
+use Domain\BoxLabels\Http\Requests\BoxSetupRequest;
+use Override;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
 #[TypeScript]
 #[PageRequest(BoxSetupRequest::class)]
-#[Route('/box-labels/setup/box', 'box-labels.setup.box', ['auth', OwnerGuard::class, RecordSetupStep::class])]
+#[Route('/setup/box-labels/box', 'box-labels.setup.box', ['auth', OwnerGuard::class, RecordSetupStep::class])]
 final class BoxSetupPage extends ExtensionSetupStepPageLayout
 {
     #[Override]
@@ -78,12 +93,33 @@ final class BoxSetupPage extends ExtensionSetupStepPageLayout
 }
 ```
 
+**`src/Http/Requests/BoxSetupRequest.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Http\Requests;
+
+use App\Http\Requests\Setup\SetupStepRequest;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The request of the first step.
+ */
+#[Scoped]
+final class BoxSetupRequest extends SetupStepRequest {}
+```
+
+`box-labels.setup.printer`, the second stage, is a page and a request of the same make, with `printer` for `box`.
+
+- **The address begins with `/setup/`.** The rule for requests asks a page under `/box-labels` for one of that family.
 - `ExtensionSetupStepPageLayout` stands in `App\Http\Layouts\Setups`. It draws the step inside the journal, with the
   count of steps, **Later**, **Back** and **Next** or **Done**. You give the heading and the line.
 - `RecordSetupStep` notes how far the user came. Leave it out, and the journal does not know the setup was begun.
 - `OwnerGuard` keeps the step for owners, who install extensions.
-- **Each step has a request of its own**, which extends `App\Http\Requests\Setup\SetupStepRequest` and is marked
-  `#[Scoped]`.
+- **Each step has a request of its own**, as above.
 - **The component must not be in the folder `setups`.** Pages there are drawn without the frame of the journal.
 
 **`resources/js/pages/box-labels/Setup.vue`**
@@ -92,6 +128,8 @@ final class BoxSetupPage extends ExtensionSetupStepPageLayout
 <script setup lang="ts">
 import ExtensionSetupStepPageLayout from "@layouts/ExtensionSetupStepPageLayout.vue";
 import type { ExtensionSetupFrameData, SetupHeaderData, SetupStepLayoutData } from "@generated/types/core";
+
+// ----------[ Setup ]----------
 
 defineProps<{
     header: SetupHeaderData;

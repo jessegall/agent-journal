@@ -21,14 +21,6 @@ final readonly class AccountLabels implements ResultFormat
     #[Override]
     public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): Collection
     {
-        $filters->assertBounded();
-        $filters->assertLoadsNothing();
-
-        $accounts = $filters->applyTo($query);
-
-        /**
-         * @var Collection<string, string>
-         */
-        return $accounts->valuesByKey('label');
+        return new Collection($filters->textsByIdOf($query, 'label'));
     }
 }

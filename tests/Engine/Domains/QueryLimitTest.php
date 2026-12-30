@@ -25,11 +25,11 @@ final class QueryLimitTest extends EngineTestCase
     {
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
-        $this->assertCount(QueryLimit::MOST_RECORDS, $this->records(QueryLimit::MOST_RECORDS));
+        $this->assertCount(QueryLimit::RECORD_LIMIT, $this->records(QueryLimit::RECORD_LIMIT));
 
         $this->expectException(TooManyRecords::class);
 
-        $this->records(QueryLimit::MOST_RECORDS + 1);
+        $this->records(QueryLimit::RECORD_LIMIT + 1);
     }
 
     public function test_a_large_result_passes_while_the_switch_is_off_and_is_logged_once(): void
@@ -38,8 +38,8 @@ final class QueryLimitTest extends EngineTestCase
 
         Log::shouldReceive('warning')->once();
 
-        $this->assertCount(QueryLimit::MOST_RECORDS + 1, $this->records(QueryLimit::MOST_RECORDS + 1));
-        $this->assertCount(QueryLimit::MOST_RECORDS + 1, $this->records(QueryLimit::MOST_RECORDS + 1));
+        $this->assertCount(QueryLimit::RECORD_LIMIT + 1, $this->records(QueryLimit::RECORD_LIMIT + 1));
+        $this->assertCount(QueryLimit::RECORD_LIMIT + 1, $this->records(QueryLimit::RECORD_LIMIT + 1));
     }
 
     #[WritesRecords('More migrations than ran here, as the journal has after some months.')]
@@ -48,20 +48,23 @@ final class QueryLimitTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
         $names = array_map(
-            static fn (int $number): array => ['migration' => "made_up_{$number}", 'batch' => 1],
-            range(1, QueryLimit::MOST_RECORDS + 1),
+            static fn (int $number): array => [
+                'migration' => "made_up_{$number}",
+                'batch' => 1,
+            ],
+            range(1, QueryLimit::RECORD_LIMIT + 1),
         );
 
         DB::table('migrations')->insert($names);
 
-        $this->assertGreaterThan(QueryLimit::MOST_RECORDS, count($this->app->make('migration.repository')->getRan()));
+        $this->assertGreaterThan(QueryLimit::RECORD_LIMIT, count($this->app->make('migration.repository')->getRan()));
     }
 
     public function test_a_query_read_in_parts_gives_every_record_and_stays_under_the_limit(): void
     {
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
-        $count = QueryLimit::MOST_RECORDS + 1;
+        $count = QueryLimit::RECORD_LIMIT + 1;
         $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->select('id');
 
         $records = HealthPoint::query()->fromSub($numbers, 'health_points')->orderBy('id')->inParts();
@@ -73,7 +76,7 @@ final class QueryLimitTest extends EngineTestCase
     {
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
-        foreach ([3, QueryLimit::MOST_RECORDS, QueryLimit::MOST_RECORDS + 1] as $count) {
+        foreach ([3, QueryLimit::RECORD_LIMIT, QueryLimit::RECORD_LIMIT + 1] as $count) {
             $numbers = DB::table(DB::raw("generate_series({$count}, 1, -1) as id"))->select('id');
             $query = HealthPoint::query()->fromSub($numbers, 'health_points');
 
@@ -90,7 +93,7 @@ final class QueryLimitTest extends EngineTestCase
     {
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
-        $count = QueryLimit::MOST_RECORDS * 2 + 1;
+        $count = QueryLimit::RECORD_LIMIT * 2 + 1;
         $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->selectRaw('id, id / 10 as place');
         $query = HealthPoint::query()->fromSub($numbers, 'health_points');
 
@@ -110,6 +113,7 @@ final class QueryLimitTest extends EngineTestCase
     /**
      * As many records as asked for, read with one query.
      *
+     * @param  int  $count
      * @return list<object>
      */
     private function records(int $count): array
@@ -123,6 +127,7 @@ final class QueryLimitTest extends EngineTestCase
     private function defaultIn(string $environment): bool
     {
         config(['app.env' => $environment]);
+
         $this->app->forgetScopedInstances();
 
         return $this->app->make(SettingDeclarationRegistry::class)->find(QueryLimit::SWITCH)->get()->default;

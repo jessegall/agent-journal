@@ -26,7 +26,7 @@ final class ShippedRunData extends JournalData
     /**
      * The fewest lines worth folding away.
      */
-    private const int FEWEST_FOLDED = 3;
+    private const int FOLDED_LINE_MINIMUM = 3;
 
     /**
      * @param  list<ShippedLineData>  $lines
@@ -83,7 +83,7 @@ final class ShippedRunData extends JournalData
      */
     private static function closed(array $runs, array $shown, array $far): array
     {
-        if (count($far) < self::FEWEST_FOLDED) {
+        if (count($far) < self::FOLDED_LINE_MINIMUM) {
             return [$runs, [...$shown, ...$far]];
         }
 

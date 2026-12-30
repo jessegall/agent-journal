@@ -129,6 +129,7 @@ final class AgentTextFeedTest extends EngineTestCase
 
         $this->assertSame(3, $sent->position);
         $this->assertSame([self::placeOf(2)], array_column($sent->replies, 'position'));
+
         $this->assertSame(
             [['<p>Second text</p>', '<p>and more</p>']],
             self::htmlOf($feed->textOf($origin)->get()),
@@ -179,6 +180,23 @@ final class AgentTextFeedTest extends EngineTestCase
         $this->assertSame(["<p>Roses<br>\nred</p>", '<p>Violets</p>'], self::blocksOf($written[1]));
         $this->assertSame(['<p>Violets <strong>blue</strong></p>', ''], self::blocksOf($written[2]));
         $this->assertSame("run();\n", $written[2]->blocks[1]->code->get()->code);
+    }
+
+    public function test_the_tag_never_shows_also_while_it_is_half_written(): void
+    {
+        $origin = $this->chatOrigin();
+        $feed = $this->feed();
+        $html = [];
+
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        foreach (['![[Imp', 'ortant]]', "\nThe disk is full. Important: no."] as $index => $words) {
+            $feed->receive($origin, self::reply(1, $index + 1, $words));
+
+            $html[] = self::htmlOf($feed->textOf($origin)->get())[0];
+        }
+
+        $this->assertSame([[], [], ['<p>The disk is full. Important: no.</p>']], $html);
     }
 
     /**

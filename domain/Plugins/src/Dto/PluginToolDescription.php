@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -33,6 +34,30 @@ final readonly class PluginToolDescription
      * The folder with the files of the project the agent named, and nothing else of it.
      */
     public const string FILES = '{files}';
+
+    /**
+     * The folder with the copy of the project the calling agent works in, to read.
+     */
+    public const string COPY = '{copy}';
+
+    /**
+     * The folder the plugin keeps in the project from one call to the next.
+     */
+    public const string DATA = '{data}';
+
+    /**
+     * The report of the newest scan of the whole project, in the plugin's folder.
+     */
+    public const string REPORT = '{report}';
+
+    /**
+     * The id of the calling agent, the ids of the agents at work in the project, and the id of the project.
+     */
+    public const string AGENT = '{agent}';
+
+    public const string AGENTS = '{agents}';
+
+    public const string PROJECT_ID = '{projectId}';
 
     /**
      * The field that says whether a check reads what changed or the whole project.
@@ -78,11 +103,27 @@ final readonly class PluginToolDescription
         public string $name,
         public string $title,
         public string $description,
+        #[RawData('a JSON schema as the plugin wrote it')]
         public array $input,
         public PluginToolRun $runs,
         public array $command,
         public Option $filesField = new None(),
     ) {}
+
+    /**
+     * The input schema as it is given out, its properties an object also when there are none.
+     *
+     * @return array<string, mixed>
+     */
+    public function inputSchema(): array
+    {
+        $properties = $this->input['properties'] ?? [];
+
+        return [
+            ...$this->input,
+            'properties' => $properties === [] ? (object) [] : $properties,
+        ];
+    }
 
     /**
      * The tool as the manifest of the plugin declares it; refused with a field the journal does not know, or a name, a
@@ -121,6 +162,14 @@ final readonly class PluginToolDescription
             $fields['command'],
             Option::fromArraysValue($fields, 'files'),
         );
+    }
+
+    /**
+     * Whether its command names the placeholder.
+     */
+    public function takes(string $placeholder): bool
+    {
+        return str_contains(implode(' ', $this->command), $placeholder);
     }
 
     /**

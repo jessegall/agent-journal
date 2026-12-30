@@ -92,6 +92,7 @@ final class LauncherScriptTest extends EngineTestCase
     public function test_claude_gets_the_instructions_of_the_project_with_only_its_own_files_filled_in(): void
     {
         $home = $this->startIn('claude');
+
         $expected = implode("\n", [
             __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.md']),
             '',
@@ -106,9 +107,10 @@ final class LauncherScriptTest extends EngineTestCase
             '',
         ]);
 
-        $instructions = (string) file_get_contents("{$home}/project/.journal/server/chats/chatone/CLAUDE.md");
+        $import = trim((string) file_get_contents("{$home}/project/.journal/server/chats/chatone/CLAUDE.md"));
 
-        $this->assertSame($expected, $instructions);
+        $this->assertStringEndsWith('/.journal/server/session-folders/chatone/CLAUDE.md', $import);
+        $this->assertSame($expected, (string) file_get_contents(substr($import, 1)));
     }
 
     /**
@@ -258,6 +260,13 @@ final class LauncherScriptTest extends EngineTestCase
         );
     }
 
+    public function test_claude_starts_without_a_memory_of_files_of_its_own(): void
+    {
+        $settings = File::json(base_path('resources/terminal-drivers/claude/claude-settings.json'));
+
+        $this->assertFalse($settings['autoMemoryEnabled']);
+    }
+
     public function test_codex_reads_the_effort_from_the_settings_of_its_chat_and_from_no_option(): void
     {
         $arguments = $this->argumentsOf('codex', '');
@@ -275,8 +284,8 @@ final class LauncherScriptTest extends EngineTestCase
      * @param  int|null  $written  the window for every model
      * @param  array<string, int>  $ofModel  what is left of the choice for one model
      */
-    #[TestWith(['600000', 600_000, []])]
     #[TestWith(['0', null, []])]
+    #[TestWith(['600000', 600_000, []])]
     #[TestWith(['', null, ['autoCompactWindow' => 900_000]])]
     public function test_claude_starts_with_the_window_chosen_for_its_agent_and_else_with_its_own(
         string $window,
@@ -620,11 +629,11 @@ final class LauncherScriptTest extends EngineTestCase
     /**
      * @param  list<string>  $words
      */
-    #[TestWith([['--chrome', 'Fix the login']])]
     #[TestWith([['--chrome', '--', '--ide']])]
+    #[TestWith([['--chrome', 'Fix the login']])]
+    #[TestWith([['--chrome', '--permission-mode', 'plan']])]
     #[TestWith([['--chrome', '--brand-new', 'Fix the login']])]
     #[TestWith([['--chrome', '--model', 'opus', '--effort=max', '--dangerously-skip-permissions']])]
-    #[TestWith([['--chrome', '--permission-mode', 'plan']])]
     public function test_only_flags_with_their_values_are_kept(array $words): void
     {
         $home = $this->startChat([['new', 'claude', $words], ['chat', 'claude', []]]);

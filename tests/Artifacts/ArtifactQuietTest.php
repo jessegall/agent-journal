@@ -28,11 +28,13 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[WalkerTest]
 final class ArtifactQuietTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use PublishesArtifacts;
     use SeedsAccounts;
     use SeedsComments;
@@ -66,6 +68,24 @@ final class ArtifactQuietTest extends EngineTestCase
 
         $this->assertContains($first->actorId(), $told);
         $this->assertContains($second->actorId(), $told);
+    }
+
+    public function test_who_may_see_a_changed_artifact_is_asked_once_for_all_users(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+
+        foreach (range(1, 3) as $ignored) {
+            $this->newActor();
+        }
+
+        $queries = $this->queriesOn('artifacts', fn (): mixed => $this->artifactOf($agent));
+        $asked = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'viewer_id'));
+        $perViewer = array_map(static fn (string $sql): int => substr_count($sql, 'viewer_id'), $asked);
+
+        $this->assertNotSame([], $perViewer);
+        $this->assertGreaterThanOrEqual(4, min($perViewer));
     }
 
     public function test_the_page_of_a_chat_names_a_docked_artifact_for_every_user(): void
@@ -136,6 +156,7 @@ final class ArtifactQuietTest extends EngineTestCase
         $this->actingAs($other);
         $this->current()->actAs($other);
         $this->forgetSharedServices();
+
         $this->assertDialog(
             route('artifacts.show', $id, false),
             DialogReferenceData::forRecord(ShareRecordDialog::class, "artifact:{$id}"),
@@ -146,9 +167,12 @@ final class ArtifactQuietTest extends EngineTestCase
     public function test_a_stranger_gets_one_answer_for_a_hidden_and_a_missing_artifact(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent)->id;
+
         $this->actor();
+
         $stranger = $this->agentActor();
         $answers = [];
 
@@ -159,6 +183,7 @@ final class ArtifactQuietTest extends EngineTestCase
                     'basedOn' => 1,
                     'files' => [],
                 ]);
+
                 $content = Closure::bind(fn (): array => $this->content(), $response, $response::class);
 
                 return implode(' ', $content());

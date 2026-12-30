@@ -15,6 +15,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Dto\RunContinuation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationRunResource;
 use Illuminate\Container\Container;
@@ -42,11 +43,11 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public int $uniqueFor = 600;
 
     /**
-     * The live turn and attempt when a state resumes the run.
+     * The live turn and attempt when a state resumes the run, none or one.
      *
-     * @var array{origin?: Option<RunOrigin>, version?: Option<int>}
+     * @var list<RunContinuation>
      */
-    private array $continuation = [];
+    private array $continuations = [];
 
     /**
      * @param  string  $runId
@@ -64,10 +65,7 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     {
         $job = new self($runId);
 
-        $job->continuation = [
-            'origin' => new Some($origin),
-            'version' => new Some($version),
-        ];
+        $job->continuations = [new RunContinuation($origin, $version)];
 
         return $job->onConnection('sync');
     }
@@ -86,8 +84,9 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public function handle(CommandBus $commands, CurrentActor $current, CauseChain $causes): void
     {
         foreach (AutomationRun::findById($this->runId) as $run) {
-            $origin = $this->continuation['origin'] ?? new None();
-            $version = $this->continuation['version'] ?? new None();
+            $continued = Option::fromValue(array_first($this->continuations));
+            $origin = $continued->map(static fn (RunContinuation $found): RunOrigin => $found->origin);
+            $version = $continued->map(static fn (RunContinuation $found): int => $found->version);
             $command = PerformAutomationRunCommand::forRun($run, $this->caller, $origin, $version);
             $actorId = $run->automation->actor_id;
 

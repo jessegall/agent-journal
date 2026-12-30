@@ -34,9 +34,11 @@ defineProps<{
             <span class="min-w-0">
                 <span class="block truncate font-medium text-text">{{ plugin.label }}</span>
                 <span class="block truncate text-small text-text-3 @max-[860px]:hidden">{{ plugin.line }}</span>
-                <span v-if="plugin.updateLabel" class="block truncate text-small text-text-3" role="status">
-                    {{ plugin.updateLabel }}
-                </span>
+                <template v-if="plugin.updateLabel">
+                    <span class="block truncate text-small text-text-3" role="status">
+                        {{ plugin.updateLabel }}
+                    </span>
+                </template>
                 <StateBadge v-bind="plugin.state" class="@min-[860px]:hidden" />
             </span>
         </Link>
@@ -47,7 +49,9 @@ defineProps<{
             <template v-if="plugin.step">
                 <SecondaryButton size="touch" :href="plugin.step.href">{{ plugin.step.label }}</SecondaryButton>
             </template>
-            <ItemMenuButton v-if="plugin.contextMenu" :mark="plugin.contextMenu.mark" :subject="plugin.label" />
+            <template v-if="plugin.contextMenu">
+                <ItemMenuButton :mark="plugin.contextMenu.mark" :subject="plugin.label" />
+            </template>
         </span>
         <Icon name="chevron" :size="14" class="text-text-4 @max-[860px]:hidden" />
     </div>

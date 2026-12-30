@@ -19,9 +19,17 @@ class AccountRequest extends RecordRequest
     #[Override]
     public function record(): Account|AccountLogin
     {
-        return once(fn (): Account => Account::query()
-            ->allowedFor((string) $this->user()?->getAuthIdentifier())
-            ->findOrFail($this->recordId()));
+        return once($this->allowedAccount(...));
+    }
+
+    /**
+     * The account of the address, when it is for the user; not found otherwise.
+     */
+    private function allowedAccount(): Account
+    {
+        $userId = (string) $this->user()?->getAuthIdentifier();
+
+        return Account::query()->allowedFor($userId)->findOrFail($this->recordId());
     }
 
     /**

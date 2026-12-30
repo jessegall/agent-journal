@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Exceptions;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use RuntimeException;
+use Throwable;
 
 final class ImageFetchFailed extends RuntimeException
 {
     /**
      * Fails for an image Docker could not get from where its name points.
+     *
+     * @param  string  $image
+     * @param  string  $error
+     * @param  Option<Throwable>  $cause
+     * @return self
      */
-    public static function of(string $image, string $error): self
+    public static function of(string $image, string $error, Option $cause = new None()): self
     {
-        return new self("Docker could not fetch the image {$image}: {$error}");
+        $message = "Docker could not fetch the image {$image}: {$error}";
+
+        return new self($message, previous: $cause->getOrElse(null));
     }
 
     /**

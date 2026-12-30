@@ -80,40 +80,41 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
         $actions = $this->actions->of(
             $extension,
             $counts,
-            $this->entryOf($extension)->isDefined(),
+            $this->list->installedAs($extension->package)->isDefined(),
             $this->actions->lastInstalledOf($extension),
         );
 
         $run = $this->runs->removalOf($extension, self::retryOf($actions));
         $isUnderWay = $run->filter(static fn (ExtensionRunData $found): bool => ! $found->isFailed)->isDefined();
-        $switch = $run->isDefined() ? new None() : $this->switches->of($extension, $this->entryOf($extension));
-        $shownActions = $isUnderWay ? new ExtensionActionsData() : $actions;
+        $entry = $this->list->installedAs($extension->package);
+        $switch = $this->switchOf($extension, $run, $entry);
+        $shownActions = $isUnderWay ? ExtensionActionsData::from() : $actions;
 
-        return new ExtensionDetailData(
-            __('core.pages.settings.extensions.version'),
-            $version->map(static fn (ExtensionVersion $found): string => $found->version),
-            __('core.pages.settings.extensions.from_owner', ['owner' => $owner]),
-            __('core.pages.settings.extensions.it_adds'),
-            $this->adds->summaryOf($facts),
-            $this->adds->addsOf($facts),
-            __('core.pages.settings.extensions.show'),
-            __('core.pages.settings.extensions.hide'),
-            $switch,
-            $shownActions,
-            $this->noticeOf($extension),
-            $switch->map(self::wordOf(...)),
-            __('core.pages.settings.extensions.data_title'),
-            ExtensionActionsReader::countsLineOf($counts),
-            $this->sizeLineOf($extension),
-            __('core.pages.settings.extensions.uninstall.name'),
-            __('core.pages.settings.extensions.uninstall.line'),
-            $this->entryOf($extension)->isDefined(),
-            $this->setupRowOf($extension, $switch),
-            $run,
-            route('settings.extensions', [], false),
-            $this->goneNoticeOf($extension),
-            __('core.pages.settings.extensions.run.copy'),
-        );
+        return ExtensionDetailData::from([
+            'versionTitle' => __('core.pages.settings.extensions.version'),
+            'version' => $version->map(static fn (ExtensionVersion $found): string => $found->version),
+            'from' => __('core.pages.settings.extensions.from_owner', ['owner' => $owner]),
+            'addsLabel' => __('core.pages.settings.extensions.it_adds'),
+            'addsSummary' => $this->adds->summaryOf($facts),
+            'adds' => $this->adds->addsOf($facts),
+            'showLabel' => __('core.pages.settings.extensions.show'),
+            'hideLabel' => __('core.pages.settings.extensions.hide'),
+            'switch' => $switch,
+            'actions' => $shownActions,
+            'notice' => $this->noticeOf($extension),
+            'switchWord' => $switch->map(self::wordOf(...)),
+            'dataTitle' => __('core.pages.settings.extensions.data_title'),
+            'dataLine' => ExtensionActionsReader::countsLineOf($counts),
+            'sizeLine' => $this->sizeLineOf($extension),
+            'uninstallName' => __('core.pages.settings.extensions.uninstall.name'),
+            'uninstallLine' => __('core.pages.settings.extensions.uninstall.line'),
+            'isInstalled' => $this->list->installedAs($extension->package)->isDefined(),
+            'setup' => $this->setupRowOf($extension, $switch),
+            'run' => $run,
+            'listHref' => route('settings.extensions', [], false),
+            'goneNotice' => $this->goneNoticeOf($extension),
+            'copyLabel' => __('core.pages.settings.extensions.run.copy'),
+        ]);
     }
 
     /**
@@ -132,13 +133,13 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
         }
 
         return $this->setups->startOf($extension)->map(static fn (string $start): ExtensionSetupRowData => (
-            new ExtensionSetupRowData(
-                __('core.pages.settings.extensions.setup.heading'),
-                __('core.pages.settings.extensions.setup.name'),
-                __('core.pages.settings.extensions.setup.line'),
-                __('core.pages.settings.extensions.setup.button'),
-                $start,
-            )
+            ExtensionSetupRowData::from([
+                'heading' => __('core.pages.settings.extensions.setup.heading'),
+                'name' => __('core.pages.settings.extensions.setup.name'),
+                'line' => __('core.pages.settings.extensions.setup.line'),
+                'buttonLabel' => __('core.pages.settings.extensions.setup.button'),
+                'href' => $start,
+            ])
         ));
     }
 
@@ -177,12 +178,11 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
      */
     private function isGone(Extension $extension): bool
     {
-        return $this->entryOf($extension)->isEmpty() && ! $extension->hasKeptData();
+        return $this->list->installedAs($extension->package)->isEmpty() && ! $extension->hasKeptData();
     }
 
     /**
-     * @param  DomainSwitchData  $switch
-     * @return string
+     * The word for whether the switch is on.
      */
     private static function wordOf(DomainSwitchData $switch): string
     {
@@ -223,7 +223,7 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
      */
     private function noticeOf(Extension $extension): Option
     {
-        $isOutside = $this->entryOf($extension)->filter(
+        $isOutside = $this->list->installedAs($extension->package)->filter(
             fn (InstalledExtension $entry): bool => $this->list->isSwitchedOff($entry->package),
         )->isDefined();
 
@@ -232,23 +232,11 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
         }
 
         // What an installed version declares is noted once the updater reaches the journal with it.
-        if ($this->entryOf($extension)->isDefined() && $extension->installedFacts()->isEmpty()) {
+        if ($this->list->installedAs($extension->package)->isDefined() && $extension->installedFacts()->isEmpty()) {
             return new Some(__('core.pages.settings.extensions.status.unsaved'));
         }
 
         return new None();
-    }
-
-    /**
-     * @param  Extension  $extension
-     * @return Option<InstalledExtension>
-     */
-    private function entryOf(Extension $extension): Option
-    {
-        return Option::fromValue(array_find(
-            $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $extension->package,
-        ));
     }
 
     /**
@@ -259,8 +247,25 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
      */
     private function runningVersionOf(Extension $extension): Option
     {
-        return $this->entryOf($extension)->flatMap(
+        return $this->list->installedAs($extension->package)->flatMap(
             static fn (InstalledExtension $entry): Option => ExtensionVersion::findById($entry->version),
         );
+    }
+
+    /**
+     * The switch of the extension, unless it is being run.
+     *
+     * @param  Extension  $extension
+     * @param  Option<mixed>  $run
+     * @param  Option<InstalledExtension>  $entry
+     * @return Option<DomainSwitchData>
+     */
+    private function switchOf(Extension $extension, Option $run = new None(), Option $entry = new None()): Option
+    {
+        if ($run->isDefined()) {
+            return new None();
+        }
+
+        return $this->switches->of($extension, $entry);
     }
 }

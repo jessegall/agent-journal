@@ -158,7 +158,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $project = $this->readyProject();
         $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
 
-        $this->fillWithReaders($checkout, QueryLimit::MOST_RECORDS);
+        $this->fillWithReaders($checkout, QueryLimit::RECORD_LIMIT);
 
         $branch = "journal/{$project->number}/{$checkout->storage_id}";
 

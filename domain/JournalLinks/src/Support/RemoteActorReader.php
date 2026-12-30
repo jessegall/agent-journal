@@ -39,6 +39,19 @@ final readonly class RemoteActorReader implements ActorOriginSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorIdsFromElsewhere(): array
+    {
+        if (! $this->links->isAnyLinked()) {
+            return [];
+        }
+
+        return RemoteMember::queryUnder(JournalLink::query())->textsOf('actor_id');
+    }
+
+    /**
      * Where the member comes from, by the id of its actor.
      *
      * @param  RemoteMember  $member
@@ -46,13 +59,13 @@ final readonly class RemoteActorReader implements ActorOriginSource
      */
     private static function originByActor(RemoteMember $member): array
     {
-        $chat = $member->root
+        $place = $member->root
             ->inbox_id
             ->map(RecordReference::to(Inbox::class, ?));
 
         $isAgent = $member->type->is(RemoteMemberType::Agent);
 
-        $origin = new ActorOrigin($member->root->journal_name, $isAgent, $chat);
+        $origin = new ActorOrigin($member->root->journal_name, $isAgent, $place);
 
         return [$member->actor_id => $origin];
     }

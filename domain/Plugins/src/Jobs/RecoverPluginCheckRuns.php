@@ -51,9 +51,7 @@ final class RecoverPluginCheckRuns implements ShouldQueue
             ->get();
 
         foreach ($lost as $run) {
-            $step = $run->isGivenUp() ? self::endOf($run) : new RunPluginCheck($run->plugin_id, $run->id);
-
-            self::send($step, $commands);
+            self::send(self::stepFor($run), $commands);
         }
 
         foreach ($queued as $run) {
@@ -98,5 +96,17 @@ final class RecoverPluginCheckRuns implements ShouldQueue
         foreach (array_diff($runIds, $keptIds) as $runId) {
             $received->forget($runId);
         }
+    }
+
+    /**
+     * The next step of a run that was lost: its end once it is given up, or else another try.
+     */
+    private static function stepFor(PluginCheckRun $run): FailPluginCheckCommand|RunPluginCheck
+    {
+        if ($run->isGivenUp()) {
+            return self::endOf($run);
+        }
+
+        return new RunPluginCheck($run->plugin_id, $run->id);
     }
 }

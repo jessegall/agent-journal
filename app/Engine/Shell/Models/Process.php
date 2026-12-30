@@ -569,7 +569,7 @@ final class Process extends RootModel implements
      */
     public function startsAtOnce(): bool
     {
-        return in_array($this->type, ProcessType::STARTING_AT_ONCE, true) || $this->is_external;
+        return $this->type->startsAtOnce() || $this->is_external;
     }
 
     /**
@@ -1008,22 +1008,22 @@ final class Process extends RootModel implements
     {
         return $this->is_external
             || $this->stopping()->hasFailed()
-            || $this->type->isOneOf(...ProcessType::STARTING_AT_ONCE);
+            || $this->type->startsAtOnce();
     }
 
     /**
      * Whether the process waits for a slot for a short one, or has one.
      *
-     * @param  list<string>  $shortSlotHolderIds  the processes that have those slots now
+     * @param  list<string>  $slotHolderIds  the processes that have those slots now
      * @return bool
      */
-    public function isInShortLane(array $shortSlotHolderIds = []): bool
+    public function isInShortLane(array $slotHolderIds = []): bool
     {
         if ($this->status->is(ProcessStatus::Queued)) {
             return $this->is_short;
         }
 
-        return in_array($this->id, $shortSlotHolderIds, true);
+        return in_array($this->id, $slotHolderIds, true);
     }
 
     /**
@@ -1424,6 +1424,9 @@ final class Process extends RootModel implements
 
     // ----------[ Internals ]----------
 
+    /**
+     * @return void
+     */
     private function startWait(): void
     {
         $this->waiting_since = now()->toIso8601String();
@@ -2091,7 +2094,7 @@ final class Process extends RootModel implements
         $query->runningInBackground()
             ->startedByTool()
             ->whereNull('stop_failed_at')
-            ->whereNotIn('type', ProcessType::STARTING_AT_ONCE)
+            ->whereNotIn('type', ProcessType::startingAtOnce())
             ->where('is_external', false);
     }
 
@@ -2291,7 +2294,7 @@ final class Process extends RootModel implements
     protected function startingAtOnce(Builder $query): void
     {
         $query->where(static fn (Builder $processes): Builder => $processes
-            ->whereIn('type', ProcessType::STARTING_AT_ONCE)
+            ->whereIn('type', ProcessType::startingAtOnce())
             ->orWhere('is_external', true));
     }
 
@@ -2409,9 +2412,7 @@ final class Process extends RootModel implements
 
         FoundByAny::keepWithin($native, 'host_run_id', $runs->toBase());
 
-        $query->where(static fn (Builder $found) => $found
-            ->where('actor_id', $actorId)
-            ->orWhere(static fn (Builder $inNative) => FoundByAny::keepWithin($inNative, 'run_id', $native->toBase())));
+        $query->where(self::ofActorOrNative(?, $actorId, $native));
     }
 
     /**
@@ -2475,5 +2476,28 @@ final class Process extends RootModel implements
     protected function withToolCall(Builder $query, string $runId, string $toolCallId): void
     {
         $query->inHostRun($runId)->where('tool_call_id', $toolCallId);
+    }
+
+    /**
+     * Narrows the processes to those of the actor and those of the native runs it hosts.
+     *
+     * @param  Builder<self>  $found
+     * @param  string  $actorId
+     * @param  Builder<DriverRun>  $native
+     */
+    private static function ofActorOrNative(Builder $found, string $actorId, Builder $native): void
+    {
+        $found->where('actor_id', $actorId)->orWhere(self::ofRuns(?, $native));
+    }
+
+    /**
+     * Narrows the processes to those of the runs.
+     *
+     * @param  Builder<self>  $inNative
+     * @param  Builder<DriverRun>  $native
+     */
+    private static function ofRuns(Builder $inNative, Builder $native): void
+    {
+        FoundByAny::keepWithin($inNative, 'run_id', $native->toBase());
     }
 }

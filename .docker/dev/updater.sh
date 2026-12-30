@@ -1,14 +1,13 @@
 #!/bin/sh
 # Keeps the reports of a development checkout, with the commit it points to as the newest version. An update migrates
-# and writes that commit to .installed-commit, which restarts the services. A checkout of its own first moves to the branch
-# of JOURNAL_PROJECT_REPOSITORY. Runs as a service of the development stack; UPDATER_ROUND=once runs one round.
+# and writes that commit to .installed-commit, which restarts the services. A checkout of its own requests a release.
+# Runs as a service of the development stack; UPDATER_ROUND=once runs one round.
 set -eu
 
 . "$(dirname "$0")/../../scripts/lib/update-status.sh"
 . "$(dirname "$0")/../../scripts/lib/update-requests.sh"
 . "$(dirname "$0")/../../scripts/lib/lock.sh"
-
-PAGE_FILES_SCRIPT=.docker/dev/page-files.sh
+. "$(dirname "$0")/../../resources/terminal/lib/texts.sh"
 
 # How often the updater looks for the new server, which every request waits for.
 LOOKS_PER_SECOND=5
@@ -42,13 +41,31 @@ run_round() {
         "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     [ "$newest" = "$known" ] || notify_update
     if read_taken . request > /dev/null; then
-        if follows_project && [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] && [ "$newest" != "$installed" ]; then
-            request_development_release "$updates" "$installed" "$newest"
+        if follows_project; then
+            if [ "$newest" = "$installed" ]; then
+                drop_taken . "$updates" request
+                return
+            fi
+            if [ -n "${JOURNAL_RELEASES_FOLDER:-}" ]; then
+                request_development_release "$updates" "$installed" "$newest"
+            else
+                drop_taken . "$updates" request
+                refuse_development_update "$updates" "$installed" "$newest"
+            fi
             return
         fi
         drop_taken . "$updates" request
         run_update "$updates" "$installed" "$newest"
     fi
+}
+
+# Reports that a checkout needs a folder for its versions before it can update.
+refuse_development_update() {
+    local started
+    started=$(date +%s)
+    print_text updates.development_needs_releases > "$1/last.log"
+    write_status "$1" "$2" "$3" no failed build "$started" "$3" "$(date +%s)"
+    notify_update
 }
 
 # Queues the development update for the machine that runs Docker.
@@ -87,64 +104,18 @@ read_newest_commit() {
     git rev-parse HEAD
 }
 
-# Gets the commit from the project, unless the checkout has it.
-fetch_commit() {
-    git cat-file -e "$1^{commit}" 2> /dev/null || git fetch --quiet "$JOURNAL_PROJECT_REPOSITORY" "$1"
-}
-
-# Builds the page files of the commit while the journal works on, with the script of that commit, which knows what it is
-# built from. The files of the project itself come from Vite's service, and so do those of a commit without the script.
-build_page_files() {
-    follows_project || return 0
-    fetch_commit "$1" || return 1
-    git cat-file -e "$1:$PAGE_FILES_SCRIPT" 2> /dev/null || return 0
-    git show "$1:$PAGE_FILES_SCRIPT" | sh -s build "$1"
-}
-
-# Has the journal serve the page files built for the commit the checkout is on now.
-serve_page_files() {
-    follows_project && [ -f "$PAGE_FILES_SCRIPT" ] || return 0
-    sh "$PAGE_FILES_SCRIPT" serve
-}
-
-
-# Puts the checkout on the commit, with the PHP packages it asks for. A checkout that does not follow the project is on
-# its commit already.
-move_checkout() {
-    local before key=
-    follows_project || return 0
-    before=$(git rev-parse HEAD) || return 1
-    fetch_commit "$1" || return 1
-    git diff --quiet "$before" "$1" -- composer.lock || key=$(php artisan journal:github-key 2> /dev/null) || :
-    note_step 'files of the commit'
-    git checkout --quiet --force --detach "$1" || return 1
-    git diff --quiet "$before" "$1" -- composer.lock ||
-        printf '%s' "$key" | sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
-}
-
-# Builds the page files, and only then has requests wait: moves a checkout of its own to the commit, refreshes the class
-# map, migrates the database and serves the new page files. What it prints is kept for the settings. On success it writes
-# the commit as installed; a checkout that moved goes back when that fails.
+# Migrates the project's own files and reports the result.
 run_update() {
-    local updates=$1 installed=$2 newest=$3 started result=updated step= before
-    before=$(git rev-parse HEAD 2> /dev/null) || before=
+    local updates=$1 installed=$2 newest=$3 started result=updated step=
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running build "$started" "$newest"
     notify_update
-    build_page_files "$newest" > "$updates/last.log" 2>&1 &
-    if ! wait_with_status $! "$updates" "$installed" "$newest" yes running build "$started" "$newest"; then
-        write_status "$updates" "$installed" "$newest" no failed build "$started" "$newest" "$(date +%s)"
-        notify_update
-        return
-    fi
+    : > "$updates/last.log"
     write_status "$updates" "$installed" "$newest" yes running install "$started" "$newest"
     notify_update
-    ! follows_project || fetch_commit "$newest" >> "$updates/last.log" 2>&1 || :
     note_step 'requests wait' >> "$updates/last.log"
     hold_requests
-    if move_checkout "$newest" >> "$updates/last.log" 2>&1 &&
-        migrate_database "$before" "$newest" >> "$updates/last.log" 2>&1 &&
-        serve_page_files >> "$updates/last.log" 2>&1; then
+    if migrate_database >> "$updates/last.log" 2>&1; then
         note_step 'new server' >> "$updates/last.log"
         restart_on "$newest"
         report_service_change "$installed" "$newest" "$updates" >> "$updates/last.log" 2>&1 || :
@@ -152,11 +123,9 @@ run_update() {
     else
         result=failed
         step=install
-        ! follows_project || [ -z "$before" ] || move_checkout "$before" >> "$updates/last.log" 2>&1 || :
     fi
     release_requests
     note_step 'requests go on' >> "$updates/last.log"
-    ! keeps_namespaces "$before" "$newest" || list_classes
     [ "$result" = failed ] || build_agent_images
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
@@ -212,37 +181,12 @@ read_server() {
     cat storage/logs/octane-server-state.json 2> /dev/null || :
 }
 
-# A new domain brings a namespace of its own, which the class map needs before the journal boots to migrate. Without one
-# the old map does until requests go on, as PHP finds a class that is not in it by its name: migrate_database <before>
-# <after>
+# Refreshes the class map and migrates the database.
 migrate_database() {
-    if keeps_namespaces "$1" "$2"; then
-        forget_deleted_classes "$1" "$2"
-    else
-        note_step 'list of classes'
-        list_classes
-    fi
+    note_step 'list of classes'
+    list_classes
     note_step 'migrations'
     php artisan migrate --force
-}
-
-# Whether both commits have the same namespaces and packages. Never for a checkout people work in, whose files can
-# differ from its commit: keeps_namespaces <before> <after>
-keeps_namespaces() {
-    follows_project && [ -n "$1" ] && git diff --quiet "$1" "$2" -- composer.json composer.lock 2> /dev/null
-}
-
-# Takes the classes whose file is gone out of the map, as PHP fails on the file of one that is still in it:
-# forget_deleted_classes <before> <after>
-forget_deleted_classes() {
-    local lines map
-    lines=$(git diff --name-only --no-renames --diff-filter=D "$1" "$2" -- '*.php' | sed "s#.*#. '/&',#")
-    [ -n "$lines" ] || return 0
-    for map in vendor/composer/autoload_classmap.php vendor/composer/autoload_static.php; do
-        [ -f "$map" ] || continue
-        printf '%s\n' "$lines" | grep -v -F -f - "$map" > "$map.next"
-        mv "$map.next" "$map"
-    done
 }
 
 # Writes the map from every class to its file, which reads all of them.

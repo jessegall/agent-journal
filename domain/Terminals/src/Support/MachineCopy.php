@@ -67,7 +67,11 @@ final readonly class MachineCopy implements AwaitsLook
     #[Override]
     public function askToRemove(string $askerActorId, array $lostFiles): void
     {
-        $wish = new CopyWishData($askerActorId, $lostFiles, now()->toIso8601String());
+        $wish = CopyWishData::from([
+            'askerActorId' => $askerActorId,
+            'lostFiles' => $lostFiles,
+            'askedAt' => now()->toIso8601String(),
+        ]);
 
         $this->log->dropState($this->chat->copy_branch->get());
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
-use App\Engine\Extensions\Dto\ExtensionStanding;
 use App\Engine\Extensions\Dto\ExtensionsNow;
+use App\Engine\Extensions\Dto\ExtensionStanding;
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\Models\Extension;
@@ -110,7 +110,7 @@ final readonly class ExtensionStatusReader
     public function failedRemovalId(ExtensionsNow $now): Option
     {
         return $now->status->extension
-            ->filter(static fn (ExtensionRun $found): bool => $found->hasFailed() && ! $found->wasStoppedWithAllBack())
+            ->filter(static fn (ExtensionRun $found): bool => $found->failedWithoutAllBack())
             ->filter(static fn (ExtensionRun $found): bool => ! $found->change->is(ExtensionChange::Install))
             ->map(static fn (ExtensionRun $found): string => $found->id)
             ->filter(static fn (string $id): bool => $now->requestedRemovalId->select($id)->isEmpty());
@@ -188,7 +188,7 @@ final readonly class ExtensionStatusReader
         $versions = array_map(static fn (InstalledExtension $entry): string => Str::lower($entry->version), $installed);
 
         return $now->status->extension
-            ->filter(static fn (ExtensionRun $found): bool => $found->hasFailed() && ! $found->wasStoppedWithAllBack())
+            ->filter(static fn (ExtensionRun $found): bool => $found->failedWithoutAllBack())
             ->filter(static fn (ExtensionRun $found): bool => $found->change->is(ExtensionChange::Install))
             ->filter(static fn (ExtensionRun $found): bool => ! in_array($found->id, $versions, true))
             ->map(static fn (ExtensionRun $found): string => $found->id);

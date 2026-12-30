@@ -25,8 +25,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One secret of the viewer beside the list. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/secrets/{secret}', 'secrets.show')]
 #[PageRequest(SecretShowRequest::class)]
+#[Route('/secrets/{secret}', 'secrets.show')]
 final class SecretShowPage extends SecretsPageLayout
 {
     use HasRecordReader;

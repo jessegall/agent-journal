@@ -54,6 +54,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->app->make(AgentFileInstaller::class)->install($actor, 0);
+
         $tokenHash = DriverRun::hashOf('token');
 
         $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, AppServerDriver::class));
@@ -90,14 +91,13 @@ final class SkillsIndexPageTest extends EngineTestCase
         $inbox = $this->openInbox('Work', [$user, $main]);
         $requestDigest = hash('sha256', 'request');
         $inputDigest = hash('sha256', 'work');
-        $data = AssignmentReceiptData::new('task:publication-review', $requestDigest, $inputDigest);
 
         $this->dispatch(new AssignAgentCommand(
             $main->id,
             $child->id,
             $inbox->id,
             'Read the skill.',
-            $data,
+            AssignmentReceiptData::new('task:publication-review', $requestDigest, $inputDigest),
         ));
 
         $installer = $this->app->make(AgentFileInstaller::class);
@@ -122,6 +122,10 @@ final class SkillsIndexPageTest extends EngineTestCase
         File::deleteDirectory($root);
     }
 
+    /**
+     * @param  string  $name
+     * @return SkillResource
+     */
     private function skill(string $name): SkillResource
     {
         $this->actor();

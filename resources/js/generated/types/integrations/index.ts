@@ -3,7 +3,7 @@ import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
 readonly name: string,
-readonly line: string,
+readonly line: string | null,
 readonly access: string,
 readonly href: string | null,
 readonly limit: PageActionData | null,
@@ -846,6 +846,7 @@ readonly output: string | null,
 readonly expiresAt: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly reason: string | null,
 readonly account: IntegrationAccountResource | null,
 };
 export type IntegrationChangeStatus = 'waiting' | 'sending' | 'sent' | 'not_sent' | 'refused' | 'expired' | 'unknown';
@@ -1279,6 +1280,9 @@ export type ProposedService = {
 readonly reading: ServiceReadingData,
 readonly leftOut: LeftOutAction[],
 };
+export type ProviderIconPropsData = {
+providerIcons: Record<string, string>,
+};
 export type ProviderRead = 'listing' | 'rights' | 'preview' | 'branches';
 export type PushAttempt = {
 readonly containerName: string,
@@ -1302,6 +1306,9 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type RefuseIntegrationChangeData = {
+readonly reason: string | null,
 };
 export type RemoteMessage = {
 readonly id: number | string | null,
@@ -1556,10 +1563,11 @@ closeValues: Record<string, string>,
 export type ServiceIconResource = {
 readonly id: string,
 readonly host: string,
-readonly type: ImageType,
-readonly content: string,
+readonly type: ImageType | null,
+readonly content: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly soughtAt: undefined | null,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,
@@ -1723,6 +1731,9 @@ export const createRepositoryPublicationLimits = {
 }
 export const describedServiceLimits = {
     "name": 80
+}
+export const refuseIntegrationChangeLimits = {
+    "reason": 2000
 }
 export const renameIntegrationAccountLimits = {
     "name": 60

@@ -46,9 +46,7 @@ final readonly class ProposalStanding
         $isDecidable = $isOwner && $proposal->isWaiting();
         $release = Option::fromValue($proposal->release);
 
-        $choice = $release->flatMap(static fn (PluginRelease $loaded): Option => $project->map(
-            static fn (ProjectContract $contract): ProjectPlugin => self::choiceOf($loaded, $contract->id),
-        ));
+        $choice = $release->flatMap(self::choiceIn(?, $project));
 
         return new self($proposal, $isDecidable, $release, $project, $choice);
     }
@@ -70,8 +68,7 @@ final readonly class ProposalStanding
      */
     public function comparison(): Option
     {
-        return $this->release->flatMap(fn (PluginRelease $release): Option => $this->inUse()
-            ->map(static fn (ProjectPlugin $choice): ReleaseComparisonData => $choice->comparisonWith($release)));
+        return $this->release->flatMap($this->comparisonWith(...));
     }
 
     /**
@@ -133,12 +130,7 @@ final readonly class ProposalStanding
             return new None();
         }
 
-        return $this->choice->flatMap(fn (ProjectPlugin $choice): Option => $this->project
-            ->flatMap(static fn (ProjectContract $project): Option => PluginSwitches::workingFolderFor(
-                $choice,
-                $project,
-            ))
-            ->flatMap(static fn (PluginCheckoutData $folder): Option => $folder->id));
+        return $this->choice->flatMap($this->workingFolderOf(...));
     }
 
     /**
@@ -150,5 +142,74 @@ final readonly class ProposalStanding
 
         return $plugin->projectPlugins()->forProject($projectId)->with('release')->option()
             ->getOrElse(ProjectPlugin::chosenFor($plugin, $projectId));
+    }
+
+    /**
+     * Where the proposal is opened: the update of the plugin in use, else its release, else the plugins.
+     */
+    public function href(): string
+    {
+        foreach ($this->release as $release) {
+            $releasePage = route('plugins.releases.show', [$release->plugin_id, $release->id]);
+
+            return $this->inUse()
+                ->filter(fn (): bool => $this->proposal->isWaiting())
+                ->map(PluginSwitches::updateAddress(?, $release))
+                ->getOrElse($releasePage);
+        }
+
+        return route('plugins.index');
+    }
+
+    /**
+     * The choice of the release in the project, when there is a project.
+     *
+     * @param  PluginRelease  $release
+     * @param  Option<ProjectContract>  $project
+     * @return Option<ProjectPlugin>
+     */
+    private static function choiceIn(PluginRelease $release, Option $project): Option
+    {
+        return $project->map(self::choiceFor($release, ?));
+    }
+
+    /**
+     * The choice of the release in the project.
+     */
+    private static function choiceFor(PluginRelease $release, ProjectContract $project): ProjectPlugin
+    {
+        return self::choiceOf($release, $project->id);
+    }
+
+    /**
+     * What the release changes against the choice in use.
+     *
+     * @param  PluginRelease  $release
+     * @return Option<ReleaseComparisonData>
+     */
+    private function comparisonWith(PluginRelease $release): Option
+    {
+        return $this->inUse()->map(self::compared(?, $release));
+    }
+
+    /**
+     * The choice compared with the release.
+     */
+    private static function compared(ProjectPlugin $choice, PluginRelease $release): ReleaseComparisonData
+    {
+        return $choice->comparisonWith($release);
+    }
+
+    /**
+     * The id of the folder the choice works in, when it is not the linked one.
+     *
+     * @param  ProjectPlugin  $choice
+     * @return Option<string>
+     */
+    private function workingFolderOf(ProjectPlugin $choice): Option
+    {
+        return $this->project
+            ->flatMap(PluginSwitches::workingFolderFor($choice, ?))
+            ->flatMap(static fn (PluginCheckoutData $folder): Option => $folder->id);
     }
 }

@@ -18,7 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 final class ServiceStanding extends JournalDto
 {
     /**
-     * @param  string  $reference  the record that stands for the integration, as text
+     * @param  Option<string>  $reference  the record that stands for the integration, as text; none until it is connected
      * @param  string  $name
      * @param  Icon  $icon
      * @param  ServiceState  $state
@@ -30,7 +30,7 @@ final class ServiceStanding extends JournalDto
      * @param  Option<string>  $image  the address of the icon of the service
      */
     public function __construct(
-        public readonly string $reference,
+        public readonly Option $reference,
         public readonly string $name,
         public readonly Icon $icon,
         public readonly ServiceState $state,

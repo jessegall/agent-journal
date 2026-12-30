@@ -192,7 +192,7 @@ final readonly class FindingReader
             ->selectRaw('(array_agg(id order by line, position))[1] as first_id')
             ->groupBy('path', 'folder')
             ->orderByRaw($order)
-            ->lazy(QueryLimit::MOST_RECORDS)
+            ->lazy(QueryLimit::RECORD_LIMIT)
             ->take($limit)
             ->collect();
 
@@ -230,7 +230,7 @@ final readonly class FindingReader
             ->orderByDesc('findings')
             ->orderBy('rule')
             ->orderBy('path')
-            ->lazy(QueryLimit::MOST_RECORDS);
+            ->lazy(QueryLimit::RECORD_LIMIT);
 
         $rules = [];
 

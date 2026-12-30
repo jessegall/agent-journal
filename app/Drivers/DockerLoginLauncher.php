@@ -66,6 +66,15 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function isPrepared(AccountProvider $provider): bool
+    {
+        return $this->images->existingProviderImage($provider)->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->docker->outputOf($containerId);

@@ -11,8 +11,5 @@ use App\Engine\Data\JournalData;
  */
 final class ProgramRefusedData extends JournalData
 {
-    /**
-     * @param  string  $reason
-     */
     public function __construct(public readonly string $reason) {}
 }

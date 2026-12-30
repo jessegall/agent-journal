@@ -156,6 +156,9 @@ final readonly class RecordPanelRegistry
         $own = route($listed->route, self::ANY_RECORD, absolute: false);
         $beside = route($this->recordRoutes[$listed->model], $parameters, absolute: false);
 
-        return new RecordAddressData(Str::chopEnd($own, self::ANY_RECORD), Str::chopEnd($beside, self::ANY_RECORD));
+        return RecordAddressData::from([
+            'ownStart' => Str::chopEnd($own, self::ANY_RECORD),
+            'besideStart' => Str::chopEnd($beside, self::ANY_RECORD),
+        ]);
     }
 }

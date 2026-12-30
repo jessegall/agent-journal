@@ -65,19 +65,21 @@ function lineOf({ detail, name, time }: DeletedEntryData): string {
             <template v-if="!deleted">
                 <SkeletonLines :label="translate('core.frontend.reading.loading')" :count="3" />
             </template>
-            <ul v-else class="m-0 list-none p-0">
-                <template v-for="entry in deleted.entries" :key="entry.id">
-                    <li class="flex items-center gap-2 py-1.5 pl-7.5" data-deleted-entry>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate text-body text-text-2">{{ entry.title }}</span>
-                            <span class="block truncate text-small text-text-3">{{ lineOf(entry) }}</span>
-                        </span>
-                        <SecondaryButton size="small" class="max-[760px]:h-9" @click="emit('putBack', entry)">
-                            {{ translate("books.frontend.page.put_back") }}
-                        </SecondaryButton>
-                    </li>
-                </template>
-            </ul>
+            <template v-else>
+                <ul class="m-0 list-none p-0">
+                    <template v-for="entry in deleted.entries" :key="entry.id">
+                        <li class="flex items-center gap-2 py-1.5 pl-7.5" data-deleted-entry>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-body text-text-2">{{ entry.title }}</span>
+                                <span class="block truncate text-small text-text-3">{{ lineOf(entry) }}</span>
+                            </span>
+                            <SecondaryButton size="small" class="max-[760px]:h-9" @click="emit('putBack', entry)">
+                                {{ translate("books.frontend.page.put_back") }}
+                            </SecondaryButton>
+                        </li>
+                    </template>
+                </ul>
+            </template>
             <template v-if="deleted">
                 <ListPager v-bind="deleted.pager" :only="['deletedEntries']" preserve-state />
             </template>

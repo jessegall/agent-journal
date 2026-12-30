@@ -14,10 +14,10 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Contracts\PlansApi;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
-use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\Support\SeedsApprovals;
@@ -54,11 +54,16 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         DB::enableQueryLog();
+
         DB::flushQueryLog();
+
         $response = $this->get("/plans/{$plan->id}");
         $queries = DB::getQueryLog();
+
         DB::disableQueryLog();
+
         $this->assertLessThanOrEqual(19, count($queries));
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $plan->id)
@@ -86,7 +91,9 @@ final class PlanShowPageTest extends EngineTestCase
     {
         $record = $this->record();
         $plan = $this->written($this->agent, $this->yesTo($record));
+
         $this->signedIn($this->user);
+
         $name = $this->app->make(ActorNameReader::class)->nameOf($this->user->actorId());
         $label = __('plans.yes.approved_ahead_by', ['name' => $name]);
         $title = '#'.Plan::query()->findOrFail($record->id)->number.' Ship it';
@@ -109,6 +116,7 @@ final class PlanShowPageTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
         $plan = $this->written($this->agent, $yes);
+
         $this->signedIn($this->user);
         $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Completed)));
         $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
@@ -136,7 +144,9 @@ final class PlanShowPageTest extends EngineTestCase
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
+
         $this->task();
+
         $dialog = DialogReferenceData::forRecord(AddPhaseTaskDialog::class, $phase->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -150,6 +160,7 @@ final class PlanShowPageTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
+
         $this->approvePlan($plan->id);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -185,12 +196,14 @@ final class PlanShowPageTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
         $task = $this->task();
+
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         $this->get(route('plans.show', $plan->id))->assertInertia(function (AssertableInertia $page) use ($task): void {
             $page->where('phases.phases.0.progress.testing', 0);
 
             $data = UpdateTaskData::new(status: TaskStatus::Testing);
+
             $this->dispatch(new UpdateTaskCommand($task->id, $data));
 
             $page->reloadOnly('phases', fn (AssertableInertia $reload) => $reload

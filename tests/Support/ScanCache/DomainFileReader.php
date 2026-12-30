@@ -38,6 +38,7 @@ final class DomainFileReader
     {
         $previous = self::$extensionFolders;
         $previousNamespace = self::$extensionNamespace;
+
         self::$extensionFolders = [$folder];
         self::$extensionNamespace = $namespace;
 
@@ -52,11 +53,13 @@ final class DomainFileReader
     /**
      * All files in the chosen package, with its own dependencies and links left out.
      *
+     * @param  string  $folder
      * @return list<string>
      */
     public static function extensionFiles(string $folder): array
     {
         $files = array_map(static fn (SplFileInfo $file): string => $file->getPathname(), self::walked($folder, $folder));
+
         sort($files);
 
         return $files;
@@ -79,6 +82,16 @@ final class DomainFileReader
     }
 
     /**
+     * The path from the folder of the extension that owns the file, else from the folder of the project.
+     */
+    public static function pathInOwner(string $file): string
+    {
+        $owner = self::extensionFolderOf($file);
+
+        return substr($file, strlen($owner === '' ? base_path() : $owner) + 1);
+    }
+
+    /**
      * The namespace the extension owns when the current check names this file.
      */
     public static function extensionNamespaceOf(string $file): string
@@ -89,7 +102,11 @@ final class DomainFileReader
 
         $absolute = str_starts_with($file, '/') ? $file : base_path($file);
 
-        return self::isCheckedExtensionFile($absolute) ? self::$extensionNamespace : '';
+        if (self::isCheckedExtensionFile($absolute)) {
+            return self::$extensionNamespace;
+        }
+
+        return '';
     }
 
     /**
@@ -209,6 +226,7 @@ final class DomainFileReader
         }
 
         $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
+
         $kept = array_values(
             array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)),
         );

@@ -74,7 +74,7 @@ final class StateTypeRegistry
      *
      * @var array<string, list<string>>
      */
-    private array $ofKinds = [];
+    private array $byClasses = [];
 
     /**
      * Whether each event read so far is one after which no card holds, by its class.
@@ -229,12 +229,12 @@ final class StateTypeRegistry
     /**
      * The names of the states that are one of these classes or fill in one of these contracts.
      *
-     * @param  class-string  ...$kinds
+     * @param  class-string  ...$classes
      * @return list<string>
      */
-    public function stateNamesLike(string ...$kinds): array
+    public function stateNamesLike(string ...$classes): array
     {
-        return $this->ofKinds[implode('|', $kinds)] ??= $this->statesLike(array_values($kinds));
+        return $this->byClasses[implode('|', $classes)] ??= $this->statesLike(array_values($classes));
     }
 
     /**
@@ -508,14 +508,14 @@ final class StateTypeRegistry
     /**
      * The names of the states of any of the kinds, worked out anew.
      *
-     * @param  list<class-string>  $kinds
+     * @param  list<class-string>  $classes
      * @return list<string>
      */
-    private function statesLike(array $kinds): array
+    private function statesLike(array $classes): array
     {
-        $isLike = static fn (string $class): bool => array_any($kinds, Reflector::matchesType($class, ?));
+        $alike = array_values(array_filter($this->states()->names(), self::isLikeAny(?, $classes)));
 
-        return array_map(self::nameOfClass(...), array_values(array_filter($this->states()->names(), $isLike)));
+        return array_map(self::nameOfClass(...), $alike);
     }
 
     /**
@@ -646,5 +646,17 @@ final class StateTypeRegistry
     private static function namesEvent(DeclaredType $type): bool
     {
         return $type->namesClass() && Reflector::matchesType($type->className(), BusMessage::class);
+    }
+
+    /**
+     * Whether the class is of one of the given types.
+     *
+     * @param  string  $class
+     * @param  list<class-string>  $classes
+     * @return bool
+     */
+    private static function isLikeAny(string $class, array $classes): bool
+    {
+        return array_any($classes, Reflector::matchesType($class, ?));
     }
 }

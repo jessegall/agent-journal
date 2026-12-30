@@ -27,7 +27,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const SECTION_PROPS = ["section", "danger"];
+const SECTION_PROPS = ["section", "danger", "installation"];
 const SEARCH_PROPS = ["searchSections"];
 
 // ----------[ State ]----------

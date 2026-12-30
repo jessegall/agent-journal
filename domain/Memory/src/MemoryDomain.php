@@ -151,6 +151,13 @@ final readonly class MemoryDomain implements Domain
                 60_000,
                 __('memory.settings.unit.tokens'),
             ),
+            SettingDeclaration::number(
+                MemoryRootState::PERMANENT_REVIEW_FROM,
+                __('memory.settings.label.permanent_review_from'),
+                __('memory.settings.description.permanent_review_from'),
+                10,
+                __('memory.settings.unit.memories'),
+            ),
         ];
     }
 

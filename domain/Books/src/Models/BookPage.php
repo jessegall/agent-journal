@@ -103,9 +103,9 @@ use Override;
 #[Searchable('title', 'body')]
 #[TextColumns('title', 'body')]
 #[TakesComments(isOnText: true)]
-#[ReloadSignal(BookPageEvent::class, BookPagesEvent::class)]
 #[ListedWithin(Book::class, 'book_id')]
 #[FoundAs(Icon::Page, 'books.search.page')]
+#[ReloadSignal(BookPageEvent::class, BookPagesEvent::class)]
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BookPageRelationApi;

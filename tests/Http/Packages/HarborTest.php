@@ -24,11 +24,15 @@ final class HarborTest extends EngineTestCase
 {
     use MigratesFixtures;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->actingOwner();
+
         $this->fakeSecrets();
     }
 

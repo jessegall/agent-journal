@@ -11,6 +11,8 @@ A plugin is an add-on. You approve each release before it can run, and turn the 
 - Checks for a project. A plugin may include its own program for this. If it does, you see **Run its own program** before you approve the release.
 - Tools for agents.
 - A dashboard on the page of the project. In a chat of that project you open it from the three dots.
+- Profiles for agents that use its tools.
+- Settings that you choose for each project.
 
 ## Which folders it checks
 

@@ -306,7 +306,7 @@ final readonly class DockerClient implements TemporaryFolderSource
                 ->withQueryParameters(['fromImage' => $reference])
                 ->post('images/create');
         } catch (ConnectionException $lost) {
-            throw ImageFetchFailed::of($reference, $lost->getMessage());
+            throw ImageFetchFailed::of($reference, $lost->getMessage(), new Some($lost));
         }
 
         if ($response->failed()) {
@@ -343,7 +343,7 @@ final readonly class DockerClient implements TemporaryFolderSource
         } catch (ConnectionException $lost) {
             return $this->findContainer($start->name)
                 ->map(static fn (ContainerInspection $made): string => $made->id)
-                ->getOrCall(fn (): string => $tries > 1 ? $this->createWithin($tries - 1, $start) : throw $lost);
+                ->getOrCall($this->createAgain($tries, $start, $lost, ...));
         } catch (RequestException $refusal) {
             return $this->madeBefore($start, $refusal);
         }
@@ -357,10 +357,8 @@ final readonly class DockerClient implements TemporaryFolderSource
     {
         throw_unless($refusal->response->conflict(), $refusal);
 
-        $find = fn (): ContainerInspection => $this->findContainer($start->name)->getOrThrow($refusal);
-
         // The name is taken from the moment Docker begins, and the container can be found once it is made.
-        $made = retry(self::LOOKS_FOR_CONTAINER, $find, self::LOOK_MILLISECONDS);
+        $made = retry(self::LOOKS_FOR_CONTAINER, $this->foundContainer($start->name, $refusal, ...), self::LOOK_MILLISECONDS);
 
         $label = ContainerDescriptor::LABEL;
         $isOfSameStart = ($made->config->labels[$label] ?? null) === ($start->labels[$label] ?? null);
@@ -868,5 +866,25 @@ final readonly class DockerClient implements TemporaryFolderSource
     private static function hasNothingToKill(Response $response): bool
     {
         return $response->notFound() || $response->conflict();
+    }
+
+    /**
+     * Creates the container again while tries are left, and throws what went wrong otherwise.
+     */
+    private function createAgain(int $tries, ContainerStart $start, ConnectionException $lost): string
+    {
+        if ($tries <= 1) {
+            throw $lost;
+        }
+
+        return $this->createWithin($tries - 1, $start);
+    }
+
+    /**
+     * The container of the name; the refusal is thrown while there is none.
+     */
+    private function foundContainer(string $name, RequestException $refusal): ContainerInspection
+    {
+        return $this->findContainer($name)->getOrThrow($refusal);
     }
 }

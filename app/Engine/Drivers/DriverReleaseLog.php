@@ -11,10 +11,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the releases of each driver the journal found by itself: the one its agents run on, and those that wait, were
@@ -217,10 +217,11 @@ final readonly class DriverReleaseLog
      */
     private static function lockIn(Builder $releases): Option
     {
-        return Option::fromValue($releases->first(['package_json', 'package_lock']))
-            ->map(static fn (object $release): DriverLock => DriverLock::of(
-                $release->package_json,
-                $release->package_lock,
-            ));
+        $found = $releases->first(['package_json', 'package_lock']);
+
+        return Option::fromValue($found)->map(static fn (object $release): DriverLock => DriverLock::of(
+            $release->package_json,
+            $release->package_lock,
+        ));
     }
 }

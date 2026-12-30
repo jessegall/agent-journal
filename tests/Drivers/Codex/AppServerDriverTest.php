@@ -391,6 +391,9 @@ final class AppServerDriverTest extends EngineTestCase
         return $lines;
     }
 
+    /**
+     * @return RecordedDriver
+     */
     private function recordedCodex(): RecordedDriver
     {
         return RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));

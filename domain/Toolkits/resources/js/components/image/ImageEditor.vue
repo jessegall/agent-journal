@@ -38,6 +38,9 @@ const { isSending, error, send } = useImageChange();
 
 // ----------[ Computed ]----------
 
+const state = computed(() => props.image.state);
+const changes = computed(() => props.image.changes);
+
 const offered = computed(() => props.imageCatalogue.flatMap((group) => group.toolkits));
 const keys = computed(() => props.image.toolkitKeys);
 
@@ -98,7 +101,7 @@ function editFailedTool(): void {
                                 @change="rename"
                             />
                         </div>
-                        <StateBadge :label="image.state.label" :tone="image.state.tone" />
+                        <StateBadge :label="state.label" :tone="state.tone" />
                     </div>
                     <p class="text-small text-text-3">{{ image.facts }}</p>
                     <p class="text-small text-text-2" data-image-used-by>
@@ -109,10 +112,10 @@ function editFailedTool(): void {
                     </p>
                 </header>
 
-                <template v-if="image.changes.length > 0">
+                <template v-if="changes.length > 0">
                     <div class="flex items-center gap-3 rounded-card bg-bg-2 px-3 py-2" data-image-changes>
                         <span class="min-w-0 flex-1 truncate text-small text-text">
-                            {{ image.changes.join("   ") }}
+                            {{ changes.join("   ") }}
                         </span>
                         <GhostButton size="small" :disabled="isSending" data-image-undo @click="undo">
                             {{ translate("toolkits.frontend.image_editor.undo") }}

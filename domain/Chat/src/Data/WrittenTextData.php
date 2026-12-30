@@ -115,7 +115,13 @@ final class WrittenTextData extends JournalData
             return [...array_slice($this->replies, 0, -1), $reply->followedBy($words)];
         }
 
-        return [...$this->replies, new WrittenReplyData($beganAt, $words)];
+        return [
+            ...$this->replies,
+            WrittenReplyData::from([
+                'beganAt' => $beganAt,
+                'words' => $words,
+            ]),
+        ];
     }
 
     /**
@@ -126,14 +132,13 @@ final class WrittenTextData extends JournalData
      */
     public function since(Option $openSince): self
     {
-        $isOpen = static fn (string $beganAt): bool => $openSince
-            ->filter(static fn (string $moment): bool => $beganAt >= $moment)
-            ->isDefined();
-
-        $replies = array_filter($this->replies, static fn (WrittenReplyData $reply): bool => $isOpen($reply->beganAt));
+        $replies = array_filter(
+            $this->replies,
+            static fn (WrittenReplyData $reply): bool => self::isOpenSince($reply->beganAt, $openSince),
+        );
 
         return clone ($this, [
-            'thinking' => $this->thinking->filter(fn (): bool => $isOpen($this->beganAt)),
+            'thinking' => $this->thinking->filter(fn (): bool => self::isOpenSince($this->beganAt, $openSince)),
             'replies' => array_values($replies),
         ]);
     }
@@ -177,7 +182,10 @@ final class WrittenTextData extends JournalData
      */
     private static function replyWith(WrittenReplyData $reply, string $words): WrittenReplyData
     {
-        return new WrittenReplyData($reply->beganAt, $words);
+        return WrittenReplyData::from([
+            'beganAt' => $reply->beganAt,
+            'words' => $words,
+        ]);
     }
 
     /**
@@ -187,7 +195,7 @@ final class WrittenTextData extends JournalData
     {
         $isReplying = $this->thinking->isEmpty();
 
-        return clone ($this, ['replies' => $isReplying ? array_slice($this->replies, -1) : []]);
+        return clone ($this, ['replies' => $this->lastReplies($isReplying)]);
     }
 
     /**
@@ -229,5 +237,32 @@ final class WrittenTextData extends JournalData
         return Option::fromValue($reply)
             ->map(static fn (WrittenReplyData $reply): array => $reply->blocks())
             ->getOrElse([]);
+    }
+
+    /**
+     * The reply the last words belong to.
+     *
+     * @param  bool  $isReplying
+     * @return list<WrittenReplyData>
+     */
+    private function lastReplies(bool $isReplying): array
+    {
+        if (! $isReplying) {
+            return [];
+        }
+
+        return array_slice($this->replies, -1);
+    }
+
+    /**
+     * Whether what began then is at or after the moment since when it is open.
+     *
+     * @param  string  $beganAt
+     * @param  Option<string>  $openSince
+     * @return bool
+     */
+    private static function isOpenSince(string $beganAt, Option $openSince): bool
+    {
+        return $openSince->filter(static fn (string $moment): bool => $beganAt >= $moment)->isDefined();
     }
 }

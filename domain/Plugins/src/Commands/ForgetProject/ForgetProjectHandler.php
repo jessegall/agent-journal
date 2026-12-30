@@ -29,7 +29,9 @@ final readonly class ForgetProjectHandler extends CommandHandler
         }
 
         if ($plugins->isNotEmpty()) {
-            yield new DeleteCheckMemory($command->projectId);
+            $pluginKeys = $plugins->map(static fn (Plugin $plugin): string => $plugin->key)->values()->all();
+
+            yield new DeleteCheckMemory($command->projectId, $pluginKeys);
         }
 
         return null;

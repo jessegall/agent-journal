@@ -75,6 +75,7 @@ const agentMessage: ChatMessageEntryData = {
     position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
     reactions: [],
     isEdited: false,
+    isImportant: false,
     isMissed: false,
     requestsAnswer: false,
     writtenFor: null,
@@ -97,6 +98,14 @@ describe("ChatMessage", () => {
 
         expect(plain.find("[data-chat-edited]").exists()).toBe(false);
         expect(changed.get("[data-chat-edited]").text()).toBe("Edited");
+    });
+
+    it("marks what its writer called important", () => {
+        const plain = draw({ message: agentMessage, showsName: false });
+        const important = draw({ message: { ...agentMessage, isImportant: true }, showsName: false });
+
+        expect(plain.find("[data-chat-important]").exists()).toBe(false);
+        expect(important.get("[data-chat-important]").text()).toBe("Important");
     });
 
     it("marks the messages that request an answer", () => {

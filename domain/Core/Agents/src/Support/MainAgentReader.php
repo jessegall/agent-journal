@@ -55,20 +55,20 @@ final readonly class MainAgentReader
      * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its child
      * agent above the agent, or else that of its newest run.
      *
-     * @param  string  $mainActorId
+     * @param  string  $actorId
      * @param  QueuedAgentData  $waiting
      * @return Option<string>
      */
-    public function inboxFor(string $mainActorId, QueuedAgentData $waiting): Option
+    public function inboxFor(string $actorId, QueuedAgentData $waiting): Option
     {
-        if ($waiting->actorId === $mainActorId) {
+        if ($waiting->actorId === $actorId) {
             return InboxSubject::inboxIdOf($waiting->subject);
         }
 
-        return $this->branchOf($mainActorId, $waiting->actorId)
+        return $this->branchOf($actorId, $waiting->actorId)
             ->flatMap(static fn (Agent $agent): Option => $agent->origin_subject)
             ->flatMap(InboxSubject::inboxIdOf(...))
-            ->orElse($this->newestInboxOf($mainActorId));
+            ->orElse($this->newestInboxOf($actorId));
     }
 
     /**
@@ -89,12 +89,12 @@ final readonly class MainAgentReader
     /**
      * The inbox of the main agent's newest run.
      *
-     * @param  string  $mainActorId
+     * @param  string  $actorId
      * @return Option<string>
      */
-    private function newestInboxOf(string $mainActorId): Option
+    private function newestInboxOf(string $actorId): Option
     {
-        return $this->runs->findFirst(DriverRunFilters::byActors($mainActorId))
+        return $this->runs->findFirst(DriverRunFilters::byActors($actorId))
             ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject));
     }
 }

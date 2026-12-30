@@ -96,7 +96,9 @@ function next(): void {
                         />
                     </template>
                     <div class="grid min-w-0 flex-1 gap-2" :class="perRow === 2 ? 'grid-cols-2' : 'grid-cols-3'">
-                        <ScreenPreview v-for="screen in screens" :key="screen.href" :screen="screen" />
+                        <template v-for="screen in screens" :key="screen.href">
+                            <ScreenPreview :screen="screen" />
+                        </template>
                     </div>
                     <template v-if="isPaged">
                         <IconButton

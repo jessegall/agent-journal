@@ -106,21 +106,30 @@ final class DocumentCommentsPageTest extends EngineTestCase
         $this->actor();
 
         $body = "Copy the **database** first.\n\nThen copy the photos.";
+
         $document = $this->dispatch(
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Moving', abstract: 'Short.', body: $body)),
         );
 
-        $values = ['text' => 'Which one?', 'record' => "document:{$document->id}"];
+        $values = [
+            'text' => 'Which one?',
+            'record' => "document:{$document->id}",
+        ];
 
-        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'opy the'])->assertHasErrors([
-            __('comments.refused.quoted_more_than_once', ['count' => 2]),
-        ]);
+        JournalServer::tool(CreateCommentTool::class, [
+            ...$values,
+            'quote' => 'opy the',
+        ])->assertHasErrors([__('comments.refused.quoted_more_than_once', ['count' => 2])]);
 
-        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'Drop the tables'])->assertHasErrors([
-            __('comments.refused.quote_not_found'),
-        ]);
+        JournalServer::tool(CreateCommentTool::class, [
+            ...$values,
+            'quote' => 'Drop the tables',
+        ])->assertHasErrors([__('comments.refused.quote_not_found')]);
 
-        JournalServer::tool(CreateCommentTool::class, [...$values, 'quote' => 'Copy the **database**'])
+        JournalServer::tool(CreateCommentTool::class, [
+            ...$values,
+            'quote' => 'Copy the **database**',
+        ])
             ->assertHasNoErrors();
 
         $this->assertDatabaseCount('comments', 1);

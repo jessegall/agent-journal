@@ -28,9 +28,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[SettingsOf(ScriptsDomain::class)]
+#[PageRequest(SettingStoreRequest::class)]
 #[PanelComponent('components/reader/ScriptStorePanel')]
 #[ChildScreen('store', 'settings.store', 'scripts.pages.store.settings_label', Icon::Records, 10)]
-#[PageRequest(SettingStoreRequest::class)]
 final class UserStorePage extends DomainSettingsPanelPageLayout
 {
     #[Hidden, FromContainer(UserStorePanelDataResolver::class)]

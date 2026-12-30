@@ -13,11 +13,15 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\HeldLine;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\TypedPromptReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
+use Domain\Terminals\Events\CopyKeptReported;
 use Domain\Terminals\Events\TerminalChatReconnected;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
@@ -100,7 +104,7 @@ final class TerminalChatState extends ActorState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        $prompt = trim((string) $call->promptText());
+        $prompt = trim($call->promptWords());
 
         if ($this->isScheduled($call, $prompt) || ! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
@@ -132,6 +136,34 @@ final class TerminalChatState extends ActorState
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Holds news from the terminal side until the next step of the agent.
+     *
+     * @param  TerminalNewsReported  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('actorId')]
+    public function onTerminalNewsReported(TerminalNewsReported $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new HeldLine($event->source, $event->line);
+        }
+    }
+
+    /**
+     * Notifies the agent of what keeps the copy it asked to remove, and starts it when it does nothing.
+     *
+     * @param  CopyKeptReported  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onCopyKeptReported(CopyKeptReported $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new WakeLine($event->source, $event->line);
+        }
+    }
 
     /**
      * Has the agent learn which monitors ended and check what it scheduled once its terminal started again, as a driver

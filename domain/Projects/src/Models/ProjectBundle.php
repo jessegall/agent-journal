@@ -146,9 +146,7 @@ final class ProjectBundle extends ChildModel
      */
     public function movePrivateFilesTo(self $bundle): void
     {
-        if ($this->source->isNot(BundleSource::Snapshot) || ! $this->hasPrivateFiles() || $this->status->isNot(BundleStatus::Ready)) {
-            throw ProjectRefused::bundleOwner();
-        }
+        $this->assertHoldsSnapshotFiles();
 
         $this->reader_run_id = $bundle->reader_run_id;
 
@@ -179,11 +177,7 @@ final class ProjectBundle extends ChildModel
                 return;
             }
 
-            if (! $bundle instanceof PackedBundle || $this->hasPrivateFiles()) {
-                break;
-            }
-
-            if (! $this->matchesRequestedCommit($bundle)) {
+            if (! $bundle instanceof PackedBundle || $this->hasPrivateFiles() || ! $this->matchesRequestedCommit($bundle)) {
                 break;
             }
 
@@ -235,7 +229,7 @@ final class ProjectBundle extends ChildModel
             return false;
         }
 
-        $hasSource = $reuse->isDefined() ? $this->known_commit->isSameAs($reuse) : $this->manifest->isDefined();
+        $hasSource = $this->hasKnownSource($reuse);
 
         if (! $hasSource || $this->status->isNot(BundleStatus::Waiting)) {
             return false;
@@ -309,7 +303,9 @@ final class ProjectBundle extends ChildModel
      */
     public function completePrivateFiles(ReturnedBundle $receipt): bool
     {
-        if (! $this->hasPrivateFiles() || $this->reader_run_id !== $receipt->runId || ! $this->matchesReceipt($receipt)) {
+        if (! $this->hasPrivateFiles()
+            || $this->reader_run_id !== $receipt->runId
+            || ! $this->matchesReceipt($receipt)) {
             return false;
         }
 
@@ -380,6 +376,20 @@ final class ProjectBundle extends ChildModel
         return ProjectBundleResource::from($this);
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses anything but a ready snapshot that holds private files.
+     */
+    private function assertHoldsSnapshotFiles(): void
+    {
+        if ($this->source->isNot(BundleSource::Snapshot)
+            || ! $this->hasPrivateFiles()
+            || $this->status->isNot(BundleStatus::Ready)) {
+            throw ProjectRefused::bundleOwner();
+        }
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -404,13 +414,7 @@ final class ProjectBundle extends ChildModel
     #[Scope]
     protected function withFilesToRead(Builder $query): void
     {
-        $query->where(static fn (Builder $bundles): Builder => $bundles
-            ->whereIn('status', [BundleStatus::Waiting, BundleStatus::Checking])
-            ->orWhere(static fn (Builder $ready): Builder => $ready
-                ->where('status', BundleStatus::Ready)
-                ->where(static fn (Builder $either): Builder => $either
-                    ->where('source', '!=', BundleSource::Snapshot)
-                    ->orWhereExists(self::snapshotsThatNeedPrivateFiles(...)))));
+        $query->where(self::waitingOrStillRead(...));
     }
 
     /**
@@ -421,15 +425,7 @@ final class ProjectBundle extends ChildModel
     {
         $snapshots->from('project_bundles as snapshots')
             ->whereColumn('snapshots.extras_bundle_id', 'project_bundles.id')
-            ->where(static fn (Query\Builder $either): Query\Builder => $either
-                ->where('snapshots.source', BundleSource::SnapshotDepot)
-                ->orWhereNotExists(static fn (Query\Builder $newer): Query\Builder => $newer
-                    ->from('project_bundles as newer')
-                    ->whereColumn('newer.source_run_id', 'snapshots.source_run_id')
-                    ->whereColumn('newer.id', '>', 'snapshots.id')
-                    ->where('newer.source', BundleSource::Snapshot)
-                    ->where('newer.status', BundleStatus::Ready)
-                    ->whereNotNull('newer.commit')));
+            ->where(self::depotOrNewest(...));
     }
 
     /**
@@ -444,5 +440,72 @@ final class ProjectBundle extends ChildModel
         $query->where(static fn (Builder $either): Builder => $either
             ->where('source_run_id', $runId)
             ->orWhere('reader_run_id', $runId));
+    }
+
+    /**
+     * Whether the source is already there.
+     *
+     * @param  Option<string>  $reuse
+     * @return bool
+     */
+    private function hasKnownSource(Option $reuse = new None()): bool
+    {
+        if (! $reuse->isDefined()) {
+            return $this->manifest->isDefined();
+        }
+
+        return $this->known_commit->isSameAs($reuse);
+    }
+
+    /**
+     * Narrows the bundles to those waiting or being checked and ready ones still read.
+     *
+     * @param  Builder<self>  $bundles
+     */
+    private static function waitingOrStillRead(Builder $bundles): void
+    {
+        $bundles->whereIn('status', [BundleStatus::Waiting, BundleStatus::Checking])->orWhere(self::readyStillRead(...));
+    }
+
+    /**
+     * Narrows the bundles to the ready ones whose files are still read.
+     *
+     * @param  Builder<self>  $ready
+     */
+    private static function readyStillRead(Builder $ready): void
+    {
+        $ready->where('status', BundleStatus::Ready)->where(self::noSnapshotOrNeeded(...));
+    }
+
+    /**
+     * Narrows the bundles to those that are no snapshot and snapshots whose private files are needed.
+     *
+     * @param  Builder<self>  $either
+     */
+    private static function noSnapshotOrNeeded(Builder $either): void
+    {
+        $either->where('source', '!=', BundleSource::Snapshot)
+            ->orWhereExists(self::snapshotsThatNeedPrivateFiles(...));
+    }
+
+    /**
+     * Narrows the snapshots to the depot's and the newest of its run.
+     */
+    private static function depotOrNewest(Query\Builder $either): void
+    {
+        $either->where('snapshots.source', BundleSource::SnapshotDepot)->orWhereNotExists(self::newerSnapshot(...));
+    }
+
+    /**
+     * Selects a ready snapshot of the same run that is newer.
+     */
+    private static function newerSnapshot(Query\Builder $newer): void
+    {
+        $newer->from('project_bundles as newer')
+            ->whereColumn('newer.source_run_id', 'snapshots.source_run_id')
+            ->whereColumn('newer.id', '>', 'snapshots.id')
+            ->where('newer.source', BundleSource::Snapshot)
+            ->where('newer.status', BundleStatus::Ready)
+            ->whereNotNull('newer.commit');
     }
 }

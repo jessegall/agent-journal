@@ -7,18 +7,24 @@ namespace Domain\Tasks;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStart;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * What other domains find of the tasks, and do with them.
@@ -51,6 +57,38 @@ final readonly class TasksApi implements Contracts\TasksApi
     public function chooseStart(array $taskIds, TaskStart $start): void
     {
         $this->commands->dispatch(new ChooseTaskStartCommand($taskIds, $start));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function change(
+        string $taskId,
+        Option $title = new None(),
+        Option $brief = new None(),
+        Option $priority = new None(),
+    ): void {
+        $unchanged = new Optional();
+
+        $data = UpdateTaskData::new(
+            title: $title->getOrElse($unchanged),
+            brief: $brief->getOrElse($unchanged),
+            priority: $priority->getOrElse($unchanged),
+        );
+
+        $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function cancel(string $taskId, string $reason): void
+    {
+        $data = UpdateTaskData::new(status: TaskStatus::Cancelled, outcome: $reason);
+
+        $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
     }
 
     /**

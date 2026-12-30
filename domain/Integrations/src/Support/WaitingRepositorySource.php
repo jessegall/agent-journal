@@ -53,6 +53,15 @@ final readonly class WaitingRepositorySource extends WaitingQuerySource
      * {@inheritDoc}
      */
     #[Override]
+    protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery
+    {
+        return $waiting->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
         return new WaitingRecord(

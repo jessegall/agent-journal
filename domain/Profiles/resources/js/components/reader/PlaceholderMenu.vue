@@ -31,13 +31,7 @@ function typedOf(placeholder: string): string {
 </script>
 
 <template>
-    <Menu
-        :label="word('new_profile.placeholder')"
-        align="left"
-        :width="330"
-        look="small"
-        data-new-profile-placeholders
-    >
+    <Menu :label="word('new_profile.placeholder')" align="left" :width="330" look="small" data-new-profile-placeholders>
         <template #trigger>
             <Icon name="plus" :size="13" />
             {{ word("new_profile.placeholder") }}

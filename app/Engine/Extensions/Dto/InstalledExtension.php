@@ -53,7 +53,7 @@ final class InstalledExtension extends JournalDto
     public static function of(array $entry): Option
     {
         $texts = array_filter($entry, is_string(...));
-        $one = isset($texts['domain']) ? [$texts['domain']] : [];
+        $one = (array) ($texts['domain'] ?? []);
         $domains = $entry['domains'] ?? $one;
 
         if (! isset($texts['package'], $texts['version'], $texts['commit']) || ! is_array($domains) || $domains === []) {
@@ -61,8 +61,7 @@ final class InstalledExtension extends JournalDto
         }
 
         $isWritten = preg_match(self::PACKAGE_PATTERN, $texts['package']) === 1
-            && array_all($domains, static fn (mixed $domain): bool => is_string($domain)
-                && preg_match(self::DOMAIN_PATTERN, $domain) === 1);
+            && array_all($domains, self::isDomainName(...));
 
         if (! $isWritten) {
             return new None();
@@ -137,5 +136,34 @@ final class InstalledExtension extends JournalDto
         $namespace = ExtensionRoot::ofDomainClass($domain)->namespace;
 
         return [$namespace => base_path("vendor/{$this->package}/src")];
+    }
+
+    /**
+     * The classes of its domains that cannot be loaded.
+     *
+     * @return list<string>
+     */
+    public function missingDomains(): array
+    {
+        return array_values(array_filter($this->domains, static fn (string $domain): bool => ! class_exists($domain)));
+    }
+
+    /**
+     * Whether these are exactly the domains it was installed with.
+     *
+     * @param  list<string>  $domains
+     * @return bool
+     */
+    public function hasDomains(array $domains): bool
+    {
+        return $domains === $this->domains;
+    }
+
+    /**
+     * Whether the value is written as the class of a domain.
+     */
+    private static function isDomainName(mixed $domain): bool
+    {
+        return is_string($domain) && preg_match(self::DOMAIN_PATTERN, $domain) === 1;
     }
 }

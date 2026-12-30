@@ -63,9 +63,19 @@ impl ToolUse {
         self.journal_name().or(self.name.as_deref())
     }
 
-    /// Whether it is a tool of the journal that was given the text, such as the id of a message it opens.
+    /// Whether it is a tool of the journal that was given the text, such as the id of a message it opens: alone, with its
+    /// type before it, as in `task:01J...`, or in a list.
     pub fn is_journal_tool_with(&self, text: &str) -> bool {
-        let holds = |value: &Value| value.as_str() == Some(text);
+        let is_text = |value: &Value| {
+            value
+                .as_str()
+                .and_then(|given| given.strip_suffix(text))
+                .is_some_and(|before| before.is_empty() || before.ends_with(':'))
+        };
+        let holds = |value: &Value| match value {
+            Value::Array(items) => items.iter().any(is_text),
+            one => is_text(one),
+        };
 
         self.sort == ToolType::Journal
             && match &self.input {

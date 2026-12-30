@@ -68,7 +68,13 @@ final readonly class ChatTabReader
         $others = $this->browser->openOf($actor, self::withTabFacts(?, $actor))->whereNotIn('id', [$open->id]);
 
         $isMember = in_array($actor->actorId(), $open->memberActorIds(), true);
-        $inboxes = new Collection([...$isMember ? [$open] : [], ...$others]);
+        $listed = [...$others];
+
+        if ($isMember) {
+            array_unshift($listed, $open);
+        }
+
+        $inboxes = new Collection($listed);
 
         return $this->tabsFrom($actor, $inboxes, new Some($open->id));
     }

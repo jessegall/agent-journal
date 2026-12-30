@@ -23,7 +23,7 @@ final readonly class SettleAgentAtTurnEnd
      */
     public function handle(HookCalled|DriverRunEnded|ActorPresenceSigned|AgentTakesTasksAgain $event): void
     {
-        if ($event instanceof HookCalled && ! ($event->isStop() && $event->changesTurn)) {
+        if ($event instanceof HookCalled && (! $event->isStop() || ! $event->changesTurn)) {
             return;
         }
 

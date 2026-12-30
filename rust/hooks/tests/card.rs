@@ -53,11 +53,41 @@ fn a_card_gives_the_answer_php_gives() {
     }
 }
 
+#[test]
+fn a_rule_for_one_record_leaves_the_same_tool_free_for_another() {
+    let rule = json!({
+        "type": "deny",
+        "condition": {
+            "origin": "journal", "types": [], "journalTools": ["roles_assign"], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
+            "onlyGiven": ["task-1", "task-2"],
+        },
+        "text": "Agree first.",
+        "key": null,
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+    let decision = |name: &str, input: serde_json::Value| {
+        let tool = serde_json::from_value(json!({ "name": name, "type": "journal", "input": input })).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision
+    };
+
+    for input in
+        [json!({ "task": "task-1" }), json!({ "task": "task:task-2" }), json!({ "tasks": ["task-3", "task-2"] })]
+    {
+        assert_eq!(decision("mcp__journal__roles_assign", input), Decision::Deny);
+    }
+    for input in [json!({ "task": "task-3" }), json!({ "task": "another-task-1" }), json!({})] {
+        assert_eq!(decision("mcp__journal__roles_assign", input), Decision::Neutral);
+    }
+    assert_eq!(decision("mcp__journal__tasks_read", json!({ "task": "task-1" })), Decision::Neutral);
+}
+
 /// What an agent that only reads gets for the tool, when its line does this to files.
 fn reader_gets(tool: serde_json::Value, changes: Changes) -> Decision {
     let condition = json!({
         "origin": "anywhere", "types": ["shell", "write"], "journalTools": [], "exceptJournalTools": [],
-        "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+        "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
     });
     let rule = json!({ "type": "only_reads", "condition": condition, "text": "You only read.", "key": null });
     let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
@@ -95,7 +125,7 @@ fn a_pending_folder_allows_reads_and_changes_inside_the_reported_folder() {
         "text": "The working folder is still being made ready.",
         "condition": {
             "origin": "anywhere", "types": ["shell", "write"], "journalTools": [], "exceptJournalTools": [],
-            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
         },
     });
     let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
@@ -123,7 +153,7 @@ fn a_card_refuses_written_commands_in_shell_and_processes() {
         "type": "refused_commands",
         "condition": {
             "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
-            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
         },
         "refusedCommands": [
             { "program": "gh", "words": ["release", "create"], "reason": "Release." },
@@ -180,7 +210,7 @@ fn push_refusals(command: &str) -> [Option<String>; 2] {
         "type": "refused_commands",
         "condition": {
             "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
-            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValue": null,
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
         },
         "refusedCommands": [{ "program": "git", "words": ["push", "*", "main"], "reason": "Push." }],
     });
@@ -290,5 +320,81 @@ fn a_harmless_line_passes() {
         "git checkout main",
     ] {
         assert_eq!(push_refusals(command), [None, None], "{command}");
+    }
+}
+
+#[test]
+fn only_the_field_a_rule_names_leaves_a_tool_out_and_only_with_exactly_a_value() {
+    let rule = json!({
+        "type": "deny",
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": { "messages_create": "to" },
+            "givenValues": ["chat1", "inbox:chat1"],
+        },
+        "text": "Only talk.",
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+    let decision = |input: serde_json::Value| {
+        let payload = json!({ "name": "mcp__journal__messages_create", "type": "journal", "input": input });
+        let tool = serde_json::from_value(payload).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision
+    };
+
+    for input in [json!({ "to": "chat1", "body": "About task 01j0" }), json!({ "to": "inbox:chat1" })] {
+        assert_eq!(decision(input.clone()), Decision::Neutral, "{input}");
+    }
+
+    for input in [
+        json!({ "to": "agent2", "body": "See inbox:chat1" }),
+        json!({ "to": "agent2", "repliesToMessage": "chat1" }),
+        json!({ "to": ["chat1"] }),
+        json!({ "to": "agent:chat1" }),
+        json!({ "inbox": "chat1", "to": "agent2" }),
+    ] {
+        assert_eq!(decision(input.clone()), Decision::Deny, "{input}");
+    }
+}
+
+#[test]
+fn a_refused_command_is_not_hidden_in_a_line_that_is_not_read() {
+    let rule = json!({
+        "type": "refused_commands",
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
+        },
+        "refusedCommands": [{
+            "program": "git", "words": ["push", "*", "main"], "reason": "Not to main.",
+            "option": null, "optionValue": null, "operandContains": null,
+        }],
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+    let decision = |command: &str| {
+        let payload = json!({ "name": "Bash", "type": "shell", "input": { "command": command } });
+        let tool = serde_json::from_value(payload).unwrap();
+
+        card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision
+    };
+
+    for command in [
+        "GIT push origin main".to_owned(),
+        "G=git; $G push origin main".to_owned(),
+        "case x in x) git push origin main;; esac".to_owned(),
+        "git push origin main; ls *(N)".to_owned(),
+        format!("{}git push origin main", ":;".repeat(1_025)),
+        format!("{}git push origin main{}", "( ".repeat(33), " )".repeat(33)),
+    ] {
+        assert_eq!(decision(&command), Decision::Deny, "{command}");
+    }
+
+    for command in [
+        "git add . && git commit -m \"a: b\"",
+        "for f in src/*.ts; do cat \"$f\"; done",
+        "case $1 in a) ls;; esac",
+        "cd src && ls",
+    ] {
+        assert_eq!(decision(command), Decision::Neutral, "{command}");
     }
 }

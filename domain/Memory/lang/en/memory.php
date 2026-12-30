@@ -112,11 +112,14 @@ return [
     // ----------[ Settings ]----------
 
     'settings.description.context_percents_at' => 'When the context is this full, the agent is asked to save what it needs and review its memories.',
+    'settings.description.permanent_review_from' => 'From this many permanent memories on, an agent is asked after each compaction to go through them. Once it holds more, each permanent memory it saves says so.',
+    'settings.label.permanent_review_from' => 'Review permanent memories from',
     'settings.description.tokens_between_marks' => 'If two review points are closer than this, only the lower one is used, so the agent has room to save.',
     'settings.description.tool_uses_before' => 'An agent that takes this many steps without saving a memory is asked for one before it stops.',
     'settings.label.context_percents_at' => 'Review memories at',
     'settings.label.tokens_between_marks' => 'Minimum gap between reviews',
     'settings.label.tool_uses_before' => 'Ask for a memory after',
+    'settings.unit.memories' => 'permanent memories',
     'settings.unit.percent_full' => '% full',
     'settings.unit.steps' => 'steps',
     'settings.unit.tokens' => 'tokens',

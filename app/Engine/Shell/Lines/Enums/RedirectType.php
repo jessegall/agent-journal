@@ -24,4 +24,12 @@ enum RedirectType: string
     case HereDocument = '<<';
     case Input = '<';
     case Output = '>';
+
+    /**
+     * Whether the redirect puts the output of a command in a file.
+     */
+    public function writesFile(): bool
+    {
+        return $this->isOneOf(self::Output, self::Append, self::Clobber);
+    }
 }

@@ -25,9 +25,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One notification beside the list. Opening it changes nothing.
  */
 #[TypeScript]
+#[PageRequest(NotificationShowRequest::class)]
 #[Policy(Notification::class, Authorize::Read)]
 #[Route('/notifications/{notification}', 'notifications.show')]
-#[PageRequest(NotificationShowRequest::class)]
 final class NotificationShowPage extends NotificationsPageLayout
 {
     use HasRecordReader;

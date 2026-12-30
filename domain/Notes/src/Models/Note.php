@@ -88,11 +88,11 @@ use Override;
  */
 #[ListedByOwner]
 #[Table('notes')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
-#[FoundAs(Icon::Note, 'notes.search.note')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NoteEvent::class)]
-#[LeadingActionSignal]
+#[FoundAs(Icon::Note, 'notes.search.note')]
 #[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Mentionable(['note'], [
     'number' => ColumnMatch::Number,

@@ -12,8 +12,7 @@ use Illuminate\Support\Str;
 use Tests\Architecture\Support\FrontendTextScan;
 
 /**
- * Reads the texts of a Vue or TypeScript file: between the tags of a template, in the attributes and keys that show on a page,
- * and each quoted sentence in the code.
+ * Reads visible template text and lists code strings whose destination cannot be followed.
  */
 final class FrontendTextReader
 {
@@ -37,7 +36,9 @@ final class FrontendTextReader
      */
     public function textsOf(string $code, string $path, string $relativePath): array
     {
-        $found = $this->betweenTags($code) + $this->inAttributes($code) + $this->inCode($code);
+        $certain = $this->betweenTags($code) + $this->inAttributes($code);
+        $unknown = $this->inCode($code);
+        $found = $certain + $unknown;
 
         ksort($found);
 
@@ -49,6 +50,12 @@ final class FrontendTextReader
 
             $text = ProjectText::moved($words, $path, $line, TextKeyName::FRONTEND, $position);
             $key = TextKeyName::ofFrontendFile($relativePath, $text->slug(self::WORDS_IN_KEY));
+
+            if (! array_key_exists($offset, $certain)) {
+                $texts[] = ProjectText::left($words, $path, $line, $key, 'code destination cannot be followed');
+
+                continue;
+            }
 
             if (preg_match(self::DEVELOPER_ERROR, $before) === 1) {
                 $texts[] = ProjectText::left($words, $path, $line, $key, 'an error only a developer sees');
@@ -123,8 +130,7 @@ final class FrontendTextReader
     }
 
     /**
-     * The quoted sentences of the code, a quoted word behind a key that shows on a page, and one with a capital that is an
-     * argument of its own, by their offset.
+     * The code strings that may be text, by their offset.
      *
      * @param  string  $code
      * @return array<int, array{string, FrontendTextPosition}>

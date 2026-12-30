@@ -103,11 +103,7 @@ final readonly class TunnelServiceReader
             return $tunnel->map(self::opening(?, 'try_again'));
         }
 
-        return self::useOf($chats, $status, $tunnel)->map(
-            static fn (PageActionData $use): PageActionData => $question
-                ->map(static fn (AddressQuestionData $asked): PageActionData => self::confirmed($use, $asked))
-                ->getOrElse($use),
-        );
+        return self::useOf($chats, $status, $tunnel)->map(self::askedFirst(?, $question));
     }
 
     /**
@@ -119,8 +115,11 @@ final readonly class TunnelServiceReader
      * @param  Option<JournalTunnel>  $chosen
      * @return Option<string>
      */
-    public static function opensWith(AddressUsage $chats, TunnelServiceStatus $status, Option $chosen = new None()): Option
-    {
+    public static function opensWith(
+        AddressUsage $chats,
+        TunnelServiceStatus $status,
+        Option $chosen = new None(),
+    ): Option {
         $isFirstSignIn = $status->is(TunnelServiceStatus::SignedOut)
             && $chosen->filter(static fn (JournalTunnel $current): bool => $current->isSignedIn())->isEmpty();
 
@@ -180,7 +179,11 @@ final readonly class TunnelServiceReader
     {
         return match ($status) {
             TunnelServiceStatus::SignedIn => $tunnel->map(
-                static fn (JournalTunnel $known): PageActionData => self::opening($known, 'use', new Some($chats->mark)),
+                static fn (JournalTunnel $known): PageActionData => self::opening(
+                    $known,
+                    'use',
+                    new Some($chats->mark),
+                ),
             ),
             TunnelServiceStatus::TurnedOff => $tunnel->map(self::opening(?, 'turn_on')),
             default => new None(),
@@ -281,17 +284,7 @@ final readonly class TunnelServiceReader
      */
     private static function filledInFor(JournalTunnel $tunnel): array
     {
-        $filled = [];
-
-        foreach ($tunnel->username as $username) {
-            $filled[Tunler::USERNAME] = $username;
-        }
-
-        foreach ($tunnel->server as $server) {
-            $filled[Tunler::SERVER] = $server;
-        }
-
-        return $filled;
+        return Tunler::answersOf($tunnel->username, $tunnel->server);
     }
 
     /**
@@ -325,5 +318,17 @@ final readonly class TunnelServiceReader
         ]);
 
         return PageActionData::post(__("journal-links.tunnels.{$words}"), $open);
+    }
+
+    /**
+     * The action, which asks first when there is a question.
+     *
+     * @param  PageActionData  $use
+     * @param  Option<AddressQuestionData>  $question
+     * @return PageActionData
+     */
+    private static function askedFirst(PageActionData $use, Option $question = new None()): PageActionData
+    {
+        return $question->map(self::confirmed($use, ?))->getOrElse($use);
     }
 }

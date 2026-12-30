@@ -1,6 +1,7 @@
 . "$JOURNAL_BUNDLE/lib/claude-login.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-instructions.sh"
+. "$JOURNAL_BUNDLE/lib/session-folder.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 . "$JOURNAL_BUNDLE/lib/claude-settings.sh"
 
@@ -28,8 +29,13 @@ prepare_driver() {
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
     print_claude_settings > "$config/settings.json" || return 1
     write_mcp_config "$config" "$origin" || return 1
-    write_project_instructions "$JOURNAL_PROJECT_ROOT" "$config/CLAUDE.md" || return 1
+    use_session_folder "$config" || return 1
     write_claude_state "$config"
+}
+
+# Points Claude at the instructions in the folder of the chat's session.
+use_session_folder() {
+    place_project_instructions "$JOURNAL_PROJECT_ROOT" "$1"
 }
 
 # Claude reaches a pinned journal through the same local relay as its hooks.
@@ -105,8 +111,8 @@ run_turn() {
     set_claude_folders
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
-    # A chat folder of an older client has none yet.
-    [ -f "$config/CLAUDE.md" ] || write_project_instructions "$JOURNAL_PROJECT_ROOT" "$config/CLAUDE.md" || return 1
+    # A chat folder of an older client has none yet, and one is written again when what it points at is gone.
+    has_project_instructions "$config" || use_session_folder "$config" || return 1
     if [ -n "${JOURNAL_CONTEXT_WINDOW:-}" ]; then
         CLAUDE_CODE_AUTO_COMPACT_WINDOW=$JOURNAL_CONTEXT_WINDOW
         export CLAUDE_CODE_AUTO_COMPACT_WINDOW

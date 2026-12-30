@@ -101,16 +101,17 @@ function wash(): void {
                 class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-3 text-small text-text-3 @max-[480px]:min-h-11"
                 :class="slots.facts && 'flex-wrap gap-y-0'"
             >
-                <BaseButton
-                    v-if="hasBody"
-                    class="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-                    :aria-expanded="isOpen"
-                    :aria-controls="bodyId"
-                    :aria-label="toggleLabel"
-                    data-parent-menu
-                    data-record-card-toggle
-                    @click="toggle"
-                />
+                <template v-if="hasBody">
+                    <BaseButton
+                        class="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                        :aria-expanded="isOpen"
+                        :aria-controls="bodyId"
+                        :aria-label="toggleLabel"
+                        data-parent-menu
+                        data-record-card-toggle
+                        @click="toggle"
+                    />
+                </template>
                 <Icon
                     name="chevron"
                     :size="12"

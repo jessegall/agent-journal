@@ -34,9 +34,10 @@ final class PlanFaults
      */
     public static function indexNamesIn(array $plan): array
     {
-        $names = isset($plan['Index Name']) ? [$plan['Index Name']] : [];
+        $names = (array) ($plan['Index Name'] ?? []);
+        $children = $plan['Plans'] ?? [];
 
-        foreach ($plan['Plans'] ?? [] as $child) {
+        foreach ($children as $child) {
             $names = [...$names, ...self::indexNamesIn($child)];
         }
 
@@ -51,9 +52,10 @@ final class PlanFaults
      */
     public static function tableNamesIn(array $plan): array
     {
-        $names = isset($plan['Relation Name']) ? [$plan['Relation Name']] : [];
+        $names = (array) ($plan['Relation Name'] ?? []);
+        $children = $plan['Plans'] ?? [];
 
-        foreach ($plan['Plans'] ?? [] as $child) {
+        foreach ($children as $child) {
             $names = [...$names, ...self::tableNamesIn($child)];
         }
 
@@ -82,7 +84,9 @@ final class PlanFaults
             $faults[] = $fault;
         }
 
-        foreach ($plan['Plans'] ?? [] as $child) {
+        $children = $plan['Plans'] ?? [];
+
+        foreach ($children as $child) {
             if (self::joinsRowsFound($plan, $child, $indexes)) {
                 continue;
             }
@@ -106,11 +110,9 @@ final class PlanFaults
     {
         $source = self::sourceOf($child);
 
-        if (! isset($source['Index Name'], $join['Merge Cond'], $indexes[$source['Index Name']])) {
-            return false;
-        }
+        $isRead = isset($source['Index Name'], $join['Merge Cond'], $indexes[$source['Index Name']]);
 
-        if (! array_any($join['Plans'], self::givesRowsFound(...))) {
+        if (! $isRead || ! array_any($join['Plans'], self::givesRowsFound(...))) {
             return false;
         }
 
@@ -167,12 +169,10 @@ final class PlanFaults
 
         $index = $indexes[$node['Index Name']] ?? null;
 
-        if ($index === null || $index->isPartial) {
-            return new None();
-        }
-
         // The first rows in the order of an index, with nothing left out of them, are read and no others.
-        if ($isLimited && ! isset($node['Index Cond']) && ! isset($node['Filter'])) {
+        $readsFirstRowsOnly = $isLimited && ! isset($node['Index Cond']) && ! isset($node['Filter']);
+
+        if ($index === null || $index->isPartial || $readsFirstRowsOnly) {
             return new None();
         }
 

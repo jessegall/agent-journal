@@ -67,11 +67,9 @@ final readonly class ShowAgentTurn implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof DriverRunShownEvent && ! $event instanceof AgentStartEvent) {
-            return new None();
-        }
+        $isShown = $event instanceof DriverRunShownEvent || $event instanceof AgentStartEvent;
 
-        if ($event instanceof HookCalled && ! self::changesTurn($event)) {
+        if (! $isShown || $event instanceof HookCalled && ! self::changesTurn($event)) {
             return new None();
         }
 

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Docker\NamedVolumeRemover;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
@@ -58,7 +57,11 @@ final readonly class ProjectDockerDaemonLauncher
      */
     private const string WRITER_LABEL = 'journal.project-docker.writer';
 
-    public function __construct(private DockerService $docker, private MachineShares $shares) {}
+    public function __construct(
+        private DockerService $docker,
+        private MachineShares $shares,
+        private NamedVolumeRemover $volumes,
+    ) {}
 
     /**
      * The actor's container that names itself so, by the id Docker gave it; none for a container of someone else.
@@ -162,11 +165,7 @@ final readonly class ProjectDockerDaemonLauncher
     {
         $this->stop($folder);
 
-        foreach ($this->docker->inspectVolume($folder->dataVolume()) as $found) {
-            $removal = new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($found));
-
-            $this->docker->removeVolume($removal);
-        }
+        $this->volumes->remove($folder->dataVolume());
     }
 
     /**

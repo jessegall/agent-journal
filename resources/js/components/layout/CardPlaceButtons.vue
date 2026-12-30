@@ -54,13 +54,13 @@ function labelOf(place: CardPlace): string {
 
 <template>
     <template v-if="card.placeHref">
-        <IconButton
-            v-for="place in offered"
-            :key="place"
-            :icon="ICONS[place]"
-            :label="labelOf(place)"
-            :data-card-move="place"
-            @click="emit('move', place)"
-        />
+        <template v-for="place in offered" :key="place">
+            <IconButton
+                :icon="ICONS[place]"
+                :label="labelOf(place)"
+                :data-card-move="place"
+                @click="emit('move', place)"
+            />
+        </template>
     </template>
 </template>

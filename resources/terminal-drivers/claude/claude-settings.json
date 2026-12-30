@@ -1,5 +1,6 @@
 {
     "skipDangerousModePermissionPrompt": true,
+    "autoMemoryEnabled": false,
     "bashEditDiffEnabled": true,
     "statusLine": {
         "type": "command",

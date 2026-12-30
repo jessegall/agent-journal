@@ -50,16 +50,16 @@ final readonly class SourceReader
         $listed = [];
 
         foreach ($files as $index => $file) {
-            $listed[] = new SourceFileData(
-                $file->name->get(),
-                Number::fileSize($file->size),
-                $this->urls->route('artifacts.source', [
+            $listed[] = SourceFileData::from([
+                'path' => $file->name->get(),
+                'size' => Number::fileSize($file->size),
+                'href' => $this->urls->route('artifacts.source', [
                     $artifact->id,
                     $number,
                     'file' => $index + 1,
                 ]),
-                $index + 1 === $open,
-            );
+                'isShown' => $index + 1 === $open,
+            ]);
         }
 
         $shown = Option::fromValue($files[$open - 1] ?? null);
@@ -69,13 +69,13 @@ final readonly class SourceReader
             self::LANGUAGES[pathinfo($file->name->get(), PATHINFO_EXTENSION)] ?? null,
         ));
 
-        return new ArtifactSourceData(
-            $listed,
-            $code,
-            $language,
-            $note,
-            $this->leftOutOf($request->screens()),
-        );
+        return ArtifactSourceData::from([
+            'files' => $listed,
+            'code' => $code,
+            'language' => $language,
+            'note' => $note,
+            'leftOut' => $this->leftOutOf($request->screens()),
+        ]);
     }
 
     /**
@@ -92,7 +92,7 @@ final readonly class SourceReader
 
         $text = $this->disk->read($file->digest);
         $isCut = strlen($text) > self::SHOWN_BYTE_LIMIT;
-        $shown = $isCut ? mb_strcut($text, 0, self::SHOWN_BYTE_LIMIT, 'UTF-8') : $text;
+        $shown = $this->shownText($isCut, $text);
 
         if (! mb_check_encoding($shown, 'UTF-8')) {
             return [new None(), new Some(__('artifacts.source.no_text'))];
@@ -112,14 +112,26 @@ final readonly class SourceReader
         $lines = [];
 
         foreach ($screens as $screen) {
-            foreach ($screen->left_out['notes'] ?? [] as $note) {
-                $names = implode(', ', $note['names'] ?? []);
-                $line = __("artifacts.left_out.{$note['reason']}", ['name' => $names]);
+            foreach ($screen->leftOutNotes() as $note) {
+                $names = implode(', ', $note->names);
+                $line = __("artifacts.left_out.{$note->reason->value}", ['name' => $names]);
 
                 $lines[$line] = $line;
             }
         }
 
         return array_values($lines);
+    }
+
+    /**
+     * The text as far as it is shown.
+     */
+    private function shownText(bool $isCut, string $text): string
+    {
+        if (! $isCut) {
+            return $text;
+        }
+
+        return mb_strcut($text, 0, self::SHOWN_BYTE_LIMIT, 'UTF-8');
     }
 }

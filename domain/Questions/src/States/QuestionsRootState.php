@@ -5,21 +5,25 @@ declare(strict_types=1);
 namespace Domain\Questions\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\StateBuilder;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Events\AnswerUnwritten;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Events\QuestionUpdated;
-use Domain\Questions\Jobs\HandQuestionToParent;
 use Domain\Questions\Jobs\WithdrawQuestionNotice;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Support\AskedQuestionLines;
 use Generator;
 use Illuminate\Support\Str;
 
@@ -45,16 +49,30 @@ final class QuestionsRootState extends ActorState
     // ----------[ Events ]----------
 
     /**
+     * Gives the agent the answer to its question, and starts it when it does nothing.
+     *
+     * @param  AnswerUnwritten  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onAnswerUnwritten(AnswerUnwritten $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new WakeLine($event->source, $event->line);
+        }
+    }
+
+    /**
      * Notifies the agent of the question at once, which also starts it when it rests.
      *
      * @param  QuestionCreated  $event
-     * @return Generator<mixed, HandQuestionToParent>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('parentActorId')]
     public function onQuestionCreated(QuestionCreated $event): Generator
     {
-        if ($event->parentActorId->isSameAs(new Some($this->actorId))) {
-            yield new HandQuestionToParent($event->questionId, $this->actorId);
+        if ($event->parentActorId->isSameAs(new Some($this->actorId)) && ! $this->isSwitchedOff) {
+            yield from AskedQuestionLines::linesFor($this->names, $event->questionId);
         }
     }
 
@@ -62,7 +80,7 @@ final class QuestionsRootState extends ActorState
      * Takes back the notices once a user switches them off, and hands the open questions over once they are on again.
      *
      * @param  AgentAbilitiesSwitched  $event
-     * @return Generator<mixed, HandQuestionToParent|WithdrawQuestionNotice>
+     * @return Generator<mixed, WakeLine|WithdrawQuestionNotice>
      */
     #[ForActor('actorId')]
     public function onAgentAbilitiesSwitched(AgentAbilitiesSwitched $event): Generator
@@ -82,9 +100,13 @@ final class QuestionsRootState extends ActorState
         $open = Question::query()->askedBelow($this->actorId)->newestOpenFirst(self::MOST_HANDED)->get();
 
         foreach ($open as $question) {
-            yield $isSwitchedOff
-                ? new WithdrawQuestionNotice($question->id, $this->actorId)
-                : new HandQuestionToParent($question->id, $this->actorId);
+            if ($isSwitchedOff) {
+                yield new WithdrawQuestionNotice($question->id, $this->actorId);
+
+                continue;
+            }
+
+            yield from AskedQuestionLines::linesFor($this->names, $question->id);
         }
     }
 
@@ -97,7 +119,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionAnswered(QuestionAnswered $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || $this->isSwitchedOff) {
+        if (! $this->isAnswering($event->parentActorId)) {
             return;
         }
 
@@ -119,12 +141,12 @@ final class QuestionsRootState extends ActorState
      * Gives the agent the new words of an open question, or takes it back once it is cancelled.
      *
      * @param  QuestionUpdated  $event
-     * @return Generator<mixed, ActorState|HandQuestionToParent|WithdrawQuestionNotice>
+     * @return Generator<mixed, ActorState|WakeLine|WithdrawQuestionNotice>
      */
     #[ForActor('parentActorId')]
     public function onQuestionUpdated(QuestionUpdated $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen || $this->isSwitchedOff) {
+        if (! $this->isAnswering($event->parentActorId) || ! $event->wasOpen) {
             return;
         }
 
@@ -146,7 +168,7 @@ final class QuestionsRootState extends ActorState
         }
 
         if ($event->status->is(QuestionStatus::Open) && $event->isReworded && ! $isOwnChange) {
-            yield new HandQuestionToParent($event->questionId, $this->actorId);
+            yield from AskedQuestionLines::linesFor($this->names, $event->questionId);
         }
     }
 
@@ -159,7 +181,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionDeleted(QuestionDeleted $event): Generator
     {
-        if (! $event->parentActorId->isSameAs(new Some($this->actorId)) || ! $event->wasOpen || $this->isSwitchedOff) {
+        if (! $this->isAnswering($event->parentActorId) || ! $event->wasOpen) {
             return;
         }
 
@@ -172,6 +194,17 @@ final class QuestionsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent above the one that asked is this one, and it answers.
+     *
+     * @param  Option<string>  $parentActorId
+     * @return bool
+     */
+    private function isAnswering(Option $parentActorId = new None()): bool
+    {
+        return $parentActorId->isSameAs(new Some($this->actorId)) && ! $this->isSwitchedOff;
+    }
 
     /**
      * The line about the question, which waits for the agent's next tool.

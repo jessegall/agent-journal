@@ -90,7 +90,9 @@ watch(storageKey, () => {
 watch(
     [needed, ready, loading],
     () => {
-        if (ready.value && !loading.value && needed.value.length > 0) loadDetails(needed.value);
+        const canLoad = ready.value && !loading.value;
+
+        if (canLoad && needed.value.length > 0) loadDetails(needed.value);
     },
     { flush: "post" },
 );
@@ -102,7 +104,9 @@ watch(
         for (const file of files) {
             const before = previous.find((other) => other.editKey === file.editKey);
 
-            if (before && (before.added !== file.added || before.removed !== file.removed)) {
+            const isCountedAnew = before && (before.added !== file.added || before.removed !== file.removed);
+
+            if (isCountedAnew) {
                 details.delete(keyOf(file));
                 failed.delete(file.editKey);
             }
@@ -173,7 +177,9 @@ function loadDetails(files: ChatEditedFileData[]): void {
 
             const read = props.fileEditDetails as ChatFileEditDetailsData[] | undefined;
 
-            for (const row of read ?? []) {
+            const rows = read ?? [];
+
+            for (const row of rows) {
                 const file = files.find((other) => other.editKey === row.editKey);
 
                 if (file) details.set(keyOf(file), row);

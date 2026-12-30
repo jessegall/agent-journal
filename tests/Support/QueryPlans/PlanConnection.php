@@ -86,7 +86,9 @@ final class PlanConnection
         where starelid = pg_class.oid and relnamespace = 'public'::regnamespace and relname in
         SQL;
 
-    /** Keeps PostgreSQL from replacing the synthetic statistics of the private planner tables. */
+    /**
+     * Keeps PostgreSQL from replacing the synthetic statistics of the private planner tables.
+     */
     private const string KEEP_STATISTICS = <<<'SQL'
         do $keep$
         declare
@@ -115,10 +117,14 @@ final class PlanConnection
      */
     private static array $kept = [];
 
-    /** @var array<string, self> */
+    /**
+     * @var array<string, self>
+     */
     private static array $prepared = [];
 
-    /** @var array<string, true> */
+    /**
+     * @var array<string, true>
+     */
     private static array $unavailable = [];
 
     /**
@@ -153,8 +159,13 @@ final class PlanConnection
         return self::$kept[$database];
     }
 
-    /** Prepares a private copy of the clean schema with large-table statistics for every query batch in this process. */
-    public static function prepare(Connection $connection): void
+    /**
+     * Prepares a private copy of the clean schema with large-table statistics for every query batch in this process.
+     *
+     * @param  Connection  $connection
+     * @param  string  $clean  the database that holds the clean schema; that of the connection when left out
+     */
+    public static function prepare(Connection $connection, string $clean = ''): void
     {
         $database = $connection->getDatabaseName();
 
@@ -162,10 +173,11 @@ final class PlanConnection
             return;
         }
 
-        $source = str_replace('"', '""', $database);
+        $source = str_replace('"', '""', $clean === '' ? $database : $clean);
         $suffix = bin2hex(random_bytes(6));
         $copy = "journal_plan_test_{$suffix}";
         $server = self::connect($connection, 'postgres');
+
         $connection->disconnect();
 
         try {
@@ -181,15 +193,21 @@ final class PlanConnection
         }
 
         register_shutdown_function(static fn () => $server->exec("drop database \"{$copy}\" with (force)"));
+
         $planner = self::connect($connection, $copy);
+
         self::sizeTables($planner);
+
         self::$prepared[$database] = new self($planner, sized: true);
     }
 
-    /** Gives the private planner database large-table statistics without changing the schema used by tests. */
+    /**
+     * Gives the private planner database large-table statistics without changing the schema used by tests.
+     */
     private static function sizeTables(PDO $planner): void
     {
         $planner->exec(self::KEEP_STATISTICS);
+
         $planner->beginTransaction();
 
         try {
@@ -199,6 +217,7 @@ final class PlanConnection
         }
 
         $tables = "(select relname from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace)";
+
         $planner->exec(self::MAKE_LARGE.' '.$tables);
         $planner->exec(self::FORGET_VALUES.' '.$tables);
     }

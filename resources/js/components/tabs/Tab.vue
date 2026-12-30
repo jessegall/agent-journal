@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isActivationKey } from "@shared/isActivationKey";
 import { Link } from "@inertiajs/vue3";
 import { computed, inject } from "vue";
 import type { IconName } from "@components/icon/Icon.vue";
@@ -162,7 +163,7 @@ function press(event: KeyboardEvent): void {
         group?.close(props.value);
     }
 
-    if (event.key === "Enter" || event.key === " ") {
+    if (isActivationKey(event)) {
         event.preventDefault();
         choose(event);
     }

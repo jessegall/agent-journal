@@ -49,7 +49,7 @@ final readonly class OnDelivery implements WalkEffect
     {
         return $this->reason
             ->map($walk->combined->shows(...))
-            ->getOrElse(! $walk->combined->decision()->isRefusal());
+            ->getOrElse(! $walk->isRefused());
     }
 
     /**

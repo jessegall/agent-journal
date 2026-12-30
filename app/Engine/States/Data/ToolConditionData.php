@@ -8,9 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\States\Enums\ToolOrigin;
 
 /**
@@ -25,8 +23,9 @@ final class ToolConditionData extends JournalData
      * @param  list<string>  $exceptJournalTools
      * @param  list<string>  $folders  it holds only when the tool changes a file outside all of these
      * @param  bool  $isToolSearchLeftOut  whether a tool that only finds other tools is left out
-     * @param  list<string>  $exceptToolsGiven  tools of the journal that are left out when they are given the value
-     * @param  Option<string>  $givenValue  such as the inbox a message goes to
+     * @param  array<string, string>  $exceptToolsGiven  by each tool of the journal the field that leaves it out
+     * @param  list<string>  $givenValues  what that field has to hold, such as the inbox a message goes to
+     * @param  list<string>  $onlyGiven  it holds only when a tool of the journal is given one of these
      */
     public function __construct(
         public readonly ToolOrigin $origin = ToolOrigin::Anywhere,
@@ -36,7 +35,8 @@ final class ToolConditionData extends JournalData
         public readonly array $folders = [],
         public readonly bool $isToolSearchLeftOut = false,
         public readonly array $exceptToolsGiven = [],
-        public readonly Option $givenValue = new None(),
+        public readonly array $givenValues = [],
+        public readonly array $onlyGiven = [],
     ) {}
 
     // ----------[ Constructors ]----------
@@ -109,18 +109,29 @@ final class ToolConditionData extends JournalData
     }
 
     /**
-     * The condition without these tools of the journal when they are given the value.
+     * The condition without these tools of the journal when the field named for one holds exactly one of the values.
      *
-     * @param  list<string>  $names
-     * @param  string  $value
+     * @param  array<string, string>  $fields  the field of each tool, by its name
+     * @param  list<string>  $values
      * @return self
      */
-    public function exceptGiven(array $names, string $value): self
+    public function exceptGiven(array $fields, array $values): self
     {
         return clone ($this, [
-            'exceptToolsGiven' => $names,
-            'givenValue' => new Some($value),
+            'exceptToolsGiven' => $fields,
+            'givenValues' => $values,
         ]);
+    }
+
+    /**
+     * The condition for a tool of the journal that is given one of these ids, so the same tool passes for another record.
+     *
+     * @param  non-empty-list<string>  $ids  an empty list would leave that side open
+     * @return self
+     */
+    public function onlyGiven(array $ids): self
+    {
+        return clone ($this, ['onlyGiven' => $ids]);
     }
 
     /**
@@ -145,6 +156,7 @@ final class ToolConditionData extends JournalData
             && $this->includesType($call->toolType)
             && $this->includesJournalTool($call)
             && ! $this->isLeftOut($call)
+            && ($this->onlyGiven === [] || array_any($this->onlyGiven, $call->isJournalToolWith(...)))
             && ($this->folders === [] || $this->fileOutsideIn($call)->isDefined());
     }
 
@@ -202,8 +214,13 @@ final class ToolConditionData extends JournalData
      */
     private function leavesOutGiven(HookCall $call): bool
     {
-        return self::isNamedIn($call, $this->exceptToolsGiven)
-            && $this->givenValue->filter($call->isJournalToolWith(...))->isDefined();
+        foreach ($this->exceptToolsGiven as $tool => $field) {
+            if (self::isNamedIn($call, [$tool])) {
+                return array_any($this->givenValues, $call->isGivenAs($field, ?));
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Commands\CreateInbox;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\NewInboxOwner;
@@ -34,10 +35,23 @@ final readonly class CreateInboxHandler extends CommandHandler
     {
         $this->places->assertNoneOf($members);
 
-        $ownerId = $command->ownerId->isDefined()
-            ? $command->ownerId
-            : $this->owners->among($command->memberIds);
+        $ownerId = $this->ownerOf($command);
 
         return Inbox::create($data, $members, $this->work->subjects(), $ownerId);
+    }
+
+    /**
+     * The owner of the new inbox.
+     *
+     * @param  CreateInboxCommand  $command
+     * @return Option<string>
+     */
+    private function ownerOf(CreateInboxCommand $command): Option
+    {
+        if ($command->ownerId->isDefined()) {
+            return $command->ownerId;
+        }
+
+        return $this->owners->among($command->memberIds);
     }
 }

@@ -90,6 +90,28 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
      */
     private const string NO_KEY = '~^rejected by server: .*\(401 |^not logged in to ~';
 
+    /**
+     * The answers that fill in the username and the server, as far as they are known.
+     *
+     * @param  Option<string>  $username
+     * @param  Option<string>  $server
+     * @return array<string, string>
+     */
+    public static function answersOf(Option $username = new None(), Option $server = new None()): array
+    {
+        $answers = [];
+
+        foreach ($username as $known) {
+            $answers[self::USERNAME] = $known;
+        }
+
+        foreach ($server as $known) {
+            $answers[self::SERVER] = $known;
+        }
+
+        return $answers;
+    }
+
     public function __construct(private TunlerServer $servers) {}
 
     /**
@@ -134,10 +156,10 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     #[Override]
     public function signInFields(): array
     {
-        $newAccount = new SignInStepData(
-            __('journal-links.tunler.new_account'),
-            __('journal-links.tunler.create_account'),
-        );
+        $newAccount = SignInStepData::from([
+            'title' => __('journal-links.tunler.new_account'),
+            'submit' => __('journal-links.tunler.create_account'),
+        ]);
 
         return [
             self::serverField(),
@@ -188,7 +210,7 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     #[Override]
     public function end(#[SensitiveParameter] SignIn $signIn): void
     {
-        $this->servers->endSecret($signIn->details->server->get(), $signIn->key);
+        $this->servers->endSecret($signIn->server()->get(), $signIn->key);
     }
 
     /**
@@ -244,7 +266,7 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     public function environment(#[SensitiveParameter] SignIn $signIn): array
     {
         return [
-            'TUNLER_HOST' => $signIn->details->server->get(),
+            'TUNLER_HOST' => $signIn->server()->get(),
             'TUNLER_SECRET' => $signIn->key,
         ];
     }
@@ -314,7 +336,13 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
         $label = __("journal-links.tunler.fields.{$name}");
         $note = new Some(__("journal-links.tunler.notes.{$name}"));
 
-        return new SignInFieldData($name, $label, $type, $note, $laterStep);
+        return SignInFieldData::from([
+            'name' => $name,
+            'label' => $label,
+            'type' => $type,
+            'note' => $note,
+            'laterStep' => $laterStep,
+        ]);
     }
 
     /**

@@ -30,9 +30,9 @@ final readonly class ContainerLoadReader
     /**
      * The least of the processor, in percent of one core, and of the memory, that is worth a name.
      */
-    private const int LEAST_PERCENT = 1;
+    private const int PERCENT_MINIMUM = 1;
 
-    private const int LEAST_BYTES = 50 * 1024 ** 2;
+    private const int BYTE_MINIMUM = 50 * 1024 ** 2;
 
     /**
      * What the name of a container for tests holds, as the journal asks agents to name one.
@@ -86,7 +86,7 @@ final readonly class ContainerLoadReader
     {
         $percents = array_map(static fn (ContainerLoad $load): float => $load->processorPercent / $cores, $loads);
 
-        return $this->heaviest($loads, $percents, self::LEAST_PERCENT, HealthUnit::Percent);
+        return $this->heaviest($loads, $percents, self::PERCENT_MINIMUM, HealthUnit::Percent);
     }
 
     /**
@@ -107,10 +107,10 @@ final readonly class ContainerLoadReader
 
         $totals = array_map(self::bytesOf(...), $members);
 
-        $totals = array_filter($totals, static fn (int $bytes): bool => $bytes >= self::LEAST_BYTES);
+        $totals = array_filter($totals, static fn (int $bytes): bool => $bytes >= self::BYTE_MINIMUM);
         $other = $usedBytes - array_sum($totals);
 
-        if ($other >= self::LEAST_BYTES) {
+        if ($other >= self::BYTE_MINIMUM) {
             $totals[MemoryGroup::Other->value] = $other;
         }
 
@@ -137,8 +137,12 @@ final readonly class ContainerLoadReader
      * @param  array<string, string>  $commandFacts  what runs in the containers of the agents
      * @return HealthCauseData
      */
-    private static function groupCause(MemoryGroup $group, int $bytes, array $members, array $commandFacts): HealthCauseData
-    {
+    private static function groupCause(
+        MemoryGroup $group,
+        int $bytes,
+        array $members,
+        array $commandFacts,
+    ): HealthCauseData {
         $facts = self::factsOfMembers($group, $members);
 
         if ($group->is(MemoryGroup::Agents)) {

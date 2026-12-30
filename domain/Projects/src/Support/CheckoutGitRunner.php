@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -17,6 +16,7 @@ use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
@@ -484,8 +484,10 @@ final readonly class CheckoutGitRunner
      * @param  list<string>  $extraFiles
      * @return EnvironmentVariableBag
      */
-    private static function withExtraFiles(EnvironmentVariableBag $environment, array $extraFiles): EnvironmentVariableBag
-    {
+    private static function withExtraFiles(
+        EnvironmentVariableBag $environment,
+        array $extraFiles,
+    ): EnvironmentVariableBag {
         if ($extraFiles === []) {
             return $environment;
         }

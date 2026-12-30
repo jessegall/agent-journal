@@ -15,9 +15,9 @@ use Illuminate\Support\Str;
 final class WrittenReplyData extends JournalData
 {
     /**
-     * The command an agent opens a reply with, also while it is still being written.
+     * The commands an agent opens a text with, the reply command and the tag, also while one is still being written.
      */
-    private const string REPLY_COMMAND = '/(?<![^\n])!\[(reply:[^\]]*(\]\s*|$)|[a-z]*$)/';
+    private const string COMMANDS = '/(?<![^\n])[ \t]*!\[(reply:[^\]]*(\]\s*|$)|\[(important\]{2}[ \t]*\n?|[a-z]*\]?$)|[a-z]*$)/i';
 
     /**
      * @param  string  $beganAt  the moment that places it among the entries of the chat, as its message will be
@@ -43,7 +43,7 @@ final class WrittenReplyData extends JournalData
      */
     public function blocks(): array
     {
-        $segments = preg_split(self::REPLY_COMMAND, $this->words) ?: [];
+        $segments = preg_split(self::COMMANDS, $this->words) ?: [];
 
         return TextBlockData::paragraphsOf(implode($segments), Str::slug($this->beganAt), LineBreakStyle::Kept);
     }

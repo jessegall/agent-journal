@@ -13,11 +13,6 @@ use App\Engine\Extensions\ExtensionTableName;
 final readonly class ShapeChange
 {
     /**
-     * A name that is safe in a command: the tables go by it to pg_dump and to statements.
-     */
-    private const string PLAIN_NAME = '~^[a-z][a-z0-9_]*$~D';
-
-    /**
      * @param  array<string, ShapeObject>  $before
      * @param  array<string, ShapeObject>  $after
      * @param  string  $key  the key of the extension
@@ -40,7 +35,7 @@ final readonly class ShapeChange
         foreach ($this->after as $key => $object) {
             $kept = isset($this->before[$key]) && $object->isSame($this->before[$key]);
 
-            if (! $kept && ! $this->isAllowed($object, isset($this->before[$key]))) {
+            if (! $kept && ! $this->isAllowed($object)) {
                 $refusals[] = $key;
             }
         }
@@ -81,7 +76,7 @@ final readonly class ShapeChange
         $names = [];
 
         foreach ($this->after as $object) {
-            if ($object->type === $type && $this->isOwn($object->shortName()) && str_starts_with($object->name, 'public.')) {
+            if ($object->type === $type && $this->isOwnInPublic($object)) {
                 $names[] = $object->shortName();
             }
         }
@@ -92,19 +87,25 @@ final readonly class ShapeChange
     }
 
     /**
-     * @param  string  $name
-     * @return bool
+     * Whether the name is a plain name of the extension's own.
      */
     private function isOwn(string $name): bool
     {
-        return preg_match(self::PLAIN_NAME, $name) === 1 && ExtensionTableName::belongsTo($name, $this->key);
+        return ExtensionTableName::isPlainNameOf($name, $this->key);
     }
 
     /**
-     * A new or changed object may only be a table, sequence or index of its own, or part of such a table. A table it
-     * already had may change too.
+     * Whether the object is one of the extension's own in the public schema.
      */
-    private function isAllowed(ShapeObject $object, bool $existed): bool
+    private function isOwnInPublic(ShapeObject $object): bool
+    {
+        return $this->isOwn($object->shortName()) && str_starts_with($object->name, 'public.');
+    }
+
+    /**
+     * A new or changed object may only be a table, sequence or index of its own, or part of such a table.
+     */
+    private function isAllowed(ShapeObject $object): bool
     {
         if (! str_starts_with($object->name, 'public.')) {
             return false;

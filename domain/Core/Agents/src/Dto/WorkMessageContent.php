@@ -69,4 +69,12 @@ final class WorkMessageContent extends JournalDto
             $answered,
         );
     }
+
+    /**
+     * The text, or the given words in place of none.
+     */
+    public function textOr(string $otherwise): string
+    {
+        return $this->text->getOrElse($otherwise);
+    }
 }

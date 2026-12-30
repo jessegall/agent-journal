@@ -79,9 +79,6 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
         ]);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function chatField(): Option
     {
@@ -91,8 +88,8 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
     #[Override]
     public function leavesHome(ActionData $action, string $makerId): bool
     {
-        $holder = $action->input['holder'] ?? '';
-        $project = $action->input['project'] ?? '';
+        $holder = $action->inputOf('holder');
+        $project = $action->inputOf('project');
 
         return $holder !== $makerId || $this->workingProjects->projectOf($makerId)->select($project)->isEmpty();
     }
@@ -152,9 +149,6 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
         return $data->withIds($holder->actorId(), $projectId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function filledIn(Actor $actor, RecordReference $place, array $input): array
     {
@@ -191,8 +185,8 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
         $this->projects->named($data->project)->select($data->project)->getOrThrow(TaskRefused::projectGone());
 
         $taskData = CreateTaskData::new($data->title, $data->brief, holder: $data->holder, project: $data->project);
-        $home = new Some($execution->home->id);
-        $task = $this->commands->dispatch(new CreateTaskCommand($taskData, $home));
+        $inboxId = new Some($execution->home->id);
+        $task = $this->commands->dispatch(new CreateTaskCommand($taskData, $inboxId));
         $receipt = RecordReference::to(Task::class, $task->id);
 
         $this->commands->dispatch(new CreateLinkCommand($receipt->toText(), $run->toText()));

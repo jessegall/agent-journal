@@ -8,10 +8,16 @@ import type { ChatMachineData, NewChatFormData, NewChatProjectsData } from "@gen
 /** What a new chat can start with: its form, with the projects and the machines to choose from. */
 export type NewChatForm = NewChatFormData & NewChatProjectsData & { readonly machines: ChatMachineData[] };
 import { ownKey } from "../ownKeys";
+import { under } from "./useDraft";
 
 const DRAFT_KEY = "new-chat-message";
 const FILES_NAME = "new-chat-files";
 const REQUEST_KEY = "new-chat-request";
+
+/** Puts words in the box of a new chat, under what was written there already, without sending them. */
+export function offerNewChatDraft(words: string): void {
+    keepStored("session", DRAFT_KEY, under(readStored("session", DRAFT_KEY) ?? "", words));
+}
 
 /** What was sent last, and the key it was sent under. */
 interface SentRequest {

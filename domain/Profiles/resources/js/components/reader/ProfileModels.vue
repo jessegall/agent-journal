@@ -64,7 +64,11 @@ function prefer(driver: ProfileDriverData): void {
             <template v-else>
                 <div
                     class="grid items-end text-small text-text-3 @max-xl/page:hidden"
-                    :class="hasChoice ? 'grid-cols-[minmax(0,1fr)_8.25rem_8.25rem_4.75rem]' : 'grid-cols-[minmax(0,1fr)_8.25rem_6.375rem]'"
+                    :class="
+                        hasChoice
+                            ? 'grid-cols-[minmax(0,1fr)_8.25rem_8.25rem_4.75rem]'
+                            : 'grid-cols-[minmax(0,1fr)_8.25rem_6.375rem]'
+                    "
                     aria-hidden="true"
                 >
                     <span />

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
@@ -17,12 +18,12 @@ final class TaggedReplyText extends JournalDto
     /**
      * @param  string  $lead
      * @param  list<TaggedReplyBody>  $replies
-     * @param  string  $after
+     * @param  Option<string>  $after
      */
     public function __construct(
         public readonly string $lead,
         public readonly array $replies,
-        public readonly string $after = '',
+        public readonly Option $after = new None(),
     ) {}
 
     /**
@@ -38,7 +39,7 @@ final class TaggedReplyText extends JournalDto
      */
     public function isTaggedWhole(): bool
     {
-        return Option::fromValue(trim($this->lead.$this->after))->isEmpty();
+        return Option::fromValue(trim(implode([$this->lead, ...$this->after])))->isEmpty();
     }
 
     /**
@@ -51,11 +52,11 @@ final class TaggedReplyText extends JournalDto
     {
         $rest = implode([$this->lead, ...array_column($staying, 'body')]);
 
-        if (Option::fromValue($this->after)->isEmpty() || Option::fromValue($rest)->isEmpty()) {
-            return $rest.$this->after;
+        if ($this->after->isEmpty() || Option::fromValue($rest)->isEmpty()) {
+            return implode([$rest, ...$this->after]);
         }
 
-        return rtrim($rest)."\n\n".$this->after;
+        return implode("\n\n", [rtrim($rest), ...$this->after]);
     }
 
     /**

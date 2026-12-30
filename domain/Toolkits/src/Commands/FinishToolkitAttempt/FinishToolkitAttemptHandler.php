@@ -38,7 +38,7 @@ final readonly class FinishToolkitAttemptHandler extends CommandHandler
     private function handOver(ToolkitBuild $build): void
     {
         foreach (ToolkitImage::query()->awaitingSelection($build->selection_digest)->get() as $image) {
-            $image->takeBuildOutcome($build->status, $build->manifest->keys());
+            $image->takeOutcomeOf($build);
         }
     }
 }

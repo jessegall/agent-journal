@@ -10,6 +10,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\BundleSource;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -19,7 +20,6 @@ use Domain\Terminals\Dto\MachineMove;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Machines\Contracts\MachineContract;
 use Illuminate\Support\Str;
 
 /**
@@ -59,7 +59,15 @@ final readonly class MachineCopyStarter
         $readerRunId = $copy->returnToProject ? $runId : $sourceRunId;
         $returnSource = $copy->returnToProject ? BundleSource::ProjectReturn : BundleSource::Machine;
 
-        $outbound = $this->projects->openBundle($project->id, $sourceRunId, $runId, $branch, $copy->source, $copy->commit);
+        $outbound = $this->projects->openBundle(
+            $project->id,
+            $sourceRunId,
+            $runId,
+            $branch,
+            $copy->source,
+            $copy->commit,
+        );
+
         $return = $this->projects->openBundle($project->id, $runId, $readerRunId, $branch, $returnSource);
         $start = $this->launcher->startData($chat->asResource(), $opened, $copy->provider);
         $work = new MachineAgentWork($runId, $readerRunId, $start, $outbound->id, $return->id, $copy->commit);
@@ -103,7 +111,15 @@ final readonly class MachineCopyStarter
 
         $returnSource = $sourceRunId === $runId ? BundleSource::ProjectReturn : BundleSource::Machine;
 
-        $outbound = $this->projects->openBundle($project->id, $runId, $runId, $branch, BundleSource::SnapshotDepot, $commit);
+        $outbound = $this->projects->openBundle(
+            $project->id,
+            $runId,
+            $runId,
+            $branch,
+            BundleSource::SnapshotDepot,
+            $commit,
+        );
+
         $return = $this->projects->openBundle($project->id, $runId, $sourceRunId, $branch, $returnSource);
         $start = $this->launcher->startData($chat->asResource(), $opened, $move->provider);
         $work = new MachineAgentWork($runId, $sourceRunId, $start, $outbound->id, $return->id, $commit);

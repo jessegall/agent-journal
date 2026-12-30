@@ -9,7 +9,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\Shell\Enums\StopReason;
 use Domain\Core\Agents\Jobs\EndProgramsOfAgent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentWorkEnder;
@@ -38,7 +37,7 @@ final readonly class DismissAgentHandler extends CommandHandler
 
         $agent->dismiss(Option::fromArraysValue($progress, $command->agentId));
 
-        foreach ($this->ender->messagesFor($agent->actor_id, StopReason::CleanedUp) as $ending) {
+        foreach ($this->ender->messagesFor($agent->actor_id) as $ending) {
             yield $ending;
         }
 

@@ -20,6 +20,7 @@ const page = reactive<{
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,
+            codeTheme: "journal",
         },
         viewer: { type: "member", id: "user-2", name: "Ada", canShare: false },
         shell,
@@ -55,6 +56,7 @@ describe("the app context", () => {
             host: "journal.example.com",
             isHosted: true,
             isDevelopment: false,
+            codeTheme: "journal",
         };
         page.props.navigation = { items: [], groups: [], places: [] };
         page.props.navigationCurrent = ["settings"];

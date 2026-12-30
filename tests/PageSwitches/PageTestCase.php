@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Override;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Extensions\WalkedExtension;
 use Tests\Support\SwitchesPages;
 
 /**
@@ -25,6 +26,9 @@ abstract class PageTestCase extends EngineTestCase
     use ChecksPageComponents;
     use SwitchesPages;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -149,6 +153,16 @@ abstract class PageTestCase extends EngineTestCase
     }
 
     /**
+     * The addresses of the pages that are walked.
+     *
+     * @return list<string>
+     */
+    final public static function walkedPages(): array
+    {
+        return array_keys(self::pagesByAddress());
+    }
+
+    /**
      * Every page of the journal by its address, as the routes name them.
      *
      * @return array<string, class-string>
@@ -163,6 +177,8 @@ abstract class PageTestCase extends EngineTestCase
 
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 
+        WalkedExtension::boot($app);
+
         $app->make(Kernel::class)->bootstrap();
 
         // This application only reads the routes; each test starts one of its own with its own handlers.
@@ -172,7 +188,7 @@ abstract class PageTestCase extends EngineTestCase
         foreach ($app->make(Router::class)->getRoutes() as $route) {
             $page = $route->defaults[RenderPageController::PAGE] ?? '';
 
-            if ($page !== '') {
+            if ($page !== '' && WalkedExtension::includes($page)) {
                 $pages[$route->uri()] = $page;
             }
         }

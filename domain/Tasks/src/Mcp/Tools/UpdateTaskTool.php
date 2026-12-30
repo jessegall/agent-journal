@@ -12,6 +12,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\States\Commands\KeepGivenText\KeepGivenTextCommand;
+use App\Engine\States\GivenTextReader;
 use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
@@ -27,10 +29,11 @@ use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskOverviewMark;
 use Domain\Tasks\Support\TaskOverviewReader;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Arr;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -54,6 +57,8 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
         private readonly CurrentActor $current,
         private readonly Dispatcher $events,
         private readonly CommandBus $commands,
+        private readonly GivenTextReader $given,
+        private readonly RecordTypeRegistry $recordTypes,
     ) {}
 
     /**
@@ -103,7 +108,7 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
             'outcome' => $schema->string()->description(__('tasks.mcp.tools.update.outcome.description')),
             'priority' => $schema->integer()
                 ->min(TaskPriority::LOWEST)
-                ->max(TaskPriority::HIGHEST)
+                ->max(TaskPriority::PRIORITY_MAX)
                 ->description(__('tasks.mcp.tools.create.priority.description')),
             'complexity' => $schema->integer()
                 ->min(TaskComplexity::LOWEST)
@@ -133,25 +138,46 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
             return parent::commandFor($request);
         }
 
-        $types = Container::getInstance()->make(RecordTypeRegistry::class);
-
-        return new CommandBuilder()->build(BlockTaskCommand::class, new ToolCommandInput($request, $types));
+        return new CommandBuilder()->build(BlockTaskCommand::class, new ToolCommandInput($request, $this->recordTypes));
     }
 
     /**
-     * The task as it stands now; one that is started comes with everything written about it.
+     * The task as it stands now. One that is started comes whole, or short when the agent holds it as it is written now.
      */
     #[Override]
     protected function outputOf(mixed $result): mixed
     {
         if ($this->startsTask && $result instanceof TaskResource) {
-            $overview = $this->overviews->overviewOf($result->id);
-
-            $this->events->dispatch(new TaskRead($result->id, $this->current->actor()->actorId()));
-
-            return $overview;
+            return $this->startedAnswerOf($result);
         }
 
         return parent::outputOf($result);
+    }
+
+    /**
+     * What an agent reads about the task it just started.
+     *
+     * @param  TaskResource  $task
+     * @return array<string, mixed>
+     */
+    private function startedAnswerOf(TaskResource $task): array
+    {
+        $overview = $this->overviews->overviewOf($task->id);
+        $actor = $this->current->actor();
+        $key = TaskOverviewMark::keyOf($task->id);
+        $mark = TaskOverviewMark::of($overview);
+        $isHeld = $this->given->markOf($actor, $key)->filter(static fn (string $held): bool => $held === $mark);
+
+        $this->events->dispatch(new TaskRead($task->id, $actor->actorId()));
+        $this->commands->dispatch(new KeepGivenTextCommand($actor->actorId(), $key, $mark));
+
+        if ($isHeld->isEmpty()) {
+            return $overview;
+        }
+
+        return [
+            ...Arr::only($overview, ['task', 'number', 'status', 'next']),
+            'note' => __('tasks.mcp.tools.update.held'),
+        ];
     }
 }

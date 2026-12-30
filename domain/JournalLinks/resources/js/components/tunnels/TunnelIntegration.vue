@@ -39,6 +39,8 @@ const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
+const offered = computed(() => props.service.service);
+
 const switchLabel = computed(() =>
     translate(props.service.isOn ? "journal-links.frontend.service.on" : "journal-links.frontend.service.off"),
 );
@@ -63,7 +65,7 @@ function turnOff(): void {
                 <span>{{ switchLabel }}</span>
                 <Toggle
                     :model-value="service.isOn"
-                    :label="service.service.name"
+                    :label="offered.name"
                     data-service-switch
                     @update:model-value="flip"
                 />
@@ -73,20 +75,20 @@ function turnOff(): void {
             <div class="@container/page flex flex-col gap-7 px-6 pb-7" data-tunnel-integration>
                 <p class="-mb-3 text-field text-text-3">{{ translate("journal-links.frontend.service.role") }}</p>
                 <TunnelFacts :service="service" />
-                <template v-if="service.service.use">
+                <template v-if="offered.use">
                     <div class="flex gap-2">
                         <ConfirmedActionButton
-                            :action="service.service.use"
-                            :question="service.service.useQuestion"
+                            :action="offered.use"
+                            :question="offered.useQuestion"
                             data-use-tunnel
                         />
                     </div>
                 </template>
-                <template v-if="service.service.opens">
-                    <p class="m-0 text-field text-text-2" data-tunnel-opens>{{ service.service.opens }}</p>
+                <template v-if="offered.opens">
+                    <p class="m-0 text-field text-text-2" data-tunnel-opens>{{ offered.opens }}</p>
                 </template>
-                <template v-if="service.service.caution">
-                    <p class="m-0 text-field text-text-2" data-tunnel-caution>{{ service.service.caution }}</p>
+                <template v-if="offered.caution">
+                    <p class="m-0 text-field text-text-2" data-tunnel-caution>{{ offered.caution }}</p>
                 </template>
                 <template v-if="service.isOn && service.signOut">
                     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -115,7 +117,7 @@ function turnOff(): void {
                     >
                         <TunnelSignIn
                             class="pt-3"
-                            :service="service.service"
+                            :service="offered"
                             :cancelable="service.isSignedIn"
                             @close="isFormOpen = false"
                         />

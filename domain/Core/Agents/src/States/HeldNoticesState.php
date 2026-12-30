@@ -42,6 +42,7 @@ use Override;
 /**
  * Keeps the notices held for an agent until its next turn or tool, and signals its driver once for them. One of a chat
  * with someone of another journal waits for a turn of its own, so those words never stand in a turn about other work.
+ * A new agent gets no turn for a notice while the brief of its work is neither read nor held for it.
  */
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState implements ToolTextSource
@@ -68,6 +69,20 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
      */
     public Option $wakeSentAt;
 
+    /**
+     * The brief the agent has not read yet, which its first turn begins with.
+     *
+     * @var Option<string>
+     */
+    public Option $awaitedBriefId;
+
+    /**
+     * The inbox of that brief.
+     *
+     * @var Option<string>
+     */
+    public Option $awaitedInboxId;
+
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly DriverWorkSignals $signals,
@@ -79,7 +94,16 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function combine(ActorState $incoming): void
     {
-        if ($incoming instanceof self) {
+        if (! $incoming instanceof self) {
+            return;
+        }
+
+        if ($incoming->awaitedBriefId->isDefined()) {
+            $this->awaitedBriefId = $incoming->awaitedBriefId;
+            $this->awaitedInboxId = $incoming->awaitedInboxId;
+        }
+
+        if ($incoming->heldNotices !== []) {
             $this->heldNotices = [...$this->heldNotices, ...$incoming->heldNotices];
             $this->wakeSentAt = new None();
 
@@ -93,7 +117,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function isFinished(): bool
     {
-        return $this->heldNotices === [];
+        return $this->heldNotices === [] && $this->awaitedBriefId->isEmpty();
     }
 
     /**
@@ -102,6 +126,36 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     public function holds(string $source): bool
     {
         return array_key_exists($source, $this->heldNotices);
+    }
+
+    /**
+     * Whether any notice waits.
+     */
+    public function holdsNotices(): bool
+    {
+        return $this->heldNotices !== [];
+    }
+
+    /**
+     * Whether a turn may start for the notice of the source now.
+     */
+    public function startsFor(string $source): bool
+    {
+        return $this->holds($source) && ! $this->isBriefOnItsWay();
+    }
+
+    /**
+     * The sources of the held notices the agent is to be started for.
+     *
+     * @return list<string>
+     */
+    public function startingSources(): array
+    {
+        if ($this->isBriefOnItsWay()) {
+            return [];
+        }
+
+        return array_keys(array_filter($this->notices(), self::isStarting(...)));
     }
 
     /**
@@ -124,13 +178,9 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function releaseTexts(array $keys): iterable
     {
-        $isGiven = static fn (HeldNoticeData $notice, string $source): bool => in_array(
-            self::keyOf($source, $notice),
-            $keys,
-            true,
-        );
+        $given = array_filter($this->notices(), self::isAmongKeys(?, ?, $keys), ARRAY_FILTER_USE_BOTH);
 
-        return $this->release(array_filter($this->notices(), $isGiven, ARRAY_FILTER_USE_BOTH));
+        return $this->release($given);
     }
 
     // ----------[ Lifecycle ]----------
@@ -166,11 +216,11 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
 
         $notices = $this->sharedNotices();
 
-        if ($notices === [] && JournalPrompt::isGiven((string) $call->promptText())) {
+        if ($notices === [] && JournalPrompt::isGiven($call->promptWords())) {
             $notices = $this->notices();
         }
 
-        yield from $this->linesOf($notices, $call->room);
+        yield from $this->linesOf($this->briefFirst($notices), $call->room);
     }
 
     /**
@@ -183,7 +233,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Hook(HookType::WakeRequested)]
     public function onWakeRequested(HookCall $call): array
     {
-        if ($this->isWakeAwaited()) {
+        if ($this->isBriefOnItsWay() || $this->isWakeAwaited()) {
             return [];
         }
 
@@ -241,7 +291,46 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
      */
     private function notices(): array
     {
-        return array_map(HeldNoticeData::from(...), $this->heldNotices);
+        return HeldNoticeData::collect($this->heldNotices);
+    }
+
+    /**
+     * The notices with the awaited brief at the front.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return array<string, HeldNoticeData>
+     */
+    private function briefFirst(array $notices): array
+    {
+        foreach ($this->awaitedBriefId as $briefId) {
+            return [...array_intersect_key($notices, [self::sourceOf($briefId) => true]), ...$notices];
+        }
+
+        return $notices;
+    }
+
+    /**
+     * Whether the agent awaits a brief that is not held for it yet.
+     */
+    private function isBriefOnItsWay(): bool
+    {
+        return $this->awaitedBriefId->filter($this->isMissing(...))->isDefined();
+    }
+
+    /**
+     * Whether no notice of the message is held.
+     */
+    private function isMissing(string $messageId): bool
+    {
+        return ! $this->holds(self::sourceOf($messageId));
+    }
+
+    /**
+     * The source of a notice about the message.
+     */
+    private static function sourceOf(string $messageId): string
+    {
+        return RecordReference::to(Message::class, $messageId)->toText();
     }
 
     /**
@@ -261,6 +350,14 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     private function sharedNotices(): array
     {
         return array_filter($this->notices(), self::isShared(...));
+    }
+
+    /**
+     * Whether the agent is to be started for the notice.
+     */
+    private static function isStarting(HeldNoticeData $notice): bool
+    {
+        return $notice->startsAgent;
     }
 
     /**
@@ -342,6 +439,19 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
                 $this->forget($source);
             }
         }
+
+        if ($this->awaitedInboxId->select($inboxId)->isDefined()) {
+            $this->stopAwaitingBrief();
+        }
+    }
+
+    /**
+     * Lets the notices start turns again.
+     */
+    private function stopAwaitingBrief(): void
+    {
+        $this->awaitedBriefId = new None();
+        $this->awaitedInboxId = new None();
     }
 
     /**
@@ -349,7 +459,11 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
      */
     private function forgetMessage(string $messageId): void
     {
-        $this->forget(RecordReference::to(Message::class, $messageId)->toText());
+        $this->forget(self::sourceOf($messageId));
+
+        if ($this->awaitedBriefId->select($messageId)->isDefined()) {
+            $this->stopAwaitingBrief();
+        }
     }
 
     /**
@@ -386,5 +500,18 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
         $retryAt = CarbonImmutable::parse($sentAt)->addSeconds(self::WAKE_RETRY_SECONDS);
 
         return CarbonImmutable::now()->isBefore($retryAt);
+    }
+
+    /**
+     * Whether the notice of the source has one of the keys.
+     *
+     * @param  HeldNoticeData  $notice
+     * @param  string  $source
+     * @param  array<array-key, mixed>  $keys
+     * @return bool
+     */
+    private static function isAmongKeys(HeldNoticeData $notice, string $source, array $keys): bool
+    {
+        return in_array(self::keyOf($source, $notice), $keys, true);
     }
 }

@@ -23,7 +23,7 @@ trait HasStartedAgentOverview
     /**
      * The least time between two reads of the overview, as a quick tool starts and ends within it.
      */
-    private const int OVERVIEW_PAUSE_MILLISECONDS = 3000;
+    private const int OVERVIEW_PAUSE_MILLISECOND_MINIMUM = 3000;
 
     #[Hidden, FromContainer(StartedAgentOverviewDataResolver::class)]
     public StartedAgentOverviewDataResolver $overviews;
@@ -36,7 +36,7 @@ trait HasStartedAgentOverview
         get => $this->liveOfChild(
             $this->overviews->resolve(...),
             $this->overviews->reloadSignals(),
-            new Some(self::OVERVIEW_PAUSE_MILLISECONDS),
+            new Some(self::OVERVIEW_PAUSE_MILLISECOND_MINIMUM),
         );
     }
 }

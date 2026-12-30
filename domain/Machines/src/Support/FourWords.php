@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Support;
 
+use Domain\Machines\MachinesDomain;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -29,9 +30,9 @@ final readonly class FourWords
     public function of(string $journalKeyDigest, string $machineKeyDigest, string $meeting): array
     {
         $said = "{$journalKeyDigest}\n{$machineKeyDigest}\n{$meeting}";
-        $salt = $this->files->get(resource_path('machines/words.salt'));
+        $salt = $this->files->get(resource_path(MachinesDomain::RESOURCES.'/words.salt'));
         $bytes = hash_pbkdf2('sha256', $said, $salt, self::ROUNDS, 8, true);
-        $list = $this->files->lines(resource_path('machines/words.txt'))->filter()->values()->all();
+        $list = $this->files->lines(resource_path(MachinesDomain::RESOURCES.'/words.txt'))->filter()->values()->all();
 
         return array_map(static fn (string $two): string => $list[self::placeOf($two, count($list))], str_split($bytes, 2));
     }

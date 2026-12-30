@@ -51,7 +51,9 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     ): StorageStepResultData {
         $listed = self::listedCopyOf($project, $operation, $lister);
 
-        self::transferOf($operation)->assertPreviewedAs($listed);
+        $transfer = self::transferOf($operation);
+
+        $transfer->assertPreviewedAs($listed);
 
         return StorageStepResultData::nothing();
     }
@@ -109,7 +111,9 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     ): StorageStepResultData {
         $listed = self::listedCopyOf($project, $operation, $lister);
 
-        self::transferOf($operation)->assertArrivedIn($listed);
+        $transfer = self::transferOf($operation);
+
+        $transfer->assertArrivedIn($listed);
 
         return self::inspectionOf(self::volumeOf($project, $operation, $installationId), $docker);
     }

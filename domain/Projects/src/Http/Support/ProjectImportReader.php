@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
@@ -62,9 +63,7 @@ final readonly class ProjectImportReader
 
         return Option::fromValue($project->lastFill)
             ->filter(static fn (StorageOperation $fill): bool => $fill->hasFailed())
-            ->filter(fn (StorageOperation $fill): bool => $this->sources->find($fill->id)
-                ->filter(static fn (ImportSource $source): bool => $source->canBringAgain($fill->id, $viewer))
-                ->isDefined())
+            ->filter($this->canBeBroughtAgain(?, $viewer))
             ->map(static fn (): PageActionData => self::actionOn($project));
     }
 
@@ -120,5 +119,15 @@ final readonly class ProjectImportReader
         }
 
         return $page->withNotice($notice);
+    }
+
+    /**
+     * Whether what the fill brought can be brought again by the viewer.
+     */
+    private function canBeBroughtAgain(StorageOperation $fill, Actor $viewer): bool
+    {
+        return $this->sources->find($fill->id)
+            ->filter(static fn (ImportSource $source): bool => $source->canBringAgain($fill->id, $viewer))
+            ->isDefined();
     }
 }

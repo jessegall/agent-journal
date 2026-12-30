@@ -132,7 +132,7 @@ final readonly class HookController
      * @param  ProviderHookProtocol  $hooks
      * @param  DriverRun  $run
      * @param  HookReply  $answered
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     * @return array<string, int|string>
      */
     private function shownReplyOf(ProviderHookProtocol $hooks, DriverRun $run, HookReply $answered): array
     {
@@ -140,10 +140,10 @@ final readonly class HookController
             ! $run->type->is(DriverRunType::Terminal)
             || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)
         ) {
-            return $answered->reply;
+            return $answered->reply->toArray();
         }
 
-        return $hooks->withShownContext($answered->reply, $answered->call, $answered->response);
+        return $hooks->withShownContext($answered->reply, $answered->call, $answered->response)->toArray();
     }
 
     /**

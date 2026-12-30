@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
 import { translate } from "@shared/translate";
@@ -14,6 +15,7 @@ import { useCopy } from "@shared/useCopy";
 const props = defineProps<{
     text: string;
     language: string | null;
+    fileName?: string;
 }>();
 
 // ----------[ Composables ]----------
@@ -22,11 +24,8 @@ const { outcome, copy } = useCopy();
 
 // ----------[ Computed ]----------
 
-const lines = computed(() => props.text.split("\n"));
-const numbers = computed(() => lines.value.map((_line, index) => index + 1).join("\n"));
-
 const heading = computed(() => {
-    const count = lines.value.length;
+    const count = props.text.split("\n").length;
 
     return props.language
         ? translate("chat.frontend.reader.code_preview.language_lines", { language: props.language, count })
@@ -45,14 +44,11 @@ const copyLabel = computed(() =>
         <CaptionBar :caption="heading" edge="top">
             <SecondaryButton size="small" data-code-copy @click="copy(text)">{{ copyLabel }}</SecondaryButton>
         </CaptionBar>
-        <div class="grid grid-cols-[auto_1fr] font-mono text-[12px] leading-[1.65]">
-            <pre
-                class="border-r border-line py-2.5 pr-2.5 pl-3 text-right text-text-3 select-none"
-                aria-hidden="true"
-                data-code-numbers
-                v-text="numbers"
-            />
-            <pre class="overflow-x-auto px-3 py-2.5 text-text" data-code-text v-text="text" />
-        </div>
+        <CodeLines
+            class="code-lines-divided py-2.5 text-[12px] leading-[1.65] [--code-end:0.75rem] [--number-left:0.75rem]"
+            :code="text"
+            :file-name="fileName"
+            :first-line="1"
+        />
     </div>
 </template>

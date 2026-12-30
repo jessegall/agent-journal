@@ -31,7 +31,7 @@ final readonly class AddPhaseTaskDialog extends ReceiversDialog
     /**
      * The most tasks offered at once.
      */
-    private const int MOST_TASKS = 20;
+    private const int TASK_LIMIT = 20;
 
     public function __construct(private DialogRequest $request, private TasksApi $tasks, private Gate $gate) {}
 
@@ -73,7 +73,7 @@ final readonly class AddPhaseTaskDialog extends ReceiversDialog
             ->notEnded()
             ->except($held)
             ->titleHolding($this->request->findSearchWords())
-            ->limit(self::MOST_TASKS);
+            ->limit(self::TASK_LIMIT);
 
         $choices = $this->tasks->findMany($filters)->map(self::choiceOf(...))->values()->all();
 

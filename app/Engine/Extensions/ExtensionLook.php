@@ -104,7 +104,10 @@ final readonly class ExtensionLook
         );
 
         return Option::fromValue($release)->map(
-            static fn (RepositoryVersion $found): RepositoryRevision => new RepositoryRevision(RevisionType::Tag, $found->name),
+            static fn (RepositoryVersion $found): RepositoryRevision => new RepositoryRevision(
+                RevisionType::Tag,
+                $found->name,
+            ),
         );
     }
 

@@ -52,6 +52,7 @@ use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
+use Domain\Tasks\Commands\ClaimTaskWaits\ClaimTaskWaitsCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -65,7 +66,6 @@ use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
 use Domain\Tasks\Commands\NoteTaskCheck\NoteTaskCheckCommand;
 use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
-use Domain\Tasks\Commands\ClaimTaskWaits\ClaimTaskWaitsCommand;
 use Domain\Tasks\Commands\ReleaseOfflineTasks\ReleaseOfflineTasksCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
@@ -78,6 +78,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Extensions\ChatMessageAddress;
 use Domain\Tasks\Http\Extensions\MessageTaskOffer;
+use Domain\Tasks\Http\Extensions\NewTaskSpotlight;
 use Domain\Tasks\Http\Extensions\ProjectTasksPart;
 use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
 use Domain\Tasks\Http\Extensions\TextTaskOffer;
@@ -205,6 +206,7 @@ use Override;
         ChatTaskPage::class,
     ],
     extensions: [
+        NewTaskSpotlight::class,
         CompletedTrigger::class,
         MakeTask::class,
         PackageExample::class,
@@ -410,6 +412,7 @@ final readonly class TasksDomain implements Domain
                 Icon::Todos,
                 section: NavigationSection::Work,
                 position: 10,
+                words: [__('tasks.navigation.words')],
             ),
         );
     }

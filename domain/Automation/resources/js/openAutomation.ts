@@ -29,17 +29,18 @@ export function startDraft({ place, createHref }: NewAutomationPlace, fields: Dr
 }
 
 /** Starts a draft of the automation a sentence asks for, and opens its page. */
-export function startAsked({ place, createHref }: NewAutomationPlace, sentence: string): void {
-    const fields = { trigger: { timezone: viewerZone() } };
-
-    postDraft(createHref, { place, sentence, fields });
+export function startAsked(place: NewAutomationPlace, sentence: string): void {
+    startFrom(place, { sentence });
 }
 
 /** Starts a draft that is filled in from an example, and opens its page. */
-export function startExample({ place, createHref }: NewAutomationPlace, example: string): void {
-    const fields = { trigger: { timezone: viewerZone() } };
+export function startExample(place: NewAutomationPlace, example: string): void {
+    startFrom(place, { example });
+}
 
-    postDraft(createHref, { place, example, fields });
+/** Starts a draft from words, in the time zone of the viewer. */
+function startFrom({ place, createHref }: NewAutomationPlace, words: { sentence: string } | { example: string }): void {
+    postDraft(createHref, { place, ...words, fields: { trigger: { timezone: viewerZone() } } });
 }
 
 /** What an empty draft starts with: a message every morning. */

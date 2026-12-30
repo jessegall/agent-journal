@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\RetryProjectImport;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
@@ -26,13 +25,13 @@ final readonly class RetryProjectImportHandler extends CommandHandler
      * Reserves the volume of one more try, readies the source for it, and gives back the work of filling it.
      *
      * @param  Project  $project
-     * @param  Actor  $actor
      * @return Generator<int, BusMessage, mixed, StorageOperation>
      */
-    public function handle(Project $project, Actor $actor): Generator
+    public function handle(Project $project): Generator
     {
         $failed = $project->failedImport();
         $source = $this->sources->findOrFail($failed->id);
+
         $fill = yield from $this->reserveImportVolume($project);
 
         $source->renew($failed->id, $fill->id);

@@ -63,11 +63,7 @@ final readonly class ShowAgentUsage implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof HookCalled && ! $event instanceof DriverRunEnded) {
-            return new None();
-        }
-
-        if (self::reportsNothing($event)) {
+        if (! $event instanceof HookCalled && ! $event instanceof DriverRunEnded || self::reportsNothing($event)) {
             return new None();
         }
 

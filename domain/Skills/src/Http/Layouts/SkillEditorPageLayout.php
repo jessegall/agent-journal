@@ -123,9 +123,6 @@ abstract class SkillEditorPageLayout extends RecordEditorPageLayout
         return [SkillEvent::class];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     final protected function actionReloadSignals(): array
     {

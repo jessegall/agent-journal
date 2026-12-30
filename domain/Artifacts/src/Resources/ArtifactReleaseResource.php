@@ -38,5 +38,26 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  Option<string>  $privateRules
      * @param  Option<string>  $isPending
      */
-    public function __construct(public readonly string $id, public readonly string $artifactId, public readonly string $reviewerActorId, public readonly Option $pendingArtifactId, public readonly int $version, public readonly string $origin, public readonly LinkDoor $door, public readonly string $title, public readonly ArtifactType $type, public readonly string $writerRules, public readonly ReleaseState $state, public readonly Carbon $reviewDeadline, public readonly Option $manifestHash, public readonly int $bytes, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $fault, public readonly bool $holdsSystem, public readonly Option $privateRules, public readonly Option $isPending) {}
+    public function __construct(
+        public readonly string $id,
+        public readonly string $artifactId,
+        public readonly string $reviewerActorId,
+        public readonly Option $pendingArtifactId,
+        public readonly int $version,
+        public readonly string $origin,
+        public readonly LinkDoor $door,
+        public readonly string $title,
+        public readonly ArtifactType $type,
+        public readonly string $writerRules,
+        public readonly ReleaseState $state,
+        public readonly Carbon $reviewDeadline,
+        public readonly Option $manifestHash,
+        public readonly int $bytes,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $fault,
+        public readonly bool $holdsSystem,
+        public readonly Option $privateRules,
+        public readonly Option $isPending,
+    ) {}
 }

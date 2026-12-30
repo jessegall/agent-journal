@@ -21,6 +21,11 @@ interface MessageContract extends MessageHeader
     public bool $requestsAnswer { get; }
 
     /**
+     * Whether its writer marked it as one the user has to see.
+     */
+    public bool $isImportant { get; }
+
+    /**
      * The agent whose message started the turn these words open; none for any other message.
      *
      * @var Option<string>
@@ -96,12 +101,12 @@ interface MessageContract extends MessageHeader
     public function givenReactions(): Collection;
 
     /**
-     * Whether a reaction of the actor leaves nothing to say about the message.
+     * Whether the actor put a reaction on the message, whichever it is.
      *
      * @param  string  $actorId
      * @return bool
      *
      * @throws RelationNotSelected when the reactions were not selected
      */
-    public function isClosedByReactionOf(string $actorId): bool;
+    public function hasReactionOf(string $actorId): bool;
 }

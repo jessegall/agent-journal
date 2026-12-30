@@ -202,7 +202,7 @@ Three Vue files are found by their name, and drawn as long as your domain runs:
 | `resources/js/layouts/ShellSection.vue` | as a row above the pages in the sidebar |
 | `resources/js/layouts/ShellFooterSection.vue` | as a row at the foot of the sidebar |
 
-`domain/Chat` has the first and the last, `domain/Notifications` the second. This one puts the number of labels in the
+`domain/Chat` has the first and `domain/Notifications` the second. This one puts the number of labels in the
 sidebar, with the way to them:
 
 **`resources/js/layouts/ShellSection.vue`**
@@ -260,7 +260,7 @@ Your Vue files can import these from the journal:
 | `@shared/…` | small helpers, such as `format.ts` for dates: `resources/js/shared` |
 | `@generated/types/…` | the types of what PHP sends |
 | `@generated/routes/…` | the addresses, by the name of the route |
-| `@domain/agents`, `@domain/chat`, `@domain/automation`, `@domain/profiles`, `@domain/toolkits` | the Vue files of those five domains |
+| `@domain/agents`, `@domain/chat`, `@domain/questions`, `@domain/automation`, `@domain/profiles`, `@domain/toolkits` | the Vue files of those six domains |
 
 A package brings no npm packages of its own: the journal is built with its own `package.json` only.
 

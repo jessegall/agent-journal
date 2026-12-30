@@ -8,6 +8,8 @@ use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\RelayDriver;
@@ -147,6 +149,43 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * Its models, how hard each can think and how much it remembers.
      */
     abstract public function models(): ProviderModels;
+
+    /**
+     * The models its accounts can run on one line, such as Opus, Sonnet.
+     */
+    final public function modelsLine(): string
+    {
+        $names = array_map(static fn (DriverModel $model): string => $model->label(), $this->models()->all());
+
+        return implode(', ', $names);
+    }
+
+    /**
+     * The provider's model of the name; refused when the provider runs no model of that name.
+     */
+    final public function modelOf(string $name): DriverModel
+    {
+        return $this->models()->modelOf($name);
+    }
+
+    /**
+     * The provider's effort of the name; refused when the provider has no effort of that name.
+     */
+    final public function effortOf(string $name): DriverEffort
+    {
+        return $this->models()->effortOf($name);
+    }
+
+    /**
+     * The provider's model of the name; none when it runs no model of that name.
+     *
+     * @param  string  $name
+     * @return Option<DriverModel>
+     */
+    final public function findModel(string $name): Option
+    {
+        return $this->models()->find($name);
+    }
 
     /**
      * The flag that starts the driver without its permission prompts, as a terminal on a user's machine gives it; none

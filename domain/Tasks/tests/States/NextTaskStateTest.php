@@ -19,6 +19,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\AgentAssertableJournal;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -65,26 +66,32 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_an_agent_with_a_task_in_testing_is_reminded_once_and_can_complete_it(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
         $task = $this->taskOf($agent, 'Check the socket');
         $testing = new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Testing));
+
         $this->asActor($agent, fn (): TaskResource => $this->dispatch($testing));
 
         $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
         $second = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
+
         $reason = $refused->reason->getOrElse('');
+
         $this->assertStringContainsString('task:'.$task->id, $reason);
         $this->assertStringContainsString('tasks_update', $reason);
         $this->assertNotSame(HookDecision::Deny, $second->decision);
         $this->assertSame(TaskStatus::Testing, Task::query()->whereKey($task->id)->sole()->status);
 
-        $result = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'The socket stayed up.');
-        $finished = new UpdateTaskCommand($task->id, $result);
+        $data = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'The socket stayed up.');
+        $finished = new UpdateTaskCommand($task->id, $data);
+
         $this->asActor($agent, fn (): TaskResource => $this->dispatch($finished));
 
         $after = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+
         $this->assertNotSame(HookDecision::Deny, $after->decision);
         $this->assertSame(TaskStatus::Completed, Task::query()->whereKey($task->id)->sole()->status);
     }
@@ -92,8 +99,9 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_an_agent_that_takes_no_new_tasks_is_never_refused_its_stop(): void
     {
         $agent = $this->agentWithStartedTask();
-        $id = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agent->actorId()))->first()->id;
-        $this->dispatch(new UpdateAgentCommand($id, UpdateAgentData::new(takesNewTasks: false)));
+        $agentId = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agent->actorId()))->first()->id;
+
+        $this->dispatch(new UpdateAgentCommand($agentId, UpdateAgentData::new(takesNewTasks: false)));
 
         $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
 
@@ -122,6 +130,7 @@ final class NextTaskStateTest extends EngineTestCase
         $waiting = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
 
         $this->finishProcess($processId, 0);
+
         $this->callHook($agent, 'PostToolUse', ToolType::Journal);
 
         $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
@@ -163,20 +172,26 @@ final class NextTaskStateTest extends EngineTestCase
 
     public function test_an_idle_agent_is_told_of_its_next_task_each_time_a_user_ends_one(): void
     {
-        Queue::fake([StartWithNotice::class]);
-
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->openInbox('Work', $user, $agent);
-        $first = $this->taskOf($agent, 'Fix the socket');
-        $next = $this->taskOf($agent, 'Write the docs', TaskPriority::High);
-        $last = $this->taskOf($agent, 'Fix the login');
 
-        $this->dispatch(new UpdateTaskCommand($first->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
+        $this->openInbox('Work', $user, $agent);
 
-        Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->inboxId === $inbox->id);
+        $data = UpdateTaskData::fromTaskStatus(TaskStatus::Completed);
 
-        $this->dispatch(new UpdateTaskCommand($next->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
+        $this->journal->dispatched([
+            'first' => fn (): TaskResource => $this->taskOf($agent, 'Fix the socket'),
+            'next' => fn (): TaskResource => $this->taskOf($agent, 'Write the docs', TaskPriority::High),
+            'last' => fn (): TaskResource => $this->taskOf($agent, 'Fix the login'),
+            fn (array $earlier) => new UpdateTaskCommand($earlier['first']->id, $data),
+        ], function (AgentAssertableJournal $journal) use ($agent): void {
+            $journal->assertAgentIsAtWork($agent)->assertNobodyElseIsAtWork($agent);
+        });
+
+        $next = Task::query()->where('title', 'Write the docs')->sole();
+        $last = Task::query()->where('title', 'Fix the login')->sole();
+
+        $this->dispatch(new UpdateTaskCommand($next->id, $data));
 
         $notice = $this->toolRequestOf($agent)->context->getOrElse('');
 
@@ -195,6 +210,7 @@ final class NextTaskStateTest extends EngineTestCase
         $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
 
         $this->asActor($agent, fn () => $this->dispatch($start));
+
         $this->linesAfter($agent, ToolType::Journal);
 
         $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
@@ -297,6 +313,7 @@ final class NextTaskStateTest extends EngineTestCase
         $finished = Task::query()->heldBy($agent->actorId())->sole();
 
         $this->finishStartedTaskOf($agent);
+
         $this->linesAfter($agent, ToolType::Journal);
 
         $open = $this->taskOf($agent, 'Write the docs');
@@ -360,6 +377,7 @@ final class NextTaskStateTest extends EngineTestCase
         $free = $this->freeTask('Write the docs');
 
         $this->finishStartedTaskOf($agent);
+
         $this->linesAfter($agent, ToolType::Journal);
 
         $taken = Task::query()->findOrFail($free->id);
@@ -387,7 +405,9 @@ final class NextTaskStateTest extends EngineTestCase
 
         $first = $this->agentActor();
         $second = $this->agentActor();
+
         $this->taskOf($first, 'Fix the socket', TaskPriority::High);
+
         $free = $this->freeTask('Fix the login', TaskPriority::Critical);
         $other = $this->freeTask('Write the docs');
 
@@ -403,6 +423,7 @@ final class NextTaskStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
+
         $this->taskOf($this->agentActor(), 'Fix the login');
 
         $this->assertTrue($this->dispatch(new StartNextTaskCommand($agent->actorId()))->isEmpty());

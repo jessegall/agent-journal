@@ -23,6 +23,9 @@ final readonly class PlanStatusFollowUps
     /**
      * Starts, docks, hands out and tells of the plan as its new status asks for.
      *
+     * @param  Plan  $plan
+     * @param  PlanStatus  $previousStatus
+     * @param  bool  $isApproval
      * @return Generator<int, UpdatePlanDock|NotifyPlanStatus>
      */
     public function after(Plan $plan, PlanStatus $previousStatus, bool $isApproval): Generator

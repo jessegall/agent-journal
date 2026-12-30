@@ -24,6 +24,7 @@ use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Settings\Enums\CodeTheme;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\Models\SettingValue;
@@ -245,6 +246,16 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.journal_name_description'),
                 SettingGroup::System,
                 $this->installedName,
+            ),
+            new SettingDeclaration(
+                CodeTheme::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.code_theme'),
+                __('core.engine.settings.declaration_registry.engine_settings.code_theme_description'),
+                SettingGroup::Appearance,
+                SettingType::Choice,
+                default: CodeTheme::IslandsDark->value,
+                isForUsers: true,
+                choices: CodeTheme::choices(...),
             ),
             SettingDeclaration::switch(
                 UpdateFolder::AUTOMATIC,

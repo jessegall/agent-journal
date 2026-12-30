@@ -208,7 +208,7 @@ final readonly class ChatChoiceReader
             $choice = ChatTabData::ofInbox($inbox, $agent, false, $isWaiting, $isPinned, 0);
             $isOpened = in_array($inbox->id, $openedIds, true);
 
-            $choices[] = $isOpened ? $choice : $choice->writtenAt($inbox->lastWrittenAt());
+            $choices[] = $this->choiceWritten($isOpened, $choice, $inbox);
         }
 
         return $choices;
@@ -229,5 +229,17 @@ final readonly class ChatChoiceReader
     private static function withFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
         return $filters->withMembers()->withLastWrittenAt()->withUnreadCount($actor);
+    }
+
+    /**
+     * The choice with when it was last written in.
+     */
+    private function choiceWritten(bool $isOpened, ChatTabData $choice, InboxContract $inbox): ChatTabData
+    {
+        if ($isOpened) {
+            return $choice;
+        }
+
+        return $choice->writtenAt($inbox->lastWrittenAt());
     }
 }

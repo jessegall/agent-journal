@@ -10,12 +10,14 @@ import ContextMenu from "@components/menu/ContextMenu.vue";
 import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
-import SearchPalette from "@components/shell/SearchPalette.vue";
+import Spotlight from "@components/shell/Spotlight.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { keepPageBefore } from "@shared/pageBefore";
+import { useAppContext } from "@/framework/appContext";
 import { useAppearance } from "@shared/useAppearance";
+import { useCodeTheme } from "@shared/codeTheme";
 import { provideMenuHost } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
 import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
@@ -43,6 +45,7 @@ const page = usePage<{
     breadcrumbs?: BreadcrumbData[];
 }>();
 
+const { installation } = useAppContext();
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 
 // ----------[ Computed ]----------
@@ -57,6 +60,7 @@ watch(() => [page.url, title.value], keepWayBack, { immediate: true });
 // ----------[ Lifecycle ]----------
 
 useAppearance();
+useCodeTheme(() => installation.value?.codeTheme);
 useShellShortcuts();
 provideMenuHost();
 
@@ -102,8 +106,8 @@ function keepWayBack(): void {
                     </main>
                 </div>
             </div>
+            <Spotlight :shell="page.props.shell" />
         </PageActionHost>
-        <SearchPalette :shell="page.props.shell" />
         <KeyboardHelp />
         <div id="overlay-layer" class="contents"></div>
         <ToastRegion />

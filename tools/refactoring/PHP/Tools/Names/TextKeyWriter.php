@@ -17,7 +17,6 @@ use Tools\Refactoring\PHP\Support\Texts\FrontendTextReader;
 use Tools\Refactoring\PHP\Support\Texts\PhpTextMover;
 use Tools\Refactoring\PHP\Support\Texts\PhpTextReader;
 use Tools\Refactoring\PHP\Support\Texts\ProjectText;
-use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves every text written in the code, in PHP and in Vue, to the language file of its domain, under the key its place makes, and
@@ -64,18 +63,27 @@ final class TextKeyWriter extends RefactorTool
     private function moveTexts(CodebaseTree $tree): void
     {
         $files = [];
+        $reader = new PhpTextReader();
+        $found = $this->frontendTexts($tree);
 
-        foreach ($tree->files() as $file) {
-            if ($this->isRead($tree, $file->path)) {
+        foreach ($tree->files(within: fn (string $path): bool => $this->isRead($tree, $path)) as $file) {
+            $texts = $reader->textsOf($file->statements, $file->path);
+
+            array_push($found, ...$texts);
+
+            if (array_any($texts, static fn (ProjectText $text): bool => $text->isMoved())) {
                 $files[$file->path] = $file;
             }
         }
 
-        $reader = new PhpTextReader();
-        $found = $this->frontendTexts($tree);
+        foreach ($found as $text) {
+            if ($text->reason->select('constant use is not known to be shown')->isDefined()) {
+                fwrite(STDOUT, "Cannot follow constant: {$text->path}:{$text->line}\n");
+            }
 
-        foreach ($files as $path => $file) {
-            array_push($found, ...$reader->textsOf($file->statements, $path));
+            if ($text->reason->select('code destination cannot be followed')->isDefined()) {
+                fwrite(STDOUT, "Cannot follow text: {$text->path}:{$text->line}\n");
+            }
         }
 
         $texts = array_filter(self::withDistinctKeys($found), static fn (ProjectText $text): bool => $text->isMoved());
@@ -183,6 +191,7 @@ final class TextKeyWriter extends RefactorTool
     private function writeLanguageFiles(CodebaseTree $tree, array $texts): void
     {
         $textsByFile = [];
+        $languages = [];
 
         foreach ($texts as $text) {
             $owner = $text->owner();
@@ -192,8 +201,12 @@ final class TextKeyWriter extends RefactorTool
             $textsByFile["{$root}lang/en/{$owner}.php"][substr($text->key, strlen($owner) + 1)] = $text->text;
         }
 
+        foreach ($tree->files('return [', within: static fn (string $path): bool => isset($textsByFile[$path])) as $file) {
+            $languages[$file->path] = $file;
+        }
+
         foreach ($textsByFile as $path => $added) {
-            $known = array_find(iterator_to_array($tree->files('return ['), false), static fn (TreeFile $file): bool => $file->path === $path);
+            $known = $languages[$path] ?? null;
             $language = $known === null ? new LanguageFile([]) : LanguageFile::of($known->statements);
             $file = $known ?? $tree->textFile($path);
 
@@ -298,14 +311,21 @@ final class TextKeyWriter extends RefactorTool
 
                 $moved = array_filter($texts, static fn (ProjectText $text): bool => $text->isMoved());
 
-                $this->assertSame([
-                    'notes.texts.empty_notice',
-                    'notes.texts.title',
-                    'notes.texts.delete.confirm',
-                ], array_column($moved, 'key'));
+                $this->assertSame(['notes.texts.title'], array_column($moved, 'key'));
 
                 $this->assertContains(':count', explode(' ', $texts[1]->text));
-                $this->assertCount(1, array_filter($texts, static fn (ProjectText $text): bool => ! $text->isMoved()));
+                $this->assertCount(4, array_filter($texts, static fn (ProjectText $text): bool => ! $text->isMoved()));
+            }
+
+            public function test_a_constant_used_as_a_header_stays_in_code(): void
+            {
+                $path = base_path(self::FOLDER.'/HeaderValue.php');
+                $tree = new CodebaseTree([$path]);
+                $files = iterator_to_array($tree->files(), false);
+                $texts = new PhpTextReader()->textsOf($files[0]->statements, $path);
+                $moved = array_filter($texts, static fn (ProjectText $text): bool => $text->isMoved());
+
+                $this->assertNotContains('Bearer token', array_column($moved, 'text'));
             }
 
             public function test_a_vue_file_gives_the_texts_of_its_template_and_its_code(): void
@@ -321,7 +341,7 @@ final class TextKeyWriter extends RefactorTool
                 ], array_column($texts, 'key'));
             }
 
-            public function test_a_constant_goes_and_a_property_looks_its_text_up_when_it_is_read(): void
+            public function test_an_unfollowed_constant_stays_and_a_property_looks_its_text_up(): void
             {
                 $path = base_path(self::FOLDER.'/NotePage.php');
                 $tree = new CodebaseTree([$path]);
@@ -332,8 +352,7 @@ final class TextKeyWriter extends RefactorTool
                 $written = $files[0]->printed(new Standard());
 
                 $this->assertSame([], $left);
-                $this->assertStringNotContainsString('DELETE_QUESTION', $written);
-                $this->assertSame(3, substr_count($written, "__('"));
+                $this->assertStringContainsString('DELETE_QUESTION', $written);
                 $this->assertStringContainsString('get => __(', $written);
             }
 

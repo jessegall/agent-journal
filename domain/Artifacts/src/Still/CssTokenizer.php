@@ -84,7 +84,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return CssPiece
+     * The piece that starts here.
      */
     private function next(): CssPiece
     {
@@ -147,8 +147,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  string  $quote
-     * @return CssPiece
+     * The string piece closed by the quote.
      */
     private function string(string $quote): CssPiece
     {
@@ -192,7 +191,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return CssPiece
+     * The number, percentage or dimension that starts here.
      */
     private function number(): CssPiece
     {
@@ -216,7 +215,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return CssPiece
+     * The identifier, function or address that starts here.
      */
     private function identLike(): CssPiece
     {
@@ -293,7 +292,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return CssPiece
+     * Passes over the rest of a broken address.
      */
     private function badUrl(): CssPiece
     {
@@ -307,7 +306,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return string
+     * The name that starts here, with its escapes resolved.
      */
     private function name(): string
     {
@@ -380,7 +379,7 @@ final class CssTokenizer
     }
 
     /**
-     * @return bool
+     * Whether a number starts here.
      */
     private function startsNumber(): bool
     {
@@ -388,8 +387,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  int  $at
-     * @return bool
+     * Whether a name starts at the place.
      */
     private function startsName(int $at): bool
     {
@@ -405,8 +403,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  string  $character
-     * @return bool
+     * Whether a name can start with the character.
      */
     private function isNameStart(string $character): bool
     {
@@ -414,8 +411,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  int  $at
-     * @return bool
+     * Whether the byte at the place can be part of a name.
      */
     private function isNameByte(int $at): bool
     {
@@ -423,8 +419,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  int  $at
-     * @return bool
+     * Whether an escape starts at the place.
      */
     private function startsEscape(int $at): bool
     {
@@ -432,8 +427,7 @@ final class CssTokenizer
     }
 
     /**
-     * @param  int  $ahead
-     * @return string
+     * The byte this far ahead; empty past the end.
      */
     private function peek(int $ahead): string
     {

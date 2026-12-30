@@ -207,13 +207,7 @@ final class RecordShare extends RootModel
     #[Scope]
     protected function ofTypeWithAny(Builder $query, string $type, array $audiences): void
     {
-        $query->where('record_type', $type)->where(static function (Builder $any) use ($audiences): void {
-            foreach ($audiences as $audience) {
-                $any->orWhere(static fn (Builder $one): Builder => $one
-                    ->where('audience_type', $audience->type)
-                    ->where('audience_id', $audience->id));
-            }
-        });
+        $query->where('record_type', $type)->where(self::amongAudiences(?, $audiences));
     }
 
     /**
@@ -227,5 +221,29 @@ final class RecordShare extends RootModel
     protected function recordIdsWithAny(Builder $query, string $type, array $audiences): void
     {
         $query->ofTypeWithAny($type, $audiences)->select('record_id');
+    }
+
+    /**
+     * Narrows the shares to those of one of the audiences.
+     *
+     * @param  Builder<self>  $any
+     * @param  non-empty-list<Audience>  $audiences
+     */
+    private static function amongAudiences(Builder $any, array $audiences): void
+    {
+        foreach ($audiences as $audience) {
+            $any->orWhere(self::ofAudience(?, $audience));
+        }
+    }
+
+    /**
+     * Narrows the shares to those of the audience.
+     *
+     * @param  Builder<self>  $one
+     * @param  Audience  $audience
+     */
+    private static function ofAudience(Builder $one, Audience $audience): void
+    {
+        $one->where('audience_type', $audience->type)->where('audience_id', $audience->id);
     }
 }

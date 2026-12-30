@@ -104,7 +104,7 @@ final readonly class GitlabVersionControl implements
     #[Override]
     public function icon(): Icon
     {
-        return Icon::Branch;
+        return Icon::Gitlab;
     }
 
     /**
@@ -114,17 +114,17 @@ final readonly class GitlabVersionControl implements
     public function signInFields(): array
     {
         return [
-            new SignInFieldData(
-                self::TOKEN,
-                __('integrations.gitlab.key'),
-                SignInFieldType::Key,
-                new Some(__('integrations.gitlab.key_note')),
-            ),
-            new SignInFieldData(
-                self::SERVER,
-                __('integrations.gitlab.server'),
-                note: new Some(__('integrations.gitlab.server_note', ['server' => self::HOST])),
-            ),
+            SignInFieldData::from([
+                'name' => self::TOKEN,
+                'label' => __('integrations.gitlab.key'),
+                'type' => SignInFieldType::Key,
+                'note' => __('integrations.gitlab.key_note'),
+            ]),
+            SignInFieldData::from([
+                'name' => self::SERVER,
+                'label' => __('integrations.gitlab.server'),
+                'note' => __('integrations.gitlab.server_note', ['server' => self::HOST]),
+            ]),
         ];
     }
 
@@ -237,7 +237,7 @@ final readonly class GitlabVersionControl implements
         try {
             $response = $this->gitlab->userOf($server, $key);
         } catch (IntegrationAccountRefused $refused) {
-            throw SignInRefused::at(self::SERVER, $refused->getMessage());
+            throw SignInRefused::at(self::SERVER, $refused->getMessage(), new Some($refused));
         }
 
         throw_if($response->status() === self::KEY_REFUSED, self::refusedAt(self::TOKEN, 'key'));

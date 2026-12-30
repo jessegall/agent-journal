@@ -8,10 +8,12 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use Domain\Profiles\Attributes\PublicAddress;
 use Spatie\LaravelData\Attributes\Validation\Between;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An address on the internet with the port agents of the profile may reach there, besides the web.
  */
+#[TypeScript]
 final class ProfileAddressData extends JournalData
 {
     /**

@@ -32,12 +32,12 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Enums\WaiterHeader;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineSizeCache;
@@ -106,12 +106,14 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $command = $this->segmentOf($this->recordShellHook($this->runId, 'PreToolUse', $call, $line));
 
         $this->travel(5)->minutes();
+
         $this->assertSame([], $this->endedAmong($command));
 
         $this->recordShellHook($this->runId, 'PostToolUse', [
             ...$call,
             'tool_response' => '',
         ], $line);
+
         $this->assertSame([], $this->endedAmong($command));
 
         $this->travel(2)->minutes();
@@ -322,10 +324,12 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     private function startedPartOf(Process $process): string
     {
         $segmentId = (string) Str::ulid();
+
         $segments = [WrappedSegmentData::from([
             'id' => $segmentId,
             'text' => $process->command,
         ])];
+
         $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
 
         $this->dispatch(new RecordShellSegmentsCommand($process->actor_id, $process->tool_call_id, $segments));
@@ -542,10 +546,12 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     public function test_an_agent_gets_a_notice_of_the_containers_that_were_stopped(): void
     {
         $parent = $this->startedParent();
+
         $fields = [
             'run' => $parent->driver_run_id,
             'stopped' => 'x-test-php,x-test-postgres',
         ];
+
         $words = [
             'containers' => 'x-test-php x-test-postgres',
             'minutes' => 5,
@@ -569,6 +575,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         ];
 
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), [
             ...$fields,
             'left' => '$(id)',
@@ -590,7 +597,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $this->recordEvents();
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
-        $this->assertNotRaised(AgentNoticeHeld::class);
+        $this->assertNotRaised(TerminalNewsReported::class);
 
         $this->travel(31)->minutes();
         $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
@@ -603,7 +610,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             'minutes' => 30,
         ];
 
-        $this->assertRaisedTimes(AgentNoticeHeld::class, 2);
+        $this->assertRaisedTimes(TerminalNewsReported::class, 2);
         $this->assertNoticeHeld($child, __('terminals.containers.project_unused', $words));
         $this->assertNoticeHeld($parent, __('terminals.containers.started_agent_project_unused', $words));
     }
@@ -650,8 +657,11 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     private function assertNoticeHeld(TerminalChat $chat, string $text): void
     {
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => [$held->actorId, $held->text] === [$chat->agent_actor_id, $text],
+            TerminalNewsReported::class,
+            static fn (TerminalNewsReported $held): bool => [$held->actorId, $held->line] === [
+                $chat->agent_actor_id,
+                $text,
+            ],
         );
     }
 
@@ -664,6 +674,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         CarbonInterface|null $startedAt = null,
     ): string {
         $commandId = (string) Str::ulid($startedAt);
+
         $segment = WrappedSegmentData::from([
             'id' => $commandId,
             'text' => 'node sizes.cjs',

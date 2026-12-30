@@ -18,7 +18,6 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The search of one model, in every attribute the model says is searched, those of the parts inside its records included.
@@ -98,7 +97,9 @@ final readonly class ModelSearch
         $found = $this->queryOf($query, $this->attributesIn($query), $facts)->reorder()->select($keyName)
             ->limit($query->limit);
 
-        return DB::query()->fromSub($found->toBase(), 'found')->count();
+        $sub = $found->toBase();
+
+        return $sub->newQuery()->fromSub($sub, 'found')->count();
     }
 
     /**

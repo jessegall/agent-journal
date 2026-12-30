@@ -41,8 +41,12 @@ final class FetchExtension implements Job, ShouldQueue
     /**
      * Keeps the version at the link; a look that breaks off for any reason counts as nothing found.
      */
-    public function handle(ExtensionLook $look, CommandBus $commands, ExtensionFetchNotes $notes, Dispatcher $events): void
-    {
+    public function handle(
+        ExtensionLook $look,
+        CommandBus $commands,
+        ExtensionFetchNotes $notes,
+        Dispatcher $events,
+    ): void {
         foreach (RepositoryLink::read($this->link) as $link) {
             try {
                 $command = $look->lookAt($link, $this->actorId, $this->version);

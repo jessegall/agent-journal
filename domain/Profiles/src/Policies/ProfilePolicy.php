@@ -23,11 +23,7 @@ final readonly class ProfilePolicy extends OwnedRecordPolicy
     #[Override]
     public function update(Actor $actor, RootModel $record): Response
     {
-        if ($this->isShipped($record)) {
-            return $this->userOnly($actor, $record);
-        }
-
-        return $this->decide($actor, $record);
+        return $this->delete($actor, $record);
     }
 
     /**

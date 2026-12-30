@@ -6,12 +6,13 @@ import type { NavigationGroupData, NavigationPlaceData } from "@/generated/types
 import SidebarGroup from "./SidebarGroup.vue";
 import SidebarItem from "./SidebarItem.vue";
 import SidebarPlace from "./SidebarPlace.vue";
+import SpotlightRow from "./SpotlightRow.vue";
 import { translate } from "@shared/translate";
 
 /**
  * The navigation the server merged for this user, in its order with room between its sections: first what the slot gives,
- * then the pages and the rows of records, those of a group together, and the bottom items in their own region. The sidebar
- * draws it, and the phone's sheet draws it again.
+ * then the pages and the rows of records, those of a group together, and the bottom items in their own region with the
+ * Spotlight below them. The sidebar draws it, and the phone's sheet draws it again.
  */
 
 // ----------[ Types ]----------
@@ -79,13 +80,9 @@ function startsSection(index: number): boolean {
             </template>
             <template v-if="block.group">
                 <SidebarGroup :group="block.group" :is-mini="isMini" :holds-current="block.places.some(isCurrentIn)">
-                    <SidebarPlace
-                        v-for="place in block.places"
-                        :key="place.key"
-                        :place="place"
-                        :is-mini="isMini"
-                        :depth="block.group.icon === null ? 0 : 1"
-                    />
+                    <template v-for="place in block.places" :key="place.key">
+                        <SidebarPlace :place="place" :is-mini="isMini" :depth="block.group.icon === null ? 0 : 1" />
+                    </template>
                 </SidebarGroup>
             </template>
             <template v-else>
@@ -93,14 +90,13 @@ function startsSection(index: number): boolean {
             </template>
         </template>
     </nav>
-    <template v-if="bottomItems.length > 0">
-        <nav
-            class="flex flex-none flex-col gap-px px-2 pt-1.5 max-[760px]:gap-0 max-[760px]:px-1.5"
-            :aria-label="translate('core.frontend.shell.navigation_list.more_pages')"
-        >
-            <template v-for="item in bottomItems" :key="item.key">
-                <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="0" />
-            </template>
-        </nav>
-    </template>
+    <nav
+        class="flex flex-none flex-col gap-px px-2 pt-1.5 max-[760px]:gap-0 max-[760px]:px-1.5"
+        :aria-label="translate('core.frontend.shell.navigation_list.more_pages')"
+    >
+        <template v-for="item in bottomItems" :key="item.key">
+            <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="0" />
+        </template>
+        <SpotlightRow :is-mini="isMini" />
+    </nav>
 </template>

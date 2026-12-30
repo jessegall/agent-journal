@@ -40,7 +40,7 @@ final readonly class ResourcesDataResolver implements PageResolver
     /**
      * The least memory agents can be given, in megabytes: that of one heavy command.
      */
-    private const int AGENT_MEMORY_LEAST = 1536;
+    private const int AGENT_MEMORY_MINIMUM = 1536;
 
     public function __construct(
         private MachineReader $machine,
@@ -70,7 +70,7 @@ final readonly class ResourcesDataResolver implements PageResolver
     private function resourcesOf(TotalRange $range): ResourcesData
     {
         $divisions = $this->divisionsWithin($range);
-        $mostAgentMemory = max(self::AGENT_MEMORY_LEAST, ...array_column($divisions, 'agents'));
+        $mostAgentMemory = max(self::AGENT_MEMORY_MINIMUM, ...array_column($divisions, 'agents'));
         $counts = $this->countsUpTo($mostAgentMemory);
         $cores = $this->machine->cores()->getOrElse(1);
         $mostCommands = max(2, intdiv($cores, 2));
@@ -93,7 +93,7 @@ final readonly class ResourcesDataResolver implements PageResolver
             ),
             'agentMemory' => $this->choiceOf(
                 MachineShares::AGENT_MEMORY,
-                self::AGENT_MEMORY_LEAST,
+                self::AGENT_MEMORY_MINIMUM,
                 $mostAgentMemory,
                 self::AGENT_MEMORY_STEP,
             ),
@@ -138,7 +138,9 @@ final readonly class ResourcesDataResolver implements PageResolver
 
         foreach (range($range->leastBytes, $range->mostBytes, MachineShares::TOTAL_STEP_BYTES) as $totalBytes) {
             $divisions[] = $this->shares->divisionOf((int) $totalBytes)
-                ->map(static fn (MachineDivision $division): ResourceDivisionData => ResourceDivisionData::of($division));
+                ->map(
+                    static fn (MachineDivision $division): ResourceDivisionData => ResourceDivisionData::of($division),
+                );
         }
 
         return array_merge(...array_map(iterator_to_array(...), $divisions));

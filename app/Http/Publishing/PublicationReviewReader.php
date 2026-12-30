@@ -85,7 +85,10 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
      */
     private function allChangesOf(array $behind): array
     {
-        $names = $this->names->namesOrGone(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
+        $names = $this->names->namesOrGone(
+            array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind),
+        );
+
         $changes = [];
 
         foreach ($behind as $agent) {
@@ -127,7 +130,11 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     {
         $actor = $this->actors->actorOf($agent->actorId);
         $now = $this->gatherer->filesFor(PublicationRequest::of($actor));
-        $inUse = $agent->snapshot->map(static fn (PublicationSnapshot $snapshot): array => $snapshot->files)->getOrElse([]);
+
+        $inUse = $agent->snapshot->map(
+            static fn (PublicationSnapshot $snapshot): array => $snapshot->files,
+        )->getOrElse([]);
+
         $inUseDigests = array_column(array_map(self::digestEntryOf(...), $inUse), 1, 0);
         $changes = [];
 
@@ -162,7 +169,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $change = self::changeLabelOf($isChanged);
 
         $path = $file->destination();
-        $before = $isChanged ? $this->contentsIn($agent, $path) : new None();
+        $before = $this->contentsBefore($isChanged, $agent, $path);
 
         return self::fileChangeOf($path, $change, $before, new Some($file->contents()));
     }
@@ -328,5 +335,22 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         return $text->flatMap(Option::fromValue(...))
             ->map(explode("\n", ?))
             ->getOrElse([]);
+    }
+
+    /**
+     * What stands at the path before, when it is changed.
+     *
+     * @param  bool  $isChanged
+     * @param  BehindAgent  $agent
+     * @param  PublicationPath  $path
+     * @return Option<string>
+     */
+    private function contentsBefore(bool $isChanged, BehindAgent $agent, PublicationPath $path): Option
+    {
+        if (! $isChanged) {
+            return new None();
+        }
+
+        return $this->contentsIn($agent, $path);
     }
 }

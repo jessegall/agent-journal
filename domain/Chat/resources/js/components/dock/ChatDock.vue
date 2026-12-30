@@ -57,12 +57,14 @@ const hasFinishedLine = computed(() => finishedItems.value.length > 1);
 const olderItems = computed(() => {
     if (!isOverflowOpen.value || props.dock.overflowCount === 0) return [];
 
-    return (props.overflow ?? []).filter(({ key, close }) =>
-        !itemKeys.value.includes(key) && !isFloating(key) && !isAsked(close),
+    return (props.overflow ?? []).filter(
+        ({ key, close }) => !itemKeys.value.includes(key) && !isFloating(key) && !isAsked(close),
     );
 });
 const shownItems = computed(() => {
-    const visible = hasFinishedLine.value ? dockedItems.value.filter((item) => !joinsFinished(item)) : dockedItems.value;
+    const visible = hasFinishedLine.value
+        ? dockedItems.value.filter((item) => !joinsFinished(item))
+        : dockedItems.value;
 
     return [...olderItems.value, ...visible];
 });
@@ -76,7 +78,9 @@ watch(dockedItems, (items, previous) => {
     const newest = items.at(-1);
     const previousNewest = previous.at(-1);
 
-    if (!newest || (previousNewest && newest.shownAt <= previousNewest.shownAt)) return;
+    if (!newest) return;
+
+    if (previousNewest && newest.shownAt <= previousNewest.shownAt) return;
 
     frontFinishedKey.value = newest.isFinished ? newest.key : undefined;
     folds.openDock(props.dock.chatKey);
@@ -140,11 +144,7 @@ async function passFocusOn(leaving: Element): Promise<void> {
                 </DockFold>
                 <DockFold :is-shown="isOpen && dock.overflowCount > 0">
                     <div class="border-b border-line px-2 py-1">
-                        <SecondaryButton
-                            :aria-expanded="isOverflowOpen"
-                            data-dock-overflow
-                            @click="toggleOverflow"
-                        >
+                        <SecondaryButton :aria-expanded="isOverflowOpen" data-dock-overflow @click="toggleOverflow">
                             {{
                                 isOverflowOpen
                                     ? translate("core.frontend.text.folded_text.show_less")

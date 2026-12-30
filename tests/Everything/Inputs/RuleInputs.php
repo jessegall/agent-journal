@@ -16,6 +16,11 @@ final readonly class RuleInputs
     /**
      * A text no field of the journal takes.
      */
+    /**
+     * From how many characters a field takes a text and no id.
+     */
+    private const int TEXT_FROM = 100;
+
     private const int TOO_LONG = 100_000;
 
     /**
@@ -41,8 +46,10 @@ final readonly class RuleInputs
             static fn (string $field): bool => ! isset($given[Str::before($field, '.')]) || ! str_contains($field, '.'),
             ARRAY_FILTER_USE_KEY,
         );
+
         $byField = array_map(self::listOf(...), $rules);
         $values = array_map($this->maker->valuesFor(...), array_keys($byField), $byField);
+
         $values = array_filter(
             array_combine(array_keys($byField), $values),
             static fn (array $fitting): bool => $fitting !== [],
@@ -50,6 +57,7 @@ final readonly class RuleInputs
 
         $first = array_map(static fn (array $fitting): mixed => $fitting[0], $values);
         $first = [...$first, ...array_intersect_key($known, $byField)];
+
         $required = array_filter(
             $first,
             static fn (string $field): bool => self::isNeeded($field, $byField),
@@ -71,7 +79,13 @@ final readonly class RuleInputs
                 foreach (array_slice($fitting, 1, self::MOST_CASES) as $case) {
                     $inputs[] = new CallInput(
                         "{$field} = ".json_encode($case),
-                        [...self::nested([...$first, $field => $case]), ...$others],
+                        [
+                            ...self::nested([
+                                ...$first,
+                                $field => $case,
+                            ]),
+                            ...$others,
+                        ],
                     );
                 }
             }
@@ -105,12 +119,19 @@ final readonly class RuleInputs
             // What another value asks for may be left out beside this one.
             $isAsked = array_any($rules[$field], static fn (mixed $rule): bool => $rule instanceof RequiredIf);
             $mustBeRefused = ! $isInList && ! $mayBeEmpty && ! $isAsked;
+
             $wrong[] = new CallInput("without {$field}", Arr::except($smallest, $place), false, $mustBeRefused);
         }
 
-        foreach (array_filter($smallest, $this->isId(...), ARRAY_FILTER_USE_BOTH) as $field => $id) {
+        $ids = array_filter($smallest, $this->isId(...), ARRAY_FILTER_USE_BOTH);
+
+        foreach (array_filter($ids, static fn (string $field): bool => ! self::holdsText($rules[$field] ?? []), ARRAY_FILTER_USE_KEY) as $field => $id) {
             $another = $this->maker->idOfAnotherType($id);
-            $wrong[] = new CallInput("{$field} an id of another type", [...$smallest, $field => $another], false, true);
+
+            $wrong[] = new CallInput("{$field} an id of another type", [
+                ...$smallest,
+                $field => $another,
+            ], false, true);
         }
 
         foreach ($rules as $field => $ofField) {
@@ -119,6 +140,7 @@ final readonly class RuleInputs
             }
 
             $isList = in_array('array', $ofField, true);
+
             $wrong[] = new CallInput(
                 "{$field} of a wrong type",
                 self::with($filled, $field, $isList ? 'words' : ['a' => ['b']]),
@@ -132,6 +154,7 @@ final readonly class RuleInputs
                     self::with($filled, $field, str_repeat('x', self::TOO_LONG)),
                     false,
                 );
+
                 $wrong[] = new CallInput(
                     "{$field} an id that is not there",
                     self::with($filled, $field, Str::lower((string) Str::ulid())),
@@ -141,6 +164,21 @@ final readonly class RuleInputs
         }
 
         return $wrong;
+    }
+
+    /**
+     * Whether the rules let in a text far longer than an id, so the field holds words that may name a record by chance.
+     *
+     * @param  list<mixed>  $rules
+     * @return bool
+     */
+    private static function holdsText(array $rules): bool
+    {
+        return array_any(
+            $rules,
+            static fn (mixed $rule): bool => is_string($rule) && str_starts_with($rule, 'max:')
+                && (int) substr($rule, 4) >= self::TEXT_FROM,
+        );
     }
 
     /**

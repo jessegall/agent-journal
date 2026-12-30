@@ -55,7 +55,7 @@ final class BookShowPage extends BookReadingPageLayout
      */
     #[Computed]
     public ClosureLazy|Option $typeLabel {
-        get => Lazy::closure(fn (): Option => $this->request->book()->type->label());
+        get => Lazy::closure(fn (): Option => $this->request->book()->typeLabel());
     }
 
     /**
@@ -128,6 +128,24 @@ final class BookShowPage extends BookReadingPageLayout
      */
     #[Override]
     protected function hitGroups(): array
+    {
+        return [];
+    }
+
+    /**
+     * The cover has no contents beside it, so nothing changes them.
+     */
+    #[Override]
+    protected function contentsSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * The cover has no article, so nothing changes it.
+     */
+    #[Override]
+    protected function articleSignals(): array
     {
         return [];
     }

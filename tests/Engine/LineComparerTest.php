@@ -50,11 +50,11 @@ final class LineComparerTest extends EngineTestCase
 
     public function test_a_text_over_the_limit_is_given_whole_with_nothing_marked(): void
     {
-        $long = implode("\n", range(1, LineComparer::MOST_LINES + 1));
+        $long = implode("\n", range(1, LineComparer::LINE_LIMIT + 1));
 
         $compared = new LineComparer()->compare($long, 'x');
 
-        $this->assertCount(LineComparer::MOST_LINES + 1, $compared->first);
+        $this->assertCount(LineComparer::LINE_LIMIT + 1, $compared->first);
         $this->assertSame([], self::differentIn($compared->first));
         $this->assertSame([], self::differentIn($compared->second));
     }

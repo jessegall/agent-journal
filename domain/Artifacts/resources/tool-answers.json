@@ -238,6 +238,82 @@
                 },
                 "screens": {
                     "type": "string"
+                },
+                "designSystem": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "01J…"
+                                    ]
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "integer"
+                                },
+                                "countsBecause": {
+                                    "type": "string"
+                                },
+                                "from": {
+                                    "type": "string"
+                                },
+                                "values": {
+                                    "type": "object",
+                                    "properties": {
+                                        "color": {
+                                            "type": "object",
+                                            "properties": {
+                                                "blue": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "blue"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "color"
+                                    ]
+                                },
+                                "valuesNotGiven": {
+                                    "type": "integer"
+                                },
+                                "components": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "rulesNote": {
+                                    "type": "string"
+                                },
+                                "rules": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "title",
+                                "version",
+                                "countsBecause",
+                                "from",
+                                "values",
+                                "valuesNotGiven",
+                                "components",
+                                "rulesNote",
+                                "rules"
+                            ]
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 }
             },
             "required": [
@@ -295,6 +371,9 @@
                         ]
                     }
                 },
+                "designSystem": {
+                    "type": "string"
+                },
                 "note": {
                     "type": "string"
                 },
@@ -325,6 +404,182 @@
                 "version",
                 "newestVersion",
                 "files"
+            ]
+        },
+        "design_systems_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "number": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "defaultIn": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "countsForYou": {
+                                "type": "boolean"
+                            },
+                            "rulesApproved": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "number",
+                            "title",
+                            "version",
+                            "defaultIn",
+                            "countsForYou",
+                            "rulesApproved"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "design_systems_search": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "designSystem": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "01J…"
+                                    ]
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "title",
+                                "version"
+                            ]
+                        },
+                        "from": {
+                            "type": "string"
+                        },
+                        "components": {
+                            "anyOf": [
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "use": {
+                                                "type": "string"
+                                            },
+                                            "classes": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "files": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "use",
+                                            "classes",
+                                            "files"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "moreComponents": {
+                            "type": "integer"
+                        },
+                        "rules": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "moreRules": {
+                            "type": "integer"
+                        },
+                        "values": {
+                            "anyOf": [
+                                {
+                                    "type": "array"
+                                },
+                                {
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "moreValues": {
+                            "type": "integer"
+                        },
+                        "groups": {
+                            "type": "object"
+                        }
+                    },
+                    "required": [
+                        "designSystem",
+                        "from",
+                        "components"
+                    ]
+                },
+                {
+                    "type": "string",
+                    "examples": [
+                        "No design system counts here. Choose a look yourself and say that you did."
+                    ]
+                }
             ]
         }
     }

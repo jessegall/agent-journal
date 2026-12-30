@@ -27,7 +27,7 @@ final readonly class RunActors implements ResultFormat
 
         $runs = $filters->applyTo($query);
 
-        $runs->limit($runs->getQuery()->limit ?? QueryLimit::MOST_RECORDS);
+        $runs->limit($runs->getQuery()->limit ?? QueryLimit::RECORD_LIMIT);
 
         /**
          * @var Collection<string, string>

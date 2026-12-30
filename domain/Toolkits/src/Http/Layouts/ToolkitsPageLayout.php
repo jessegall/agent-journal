@@ -157,4 +157,13 @@ abstract class ToolkitsPageLayout extends ListPageLayout
      * The line under the title beside the list, on what the tab holds.
      */
     abstract protected function tabLine(): string;
+
+    /**
+     * Its landing page holds the line of the tab alone, so nothing that happens changes it.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

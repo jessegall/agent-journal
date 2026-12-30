@@ -55,6 +55,7 @@ final class HookProtocolTest extends EngineTestCase
                 <status>killed</status><summary>Command stopped</summary></task-notification>
                 NOTICE,
         ]);
+
         [$first, $second] = $call->backgroundEnds;
 
         $this->assertCount(2, $call->backgroundEnds);
@@ -68,7 +69,12 @@ final class HookProtocolTest extends EngineTestCase
 
     public function test_a_monitor_that_goes_on_as_the_turn_stops_runs_beside_it(): void
     {
-        $monitor = ['id' => 'm1', 'type' => 'monitor', 'status' => 'running', 'command' => 'tail -f build.log'];
+        $monitor = [
+            'id' => 'm1',
+            'type' => 'monitor',
+            'status' => 'running',
+            'command' => 'tail -f build.log',
+        ];
 
         [$task] = HookProtocol::tasksBesideTurn(['background_tasks' => [$monitor]]);
 
@@ -103,7 +109,10 @@ final class HookProtocolTest extends EngineTestCase
             'hook_event_name' => 'PreToolUse',
             'tool_name' => 'Read',
             'journal_background_ends' => [sprintf($notice, 'first'), sprintf($notice, 'second')],
-            'journal_background_outputs' => ['first' => 'done', 'second' => 7],
+            'journal_background_outputs' => [
+                'first' => 'done',
+                'second' => 7,
+            ],
         ])->backgroundEnds;
 
         $this->assertSame('done', $first->shownOutput());
@@ -112,8 +121,15 @@ final class HookProtocolTest extends EngineTestCase
 
     public function test_the_calls_claude_refused_are_reported_with_the_next_hook(): void
     {
-        $payload = ['hook_event_name' => 'PreToolUse', 'tool_name' => 'Read'];
-        $call = new HookProtocol()->callOf([...$payload, 'journal_refused_calls' => ['toolu_1', 7, 'toolu_2']]);
+        $payload = [
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Read',
+        ];
+
+        $call = new HookProtocol()->callOf([
+            ...$payload,
+            'journal_refused_calls' => ['toolu_1', 7, 'toolu_2'],
+        ]);
 
         $this->assertSame(['toolu_1', 'toolu_2'], $call->refusedCallIds);
         $this->assertSame([], new HookProtocol()->callOf($payload)->refusedCallIds);
@@ -123,17 +139,30 @@ final class HookProtocolTest extends EngineTestCase
     {
         $hooks = new HookProtocol();
         $found = ['mcp__journal__tasks_create', 'WebSearch', 'mcp__journal__instructions_create'];
+
         $search = [
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'ToolSearch',
             'tool_response' => ['matches' => $found],
         ];
-        $use = ['hook_event_name' => 'PostToolUse', 'tool_name' => 'mcp__journal__tasks_create'];
+
+        $use = [
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'mcp__journal__tasks_create',
+        ];
 
         $this->assertSame(['tasks_create', 'instructions_create'], $hooks->callOf($search)->loadedTools);
         $this->assertSame(['tasks_create'], $hooks->callOf($use)->loadedTools);
-        $this->assertSame([], $hooks->callOf([...$use, 'tool_name' => 'Bash'])->loadedTools);
-        $this->assertSame([], $hooks->callOf([...$use, 'hook_event_name' => 'PreToolUse'])->loadedTools);
+
+        $this->assertSame([], $hooks->callOf([
+            ...$use,
+            'tool_name' => 'Bash',
+        ])->loadedTools);
+
+        $this->assertSame([], $hooks->callOf([
+            ...$use,
+            'hook_event_name' => 'PreToolUse',
+        ])->loadedTools);
     }
 
     public function test_a_background_answer_can_be_in_text_blocks(): void
@@ -141,10 +170,40 @@ final class HookProtocolTest extends EngineTestCase
         $call = new HookProtocol()->callOf([
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'Bash',
-            'tool_response' => [['type' => 'text', 'text' => 'Command running in background with ID: abc.']],
+            'tool_response' => [[
+                'type' => 'text',
+                'text' => 'Command running in background with ID: abc.',
+            ]],
         ]);
 
         $this->assertTrue($call->isMovedToBackground);
+    }
+
+    public function test_a_successful_monitor_continues_in_the_background(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Monitor',
+            'tool_input' => ['command' => 'tail -f build.log'],
+            'tool_response' => [
+                'taskId' => 'bjpjop210',
+                'timeoutMs' => 60000,
+                'persistent' => false,
+            ],
+        ]);
+
+        $this->assertTrue($call->isMovedToBackground);
+    }
+
+    public function test_a_monitor_event_is_not_a_background_end(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'UserPromptSubmit',
+            'prompt' => '<task-notification><task-id>bidomgrz4</task-id>'
+                .'<summary>Monitor event: "watch"</summary><event>one line</event></task-notification>',
+        ]);
+
+        $this->assertSame([], $call->backgroundEnds);
     }
 
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void
@@ -156,7 +215,8 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SHELL_REFUSAL)));
+        $refused = new HookResponse(HookDecision::Deny, Some::create(self::SHELL_REFUSAL));
+        $reply = $hooks->replyOf($call, $refused)->toArray();
 
         $this->assertSame([
             'stderr' => self::SHELL_REFUSAL,
@@ -189,7 +249,11 @@ final class HookProtocolTest extends EngineTestCase
             'permissionDecisionReason' => self::SHELL_REFUSAL,
         ];
 
-        $this->assertSame([...$stop, 'hookSpecificOutput' => $refusal], $this->stoppedAt('PreToolUse'));
+        $this->assertSame([
+            ...$stop,
+            'hookSpecificOutput' => $refusal,
+        ], $this->stoppedAt('PreToolUse'));
+
         $this->assertSame($stop, $this->stoppedAt('PostToolUse'));
     }
 
@@ -209,7 +273,7 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, $response);
+        $reply = $hooks->replyOf($call, $response)->toArray();
 
         $this->assertSame(0, $reply['exitCode']);
 
@@ -235,7 +299,7 @@ final class HookProtocolTest extends EngineTestCase
             None::create(),
             Some::create(self::WRAPPED_COMMAND),
             Some::create(self::CONTEXT_LINE),
-        ));
+        ))->toArray();
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -270,7 +334,7 @@ final class HookProtocolTest extends EngineTestCase
             HookDecision::Neutral,
             None::create(),
             Some::create(self::WRAPPED_COMMAND),
-        ));
+        ))->toArray();
 
         $this->assertSame([
             'command' => self::WRAPPED_COMMAND,
@@ -297,7 +361,7 @@ final class HookProtocolTest extends EngineTestCase
             HookDecision::Neutral,
             None::create(),
             Some::create(self::WRAPPED_COMMAND),
-        ));
+        ))->toArray();
 
         $this->assertSame([
             'command' => self::WRAPPED_COMMAND,
@@ -318,7 +382,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf(
             $call,
             new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
-        );
+        )->toArray();
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -338,7 +402,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf(
             $call,
             new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
-        );
+        )->toArray();
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -351,6 +415,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_command_that_failed_is_a_finished_one_and_is_answered_under_its_own_event(): void
     {
         $hooks = new HookProtocol();
+
         $payload = [
             'hook_event_name' => 'PostToolUseFailure',
             'tool_name' => 'Bash',
@@ -358,6 +423,7 @@ final class HookProtocolTest extends EngineTestCase
             'tool_input' => ['command' => 'cat missing.txt'],
             'error' => "Exit code 1\ncat: missing.txt: No such file or directory",
         ];
+
         $call = $hooks->callOf($payload, None::create());
 
         $this->assertTrue($call->isOf(HookType::ToolFinished));
@@ -367,7 +433,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf(
             $call,
             new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
-        );
+        )->toArray();
 
         $this->assertSame([
             'hookEventName' => 'PostToolUseFailure',
@@ -383,11 +449,11 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf(
             $call,
             new HookResponse(HookDecision::Neutral, context: new Some(self::CONTEXT_LINE)),
-        );
+        )->toArray();
 
         $this->assertSame([
-            'exitCode' => 0,
             'stdout' => self::CONTEXT_LINE,
+            'exitCode' => 0,
         ], $reply);
     }
 
@@ -402,7 +468,8 @@ final class HookProtocolTest extends EngineTestCase
                 'tool_name' => 'Bash',
             ], None::create());
 
-            $reply = $hooks->withShownContext($hooks->replyOf($call, $response), $call, $response);
+            $answered = $hooks->replyOf($call, $response);
+            $reply = $hooks->withShownContext($answered, $call, $response)->toArray();
 
             $this->assertSame([
                 'hookSpecificOutput' => [
@@ -597,6 +664,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_message_to_a_child_and_one_of_the_child_to_its_agent_name_the_same_child(): void
     {
         $toChild = self::sentMessage('child-1');
+
         $ofChild = [
             ...self::sentMessage('main'),
             'agent_id' => 'child-1',
@@ -705,12 +773,19 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame([], $recording->launches());
     }
 
-    #[TestWith(['Read', ['file_path' => '/work/notes.md'], ['/work/notes.md']])]
-    #[TestWith(['Grep', ['pattern' => 'path', 'path' => '../docs'], ['../docs']])]
-    #[TestWith(['Glob', ['pattern' => '/work/*.md'], []])]
-    #[TestWith(['Edit', ['file_path' => 'notes.md'], ['notes.md']])]
     #[TestWith(['ToolSearch', ['query' => 'select:Read'], []])]
     #[TestWith(['Bash', ['command' => 'cat /work/notes.md'], []])]
+    #[TestWith(['Edit', ['file_path' => 'notes.md'], ['notes.md']])]
+    #[TestWith(['Glob', ['pattern' => '/work/*.md'], ['/work/*.md']])]
+    #[TestWith(['Read', ['file_path' => '/work/notes.md'], ['/work/notes.md']])]
+    #[TestWith([
+        'Grep',
+        [
+            'pattern' => 'path',
+            'path' => '../docs',
+        ],
+        ['../docs'],
+    ])]
     public function test_a_file_tool_names_the_paths_it_is_given(string $tool, array $input, array $paths): void
     {
         $call = new HookProtocol()->callOf([

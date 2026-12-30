@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
- * The one lease of the whole journal: at which address links open and until when. No link opens while it has run out.
+ * The journal's one lease: at which address links open and until when; no link opens once it ran out.
  *
  * Every change of the address writes this row first, so it and an issued link never miss each other.
  *
@@ -149,7 +149,9 @@ final class ArtifactLinkLease extends RootModel
      */
     public static function lastOrigin(): Option
     {
-        return Option::fromValue(self::query()->whereKey(self::ONLY)->value('origin'));
+        $origin = self::query()->whereKey(self::ONLY)->value('origin');
+
+        return Option::fromValue($origin);
     }
 
     /**
@@ -159,7 +161,9 @@ final class ArtifactLinkLease extends RootModel
      */
     public static function lastRules(): Option
     {
-        return Option::fromValue(self::query()->whereKey(self::ONLY)->value('writer_rules'));
+        $rules = self::query()->whereKey(self::ONLY)->value('writer_rules');
+
+        return Option::fromValue($rules);
     }
 
     /**

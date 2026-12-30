@@ -35,7 +35,9 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
      */
     public function handle(RequestToolkitBuildCommand $command): Generator
     {
-        $manifest = $command->manifest->getOrCall(fn (): ToolkitManifestData => $this->manifests->manifestOf($command->pins));
+        $manifest = $command->manifest->getOrCall(
+            fn (): ToolkitManifestData => $this->manifests->manifestOf($command->pins),
+        );
 
         if ($manifest->keys() === []) {
             return new None();

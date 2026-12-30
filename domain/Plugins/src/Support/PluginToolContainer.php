@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerResult;
@@ -13,10 +14,13 @@ use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plugins\Dto\CheckImage;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginToolCaller;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Support\Arr;
 
 /**
  * Runs the command of a tool in a container of its own, without network or keys, with the plugin's files under tools/ and
@@ -42,6 +46,31 @@ final readonly class PluginToolContainer
     private const string PROJECT_FOLDER = '/project';
 
     /**
+     * Where the container sees the copy of the project the calling agent works in.
+     */
+    public const string COPY_FOLDER = '/copy';
+
+    /**
+     * Where the container sees the folder the plugin keeps in the project.
+     */
+    public const string DATA_FOLDER = '/data';
+
+    /**
+     * Where the container sees what the scans of the project remember.
+     */
+    public const string MEMORY_FOLDER = '/cache';
+
+    /**
+     * A word that takes the value of a field the agent gave.
+     */
+    private const string INPUT_FIELD = '/\{input\.([A-Za-z0-9_]+)\}/';
+
+    /**
+     * The seconds the first fetch of a plugin's image may take.
+     */
+    private const int FETCH_SECONDS_LIMIT = 300;
+
+    /**
      * The seconds an agent waits for a tool.
      */
     private const int SECONDS_LIMIT = 25;
@@ -56,7 +85,11 @@ final readonly class PluginToolContainer
      */
     private const int LOG_MEGABYTES = 4;
 
-    public function __construct(private ShortLivedContainerRunner $containers, private PluginReleaseDisk $disk) {}
+    public function __construct(
+        private ShortLivedContainerRunner $containers,
+        private PluginReleaseDisk $disk,
+        private DockerService $docker,
+    ) {}
 
     /**
      * How the command ended. Of the snapshots it sees only the folder it is given, never the copy of another project.
@@ -67,6 +100,8 @@ final readonly class PluginToolContainer
      * @param  Option<string>  $snapshotFolder  the copy of the project in the volume of the snapshots
      * @param  array<string, string>  $namedFiles  the texts of the files of the project the agent named, by path
      * @param  list<string>  $projectNames  the names a tool that reads those files hides in what it writes
+     * @param  Option<PluginToolCaller>  $caller  the agent that called the tool; none for a command of the journal
+     * @param  Option<CheckImage>  $image  the image of the plugin's scanner, in which its tools then run
      * @return ContainerResult
      */
     public function resultOf(
@@ -76,6 +111,8 @@ final readonly class PluginToolContainer
         Option $snapshotFolder = new None(),
         array $namedFiles = [],
         array $projectNames = [],
+        Option $caller = new None(),
+        Option $image = new None(),
     ): ContainerResult {
         $environment = new EnvironmentVariableBag()
             ->with('FILES', self::packed((object) $this->filesOf($release)));
@@ -92,11 +129,7 @@ final readonly class PluginToolContainer
             }
         }
 
-        $line = str_replace(
-            [PluginToolDescription::INPUT, PluginToolDescription::PROJECT, PluginToolDescription::FILES],
-            [self::INPUT_FILE, self::PROJECT_FOLDER, self::NAMED_FOLDER],
-            $command,
-        );
+        $line = self::wordsOf($command, $input, $caller);
 
         $mounts = $snapshotFolder
             ->map(static fn (string $folder): array => [
@@ -104,15 +137,98 @@ final readonly class PluginToolContainer
             ])
             ->getOrElse([]);
 
-        $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts)
-            ->withCommand($line)
+        foreach ($caller as $calling) {
+            $environment = $environment->with('JOURNAL_AGENT', $calling->actorId)
+                ->with('JOURNAL_PROJECT', $calling->projectId)
+                ->with('JOURNAL_AGENTS_AT_WORK', implode(' ', $calling->actorIdsAtWork));
+
+            $mounts = [...$mounts, ...$calling->copyMounts];
+
+            foreach ($calling->data as $data) {
+                $mounts[] = $data->mountAt(self::DATA_FOLDER, false);
+            }
+
+            foreach ($calling->memory as $memory) {
+                $mounts[] = $memory->mountAt(self::MEMORY_FOLDER, false);
+
+                $environment = $environment->with('XDG_CACHE_HOME', self::MEMORY_FOLDER);
+            }
+        }
+
+        $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts);
+
+        foreach ($image as $own) {
+            $this->docker->fetchImage($own->image, self::FETCH_SECONDS_LIMIT);
+
+            $start = ContainerStart::shortLived($own->image, $environment, $mounts);
+        }
+
+        $limited = $start->withCommand($line)
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
             ->withLogOf(self::LOG_MEGABYTES);
 
-        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
-            ->builtFrom(CodeCommandmentsChecker::DOCKERFILE);
+        $container = new ShortLivedContainer($limited, self::SECONDS_LIMIT);
+
+        if ($image->isEmpty()) {
+            $container = $container->builtFrom(CodeCommandmentsChecker::DOCKERFILE);
+        }
 
         return $this->containers->run($container);
+    }
+
+    /**
+     * The command with its places filled in. A word that names a field the agent left out is left out, and one that
+     * names a list is there once for each of its items.
+     *
+     * @param  non-empty-list<string>  $command
+     * @param  array<string, mixed>  $input
+     * @param  Option<PluginToolCaller>  $caller
+     * @return non-empty-list<string>
+     */
+    private static function wordsOf(array $command, array $input, Option $caller): array
+    {
+        $places = [
+            PluginToolDescription::INPUT => self::INPUT_FILE,
+            PluginToolDescription::PROJECT => self::PROJECT_FOLDER,
+            PluginToolDescription::FILES => self::NAMED_FOLDER,
+            PluginToolDescription::COPY => self::COPY_FOLDER,
+            PluginToolDescription::DATA => self::DATA_FOLDER,
+            PluginToolDescription::REPORT => self::DATA_FOLDER.'/report.json',
+        ];
+
+        foreach ($caller as $calling) {
+            $places[PluginToolDescription::AGENT] = $calling->actorId;
+            $places[PluginToolDescription::AGENTS] = implode(',', $calling->actorIdsAtWork);
+            $places[PluginToolDescription::PROJECT_ID] = strtolower($calling->projectId);
+        }
+
+        $arguments = array_map(
+            static fn (string $word): array => self::filledIn(strtr($word, $places), $input),
+            array_slice($command, 1),
+        );
+
+        return [strtr($command[0], $places), ...array_merge(...$arguments)];
+    }
+
+    /**
+     * The word with the field it names: none without the field, and one for each item of a list.
+     *
+     * @param  string  $word
+     * @param  array<string, mixed>  $input
+     * @return list<string>
+     */
+    private static function filledIn(string $word, array $input): array
+    {
+        if (preg_match(self::INPUT_FIELD, $word, $found) !== 1) {
+            return [$word];
+        }
+
+        $values = array_filter(Arr::wrap($input[$found[1]] ?? []), is_scalar(...));
+
+        return array_values(array_map(
+            static fn (string|int|float|bool $value): string => str_replace($found[0], (string) $value, $word),
+            $values,
+        ));
     }
 
     /**

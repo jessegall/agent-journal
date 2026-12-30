@@ -45,9 +45,7 @@ const { values, account, project, repository, refusal, isAwaitingProject } = cha
 
 // ----------[ Computed ]----------
 
-const startFields = computed(() =>
-    props.startSection ? pageComponent(props.startSection.component) : CHAT_FIELDS,
-);
+const startFields = computed(() => (props.startSection ? pageComponent(props.startSection.component) : CHAT_FIELDS));
 
 const startCommand = computed(() => project.value?.startCommand ?? null);
 const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
@@ -114,15 +112,16 @@ function addAccount(): void {
                             @choose-option="chat.chooseOption"
                             @add-account="addAccount"
                         />
-                        <MachineMenu
-                            v-if="machineOptions.length > 0"
-                            :machines="machineOptions"
-                            :chosen="values.machine"
-                            :account="account"
-                            :has-project="values.project !== ''"
-                            :disabled="values.processing"
-                            @choose="values.machine = $event"
-                        />
+                        <template v-if="machineOptions.length > 0">
+                            <MachineMenu
+                                :machines="machineOptions"
+                                :chosen="values.machine"
+                                :account="account"
+                                :has-project="values.project !== ''"
+                                :disabled="values.processing"
+                                @choose="values.machine = $event"
+                            />
+                        </template>
                     </NewChatComposer>
                 </template>
                 <template #notice>

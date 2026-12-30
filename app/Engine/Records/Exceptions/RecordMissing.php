@@ -22,9 +22,21 @@ final class RecordMissing extends DomainRefusal
      */
     public static function of(string $class): self
     {
-        $name = is_a($class, Model::class, true) ? (string) Relation::getMorphAlias($class) : $class;
+        $name = self::name($class);
         $record = Str::of(class_basename($name))->snake(' ')->replace('_', ' ')->toString();
 
         return new self('record.missing', __('core.engine.records.record_missing.of', ['record' => $record]));
+    }
+
+    /**
+     * The word the class of the missing record goes by.
+     */
+    private static function name(string $class): string
+    {
+        if (! is_a($class, Model::class, true)) {
+            return $class;
+        }
+
+        return (string) Relation::getMorphAlias($class);
     }
 }

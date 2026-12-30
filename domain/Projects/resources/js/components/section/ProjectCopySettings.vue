@@ -74,20 +74,28 @@ function save(): void {
                 multiline
                 :rows="2"
             />
-            <PrimaryButton v-if="form.isDirty" class="justify-self-start" :disabled="form.processing" type="submit">
-                {{ settings.save.label }}
-            </PrimaryButton>
+            <template v-if="form.isDirty">
+                <PrimaryButton class="justify-self-start" :disabled="form.processing" type="submit">
+                    {{ settings.save.label }}
+                </PrimaryButton>
+            </template>
         </form>
         <div class="grid gap-2">
-            <p v-if="settings.folders.length" class="font-medium">{{ translate("projects.frontend.copy.folders") }}</p>
-            <ul v-if="settings.folders.length" class="grid list-none gap-1">
-                <li v-for="folder in settings.folders" :key="folder.machine" class="grid">
-                    <span>{{ folder.machine }}</span>
-                    <span class="break-all text-text-3">{{ folder.folder }}</span>
-                </li>
-            </ul>
+            <template v-if="settings.folders.length">
+                <p class="font-medium">{{ translate("projects.frontend.copy.folders") }}</p>
+            </template>
+            <template v-if="settings.folders.length">
+                <ul class="grid list-none gap-1">
+                    <template v-for="folder in settings.folders" :key="folder.machine">
+                        <li class="grid">
+                            <span>{{ folder.machine }}</span>
+                            <span class="break-all text-text-3">{{ folder.folder }}</span>
+                        </li>
+                    </template>
+                </ul>
+            </template>
             <PageActionButton class="justify-self-start" :action="settings.link" />
-            <TerminalCommand v-if="settings.linkLine" :command="settings.linkLine" />
+            <template v-if="settings.linkLine"><TerminalCommand :command="settings.linkLine" /></template>
         </div>
     </div>
 </template>

@@ -91,7 +91,7 @@ final readonly class PageCommandInput implements CommandInput
     {
         $sent = $this->request->input($name);
 
-        return is_array($sent) ? array_values($sent) : $this->request->string($name)->toString();
+        return $this->valuesOrText($sent, $name);
     }
 
     /**
@@ -184,8 +184,12 @@ final readonly class PageCommandInput implements CommandInput
         $groups = [];
 
         foreach ($this->reflectors->make($class)->properties() as $property) {
-            if (isset($sent[$property->name()]) && $property->hasAttribute(ForgetsNulls::class)) {
-                $groups[$property->name()] = $sent[$property->name()];
+            if (! $property->hasAttribute(ForgetsNulls::class)) {
+                continue;
+            }
+
+            foreach (Option::given($sent[$property->name()] ?? null) as $group) {
+                $groups[$property->name()] = $group;
             }
         }
 
@@ -228,5 +232,21 @@ final readonly class PageCommandInput implements CommandInput
     private static function isGiven(mixed $value): bool
     {
         return $value !== null;
+    }
+
+    /**
+     * The sent list, or the input as text.
+     *
+     * @param  mixed  $sent
+     * @param  string  $name
+     * @return list<mixed>|string
+     */
+    private function valuesOrText(mixed $sent, string $name): array|string
+    {
+        if (is_array($sent)) {
+            return array_values($sent);
+        }
+
+        return $this->request->string($name)->toString();
     }
 }

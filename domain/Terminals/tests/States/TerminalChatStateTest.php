@@ -14,11 +14,16 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Terminals\Dto\MachineRunNotice;
+use Domain\Terminals\Events\CopyKeptReported;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
@@ -93,6 +98,7 @@ final class TerminalChatStateTest extends EngineTestCase
             'prompt_id' => 'scheduled-prompt',
             'journal_scheduled_prompts' => ['scheduled-prompt'],
         ]);
+
         $this->hook($chat, 'UserPromptSubmit', [
             'prompt' => self::TYPED,
             'prompt_id' => 'typed-prompt',
@@ -106,10 +112,12 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $run = $this->startedClaudeChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
         $made = [
             'cron' => '7 * * * *',
             'prompt' => 'Wake up and go on.',
         ];
+
         $listed = ['jobs' => [[
             'id' => 'c5186f29',
             'prompt' => 'Look at the build.',
@@ -129,6 +137,7 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $run = $this->startedClaudeChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
         $made = [
             'cron' => '7 * * * *',
             'prompt' => 'Wake up and go on.',
@@ -142,6 +151,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->startTerminalAgain($chat, 'a-third-token');
 
         Queue::assertPushed(NameLostSchedules::class, 1);
+
         Queue::assertPushed(
             NameLostSchedules::class,
             static fn (NameLostSchedules $job): bool => $job->prompts === ['Wake up and go on.'],
@@ -165,16 +175,19 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::TASK_NOTIFICATION]);
+
         $this->hook(
             $chat,
             'UserPromptSubmit',
             ['prompt' => '<agent-message from="a63b">The panels are done.</agent-message>'],
         );
+
         $this->hook(
             $chat,
             'UserPromptSubmit',
             ['prompt' => '<cross-session-message from="x">Hi.</cross-session-message>'],
         );
+
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::REMINDER]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::CHANNEL_LINE]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);
@@ -204,6 +217,27 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
 
         Event::assertNotDispatched(TurnReplyWritten::class);
+    }
+
+    public function test_news_waits_for_the_agent_and_only_a_kept_copy_starts_it(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $recipient = $this->chat()->agent_actor_id;
+        $held = [];
+
+        Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {
+            $held[] = $event->text;
+        });
+
+        event(TerminalNewsReported::ofNotice(new MachineRunNotice($recipient, 'machine:1', 'The machine is away.')));
+
+        $this->assertSame(['The machine is away.'], $held);
+        Queue::assertNotPushed(StartWithNotice::class);
+
+        event(CopyKeptReported::ofNotice(new MachineRunNotice($recipient, 'copy:1', 'The copy is kept.')));
+
+        $this->assertSame(['The machine is away.', 'The copy is kept.'], $held);
     }
 
     /**

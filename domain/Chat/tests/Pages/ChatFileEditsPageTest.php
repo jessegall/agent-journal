@@ -13,8 +13,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Http\Live\LiveGroup;
@@ -52,10 +52,14 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $path = 'walk-once-claude.txt';
         $absolutePath = self::RUN_FOLDER.'/'.$path;
         $input = ['command' => "echo once > {$path}"];
+
         $response = ['bashEditDiff' => [
             'changedFiles' => [$absolutePath],
             'createdFiles' => [$absolutePath],
-            'files' => [['filePath' => $absolutePath, 'hunks' => [['lines' => ['+once']]]]],
+            'files' => [[
+                'filePath' => $absolutePath,
+                'hunks' => [['lines' => ['+once']]],
+            ]],
         ]];
 
         if ($summaryOnly) {
@@ -71,7 +75,10 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 'type' => 'create',
                 'added' => 1,
                 'removed' => 0,
-                'entries' => [['type' => FileChangeEntryData::ADDED, 'text' => 'once']],
+                'entries' => [[
+                    'type' => FileChangeEntryData::ADDED,
+                    'text' => 'once',
+                ]],
             ]],
         ];
 
@@ -87,6 +94,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $address = ['inbox' => $chat->id];
         $page = $this->get(route('chats.file-edits', $address));
+
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('items', 1)
             ->where('items.0.path', $path)
@@ -94,8 +102,10 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('items.0.removed', 0));
 
         $address['fileEdits'] = $page->inertiaProps('items.0.editKey');
+
         $visit = $page->viewData('page');
         $reload = new ReloadRequest(route('chats.file-edits', $address), $visit['component'], $visit['version'], only: 'fileEditDetails');
+
         $reload()->assertInertia(fn (AssertableInertia $props) => $props
             ->has('fileEditDetails.0.edits', 1)
             ->has('fileEditDetails.0.edits.0.entries', 1)
@@ -103,22 +113,27 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('fileEditDetails.0.edits.0.entries.0.text', 'once'));
 
         $nextInput = ['command' => "echo again >> {$path}"];
+
         $nextResponse = ['bashEditDiff' => [
             'changedFiles' => [$absolutePath],
-            'files' => [['filePath' => $absolutePath, 'hunks' => [['lines' => ['+again']]]]],
+            'files' => [[
+                'filePath' => $absolutePath,
+                'hunks' => [['lines' => ['+again']]],
+            ]],
         ]];
+
         $this->finishTool($runId, 'toolu-walk-again', $nextInput, $nextResponse);
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $props) => $props->where('items.0.added', 2));
     }
 
-    #[TestWith(['git merge -q --no-edit other', 'merge'], 'a merge')]
-    #[TestWith(['git -C /repo cherry-pick 1a2b | tail -3', 'cherry_pick'], 'a cherry-pick behind an option')]
-    #[TestWith(['cd /repo && git stash apply', 'stash'], 'a stash put back')]
     #[TestWith(['git commit -am done', null], 'a commit')]
+    #[TestWith(['git merge -q --no-edit other', 'merge'], 'a merge')]
+    #[TestWith(['cd /repo && git stash apply', 'stash'], 'a stash put back')]
     #[TestWith(['git merge other && sed -i s/a/b/ walk.txt', null], 'a merge beside an edit')]
-    public function test_the_files_a_git_command_brings_in_are_marked_with_it(string $command, ?string $type): void
+    #[TestWith(['git -C /repo cherry-pick 1a2b | tail -3', 'cherry_pick'], 'a cherry-pick behind an option')]
+    public function test_the_files_a_git_command_brings_in_are_marked_with_it(string $command, string|null $type): void
     {
         $actor = $this->actor();
         $chat = $this->openInbox('Talk', [$actor]);
@@ -128,7 +143,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->finishGit($runId, 'toolu-git', $command, ['bashEditDiff' => ['changedFiles' => $paths]]);
 
         $items = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items');
-        $moves = array_unique(array_map(static fn (array $item): ?string => $item['gitMove']['type'] ?? null, $items));
+        $moves = array_unique(array_map(static fn (array $item): string|null => $item['gitMove']['type'] ?? null, $items));
 
         $this->assertCount(40, $items);
         $this->assertSame([$type], array_values($moves));
@@ -140,16 +155,24 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $input = ['command' => 'git checkout other -- walk.txt'];
+
         $report = [
             'call' => 'toolu-checkout',
             'folder' => self::RUN_FOLDER,
-            'changes' => [['path' => 'walk.txt', 'type' => 'create', 'added' => 0, 'removed' => 0, 'entries' => []]],
+            'changes' => [[
+                'path' => 'walk.txt',
+                'type' => 'create',
+                'added' => 0,
+                'removed' => 0,
+                'entries' => [],
+            ]],
         ];
 
         $this->withToken('token')->postJson('/file-changes', $report)->assertNoContent();
-        $this->finishGit($runId, 'toolu-checkout', $input['command'], ['bashEditDiff' => [
-            'changedFiles' => [self::RUN_FOLDER.'/walk.txt'],
-        ]]);
+
+        $this->finishGit($runId, 'toolu-checkout', $input['command'], [
+            'bashEditDiff' => ['changedFiles' => [self::RUN_FOLDER.'/walk.txt']],
+        ]);
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
             ->assertInertia(fn (AssertableInertia $props) => $props
@@ -188,6 +211,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $address = ['inbox' => $chat->id];
         $response = $this->get(route('chats.file-edits', $address));
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatFileEditsPage::class)->key)
             ->where('panel.menu.key', 'panel')
@@ -199,14 +223,18 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->missing('fileEditDetails'));
 
         $file = $response->inertiaProps('items.0');
+
         $address['fileEdits'] = $file['editKey'].',missing';
+
         $page = $response->viewData('page');
+
         $reload = new ReloadRequest(
             route('chats.file-edits', $address),
             $page['component'],
             $page['version'],
             only: 'fileEditDetails',
         );
+
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('items')
             ->has('fileEditDetails', 1)
@@ -240,6 +268,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $address = ['inbox' => $chat->id];
         $response = $this->get(route('chats.file-edits', $address));
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 3)
             ->where('items.0.path', 'first.md')
@@ -249,13 +278,16 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('items.2.path', 'second.md'));
 
         $address['fileEdits'] = $response->inertiaProps('items.0.editKey');
+
         $page = $response->viewData('page');
+
         $reload = new ReloadRequest(
             route('chats.file-edits', $address),
             $page['component'],
             $page['version'],
             only: 'fileEditDetails',
         );
+
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('fileEditDetails.0.path', 'first.md')
             ->has('fileEditDetails.0.edits', 2));
@@ -273,11 +305,13 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
 
         $response = $this->get(route('chats.file-edits', ['inbox' => $chat->id]));
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.0.editedAt', now()->toIso8601String()));
 
         $event = new FileChangesRecorded($runId, $actor->actorId(), InboxSubject::of($chat->id), $actor->actorId());
         $listeners = json_encode($response->viewData('page')['liveProps']['items'], JSON_THROW_ON_ERROR);
+
         $heard = array_filter(
             LiveGroup::broadcastNamesOf($event),
             static fn (string $name): bool => str_contains($listeners, json_encode(".{$name}", JSON_THROW_ON_ERROR)),
@@ -299,6 +333,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         }
 
         $address = route('chats.file-edits', ['inbox' => $chat->id]);
+
         $queries = $this->queriesOn('driver_run_file_changes', fn () => $this->get($address)
             ->assertInertia(fn (AssertableInertia $page) => $page->has('items', 3)));
 
@@ -314,6 +349,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
         $this->play($runId, 'claude', 'shell command');
+
         $this->writeFile($runId, self::RUN_FOLDER.'/subagent.md');
 
         $found = [
@@ -376,7 +412,10 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
         $this->play($runId, 'claude', 'subagent tool call', changes: ['journal_context_percent' => 90]);
 
-        $this->assertDatabaseHas('driver_runs', ['id' => $runId, 'context_percent' => 20]);
+        $this->assertDatabaseHas('driver_runs', [
+            'id' => $runId,
+            'context_percent' => 20,
+        ]);
     }
 
     #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks and renders both file views.')]
@@ -395,6 +434,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->writeFile($runId, self::RUN_FOLDER.'/subagent.md');
 
         $hostPage = $this->get(route('chats.file-edits', ['inbox' => $chat->id]));
+
         $hostPage->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 1)
             ->where('items.0.path', 'shared.md')
@@ -406,6 +446,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         ];
 
         $response = $this->get(route('chats.subagents.files', $address));
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->has('childFiles', 2)
             ->where('childFiles.1.path', 'shared.md')
@@ -415,14 +456,18 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $key = $response->inertiaProps('childFiles.1.editKey');
         $hostKey = $hostPage->inertiaProps('items.0.editKey');
+
         $address['fileEdits'] = $key.','.$hostKey;
+
         $page = $response->viewData('page');
+
         $reload = new ReloadRequest(
             route('chats.subagents.files', $address),
             $page['component'],
             $page['version'],
             only: 'fileEditDetails',
         );
+
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('fileEditDetails', 1)
             ->where('fileEditDetails.0.editKey', $key)
@@ -440,7 +485,12 @@ final class ChatFileEditsPageTest extends EngineTestCase
      */
     private function finishGit(string $runId, string $toolCallId, string $command, array $response): void
     {
-        $payload = ['tool_use_id' => $toolCallId, 'tool_input' => ['command' => $command], 'tool_response' => $response];
+        $payload = [
+            'tool_use_id' => $toolCallId,
+            'tool_input' => ['command' => $command],
+            'tool_response' => $response,
+        ];
+
         $shell = new ShellCall($command, toolCallId: new Some($toolCallId));
         $call = new HookCall('PostToolUse', $payload, ToolType::Shell, shellCall: new Some($shell));
 

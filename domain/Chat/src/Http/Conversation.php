@@ -60,12 +60,12 @@ use Domain\Core\Agents\Events\AgentDeletionEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxMembershipEvent;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxArchiveEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Contracts\InboxMembershipEvent;
 use Domain\Core\Inboxes\Events\InboxRenameEvent;
 use Illuminate\Contracts\Container\Container;
 use Inertia\LiveProp;
@@ -104,6 +104,7 @@ final class Conversation
         private readonly PendingChangeReader $changes,
         private readonly UserReader $users,
         private readonly ChatEntryPager $pager,
+        private readonly RecordTypeRegistry $recordTypes,
     ) {}
 
     /**
@@ -201,7 +202,10 @@ final class Conversation
      */
     public function dock(): LiveProp
     {
-        return DataResolver::liveReadWithLateEvents($this->valueOf(ChatDockDataResolver::class), $this->dockEvents(...));
+        return DataResolver::liveReadWithLateEvents(
+            $this->valueOf(ChatDockDataResolver::class),
+            $this->dockEvents(...),
+        );
     }
 
     /**
@@ -388,10 +392,9 @@ final class Conversation
      */
     private function namedRecords(array $records): array
     {
-        $types = $this->container->make(RecordTypeRegistry::class);
 
         $closed = $this->current->acting()
-            ->map(static fn (Actor $viewer): array => $types->closedTo($viewer, $records))
+            ->map(fn (Actor $viewer): array => $this->recordTypes->closedTo($viewer, $records))
             ->getOrElse([]);
 
         $closedTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $closed);

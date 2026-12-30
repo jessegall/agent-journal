@@ -16,7 +16,7 @@ final readonly class LineComparer
     /**
      * The most lines a text holds that is still compared; a longer one is given whole with no line marked.
      */
-    public const int MOST_LINES = 2000;
+    public const int LINE_LIMIT = 2000;
 
     /**
      * The lines of both texts, marked where the other lacks them.
@@ -26,7 +26,7 @@ final readonly class LineComparer
         $firstLines = self::linesOf($first);
         $secondLines = self::linesOf($second);
 
-        if (max(count($firstLines), count($secondLines)) > self::MOST_LINES) {
+        if (max(count($firstLines), count($secondLines)) > self::LINE_LIMIT) {
             return new LineComparison(self::marked($firstLines, []), self::marked($secondLines, []));
         }
 
@@ -108,8 +108,8 @@ final readonly class LineComparer
         }
 
         return [
-            [...$firstApart, ...self::placesFrom($one, count($first))],
-            [...$secondApart, ...self::placesFrom($other, count($second))],
+            [...$firstApart, ...self::placesFrom($one, $first)],
+            [...$secondApart, ...self::placesFrom($other, $second)],
         ];
     }
 
@@ -128,9 +128,7 @@ final readonly class LineComparer
             $row = [count($second) => 0];
 
             for ($other = count($second) - 1; $other >= 0; $other--) {
-                $row[$other] = $first[$one] === $second[$other]
-                    ? $lengths[$one + 1][$other + 1] + 1
-                    : max($lengths[$one + 1][$other], $row[$other + 1]);
+                $row[$other] = self::lengthFrom($first, $one, $second, $other, $lengths, $row);
             }
 
             $lengths[$one] = $row;
@@ -143,11 +141,13 @@ final readonly class LineComparer
      * The places from one up to the count.
      *
      * @param  int  $from
-     * @param  int  $count
+     * @param  list<string>  $lines
      * @return list<int>
      */
-    private static function placesFrom(int $from, int $count): array
+    private static function placesFrom(int $from, array $lines): array
     {
+        $count = count($lines);
+
         if ($from >= $count) {
             return [];
         }
@@ -184,5 +184,25 @@ final readonly class LineComparer
         }
 
         return $marked;
+    }
+
+    /**
+     * The length of the shared lines from this place.
+     *
+     * @param  list<string>  $first
+     * @param  int  $one
+     * @param  list<string>  $second
+     * @param  int  $other
+     * @param  array<int, array<int, int>>  $lengths
+     * @param  array<int, int>  $row
+     * @return int
+     */
+    private static function lengthFrom(array $first, int $one, array $second, int $other, array $lengths, array $row): int
+    {
+        if ($first[$one] === $second[$other]) {
+            return $lengths[$one + 1][$other + 1] + 1;
+        }
+
+        return max($lengths[$one + 1][$other], $row[$other + 1]);
     }
 }

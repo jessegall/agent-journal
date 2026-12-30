@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Contracts\EntryDefinition;
 use Domain\Toolkits\Dto\EntryCopy;
 use Domain\Toolkits\Dto\EntryLink;
+use Domain\Toolkits\Dto\ReleaseFile;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\StepSource;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
@@ -46,6 +49,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
         public readonly StepSource $source,
         public readonly string $recipeDigest,
         #[Present]
+        #[RawData('each source of a step has inputs of its own, stored as sent')]
         public readonly array $inputs,
     ) {}
 
@@ -194,5 +198,58 @@ final class InstallStepData extends JournalData implements EntryDefinition
     public function availablePrograms(): array
     {
         return [];
+    }
+
+    /**
+     * The program names the step offers, each with its absolute path in an image.
+     *
+     * @return array<string, string>
+     */
+    public function exports(): array
+    {
+        return $this->inputs['exports'] ?? [];
+    }
+
+    /**
+     * The Dockerfile lines of a step that runs them.
+     */
+    public function lines(): string
+    {
+        return (string) $this->inputs['lines'];
+    }
+
+    /**
+     * Whether the step's digest is that of its inputs.
+     */
+    public function namesDigestOfInputs(): bool
+    {
+        return ToolkitDigest::of($this->inputs) === $this->recipeDigest;
+    }
+
+    /**
+     * The release files a step from an archive takes, one for each program it copies out of it.
+     *
+     * @return list<ReleaseFile>
+     */
+    public function archiveFiles(): array
+    {
+        $files = [];
+
+        foreach ($this->inputs['files'] as $file) {
+            $member = Option::fromValue($file['member']);
+            $memberSha256 = Option::fromValue($file['sha256']);
+
+            $files[] = new ReleaseFile(
+                platform: $this->platforms[0],
+                url: $this->inputs['url'],
+                sha256: $this->inputs['sha256'],
+                target: "programs/{$file['command']}",
+                isFromUser: true,
+                member: $member,
+                memberSha256: $memberSha256,
+            );
+        }
+
+        return $files;
     }
 }

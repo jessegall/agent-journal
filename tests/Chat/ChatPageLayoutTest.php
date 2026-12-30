@@ -64,7 +64,11 @@ final class ChatPageLayoutTest extends EngineTestCase
     private const array USAGE = [
         'journal_context_tokens' => 40_000,
         'journal_context_window' => 200_000,
-        'journal_usage_limits' => [['window_minutes' => 300, 'used_percent' => 12, 'resets_at' => 1_800_000_000]],
+        'journal_usage_limits' => [[
+            'window_minutes' => 300,
+            'used_percent' => 12,
+            'resets_at' => 1_800_000_000,
+        ]],
     ];
 
     private Actor $user;
@@ -165,7 +169,11 @@ final class ChatPageLayoutTest extends EngineTestCase
         string $step,
         array $expected,
     ): void {
-        $records = ['chats.tasks.show' => $this->taskId, 'chats.terminal.show' => $this->processId];
+        $records = [
+            'chats.tasks.show' => $this->taskId,
+            'chats.terminal.show' => $this->processId,
+        ];
+
         $address = route($route, array_filter([$this->chatId, $records[$route] ?? null]));
 
         $this->assertSame($expected, $this->readsFor($step, $address));
@@ -174,6 +182,8 @@ final class ChatPageLayoutTest extends EngineTestCase
     /**
      * The pieces the page at the address reads again after the step.
      *
+     * @param  string  $step
+     * @param  string  $address
      * @return list<string>
      */
     private function readsFor(string $step, string $address): array
@@ -239,10 +249,17 @@ final class ChatPageLayoutTest extends EngineTestCase
             'changeTaskHere',
             ['dock', 'dockOverflow', 'items', 'newestEntries'],
         ];
+
         yield 'tasks, another one changes' => ['chats.tasks', 'changeTaskElsewhere', []];
         yield 'tasks, another command' => ['chats.tasks', 'runCommandElsewhere', []];
         yield 'tasks, a command here' => ['chats.tasks', 'runCommandHere', []];
-        yield 'a task, it changes' => ['chats.tasks.show', 'changeTaskHere', [...$shown, 'record', 'recordActions', 'recordSettings', 'timeline']];
+
+        yield 'a task, it changes' => [
+            'chats.tasks.show',
+            'changeTaskHere',
+            [...$shown, 'record', 'recordActions', 'recordSettings', 'timeline'],
+        ];
+
         yield 'a task, another one changes' => ['chats.tasks.show', 'changeTaskElsewhere', []];
         yield 'questions, another one is asked' => ['chats.questions', 'createQuestionElsewhere', []];
         yield 'documents, another one is written' => ['chats.documents', 'writeDocumentElsewhere', []];
@@ -318,7 +335,10 @@ final class ChatPageLayoutTest extends EngineTestCase
      */
     private function runCommand(string $runId, string $callId): void
     {
-        $call = ['tool_use_id' => $callId, 'tool_input' => ['command' => 'ls']];
+        $call = [
+            'tool_use_id' => $callId,
+            'tool_input' => ['command' => 'ls'],
+        ];
 
         $this->play($runId, 'claude', 'shell command', changes: $call);
         $this->play($runId, 'claude', 'tool finished', changes: [...$call, ...self::USAGE]);
@@ -361,9 +381,9 @@ final class ChatPageLayoutTest extends EngineTestCase
      */
     private function createQuestionElsewhere(): void
     {
-        $question = CreateQuestionData::new('Which one?', 'It matters later.');
+        $data = CreateQuestionData::new('Which one?', 'It matters later.');
 
-        $this->asActor($this->outsideAgent, fn (): mixed => $this->dispatch(new CreateQuestionCommand($question)));
+        $this->asActor($this->outsideAgent, fn (): mixed => $this->dispatch(new CreateQuestionCommand($data)));
     }
 
     /**
@@ -423,6 +443,7 @@ final class ChatPageLayoutTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $chatId
      * @return void
      */
     private function pinIn(string $chatId): void

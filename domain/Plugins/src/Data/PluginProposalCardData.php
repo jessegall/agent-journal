@@ -15,7 +15,6 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
-use Domain\Plugins\Http\Support\PluginSwitches;
 use Domain\Plugins\Http\Support\ProposalStanding;
 use Domain\Plugins\Http\Support\SourcePlace;
 use Domain\Plugins\Models\PluginProposal;
@@ -66,7 +65,7 @@ final class PluginProposalCardData extends RecordCardData
         $proposal = $standing->proposal;
         $status = $proposal->status;
         $badge = ReaderStateData::of($status->label(), $status->tone());
-        $href = self::hrefOf($standing);
+        $href = $standing->href();
         $cardStatus = $proposal->isWaiting() ? RecordCardStatus::Waiting : RecordCardStatus::Ended;
 
         $card = new self(
@@ -100,31 +99,12 @@ final class PluginProposalCardData extends RecordCardData
     private static function titleOf(ProposalStanding $standing): string
     {
         foreach ($standing->release as $release) {
-            $versions = $standing->proposal->isWaiting()
-                ? $standing->inUse()->map(static fn (ProjectPlugin $choice): string => $choice->release->version)
-                : new None();
+            $versions = self::versionsBefore($standing);
 
             return "{$release->pluginName()} ".implode(' → ', [...$versions, $release->version]);
         }
 
         return SourcePlace::of($standing->proposal->source_location);
-    }
-
-    /**
-     * The page that shows everything about the release; the list of plugins while nothing is loaded.
-     */
-    private static function hrefOf(ProposalStanding $standing): string
-    {
-        foreach ($standing->release as $release) {
-            $releasePage = route('plugins.releases.show', [$release->plugin_id, $release->id]);
-
-            return $standing->inUse()
-                ->filter(static fn (): bool => $standing->proposal->isWaiting())
-                ->map(PluginSwitches::updateAddress(?, $release))
-                ->getOrElse($releasePage);
-        }
-
-        return route('plugins.index');
     }
 
     /**
@@ -137,5 +117,20 @@ final class PluginProposalCardData extends RecordCardData
         }
 
         return RecordCardValueData::text($proposal->status->label());
+    }
+
+    /**
+     * The version in use before, while the proposal still waits.
+     *
+     * @param  ProposalStanding  $standing
+     * @return Option<string>
+     */
+    private static function versionsBefore(ProposalStanding $standing): Option
+    {
+        if (! $standing->proposal->isWaiting()) {
+            return new None();
+        }
+
+        return $standing->inUse()->map(static fn (ProjectPlugin $choice): string => $choice->release->version);
     }
 }

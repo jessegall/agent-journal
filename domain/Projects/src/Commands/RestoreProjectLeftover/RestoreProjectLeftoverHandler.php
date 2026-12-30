@@ -67,9 +67,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler implem
     private function sealFor(RestoreProjectLeftoverCommand $command, Closure $seal): Option
     {
         return ProjectLeftover::findById($command->leftoverId)
-            ->flatMap(fn (ProjectLeftover $leftover): Option => $leftover->newestBackup()->map(
-                fn (LeftoverBackupData $facts): SealedBackupKey => $this->sealedAnew($leftover, $facts, $seal),
-            ));
+            ->flatMap($this->newestSealedAnew(?, $seal));
     }
 
     /**
@@ -146,5 +144,17 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler implem
         $backup->markTested($project, TestedRestoreData::from(['isRestoreTested' => $facts->isRestoreTested]));
 
         $backup->restoreWith($project, $operation);
+    }
+
+    /**
+     * The key of the newest backup of the leftover, sealed for a new project.
+     *
+     * @param  ProjectLeftover  $leftover
+     * @param  Closure(string, string): string  $seal
+     * @return Option<SealedBackupKey>
+     */
+    private function newestSealedAnew(ProjectLeftover $leftover, Closure $seal): Option
+    {
+        return $leftover->newestBackup()->map($this->sealedAnew($leftover, ?, $seal));
     }
 }

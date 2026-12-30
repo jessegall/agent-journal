@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
 use Domain\Toolkits\Attributes\ValidEntryDefinition;
 use Domain\Toolkits\Contracts\EntryDefinition;
@@ -26,6 +27,7 @@ final class EntryDefinitionData extends JournalData
     public function __construct(
         public readonly EntryType $type,
         #[ValidEntryDefinition]
+        #[RawData('a definition as it was sent, read through typed()')]
         public readonly array $value,
     ) {}
 
@@ -46,6 +48,30 @@ final class EntryDefinitionData extends JournalData
     public function typed(): EntryDefinition
     {
         return once($this->checked(...));
+    }
+
+    /**
+     * The definition of an install step.
+     */
+    public function installStep(): InstallStepData
+    {
+        $typed = $this->typed();
+
+        assert($typed instanceof InstallStepData);
+
+        return $typed;
+    }
+
+    /**
+     * The definition of a tool.
+     */
+    public function tool(): ToolDefinitionData
+    {
+        $typed = $this->typed();
+
+        assert($typed instanceof ToolDefinitionData);
+
+        return $typed;
     }
 
     /**

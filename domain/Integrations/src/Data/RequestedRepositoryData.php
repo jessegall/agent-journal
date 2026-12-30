@@ -58,7 +58,7 @@ final class RequestedRepositoryData extends JournalData
      */
     public function answered(RepositoryAnswer $answer): self
     {
-        return new self($this->host, $this->repository, $this->canWrite, $answer);
+        return clone ($this, ['answer' => $answer]);
     }
 
     /**
@@ -66,6 +66,8 @@ final class RequestedRepositoryData extends JournalData
      */
     public function address(): RepositoryAddress
     {
-        return RepositoryAddress::on($this->host, $this->repository)->getOrThrow(IntegrationAccountRefused::noAddress());
+        return RepositoryAddress::on($this->host, $this->repository)->getOrThrow(
+            IntegrationAccountRefused::noAddress(),
+        );
     }
 }

@@ -25,6 +25,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -99,6 +100,7 @@ use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
+use Domain\Projects\Models\Concerns\AssertsNoRunningWork;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Support\ProjectLetters;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -219,6 +221,7 @@ use Override;
 #[TakesComments]
 #[Table('projects')]
 #[Searchable('name')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectRecordEvent::class)]
 #[FoundAs(Icon::Project, 'projects.search.project')]
@@ -241,6 +244,7 @@ final class Project extends RootModel implements
     ReadableRecord,
     SearchableRecord
 {
+    use AssertsNoRunningWork;
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
@@ -409,9 +413,7 @@ final class Project extends RootModel implements
      */
     public function changeCopy(Actor $actor, ChangeProjectCopyData $data, UserActorType $users): void
     {
-        if (! $users->includes($actor)) {
-            throw ProjectRefused::copySettingsUserOnly();
-        }
+        self::assertChangesCopies($actor, $users);
 
         $this->fillFromData($data);
 
@@ -520,7 +522,7 @@ final class Project extends RootModel implements
     #[Override]
     public function delete(): bool
     {
-        $this->assertNoRunningWork();
+        $this->assertNoWork();
 
         $deleted = (bool) parent::delete();
 
@@ -1469,6 +1471,51 @@ final class Project extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
+     * When it was last sent to a machine, in words; none when none of its recent transfers sent it.
+     *
+     * @return Option<string>
+     */
+    public function lastSentLine(): Option
+    {
+        if ($this->recentTransfers->isEmpty()) {
+            return new Some(__('projects.page.places.never_sent'));
+        }
+
+        $sent = $this->recentTransfers->first(static fn (
+            ProjectTransfer $transfer,
+        ): bool => $transfer->direction->is(
+            TransferDirection::Send,
+        ));
+
+        return Option::fromValue($sent)
+            ->map(static fn (ProjectTransfer $transfer): string => trans_choice(
+                'projects.page.places.last_sent',
+                $transfer->countChosen(),
+                ['time' => $transfer->updated_at?->ago()],
+            ));
+    }
+
+    /**
+     * What removing the project loses, in words.
+     */
+    public function removalLoss(): string
+    {
+        $holdsFiles = $this->storages->contains(
+            static fn (ProjectStorage $storage): bool => $storage->isReadyVolume(),
+        );
+
+        if ($holdsFiles) {
+            return __('projects.page.removal.files_lost');
+        }
+
+        if ($this->hasFolder()) {
+            return __('projects.page.removal.folder_stays');
+        }
+
+        return __('projects.page.removal.nothing_lost');
+    }
+
+    /**
      * The newest try of its import, which failed.
      *
      * @return StorageOperation
@@ -1861,6 +1908,16 @@ final class Project extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses the settings of copies to anyone but a user.
+     */
+    private static function assertChangesCopies(Actor $actor, UserActorType $users): void
+    {
+        if (! $users->includes($actor)) {
+            throw ProjectRefused::copySettingsUserOnly();
+        }
+    }
+
+    /**
      * Refuses a project in whose linked folder no agent on the server may work.
      */
     private function assertFolderAgentsAllowed(): void
@@ -1917,16 +1974,6 @@ final class Project extends RootModel implements
     {
         if ($this->hasReadySources()) {
             throw ProjectRefused::hasFiles();
-        }
-    }
-
-    /**
-     * Refuses to delete a project whose volumes would be left without an owner.
-     */
-    private function assertNoRunningWork(): void
-    {
-        if ($this->hasRunningOperations()) {
-            throw ProjectRefused::folderBusy();
         }
     }
 

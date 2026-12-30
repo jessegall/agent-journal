@@ -14,7 +14,6 @@ use Domain\Plugins\Data\PluginSkippedRuleData;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\RuleBookReader;
 use Illuminate\Support\Collection;
@@ -114,16 +113,7 @@ final readonly class RunReportReader
      */
     public function reasonOf(PluginCheckRun $run): Option
     {
-        $coverage = $run->coverage;
-        $ofFiles = Option::fromValue($coverage->missedFiles()->keys()->first())->map(strval(...));
-        $ofRules = $coverage->missedRules()->flatMap(static fn (SkippedRuleData $skipped): array => [...$skipped->reason]);
-
-        return $run->waits_for->map(static fn (WaitReason $wait): string => $wait->value)
-            ->orElse(Option::fromValue($run->reason))
-            ->orElse($coverage->reason)
-            ->orElse($ofFiles)
-            ->orElse(Option::fromValue($ofRules->first()))
-            ->map($this->words->reason(...));
+        return $run->firstReason()->map($this->words->reason(...));
     }
 
     /**
@@ -147,10 +137,16 @@ final readonly class RunReportReader
      */
     private function skippedOf(SkippedRuleData $skipped, RuleBook $book): PluginSkippedRuleData
     {
+        $reason = $skipped->reason->map($this->words->reason(...));
+
+        foreach ($skipped->detail as $detail) {
+            $reason = $reason->map(static fn (string $words): string => "{$words} · {$detail}");
+        }
+
         return PluginSkippedRuleData::from([
             'rule' => $skipped->rule->map($book->nameOf(...)),
             'file' => $skipped->file,
-            'reason' => $skipped->reason->map($this->words->reason(...)),
+            'reason' => $reason,
         ]);
     }
 }

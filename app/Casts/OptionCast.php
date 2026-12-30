@@ -8,7 +8,7 @@ use App\Engine\Domains\DomainModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Options\Some;
 use BackedEnum;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
@@ -41,12 +41,12 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     /**
      * The Data or enum of the value, none for a plain value.
      *
-     * @var Option<class-string<Data>>
+     * @var Option<class-string<Data>|class-string<BackedEnum>>
      */
     private readonly Option $dataClass;
 
     /**
-     * @param  Option<class-string<Data>>|class-string<Data>  $dataClass  the Data of the value, none for a plain value
+     * @param  Option<class-string<Data>|class-string<BackedEnum>>|class-string<Data>|class-string<BackedEnum>  $dataClass
      * @param  bool  $isClearable
      */
     public function __construct(Option|string $dataClass = new None(), private readonly bool $isClearable = false)
@@ -57,7 +57,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     /**
      * The cast of a column whose Option a model can clear: it gives a ClearableOption bound to the column.
      *
-     * @param  Option<class-string<Data>>  $dataClass
+     * @param  Option<class-string<Data>|class-string<BackedEnum>>  $dataClass
      * @return self
      */
     public static function clearable(Option $dataClass = new None()): self
@@ -97,17 +97,19 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     {
         $option = Option::fromValue($value);
 
-        if ($this->dataClass->isEmpty()) {
-            return $option;
+        foreach ($this->enumClass() as $enum) {
+            return $option->map($enum::from(...));
         }
 
-        if ($this->holdsEnum()) {
-            return $option->map($this->dataClass->get()::from(...));
+        foreach ($this->dataClass as $class) {
+            if (is_subclass_of($class, Data::class)) {
+                $dataCast = new DataEloquentCast($class);
+
+                return $option->map($dataCast->get($model, $key, ?, $attributes));
+            }
         }
 
-        $dataCast = new DataEloquentCast($this->dataClass->get());
-
-        return $option->map($dataCast->get($model, $key, ?, $attributes));
+        return $option;
     }
 
     /**
@@ -151,7 +153,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      */
     private function readValueOf(mixed $value): mixed
     {
-        $isStored = $this->holdsEnum() ? is_string($value) || is_int($value) : is_array($value);
+        $isStored = $this->isStorable($value);
 
         if (! $isStored || $this->dataClass->isEmpty()) {
             return $value;
@@ -175,7 +177,13 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      */
     public function enumClass(): Option
     {
-        return $this->dataClass->filter(Reflector::matchesType(?, BackedEnum::class));
+        foreach ($this->dataClass as $class) {
+            if (is_subclass_of($class, BackedEnum::class)) {
+                return new Some($class);
+            }
+        }
+
+        return new None();
     }
 
     /**
@@ -191,5 +199,17 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
         return Option::fromValue($transformers->findTransformerForValue($plain))
             ->map(static fn (Transformer $transformer): mixed => $transformer->transform($property, $plain, $context))
             ->getOrElse($plain);
+    }
+
+    /**
+     * Whether the raw value has the shape the column stores.
+     */
+    private function isStorable(mixed $value): bool
+    {
+        if ($this->holdsEnum()) {
+            return is_string($value) || is_int($value);
+        }
+
+        return is_array($value);
     }
 }

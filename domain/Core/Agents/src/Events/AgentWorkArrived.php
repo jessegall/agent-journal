@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Events;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts\AgentNotice;
+
+/**
+ * Work arrived for an agent that reads it with its next step.
+ */
+final readonly class AgentWorkArrived implements BusMessage
+{
+    /**
+     * @param  string  $actorId
+     * @param  string  $source
+     * @param  string  $text
+     * @param  Option<string>  $inboxId  the inbox of the message the work is; none for other work
+     * @param  Option<int>  $version  the version of that message the text holds; none for other work
+     */
+    public function __construct(
+        public string $actorId,
+        public string $source,
+        public string $text,
+        public Option $inboxId = new None(),
+        public Option $version = new None(),
+    ) {}
+
+    /**
+     * The work a notice hands over.
+     */
+    public static function ofNotice(AgentNotice $notice): self
+    {
+        return new self(
+            $notice->actorId(),
+            $notice->source(),
+            $notice->text(),
+            $notice->messageInboxId(),
+            $notice->messageVersion(),
+        );
+    }
+}

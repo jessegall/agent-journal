@@ -35,7 +35,9 @@ export function useNewTool({ content, onMade }: NewToolOptions) {
     }
 
     function add(): void {
-        if (!editor.value || !tool.value || !isReady.value) return;
+        if (!editor.value || !tool.value) return;
+
+        if (!isReady.value) return;
 
         useForm(toolValues(tool.value)).post(editor.value.saveHref, {
             only: ["errors"],

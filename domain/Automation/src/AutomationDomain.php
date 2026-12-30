@@ -49,6 +49,7 @@ use Domain\Automation\Http\AutomationOffer;
 use Domain\Automation\Http\AutomationRunMomentReader;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Http\ChatAutomationPage;
+use Domain\Automation\Http\Extensions\NewAutomationSpotlight;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Http\Pages\AutomationNewPage;
@@ -80,6 +81,7 @@ use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\States\AutomationRootState;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\ChatExamples;
@@ -149,6 +151,7 @@ use Override;
         TurnOnAutomationDraftTool::class,
         DeleteAutomationDraftTool::class,
     ],
+    states: [AutomationRootState::class],
     pages: [
         AutomationsIndexPage::class,
         AutomationNewPage::class,
@@ -157,6 +160,7 @@ use Override;
         AutomationsCard::class,
     ],
     extensions: [
+        NewAutomationSpotlight::class,
         WaitingDraftSource::class,
         AgentCheckRunner::class,
         AutomationCommandGuard::class,
@@ -237,7 +241,7 @@ final readonly class AutomationDomain implements Domain
                 __('automation.settings.minutes_between.unit'),
             ),
             SettingDeclaration::number(
-                CatchUpPacer::MOST,
+                CatchUpPacer::MISSED_TIME_LIMIT,
                 __('automation.settings.most_missed.label'),
                 __('automation.settings.most_missed.description'),
                 50,
@@ -263,6 +267,7 @@ final readonly class AutomationDomain implements Domain
                 Icon::Effort,
                 section: NavigationSection::Work,
                 position: 30,
+                words: [__('automation.navigation.words')],
             ),
         );
     }

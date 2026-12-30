@@ -52,20 +52,26 @@ final class DispatchForTest extends EngineTestCase
         $docker = $this->agentsDocker();
         [$parent, $checkout] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
         $runId = $this->mountedRunOf($parent, 'codex');
+
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $profile = $this->readerProfile();
         $jobs = $this->app->make(Dispatcher::class);
         $job = new DispatchWork($parent->actorId, $profile->id, 'review-copy');
+
         Queue::fake([ReplyToMessage::class]);
 
         $this->current()->withoutActor(fn () => $jobs->dispatchSync($job));
+
         $first = $this->dispatchFor($parent, $profile, 'review-copy');
         $child = $this->newestChildIn('7');
 
         $newRunId = $this->scratchRunOf($parent);
+
         $this->dispatch(new EndDriverRunCommand($newRunId));
+
         $this->current()->withoutActor(fn () => $jobs->dispatchSync($job));
+
         $again = $this->dispatchFor($parent, $profile, 'review-copy');
 
         $this->assertSame([$first->agentId, $first->inboxId], [$again->agentId, $again->inboxId]);
@@ -73,11 +79,13 @@ final class DispatchForTest extends EngineTestCase
         $this->assertSame($parent->accountId, $child->accountId);
         $this->assertSame($checkout->branch->get(), $first->checkout->get()->branch->get());
         $this->assertTrue($first->isReadOnly);
+
         $this->assertDatabaseHas('project_checkouts', [
             'id' => $first->checkout->get()->id,
             'storage_id' => $checkout->storage_id,
             'shared_from_id' => $checkout->id,
         ]);
+
         $this->assertDatabaseCount('agent_assignments', 1);
         $this->assertDatabaseCount('messages', 1);
 
@@ -87,6 +95,7 @@ final class DispatchForTest extends EngineTestCase
 
         $this->assertContains($parent->actorId, $members);
         $this->assertContains($child->actorId, $members);
+
         $this->assertThrows(
             fn () => $this->dispatchFor($parent, $profile, 'review-copy', 'Review something else.'),
             AgentRefused::class,
@@ -101,10 +110,13 @@ final class DispatchForTest extends EngineTestCase
         $docker = $this->agentsDocker();
         [$parent, $checkout] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
         $runId = $this->mountedRunOf($parent, 'codex');
+
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $head = str_repeat('b', 40);
+
         $this->printCommit($docker, $head);
+
         Queue::fake([ReplyToMessage::class]);
 
         $profile = $this->profile([
@@ -129,7 +141,9 @@ final class DispatchForTest extends EngineTestCase
 
         $parent = $this->host();
         $runId = $this->scratchRunOf($parent);
+
         $this->dispatch(new EndDriverRunCommand($runId));
+
         Queue::fake([ReplyToMessage::class]);
 
         $profile = $this->readerProfile();
@@ -137,6 +151,7 @@ final class DispatchForTest extends EngineTestCase
         $first = $send();
         $assignments = DB::table('agent_assignments');
         $digest = $assignments->value('request_digest');
+
         $assignments->update(['request_digest' => 'concurrent-dispatch']);
 
         DB::listen(static function (QueryExecuted $query) use ($digest): void {
@@ -146,6 +161,7 @@ final class DispatchForTest extends EngineTestCase
         });
 
         $this->assertThrows($send, UniqueConstraintViolationException::class);
+
         $assignments->update(['request_digest' => $digest]);
 
         $this->assertSame($first->agentId, $send()->agentId);
@@ -159,6 +175,7 @@ final class DispatchForTest extends EngineTestCase
 
         $parent = $this->host();
         $profile = $this->readerProfile();
+
         $this->dispatch(new AddProfileAgentCommand($profile->id, $parent->actorId));
 
         $jobs = $this->app->make(Dispatcher::class);
@@ -166,6 +183,7 @@ final class DispatchForTest extends EngineTestCase
 
         try {
             $this->current()->withoutActor(fn () => $jobs->dispatchSync($job));
+
             $this->fail('The named parent cannot dispatch work.');
         } catch (DelegationRefused $refused) {
             $this->assertSame('delegation.profile', $refused->refusal);
@@ -180,7 +198,9 @@ final class DispatchForTest extends EngineTestCase
 
         $parent = $this->host();
         $runId = $this->scratchRunOf($parent);
+
         $this->dispatch(new EndDriverRunCommand($runId));
+
         Queue::fake([ReplyToMessage::class]);
 
         $profile = $this->readerProfile();
@@ -194,8 +214,10 @@ final class DispatchForTest extends EngineTestCase
     {
         [$parent, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($parent, 'codex');
+
         $this->dispatch(new EndDriverRunCommand($runId));
         $this->dispatch(new EndProjectCheckoutCommand($checkout->project_id, $checkout->id));
+
         $profile = $this->readerProfile();
 
         $this->assertThrows(fn () => $this->dispatchFor($parent, $profile, 'ended'), ProjectRefused::class);
@@ -221,7 +243,11 @@ final class DispatchForTest extends EngineTestCase
      */
     private function readerProfile(): ProfileResource
     {
-        return $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'access' => ['tools' => ['read']]]);
+        return $this->profile([
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'access' => ['tools' => ['read']],
+        ]);
     }
 
     /**
@@ -229,15 +255,13 @@ final class DispatchForTest extends EngineTestCase
      */
     private function scratchRunOf(AgentResource $parent): string
     {
-        $tokenHash = DriverRun::hashOf('scratch-run');
-        $workingFolder = new Some(WorkingFolderReader::SCRATCH_FOLDER);
         $command = new CreateDriverRunCommand(
             $parent->actorId,
             '8',
-            $tokenHash,
+            DriverRun::hashOf('scratch-run'),
             AppServerDriver::class,
             DriverRunType::Turn,
-            workingFolder: $workingFolder,
+            workingFolder: new Some(WorkingFolderReader::SCRATCH_FOLDER),
         );
 
         return $this->dispatch($command)->id;

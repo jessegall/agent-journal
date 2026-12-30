@@ -232,9 +232,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     {
         $this->assertApprovableBy($user);
 
-        if ($this->firstNewestRevision()->filter($revision->is(...))->isEmpty()) {
-            throw ScriptRefused::changedBeforeApproval();
-        }
+        $this->assertNewest($revision);
 
         $revision->approve($user);
 
@@ -542,6 +540,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a version that a newer one followed.
+     */
+    private function assertNewest(ScriptRevision $revision): void
+    {
+        if ($this->firstNewestRevision()->filter($revision->is(...))->isEmpty()) {
+            throw ScriptRefused::changedBeforeApproval();
+        }
+    }
+
+    /**
      * Refuses anyone but a user the approval of the script.
      */
     private function assertApprovableBy(Actor $actor): void
@@ -635,13 +643,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     #[Scope]
     protected function namingStores(Builder $query, array $names): void
     {
-        $query->whereHas('revisions', static fn (Builder $revisions): Builder => $revisions->where(
-            static function (Builder $either) use ($names): void {
-                foreach ($names as $name) {
-                    $either->orWhereJsonContains('compiled->stores', [['name' => $name]]);
-                }
-            },
-        ));
+        $query->whereHas('revisions', self::declaringStore(?, $names));
     }
 
     /**
@@ -676,5 +678,29 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Narrows the versions to those that declare a store by one of the names.
+     *
+     * @param  Builder<ScriptRevision>  $revisions
+     * @param  list<string>  $names
+     */
+    private static function declaringStore(Builder $revisions, array $names): void
+    {
+        $revisions->where(self::storeAmong(?, $names));
+    }
+
+    /**
+     * Narrows the versions to those with one of the stores.
+     *
+     * @param  Builder<ScriptRevision>  $either
+     * @param  list<string>  $names
+     */
+    private static function storeAmong(Builder $either, array $names): void
+    {
+        foreach ($names as $name) {
+            $either->orWhereJsonContains('compiled->stores', [['name' => $name]]);
+        }
     }
 }

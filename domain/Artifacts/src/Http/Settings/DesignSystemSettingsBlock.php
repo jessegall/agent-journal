@@ -45,12 +45,12 @@ final readonly class DesignSystemSettingsBlock implements DomainSettingsBlock
             return new None();
         }
 
-        return new Some(new SystemChoiceData(
-            $this->options->chosenIn(ArtifactSystemChoice::JOURNAL),
-            $this->options->for($person, __('artifacts.choice.none')),
-            ReaderActionAddress::withoutRecord(ChooseJournalDesignSystemCommand::class),
-            route('artifacts.design_systems.new'),
-        ));
+        return new Some(SystemChoiceData::from([
+            'value' => $this->options->chosenIn(ArtifactSystemChoice::JOURNAL),
+            'options' => $this->options->for($person, __('artifacts.choice.none')),
+            'save' => ReaderActionAddress::withoutRecord(ChooseJournalDesignSystemCommand::class),
+            'newHref' => route('artifacts.design_systems.new'),
+        ]));
     }
 
     #[Override]

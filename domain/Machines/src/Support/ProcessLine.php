@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Machines\Support;
 
 use Domain\Machines\Dto\ScriptParts;
-use Domain\Machines\Enums\ProgramSystem;
 use Domain\Machines\Models\MachineOffer;
 use Illuminate\Filesystem\Filesystem;
 
@@ -29,25 +28,7 @@ final readonly class ProcessLine
      */
     public function scriptOf(ScriptParts $parts): string
     {
-        $program = $parts->program;
-        $values = [
-            '@NUMBER@' => $parts->number,
-            '@VERSION@' => $program->version,
-            '@ADDRESSES@' => implode(' ', array_map(escapeshellarg(...), $parts->site->addresses())),
-            '@PIN@' => $parts->site->pin->map(escapeshellarg(...))->getOrElse("''"),
-            '@JOURNAL_KEY@' => escapeshellarg($parts->journalKeyDigest),
-            '@ORDER_KEY@' => escapeshellarg($parts->orderKey),
-            '@MAC_ARM@' => escapeshellarg($program->digestOf(ProgramSystem::MacArm)),
-            '@MAC_INTEL@' => escapeshellarg($program->digestOf(ProgramSystem::MacIntel)),
-            '@LINUX_ARM@' => escapeshellarg($program->digestOf(ProgramSystem::LinuxArm)),
-            '@LINUX_INTEL@' => escapeshellarg($program->digestOf(ProgramSystem::LinuxIntel)),
-            '@NO_CODE@' => escapeshellarg(__('machines.script_no_code')),
-            '@UNSUPPORTED@' => escapeshellarg(__('machines.script_unsupported')),
-            '@UNREACHABLE@' => escapeshellarg(__('machines.script_unreachable')),
-            '@CHANGED@' => escapeshellarg(__('machines.script_changed')),
-        ];
-
-        return strtr($this->files->get(base_path(self::SCRIPT)), $values);
+        return strtr($this->files->get(base_path(self::SCRIPT)), $parts->placeholders());
     }
 
     /**

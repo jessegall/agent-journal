@@ -45,7 +45,7 @@ final class TemporaryFolder extends JournalDto
      */
     public function startingWith(string $prefix): self
     {
-        return new self($this->parent, new Some($prefix), $this->keptSeconds, $this->writtenFile);
+        return clone ($this, ['namePrefix' => new Some($prefix)]);
     }
 
     /**
@@ -53,7 +53,7 @@ final class TemporaryFolder extends JournalDto
      */
     public function keptFor(int $seconds): self
     {
-        return new self($this->parent, $this->namePrefix, $seconds, $this->writtenFile);
+        return clone ($this, ['keptSeconds' => $seconds]);
     }
 
     /**
@@ -61,7 +61,7 @@ final class TemporaryFolder extends JournalDto
      */
     public function sinceWritten(string $file): self
     {
-        return new self($this->parent, $this->namePrefix, $this->keptSeconds, new Some($file));
+        return clone ($this, ['writtenFile' => new Some($file)]);
     }
 
     /**

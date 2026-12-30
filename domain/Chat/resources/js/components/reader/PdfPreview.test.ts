@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 

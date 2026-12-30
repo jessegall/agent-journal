@@ -21,6 +21,8 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
+const check = computed(() => props.automation.check);
+
 const isReviewedAbove = computed(() => props.automation.trigger.command !== null && props.automation.hasReview);
 
 const missed = computed(() => {
@@ -47,11 +49,11 @@ const missed = computed(() => {
         <template v-if="missed">
             <p class="m-0 text-text-2">{{ translate("automation.frontend.repeat.missed_times") }} · {{ missed }}</p>
         </template>
-        <template v-if="automation.check">
-            <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />
-            <template v-if="automation.check.run">
+        <template v-if="check">
+            <CheckOutput :output="check.output" :reason="check.reason" />
+            <template v-if="check.run">
                 <PageActionButton
-                    :action="automation.check.run"
+                    :action="check.run"
                     size="touch"
                     class="justify-self-start"
                     data-run-check

@@ -24,13 +24,20 @@ final readonly class KnownMembers
      */
     public function ofInboxes(array $inboxIds): array
     {
-        return $this->page->rememberEach(
-            self::class,
-            $inboxIds,
-            fn (array $unreadIds): array => $this->inboxes
-                ->findMany(InboxFilters::all()->withMembers()->only($unreadIds))
-                ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-                ->all(),
-        );
+        return $this->page->rememberEach(self::class, $inboxIds, $this->membersOfUnread(...));
+    }
+
+    /**
+     * The members of each chat that is not read yet.
+     *
+     * @param  list<string>  $unreadIds
+     * @return array<string, list<string>>
+     */
+    private function membersOfUnread(array $unreadIds): array
+    {
+        return $this->inboxes
+            ->findMany(InboxFilters::all()->withMembers()->only($unreadIds))
+            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+            ->all();
     }
 }

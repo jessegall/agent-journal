@@ -38,7 +38,7 @@ final readonly class SignInToTunnelController
         $seen = Option::fromValue($request->string('seen')->toString());
 
         // Asked before the service is, so a stale question makes no key there that nothing would end.
-        $this->asked->requireStill($seen);
+        $this->asked->assertStill($seen);
 
         $answers = $request->answers($this->answers, $this->current->actor()->actorId());
 

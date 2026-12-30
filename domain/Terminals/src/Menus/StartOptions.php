@@ -199,14 +199,19 @@ final readonly class StartOptions
     {
         $accounts = array_column($this->accounts(), 'key');
         $models = array_map(static fn (DriverModel $model): string => $model->key(), $this->provider->models()->all());
-        $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->provider->models()->efforts());
+
+        $efforts = array_map(
+            static fn (DriverEffort $effort): string => $effort->key(),
+            $this->provider->models()->efforts(),
+        );
+
         $folders = array_column(StartFolder::offeredIn($this->given->isGitRepository), 'value');
 
         return StartSelection::builder()
             ->driver($this->provider->key())
             ->account(self::offeredOrFirst($accounts, $this->given->account))
             ->model(self::offeredOrFirst($models, $this->given->model))
-            ->effort(self::offeredOr($efforts, $this->provider->models()->defaultEffort()->key(), $this->given->effort))
+            ->effort(self::offeredOr($efforts, $this->provider->models()->defaultEffortKey(), $this->given->effort))
             ->wake($this->deliveryMethod()->value)
             ->tabChoices($this->given->tabChoices)
             ->canType($this->given->canType)

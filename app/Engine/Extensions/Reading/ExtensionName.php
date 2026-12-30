@@ -43,6 +43,7 @@ final class ExtensionName extends JournalDto
      * The same names for an extension of several domains whose composer.json declares these namespaces.
      *
      * @param  list<string>  $namespaces
+     * @return self
      */
     public function declaring(array $namespaces): self
     {
@@ -61,6 +62,7 @@ final class ExtensionName extends JournalDto
      * The same names for an extension that lists these domains, whose root they give.
      *
      * @param  list<string>  $domains
+     * @return self
      */
     public function listing(array $domains): self
     {

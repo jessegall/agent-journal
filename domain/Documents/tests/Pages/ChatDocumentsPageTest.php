@@ -66,6 +66,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
             $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items.items', 0));
         });
+
         $reads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, '"origin_subject"'));
 
         // One list of six hundred agents comes in three parts.

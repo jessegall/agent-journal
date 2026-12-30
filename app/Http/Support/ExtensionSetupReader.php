@@ -85,8 +85,7 @@ final readonly class ExtensionSetupReader
     }
 
     /**
-     * @param  AddedSetup  $added
-     * @return string
+     * The address of the page the added setup starts at.
      */
     private function pageOf(AddedSetup $added): string
     {

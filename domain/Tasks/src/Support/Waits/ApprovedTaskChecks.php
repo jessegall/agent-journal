@@ -291,7 +291,9 @@ final readonly class ApprovedTaskChecks implements ApprovedTaskCheck
                     new Some($address),
                     new Some($check->command),
                     new Some($footnote),
-                    new Some($this->agents->findMany(AgentFilters::forActors($automation->actorId), new OwnerActorIds())),
+                    new Some(
+                        $this->agents->findMany(AgentFilters::forActors($automation->actorId), new OwnerActorIds()),
+                    ),
                 ));
             }
         }

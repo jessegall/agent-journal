@@ -35,8 +35,10 @@ final readonly class PlanCard extends RecordCard
     #[Override]
     public function shownRecords(array $records): array
     {
-        $plans = Plan::query()->whereKey(array_column($records, 'id'));
-        $taskIds = PhaseTask::queryUnder($plans)->textsOf('task_id');
+        $taskIds = PhaseTask::queryUnder(Plan::query())
+            ->havingOneOf('plan_id', array_column($records, 'id'))
+            ->orderBy('plan_id')
+            ->textsOf('task_id');
 
         return [...$records, ...array_map(RecordReference::to(Task::class, ?), $taskIds)];
     }

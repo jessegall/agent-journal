@@ -91,6 +91,8 @@ return [
 
     // ----------[ Prompts ]----------
 
+    'prompts.answer_note' => 'Your note asks a question. Write the answer as a note with test_notes_add.',
+    'prompts.note_kept' => 'Your note is kept.',
     'prompts.push_main' => 'Push to a separate branch and open a pull request.',
 
     // ----------[ Quiet Note ]----------
@@ -156,4 +158,8 @@ return [
     // ----------[ Way ]----------
 
     'way' => 'Write down what you want to keep',
+
+    // ----------[ Waiting ]----------
+
+    'waiting.title' => 'Needs you',
 ];

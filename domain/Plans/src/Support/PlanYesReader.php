@@ -11,10 +11,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Search\Contracts\SearchableRecord;
+use Carbon\CarbonImmutable;
 use Domain\Plans\Data\PlanYesData;
 use Domain\Plans\Models\AheadApproval;
 use Domain\Plans\Models\Plan;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,6 +27,7 @@ final readonly class PlanYesReader
     /**
      * The yes that approved the plan; none for a plan a user approved on the spot, or nobody did.
      *
+     * @param  Plan  $plan
      * @return Option<PlanYesData>
      */
     public function yesOf(Plan $plan): Option
@@ -62,6 +63,7 @@ final readonly class PlanYesReader
     /**
      * The record the yes is about, while the one who looks may see it and it has a name.
      *
+     * @param  AheadApproval  $approval
      * @return Option<SearchableRecord>
      */
     private function recordOf(AheadApproval $approval): Option
@@ -78,11 +80,16 @@ final readonly class PlanYesReader
     /**
      * The page of the record, if it has one.
      *
+     * @param  SearchableRecord  $record
      * @return Option<string>
      */
     private function addressOf(SearchableRecord $record): Option
     {
-        return $record instanceof AddressedRecord ? new Some($record->address()) : new None();
+        if (! $record instanceof AddressedRecord) {
+            return new None();
+        }
+
+        return new Some($record->address());
     }
 
     /**

@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\RefusableCommandRegistry;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\StackWalk;
@@ -57,8 +56,8 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
         $states = $this->frames->statesLike($actor, CommandRequestReceiver::class);
         $result = $this->walk->requestStates($states, CommandRequestReceiver::METHOD, $call->command);
 
-        if ($result->combined->decision()->is(HookDecision::Deny)) {
-            $reason = $result->combined->reason()->getOrCall(static fn (): string => __('core.engine.bus.refused_by_state'));
+        if ($result->isDenied()) {
+            $reason = $result->reason()->getOrCall(static fn (): string => __('core.engine.bus.refused_by_state'));
 
             throw CommandRefusedByState::withReason($reason);
         }

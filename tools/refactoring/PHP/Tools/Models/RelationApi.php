@@ -246,6 +246,16 @@ final class RelationApi extends CodeGenerator implements DomainApi
                 $this->assertStringContainsString('public function assignLentFrom(Library|Option $library): void', $lentFrom);
             }
 
+            public function test_a_link_through_a_relation_class_of_its_own_gets_the_same_reads_and_setters(): void
+            {
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/BookLenderApi.php'))->get();
+
+                $this->assertStringContainsString('public function findLender(): Option', $trait);
+                $this->assertStringContainsString('protected function setLender(Library|Option $library): void', $trait);
+                $this->assertStringContainsString('$this->lender()->associate(', $trait);
+                $this->assertStringContainsString('public function assignLender(Library|Option $library): void', $trait);
+            }
+
             public function test_a_relation_that_gives_a_part_of_the_children_creates_none(): void
             {
                 $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfNewestBookApi.php'))->get();

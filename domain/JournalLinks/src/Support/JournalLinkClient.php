@@ -23,6 +23,7 @@ use Domain\JournalLinks\Enums\ExchangeFailure;
 use Domain\JournalLinks\Enums\JoinRefusal;
 use Domain\JournalLinks\Models\JournalLink;
 use GuzzleHttp\Exception\TransferException;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
@@ -32,7 +33,6 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends requests to another journal, over https and on the public internet alone, and trusts nothing it answers.
@@ -43,7 +43,7 @@ final readonly class JournalLinkClient
     /**
      * The most bytes of an answer.
      */
-    private const int BYTES = 4_194_304;
+    private const int BYTE_LIMIT = 4_194_304;
 
     /**
      * The seconds the other journal gets to answer.
@@ -107,7 +107,7 @@ final readonly class JournalLinkClient
         $path = $this->urls->route('journal-links.files.store', ['link' => $link->host_link_id->get()], false);
 
         foreach ($file->openStored() as $stream) {
-            return $this->carry($link, self::BYTES, static fn (PendingRequest $request): Response => $request
+            return $this->carry($link, self::BYTE_LIMIT, static fn (PendingRequest $request): Response => $request
                 ->withToken($key)
                 ->attach('file', $stream, $file->id)
                 ->post($path, ['id' => $file->id]));
@@ -133,7 +133,7 @@ final readonly class JournalLinkClient
 
         $address = $this->urls->route('journal-links.files.show', $parameters, false);
 
-        $isTaken = $this->carry($link, FileSizeLimit::BYTES, static fn (PendingRequest $request): Response => $request
+        $isTaken = $this->carry($link, FileSizeLimit::BYTE_LIMIT, static fn (PendingRequest $request): Response => $request
             ->withToken($key)
             ->sink($path)
             ->get($address));
@@ -237,7 +237,7 @@ final readonly class JournalLinkClient
      */
     private function request(string $address, callable $call): Option
     {
-        $limit = new ResponseSizeLimit(self::BYTES);
+        $limit = new ResponseSizeLimit(self::BYTE_LIMIT);
         $request = $this->http->toPublicUrl($address, $limit, self::SECONDS)->acceptJson()->asJson();
 
         try {
@@ -246,7 +246,7 @@ final readonly class JournalLinkClient
             return None::create();
         }
 
-        return Option::when(! $limit->wasExceeded() && strlen($response->body()) <= self::BYTES, $response);
+        return Option::when(! $limit->wasExceeded() && strlen($response->body()) <= self::BYTE_LIMIT, $response);
     }
 
     /**

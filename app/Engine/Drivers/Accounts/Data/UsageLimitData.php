@@ -91,6 +91,14 @@ final class UsageLimitData extends JournalData
     }
 
     /**
+     * Whether nothing of it is left and its window has not started again since.
+     */
+    public function stillBlocks(): bool
+    {
+        return $this->isUsedUp() && ! $this->isOver();
+    }
+
+    /**
      * Whether it says what the earlier report did not: that nothing is left, or that the window started again.
      */
     public function isNewsTo(self $earlier): bool

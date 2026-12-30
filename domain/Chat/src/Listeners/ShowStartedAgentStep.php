@@ -52,11 +52,7 @@ final readonly class ShowStartedAgentStep implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof HookCalled) {
-            return new None();
-        }
-
-        if (! $event->isToolRequest() && ! $event->isToolFinish()) {
+        if (! $event instanceof HookCalled || ! $event->isToolRequest() && ! $event->isToolFinish()) {
             return new None();
         }
 

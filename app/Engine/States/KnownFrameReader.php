@@ -45,15 +45,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      */
     public function stackOf(Actor $actor): KnownStack
     {
-        $read = static fn (): array => ActorFrame::query()
-            ->forActor($actor->actorId())
-            ->topFirst()
-            ->get()
-            ->reverse()
-            ->values()
-            ->all();
-
-        return $this->stackFrom($this->memory->remember($actor->actorId(), $read));
+        return $this->stackFrom($this->memory->remember($actor->actorId(), self::storedFrames($actor, ...)));
     }
 
     /**
@@ -101,9 +93,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      * {@inheritDoc}
      */
     #[Override]
-    public function statesLike(Actor $actor, string ...$kinds): array
+    public function statesLike(Actor $actor, string ...$classes): array
     {
-        $types = $this->types->stateNamesLike(...array_values($kinds));
+        $types = $this->types->stateNamesLike(...array_values($classes));
 
         if ($types === []) {
             return [];
@@ -125,9 +117,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
      * {@inheritDoc}
      */
     #[Override]
-    public function statesLikeEach(array $actorIds, string ...$kinds): array
+    public function statesLikeEach(array $actorIds, string ...$classes): array
     {
-        $types = $this->types->stateNamesLike(...array_values($kinds));
+        $types = $this->types->stateNamesLike(...array_values($classes));
 
         if ($types === [] || $actorIds === []) {
             return [];
@@ -192,7 +184,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 
         $frames = $this->recalledFor($actorIds)
             ->map(static fn (KnownStack $stack): array => $stack->framesOfType($type))
-            ->getOrCall(static fn (): array => ActorFrame::query()->forTypes([$type])->forActors($actorIds)->get()->all());
+            ->getOrCall(
+                static fn (): array => ActorFrame::query()->forTypes([$type])->forActors($actorIds)->get()->all(),
+            );
 
         foreach ($frames as $frame) {
             $found = $this->stateOf($frame);
@@ -238,7 +232,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 
         $frames = $this->recalledFor([$actorId])
             ->map(static fn (KnownStack $stack): array => $stack->framesOfTypes($types))
-            ->getOrCall(static fn (): array => ActorFrame::query()->forTypes($types)->forActors([$actorId])->get()->all());
+            ->getOrCall(
+                static fn (): array => ActorFrame::query()->forTypes($types)->forActors([$actorId])->get()->all(),
+            );
 
         return array_any($frames, fn (ActorFrame $frame): bool => $this->types->answers($this->stateOf($frame), $hook));
     }
@@ -329,5 +325,16 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         }
 
         return array_reverse($known);
+    }
+
+    /**
+     * The actor's frames as they are stored, the bottom one first.
+     *
+     * @param  Actor  $actor
+     * @return list<ActorFrame>
+     */
+    private static function storedFrames(Actor $actor): array
+    {
+        return ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values()->all();
     }
 }

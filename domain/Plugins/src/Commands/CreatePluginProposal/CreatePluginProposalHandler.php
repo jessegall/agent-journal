@@ -55,7 +55,8 @@ final readonly class CreatePluginProposalHandler extends CommandHandler implemen
     private function sourceOf(CreatePluginProposalCommand $command): Option
     {
         $source = $command->data->toSource();
-        $waiting = PluginProposal::query()->forActorId($command->authenticatedActorId)->waiting()->about($source)->option();
+        $proposals = PluginProposal::query()->forActorId($command->authenticatedActorId);
+        $waiting = $proposals->waiting()->about($source)->option();
 
         return Option::when($waiting->isEmpty() && Plugin::isKnownSource($source), static fn () => $source);
     }

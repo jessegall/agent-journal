@@ -104,6 +104,7 @@ trait OpensOverPages
         }
 
         $read = array_keys(self::$read);
+
         sort($read);
 
         $this->assertSame(self::OPENED_HERE, $read);
@@ -126,6 +127,7 @@ trait OpensOverPages
             ]);
 
             $separator = str_contains($page['url'], '?') ? '&' : '?';
+
             $menus[] = ['menuReply', "{$page['url']}{$separator}{$query}", []];
         }
 
@@ -171,6 +173,7 @@ trait OpensOverPages
      * The dialogs anywhere in the values that are read once they open.
      *
      * @param  array<array-key, mixed>  $values
+     * @param  string  $url
      * @return list<array{string, string, array<string, string>}>
      */
     private static function dialogsIn(array $values, string $url): array
@@ -279,6 +282,10 @@ trait OpensOverPages
         return $parts;
     }
 
+    /**
+     * @param  mixed  $value
+     * @return int
+     */
     private static function bytesOf(mixed $value): int
     {
         return strlen((string) json_encode($value));

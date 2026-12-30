@@ -10,6 +10,7 @@ const posts: { access: ProfileAccessData }[] = [];
 const visits: Visit[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router: {
         post: (_url: string, data: { access: ProfileAccessData }, visit: Visit) => {
             posts.push(data);
@@ -35,6 +36,7 @@ function mountAddresses(addresses: ProfileAddressData[]) {
         addresses,
         canOpenAddresses: false,
         onlyReads: false,
+        onlyCommits: false,
     };
 
     return mountInProfile(ProfileAddresses, { access }).view;

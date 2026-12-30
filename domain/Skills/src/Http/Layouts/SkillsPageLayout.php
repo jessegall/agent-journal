@@ -69,4 +69,10 @@ abstract class SkillsPageLayout extends ListPageLayout
     {
         return __('skills.landing.way_line');
     }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

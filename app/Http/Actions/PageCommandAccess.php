@@ -40,6 +40,7 @@ final readonly class PageCommandAccess
      * Whether a page may run commands of the class at all.
      *
      * @param  class-string<Command>  $command
+     * @return bool
      */
     public function isForPages(string $command): bool
     {
@@ -82,6 +83,14 @@ final readonly class PageCommandAccess
     }
 
     /**
+     * Whether no guard refuses the signed-in user the command, for a place that offers it before it is run.
+     */
+    public function passesGuards(Command $command): bool
+    {
+        return $this->isAllowedByGuards($command, $this->current->actor());
+    }
+
+    /**
      * Refuses who reads the records of the command with the reason, so they stay on their page.
      */
     private function tellReader(Command $command, Actor $user): void
@@ -107,6 +116,7 @@ final readonly class PageCommandAccess
      * Whether a policy or a guard decides about the commands of the class.
      *
      * @param  class-string<Command>  $command
+     * @return bool
      */
     public function isDecided(string $command): bool
     {

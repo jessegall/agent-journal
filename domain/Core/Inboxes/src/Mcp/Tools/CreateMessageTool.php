@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\RunDeliveries;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\AlwaysLoaded;
@@ -16,8 +17,10 @@ use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
@@ -32,7 +35,7 @@ use Override;
 #[AlwaysAvailable]
 #[Name('messages_create')]
 #[Policy(Inbox::class, Authorize::Use)]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[SafeWithOutsiders(chatField: new Some('to'))]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool
@@ -44,6 +47,7 @@ final class CreateMessageTool extends CommandTool
         private readonly CurrentActor $current,
         private readonly SharedInboxResolver $recipients,
         private readonly RunDeliveries $deliveries,
+        private readonly ImportantTag $important,
     ) {}
 
     /**
@@ -74,7 +78,11 @@ final class CreateMessageTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        CreateMessageData::from($request);
+        $data = CreateMessageData::from($request);
+
+        if ($this->important->isAlone($data->body)) {
+            throw InboxRefused::markWithoutWords();
+        }
 
         $inboxId = $this->recipients->inboxIdOf($request->string('to')->toString(), isAnswered: true);
 

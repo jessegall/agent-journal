@@ -182,6 +182,7 @@ final class AgentReaderData extends RecordReaderData
     /**
      * The switch for starting agents, with the settings that count while it is on.
      *
+     * @param  AgentContract  $agent
      * @return list<ReaderSettingData>
      */
     private static function startSwitchesOf(AgentContract $agent): array

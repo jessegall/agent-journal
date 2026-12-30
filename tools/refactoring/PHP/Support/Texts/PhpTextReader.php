@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -64,23 +64,6 @@ final readonly class PhpTextReader
     ];
 
     /**
-     * A parameter with one of these words takes a name the code reads.
-     */
-    private const array NAMING_WORDS = [
-        'class',
-        'command',
-        'component',
-        'event',
-        'id',
-        'key',
-        'name',
-        'program',
-        'tool',
-        'type',
-        'value',
-    ];
-
-    /**
      * The attributes whose text an agent reads.
      */
     private const array TEXT_ATTRIBUTES = ['Description', 'Help', 'Instructions', 'Title'];
@@ -119,6 +102,11 @@ final readonly class PhpTextReader
         'orderbyraw',
         'havingraw',
         'from',
+        'in_array',
+        'header',
+        'headers',
+        'withheaders',
+        'run',
     ];
 
     /**
@@ -166,6 +154,14 @@ final readonly class PhpTextReader
         $line = $node->getStartLine();
         $reason = $this->reasonToStay($holder, $words, $name);
 
+        if ($holder instanceof ArrayItem) {
+            return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'code destination cannot be followed');
+        }
+
+        if ($holder instanceof Const_) {
+            return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'constant use is not known to be shown');
+        }
+
         foreach ($reason as $why) {
             if ($isSentence) {
                 return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), $why);
@@ -174,15 +170,21 @@ final readonly class PhpTextReader
             return null;
         }
 
+        if ($holder instanceof Arg && ! $this->isRefusalText($holder)) {
+            $call = $holder->getAttribute('parent');
+
+            if (! $call instanceof Attribute || ! self::isTextAttribute($call)) {
+                return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'code destination cannot be followed');
+            }
+        }
+
         $isLabel = $this->memberAround($node)->select('label')->isDefined();
 
         if ($isNamedText && ! $isLabel && $this->isCodeWord($words)) {
             return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'a single word in small letters, so a name');
         }
 
-        $isShownWord = $holder instanceof Const_ ? $this->isShown($holder, $words) : $this->isShownArgument($holder, $words, $name);
-
-        if ($isNamedText || $isSentence || $isShownWord) {
+        if ($isNamedText) {
             return ProjectText::moved(
                 $words,
                 $path,
@@ -193,91 +195,31 @@ final readonly class PhpTextReader
             );
         }
 
+        if ($isSentence || $holder instanceof Arg) {
+            return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'code destination cannot be followed');
+        }
+
         return null;
     }
 
     /**
-     * Whether the constant holds one word with a capital that its class hands on as it is, such as the label of a field; a word the
-     * class compares, joins to another or gives to a function is a name.
+     * Whether the argument is the readable message or next step of a refusal.
      */
-    private function isShown(Const_ $constant, string $words): bool
+    private function isRefusalText(Arg $argument): bool
     {
-        $name = $constant->name->toString();
-        $class = $constant->getAttribute('parent')?->getAttribute('parent');
+        $call = $argument->getAttribute('parent');
 
-        if ($class === null || preg_match('/^\p{Lu}\p{Ll}+$/u', $words) !== 1) {
-            return false;
-        }
-
-        $isUse = static fn (Node $node): bool => $node instanceof Expr\ClassConstFetch
-            && $node->name instanceof Identifier && $node->name->toString() === $name;
-
-        $uses = TreeFile::findIn($class, $isUse);
-
-        return $uses !== [] && array_all($uses, $this->isHandedOn(...));
-    }
-
-    /**
-     * Whether one word with a capital fills a plain text of a value that a page is sent, such as what stands beside a
-     * choice; a parameter that says it is a name, a type or a key is left out.
-     *
-     * @param  Node  $holder
-     * @param  string  $words
-     * @param  Option<string>  $name
-     * @return bool
-     */
-    private function isShownArgument(Node $holder, string $words, Option $name = new None()): bool
-    {
-        $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
-
-        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name || preg_match('/^\p{Lu}\p{Ll}+…?$/u', $words) !== 1) {
+        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name) {
             return false;
         }
 
         $written = CodebaseTree::resolvedNameOf($call->class);
-        $isPageValue = self::classWritten($written, $holder)->filter(self::isPageValueClass(...))->isDefined();
+        $classes = self::classWritten($written, $call)->map(self::ancestorsOf(...))->getOrElse([]);
+        $name = $argument->name?->toString();
+        $position = array_search($argument, $call->args, true);
 
-        return $isPageValue && array_intersect(self::wordsOf($name), self::NAMING_WORDS) === [];
-    }
-
-    /**
-     * Whether the class is a value a page is sent.
-     */
-    private static function isPageValueClass(string $class): bool
-    {
-        return preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1
-            || array_any(self::ancestorsOf($class), static fn (string $ancestor): bool => $ancestor === JournalData::class);
-    }
-
-    /**
-     * Whether the value is an argument of a method, or given back as it is.
-     */
-    private function isHandedOn(Node $value): bool
-    {
-        $holder = $this->holderOf($value);
-
-        if ($holder instanceof Arg) {
-            $call = $holder->getAttribute('parent');
-            $isOfText = $call instanceof Expr\StaticCall && $call->class instanceof Name && $call->class->getLast() === 'Str';
-
-            return ! $isOfText && ! $call instanceof Expr\FuncCall;
-        }
-
-        return $this->isLabelLocal($holder) || $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
-    }
-
-    /**
-     * Whether it is label local.
-     */
-    private function isLabelLocal(Node $holder): bool
-    {
-        if (! $holder instanceof Expr\Assign) {
-            return false;
-        }
-
-        $name = TextPhrase::nameOf($holder->var);
-
-        return $this->namesText(new Some($name));
+        return in_array(DomainRefusal::class, $classes, true)
+            && (in_array($name, ['message', 'nextStep'], true) || ($name === null && in_array($position, [1, 4], true)));
     }
 
     /**

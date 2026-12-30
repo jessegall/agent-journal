@@ -11,8 +11,8 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Illuminate\Http\Request;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Request;
 
 /**
  * Takes the messages a page shows as read by its viewer, but for the replies to the viewer: the browser says when one of
@@ -28,8 +28,8 @@ final readonly class ShownMessageOpener
     ) {}
 
     /**
-     * Takes every unread message of a chat that is opened as read, but for the replies to the viewer: those stay missed
-     * until they were on the screen.
+     * Takes every unread message of a chat that is opened as read, but for the replies to the viewer and what is important:
+     * those stay missed until they were on the screen.
      */
     public function openNewest(InboxContract $inbox): void
     {
@@ -45,7 +45,7 @@ final readonly class ShownMessageOpener
     }
 
     /**
-     * Records the version of each unread message the page shows, but for the replies to the viewer.
+     * Records the version of each unread message the page shows, but for the replies to the viewer and what is important.
      */
     public function open(InboxContract $inbox, ChatEntryPage $page): void
     {
@@ -63,7 +63,7 @@ final readonly class ShownMessageOpener
     }
 
     /**
-     * The versions of the unread messages by their id, without the replies to the viewer.
+     * The versions of the unread messages by their id, without the replies to the viewer and what is important.
      *
      * @param  MessageFilters  $filters
      * @param  Actor  $viewer
@@ -77,9 +77,9 @@ final readonly class ShownMessageOpener
             return [];
         }
 
-        $replies = $this->inboxes->findMessages($filters->replyingTo($viewer), new MessageHeaders());
+        $meant = $this->inboxes->findMessages($filters->meantFor($viewer), new MessageHeaders());
 
-        return $unread->diffKeys($replies)->pluck('version', 'id')->all();
+        return $unread->diffKeys($meant)->pluck('version', 'id')->all();
     }
 
     /**

@@ -41,6 +41,7 @@ use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
+use Domain\Core\Inboxes\Replies\ImportantTag;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -74,6 +75,7 @@ use Override;
  * @property array<array-key, mixed>|null $work_subjects
  * @property ClearableOption<string> $bulk_id
  * @property ClearableOption<string> $written_for_actor_id
+ * @property bool $is_important
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -92,6 +94,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> calledImportant()
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> closingMessageOf(string $column)
@@ -103,6 +106,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> meantFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -116,7 +120,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> readSinceBy(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
- * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> requestingReplyFrom(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> sentAs(string $actorId, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
@@ -153,6 +156,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected $attributes = [
         'version' => 1,
         'requests_answer' => false,
+        'is_important' => false,
     ];
 
     /**
@@ -179,6 +183,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'requests_answer' => 'boolean',
             'bulk_id' => ClearableOption::class,
             'written_for_actor_id' => ClearableOption::class,
+            'is_important' => 'boolean',
         ];
     }
 
@@ -210,6 +215,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $message->setRepliesToMessage($repliesTo);
 
         $message->fillFromData($data);
+        $message->takeImportantTag();
 
         $message->chain = $origin->chain;
         $message->bulk_id = $origin->bulkId;
@@ -262,6 +268,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     public function updateWith(UpdateMessageData $data, MessageGuarding $guarding = MessageGuarding::Answered): void
     {
         $this->fillFromData($data);
+        $this->takeImportantTag();
 
         $this->assertMayBeWorded($guarding);
 
@@ -302,6 +309,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         }
 
         $this->fillFromData($data);
+        $this->takeImportantTag();
 
         $this->assertMayBeWorded($guarding);
 
@@ -713,14 +721,14 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      */
     public function asRoute(string $originalBody): EventRouteData
     {
-        return new EventRouteData(
-            key: RecordReference::to(self::class, $this->id)->toText(),
-            place: RecordReference::to(Inbox::class, $this->inbox_id)->toText(),
-            actorId: $this->actor_id,
-            happenedAt: $this->created_at->toImmutable(),
-            text: $originalBody,
-            chain: $this->chain,
-        );
+        return EventRouteData::from([
+            'key' => RecordReference::to(self::class, $this->id)->toText(),
+            'place' => RecordReference::to(Inbox::class, $this->inbox_id)->toText(),
+            'actorId' => $this->actor_id,
+            'happenedAt' => $this->created_at->toImmutable(),
+            'text' => $originalBody,
+            'chain' => $this->chain,
+        ]);
     }
 
     /**
@@ -749,6 +757,19 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Keeps that an agent called its text important, and takes the tag that says so out of it.
+     */
+    private function takeImportantTag(): void
+    {
+        $tag = new ImportantTag();
+
+        if ($tag->isIn($this->body) && app(AgentMessageGate::class)->isAgent($this->actor_id)) {
+            $this->body = $tag->without($this->body);
+            $this->is_important = true;
+        }
+    }
 
     /**
      * Notes which of the actors still have to read the message: the members who were there when it was written, but for its
@@ -1007,15 +1028,29 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
-     * Limits the messages to those that answer one of the actor.
+     * Limits the messages to those the actor has to see for itself: what answers one of its own, and what its writer called
+     * important.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
      */
     #[Scope]
-    protected function replyingTo(Builder $query, Actor $actor): void
+    protected function meantFor(Builder $query, Actor $actor): void
     {
-        $query->whereHas('repliesToMessage', self::writtenBy(?, $actor));
+        $query->where(static fn (Builder $either): Builder => $either
+            ->where('is_important', true)
+            ->orWhereHas('repliesToMessage', self::writtenBy(?, $actor)));
+    }
+
+    /**
+     * Limits the messages to those their writers called important.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function calledImportant(Builder $query): void
+    {
+        $query->where('is_important', true);
     }
 
     /**

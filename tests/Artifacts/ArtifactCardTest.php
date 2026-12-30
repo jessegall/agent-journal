@@ -54,6 +54,7 @@ final class ArtifactCardTest extends EngineTestCase
         $agent = $this->agentActor();
         $second = $this->newActor();
         $inbox = $this->openInbox('Shop', [$first, $second, $agent]);
+
         $this->workInRun($agent, $inbox->id);
 
         $artifact = $this->artifactOf($agent, self::TITLE);
@@ -84,6 +85,7 @@ final class ArtifactCardTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxId = $this->openInbox('Shop', [$this->actor(), $agent])->id;
+
         $this->workInRun($agent, $inboxId);
 
         $artifactId = $this->artifactOf($agent, self::TITLE)->id;
@@ -134,6 +136,7 @@ final class ArtifactCardTest extends EngineTestCase
             RecordReference::to(Artifact::class, $empty),
             RecordReference::to(Artifact::class, $published),
         ]);
+
         $byTitle = array_column(array_map(static fn ($card): array => $card->toArray(), $cards), null, 'title');
 
         $this->assertArrayNotHasKey('body', $byTitle['Empty']);
@@ -158,6 +161,8 @@ final class ArtifactCardTest extends EngineTestCase
     /**
      * Whether the viewer sees the docked card and finds it by its title, and how many records its tag has for them.
      *
+     * @param  Actor  $viewer
+     * @param  string  $inboxId
      * @return array{bool, bool, int}
      */
     private function seenBy(Actor $viewer, string $inboxId): array
@@ -166,10 +171,12 @@ final class ArtifactCardTest extends EngineTestCase
             $this->forgetSharedServices();
 
             $items = DockItem::query()->openIn($inboxId)->get()->all();
+
             $dock = json_encode(array_map(
                 static fn ($item): array => $item->toArray(),
                 $this->app->make(DockItemCardReader::class)->itemsOf($items),
             ), JSON_THROW_ON_ERROR);
+
             $query = new SearchQuery('checkout screens', 10, viewer: new Some($viewer));
             $hits = $this->app->make(Search::class)->find($query);
             $tagId = Tag::query()->named('checkout')->sole()->id;
@@ -185,6 +192,9 @@ final class ArtifactCardTest extends EngineTestCase
     /**
      * What the open page of each viewer is sent for a line about the record, by the id of the viewer.
      *
+     * @param  Actor  $agent
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
      * @return array<string, string>
      */
     private function linesSent(Actor $agent, string $inboxId, RecordReference $record): array

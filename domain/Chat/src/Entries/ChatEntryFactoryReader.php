@@ -53,7 +53,7 @@ final readonly class ChatEntryFactoryReader
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  string  $viewerId
      * @param  bool  $isAgentAway
-     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
+     * @param  list<string>  $missedIds  the replies to the viewer and the important messages that were not on the screen yet
      * @return ChatEntryFactory
      */
     public function factoryFor(
@@ -171,7 +171,7 @@ final readonly class ChatEntryFactoryReader
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
 
         $talkBodies = array_map(
-            static fn (StartedAgentTalk $talk): string => $talk->content->text->getOrElse(WrittenText::EMPTY_TEXT),
+            static fn (StartedAgentTalk $talk): string => $talk->content->textOr(WrittenText::EMPTY_TEXT),
             $talks,
         );
 

@@ -73,10 +73,11 @@ final readonly class AssignedModels
         $assignments = [];
 
         foreach ($this->agentNamed($holderName, $giver) as $agent) {
-            foreach ($taskNames as $name) {
-                $task = Task::query()->findOrFail($this->types->idOf(Task::class, $name));
+            $ids = array_map(fn (string $name): string => $this->types->idOf(Task::class, $name), $taskNames);
+            $tasks = Task::query()->findOrFail($ids)->keyBy('id');
 
-                $assignments[] = new ModelAssignment($task, $agent->model, new Some($agent->name));
+            foreach ($ids as $id) {
+                $assignments[] = new ModelAssignment($tasks[$id], $agent->model, new Some($agent->name));
             }
         }
 
@@ -93,7 +94,9 @@ final readonly class AssignedModels
     private function agentNamed(string $holderName, Actor $giver): Option
     {
         return $this->receivers->named($holderName)
-            ->flatMap(fn (Actor $holder): Option => $this->agents->findFirst(AgentFilters::forActors($holder->actorId())))
+            ->flatMap(
+                fn (Actor $holder): Option => $this->agents->findFirst(AgentFilters::forActors($holder->actorId())),
+            )
             ->filterNot(static fn (AgentContract $agent): bool => $agent->actorId === $giver->actorId())
             ->filterNot($this->isOnItsOwnModel(...));
     }

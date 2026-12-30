@@ -13,7 +13,6 @@ use App\Mcp\Contracts\Confirmable;
 use App\Mcp\JournalTool;
 use Domain\Core\Agents\Data\DeleteAgentWorkData;
 use Domain\Core\Agents\Support\AgentWorkRemover;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -30,6 +29,8 @@ use Override;
 #[Description('agents.mcp.tools.delete_work.description')]
 final class DeleteAgentWorkTool extends JournalTool implements Confirmable
 {
+    public function __construct(private readonly AgentWorkRemover $remover) {}
+
     /**
      * {@inheritDoc}
      */
@@ -55,8 +56,7 @@ final class DeleteAgentWorkTool extends JournalTool implements Confirmable
     #[Override]
     public function questionFor(Request $request): Option
     {
-        $remover = Container::getInstance()->make(AgentWorkRemover::class);
-        $counts = $remover->countsOf(DeleteAgentWorkData::from($request));
+        $counts = $this->remover->countsOf(DeleteAgentWorkData::from($request));
 
         if ($counts === []) {
             return new None();
@@ -77,7 +77,7 @@ final class DeleteAgentWorkTool extends JournalTool implements Confirmable
     public function handle(Request $request, AgentWorkRemover $remover): Response
     {
         try {
-            $outcome = $remover->handle(DeleteAgentWorkData::from($request));
+            $outcome = $this->remover->handle(DeleteAgentWorkData::from($request));
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
         }

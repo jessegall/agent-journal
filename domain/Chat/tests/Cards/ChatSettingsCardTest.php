@@ -32,7 +32,11 @@ final class ChatSettingsCardTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('Agent'));
         $child = $this->childOf($agent);
-        $onMachine = ['driver' => RelayDriver::class, 'model' => 'haiku'];
+
+        $onMachine = [
+            'driver' => RelayDriver::class,
+            'model' => 'haiku',
+        ];
 
         Agent::query()->findOrFail($child->id)->forceFill($onMachine)->saveQuietly();
 

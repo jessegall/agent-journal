@@ -58,4 +58,20 @@ final class DescribedServiceData extends CommandData
     {
         return $this->definition->signIn !== [];
     }
+
+    /**
+     * Whether the sign-in made for the definition still holds for the service as described now.
+     */
+    public function takesSignInOf(IntegrationDefinitionData $previous): bool
+    {
+        return $this->definition->takesSignInOf($previous);
+    }
+
+    /**
+     * The definition of the service as it replaces the one before, in the version.
+     */
+    public function definitionReplacing(IntegrationDefinitionData $previous, int $version): IntegrationDefinitionData
+    {
+        return $this->definition->replacing($previous, $version);
+    }
 }

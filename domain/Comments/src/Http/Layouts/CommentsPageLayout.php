@@ -48,4 +48,10 @@ abstract class CommentsPageLayout extends ListPageLayout
     {
         return route('comments.index');
     }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

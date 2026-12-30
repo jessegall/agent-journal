@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\LineShortage;
 use App\Engine\Shell\Dto\LineWait;
-use App\Engine\Shell\Enums\LineShortageCause;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Jobs\TryProcessLineAgain;
 use Illuminate\Container\Attributes\Scoped;
@@ -141,7 +140,7 @@ final readonly class LineWaits
         }
 
         return $this->waitBeside($place)
-            ->filter(static fn (LineWait $wait): bool => $wait->shortage->cause->isNot(LineShortageCause::Processor))
+            ->filter(static fn (LineWait $wait): bool => ! $wait->shortage->isForProcessor())
             ->isDefined();
     }
 
@@ -163,7 +162,7 @@ final readonly class LineWaits
      */
     private static function concerns(LineWait $wait, LinePlace $place): bool
     {
-        return $wait->shortage->cause->isNot(LineShortageCause::Processor) || $place->executionHost->isEmpty();
+        return ! $wait->shortage->isForProcessor() || $place->executionHost->isEmpty();
     }
 
     /**

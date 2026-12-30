@@ -99,7 +99,7 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
         if (preg_match(self::WEB_PATTERN, $address, $matches) === 1) {
             [, $host, $port, $path] = $matches;
 
-            return self::at(self::serverOf($host, (int) $port), $path);
+            return self::at(self::serverOf($host, $port), $path);
         }
 
         if (preg_match(self::SSH_PATTERN, $address, $matches) === 1) {
@@ -123,7 +123,7 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
             return new None();
         }
 
-        return new Some(self::serverOf((string) $matches[1], (int) $matches[2]));
+        return new Some(self::serverOf((string) $matches[1], (string) $matches[2]));
     }
 
     /**
@@ -266,16 +266,17 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     /**
      * The server as its address names it, with the port when that is not the usual one of the web.
      */
-    private static function serverOf(string $host, int $port): string
+    private static function serverOf(string $host, int|string $port): string
     {
         $server = mb_strtolower($host);
-        $isUsual = in_array($port, [0, self::USUAL_PORT], true);
+        $number = (int) $port;
+        $isUsual = in_array($number, [0, self::USUAL_PORT], true);
 
         if ($isUsual) {
             return $server;
         }
 
-        return "{$server}:{$port}";
+        return "{$server}:{$number}";
     }
 
     /**

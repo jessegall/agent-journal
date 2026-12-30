@@ -70,6 +70,9 @@ Now make three files in `packages/box-labels`.
         "psr-4": {
             "Domain\\BoxLabels\\": "src/"
         }
+    },
+    "scripts": {
+        "test:extension": "@php ../../tests/bin/extension.php test"
     }
 }
 ```

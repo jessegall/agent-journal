@@ -202,7 +202,7 @@ final class ArtifactSystemChoice extends RootModel
      */
     private static function changeEach(array $choices, Artifact $system, array $values): void
     {
-        foreach (array_chunk(array_column($choices, 'id'), QueryLimit::MOST_RECORDS) as $ids) {
+        foreach (array_chunk(array_column($choices, 'id'), QueryLimit::RECORD_LIMIT) as $ids) {
             self::query()->whereKey($ids)->update($values);
         }
 

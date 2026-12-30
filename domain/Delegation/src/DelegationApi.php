@@ -40,6 +40,9 @@ final readonly class DelegationApi implements Contracts\DelegationApi
         return $this->commands->dispatch(new DispatchAgentCommand($profileId, $data));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dispatchFor(
         string $parentActorId,
@@ -76,7 +79,7 @@ final readonly class DelegationApi implements Contracts\DelegationApi
         Option $task,
         Option $requestKey,
     ): DispatchAgentData {
-        $unset = new Optional();
+        $unset = Optional::create();
 
         return DispatchAgentData::new(
             $role,

@@ -288,13 +288,19 @@ final readonly class AppServerMessage
      */
     public function finishedThought(): Option
     {
-        $isFinished = $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
-            && $this->line->isTextAt(self::REASONING_ITEM_TYPE, ...self::ITEM_TYPE);
-
-        return Option::when($isFinished, fn (): string => implode(
+        return Option::when($this->isFinished(), fn (): string => implode(
             self::PART_BREAK,
             $this->line->texts(...self::ITEM_SUMMARY),
         ));
+    }
+
+    /**
+     * Whether the line completes a piece of reasoning.
+     */
+    private function isFinished(): bool
+    {
+        return $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
+            && $this->line->isTextAt(self::REASONING_ITEM_TYPE, ...self::ITEM_TYPE);
     }
 
     /**

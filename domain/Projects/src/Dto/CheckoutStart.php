@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Dto;
 
-use App\Engine\Data\JournalDto;
+use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -12,7 +12,7 @@ use App\Engine\Options\Some;
 /**
  * Where a checkout starts: its commit and its branch, each when it has one, and whether newer commits may be missing.
  */
-final class CheckoutStart extends JournalDto
+final class CheckoutStart extends JournalData
 {
     private const string COMMIT = 'commit ';
 

@@ -32,7 +32,9 @@ final class ShareRecordWithOnlyTest extends EngineTestCase
         );
 
         $this->asActor($user, fn () => $this->dispatch(new ShareRecordWithOnlyCommand($record, [$left, $kept])));
+
         $keptId = $this->shares()[$kept];
+
         $this->asActor($user, fn () => $this->dispatch(new ShareRecordWithOnlyCommand($record, [$kept, $added])));
 
         $this->assertSame([$kept, $added], array_keys($this->shares()));
@@ -43,6 +45,7 @@ final class ShareRecordWithOnlyTest extends EngineTestCase
     {
         $user = $this->actor();
         $record = $this->asActor($user, fn (): string => "document:{$this->document()->id}");
+
         $audiences = array_map(
             fn (): string => Audience::ofActor($this->agentActor()->actorId())->toText(),
             range(1, 4),
@@ -53,14 +56,17 @@ final class ShareRecordWithOnlyTest extends EngineTestCase
         $this->recordEvents();
 
         $command = new ShareRecordWithOnlyCommand($record, []);
+
         $queries = $this->asActor(
             $user,
             fn (): array => $this->queriesOn('record_shares', fn (): mixed => $this->dispatch($command)),
         );
+
         $deletes = array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'delete'));
 
         $this->assertCount(1, $deletes);
         $this->assertSame([], $this->shares());
+
         $this->assertRaised(
             RecordShareEnded::class,
             static fn (RecordShareEnded $event): bool => $event->audiences === $audiences,

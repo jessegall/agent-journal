@@ -189,15 +189,15 @@ final readonly class AutomationListItemReader
             ->map(static fn (Action $provider): string => $provider->describe()->label)
             ->getOrElse(__('automation.page.unavailable_action'));
 
-        return new AutomationListItemData(
-            $record->id,
-            $record->title,
-            new Some($trigger->listLabel($names, $events)),
-            new Some($what),
-            $trigger->icon($icons),
-            route('automations.show', $record->id),
-            $record->place,
-        );
+        return AutomationListItemData::from([
+            'key' => $record->id,
+            'label' => $record->title,
+            'when' => $trigger->listLabel($names, $events),
+            'what' => $what,
+            'icon' => $trigger->icon($icons),
+            'href' => route('automations.show', $record->id),
+            'section' => $record->place,
+        ]);
     }
 
     /**
@@ -205,14 +205,14 @@ final readonly class AutomationListItemReader
      */
     private static function restrictedItem(Automation $record): AutomationListItemData
     {
-        return new AutomationListItemData(
-            $record->id,
-            __('automation.restricted'),
-            new None(),
-            new None(),
-            Icon::Effort,
-            route('automations.show', $record->id),
-            $record->place,
-        );
+        return AutomationListItemData::from([
+            'key' => $record->id,
+            'label' => __('automation.restricted'),
+            'when' => new None(),
+            'what' => new None(),
+            'icon' => Icon::Effort,
+            'href' => route('automations.show', $record->id),
+            'section' => $record->place,
+        ]);
     }
 }

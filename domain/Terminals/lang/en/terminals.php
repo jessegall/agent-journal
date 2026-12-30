@@ -60,10 +60,6 @@ return [
     'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
     'domain.title' => 'Terminals',
 
-    // ----------[ Local Agent Queue ]----------
-
-    'local_agent_queue.command_text' => "JOURNAL_RUNS_COMMIT=:installed\n",
-
     // ----------[ Lost Schedules ]----------
 
     'lost_schedules.text' => "Your terminal started again, and what you scheduled in it may be gone. Look which of these still run, such as with CronList, and set again what you still need:\n:prompts",
@@ -397,6 +393,7 @@ return [
     'terminal_texts.switch.current' => 'Current',
     'terminal_texts.switch.off' => 'The settings key is off. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
+    'terminal_texts.updates.development_needs_releases' => 'The journal updates without stopping once it has a folder for its versions. Run sh .docker/dev/run-from.sh checkout once in the project folder, then ask for the update again.',
     'terminal_texts.updates.no_terminal' => 'journal: run journal updates in a terminal.',
     'terminal_texts.updates.open_address' => 'journal: :address is not a secure address, so updates are not installed automatically. Use https.',
 

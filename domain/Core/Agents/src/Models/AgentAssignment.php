@@ -66,6 +66,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> askingForAnswer()
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -479,6 +480,17 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * Limits the query to the receipts of work whose inbox ends with a message of the child that asks for an answer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function askingForAnswer(Builder $query): void
+    {
+        $query->whereHas('messages', self::newestQuestion(...));
+    }
+
+    /**
      * Limits the query to the receipts of work whose inbox does not end with a message of the child.
      *
      * @param  Builder<self>  $query
@@ -486,15 +498,7 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function withoutReport(Builder $query): void
     {
-        $query->whereDoesntHave('messages', static function (Builder $messages): void {
-            $newest = 'select max(newest.number) from messages newest where newest.inbox_id = agent_assignments.inbox_id';
-
-            $messages
-                ->whereRaw("messages.number = ({$newest})")
-                ->where(static fn (Builder $reporting): Builder => $reporting
-                    ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
-                    ->orWhere(self::closingReport(...)));
-        });
+        $query->whereDoesntHave('messages', self::newestReport(...));
     }
 
     /**
@@ -640,5 +644,43 @@ final class AgentAssignment extends RootModel
     protected function forChildrenPossiblyAtWork(Builder $query): void
     {
         $query->whereHas('child', static fn (Builder $child): Builder => $child->possiblyAtWork([]));
+    }
+
+    /**
+     * Narrows the messages to the newest one of the inbox, when it reports on the work.
+     *
+     * @param  Builder<Message>  $messages
+     */
+    private static function newestReport(Builder $messages): void
+    {
+        $newest = 'select max(newest.number) from messages newest where newest.inbox_id = agent_assignments.inbox_id';
+
+        $messages->whereRaw("messages.number = ({$newest})")->where(self::reportingOrClosing(...));
+    }
+
+    /**
+     * Narrows the messages to the newest of the inbox, when the child wrote it to ask for an answer.
+     *
+     * @param  Builder<Message>  $messages
+     */
+    private static function newestQuestion(Builder $messages): void
+    {
+        $newest = 'select max(newest.number) from messages newest where newest.inbox_id = agent_assignments.inbox_id';
+
+        $messages->whereRaw("messages.number = ({$newest})")
+            ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+            ->where('messages.requests_answer', true);
+    }
+
+    /**
+     * Narrows the messages to those the child wrote and those that close the work.
+     *
+     * @param  Builder<Message>  $reporting
+     */
+    private static function reportingOrClosing(Builder $reporting): void
+    {
+        $reporting
+            ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+            ->orWhere(self::closingReport(...));
     }
 }

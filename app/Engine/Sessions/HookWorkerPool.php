@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Sessions\Exceptions\HookWorkerNotStarted;
 use Closure;
-use RuntimeException;
 
 /**
  * Keeps the hook workers in one PHP process family so they share the opcode cache.
@@ -30,7 +30,7 @@ final class HookWorkerPool
     public function run(int $workers, Closure $work): void
     {
         if (! pcntl_sigprocmask(SIG_BLOCK, self::SIGNALS, $previous)) {
-            throw new RuntimeException('Could not prepare signals for hook workers.');
+            throw HookWorkerNotStarted::signalsNotPrepared();
         }
 
         try {
@@ -68,7 +68,7 @@ final class HookWorkerPool
         $pid = pcntl_fork();
 
         if ($pid < 0) {
-            throw new RuntimeException('Could not fork a hook worker.');
+            throw HookWorkerNotStarted::notForked();
         }
 
         if ($pid === 0) {

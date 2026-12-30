@@ -25,13 +25,17 @@ final class Named
     private array $asked = [];
 
     /**
-     * @return void
+     * Notes the id as named.
      */
     public function id(string $id): void
     {
         $this->ids[$id] = true;
     }
 
+    /**
+     * @param  string  $name
+     * @return void
+     */
     public function class(string $name): void
     {
         $this->classes[$name] = true;
@@ -45,13 +49,29 @@ final class Named
         $this->asked[$attribute] = true;
     }
 
+    /**
+     * @param  string  $id
+     * @return bool
+     */
     public function isId(string $id): bool
     {
-        return isset($this->ids[$id]) || isset($this->asked['id']);
+        return isset($this->ids[$id]) || $this->isAsked('id');
     }
 
+    /**
+     * @param  string  $name
+     * @return bool
+     */
     public function isClass(string $name): bool
     {
-        return isset($this->classes[$name]) || isset($this->asked['class']);
+        return isset($this->classes[$name]) || $this->isAsked('class');
+    }
+
+    /**
+     * Whether a selector asks the attribute by its value.
+     */
+    private function isAsked(string $attribute): bool
+    {
+        return isset($this->asked[$attribute]);
     }
 }

@@ -91,4 +91,20 @@ final class WorkWords extends JournalDto
     {
         return $this->type->is(WorkMessageType::Message) && ! $this->isByAssignee;
     }
+
+    /**
+     * Whether the words hand in what was done.
+     */
+    public function isReport(): bool
+    {
+        return $this->type->is(WorkMessageType::Report);
+    }
+
+    /**
+     * Whether the words can end the work, as a hand-in and an end do.
+     */
+    public function mayEnd(): bool
+    {
+        return $this->type->isOneOf(WorkMessageType::Report, WorkMessageType::End);
+    }
 }

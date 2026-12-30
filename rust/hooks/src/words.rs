@@ -1,6 +1,7 @@
 //! The words of a line as a shell reads them: with the variables the line sets itself filled in, and with the folder each
 //! command runs in. The same as PHP finds (Domain\Core\Agents\Support\LineVariableResolver and LineFolderReader).
 
+use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap};
 
 use shell::{Argument, Segment, ShellLine, Value, ValueType};
@@ -19,6 +20,9 @@ const GO_BACK: &str = "popd";
 /// The option of git that names the folder it runs in.
 const GIT_FOLDER: &str = "-C";
 
+/// The most bytes of words and folders that are worked out for one line.
+pub const MOST_WORK: usize = 4 * 1024 * 1024;
+
 /// One command of a line with everything known filled in. A word that is only known once the line runs is none.
 #[derive(Debug, Default)]
 pub struct Command {
@@ -36,6 +40,10 @@ pub struct Command {
 struct Variables<'line> {
     source: &'line [u8],
     values: HashMap<String, String>,
+    /// How much of the work of one line is left.
+    left: Cell<usize>,
+    /// Whether the line asked for more than that.
+    is_over: Cell<bool>,
 }
 
 /// The folder the shell stands in while the line runs, with those it returns to at the end of a parenthesis.
@@ -46,18 +54,20 @@ struct Place {
 }
 
 /// The commands of the line, begun in the folder. What stands after a group of commands opens before the group runs, in a
-/// folder the line stood in by then: it comes as a command without a program in each of those.
-pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Vec<Command> {
+/// folder the line stood in by then: it comes as a command without a program in each of those. None for a line that
+/// takes more work than one line gets.
+pub fn commands_of(line: &ShellLine<'_>, start: &str) -> Option<Vec<Command>> {
     commands_knowing(line, start, &[])
 }
 
 /// The same commands, with these variables known from the start by their names and values.
-pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)]) -> Vec<Command> {
+pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)]) -> Option<Vec<Command>> {
     let source = line.source.as_bytes();
     // The home folder and the current one are written the short way.
     let short = [("HOME", "~"), ("PWD", ".")];
     let values = short.iter().chain(known).map(|(name, value)| ((*name).to_owned(), (*value).to_owned()));
-    let mut variables = Variables { source, values: values.collect() };
+    let mut variables =
+        Variables { source, values: values.collect(), left: Cell::new(MOST_WORK), is_over: Cell::new(false) };
     let mut place = Place { folder: start.to_owned(), outside: Vec::new(), pushed: Vec::new() };
     let mut before: Option<&Segment<'_>> = None;
 
@@ -67,6 +77,10 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
     for segment in &line.segments {
         place.follow_parentheses(source, before, segment);
         folders.push((segment.span.start, place.folder.clone()));
+
+        if !variables.takes(place.folder.len()) {
+            return None;
+        }
 
         let command = Command { folder: place.folder.clone(), ..variables.resolve(segment) };
 
@@ -79,6 +93,10 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
         let stood_in = folders.iter().filter(|(at, _)| *at < redirect.span.start).map(|(_, folder)| folder);
         let stood_in: BTreeSet<_> = stood_in.collect();
 
+        if !variables.takes(stood_in.iter().map(|folder| folder.len() + 1).sum()) {
+            return None;
+        }
+
         commands.extend(stood_in.into_iter().map(|folder| Command {
             targets: vec![variables.text_of(&redirect.target)],
             folder: folder.clone(),
@@ -86,7 +104,7 @@ pub fn commands_knowing(line: &ShellLine<'_>, start: &str, known: &[(&str, &str)
         }));
     }
 
-    commands
+    (!variables.is_over.get()).then_some(commands)
 }
 
 /// A git with -C as two commands: what stands after that folder runs in it.
@@ -111,6 +129,16 @@ fn split_at_git_folder(mut command: Command) -> Vec<Command> {
 }
 
 impl Variables<'_> {
+    /// Takes this much of the work left; no once the line asked for more than one line gets.
+    fn takes(&self, work: usize) -> bool {
+        match self.left.get().checked_sub(work) {
+            Some(left) => self.left.set(left),
+            None => self.is_over.set(true),
+        }
+
+        !self.is_over.get()
+    }
+
     /// The command with the values known before it, after which its own assignments count for the commands behind it.
     fn resolve(&mut self, segment: &Segment<'_>) -> Command {
         let assigned: Vec<_> = segment.assignments.iter().map(|argument| self.text_of(argument)).collect();
@@ -177,7 +205,13 @@ impl Variables<'_> {
                     let written = String::from_utf8_lossy(value.span.slice(self.source));
                     let name = written.trim_matches(['$', '{', '}']);
 
-                    text.extend_from_slice(self.values.get(name)?.as_bytes());
+                    let value = self.values.get(name)?;
+
+                    if !self.takes(value.len()) {
+                        return None;
+                    }
+
+                    text.extend_from_slice(value.as_bytes());
                 }
                 ValueType::Literal | ValueType::Escape | ValueType::SingleQuoted => {
                     text.extend_from_slice(value.text.as_deref().unwrap_or_default());

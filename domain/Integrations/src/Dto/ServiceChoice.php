@@ -59,7 +59,7 @@ final class ServiceChoice extends JournalDto
         return new self(
             GitlabVersionControl::KEY,
             GitlabVersionControl::NAME,
-            Icon::Branch,
+            Icon::Gitlab,
             __('integrations.gitlab.line'),
             DialogReferenceData::to(GitlabDialog::class),
         );

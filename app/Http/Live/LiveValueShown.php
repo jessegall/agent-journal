@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Live;
 
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Inertia\Inertia;
-use Override;
 
 /**
  * A new live value on its way to the pages that show it, which take it from the broadcast and ask the server nothing.
@@ -17,6 +15,7 @@ use Override;
 abstract readonly class LiveValueShown implements ShouldBroadcast, ShouldRescue
 {
     use BroadcastsAfterAnswer;
+    use SentToViewers;
 
     /**
      * The most bytes the value takes in a broadcast; a broadcast service refuses bigger messages.
@@ -54,17 +53,6 @@ abstract readonly class LiveValueShown implements ShouldBroadcast, ShouldRescue
     final public static function isNamedBy(string $event): bool
     {
         return str_starts_with(ltrim($event, '.'), self::NAME_PREFIX);
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @return list<PrivateChannel>
-     */
-    #[Override]
-    final public function broadcastOn(): array
-    {
-        return array_map(ViewerChannel::of(...), $this->viewerIds);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts;
 use App\Engine\States\Dto\ToolCaller;
 use Override;
@@ -25,6 +26,16 @@ final readonly class ToolCallerReader implements Contracts\ToolCallerReader
     public function callerOf(string $actorId): Option
     {
         return $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open())->map(self::callerIn(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasNativeAtWork(string $actorId): bool
+    {
+        return DriverRun::query()->forActors([$actorId])->notEnded()->get()
+            ->contains(static fn (DriverRun $run): bool => $run->hasNativeAtWork());
     }
 
     /**

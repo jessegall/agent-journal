@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ScriptReply;
 use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Support\Str;
@@ -257,7 +258,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * there.
      */
     #[Override]
-    public function replyOf(HookCall $call, HookResponse $response): array
+    public function replyOf(HookCall $call, HookResponse $response): ScriptReply
     {
         if ($response->decision->is(HookDecision::Stop) && $call->isOf(HookType::ToolRequested)) {
             return parent::replyOf($call, new HookResponse(HookDecision::Deny, $response->reason));

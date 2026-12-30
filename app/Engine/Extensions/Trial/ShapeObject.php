@@ -26,7 +26,7 @@ final class ShapeObject extends JournalDto
     ) {}
 
     /**
-     * @return string
+     * The type and name of the object, which make it unique.
      */
     public function key(): string
     {
@@ -38,7 +38,7 @@ final class ShapeObject extends JournalDto
      */
     public function within(string $database): self
     {
-        return new self($this->type, "{$database}:{$this->name}", $this->table, $this->definition);
+        return clone ($this, ['name' => "{$database}:{$this->name}"]);
     }
 
     /**
@@ -50,8 +50,7 @@ final class ShapeObject extends JournalDto
     }
 
     /**
-     * @param  self  $other
-     * @return bool
+     * Whether the other object is defined the same way.
      */
     public function isSame(self $other): bool
     {

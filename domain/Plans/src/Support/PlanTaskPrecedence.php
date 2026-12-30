@@ -42,7 +42,7 @@ final readonly class PlanTaskPrecedence implements TaskPrecedence
             ->withStatuses(PlanStatus::Started)
             ->latest('updated_at')
             ->withTasksInOrder()
-            ->limit(QueryLimit::MOST_RECORDS)
+            ->limit(QueryLimit::RECORD_LIMIT)
             ->get();
 
         $groups = [];

@@ -33,6 +33,6 @@ final class ChildPageData extends JournalData
      */
     public function keepingNoneOf(array $names): self
     {
-        return new self($this->from, array_values(array_diff($this->kept, $names)), $this->dropped);
+        return clone ($this, ['kept' => array_values(array_diff($this->kept, $names))]);
     }
 }

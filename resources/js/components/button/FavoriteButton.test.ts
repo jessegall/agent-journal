@@ -9,6 +9,7 @@ const sent: { href: string; options: SentOptions }[] = [];
 const sentOnLeaving: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     Link: { template: "<a><slot /></a>" },
     router: { post: (href: string, _data: unknown, options: SentOptions) => sent.push({ href, options }) },
     useHttp: () => ({ post: (href: string) => sentOnLeaving.push(href) }),

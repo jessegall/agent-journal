@@ -10,13 +10,13 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Records\Events\RecordDeletedEvent;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
-use App\Engine\Records\Events\RecordDeletedEvent;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\AddPlannedPhases\AddPlannedPhasesCommand;
 use Domain\Plans\Commands\AddPlannedTasks\AddPlannedTasksCommand;
@@ -61,9 +61,9 @@ use Domain\Plans\Overview\WorkedPlanSection;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
-use Domain\Plans\Support\PlanTaskWaitSource;
 use Domain\Plans\Support\PlanTaskPrecedence;
 use Domain\Plans\Support\PlanTaskPriority;
+use Domain\Plans\Support\PlanTaskWaitSource;
 use Domain\Plans\Support\PlanWorkers;
 use Domain\Plans\Support\WaitingPlanSource;
 use Domain\Scripts\ScriptsDomain;
@@ -195,6 +195,7 @@ final readonly class PlansDomain implements Domain
                 Icon::Flag,
                 section: NavigationSection::Work,
                 position: 20,
+                words: [__('plans.navigation.words')],
             ),
         );
     }

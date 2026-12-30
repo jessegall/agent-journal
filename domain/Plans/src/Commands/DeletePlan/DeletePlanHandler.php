@@ -17,7 +17,7 @@ final readonly class DeletePlanHandler extends CommandHandler
     /**
      * Deletes the plan; its tasks wait when nobody approved it.
      */
-    public function handle(DeletePlanCommand $command, Plan $plan): void
+    public function handle(Plan $plan): void
     {
         $taskIds = $plan->taskIds();
 

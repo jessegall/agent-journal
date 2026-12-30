@@ -32,6 +32,8 @@ const text = useTemplateRef<HTMLElement>("text");
 
 // ----------[ Computed ]----------
 
+const leading = computed(() => props.reader.leadingSection);
+
 const bodyCase = computed(() => {
     if (props.reader.textBlocks.length > 0) return "blocks";
     if (props.reader.bodyHtml) return props.reader.hasFoldedBody ? "folded" : "html";
@@ -64,9 +66,9 @@ const isEmpty = computed(
                     </template>
                 </NoticePanel>
             </template>
-            <template v-if="reader.leadingSection">
-                <TitledSection :title="reader.leadingSection.title" :level="3" compact data-reader-leading-section>
-                    <ReaderLines :lines="reader.leadingSection.lines" />
+            <template v-if="leading">
+                <TitledSection :title="leading.title" :level="3" compact data-reader-leading-section>
+                    <ReaderLines :lines="leading.lines" />
                 </TitledSection>
             </template>
             <template v-if="bodyTitle">

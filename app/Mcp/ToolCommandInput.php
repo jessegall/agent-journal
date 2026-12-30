@@ -8,14 +8,17 @@ use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Records\Exceptions\RecordOfAnotherType;
+use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use Closure;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -65,6 +68,7 @@ final readonly class ToolCommandInput implements CommandInput
         $parameters = Reflector::of($command)->constructor()
             ->map(static fn (ReflectedMethod $constructor): array => $constructor->parameters())
             ->getOrElse([]);
+
         $arguments = $this->request->all();
 
         foreach ($parameters as $parameter) {
@@ -95,7 +99,39 @@ final readonly class ToolCommandInput implements CommandInput
 
         $class = Child::classOf($parameter)->orElse($this->recordClassOf($parameter, $argument));
 
-        return $class->map(fn (string $class): Closure => $this->types->idOf($class, ?));
+        return $class->map(fn (string $class): Closure => $this->recordIdOf($class, ?));
+    }
+
+    /**
+     * The id of the record of the class the agent named; refused when it names a record of another type.
+     *
+     * @param  class-string<DomainModel>  $class
+     * @param  string|int  $given
+     * @return string
+     */
+    private function recordIdOf(string $class, string|int $given): string
+    {
+        foreach (RecordReference::findInText((string) $given) as $reference) {
+            $this->assertSameType($class, $reference, (string) $given);
+        }
+
+        return $this->types->idOf($class, $given);
+    }
+
+    /**
+     * Refuses a reference to a record of another type than the class.
+     *
+     * @param  class-string<DomainModel>  $class
+     * @param  RecordReference  $reference
+     * @param  string  $given
+     */
+    private function assertSameType(string $class, RecordReference $reference, string $given): void
+    {
+        foreach ($this->types->findClassOf($reference->type) as $named) {
+            if (! is_a($named, $class, true) && ! is_a($class, $named, true)) {
+                throw RecordOfAnotherType::for(new $class()->getMorphClass(), $given);
+            }
+        }
     }
 
     /**

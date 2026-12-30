@@ -25,11 +25,7 @@ final readonly class SettingsMenuReader
     /**
      * The items the settings show and change.
      */
-    private const array SETTINGS_ITEMS = [
-        StartItem::Account->value,
-        StartItem::Model->value,
-        StartItem::Effort->value,
-    ];
+    private const array SETTINGS_ITEMS = [StartItem::Account->value, StartItem::Model->value, StartItem::Effort->value];
 
     public function __construct(
         private StartMenuReader $start,
@@ -43,7 +39,6 @@ final readonly class SettingsMenuReader
      */
     public function settingsMenuOf(
         DriverRunContract $run,
-        bool $isWorking,
         string $switchKey,
         bool $canType,
     ): SettingsMenu {
@@ -51,7 +46,7 @@ final readonly class SettingsMenuReader
         $project = $this->projectOf($run);
         $selection = $this->chatAgents->selectionOf($agent)->with(['canType' => $canType]);
 
-        return $this->menuOf($project, $agent, $selection, $switchKey, $isWorking);
+        return $this->menuOf($project, $agent, $selection, $switchKey, $run->isInTurn);
     }
 
     /**

@@ -13,7 +13,7 @@ final readonly class ReleaseRules
     public function __construct(private StillRules $stills, private PublicStillRules $public) {}
 
     /**
-     * @return string
+     * The number that changes when a rule of a release does.
      */
     public function number(): string
     {

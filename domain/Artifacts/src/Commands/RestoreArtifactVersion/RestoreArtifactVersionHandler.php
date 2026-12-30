@@ -36,9 +36,17 @@ final readonly class RestoreArtifactVersionHandler extends CommandHandler
     public function handle(RestoreArtifactVersionCommand $command, Artifact $artifact, Actor $actor): Generator
     {
         $files = $this->files->keptAt($artifact, $command->version);
-        $screens = $artifact->versionNumbered($command->version)->get()->screenPlans();
+        $restored = $artifact->versionNumbered($command->version)->get();
+        $screens = $restored->screenPlans();
         $change = __('artifacts.version.brought_back', ['version' => $command->version]);
-        $next = new NextVersionData($command->basedOn, $change);
+
+        $next = NextVersionData::from([
+            'basedOn' => $command->basedOn,
+            'change' => $change,
+        ]);
+
+        $artifact->tieAs($restored);
+
         $version = $this->versions->next($artifact, $actor, $next);
 
         ArtifactFile::carry($files, $version);

@@ -6,9 +6,11 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\CurrentWalk;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Models\Agent;
@@ -18,12 +20,14 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The work a parent gave a child agent, and whether it still stands between the two agents it was given between.
@@ -31,6 +35,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class AssignmentReader implements Contracts\AssignmentReader
 {
+    /**
+     * How many of the newest messages of an inbox are read for what an agent waits for and answers there.
+     */
+    private const int NEWEST_MESSAGES_LIMIT = 20;
+
     public function __construct(
         private InboxesApi $inboxes,
         private KnownFrameReader $frames,
@@ -65,7 +74,10 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     {
         $key = 'assignment-inbox:'.$inboxId;
 
-        return $this->walk->remember($key, static fn (): Option => AgentAssignment::query()->forInbox($inboxId)->option());
+        return $this->walk->remember(
+            $key,
+            static fn (): Option => AgentAssignment::query()->forInbox($inboxId)->option(),
+        );
     }
 
     /**
@@ -77,7 +89,9 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
      */
     public function activeWorkOf(string $inboxId, string $childActorId): Option
     {
-        return $this->inInbox($inboxId)->filter(static fn (AgentAssignment $work): bool => $work->child_actor_id === $childActorId)
+        return $this->inInbox($inboxId)->filter(
+            static fn (AgentAssignment $work): bool => $work->child_actor_id === $childActorId,
+        )
             ->filter(fn (AgentAssignment $work): bool => $this->isActive($work->asResource()));
     }
 
@@ -89,6 +103,53 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     {
         return $this->activeWorkOf($inboxId, $childActorId)
             ->map(static fn (AgentAssignment $work): AgentAssignmentContract => $work->asResource());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function answeredAt(
+        string $inboxId,
+        string $childActorId,
+        string $messageId,
+        CarbonInterface $writtenAt,
+    ): Option {
+        foreach ($this->activeWorkOf($inboxId, $childActorId) as $work) {
+            $parent = $this->actors->actorOf($work->parent_actor_id);
+
+            $written = $this->newestIn($inboxId)->filter(
+                static fn (MessageContract $message): bool => $message->actorId === $parent->actorId()
+                    && $message->createdAt->lte($writtenAt),
+            );
+
+            $isWritten = $written->contains(static fn (MessageContract $message): bool => $message->id === $messageId);
+
+            if ($isWritten) {
+                return new Some($messageId);
+            }
+
+            return Option::fromValue($written->last())
+                ->map(static fn (MessageContract $message): string => $message->id);
+        }
+
+        return new Some($messageId);
+    }
+
+    /**
+     * The newest messages of the inbox, the oldest of them first.
+     *
+     * @param  string  $inboxId
+     * @return Collection<int, MessageContract>
+     */
+    public function newestIn(string $inboxId): Collection
+    {
+        $filters = MessageFilters::inInbox($inboxId)->last(self::NEWEST_MESSAGES_LIMIT);
+
+        return $this->walk->remember(
+            "newest-messages:{$inboxId}",
+            fn (): Collection => $this->inboxes->findMessages($filters)->values(),
+        );
     }
 
     /**

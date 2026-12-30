@@ -31,7 +31,9 @@ final readonly class TurnChatReader
      */
     public function chatsOf(string $actorId): TurnChats
     {
-        $run = $this->runs->callingRun()->filter(static fn (DriverRunContract $run): bool => $run->actorId === $actorId);
+        $run = $this->runs->callingRun()->filter(
+            static fn (DriverRunContract $run): bool => $run->actorId === $actorId,
+        );
 
         if ($run->isEmpty()) {
             $run = $this->runs->lastRunOf($actorId);

@@ -151,13 +151,7 @@ final class PageVisibilityReader
     {
         $pages = $this->limitedPagesOf($address);
 
-        return array_all(
-            $this->viewsOf($viewer),
-            static fn (ViewerPages $view): bool => array_all(
-                $pages,
-                static fn (RoutedPage $page): bool => $agrees($view, $page),
-            ),
-        );
+        return array_all($this->viewsOf($viewer), self::agreesOnAll(?, $pages, $agrees));
     }
 
     /**
@@ -292,11 +286,13 @@ final class PageVisibilityReader
         $pages = [];
 
         foreach ($items as $item) {
-            if ($this->router->has($item->routeName)) {
-                $pages[] = [$item, $above];
-
-                array_push($pages, ...$this->withPagesUnder($item->children, [...$above, $item]));
+            if (! $this->router->has($item->routeName)) {
+                continue;
             }
+
+            $pages[] = [$item, $above];
+
+            array_push($pages, ...$this->withPagesUnder($item->children, [...$above, $item]));
         }
 
         return $pages;
@@ -325,5 +321,18 @@ final class PageVisibilityReader
     {
         return Option::fromValue($address)->isDefined()
             && ($path === $address || str_starts_with($path, $address.'/'));
+    }
+
+    /**
+     * Whether the view agrees on every one of the pages.
+     *
+     * @param  ViewerPages  $view
+     * @param  list<RoutedPage>  $pages
+     * @param  Closure(ViewerPages, RoutedPage): bool  $agrees
+     * @return bool
+     */
+    private static function agreesOnAll(ViewerPages $view, array $pages, Closure $agrees): bool
+    {
+        return array_all($pages, static fn (RoutedPage $page): bool => $agrees($view, $page));
     }
 }

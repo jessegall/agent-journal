@@ -12,7 +12,7 @@ export function useSavedInTurn() {
     const isSaving = ref(false);
     let next: (() => void) | null = null;
 
-    function save(href: string, values: Values, onSaved?: () => void): void {
+    function save(href: string, values: Values, onSaved: () => void = () => {}): void {
         if (isSaving.value) {
             next = () => save(href, values, onSaved);
 
@@ -24,7 +24,7 @@ export function useSavedInTurn() {
         router.post(href, values, {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => onSaved?.(),
+            onSuccess: () => onSaved(),
             onFinish: sendNext,
         });
     }

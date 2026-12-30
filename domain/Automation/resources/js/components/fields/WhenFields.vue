@@ -34,14 +34,19 @@ const HERE = "";
 
 // ----------[ Computed ]----------
 
-const typeChoices = computed<{ value: string; label: string; icon: IconName }[]>(() => [
-    { value: "time", label: translate("automation.frontend.chat.at_a_time"), icon: "clock" },
-    { value: "said", label: translate("automation.frontend.chat.said"), icon: "speech" },
-    ...props.choices.events.map(({ value, label, icon }) => ({ value: EVENT + value, label, icon })),
-    ...(offersCommand.value
-        ? [{ value: "check", label: translate("automation.frontend.check.label"), icon: "term" as const }]
-        : []),
-]);
+const typeChoices = computed<{ value: string; label: string; icon: IconName }[]>(() => {
+    const choices: { value: string; label: string; icon: IconName }[] = [
+        { value: "time", label: translate("automation.frontend.chat.at_a_time"), icon: "clock" },
+        { value: "said", label: translate("automation.frontend.chat.said"), icon: "speech" },
+        ...props.choices.events.map(({ value, label, icon }) => ({ value: EVENT + value, label, icon })),
+    ];
+
+    if (offersCommand.value) {
+        choices.push({ value: "check", label: translate("automation.frontend.check.label"), icon: "term" });
+    }
+
+    return choices;
+});
 
 const offersCommand = computed(() => props.choices.checkTargets.length > 0 || props.trigger.type === "check");
 const isListening = computed(() => props.trigger.type === "said" || props.trigger.type === "event");

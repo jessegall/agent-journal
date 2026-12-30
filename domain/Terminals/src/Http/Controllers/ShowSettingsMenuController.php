@@ -21,11 +21,8 @@ final readonly class ShowSettingsMenuController
      */
     public function __invoke(ShowSettingsMenuRequest $request): MenuResponseData
     {
-        $run = ActAsDriverRun::runOf($request);
-
         $menu = $this->reader->settingsMenuOf(
-            $run,
-            $run->isInTurn,
+            ActAsDriverRun::runOf($request),
             $request->switchKey(),
             $request->canType(),
         );

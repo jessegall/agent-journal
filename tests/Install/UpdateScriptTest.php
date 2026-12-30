@@ -399,8 +399,11 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_an_update_with_a_cookie_for_a_whole_domain_changes_nothing(): void
     {
         $this->installation();
+
         file_put_contents($this->folder().'/.env', "SESSION_DOMAIN=.example.com\n", FILE_APPEND);
+
         $before = $this->commitFile();
+
         $this->publishWebChange();
 
         $run = $this->update();
@@ -968,6 +971,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertNotContains(self::MAINTENANCE_ON, $calls);
         $this->assertNotContains(self::NEW_RELEASE_MIGRATE, $calls);
         $this->assertNotContains(self::COMPOSE_UP, $calls);
+        $this->assertContains('compose up -d --no-deps --no-recreate agent-docker', $calls);
     }
 
     public function test_an_interruption_after_rolling_cutover_finishes_the_committed_release(): void
@@ -1279,17 +1283,24 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_updating_a_served_domain_keeps_the_agent_address_and_data_when_enabling_ipv6(): void
     {
         $this->installation();
+
         $folder = $this->folder();
         $settingsFile = "{$folder}/.env";
         $settings = "\nJOURNAL_DOMAIN=journal.example.com\nCOMPOSE_FILE=compose.yaml:compose.domain.yaml\n";
+
         File::append($settingsFile, $settings);
+
         File::put("{$folder}/storage/kept.txt", 'data');
+
         $before = File::get($settingsFile);
+
         preg_match_all('/^JOURNAL_DOCKER_(?:JOURNAL_ADDRESS|SUBNET)=.+$/m', $before, $agentNetwork);
 
         $docker = $this->docker();
+
         $docker->respond(['network', 'create', '--ipv6', '@ANY@'], "ipv6-check\n");
         $docker->respond(['network', 'rm', 'ipv6-check'], "ipv6-check\n");
+
         $this->publishWebChange();
 
         $run = $this->update();
@@ -1299,6 +1310,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString("JOURNAL_WEB_IPV6=true\n", $after);
         $this->assertCount(2, $agentNetwork[0]);
+
         foreach ($agentNetwork[0] as $setting) {
             $this->assertStringContainsString($setting."\n", $after);
         }

@@ -45,9 +45,7 @@ final readonly class ResizeBarReader
      */
     private function barOf(DockerResize $resize): UpdateBarData
     {
-        $headline = $resize->isRestartOnly()
-            ? self::restartHeadlineOf($resize->state)
-            : self::headlineOf($resize->state);
+        $headline = $this->headline($resize);
 
         return UpdateBarData::builder()
             ->status($resize->state)
@@ -133,7 +131,9 @@ final readonly class ResizeBarReader
 
         $retried = $resize->isRestartOnly() ? RestartDockerCommand::class : RequestDockerMemoryCommand::class;
 
-        return Option::when($resize->state->is(UpdateBarStatus::Failed), static fn (): PageActionData => PageActionData::post(
+        $hasFailed = $resize->state->is(UpdateBarStatus::Failed);
+
+        return Option::when($hasFailed, static fn (): PageActionData => PageActionData::post(
             __('core.frontend.words.try_again'),
             ReaderActionAddress::withoutRecord($retried),
         ));
@@ -145,5 +145,17 @@ final readonly class ResizeBarReader
     private static function gigabytes(int $megabytes): string
     {
         return rtrim(rtrim(number_format($megabytes / 1024, 1, '.', ''), '0'), '.');
+    }
+
+    /**
+     * What the bar says about the resize.
+     */
+    private function headline(DockerResize $resize): string
+    {
+        if ($resize->isRestartOnly()) {
+            return self::restartHeadlineOf($resize->state);
+        }
+
+        return self::headlineOf($resize->state);
     }
 }

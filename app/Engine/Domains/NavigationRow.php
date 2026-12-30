@@ -6,10 +6,10 @@ namespace App\Engine\Domains;
 
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\Exceptions\NestedNavigationRows;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use InvalidArgumentException;
 
 /**
  * A row of the side navigation that opens one record: its label and icon, the route with the values of its address, what
@@ -43,7 +43,7 @@ final class NavigationRow extends JournalDto
         public readonly Option $hint = new None(),
     ) {
         if (array_any($rows, static fn (self $row): bool => $row->rows !== [])) {
-            throw new InvalidArgumentException("The rows under {$label} hold rows of their own: one level is all.");
+            throw NestedNavigationRows::under($label);
         }
     }
 }

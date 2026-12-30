@@ -68,7 +68,7 @@ final class SystemLogEntry extends RootModel implements Prunable
     /**
      * The most times of one entry that are kept, the newest.
      */
-    public const int TIMES_KEPT = 100;
+    public const int KEPT_TIME_LIMIT = 100;
 
     /**
      * The column a search looks in.
@@ -124,7 +124,7 @@ final class SystemLogEntry extends RootModel implements Prunable
 
         $times = [$entry->last_logged_at->toIso8601String(), ...$entry->logged_times];
 
-        $entry->logged_times = array_slice($times, 0, self::TIMES_KEPT);
+        $entry->logged_times = array_slice($times, 0, self::KEPT_TIME_LIMIT);
 
         $entry->save();
 

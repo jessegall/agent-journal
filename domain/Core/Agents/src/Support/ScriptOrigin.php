@@ -57,9 +57,6 @@ final readonly class ScriptOrigin
      */
     private function isRecordedAsMade(ScriptRun $run, string $actorId, Option $since = new None()): bool
     {
-        return $run->path
-            ->map(fn (string $path): array => $this->runs->createdFilesNamed($actorId, basename($path), $since))
-            ->filter(static fn (array $paths): bool => array_any($paths, $run->isOfFile(...)))
-            ->isDefined();
+        return $run->isAmongNamed(fn (string $name): array => $this->runs->createdFilesNamed($actorId, $name, $since));
     }
 }

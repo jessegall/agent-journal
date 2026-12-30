@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\RunSubjectResolver;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -49,5 +50,13 @@ final readonly class InboxSubject implements RunSubjectResolver
             ->filter(static fn (RecordReference $reference): bool => $reference->isOf(Inbox::class))
             ->map(static fn (RecordReference $reference): string => $reference->id)
             ->filter(static fn (string $inboxId): bool => Option::fromValue($inboxId)->isDefined());
+    }
+
+    /**
+     * The runs of the actor's turns about the inbox.
+     */
+    public static function runsOf(string $actorId, string $inboxId): DriverRunFilters
+    {
+        return DriverRunFilters::byActors($actorId)->forSubjects(self::of($inboxId));
     }
 }

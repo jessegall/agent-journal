@@ -30,6 +30,8 @@ const details = computed(() => {
 <template>
     <span class="inline-flex flex-wrap items-center gap-x-2">
         <StateBadge :label="status.label" :tone="status.tone" />
-        <span v-if="details" class="text-small text-text-3">{{ details }}</span>
+        <template v-if="details">
+            <span class="text-small text-text-3">{{ details }}</span>
+        </template>
     </span>
 </template>

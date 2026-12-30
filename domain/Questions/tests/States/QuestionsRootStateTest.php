@@ -6,6 +6,7 @@ namespace Domain\Questions\Tests\States;
 
 use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
 use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -13,10 +14,12 @@ use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Events\AnswerUnwritten;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\States\QuestionsRootState;
 use Domain\Questions\Tests\Support\SeedsChildQuestions;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -166,6 +169,7 @@ final class QuestionsRootStateTest extends EngineTestCase
     public function test_a_parent_that_is_switched_off_is_told_nothing_and_may_not_answer(): void
     {
         $this->letTheParentAnswer(false);
+
         Queue::fake([StartWithNotice::class]);
 
         $question = $this->askedBy($this->child);
@@ -180,6 +184,7 @@ final class QuestionsRootStateTest extends EngineTestCase
     public function test_the_user_still_answers_when_the_parent_is_switched_off(): void
     {
         $this->letTheParentAnswer(false);
+
         $question = $this->askedBy($this->child);
 
         $this->answer($question, 'Postgres.');
@@ -188,6 +193,7 @@ final class QuestionsRootStateTest extends EngineTestCase
             'id' => $question->id,
             'status' => QuestionStatus::Answered,
         ]);
+
         $this->assertStringNotContainsString('Which database?', $this->toldTo($this->parent));
     }
 
@@ -204,6 +210,21 @@ final class QuestionsRootStateTest extends EngineTestCase
         $this->assertStringContainsString($question->id, $this->toldTo($this->parent));
     }
 
+    public function test_an_answer_that_stands_in_no_chat_reaches_the_agent(): void
+    {
+        $actorId = $this->parent->actorId;
+
+        $held = [];
+
+        Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {
+            $held[] = [$event->actorId, $event->text];
+        });
+
+        event(new AnswerUnwritten($actorId, 'question:1', 'The line.'));
+
+        $this->assertContains([$actorId, 'The line.'], $held);
+    }
+
     /**
      * Switches whether the parent answers the questions of the agents it started, as the user.
      */
@@ -214,6 +235,11 @@ final class QuestionsRootStateTest extends EngineTestCase
         $this->dispatch(new SwitchAgentAbilitiesCommand($this->parent->id, $data));
     }
 
+    /**
+     * @param  QuestionResource  $question
+     * @param  string  $answer
+     * @return void
+     */
     private function answer(QuestionResource $question, string $answer): void
     {
         $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new($answer)));

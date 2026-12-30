@@ -58,6 +58,7 @@ use App\Http\Middleware\HandleWaitingHooks;
 use App\Http\Middleware\HookTimeRecorder;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\PolledRoute;
+use App\Http\Middleware\SettingGuard;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
 use App\Http\Responses\NotFoundResponder;
@@ -112,8 +113,8 @@ Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware([
 Route::post('/users/{user}/delete', DeleteUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.delete');
 Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
 Route::post('/settings/resources/apply', ApplyResourcesController::class)->middleware(['auth', OwnerGuard::class])->name('settings.resources.apply');
-Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.update');
-Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.reset');
+Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', SettingGuard::class])->name('settings.update');
+Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', SettingGuard::class])->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
 Route::get('/processes/progress', ShowProcessProgressController::class)->middleware('auth')->name('processes.progress');
 

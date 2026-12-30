@@ -18,6 +18,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\NewAgentData;
+use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\FamilyLink;
@@ -26,6 +27,7 @@ use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Jobs\RecordNativeAgentTurn;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\AgentStartPlanner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Generator;
@@ -77,9 +79,7 @@ final readonly class StartAgentHandler extends CommandHandler
             return yield from $driver->start($plan, $registered);
         }
 
-        $started = $data instanceof NewAgentData
-            ? $this->open($actor, $data, $plan)
-            : new StartedAgent($existing->get());
+        $started = $this->startedAgent($data, $actor, $plan, $existing);
 
         foreach ($command->setup as $setup) {
             $setup->applyTo($started->conversation());
@@ -102,9 +102,7 @@ final readonly class StartAgentHandler extends CommandHandler
         $seen = $plan->detailsFor(ObservedInRun::class);
         $role = $report->name->getOrElse(Optional::create());
 
-        $model = $report->model
-            ->flatMap($host->account->provider->models()->find(...))
-            ->getOrElse($host->model);
+        $model = $host->modelNamed($report->model);
 
         $data = CreateAgentData::new($plan->driver, $model->key(), $host->effort->key(), role: $role);
         $child = Agent::create($host->account, $data, $host->owner_actor_id);
@@ -132,5 +130,23 @@ final readonly class StartAgentHandler extends CommandHandler
         $conversation = new StartedConversationData($agent->actorId, $inbox, $plan->placement);
 
         return new StartedAgent($agent, opened: new Some($conversation));
+    }
+
+    /**
+     * The agent that starts, new or existing.
+     *
+     * @param  NewAgentData|ResumeAgentData|NativeSubagentData  $data
+     * @param  Actor  $actor
+     * @param  PreparedAgentStart  $plan
+     * @param  Option<AgentResource>  $existing
+     * @return StartedAgent
+     */
+    private function startedAgent(NewAgentData|ResumeAgentData|NativeSubagentData $data, Actor $actor, PreparedAgentStart $plan, Option $existing = new None()): StartedAgent
+    {
+        if ($data instanceof NewAgentData) {
+            return $this->open($actor, $data, $plan);
+        }
+
+        return new StartedAgent($existing->get());
     }
 }

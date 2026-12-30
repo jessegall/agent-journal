@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -56,17 +55,11 @@ final readonly class SearchMatchReader
     public function loadedSections(int $records): array
     {
         $literal = addcslashes($this->words, '%_\\');
-        $most = min(self::SECTION_LIMIT, intdiv(QueryLimit::MOST_RECORDS, max(1, $records)));
+        $most = min(self::SECTION_LIMIT, intdiv(QueryLimit::RECORD_LIMIT, max(1, $records)));
         $relations = [];
 
         foreach ($this->columnsByRelation() as $relation => $columns) {
-            $relations[$relation] = static fn (Builder $sections) => $sections
-                ->whereAny($columns, 'ilike', "%{$literal}%")
-                ->when(
-                    $sections->getModel() instanceof SearchedPart,
-                    static fn (Builder $parts) => $parts->orderByDesc('id'),
-                )
-                ->limit($most);
+            $relations[$relation] = self::matchingSections(?, $columns, $literal, $most);
         }
 
         return $relations;
@@ -85,7 +78,10 @@ final readonly class SearchMatchReader
             return;
         }
 
-        $counts = $first->newQueryWithoutScopes()->whereKey($records->modelKeys())->select($first->getQualifiedKeyName());
+        $counts = $first->newQueryWithoutScopes()
+            ->whereKey($records->modelKeys())
+            ->select($first->getQualifiedKeyName());
+
         $counted = [];
 
         foreach ($this->columnsByRelation() as $relation => $columns) {
@@ -171,7 +167,9 @@ final readonly class SearchMatchReader
             ->whereAny($columns, 'ilike', "%{$literal}%")
             ->limit(self::SECTION_LIMIT);
 
-        return DB::query()->fromSub($found->toBase(), 'found')->selectRaw('count(*)');
+        $sub = $found->toBase();
+
+        return $sub->newQuery()->fromSub($sub, 'found')->selectRaw('count(*)');
     }
 
     /**
@@ -210,6 +208,7 @@ final readonly class SearchMatchReader
         $value = $holder->getAttribute($column);
         $lines = Option::ensure($value)->map(explode("\n", ?))->getOrElse([]);
         $isColumnOfHolder = $attribute === $column;
+
         $section = Option::fromValue($holder->getAttribute('number'))->filterNot(
             static fn (): bool => $isColumnOfHolder,
         );
@@ -265,5 +264,24 @@ final readonly class SearchMatchReader
         }
 
         return new None();
+    }
+
+    /**
+     * Narrows the parts to those that hold the words, the newest first when they are searched parts.
+     *
+     * @param  Builder  $sections
+     * @param  list<string>  $columns
+     * @param  string  $literal
+     * @param  int  $most
+     */
+    private static function matchingSections(Builder $sections, array $columns, string $literal, int $most): void
+    {
+        $sections->whereAny($columns, 'ilike', "%{$literal}%");
+
+        if ($sections->getModel() instanceof SearchedPart) {
+            $sections->orderByDesc('id');
+        }
+
+        $sections->limit($most);
     }
 }

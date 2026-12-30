@@ -58,7 +58,7 @@ function openAt(side: FolderList, isOpen: boolean): void {
                         {{ filesLabel }}
                     </span>
                 </template>
-                <PageActionButton v-if="folders.search" :action="folders.search" />
+                <template v-if="folders.search"><PageActionButton :action="folders.search" /></template>
             </span>
         </template>
         <div>

@@ -14,16 +14,23 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -55,6 +62,7 @@ final class StartWithNoticeTest extends EngineTestCase
         ));
 
         $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldNotReceive('stepsOf');
+
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->app->call([$this->jobFor($agent, $inboxId), 'handle']);
@@ -68,6 +76,7 @@ final class StartWithNoticeTest extends EngineTestCase
         $path = storage_path('framework/testing/start-with-notice.jsonl');
 
         File::ensureDirectoryExists(dirname($path));
+
         File::put($path, str_replace(self::RECORDED_PROMPT, __('agents.prompts.news_waiting'), $recording));
 
         $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($path));
@@ -87,6 +96,7 @@ final class StartWithNoticeTest extends EngineTestCase
         $job = $this->jobFor($agent, $inboxId);
 
         $this->toolRequestOf($agent);
+
         $this->app->call([$job, 'handle']);
 
         $this->assertSame([], $this->messagesIn($inboxId));
@@ -102,6 +112,25 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->app->call([$job, 'handle']);
 
         Queue::assertPushedTimes(StartWithNotice::class, 2);
+    }
+
+    public function test_a_refused_start_is_logged_and_shown_on_the_agent_and_keeps_the_notice(): void
+    {
+        [$agent, $inboxId] = $this->agentInChat();
+        $job = $this->jobFor($agent, $inboxId);
+        $log = Log::spy();
+
+        $this->mock(WorkingFolderReader::class)->shouldReceive('folderOf')->andThrow(AgentRefused::startChanged());
+
+        $this->app->call([$job, 'handle']);
+
+        $log->shouldHaveReceived('warning')->once();
+
+        $this->assertSame(1, AgentStart::query()->forActorId($agent->actorId())
+            ->withStatus(AgentStartStatus::Failed)->count());
+
+        $this->assertContains($agent->actorId(), $this->app->make(KnownFrameReader::class)
+            ->allHoldersOf(HeldNoticesState::class));
     }
 
     /**
@@ -127,7 +156,9 @@ final class StartWithNoticeTest extends EngineTestCase
 
         $notice = TextNotice::of($agent->actorId(), $inboxId, 'Your work got a remark.');
 
-        $this->domain(AgentsApi::class)->startWith($notice);
+        $data = HoldAgentNoticeData::new($notice->source(), $notice->text(), $notice->messageInboxId(), $notice->messageVersion());
+
+        $this->dispatch(new StartWithNoticeCommand($notice->actorId(), $data));
 
         return Queue::pushed(StartWithNotice::class)->sole();
     }

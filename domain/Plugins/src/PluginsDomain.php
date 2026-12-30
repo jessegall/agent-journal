@@ -83,6 +83,7 @@ use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Listeners\ForgetChecksOfDeletedProject;
+use Domain\Plugins\Listeners\RefreshPluginProfiles;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -118,6 +119,7 @@ use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Plugins\Support\PluginHelpSource;
+use Domain\Plugins\Support\PluginProfileSource;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\PluginToolGroupSource;
 use Domain\Plugins\Support\WaitingPluginSource;
@@ -228,6 +230,7 @@ use Override;
         CheckWork::class,
         PluginReleaseDisk::class,
         PluginProposalCard::class,
+        PluginProfileSource::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
@@ -275,7 +278,13 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [ProjectDeleted::class => [ForgetChecksOfDeletedProject::class]];
+        return [
+            ProjectDeleted::class => [ForgetChecksOfDeletedProject::class],
+            ProjectPluginSwitched::class => [RefreshPluginProfiles::class],
+            ProjectPluginUpdated::class => [RefreshPluginProfiles::class],
+            PluginReleaseRevoked::class => [RefreshPluginProfiles::class],
+            PluginDeleted::class => [RefreshPluginProfiles::class],
+        ];
     }
 
     #[Override]
@@ -314,6 +323,7 @@ final readonly class PluginsDomain implements Domain
                 Icon::Plug,
                 section: NavigationSection::Knowledge,
                 position: 55,
+                words: [__('plugins.navigation.words')],
             ),
         );
     }

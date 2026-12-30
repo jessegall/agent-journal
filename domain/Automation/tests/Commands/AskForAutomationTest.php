@@ -6,9 +6,9 @@ namespace Domain\Automation\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\AskForAutomation\AskForAutomationCommand;
+use Domain\Automation\Events\DraftGiven;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -42,8 +42,8 @@ final class AskForAutomationTest extends EngineTestCase
         $this->assertSame(['Every weekday at 9, look for new errors.'], $this->bodiesIn($home));
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => $held->actorId === $agent->actorId(),
+            DraftGiven::class,
+            static fn (DraftGiven $held): bool => $held->actorId === $agent->actorId(),
         );
     }
 

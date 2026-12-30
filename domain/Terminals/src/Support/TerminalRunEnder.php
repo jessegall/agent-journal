@@ -91,7 +91,10 @@ final readonly class TerminalRunEnder
             }
 
             if (! $run->isEnded) {
-                Log::warning('A terminal agent stopped.', ['run' => $run->id, 'reason' => $failure]);
+                Log::warning('A terminal agent stopped.', [
+                    'run' => $run->id,
+                    'reason' => $failure,
+                ]);
             }
 
             foreach ($standing as $work) {

@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
 use App\Http\Menus\Contracts\Contextual;
@@ -57,7 +58,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         $request = $call->request;
         $named = $request->detail->orElse($request->toolName)->getOrElse($request->toolType->label());
         // A tool of the journal names no file but words, such as a title, which stay as they were written.
-        $text = $request->toolType->is(ToolType::Journal) ? $named : FolderRemover::remove($named, $call->workingFolder);
+        $text = self::shownCommand($request, $named, $call);
         $prompt = ChatTerminalPrompt::of($request->toolType, $text);
         $isRead = $request->toolType->isOneOf(ToolType::Read, ToolType::Web);
         $output = $call->printed->filterNot(static fn (): bool => $isRead);
@@ -123,5 +124,17 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     public function withContextMenu(MenuReferenceData $menu): self
     {
         return clone ($this, ['contextMenu' => new Some($menu)]);
+    }
+
+    /**
+     * The text of the command as it is shown.
+     */
+    private static function shownCommand(DriverRunHookCallResource $request, string $named, DriverRunToolCall $call): string
+    {
+        if ($request->toolType->is(ToolType::Journal)) {
+            return $named;
+        }
+
+        return FolderRemover::remove($named, $call->workingFolder);
     }
 }

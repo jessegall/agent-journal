@@ -40,15 +40,17 @@ final readonly class TaskStartHolds
      */
     public function freeIds(array $taskIds): array
     {
-        foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
-            $taskIds = array_values(array_diff($taskIds, $guard->heldIds($taskIds)));
+        $free = $taskIds;
 
-            if ($taskIds === []) {
+        foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
+            $free = array_values(array_diff($free, $guard->heldIds($free)));
+
+            if ($free === []) {
                 break;
             }
         }
 
-        return $taskIds;
+        return $free;
     }
 
     /**

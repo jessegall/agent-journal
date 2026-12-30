@@ -104,7 +104,9 @@ final readonly class PinnedSkillReader
             return [];
         }
 
-        return Skill::offeredQuery()->readable()->whereKey($added)->oldestNumberFirst()->get(self::NAMING_COLUMNS)->values()->all();
+        $skills = Skill::offeredQuery()->readable()->whereKey($added)->oldestNumberFirst();
+
+        return $skills->get(self::NAMING_COLUMNS)->values()->all();
     }
 
     /**
@@ -133,7 +135,9 @@ final readonly class PinnedSkillReader
     public function readingOf(string $actorId, SkillResource $skill): SkillReadingData
     {
         if ($skill->shippedKey->isDefined()) {
-            return SkillReadingData::of($skill, $this->journalSkill->textFor($skill, $actorId)->getOrElse($skill->body));
+            $body = $this->journalSkill->textFor($skill, $actorId)->getOrElse($skill->body);
+
+            return SkillReadingData::of($skill, $body);
         }
 
         $published = $this->files->read($actorId, SkillFileSource::pathForFolder($skill->folderName));

@@ -13,7 +13,8 @@ use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Events\ArtifactVersionEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Data\ArtifactSheetData;
-use Domain\Artifacts\Http\Data\SystemPageData;
+use Domain\Artifacts\Http\Data\SystemHeadData;
+use Domain\Artifacts\Http\Data\SystemOverviewData;
 use Domain\Artifacts\Http\Resolvers\SystemReader;
 use Inertia\LiveProp;
 use Override;
@@ -45,13 +46,29 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     public CurrentActor $viewer;
 
     /**
-     * The page of a design system, in place of its screens side by side; none for another artifact.
+     * The tabs of a design system and the version they show; none for another artifact.
      *
-     * @var LiveProp|ClosureLazy|Option<SystemPageData>
+     * @var LiveProp|ClosureLazy|Option<SystemHeadData>
+     */
+    #[Computed, DiffersPerPage]
+    public LiveProp|ClosureLazy|Option $systemHead {
+        get => $this->followed(
+            $this->readHead(...),
+            $this->systemSignals([ArtifactVersionEvent::class, ArtifactChoiceEvent::class]),
+        );
+    }
+
+    /**
+     * How a design system looks, in place of its screens side by side; none for another artifact.
+     *
+     * @var LiveProp|ClosureLazy|Option<SystemOverviewData>
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $system {
-        get => $this->followed($this->readSystem(...), $this->systemSignals());
+        get => $this->followed(
+            $this->readOverview(...),
+            $this->systemSignals([ArtifactScreenEvent::class, ArtifactVersionEvent::class, ArtifactChoiceEvent::class]),
+        );
     }
 
     /**
@@ -78,31 +95,57 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     }
 
     /**
-     * The events that change the page of a design system; none for another artifact, which has no such page.
+     * The events that change a part of a design system's page; none for another artifact, which has no such page.
      *
+     * @param  list<class-string>  $signals
      * @return list<class-string>
      */
-    private function systemSignals(): array
+    private function systemSignals(array $signals): array
     {
-        if ($this->request->record()->type->isNot(ArtifactType::System) || $this->request->namesScreen()) {
-            return [];
+        if ($this->isSystemPage()) {
+            return $signals;
         }
 
-        return [ArtifactScreenEvent::class, ArtifactVersionEvent::class, ArtifactChoiceEvent::class];
+        return [];
     }
 
     /**
-     * @return Option<SystemPageData>
+     * Whether the page is that of a design system rather than of screens.
      */
-    private function readSystem(): Option
+    private function isSystemPage(): bool
     {
-        $record = $this->request->record();
-        $isShown = $record->type->is(ArtifactType::System) && ! $this->request->namesScreen() && $record->version > 0;
+        return $this->request->record()->type->is(ArtifactType::System) && ! $this->request->namesScreen();
+    }
 
-        return Option::when(
-            $isShown,
-            fn (): SystemPageData => $this->systemReader->pageOf($record, $this->viewer->actor()),
-        );
+    /**
+     * Whether there is a version of a design system to show.
+     */
+    private function showsSystem(): bool
+    {
+        return $this->isSystemPage() && $this->request->record()->version > 0;
+    }
+
+    /**
+     * @return Option<SystemHeadData>
+     */
+    private function readHead(): Option
+    {
+        return Option::when($this->showsSystem(), fn (): SystemHeadData => $this->systemReader->headOf(
+            $this->request->record(),
+            $this->viewer->actor(),
+            'overview',
+        ));
+    }
+
+    /**
+     * @return Option<SystemOverviewData>
+     */
+    private function readOverview(): Option
+    {
+        return Option::when($this->showsSystem(), fn (): SystemOverviewData => $this->systemReader->overviewOf(
+            $this->request->record(),
+            $this->viewer->actor(),
+        ));
     }
 
     /**
@@ -111,7 +154,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     #[Override]
     protected function readLine(): ArtifactLineData
     {
-        if ($this->request->isOverview()) {
+        if ($this->request->isOverview() || $this->showsSystem()) {
             return $this->reader->lineOf($this->request);
         }
 

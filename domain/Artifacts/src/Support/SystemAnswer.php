@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use App\Engine\Options\Option;
 use Domain\Artifacts\Dto\SystemInForce;
+use Domain\Artifacts\Models\Artifact;
 
 /**
  * The design system an agent draws with: nothing its files say until a person said yes to it, and after that its values,
@@ -12,7 +14,23 @@ use Domain\Artifacts\Dto\SystemInForce;
  */
 final readonly class SystemAnswer
 {
-    public function __construct(private SystemDigest $digest) {}
+    public function __construct(private SystemDigest $digest, private DesignSystemsInForce $systems) {}
+
+    /**
+     * What an agent is told of the design system the artifact is drawn with; none when it has none or nobody chose it
+     * any more.
+     *
+     * @param  Artifact  $artifact
+     * @return Option<array<string, mixed>>
+     */
+    public function ofTie(Artifact $artifact): Option
+    {
+        $project = Option::fromValue($artifact->project_key->getOrElse(null));
+
+        return Option::fromValue($artifact->getAttribute('system_artifact_id'))
+            ->flatMap(fn (string $tied): Option => $this->systems->namedFor($tied, $project))
+            ->map($this->of(...));
+    }
 
     /**
      * @param  SystemInForce  $found
@@ -67,7 +85,7 @@ final readonly class SystemAnswer
     }
 
     /**
-     * @return string
+     * The words that the system comes from outside.
      */
     private function fromOutsidePrompt(): string
     {
@@ -75,7 +93,7 @@ final readonly class SystemAnswer
     }
 
     /**
-     * @return string
+     * The words that the system is not approved.
      */
     private function notApprovedPrompt(): string
     {
@@ -83,7 +101,7 @@ final readonly class SystemAnswer
     }
 
     /**
-     * @return string
+     * The words that the rules were not taken.
      */
     private function rulesNotTakenPrompt(): string
     {
@@ -91,7 +109,7 @@ final readonly class SystemAnswer
     }
 
     /**
-     * @return string
+     * The words that go with the rules.
      */
     private function rulesNotePrompt(): string
     {

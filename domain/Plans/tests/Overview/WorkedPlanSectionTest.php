@@ -13,7 +13,13 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Overview\PlanOverviewSection;
 use Domain\Plans\Overview\WorkedPlanSection;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Support\PlanOverviewReader;
+use Domain\Plans\Tests\Support\SeedsPlans;
 use Domain\Plans\Tests\Support\StartsPlans;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -24,6 +30,7 @@ final class WorkedPlanSectionTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsAccounts;
+    use SeedsPlans;
     use StartsPlans;
 
     public function test_the_started_plan_comes_whole_and_the_others_by_their_title(): void
@@ -34,6 +41,7 @@ final class WorkedPlanSectionTest extends EngineTestCase
         $started = $this->planOf($agent, 'Paint the house');
 
         $this->planOf($agent, 'Mow the lawn');
+
         $this->startPlan($started->id);
 
         $whole = $this->app->make(WorkedPlanSection::class)->linesFor($agent);
@@ -42,6 +50,37 @@ final class WorkedPlanSectionTest extends EngineTestCase
         $this->assertContains('brief: Brief of Paint the house', $whole);
         $this->assertStringContainsString('Mow the lawn', $title);
         $this->assertStringNotContainsString('Brief of', $title);
+    }
+
+    public function test_the_ended_tasks_of_the_plan_are_only_counted_per_phase(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $plan = $this->planOf($agent, 'Paint the house');
+
+        $done = $this->asActor($agent, function () use ($plan): TaskResource {
+            $phase = $this->phaseOf($plan);
+
+            $done = $this->taskIn($phase, 'Buy paint');
+
+            $this->taskIn($phase, 'Paint the door');
+
+            return $done;
+        });
+
+        $this->startPlan($plan->id);
+
+        $complete = new UpdateTaskCommand($done->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed));
+
+        $this->asActor($agent, fn (): TaskResource => $this->dispatch($complete));
+
+        $whole = implode("\n", $this->app->make(WorkedPlanSection::class)->linesFor($agent));
+
+        $this->assertStringNotContainsString('Buy paint', $whole);
+        $this->assertStringContainsString('Paint the door', $whole);
+        $this->assertStringContainsString(trans_choice('plans.overview.ended_tasks', 1), $whole);
+        $this->assertStringContainsString('Buy paint', json_encode($this->app->make(PlanOverviewReader::class)->overviewOf($plan->id)));
     }
 
     public function test_the_plans_other_agents_work_on_are_not_read(): void

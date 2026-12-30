@@ -4,6 +4,7 @@ import BaseButton from "@components/button/BaseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import CommandChips from "@components/display/CommandChips.vue";
 import Icon from "@components/icon/Icon.vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import { translate } from "@shared/translate";
 import type { ImageToolkitData } from "@generated/types/toolkits";
 
@@ -59,9 +60,7 @@ const isOpen = ref(false);
                 <template v-for="tool in toolkit.tools" :key="tool.name">
                     <div class="flex flex-col gap-1">
                         <span class="text-small text-text-2">{{ tool.name }}</span>
-                        <pre class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text">{{
-                            tool.recipe
-                        }}</pre>
+                        <CodeLines class="rounded-control px-2 py-1.5 text-small" language="sh" :code="tool.recipe" />
                     </div>
                 </template>
             </div>

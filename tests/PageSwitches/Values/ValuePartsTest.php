@@ -33,8 +33,14 @@ final class ValuePartsTest extends EngineTestCase
         $parts = new ValueParts();
 
         $parts->add('a run starts', ValueChange::between(
-            ['line' => 'Idle', 'mark' => 'grey'],
-            ['line' => 'Working', 'mark' => 'blue'],
+            [
+                'line' => 'Idle',
+                'mark' => 'grey',
+            ],
+            [
+                'line' => 'Working',
+                'mark' => 'blue',
+            ],
         ));
 
         $this->assertSame([[['line', 'mark'], ['a run starts'], false]], $this->shown($parts));
@@ -52,14 +58,24 @@ final class ValuePartsTest extends EngineTestCase
 
     public function test_parts_that_never_change_together_are_several_values_however_small(): void
     {
-        $value = ['title' => 'One', 'count' => 1];
+        $value = [
+            'title' => 'One',
+            'count' => 1,
+        ];
+
         $parts = new ValueParts();
 
-        $parts->add('it gets another title', ValueChange::between($value, ['title' => 'Two', 'count' => 1]));
+        $parts->add('it gets another title', ValueChange::between($value, [
+            'title' => 'Two',
+            'count' => 1,
+        ]));
 
         $this->assertFalse($parts->isSeveral(200));
 
-        $parts->add('one more is made', ValueChange::between($value, ['title' => 'One', 'count' => 2]));
+        $parts->add('one more is made', ValueChange::between($value, [
+            'title' => 'One',
+            'count' => 2,
+        ]));
 
         $this->assertTrue($parts->isSeveral(200));
     }
@@ -78,10 +94,20 @@ final class ValuePartsTest extends EngineTestCase
     {
         $parts = new ValueParts();
 
-        $idle = ['line' => 'Idle', 'mark' => 1];
+        $idle = [
+            'line' => 'Idle',
+            'mark' => 1,
+        ];
 
-        $parts->add('a run starts', ValueChange::between($idle, ['line' => 'Busy', 'mark' => 2]));
-        $parts->add('a tool is used', ValueChange::between($idle, ['line' => 'Edits', 'mark' => 1]));
+        $parts->add('a run starts', ValueChange::between($idle, [
+            'line' => 'Busy',
+            'mark' => 2,
+        ]));
+
+        $parts->add('a tool is used', ValueChange::between($idle, [
+            'line' => 'Edits',
+            'mark' => 1,
+        ]));
 
         $this->assertFalse($parts->isSeveral(200));
         $this->assertTrue($parts->isSeveral(0));
@@ -90,12 +116,21 @@ final class ValuePartsTest extends EngineTestCase
     public function test_the_first_item_of_a_list_changes_the_same_part_as_the_next(): void
     {
         $empty = ['comments' => null];
-        $one = ['comments' => ['rows' => [self::row('a', 'open')], 'href' => '/comments']];
+
+        $one = ['comments' => [
+            'rows' => [self::row('a', 'open')],
+            'href' => '/comments',
+        ]];
+
         $parts = new ValueParts();
 
         $parts->add('a comment is written', ValueChange::between($empty, $one));
+
         $parts->add('it is resolved', ValueChange::between($one, [
-            'comments' => ['rows' => [self::row('a', 'done')], 'href' => '/comments'],
+            'comments' => [
+                'rows' => [self::row('a', 'done')],
+                'href' => '/comments',
+            ],
         ]));
 
         $this->assertSame([
@@ -107,10 +142,18 @@ final class ValuePartsTest extends EngineTestCase
     public function test_an_item_with_much_beside_what_changed_is_too_big(): void
     {
         $menu = ['groups' => str_repeat('x', 1500)];
-        $before = [[...self::row('a', 'open'), 'menu' => $menu]];
+
+        $before = [[
+            ...self::row('a', 'open'),
+            'menu' => $menu,
+        ]];
+
         $parts = new ValueParts();
 
-        $parts->add('a row is done', ValueChange::between($before, [[...self::row('a', 'done'), 'menu' => $menu]]));
+        $parts->add('a row is done', ValueChange::between($before, [[
+            ...self::row('a', 'done'),
+            'menu' => $menu,
+        ]]));
 
         $this->assertStringContainsString('too much of it stays the same', $parts->describe('Page.rows', 200));
         $this->assertTrue($parts->isSeveral(200));
@@ -119,8 +162,17 @@ final class ValuePartsTest extends EngineTestCase
     public function test_counts_by_name_are_one_part_whatever_names_they_have(): void
     {
         $change = ValueChange::between(
-            ['counts' => ['open' => 1], 'title' => 'One'],
-            ['counts' => ['open' => 1, 'done' => 1], 'title' => 'One'],
+            [
+                'counts' => ['open' => 1],
+                'title' => 'One',
+            ],
+            [
+                'counts' => [
+                    'open' => 1,
+                    'done' => 1,
+                ],
+                'title' => 'One',
+            ],
         );
 
         $this->assertSame(['counts'], array_keys($change->changed));
@@ -139,6 +191,7 @@ final class ValuePartsTest extends EngineTestCase
 
         foreach ($happenings as $happening => $after) {
             $parts->add($happening, ValueChange::between($before, $after));
+
             $before = $after;
         }
 
@@ -166,7 +219,11 @@ final class ValuePartsTest extends EngineTestCase
      */
     private static function row(string $id, string $state): array
     {
-        return ['id' => $id, 'state' => $state, 'text' => str_repeat('x', 100)];
+        return [
+            'id' => $id,
+            'state' => $state,
+            'text' => str_repeat('x', 100),
+        ];
     }
 
     /**
@@ -181,8 +238,20 @@ final class ValuePartsTest extends EngineTestCase
     {
         return [
             'title' => $title,
-            'cards' => [['id' => $card, 'state' => 'open'], ['id' => 'second', 'state' => $state]],
-            'texts' => ['empty' => 'Nothing here yet', 'placeholder' => str_repeat('Write a message ', 25)],
+            'cards' => [
+                [
+                    'id' => $card,
+                    'state' => 'open',
+                ],
+                [
+                    'id' => 'second',
+                    'state' => $state,
+                ],
+            ],
+            'texts' => [
+                'empty' => 'Nothing here yet',
+                'placeholder' => str_repeat('Write a message ', 25),
+            ],
         ];
     }
 }

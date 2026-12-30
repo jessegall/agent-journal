@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\LineShortage;
@@ -22,10 +23,8 @@ use Illuminate\Database\Eloquent\Collection;
 use stdClass;
 
 /**
- * Gives running slots to waiting processes in the order they were added. Some slots beside those of the limit are only for
- * short ones, so these need not wait for the long ones. While one runs in a lane, the next starts there only when the
- * machine has the memory free that it needs, and the next long one only while the processor is not full, unless a user
- * turned that off.
+ * Gives running slots to waiting processes in their order, with slots of their own for short ones. In a lane the next
+ * one starts only with its memory free, and a long one only while the processor has room, unless a user turned that off.
  */
 #[Scoped]
 final readonly class ProcessQueue
@@ -127,6 +126,7 @@ final readonly class ProcessQueue
      * Starts a new process that takes no place in the line, and reads nothing of the line: nobody waits behind it, and
      * what other agents do in the line cannot undo its start.
      *
+     * @param  Process  $process
      * @return Generator<int, StartProcess>
      */
     public function startNew(Process $process): Generator
@@ -134,6 +134,18 @@ final readonly class ProcessQueue
         $process->startWithoutPlace();
 
         yield new StartProcess($process->id);
+    }
+
+    /**
+     * Whether the machine has room beside what runs: the processor is not full, nothing waits in line and a slot is free.
+     */
+    public function hasRoomToSpare(): bool
+    {
+        if (HealthAlert::isOpen(HealthMeasure::Processor) || Process::query()->queuedInBackground()->exists()) {
+            return false;
+        }
+
+        return $this->usedSlotCount() < $this->slotCount();
     }
 
     /**
@@ -254,11 +266,7 @@ final readonly class ProcessQueue
         );
 
         foreach ($this->memory->shortageFor($need, $starting) as $shortage) {
-            $place = LinePlace::of($process);
-
-            $this->waits->hold($place, $shortage);
-
-            return true;
+            return $this->held($process, $shortage);
         }
 
         return false;
@@ -278,10 +286,15 @@ final readonly class ProcessQueue
             return false;
         }
 
-        $place = LinePlace::of($process);
-        $shortage = new LineShortage(LineShortageCause::Processor);
+        return $this->held($process, new LineShortage(LineShortageCause::Processor));
+    }
 
-        $this->waits->hold($place, $shortage);
+    /**
+     * Keeps the process in the line for what it is short of; always true.
+     */
+    private function held(Process $process, LineShortage $shortage): true
+    {
+        $this->waits->hold(LinePlace::of($process), $shortage);
 
         return true;
     }

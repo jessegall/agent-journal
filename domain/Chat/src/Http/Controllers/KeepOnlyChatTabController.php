@@ -31,7 +31,10 @@ final readonly class KeepOnlyChatTabController
     {
         $actor = $this->current->actor();
 
-        $otherIds = $this->browser->openOf($actor, static fn (InboxFilters $filters): InboxFilters => $filters->withMembers())
+        $otherIds = $this->browser->openOf(
+            $actor,
+            static fn (InboxFilters $filters): InboxFilters => $filters->withMembers(),
+        )
             ->pluck('id')
             ->reject($request->recordId())
             ->values()

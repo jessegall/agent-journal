@@ -50,7 +50,7 @@ final class Note extends RootModel implements ListedRecord
         $note->setActor($actor);
         $note->fillFromData($data);
         $note->save();
-        $note->raise(new NoteCreated($note->id));
+        $note->raise(new NoteCreated($note->id, $actor->actorId(), str_ends_with($note->title, '?')));
 
         return $note;
     }

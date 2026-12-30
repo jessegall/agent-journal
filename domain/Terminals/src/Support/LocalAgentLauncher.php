@@ -46,7 +46,7 @@ final readonly class LocalAgentLauncher
     /**
      * Opens the run the child agent's hooks and tools report to, on the provider's headless driver.
      *
-     * @param  string  $agentActorId
+     * @param  string  $actorId
      * @param  string  $inboxId
      * @param  ProjectContract  $project
      * @param  AccountProvider  $provider
@@ -55,7 +55,7 @@ final readonly class LocalAgentLauncher
      * @return OpenedLocalRun
      */
     public function openRun(
-        string $agentActorId,
+        string $actorId,
         string $inboxId,
         ProjectContract $project,
         AccountProvider $provider,
@@ -66,7 +66,7 @@ final readonly class LocalAgentLauncher
         $tokenHash = DriverRun::hashOf($token);
         $driver = $provider->relayDriver();
 
-        $run = $this->runs->start($agentActorId, $inboxId, $tokenHash, $driver, $project, $isInCopy, $executionHost);
+        $run = $this->runs->start($actorId, $inboxId, $tokenHash, $driver, $project, $isInCopy, $executionHost);
 
         return new OpenedLocalRun($run, $token);
     }
@@ -132,10 +132,10 @@ final readonly class LocalAgentLauncher
     /**
      * The branch for a copy of the project of the agent's own, by its name.
      */
-    public static function branchFor(string $name, string $agentActorId): string
+    public static function branchFor(string $name, string $actorId): string
     {
-        $slug = Str::limit(Str::slug($name), self::BRANCH_NAME_LIMIT, '');
-        $mark = strtolower(substr($agentActorId, -self::BRANCH_MARK_LENGTH));
+        $slug = Str::substr(Str::slug($name), 0, self::BRANCH_NAME_LIMIT);
+        $mark = strtolower(substr($actorId, -self::BRANCH_MARK_LENGTH));
 
         return "journal/{$slug}-{$mark}";
     }
@@ -149,7 +149,9 @@ final readonly class LocalAgentLauncher
     private function branchOfParent(TerminalChatResource $chat): Option
     {
         return $chat->parentActorId
-            ->flatMap(fn (string $parentActorId): Option => $this->agents->findFirst(AgentFilters::forActors($parentActorId)))
+            ->flatMap(
+                fn (string $parentActorId): Option => $this->agents->findFirst(AgentFilters::forActors($parentActorId)),
+            )
             ->flatMap(static fn (AgentContract $parent): Option => $parent->branch);
     }
 }

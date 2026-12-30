@@ -38,6 +38,8 @@ const freshKey = ref<string | null>(null);
 
 // ----------[ Computed ]----------
 
+const start = computed(() => props.talk.start);
+
 const isSettled = computed(() => props.talk.start.isResolved);
 const newest = computed(() => props.talk.answers.at(-1) ?? props.talk.start);
 
@@ -55,9 +57,9 @@ watch(
         :class="{ 'opacity-70': isSettled }"
         :data-talk="talk.key"
     >
-        <CommentWords :comment="talk.start">
-            <template v-if="talk.start.quote">
-                <CommentQuote :words="talk.start.quote" @show="emit('show', talk.start)" />
+        <CommentWords :comment="start">
+            <template v-if="start.quote">
+                <CommentQuote :words="start.quote" @show="emit('show', start)" />
             </template>
         </CommentWords>
         <template v-if="talk.answers.length > 0">
@@ -67,7 +69,7 @@ watch(
             <CommentField
                 v-model="draft"
                 class="pb-1 pl-7.5"
-                :href="talk.start.replyHref ?? ''"
+                :href="start.replyHref ?? ''"
                 :placeholder="translate('comments.frontend.text.write_answer')"
                 :submit="translate('comments.frontend.text.answer')"
                 starts-writing

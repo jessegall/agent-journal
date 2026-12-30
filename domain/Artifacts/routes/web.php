@@ -37,6 +37,7 @@ Route::withoutMiddleware([
         ->defaults(WalledRoute::DEFAULT, ScreenWall::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.screen');
+
     Route::get('/artifact-screens/{screen?}', ShowStillScreenController::class)
         ->where('screen', '.*')
         ->defaults(WalledRoute::DEFAULT, ScreenWall::class)
@@ -53,16 +54,20 @@ Route::middleware(AnswerOwnPageOnly::class)->withoutMiddleware(ServedRequestReco
     Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.create');
+
     Route::post('/artifacts/{artifact}/releases/{release}/labels', RelabelReleaseController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.labels');
+
     Route::get('/artifacts/{artifact}/releases/{release}/screens/{position}/file', ShowReleaseFileController::class)
         ->whereNumber('position')
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.file');
+
     Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.links.issue');
+
     Route::post('/artifacts/{artifact}/links/end', EndLinkController::class)->name('artifacts.links.end');
 });
 

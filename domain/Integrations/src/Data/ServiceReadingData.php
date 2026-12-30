@@ -45,7 +45,7 @@ final class ServiceReadingData extends JournalData
             'name' => $name,
             'destination' => $definition->destination,
             'signIns' => SignInChoiceData::choicesOf($definition->signIn),
-            'actions' => array_map(ReadActionData::fromIntegrationAction(...), $definition->actions),
+            'actions' => $definition->actions,
             'needsGivenClient' => false,
         ]);
     }

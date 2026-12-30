@@ -106,6 +106,7 @@ trait MakesOutsideCallers
             new ClaudeAccountProvider(),
             CreateTerminalChatData::new(Str::lower(Str::random())),
         );
+
         $closed = $this->asActor($linked->actor_id, fn (): DriverRunContract => $this->dispatch($register));
 
         $this->dispatch(new EndDriverRunCommand($closed->id));
@@ -114,6 +115,7 @@ trait MakesOutsideCallers
         $previewed = $this->previewedTransferOf($linked, $list, $list);
 
         $this->recordIds['projects/transfers/{transfer}/files#{transfer}'] = $previewed->id;
+
         $this->noteInput('POST projects/transfers/{transfer}/files', [
             'digest' => ListedFolder::fromPrinted($list)->digest,
             'paths' => "README\n",
@@ -126,22 +128,27 @@ trait MakesOutsideCallers
         $this->recordIds['install/{code}'] = $projectCode;
         $this->recordIds['github/{code}'] = $this->codeOf($this->waitingAccount($viewer)->id);
         $this->recordIds['integrations/icons/{icon}'] = ServiceIcon::query()->firstOrFail()->id;
+
         $this->recordIds['join/{user}'] = Str::after(
             $this->domain(JoinLink::class)->to($this->invitedUser()),
             '/join/',
         );
+
         $this->recordIds['records/{type}'] = 'document';
         $this->recordIds['records/{type}/{id}'] = $this->recordIds['documents/{document}'];
         $this->recordIds['settings/domains/{domain}'] = 'scripts';
         $this->recordIds['chats/{inbox}/uploads/{upload}'] = $this->fileIn($recordId);
+
         $this->noteInput('uploads_read', [
             'inbox' => $recordId,
             'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
         ]);
+
         $this->noteInput('ShareUploadCommand', [
             'target' => $recordId,
             'upload' => $this->recordIds['chats/{inbox}/uploads/{upload}'],
         ]);
+
         $this->recordIds['{fallbackPlaceholder}'] = self::NOWHERE;
     }
 

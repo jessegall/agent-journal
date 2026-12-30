@@ -75,6 +75,7 @@ use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\ChatNameSource;
 use Domain\Chat\Http\CommandCard;
+use Domain\Chat\Http\Extensions\NewChatSpotlight;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
@@ -263,6 +264,7 @@ use Override;
         ChatFileEditsPage::class,
     ],
     extensions: [
+        NewChatSpotlight::class,
         ChatMark::class,
         DockItem::class,
         AgentCompactionSetting::class,
@@ -443,6 +445,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 position: 10,
                 entryRoute: new Some('chats.last'),
                 tabRoutes: ['inboxes.index'],
+                words: [__('chat.navigation.words')],
             ),
             new NavigationItem(
                 'files.index',
@@ -450,6 +453,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 Icon::File,
                 section: NavigationSection::Projects,
                 position: 20,
+                words: [__('chat.navigation.files_words')],
             ),
         );
     }

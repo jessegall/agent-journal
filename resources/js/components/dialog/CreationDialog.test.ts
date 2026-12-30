@@ -14,6 +14,7 @@ vi.mock("@inertiajs/vue3", async () => {
     const { reactive } = await import("vue");
 
     return {
+        usePage: () => ({ props: {} }),
         Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
         useForm: (data: Record<string, unknown>) => {
             const form: Record<string, unknown> = {
@@ -140,7 +141,13 @@ describe("CreationDialog", () => {
                     type: "cards",
                     options: [
                         { ...option, value: "keep", label: "Keep its data", note: "They wait.", dangerSubmit: null },
-                        { ...option, value: "delete", label: "Delete its data", note: "Gone.", dangerSubmit: "Uninstall and delete" },
+                        {
+                            ...option,
+                            value: "delete",
+                            label: "Delete its data",
+                            note: "Gone.",
+                            dangerSubmit: "Uninstall and delete",
+                        },
                     ],
                 },
                 {

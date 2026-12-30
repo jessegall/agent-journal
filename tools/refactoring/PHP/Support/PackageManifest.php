@@ -95,9 +95,11 @@ final readonly class PackageManifest
             self::AUTOLOADS,
             fn (string $section): bool => isset($this->data->{$section}->{'psr-4'}->{$prefix}),
         );
+
         $section = $holding ?? (str_ends_with($prefix, '\\Tests\\') ? 'autoload-dev' : 'autoload');
 
         $this->data->{$section} ??= new stdClass();
+
         $this->data->{$section}->{'psr-4'} ??= new stdClass();
         $this->data->{$section}->{'psr-4'}->{$prefix} = $folder;
 
@@ -183,6 +185,9 @@ final readonly class PackageManifest
         return ltrim(trim($folder, '/').'/', '/');
     }
 
+    /**
+     * @return void
+     */
     private function write(): void
     {
         $code = json_encode($this->data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

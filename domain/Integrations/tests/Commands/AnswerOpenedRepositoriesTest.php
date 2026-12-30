@@ -18,12 +18,14 @@ use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(AnswerOpenedRepositoriesCommand::class)]
 final class AnswerOpenedRepositoriesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsChatAccounts;
 
     private string $chatId;
@@ -71,7 +73,14 @@ final class AnswerOpenedRepositoriesTest extends EngineTestCase
 
         $before = count($this->saidInChat());
 
-        $this->setIn($this->chatId, ChatAccountAccess::All);
+        $queries = $this->queriesOn(
+            'repository_requests',
+            fn (): mixed => $this->setIn($this->chatId, ChatAccountAccess::All),
+        );
+
+        $writes = array_filter($queries, static fn (string $sql): bool => ! str_starts_with($sql, 'select'));
+
+        $this->assertCount(1, $writes);
 
         $said = $this->saidInChat();
 

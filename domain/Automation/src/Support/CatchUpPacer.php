@@ -20,7 +20,7 @@ final readonly class CatchUpPacer
     /**
      * The setting with the most missed times one automation still runs for.
      */
-    public const string MOST = 'automation.most_missed_times';
+    public const string MISSED_TIME_LIMIT = 'automation.most_missed_times';
 
     public function __construct(private Settings $settings) {}
 
@@ -29,7 +29,7 @@ final readonly class CatchUpPacer
      */
     public function most(): int
     {
-        return max(1, $this->settings->numberOf(self::MOST));
+        return max(1, $this->settings->numberOf(self::MISSED_TIME_LIMIT));
     }
 
     /**

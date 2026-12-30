@@ -60,8 +60,7 @@ final readonly class DraftEditorReader
      */
     public function isWriting(AutomationDraft $draft): bool
     {
-        return $draft->agent_actor_id
-            ->map(static fn (string $id): DriverRunFilters => DriverRunFilters::byActors($id)->forSubjects($draft->place))
+        return $draft->agentRuns()
             ->filter(fn (DriverRunFilters $runs): bool => $this->runs->exists($runs->open()))
             ->isDefined();
     }

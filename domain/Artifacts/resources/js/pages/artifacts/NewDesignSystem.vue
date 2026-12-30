@@ -98,7 +98,14 @@ function create(): void {
             <div class="mx-auto flex w-full max-w-170 flex-col gap-6 px-4 pt-6 pb-12">
                 <div class="flex flex-col">
                     <FieldLabel>{{ translate("artifacts.frontend.system.file") }}</FieldLabel>
-                    <input ref="chooser" type="file" accept=".zip,application/zip" hidden data-zip-file @change="take" />
+                    <input
+                        ref="chooser"
+                        type="file"
+                        accept=".zip,application/zip"
+                        hidden
+                        data-zip-file
+                        @change="take"
+                    />
                     <div class="flex items-center gap-3 rounded-card border border-border-1 px-3.5 py-3">
                         <span class="min-w-0 flex-1">
                             <template v-if="form.file !== null">
@@ -125,23 +132,31 @@ function create(): void {
                             }}
                         </SecondaryButton>
                     </div>
-                    <p v-if="form.errors.file" class="pt-1 text-small text-danger" role="alert">{{ form.errors.file }}</p>
+                    <template v-if="form.errors.file">
+                        <p class="pt-1 text-small text-danger" role="alert">{{ form.errors.file }}</p>
+                    </template>
                 </div>
                 <template v-if="report !== null">
-                    <Field
-                        v-if="report.wrong.length === 0"
-                        v-slot="{ id, invalid }"
-                        :label="translate('artifacts.frontend.system.title')"
-                        :error="form.errors.title"
-                    >
-                        <Input :id="id" v-model="form.title" :invalid="invalid" maxlength="200" />
-                    </Field>
-                    <SwitchLine
-                        v-if="canSetDefault && report.wrong.length === 0"
-                        v-model="form.asDefault"
-                        :label="translate('artifacts.frontend.choice.of_journal')"
+                    <template v-if="report.wrong.length === 0">
+                        <Field
+                            v-slot="{ id, invalid }"
+                            :label="translate('artifacts.frontend.system.title')"
+                            :error="form.errors.title"
+                        >
+                            <Input :id="id" v-model="form.title" :invalid="invalid" maxlength="200" />
+                        </Field>
+                    </template>
+                    <template v-if="canSetDefault && report.wrong.length === 0">
+                        <SwitchLine
+                            v-model="form.asDefault"
+                            :label="translate('artifacts.frontend.choice.of_journal')"
+                        />
+                    </template>
+                    <ZipLines
+                        :title="translate('artifacts.frontend.system.wrong')"
+                        tone="wrong"
+                        :lines="report.wrong"
                     />
-                    <ZipLines :title="translate('artifacts.frontend.system.wrong')" tone="wrong" :lines="report.wrong" />
                     <ZipLines
                         :title="translate('artifacts.frontend.system.left_out')"
                         tone="left"

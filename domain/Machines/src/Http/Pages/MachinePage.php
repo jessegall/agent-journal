@@ -75,12 +75,7 @@ final class MachinePage extends SettingsPageLayout
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        return SettingGroupData::from([
-            'key' => 'machines',
-            'title' => __('machines.title'),
-            'line' => __('machines.line'),
-            'settings' => [],
-        ]);
+        return MachinesPage::sectionWith([]);
     }
 
     /**

@@ -21,8 +21,6 @@ final class OptionalColumnPluckRuleTest extends PhpStanRuleTestCase
             'OptionalColumnPlucks',
         );
 
-        $this->assertSame([
-            'project_id is an optional column, so each value comes as an Option.',
-        ], $messages);
+        $this->assertSame(['project_id is an optional column, so each value comes as an Option.'], $messages);
     }
 }

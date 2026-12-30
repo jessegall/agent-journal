@@ -42,7 +42,7 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
         $atWork = AgentAssignment::query()->forUndismissedChildren()->forChildrenPossiblyAtWork();
 
         // In the order of their ids: asked without one, the database reads every agent there is.
-        foreach ($atWork->lazyById(QueryLimit::MOST_RECORDS)->chunk(QueryLimit::MOST_RECORDS) as $part) {
+        foreach ($atWork->lazyById(QueryLimit::RECORD_LIMIT)->chunk(QueryLimit::RECORD_LIMIT) as $part) {
             $assignments = new Collection($part->all())->keyBy('child_id');
 
             $this->reportAmong($assignments, $silentSince, $progress, $delivery, $frames);
@@ -74,8 +74,8 @@ final class NotifyWorkProgress implements BusMessage, ShouldQueue
             $assignment = $assignments[$childId];
             $warned = Option::fromArraysValue($warnings, $assignment->parent_actor_id);
 
-            $endsNotice = $state->isFinished()
-                && $warned->filter(static fn (SilentAgentsState $held): bool => $held->hasNoticeOf($childId))->isDefined();
+            $wasWarned = $warned->filter(static fn (SilentAgentsState $held): bool => $held->hasNoticeOf($childId));
+            $endsNotice = $state->isFinished() && $wasWarned->isDefined();
 
             $isNews = $state->needsNotice($silentSince)
                 && $warned->filter(

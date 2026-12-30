@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Lines\Dto;
 
-use App\Engine\Data\JournalDto;
+use App\Engine\Data\JournalData;
 use App\Engine\Shell\Lines\Enums\Action;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -12,7 +12,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * A shell line as Rust read it: how far it could be read, the segments it is made of, in order, and what it does.
  */
-final class ShellLine extends JournalDto
+final class ShellLine extends JournalData
 {
     /**
      * @param  string  $source
@@ -81,5 +81,29 @@ final class ShellLine extends JournalDto
         $quoted = preg_quote($name, '/');
 
         return preg_match("/(?<![\\w.\\/-]){$quoted}\\s*\\(\\s*\\)/", $this->source) === 1;
+    }
+
+    /**
+     * The commands of the line without a rule, by their shape; the line's own functions are left out.
+     *
+     * @return array<string, string>
+     */
+    public function unknownCommands(): array
+    {
+        $unknown = [];
+
+        foreach ($this->segments as $segment) {
+            $isOwnFunction = $segment->programName()->filter($this->definesFunction(...))->isDefined();
+
+            if ($isOwnFunction || ! $segment->does->isUnknownToRules()) {
+                continue;
+            }
+
+            $text = $this->textOf($segment);
+
+            $unknown[$segment->shape->getOrElse($text)] = $text;
+        }
+
+        return $unknown;
     }
 }

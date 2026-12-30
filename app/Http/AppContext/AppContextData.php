@@ -26,6 +26,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
+use App\Http\Spotlight\Data\SpotlightItemData;
+use App\Http\Spotlight\SpotlightResolver;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
 use Inertia\OptionalProp;
@@ -46,7 +48,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     /**
      * The least time between two reads of the rows and the numbers, as many records can change at once.
      */
-    private const int ROWS_PAUSE_MILLISECONDS = 2_000;
+    private const int ROWS_PAUSE_MILLISECOND_MINIMUM = 2_000;
 
     /**
      * The journal's name, version and host, read again when a setting changes, as the name is one.
@@ -72,7 +74,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      *
      * @var OnceProp|LiveProp|array<string, list<NavigationRowData>>
      */
-    #[DataResolver(NavigationRowsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECONDS))]
+    #[DataResolver(NavigationRowsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECOND_MINIMUM))]
     public OnceProp|LiveProp|array $navigationRows;
 
     /**
@@ -81,7 +83,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      *
      * @var OnceProp|LiveProp|array<string, NavigationCountData>
      */
-    #[DataResolver(NavigationCountsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECONDS))]
+    #[DataResolver(NavigationCountsResolver::class, reloadPauseMilliseconds: new Some(self::ROWS_PAUSE_MILLISECOND_MINIMUM))]
     public OnceProp|LiveProp|array $navigationCounts;
 
     /**
@@ -124,6 +126,15 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     #[DataCollectionOf(SearchResultData::class)]
     #[DataResolver(SearchResultsResolver::class)]
     public OptionalProp|array $searchResults;
+
+    /**
+     * The pages, settings and actions of the Spotlight, read when it opens.
+     *
+     * @var list<SpotlightItemData>
+     */
+    #[DataResolver(SpotlightResolver::class)]
+    #[DataCollectionOf(SpotlightItemData::class)]
+    public OptionalProp|array $spotlight;
 
     /**
      * The menu an opening requests, read only when a menu opens.

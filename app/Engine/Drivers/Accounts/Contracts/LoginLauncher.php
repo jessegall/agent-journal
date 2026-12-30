@@ -19,6 +19,11 @@ interface LoginLauncher
     public function start(string $loginId, AccountProvider $provider): string;
 
     /**
+     * Whether the provider's image is built, so a start does not build it first.
+     */
+    public function isPrepared(AccountProvider $provider): bool;
+
+    /**
      * What the login's driver printed so far.
      */
     public function outputOf(string $containerId): string;

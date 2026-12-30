@@ -113,7 +113,6 @@ final class UpdateStatus extends JournalDto
         $target = $requested->isDefined() ? None::create() : $targetBefore;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
-        $extension = $requested->isDefined() ? None::create() : ExtensionRun::ofValues($values);
 
         return new self(
             $installed,
@@ -126,7 +125,7 @@ final class UpdateStatus extends JournalDto
             $target,
             $heartbeat,
             $requested,
-            $extension,
+            self::extensionRun($requested, $values),
         );
     }
 
@@ -348,5 +347,21 @@ final class UpdateStatus extends JournalDto
     private function isInstalled(string $commit): bool
     {
         return $this->installed->select($commit)->isDefined();
+    }
+
+    /**
+     * The run of an extension, unless an update was asked for.
+     *
+     * @param  Option<mixed>  $requested
+     * @param  array<string, mixed>  $values
+     * @return Option<ExtensionRun>
+     */
+    private static function extensionRun(Option $requested, array $values): Option
+    {
+        if ($requested->isDefined()) {
+            return None::create();
+        }
+
+        return ExtensionRun::ofValues($values);
     }
 }

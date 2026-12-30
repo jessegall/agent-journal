@@ -60,7 +60,9 @@ export function mermaidFlowOf(lines: string[]): WrittenFlow {
 
             rest = start.rest;
 
-            for (let link = linkFrom(rest); link !== null; link = linkFrom(rest)) {
+            let link = linkFrom(rest);
+
+            while (link !== null) {
                 const end = stepsFrom(link.rest);
 
                 if (end === null) return false;
@@ -70,6 +72,7 @@ export function mermaidFlowOf(lines: string[]): WrittenFlow {
                 arrows.push(...from.flatMap((one) => end.keys.map((to) => ({ from: one, to, label, hasHead }))));
                 from = end.keys;
                 rest = end.rest;
+                link = linkFrom(rest);
             }
 
             rest = rest.trim();

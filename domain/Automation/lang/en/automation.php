@@ -280,6 +280,10 @@ return [
     'mcp.until' => 'Last local date as YYYY-MM-DD.',
     'mcp.version' => 'The version returned by the automation tools.',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.words' => 'schedule, repeat',
+
     // ----------[ Page ]----------
 
     'page.all' => 'All',

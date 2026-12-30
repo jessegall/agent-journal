@@ -23,10 +23,10 @@ use App\Http\Data\PageActionData;
 use App\Http\Enums\PageActionMethod;
 use App\Http\Support\PageVisibilityReader;
 use App\Http\Support\RouteClass;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether a viewer may take an action a page offers. The policies of the dialog, the command or the controller it reaches
@@ -236,7 +236,11 @@ final readonly class PageActionAccess
     private function policiesOf(string $class): array
     {
         $named = [...$this->reflectors->make($class)->attributes(Policy::class)];
-        $deciding = array_filter($named, static fn (Policy $policy): bool => $policy->ability->isNot(Authorize::Create));
+
+        $deciding = array_filter(
+            $named,
+            static fn (Policy $policy): bool => $policy->ability->isNot(Authorize::Create),
+        );
 
         return array_values($deciding);
     }

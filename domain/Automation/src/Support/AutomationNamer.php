@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use Domain\Automation\Contracts\Action;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * Names an automation from what it does, for one nobody gave a name.
@@ -17,7 +17,7 @@ final readonly class AutomationNamer
     /**
      * The most characters taken from the words an action works with.
      */
-    private const int MAX_WORDS = 80;
+    private const int WORD_CHARACTER_LIMIT = 80;
 
     /**
      * The fields whose words say best what an action does, the clearest first.
@@ -59,7 +59,7 @@ final readonly class AutomationNamer
             $line = Str::of($input[$field] ?? '')->trim()->before("\n")->squish();
 
             if ($line->isNotEmpty()) {
-                return $line->limit(self::MAX_WORDS, '…')->toString();
+                return $line->limit(self::WORD_CHARACTER_LIMIT, '…')->toString();
             }
         }
 

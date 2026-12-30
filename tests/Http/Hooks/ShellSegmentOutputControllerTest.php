@@ -51,8 +51,10 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
     public function test_a_report_that_says_the_process_waits_stops_its_clock_and_the_next_one_starts_it_again(): void
     {
         $this->actingOwner();
+
         $data = CreateBackgroundProcessData::new('tests elsewhere', 'make', isExternal: true);
         $id = $this->startInBackground($this->agentActor(), 'chat', $data);
+
         $this->app->make(ShellSegmentCache::class)->registerProcess($id, $id, 'make', 'process-token');
 
         $this->send('process-token', "queued\n\e]9;4;4\x07", process: $id)->assertNoContent();
@@ -62,6 +64,9 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
         $this->assertFalse(Process::query()->findOrFail($id)->isWaiting());
     }
 
+    /**
+     * @return void
+     */
     private function registerProcess(): void
     {
         $actorId = $this->actor()->actorId();
@@ -93,10 +98,10 @@ final class ShellSegmentOutputControllerTest extends EngineTestCase
         string $output,
         array $headers = [],
         string $process = 'process_1',
-    ): TestResponse
-    {
-        $server = ['HTTP_AUTHORIZATION' => "Bearer {$token}", ...$headers];
-
-        return $this->call('POST', route('shell-segments.output', $process), server: $server, content: $output);
+    ): TestResponse {
+        return $this->call('POST', route('shell-segments.output', $process), server: [
+            'HTTP_AUTHORIZATION' => "Bearer {$token}",
+            ...$headers,
+        ], content: $output);
     }
 }

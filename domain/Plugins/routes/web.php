@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Support\SensitiveRoute;
 use Domain\Plugins\Http\Controllers\ApprovePluginReleaseController;
 use Domain\Plugins\Http\Controllers\GiveFindingsController;
+use Domain\Plugins\Http\Controllers\ReceiveCopyFilesController;
 use Domain\Plugins\Http\Controllers\ReceiveFolderFilesController;
 use Domain\Plugins\Http\Controllers\RefreshDashboardController;
 use Domain\Plugins\Http\Controllers\RetryPluginCheckController;
@@ -37,3 +38,11 @@ Route::post('/plugins/{plugin}/checks/{run}/files', ReceiveFolderFilesController
     ->middleware('throttle:60,1,plugins-checks-files')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('plugins.checks.files');
+
+// The machine an agent works on sends the files of its copy the same way.
+Route::post('/plugins/{plugin}/copies/{copy}/files', ReceiveCopyFilesController::class)
+    ->whereUlid('copy')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:60,1,plugins-copies-files')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('plugins.copies.files');

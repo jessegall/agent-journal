@@ -29,7 +29,7 @@ final readonly class MessageEntryFactory
      * @param  EntryRecordList  $records
      * @param  array<string, string>  $shownTexts  the text each message shows, by its id
      * @param  bool  $isAgentAway  whether the chat's agent is away
-     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
+     * @param  list<string>  $missedIds  the replies to the viewer and the important messages that were not on the screen yet
      */
     public function __construct(
         private EntryAuthorList $authors,
@@ -63,6 +63,7 @@ final readonly class MessageEntryFactory
             'records' => $this->records->madeOf($message),
             'isEdited' => $message->version > 1,
             'requestsAnswer' => $message->requestsAnswer,
+            'isImportant' => $message->isImportant,
             'isMissed' => in_array($message->id, $this->missedIds, true),
             'writtenFor' => $message->writtenForActorId->map($this->authors->authorOf(...)),
         ]);

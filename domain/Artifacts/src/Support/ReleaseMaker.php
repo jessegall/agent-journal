@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\Some;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Artifacts\Dto\ReleaseOutcome;
 use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -75,7 +75,7 @@ final readonly class ReleaseMaker
 
             $environment = new EnvironmentVariableBag()->with('PROGRAM', 'release');
 
-            if (! $this->container->runs($run, count($frames), $environment)) {
+            if (! $this->container->runs($run, $frames, $environment)) {
                 return $this->failed(ReleaseFault::NotMade);
             }
 
@@ -264,7 +264,7 @@ final readonly class ReleaseMaker
     }
 
     /**
-     * @return ReleaseOutcome
+     * The outcome of a release with this fault.
      */
     private function failed(ReleaseFault $fault): ReleaseOutcome
     {

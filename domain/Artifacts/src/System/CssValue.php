@@ -160,7 +160,7 @@ final readonly class CssValue
             return preg_match(self::LONE_WORD, $pieces[0]->value) === 1;
         }
 
-        return $this->isFontList($this->itemsOf($pieces)) || $this->areComponents($pieces);
+        return $this->isFontList(CssPiece::split($pieces, CssType::Comma)) || $this->areComponents($pieces);
     }
 
     /**
@@ -172,29 +172,6 @@ final readonly class CssValue
     private function words(array $pieces): array
     {
         return array_values(array_filter($pieces, static fn (CssPiece $piece): bool => $piece->isWord()));
-    }
-
-    /**
-     * The pieces cut at each comma.
-     *
-     * @param  list<CssPiece>  $pieces
-     * @return list<list<CssPiece>>
-     */
-    private function itemsOf(array $pieces): array
-    {
-        $items = [[]];
-
-        foreach ($pieces as $piece) {
-            if ($piece->type === CssType::Comma) {
-                $items[] = [];
-
-                continue;
-            }
-
-            $items[count($items) - 1][] = $piece;
-        }
-
-        return $items;
     }
 
     /**
@@ -228,7 +205,7 @@ final readonly class CssValue
 
         return $words !== []
             && count($words) <= self::NAME_WORD_LIMIT
-            && array_all($words, static fn (string $word): bool => preg_match(self::NAME_WORD, $word) === 1);
+            && array_all($words, self::isNameWord(...));
     }
 
     /**
@@ -260,5 +237,13 @@ final readonly class CssValue
         }
 
         return true;
+    }
+
+    /**
+     * Whether the word is written as a word of a name.
+     */
+    private static function isNameWord(string $word): bool
+    {
+        return preg_match(self::NAME_WORD, $word) === 1;
     }
 }

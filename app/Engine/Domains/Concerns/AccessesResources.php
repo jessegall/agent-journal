@@ -79,7 +79,7 @@ trait AccessesResources
     {
         $found = new Collection();
 
-        foreach (array_chunk($ids, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($ids, QueryLimit::RECORD_LIMIT) as $part) {
             $found = $found->union($this->findMany($this->unfiltered()->only($part)));
         }
 

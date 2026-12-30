@@ -178,6 +178,7 @@ use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
 use Tools\Refactoring\PHP\Tools\Tests\ClockJobCallWriter;
 use Tools\Refactoring\PHP\Tools\Tests\DomainTestSuiteWriter;
+use Tools\Refactoring\PHP\Tools\Tests\JournalRaisedAssertionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\SharedTestHelperWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
@@ -289,6 +290,7 @@ final class RefactorToolRegistry
         'endpoint-requests' => EndpointRequestWriter::class,
         'scoped-requests' => ScopedRequestWriter::class,
         'clock-job-calls' => ClockJobCallWriter::class,
+        'journal-raised-assertions' => JournalRaisedAssertionWriter::class,
         'shared-services' => SharedServiceWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,

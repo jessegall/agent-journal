@@ -37,7 +37,7 @@ final readonly class RelabelArtifactReleaseHandler extends CommandHandler
 
         $release->retitle($command->labels);
 
-        $manifest = new ReleaseManifestData($this->manifest->ofStored($release));
+        $manifest = ReleaseManifestData::from(['manifestHash' => $this->manifest->ofStored($release)]);
 
         $release->seal($artifact, $manifest);
     }

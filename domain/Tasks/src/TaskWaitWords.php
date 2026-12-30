@@ -38,8 +38,17 @@ final readonly class TaskWaitWords implements ResultFormat
         $tasks = $found->values();
         $lines = $this->page->during(fn (): array => $this->waiting->linesOf($tasks));
 
-        return new Collection($lines)->map(
-            static fn (array $found): array => array_map(static fn (TaskWaitLine $line): string => $line->text, $found),
-        );
+        return new Collection($lines)->map(self::textsOf(...));
+    }
+
+    /**
+     * The words of the lines.
+     *
+     * @param  list<TaskWaitLine>  $found
+     * @return list<string>
+     */
+    private static function textsOf(array $found): array
+    {
+        return array_map(static fn (TaskWaitLine $line): string => $line->text, $found);
     }
 }

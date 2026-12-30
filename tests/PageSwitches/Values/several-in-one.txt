@@ -4,11 +4,13 @@ ArtifactPageLayout.head: read again only when this one artifact gets another tit
 ArtifactPageLayout.line: a new version changes nearly all of it; only another title brings the rest for nothing
 AutomationDraftPage.draft: one group of events for all of it, and only of this one draft; what is left to fill in decides which actions can be used
 AutomationShowPage.automationReader: one automation has one group of events; its chat, its maker and its limits are a value of their own
+BookPageLayout.pageState: one page of a book has one group of events; its title and addresses come along when somebody deletes or edits it
 BookPageLayout.recordComments: a comment that stayed the same comes as its digest; the rest is the title and the address of the section
 ChatPageLayout.cardBadges: under 200 bytes; a number and a mark for each card
 ChatPageLayout.layout: a tab that stayed the same comes as its digest; the rest is the title and the words around the tabs
 ChatProcessPage.process: one command, read again only when it ends or is stopped
 ChatRecordPanelPageLayout.record: one record has one group of events, so its title and its text are read together
+ExtensionVersionSettingsPage.extensionInstall: one install of one version, read again only while that one is asked for, runs or stops
 HasConversation.agentBar: under 200 bytes; one line on what the agent does
 HasConversation.agentMenu: read again when somebody changes the agent, its model or its members, never while it works
 HasConversation.conversation: read again when a chat gets a name or is archived, never for a message
@@ -18,6 +20,7 @@ HasStartedAgentOverview.childOverview: under 200 bytes; a task or a step that st
 HealthMeasurePage.healthMeasure: each measurement changes the points, which are nearly all of it; only Ignore and Watch again bring them for nothing
 ImageShowPage.image: under 200 bytes; one image has one group of events
 ListPageLayout.results: a row that stayed the same comes as its digest; what comes along is the rest of the row that changed
+MachinePage.room: under 220 bytes; one line on one machine, read again only when an agent starts or ends there
 MemoryShowPage.reader: under 200 bytes; one memory has one group of events
 NoteShowPage.reader: one note has one group of events, so its title and its text are read together
 PlanShowPage.reader: under 200 bytes; one plan has one group of events

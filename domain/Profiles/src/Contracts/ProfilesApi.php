@@ -91,4 +91,9 @@ interface ProfilesApi extends ResourceApi
         string $model,
         string $effort,
     ): void;
+
+    /**
+     * Has the shipped profiles written again, for a domain whose shipped profiles changed.
+     */
+    public function refreshShipped(): void;
 }

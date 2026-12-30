@@ -22,6 +22,6 @@ final readonly class ReadSentenceController
     {
         $asked = $this->sentences->fieldsOf($request->sentence(), $request->place(), $request->timezone());
 
-        return new SentenceReadingData($asked->isDefined());
+        return SentenceReadingData::from(['asksForAutomation' => $asked->isDefined()]);
     }
 }

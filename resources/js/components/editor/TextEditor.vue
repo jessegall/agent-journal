@@ -9,7 +9,6 @@ import { RecordNames, type RecordNamesByReference } from "@shared/recordNames";
 import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 import { CodeColors } from "@shared/codeColorsExtension";
-import CodeText from "@components/text/CodeText.vue";
 import EditorToolbar from "./EditorToolbar.vue";
 import InsertMenu from "./InsertMenu.vue";
 import PlaceholderMenu from "./PlaceholderMenu.vue";
@@ -59,12 +58,13 @@ let markdown: MarkdownText | undefined;
 
 // ----------[ Composables ]----------
 
+const drawing = [...TEXT_EXTENSIONS, CodeColors, DiagramDrawings];
+
+if (props.isReading) drawing.push(NoteQuotes);
+
 const editor = useEditor({
     extensions: [
-        ...TEXT_EXTENSIONS,
-        CodeColors,
-        DiagramDrawings,
-        ...(props.isReading ? [NoteQuotes] : []),
+        ...drawing,
         MarkedWords,
         RecordNames.configure({ names: () => props.recordNames ?? {} }),
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
@@ -178,9 +178,9 @@ defineExpose({
         </template>
         <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>
         <template v-else>
-            <CodeText>
+            <div class="relative">
                 <EditorContent :editor="editor" :class="isReading ? 'reading-text mt-4' : 'rich-text editor-text'" />
-            </CodeText>
+            </div>
         </template>
         <template v-if="editor && !isReadonly">
             <InsertMenu :editor="editor" />

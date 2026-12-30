@@ -65,11 +65,9 @@ final readonly class LocalAgentAccountChooser
             return $this->localAccounts->idFor($ownerId, $provider);
         }
 
-        $signsIn = fn (string $accountId): bool => $this->logins->setupTokenOf($accountId, $provider)->isDefined();
-
         return $chosen
             ->orElse($this->heldFor($ownerId, $provider))
-            ->filter($signsIn)
+            ->filter($this->hasSetupToken(?, $provider))
             ->getOrThrow(MachineStartRefused::accountMissing($provider->label()));
     }
 
@@ -144,12 +142,8 @@ final readonly class LocalAgentAccountChooser
      */
     private function heldSigningIn(string $ownerId, AccountProvider $provider): array
     {
-        $signsIn = fn (AccountContract $account): bool => (
-            $this->logins->setupTokenOf($account->id, $provider)->isDefined()
-        );
-
         return $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId))
-            ->filter($signsIn)
+            ->filter($this->signsInAnywhere(?, $provider))
             ->values()
             ->all();
     }
@@ -174,5 +168,21 @@ final readonly class LocalAgentAccountChooser
             $chat->owner_id,
             fn () => $this->agents->switchAccount($agent->id, $localId, $model, $effort),
         );
+    }
+
+    /**
+     * Whether the account has a setup token for the provider.
+     */
+    private function hasSetupToken(string $accountId, AccountProvider $provider): bool
+    {
+        return $this->logins->setupTokenOf($accountId, $provider)->isDefined();
+    }
+
+    /**
+     * Whether the login of the account signs in on any machine.
+     */
+    private function signsInAnywhere(AccountContract $account, AccountProvider $provider): bool
+    {
+        return $this->hasSetupToken($account->id, $provider);
     }
 }

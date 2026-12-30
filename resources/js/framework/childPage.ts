@@ -15,18 +15,10 @@ import type { NextVisit, RouterCall, RouterHandlers, RouterMiddleware } from "./
 export const SHOWN_PAGE_HEADER = "Journal-Shown-Page";
 
 /**
- * Takes in what a visit of another page brings, as the page to show.
- */
-export interface PageRecipient {
-    /** Takes the answer in, and gives the names of the props of the page before that are to be read again. */
-    takePage(page: Page, childPage: ChildPageData): string[];
-}
-
-/**
  * Opens another page as a partial reload that asks for what the page adds to the one shown: Inertia merges the answer into
  * the page shown, and what only that page had is dropped just before the new one shows.
  */
-export class ChildPageMiddleware implements RouterMiddleware, PageRecipient {
+export class ChildPageMiddleware implements RouterMiddleware {
     /**
      * The props each reload under way reads, by the id of its visit.
      */

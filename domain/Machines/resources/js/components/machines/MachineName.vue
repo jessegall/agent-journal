@@ -13,23 +13,28 @@ defineProps<{
 </script>
 
 <template>
-    <Form
-        v-if="machine.rename?.href"
-        :action="machine.rename.href"
-        method="post"
-        :options="{ preserveScroll: true, preserveState: true }"
-        #default="{ errors, processing, isDirty }"
-    >
-        <p class="text-text-3">{{ translate("machines.frontend.here_name") }}</p>
-        <div class="flex items-center gap-2">
-            <label class="flex items-center gap-2 text-text-3">
-                {{ machine.rename.label }}
-                <input class="input h-7.5 w-48" name="name" maxlength="60" required :value="machine.name" />
-            </label>
-            <PrimaryButton v-if="isDirty" type="submit" :disabled="processing">
-                {{ translate("core.frontend.words.save") }}
-            </PrimaryButton>
-        </div>
-        <FieldNote v-if="errors.name" tone="error">{{ errors.name }}</FieldNote>
-    </Form>
+    <template v-if="machine.rename?.href">
+        <Form
+            :action="machine.rename.href"
+            method="post"
+            :options="{ preserveScroll: true, preserveState: true }"
+            #default="{ errors, processing, isDirty }"
+        >
+            <p class="text-text-3">{{ translate("machines.frontend.here_name") }}</p>
+            <div class="flex items-center gap-2">
+                <label class="flex items-center gap-2 text-text-3">
+                    {{ machine.rename.label }}
+                    <input class="input h-7.5 w-48" name="name" maxlength="60" required :value="machine.name" />
+                </label>
+                <template v-if="isDirty">
+                    <PrimaryButton type="submit" :disabled="processing">
+                        {{ translate("core.frontend.words.save") }}
+                    </PrimaryButton>
+                </template>
+            </div>
+            <template v-if="errors.name">
+                <FieldNote tone="error">{{ errors.name }}</FieldNote>
+            </template>
+        </Form>
+    </template>
 </template>

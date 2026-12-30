@@ -14,7 +14,7 @@ final readonly class RecordRemadeCopyHandler extends CommandHandler
     /**
      * Has the chat count its new copy.
      */
-    public function handle(RecordRemadeCopyCommand $command, TerminalChat $terminalChat): TerminalChat
+    public function handle(TerminalChat $terminalChat): TerminalChat
     {
         $terminalChat->recordRemadeCopy();
 

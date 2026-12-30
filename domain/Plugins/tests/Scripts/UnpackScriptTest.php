@@ -31,8 +31,10 @@ final class UnpackScriptTest extends EngineTestCase
         $this->root = sys_get_temp_dir().'/unpack-'.Str::random(8);
 
         File::ensureDirectoryExists("{$this->root}/sent/files/src");
+
         File::put("{$this->root}/sent/files/src/one.php", 'one');
         File::put("{$this->root}/outside", 'outside');
+
         $this->writeReport('one');
     }
 
@@ -60,9 +62,11 @@ final class UnpackScriptTest extends EngineTestCase
         $checkout = "{$this->root}/checkout";
 
         File::ensureDirectoryExists("{$checkout}/.commandments");
+
         File::put("{$checkout}/one.php", 'one');
         File::put("{$checkout}/.commandments/config.json", '{"paths": ["app"]}');
         File::put("{$checkout}/.commandments/.gitignore", "*\n!.gitignore\n");
+
         File::deleteDirectory("{$this->root}/sent/files", preserve: true);
 
         Process::path($checkout)->run(['git', 'init', '-q'])->throw();
@@ -74,6 +78,7 @@ final class UnpackScriptTest extends EngineTestCase
         ])->run(['sh', base_path('domain/Plugins/resources/snapshot/capture.sh')])->throw()->output();
 
         File::put("{$this->root}/sent/report", $report);
+
         $this->pack('tar -czf ../sent.tar.gz report files');
 
         $this->assertSame($report, $this->unpack());
@@ -84,7 +89,9 @@ final class UnpackScriptTest extends EngineTestCase
     public function test_a_copy_that_could_not_be_made_gives_its_own_result(): void
     {
         File::put("{$this->root}/sent/report", "result\tunsupported-source\n");
+
         File::deleteDirectory("{$this->root}/sent/files/src");
+
         $this->pack('tar -czf ../sent.tar.gz report files');
 
         $this->assertSame("result\tunsupported-source\n", $this->unpack());
@@ -118,11 +125,34 @@ final class UnpackScriptTest extends EngineTestCase
         $this->assertSame([], File::allFiles("{$this->root}/copy", true));
     }
 
+    public function test_the_files_are_laid_over_a_base_copy_which_stays_as_it_was(): void
+    {
+        File::ensureDirectoryExists("{$this->root}/base/src");
+
+        File::put("{$this->root}/base/src/one.php", 'old');
+        File::put("{$this->root}/base/src/same.php", 'same');
+        File::put("{$this->root}/base/src/gone.php", 'gone');
+
+        File::append("{$this->root}/sent/report", "removed\tsrc/gone.php\nremoved\t../outside\n");
+
+        $this->pack('tar -czf ../sent.tar.gz report files');
+
+        $this->unpack(['BASE' => "{$this->root}/base"]);
+
+        $this->assertSame('one', File::get("{$this->root}/copy/src/one.php"));
+        $this->assertSame('same', File::get("{$this->root}/copy/src/same.php"));
+        $this->assertFileDoesNotExist("{$this->root}/copy/src/gone.php");
+        $this->assertSame('old', File::get("{$this->root}/base/src/one.php"));
+        $this->assertSame('gone', File::get("{$this->root}/base/src/gone.php"));
+        $this->assertFileExists("{$this->root}/outside");
+    }
+
     public function test_more_than_the_limit_once_unpacked_leaves_nothing(): void
     {
         $bytes = str_repeat('x', 65536);
 
         File::put("{$this->root}/sent/files/src/one.php", $bytes);
+
         $this->writeReport($bytes);
         $this->pack('tar -czf ../sent.tar.gz report files');
 

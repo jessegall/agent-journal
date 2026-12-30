@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
@@ -52,6 +53,18 @@ abstract readonly class RecordCard
         }
 
         return $cards;
+    }
+
+    /**
+     * The ids of those records an actor may see by the policy of each; none for a card that does not say.
+     *
+     * @param  list<string>  $recordIds
+     * @param  Actor  $viewer
+     * @return list<string>
+     */
+    public function idsSeenBy(array $recordIds, Actor $viewer): array
+    {
+        return [];
     }
 
     /**

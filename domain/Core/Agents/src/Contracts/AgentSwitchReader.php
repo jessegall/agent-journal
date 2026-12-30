@@ -20,6 +20,7 @@ interface AgentSwitchReader
     /**
      * The switches of the agent; none for a native agent, which has none.
      *
+     * @param  AgentContract  $agent
      * @return Option<AgentSwitchesData>
      */
     public function switchesOf(AgentContract $agent): Option;

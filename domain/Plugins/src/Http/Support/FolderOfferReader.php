@@ -7,6 +7,7 @@ namespace Domain\Plugins\Http\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Data\PluginFolderOfferData;
+use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Enums\FolderList;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\FolderPatterns;
@@ -39,7 +40,7 @@ final readonly class FolderOfferReader
         $isChecked = $list->is(FolderList::Checked);
 
         $listed = $isChecked ? $folders->checked : $folders->leftOut;
-        $offered = $isChecked ? $paths : $folders->pathsChecked($paths);
+        $offered = self::offeredPaths($isChecked, $folders, $paths);
 
         $patterns = $typed->map(self::patternsFor(?, $paths, $listed));
 
@@ -213,13 +214,34 @@ final readonly class FolderOfferReader
         $counts = [];
 
         foreach (array_count_values(array_map(dirname(...), $paths)) as $folder => $count) {
-            for ($parent = (string) $folder; $parent !== '.'; $parent = dirname($parent)) {
+            $parent = (string) $folder;
+
+            while ($parent !== '.') {
                 $counts += [$parent => 0];
 
                 $counts[$parent] += $count;
+
+                $parent = dirname($parent);
             }
         }
 
         return $counts;
+    }
+
+    /**
+     * The paths the list offers from: those of the choice, or those of them that are checked.
+     *
+     * @param  bool  $isChecked
+     * @param  ProjectFolders  $folders
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private static function offeredPaths(bool $isChecked, ProjectFolders $folders, array $paths): array
+    {
+        if ($isChecked) {
+            return $paths;
+        }
+
+        return $folders->pathsChecked($paths);
     }
 }

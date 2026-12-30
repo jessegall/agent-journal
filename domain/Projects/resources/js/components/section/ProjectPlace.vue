@@ -32,11 +32,13 @@ defineProps<{
         <div class="min-w-0 flex-1 text-body">
             <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
                 <ProjectPlaceFacts :place="place" />
-                <div v-if="place.actions.length > 0" class="flex flex-none flex-wrap gap-1">
-                    <template v-for="action in place.actions" :key="action.label">
-                        <PageActionButton :action="action" size="touch" />
-                    </template>
-                </div>
+                <template v-if="place.actions.length > 0">
+                    <div class="flex flex-none flex-wrap gap-1">
+                        <template v-for="action in place.actions" :key="action.label">
+                            <PageActionButton :action="action" size="touch" />
+                        </template>
+                    </div>
+                </template>
             </div>
             <template v-if="!isLast">
                 <ProjectPlaceMoves :moves="place.moves" />

@@ -44,6 +44,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Secrets',
+    'navigation.words' => 'keys, passwords, tokens',
 
     // ----------[ Reader ]----------
 

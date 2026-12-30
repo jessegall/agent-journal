@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\RefuseMachineMove;
 
-use Domain\Machines\MachineFilters;
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Dto\MachineRunNotice;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Keeps a refused move for a while, and notifies the agent and its owner when it is given up.
@@ -23,7 +24,7 @@ use Domain\Terminals\Models\TerminalChat;
 final readonly class RefuseMachineMoveHandler extends CommandHandler
 {
     public function __construct(
-        private AgentsApi $agents,
+        private Dispatcher $events,
         private NotificationsApi $notifications,
         private MachinesApi $machines,
     ) {}
@@ -69,7 +70,7 @@ final readonly class RefuseMachineMoveHandler extends CommandHandler
             $notice = new MachineRunNotice($chat->agent_actor_id, $key, $message);
             $title = __('terminals.machines.move_ended_title');
 
-            $this->agents->holdNotice($notice);
+            $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
             $this->notifications->create($title, $message, $chat->owner_id);
         }

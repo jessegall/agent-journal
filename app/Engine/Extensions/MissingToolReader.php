@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions;
 
-use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\Models\Extension;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -34,10 +32,7 @@ final readonly class MissingToolReader
      */
     private function lineFor(string $tool, Extension $extension): string
     {
-        $isInstalled = array_any(
-            $this->list->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $extension->package,
-        );
+        $isInstalled = $this->list->holds($extension->package);
 
         $values = [
             'tool' => $tool,

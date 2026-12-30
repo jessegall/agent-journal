@@ -202,11 +202,7 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function labelOrMemberContains(string $words, Actor $viewer): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->where(
-            static fn (ModelQuery $either): ModelQuery => $either
-                ->containingWords($words)
-                ->orWhere(static fn (ModelQuery $member): ModelQuery => $member->withMemberNamed($words, $viewer)),
-        ));
+        return $this->where(self::whereLabelOrMember(?, $words, $viewer));
     }
 
     /**
@@ -231,5 +227,44 @@ final readonly class InboxFilters extends ResourceFilters
     public function withUnreadCount(Actor $actor): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withUnreadCount($actor));
+    }
+
+    /**
+     * Narrows the inboxes to those whose label or a member holds the words.
+     *
+     * @param  ModelQuery<Inbox>  $query
+     * @param  string  $words
+     * @param  Actor  $viewer
+     * @return ModelQuery<Inbox>
+     */
+    private static function whereLabelOrMember(ModelQuery $query, string $words, Actor $viewer): ModelQuery
+    {
+        return $query->where(self::labelOrMember(?, $words, $viewer));
+    }
+
+    /**
+     * The inboxes whose label holds the words, or a member's name does.
+     *
+     * @param  ModelQuery<Inbox>  $either
+     * @param  string  $words
+     * @param  Actor  $viewer
+     * @return ModelQuery<Inbox>
+     */
+    private static function labelOrMember(ModelQuery $either, string $words, Actor $viewer): ModelQuery
+    {
+        return $either->containingWords($words)->orWhere(self::memberNamed(?, $words, $viewer));
+    }
+
+    /**
+     * The inboxes with a member named after the words.
+     *
+     * @param  ModelQuery<Inbox>  $member
+     * @param  string  $words
+     * @param  Actor  $viewer
+     * @return ModelQuery<Inbox>
+     */
+    private static function memberNamed(ModelQuery $member, string $words, Actor $viewer): ModelQuery
+    {
+        return $member->withMemberNamed($words, $viewer);
     }
 }

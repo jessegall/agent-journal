@@ -80,8 +80,12 @@ final readonly class PartFiller
 
             $holder = $document->createElement('div');
 
-            for ($child = $bodies[$name]->firstChild; $child !== null; $child = $child->nextSibling) {
+            $child = $bodies[$name]->firstChild;
+
+            while ($child !== null) {
                 $holder->appendChild($document->importNode($child, true));
+
+                $child = $child->nextSibling;
             }
 
             $this->fillWords($holder, $place);
@@ -173,8 +177,12 @@ final readonly class PartFiller
                 continue;
             }
 
-            for ($child = $node->lastChild; $child !== null; $child = $child->previousSibling) {
+            $child = $node->lastChild;
+
+            while ($child !== null) {
                 $stack[] = $child;
+
+                $child = $child->previousSibling;
             }
         }
 
@@ -202,8 +210,12 @@ final readonly class PartFiller
             $holder->appendChild($span);
         }
 
-        for ($child = $holder->firstElementChild; $child !== null; $child = $child->nextElementSibling) {
+        $child = $holder->firstElementChild;
+
+        while ($child !== null) {
             $child->setAttribute('class', trim($child->getAttribute('class').' '.$class));
+
+            $child = $child->nextElementSibling;
         }
     }
 }

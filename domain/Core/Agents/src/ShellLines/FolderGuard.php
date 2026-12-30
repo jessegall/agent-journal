@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\LineOutcome;
 use App\Engine\States\Data\FolderReachData;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
@@ -31,6 +32,21 @@ final readonly class FolderGuard
      * The tool that searches the contents of the files in a folder.
      */
     private const string SEARCH_TOOL = 'Grep';
+
+    /**
+     * The most paths a refusal names.
+     */
+    private const int NAMED_LIMIT = 32;
+
+    /**
+     * The most characters of a path a refusal shows.
+     */
+    private const int PATH_LENGTH_LIMIT = 200;
+
+    /**
+     * The most files one call may name, as a patch does.
+     */
+    private const int FILES_LIMIT = 1000;
 
     public function __construct(
         private WalkedAgentReader $agents,
@@ -131,6 +147,11 @@ final readonly class FolderGuard
     public function refusalOf(string $actorId, HookCall $call, ShellLine $line): Option
     {
         foreach ($this->reachOf($actorId, $call) as $reach) {
+            // Nothing of such a line is read, so where it goes cannot be told.
+            if ($line->outcome->isOneOf(LineOutcome::Invalid, LineOutcome::LimitExceeded)) {
+                return new Some(__('agents.prompts.write_command_out'));
+            }
+
             $walked = $this->walkedOutside($actorId, $line, $reach);
 
             if ($walked !== []) {
@@ -164,8 +185,12 @@ final readonly class FolderGuard
         }
 
         foreach ($this->reachOf($actorId, $call) as $reach) {
+            if (count($call->filePaths) > self::FILES_LIMIT) {
+                return new Some(__('agents.prompts.too_much_to_check'));
+            }
+
             $onlyReads = $call->toolType->is(ToolType::Read);
-            $walked = $isSearch ? $this->walkedBySearch($actorId, $call, $reach) : [];
+            $walked = $this->walkedFolders($isSearch, $actorId, $call, $reach);
 
             if ($walked !== []) {
                 return new Some($this->refusalFor($reach, $walked));
@@ -197,8 +222,24 @@ final readonly class FolderGuard
     {
         return __('agents.prompts.outside_own_folder', [
             'folder' => $reach->folder,
-            'paths' => implode(', ', $outside),
+            'paths' => implode(', ', array_map(self::shortened(...), array_slice($outside, 0, self::NAMED_LIMIT))),
         ]);
+    }
+
+    /**
+     * The path, a long one with its middle left out.
+     */
+    private static function shortened(string $path): string
+    {
+        $length = mb_strlen($path);
+
+        if ($length <= self::PATH_LENGTH_LIMIT) {
+            return $path;
+        }
+
+        $half = intdiv(self::PATH_LENGTH_LIMIT, 2);
+
+        return mb_substr($path, 0, $half).'…'.mb_substr($path, $length - $half + 1);
     }
 
     /**
@@ -312,6 +353,9 @@ final readonly class FolderGuard
     /**
      * The folders a command of the line would go through where that is not allowed.
      *
+     * @param  string  $actorId
+     * @param  ShellLine  $line
+     * @param  FolderReach  $reach
      * @return list<string>
      */
     private function walkedOutside(string $actorId, ShellLine $line, FolderReach $reach): array
@@ -324,6 +368,9 @@ final readonly class FolderGuard
     /**
      * The folder a search tool goes through where that is not allowed; empty for a search of one file.
      *
+     * @param  string  $actorId
+     * @param  HookCall  $call
+     * @param  FolderReach  $reach
      * @return list<string>
      */
     private function walkedBySearch(string $actorId, HookCall $call, FolderReach $reach): array
@@ -369,5 +416,23 @@ final readonly class FolderGuard
     private function isReadAllowedOutside(string $actorId, ShellLine $line, array $outside): bool
     {
         return $line->isReadOnly && $this->outsideReach->letsRead($actorId, $outside);
+    }
+
+    /**
+     * The folders a search walks.
+     *
+     * @param  bool  $isSearch
+     * @param  string  $actorId
+     * @param  HookCall  $call
+     * @param  FolderReach  $reach
+     * @return list<string>
+     */
+    private function walkedFolders(bool $isSearch, string $actorId, HookCall $call, FolderReach $reach): array
+    {
+        if (! $isSearch) {
+            return [];
+        }
+
+        return $this->walkedBySearch($actorId, $call, $reach);
     }
 }

@@ -16,7 +16,6 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\InboxMemberContract;
@@ -94,7 +93,11 @@ final readonly class ChatAgentReader implements ChatAgents
     {
         $actorIdsByAgent = $this->startedIn($inboxId);
 
-        return $format instanceof Ids ? array_keys($actorIdsByAgent) : array_values(array_unique($actorIdsByAgent));
+        if ($format instanceof Ids) {
+            return array_keys($actorIdsByAgent);
+        }
+
+        return array_values(array_unique($actorIdsByAgent));
     }
 
     /**
@@ -105,7 +108,7 @@ final readonly class ChatAgentReader implements ChatAgents
      */
     private function startedIn(string $inboxId): array
     {
-        $filters = AgentFilters::startedIn(InboxSubject::of($inboxId));
+        $filters = AgentFilters::startedInInbox($inboxId);
 
         return $this->page->remember(
             self::class.'.started.'.$inboxId,
@@ -162,6 +165,7 @@ final readonly class ChatAgentReader implements ChatAgents
         $userIds = $this->users->ids();
         $filters = InboxMemberFilters::oldestWithUsersForMembersOf($inboxId, $userIds);
         $homes = $this->inboxes->findMembers($filters);
+
         $roots = $homes->where('inboxId', $inboxId)
             ->map(static fn (InboxMemberContract $member): string => $member->actorId)
             ->values()

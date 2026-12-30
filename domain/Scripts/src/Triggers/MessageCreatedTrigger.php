@@ -41,11 +41,9 @@ final readonly class MessageCreatedTrigger implements ScriptTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        if ($this->origins->originsOf([$occurrence->writerId]) !== []) {
-            return None::create();
-        }
+        $isAutomatic = $this->origins->originsOf([$occurrence->writerId]) !== [];
 
-        if (! $this->inboxes->exists(InboxFilters::forActor($actor)->only($occurrence->inboxId))) {
+        if ($isAutomatic || ! $this->inboxes->exists(InboxFilters::forActor($actor)->only($occurrence->inboxId))) {
             return None::create();
         }
 

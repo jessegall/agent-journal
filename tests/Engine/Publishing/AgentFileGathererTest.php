@@ -52,6 +52,7 @@ final class AgentFileGathererTest extends EngineTestCase
     public function test_a_yielding_file_gives_way_to_another_of_the_same_destination_in_other_capitals(): void
     {
         $journal = $this->createStub(Journal::class);
+
         $journal->method('extensions')->willReturn(new ClassSelection([
             new JournalClass(PluginSkillFixtureSource::class, 'plugins'),
             new JournalClass(ProjectSkillFixtureSource::class, 'skills'),

@@ -28,12 +28,17 @@ export async function colorCode(root: HTMLElement): Promise<void> {
 /** A piece of a coloured line: its text, and the classes its colour hangs on, empty for a plain one. */
 export type CodePiece = { text: string; classes: string };
 
-/**
- * The lines of a file in coloured pieces, by the grammar of the ending of its name; plain ones without a grammar.
- */
-export async function coloredLines(code: string, fileName: string): Promise<CodePiece[][]> {
+/** The name of the grammar of a file: the ending of its name, empty for a name without one. */
+export function languageOfFile(fileName: string): string {
+    const name = fileName.slice(fileName.lastIndexOf("/") + 1);
+
+    return name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
+}
+
+/** The lines of code in coloured pieces, by the grammar of the language; plain ones without a grammar. */
+export async function coloredLines(code: string, language: string): Promise<CodePiece[][]> {
     const { codeGrammars } = await import("./codeGrammars");
-    const parser = codeGrammars[fileName.slice(fileName.lastIndexOf(".") + 1).toLowerCase()];
+    const parser = codeGrammars[language.toLowerCase()];
 
     if (parser === undefined) return plainLines(code);
 

@@ -124,15 +124,17 @@ final readonly class GroupedListResult
      */
     private function described(ListPageItemData $item, string $recordId): ListPageItemData
     {
+        $described = $item;
+
         foreach (array_intersect_key($this->ownerNames, [$recordId => true]) as $name) {
-            $item = $item->namingOwner($name);
+            $described = $described->namingOwner($name);
         }
 
         foreach (array_intersect_key($this->sharings, [$recordId => true]) as $words) {
-            $item = $item->withSharing($words);
+            $described = $described->withSharing($words);
         }
 
-        return $item;
+        return $described;
     }
 
     /**

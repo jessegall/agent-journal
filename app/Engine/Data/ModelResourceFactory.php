@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\Pipes\FillMethodValueDataPipe;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ final class ModelResourceFactory
     /**
      * The kinds of values a model gives as the resource holds them.
      */
-    private const array KNOWN_KINDS = [
+    private const array KNOWN_TYPES = [
         DataTypeKind::Default,
         DataTypeKind::Array,
         DataTypeKind::Enumerable,
@@ -40,9 +41,9 @@ final class ModelResourceFactory
     ];
 
     /**
-     * The properties of each resource class that can be made this way; false for one that cannot.
+     * The properties of each resource class that can be made this way; none for one that cannot.
      *
-     * @var array<class-string<JournalResource>, DataClass|false>
+     * @var array<class-string<JournalResource>, Option<DataClass>>
      */
     private static array $classes = [];
 
@@ -76,14 +77,19 @@ final class ModelResourceFactory
      */
     public static function make(string $class, Model $model): Option
     {
-        $dataClass = self::$classes[$class] ??= self::knownClassOf($class);
+        $known = self::$classes[$class] ??= self::knownClassOf($class);
 
-        if ($dataClass === false) {
+        if ($known->isEmpty()) {
             return new None();
         }
 
+        $dataClass = $known->get();
         $context = self::$contexts[$class] ??= CreationContextFactory::createFromConfig($class)->get();
-        $methods = self::$methods[$class.'@'.$model::class] ??= array_flip(FillMethodValueDataPipe::methodNames($dataClass, $model));
+
+        $methods = self::$methods[$class.'@'.$model::class] ??= array_flip(
+            FillMethodValueDataPipe::methodNames($dataClass, $model),
+        );
+
         $values = [];
 
         foreach ($dataClass->properties as $name => $property) {
@@ -117,8 +123,7 @@ final class ModelResourceFactory
         }
 
         if ($property->type->kind === DataTypeKind::DataArray) {
-            return is_array($value)
-                && array_all($value, static fn (mixed $item): bool => is_a($item, (string) $property->type->dataClass));
+            return is_array($value) && self::areAllA($value, (string) $property->type->dataClass);
         }
 
         return $property->type->acceptsValue($value);
@@ -133,8 +138,12 @@ final class ModelResourceFactory
      * @param  CreationContext<*>  $context
      * @return mixed
      */
-    private static function givenValueOf(DataProperty $property, Model $model, array $values, CreationContext $context): mixed
-    {
+    private static function givenValueOf(
+        DataProperty $property,
+        Model $model,
+        array $values,
+        CreationContext $context,
+    ): mixed {
         $injected = $property->attributes->first(InjectsPropertyValue::class);
 
         if ($injected instanceof InjectsPropertyValue) {
@@ -181,7 +190,7 @@ final class ModelResourceFactory
 
         $isRead = array_key_exists(self::columnOf($property), $model->getAttributes());
 
-        if ($property->type->isOptional && ! ($isRead && $property->type->acceptsType(Option::class))) {
+        if ($property->type->isOptional && (! $isRead || ! $property->type->acceptsType(Option::class))) {
             return Optional::create();
         }
 
@@ -203,21 +212,21 @@ final class ModelResourceFactory
     }
 
     /**
-     * What is known of the class when every property is one the model can fill as it is; false otherwise.
+     * What is known of the class when every property is one the model can fill as it is.
      *
      * @param  class-string<JournalResource>  $class
-     * @return DataClass|false
+     * @return Option<DataClass>
      */
-    private static function knownClassOf(string $class): DataClass|false
+    private static function knownClassOf(string $class): Option
     {
         $dataClass = Container::getInstance()->make(DataConfig::class)->getDataClass($class);
 
         // A class with a from… method of its own is made by that one.
         if ($dataClass->methods->isNotEmpty() || ! $dataClass->properties->every(self::isKnown(...))) {
-            return false;
+            return new None();
         }
 
-        return $dataClass;
+        return new Some($dataClass);
     }
 
     /**
@@ -233,9 +242,21 @@ final class ModelResourceFactory
 
         // The records of a relation become resources in a later step, unless they come as an Option.
         if ($property->attributes->has(InjectsPropertyValue::class)) {
-            return $takesOption || in_array($property->type->kind, self::KNOWN_KINDS, true);
+            return $takesOption || in_array($property->type->kind, self::KNOWN_TYPES, true);
         }
 
-        return $property->cast === null && in_array($property->type->kind, self::KNOWN_KINDS, true);
+        return $property->cast === null && in_array($property->type->kind, self::KNOWN_TYPES, true);
+    }
+
+    /**
+     * Whether each item is of the class.
+     *
+     * @param  array<array-key, mixed>  $items
+     * @param  string  $class
+     * @return bool
+     */
+    private static function areAllA(array $items, string $class): bool
+    {
+        return array_all($items, static fn (mixed $item): bool => is_a($item, $class));
     }
 }

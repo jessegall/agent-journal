@@ -16,6 +16,7 @@ mkdir -p "$JOURNAL_BUNDLE/lib/sign-ins" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
 cp "$root/resources/terminal-drivers/codex/codex-config.toml" "$config/journal.toml"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/domain/Terminals/resources/terminal/lib/session-folder.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/resources/terminal/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/resources/terminal-drivers/codex/lib/sign-ins/codex.sh" "$JOURNAL_BUNDLE/lib/sign-ins/"
 
@@ -65,7 +66,7 @@ if [ "$1" = app-server ]; then
 fi
 [ "$1" != login ] || exit "${SIGNED_OUT:-0}"
 prompt=$(cat)
-settings=$(sed -e '/^\[/,$d' -e '/^$/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
+settings=$(sed -e '/^\[/,$d' -e '/^$/d' -e '/^#/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
 printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"
 printf '{"type":"thread.started","thread_id":"thread-1"}\n'
 case "$prompt" in

@@ -24,7 +24,9 @@ import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<RecordParts & Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline" | "copySettings">>();
+const props = defineProps<
+    RecordParts & Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline" | "copySettings">
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -125,11 +127,12 @@ function showPresence(): void {
                         <template v-for="choice in sections.choices" :key="choice.key">
                             <ProjectChoice :choice="choice" />
                         </template>
-                        <ProjectCopySettings
-                            v-if="copySettings"
-                            :key="copySettings.save.href ?? copySettings.save.label"
-                            :settings="copySettings"
-                        />
+                        <template v-if="copySettings">
+                            <ProjectCopySettings
+                                :key="copySettings.save.href ?? copySettings.save.label"
+                                :settings="copySettings"
+                            />
+                        </template>
                         <ProjectMoments :title="sections.momentsTitle" :moments="sections.moments" />
                         <ProjectFacts :title="sections.factsTitle" :fields="sections.fields" />
                     </div>

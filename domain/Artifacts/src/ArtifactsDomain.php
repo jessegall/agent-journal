@@ -55,6 +55,10 @@ use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
 use Domain\Artifacts\Http\Pages\ArtifactVersionPage;
 use Domain\Artifacts\Http\Pages\ArtifactVersionsPage;
 use Domain\Artifacts\Http\Pages\DesignSystemNewPage;
+use Domain\Artifacts\Http\Pages\SystemComponentPage;
+use Domain\Artifacts\Http\Pages\SystemComponentsPage;
+use Domain\Artifacts\Http\Pages\SystemRulesPage;
+use Domain\Artifacts\Http\Pages\SystemStylesPage;
 use Domain\Artifacts\Http\Projects\ProjectDesignSystemPart;
 use Domain\Artifacts\Http\Settings\DesignSystemSettingsBlock;
 use Domain\Artifacts\Http\Support\ArtifactShareSection;
@@ -64,8 +68,10 @@ use Domain\Artifacts\Jobs\SweepArtifactLinks;
 use Domain\Artifacts\Listeners\EndLinksOfDepartedUser;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Mcp\Tools\IndexArtifactsTool;
+use Domain\Artifacts\Mcp\Tools\IndexDesignSystemsTool;
 use Domain\Artifacts\Mcp\Tools\PublishArtifactTool;
 use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
+use Domain\Artifacts\Mcp\Tools\SearchDesignSystemsTool;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactVersion;
@@ -91,12 +97,23 @@ use Override;
         DesignSystemNewPage::class,
         ArtifactShowPage::class,
         ArtifactVersionPage::class,
+        SystemStylesPage::class,
+        SystemComponentsPage::class,
+        SystemComponentPage::class,
+        SystemRulesPage::class,
         ArtifactSourcePage::class,
         ArtifactVersionsPage::class,
         ArtifactCommentsPage::class,
         ArtifactSharePage::class,
     ],
-    tools: [CreateArtifactTool::class, PublishArtifactTool::class, ReadArtifactTool::class, IndexArtifactsTool::class],
+    tools: [
+        CreateArtifactTool::class,
+        PublishArtifactTool::class,
+        ReadArtifactTool::class,
+        IndexArtifactsTool::class,
+        IndexDesignSystemsTool::class,
+        SearchDesignSystemsTool::class,
+    ],
     commands: [
         CreateArtifactCommand::class,
         RenameArtifactCommand::class,

@@ -14,6 +14,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
+use Carbon\CarbonImmutable;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -40,6 +41,7 @@ use Domain\Projects\Events\ProjectStorageVolumeFillAwaited;
 use Domain\Projects\Events\ProjectStorageVolumeRecorded;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
+use Domain\Projects\Models\Concerns\AssertsNoRunningWork;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Domain\Projects\Utils\FolderPath;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -106,6 +108,7 @@ use Override;
 #[Table('project_storage')]
 final class ProjectStorage extends ChildModel
 {
+    use AssertsNoRunningWork;
     use ProjectStorageRelationApi;
 
     /**
@@ -591,6 +594,23 @@ final class ProjectStorage extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * How it stands, in words, with when it was last checked once it is ready.
+     */
+    public function stateLine(): string
+    {
+        $label = $this->status->label();
+
+        $checked = $this->checked_at
+            ->filter(fn (): bool => $this->status->is(ProjectStorageStatus::Ready))
+            ->map(static fn (string $checkedAt): string => __('projects.page.places.checked', [
+                'state' => $label,
+                'time' => CarbonImmutable::parse($checkedAt)->ago(),
+            ]));
+
+        return $checked->getOrElse($label);
+    }
+
+    /**
      * The name of the storage's volume in the agents' Docker.
      */
     public function volumeName(Installation $installation): string
@@ -725,16 +745,6 @@ final class ProjectStorage extends ChildModel
 
         foreach ($locks->option() as $lock) {
             throw ProjectRefused::folderLockedBy($lock->holder_name);
-        }
-    }
-
-    /**
-     * Refuses while other work goes on in the storage.
-     */
-    public function assertNoWork(): void
-    {
-        if ($this->hasRunningOperations()) {
-            throw ProjectRefused::folderBusy();
         }
     }
 

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Models\PluginFinding;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -26,6 +27,7 @@ final class CheckCoverageData extends JournalData
      * @param  Option<string>  $revision  the build of the checker
      * @param  Option<string>  $reason  why the check gave no report at all
      * @param  list<CheckedLanguageData>  $languages  what it read of each language; empty for a check of only some files
+     * @param  Option<string>  $work  the checker's own line of how much it read and judged, and how much it remembered
      */
     public function __construct(
         public readonly array $checked,
@@ -38,6 +40,7 @@ final class CheckCoverageData extends JournalData
         public readonly Option $reason,
         #[DataCollectionOf(CheckedLanguageData::class)]
         public readonly array $languages,
+        public readonly Option $work = new None(),
     ) {}
 
     /**
@@ -94,6 +97,24 @@ final class CheckCoverageData extends JournalData
     }
 
     /**
+     * The same, with what the checker printed beside its report: its line of work, and why each rule stopped.
+     */
+    public function withPrinted(string $errors): self
+    {
+        $work = Option::fromValue(Str::match('/^\W*(read \d+ files .*?)\s*$/mu', $errors))->filter(filled(...));
+
+        $skipped = array_map(
+            static fn (SkippedRuleData $item): SkippedRuleData => $item->explainedBy($errors),
+            $this->skipped,
+        );
+
+        return clone ($this, [
+            'work' => $work,
+            'skipped' => $skipped,
+        ]);
+    }
+
+    /**
      * The same, which also left this out.
      */
     public function withSkipped(SkippedRuleData $skipped): self
@@ -138,7 +159,9 @@ final class CheckCoverageData extends JournalData
      */
     public function missedRuleCodes(): Collection
     {
-        return $this->missedRules()->flatMap(static fn (SkippedRuleData $skipped): array => [...$skipped->rule])->unique();
+        $rules = $this->missedRules()->flatMap(static fn (SkippedRuleData $skipped): array => [...$skipped->rule]);
+
+        return $rules->unique();
     }
 
     /**
@@ -172,7 +195,9 @@ final class CheckCoverageData extends JournalData
     {
         $checked = array_map(PluginFinding::folderOf(...), $this->files);
 
-        return $this->missedFiles()->flatten()->map(PluginFinding::folderOf(...))->unique()->diff($checked)->sort()->values();
+        $folders = $this->missedFiles()->flatten()->map(PluginFinding::folderOf(...));
+
+        return $folders->unique()->diff($checked)->sort()->values();
     }
 
     /**
@@ -208,5 +233,24 @@ final class CheckCoverageData extends JournalData
     private static function pathsOf(Collection $skipped): Collection
     {
         return $skipped->flatMap(static fn (SkippedRuleData $item): array => [...$item->file]);
+    }
+
+    /**
+     * What it read of each language, on one line; nothing when it named none.
+     *
+     * @return list<string>
+     */
+    public function languageLines(): array
+    {
+        $lines = array_map(
+            static fn (CheckedLanguageData $read): string => $read->line(),
+            $this->languages,
+        );
+
+        if ($lines === []) {
+            return [];
+        }
+
+        return [implode(' · ', $lines)];
     }
 }

@@ -66,7 +66,9 @@ final readonly class MisfitArgumentReader
 
         $missing = [];
 
-        foreach (array_diff($schema['required'] ?? [], array_keys($value)) as $name) {
+        $required = $schema['required'] ?? [];
+
+        foreach (array_diff($required, array_keys($value)) as $name) {
             $enum = self::schemaOfPart($schema, $name)['enum'] ?? [];
             $choices = implode(', ', $enum);
             $place = implode('.', [...$path, $name]);

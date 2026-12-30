@@ -4,7 +4,10 @@ import type { ProfileAccessData } from "@generated/types/profiles";
 
 const posts: { data: unknown }[] = [];
 
-vi.mock("@inertiajs/vue3", () => ({ router: { post: (_url: string, data: unknown) => posts.push({ data }) } }));
+vi.mock("@inertiajs/vue3", () => ({
+    router: { post: (_url: string, data: unknown) => posts.push({ data }) },
+    usePage: () => ({ props: {} }),
+}));
 
 const { mountInProfile } = await import("@domain/profiles/testing/profileHost");
 const { default: ProfileAccess } = await import("./ProfileAccess.vue");
@@ -20,6 +23,7 @@ function accessWith(onlyReads: boolean): ProfileAccessData {
         addresses: [],
         canOpenAddresses: false,
         onlyReads,
+        onlyCommits: false,
         canStartAgents: false,
         canStartNativeAgents: false,
     };

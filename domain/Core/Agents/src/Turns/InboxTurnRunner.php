@@ -26,13 +26,12 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
-use Domain\Core\Agents\Contracts\UserChats;
+use Domain\Core\Agents\Contracts\AssignmentWait;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Dto\OnServer;
-use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -72,7 +71,7 @@ final readonly class InboxTurnRunner
         private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
         private AssignmentReader $assignments,
-        private UserChats $userChats,
+        private AssignmentWait $waits,
         private AssignmentAnswer $answered,
         private OutsiderReader $outsiders,
         private ContextSizeReader $sizes,
@@ -201,7 +200,10 @@ final readonly class InboxTurnRunner
         $beganAt = CarbonImmutable::now();
 
         try {
-            $counted = $settings->countingFor($this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn));
+            $counted = $settings->countingFor(
+                $this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn),
+            );
+
             $reaching = $counted->reaching($this->gitServers->serversFor($actorId, $counted));
             $reply = $this->sessions->request($actor, $reaching, $prompt, $delivery);
         } catch (AgentGone) {
@@ -230,8 +232,7 @@ final readonly class InboxTurnRunner
 
         if ($this->assignments->activeWorkOf($inboxId, $actorId)->isDefined()) {
             $newestId = $this->answered->answeredBy($inboxId, $actorId);
-            // While it waits for a command its words answer nothing, unless a user reads along.
-            $isWaiting = $newestId->isEmpty() && $this->userChats->userIn($inboxId)->isEmpty();
+            $isWaiting = $this->waits->keepsWordsBack($inboxId, $actorId);
         }
 
         foreach ($reply as $whole) {
@@ -260,10 +261,10 @@ final readonly class InboxTurnRunner
 
             if ($isAfterAnswer) {
                 foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
-                    $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
+                    $answered = $awaitingId === $inboxId ? $newestId : new None();
 
                     foreach ($this->wordsFor($awaitingId, $reply) as $words) {
-                        $send = fn () => $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin);
+                        $send = $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin, ...);
 
                         HeldBackMessages::unlessHeldBack($send);
                     }
@@ -282,7 +283,7 @@ final readonly class InboxTurnRunner
                 $writtenAt = $this->texts->writtenAtOf($reply);
                 $copy = new Some(MessageCopy::placedAt($writtenAt));
 
-                $send = fn () => $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy);
+                $send = $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy, ...);
 
                 if (HeldBackMessages::unlessHeldBack($send)->isEmpty()) {
                     $this->texts->withdraw($reply->origin);
@@ -402,7 +403,7 @@ final readonly class InboxTurnRunner
             ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue(
                 $this->inboxes->findMessages($filters)->first(),
             ))
-            ->filter(static fn (MessageContract $message): bool => $message->isClosedByReactionOf($agent->actorId()))
+            ->filter(static fn (MessageContract $message): bool => $message->hasReactionOf($agent->actorId()))
             ->isDefined();
     }
 
@@ -501,8 +502,7 @@ final readonly class InboxTurnRunner
     private function assertMayRunTurn(Agent $agent, string $inboxId): void
     {
         $command = new StartAgentCommand(new OnServer(), ResumeAgentData::new($agent->id, $inboxId));
-        $start = fn (): StartedAgent => $this->commands->dispatch($command);
-        $started = $this->current->actingAs($agent->actorId(), $start);
+        $started = $this->current->actingAs($agent->actorId(), $this->commands->dispatch($command, ...));
 
         if (! $started->mayRunTurn) {
             throw AgentRefused::startChanged();

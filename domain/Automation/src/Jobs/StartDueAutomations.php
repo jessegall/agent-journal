@@ -24,7 +24,7 @@ final class StartDueAutomations implements BusMessage, ShouldQueue
     /**
      * The most automations one minute starts; the rest follow in the next.
      */
-    private const int MOST = 50;
+    private const int START_LIMIT = 50;
 
     /**
      * How long a run may wait for its work, in minutes, before the queue has given up on it and it is queued again.
@@ -38,7 +38,7 @@ final class StartDueAutomations implements BusMessage, ShouldQueue
     {
         $most = $pacer->most();
 
-        foreach (Automation::query()->due(now())->oldest('next_at')->limit(self::MOST)->get() as $automation) {
+        foreach (Automation::query()->due(now())->oldest('next_at')->limit(self::START_LIMIT)->get() as $automation) {
             $command = new RunAutomationCommand($automation->id, $automation->pickedTime($most));
 
             rescue(static fn () => $commands->dispatch($command));
@@ -46,7 +46,7 @@ final class StartDueAutomations implements BusMessage, ShouldQueue
 
         $lostSince = now()->subMinutes(self::LOST_AFTER_MINUTES);
 
-        foreach (AutomationRun::query()->waitingSince($lostSince)->oldest('id')->limit(self::MOST)->get() as $run) {
+        foreach (AutomationRun::query()->waitingSince($lostSince)->oldest('id')->limit(self::START_LIMIT)->get() as $run) {
             $jobs->dispatch(new PerformAutomationRun($run->id));
         }
     }

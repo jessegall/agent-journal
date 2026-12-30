@@ -23,12 +23,12 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
-use Laravel\Mcp\Server\ToolInvoker;
 use Laravel\Mcp\Support\ValidationMessages;
 use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs the tool a call names, after its question when it asks first, and refuses an argument the tool's schema does not
@@ -51,6 +51,8 @@ final class CallJournalTool extends CallTool
         private readonly KeptCallCache $calls,
         private readonly StackRefusalReader $stack,
         private readonly MissingToolReader $missing,
+        private readonly ToolFailureResponder $failures,
+        private readonly ConfirmTool $confirm,
     ) {}
 
     /**
@@ -104,6 +106,28 @@ final class CallJournalTool extends CallTool
 
         $this->refusals->begin((array) $request->get('_meta', []));
 
+        try {
+            return $this->answerOf($tool, $request, $context, $arguments);
+        } catch (Throwable $failure) {
+            return $this->errorOf($request, $tool, $this->failures->responseTo($tool, $failure));
+        }
+    }
+
+    /**
+     * What the call answers once its arguments fit: the question of the tool, or what the tool gives.
+     *
+     * @param  Tool  $tool
+     * @param  JsonRpcRequest  $request
+     * @param  ServerContext  $context
+     * @param  array<string, mixed>  $arguments
+     * @return Generator|JsonRpcResponse
+     */
+    private function answerOf(
+        Tool $tool,
+        JsonRpcRequest $request,
+        ServerContext $context,
+        array $arguments,
+    ): Generator|JsonRpcResponse {
         if ($tool instanceof ConfirmTool) {
             return $this->confirmedResponseOf($tool, $request, $context);
         }
@@ -170,7 +194,7 @@ final class CallJournalTool extends CallTool
             return $response;
         }
 
-        return $this->refusalOf($request, Container::getInstance()->make(ConfirmTool::class), __('core.mcp.confirmation.gone'));
+        return $this->refusalOf($request, $this->confirm, __('core.mcp.confirmation.gone'));
     }
 
     /**
@@ -189,7 +213,7 @@ final class CallJournalTool extends CallTool
         $startedAt = CarbonImmutable::now();
 
         try {
-            $answer = new ToolInvoker()->invoke($tool, $request);
+            $answer = new JournalToolInvoker($tool, $this->failures)->invoke($tool, $request);
 
             if (! $answer instanceof JsonRpcResponse) {
                 return $answer;
@@ -324,10 +348,16 @@ final class CallJournalTool extends CallTool
     {
         $this->refusals->report($tool, $reason);
 
-        $content = Response::error($reason)->content()->toTool($tool);
+        return $this->errorOf($request, $tool, Response::error($reason));
+    }
 
+    /**
+     * The result that gives an error answer of the tool.
+     */
+    private function errorOf(JsonRpcRequest $request, Tool $tool, Response $response): JsonRpcResponse
+    {
         return JsonRpcResponse::result($request->id, [
-            'content' => [$content],
+            'content' => [$response->content()->toTool($tool)],
             'isError' => true,
         ]);
     }

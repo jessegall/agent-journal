@@ -131,7 +131,9 @@ final class ScriptStoreValue extends RootModel
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new ScriptStoreValueDeleted($this->id, $this->script_id, $this->actor_id, $this->sharedStoreName()));
+        $this->raise(
+            new ScriptStoreValueDeleted($this->id, $this->script_id, $this->actor_id, $this->sharedStoreName()),
+        );
 
         return $deleted;
     }

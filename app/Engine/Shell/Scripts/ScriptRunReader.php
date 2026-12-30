@@ -28,11 +28,6 @@ final readonly class ScriptRunReader
     private const array TEXT_WRITERS = ['cat', 'echo', 'printf'];
 
     /**
-     * The redirects that put the output of a command in a file.
-     */
-    private const array WRITING_REDIRECTS = [RedirectType::Output, RedirectType::Append, RedirectType::Clobber];
-
-    /**
      * How many lines deep a shell that runs a shell is followed.
      */
     private const int DEPTH_LIMIT = 32;
@@ -255,7 +250,7 @@ final readonly class ScriptRunReader
         }
 
         foreach ($segment->redirects as $redirect) {
-            if (! in_array($redirect->type, self::WRITING_REDIRECTS, true)) {
+            if (! $redirect->type->writesFile()) {
                 continue;
             }
 

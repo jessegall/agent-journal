@@ -28,7 +28,7 @@ final readonly class RecordMachineGoneHandler extends CommandHandler
     {
         foreach ($machine as $known) {
             if ($known->process_key_digest->isDefined()) {
-                $gone = new MachineGoneData($command->at);
+                $gone = MachineGoneData::from(['at' => $command->at]);
 
                 $known->lost($gone);
 

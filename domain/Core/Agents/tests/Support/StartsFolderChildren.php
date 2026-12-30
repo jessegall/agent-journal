@@ -27,6 +27,7 @@ trait StartsFolderChildren
     /**
      * A child agent on the user's machine whose brief names a folder, with the id of its run.
      *
+     * @param  string  $folder
      * @return array{AgentResource, string}
      */
     private function childWithRun(string $folder = self::FOLDER): array

@@ -156,6 +156,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  PageReader<mixed>  $reader
      * @param  Option<int>  $pauseMilliseconds
+     * @return LiveProp
      */
     public static function liveReadOfReader(PageReader $reader, Option $pauseMilliseconds = new None()): LiveProp
     {
@@ -179,7 +180,7 @@ final readonly class DataResolver implements InjectsPropertyValue
         Closure $events,
         Option $pauseMilliseconds = new None(),
     ): LiveProp {
-        $value = static fn (): mixed => Option::plainValueOf($read());
+        $value = self::plainReadOf($read, ...);
 
         return new LateLiveValue($value, $events, self::viewerChannel(), $pauseMilliseconds);
     }
@@ -194,7 +195,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function optionalReadWithLateEvents(Closure $read, Closure $events): LateOptionalValue
     {
-        $value = static fn (): mixed => Option::plainValueOf($read());
+        $value = self::plainReadOf($read, ...);
 
         return new LateOptionalValue($value, $events, self::viewerChannel());
     }
@@ -262,7 +263,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             return self::liveReadOf($read, $this->reloadSignals, $this->reloadPauseMilliseconds);
         }
 
-        $events = fn (): array => array_map(self::broadcastNameAt(?, $resolver->place()), $this->reloadSignals);
+        $events = $this->placedEventsOf($resolver, ...);
 
         return self::liveReadWithLateEvents($read, $events, $this->reloadPauseMilliseconds);
     }
@@ -288,6 +289,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     private function lateEvents(): array
     {
         $resolver = $this->resolverObject();
+
         $signals = $resolver instanceof SignalledResolver || $resolver instanceof PageReader
             ? $resolver->reloadSignals()
             : $this->reloadSignals;
@@ -299,6 +301,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * The broadcast name for an event group or an exact broadcast.
      *
      * @param  class-string|array{broadcastName: string}  $signal
+     * @return string
      */
     private static function signalName(string|array $signal): string
     {
@@ -405,7 +408,11 @@ final readonly class DataResolver implements InjectsPropertyValue
     {
         $resolver = $this->resolverObject();
 
-        return $resolver instanceof PageReader ? $resolver->read() : $resolver->resolve();
+        if ($resolver instanceof PageReader) {
+            return $resolver->read();
+        }
+
+        return $resolver->resolve();
     }
 
     /**
@@ -438,5 +445,24 @@ final readonly class DataResolver implements InjectsPropertyValue
         }
 
         return new None();
+    }
+
+    /**
+     * What the closure reads, with an Option as its plain value.
+     */
+    private static function plainReadOf(Closure $read): mixed
+    {
+        return Option::plainValueOf($read());
+    }
+
+    /**
+     * The names of the events of the reload signals in the place of the resolver.
+     *
+     * @param  PlacedResolver  $resolver
+     * @return list<string>
+     */
+    private function placedEventsOf(PlacedResolver $resolver): array
+    {
+        return array_map(self::broadcastNameAt(?, $resolver->place()), $this->reloadSignals);
     }
 }

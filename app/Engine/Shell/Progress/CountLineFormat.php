@@ -17,7 +17,7 @@ final readonly class CountLineFormat implements ProgressFormat
     /**
      * The fewest steps a count says something about.
      */
-    private const int FEWEST_STEPS = 3;
+    private const int STEP_MINIMUM = 3;
 
     /**
      * {@inheritDoc}
@@ -34,7 +34,7 @@ final readonly class CountLineFormat implements ProgressFormat
 
             [$count, $total] = [(int) $found[1], (int) $found[2]];
 
-            if ($total >= self::FEWEST_STEPS && $count <= $total) {
+            if ($total >= self::STEP_MINIMUM && $count <= $total) {
                 $percentages[] = intdiv($count * 100, $total);
             }
         }

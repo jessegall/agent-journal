@@ -85,6 +85,7 @@ final class DocumentShowPageTest extends EngineTestCase
         $receiver = $this->newActor();
 
         $this->travel(1)->hours();
+
         $this->dispatch(
             new UpdateDocumentCommand(
                 $document->id,

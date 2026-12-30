@@ -21,8 +21,8 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Which messages start an agent's reply, including responses to an answer the agent requested. Someone of another journal
@@ -186,8 +186,12 @@ final readonly class ReplyTriggerResolver
      * @param  bool  $canIncludeReplies
      * @return list<MessageHeader>
      */
-    private function wantedOf(Collection $messages, Actor $reader, array $origins, bool $canIncludeReplies = true): array
-    {
+    private function wantedOf(
+        Collection $messages,
+        Actor $reader,
+        array $origins,
+        bool $canIncludeReplies = true,
+    ): array {
         $writerIds = self::writerIdsOf($messages);
 
         if ($writerIds === [JournalActor::ID] || $writerIds === []) {

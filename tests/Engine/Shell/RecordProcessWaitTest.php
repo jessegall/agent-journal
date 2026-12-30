@@ -32,7 +32,9 @@ final class RecordProcessWaitTest extends EngineTestCase
     public function test_the_time_it_waited_elsewhere_does_not_count_however_often_it_waits(): void
     {
         $this->freezeSecond();
+
         $processId = $this->startedProcess();
+
         $this->travel(10)->seconds();
         $this->recordEvents();
 
@@ -65,7 +67,9 @@ final class RecordProcessWaitTest extends EngineTestCase
     public function test_one_that_ends_while_it_waits_counts_only_its_work(): void
     {
         $this->freezeSecond();
+
         $processId = $this->startedProcess();
+
         $this->travel(10)->seconds();
         $this->wait($processId, true);
         $this->travel(1)->minutes();
@@ -79,7 +83,9 @@ final class RecordProcessWaitTest extends EngineTestCase
     public function test_one_that_waits_is_asked_about_only_once_an_hour(): void
     {
         $this->freezeSecond();
+
         $id = $this->startedProcess(isExternal: false);
+
         $this->wait($id, true);
 
         $this->travel(40)->minutes();
@@ -93,6 +99,9 @@ final class RecordProcessWaitTest extends EngineTestCase
         $this->assertTrue($this->processOf($id)->review()->isRequested());
     }
 
+    /**
+     * @return void
+     */
     private function supervise(): void
     {
         $this->app->call([$this->app->make(ProcessSupervisor::class), '__invoke']);
@@ -104,7 +113,9 @@ final class RecordProcessWaitTest extends EngineTestCase
     private function startedProcess(bool $isExternal = true): string
     {
         Queue::fake([DeliverNotice::class]);
+
         $this->actingOwner();
+
         $data = CreateBackgroundProcessData::new('tests elsewhere', 'make', isExternal: $isExternal);
         $segmentId = $this->startInBackground($this->agentActor(), 'chat', $data);
         $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, microtime(true));
@@ -114,11 +125,20 @@ final class RecordProcessWaitTest extends EngineTestCase
         return $segmentId;
     }
 
+    /**
+     * @param  string  $id
+     * @param  bool  $isWaiting
+     * @return void
+     */
     private function wait(string $id, bool $isWaiting): void
     {
         $this->dispatch(new RecordProcessWaitCommand($id, $isWaiting));
     }
 
+    /**
+     * @param  string  $id
+     * @return Process
+     */
     private function processOf(string $id): Process
     {
         return Process::query()->findOrFail($id);
@@ -127,6 +147,7 @@ final class RecordProcessWaitTest extends EngineTestCase
     /**
      * How far the process is, and how long it counts as having run.
      *
+     * @param  string  $id
      * @return array{ProcessStage, int}
      */
     private function stageAndElapsedOf(string $id): array

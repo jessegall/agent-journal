@@ -16,9 +16,10 @@ use App\Engine\Drivers\Accounts\AccountChooser;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -36,7 +37,6 @@ use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Generator;
@@ -106,6 +106,11 @@ final readonly class StartChatHandler extends CommandHandler
      * The account the new agent runs on: the first with usage left among the drivers of the choice, taking that of the
      * agent that starts the chat before the newest the user may use. No container can use an account that is signed in
      * on the user's own machine.
+     *
+     * @param  AgentChoice  $choice
+     * @param  AccountContract  $account
+     * @param  Collection<string, covariant AccountContract>  $allowed  what the user may use, the newest first
+     * @return AccountContract
      */
     private function accountFor(AgentChoice $choice, AccountContract $account, Collection $allowed): AccountContract
     {
@@ -153,8 +158,13 @@ final readonly class StartChatHandler extends CommandHandler
      * @param  string  $inboxId
      * @return CreateChatCommand
      */
-    private function createCommandOf(AgentContract $agent, AccountContract $account, Actor $user, StartChatData $data, string $inboxId): CreateChatCommand
-    {
+    private function createCommandOf(
+        AgentContract $agent,
+        AccountContract $account,
+        Actor $user,
+        StartChatData $data,
+        string $inboxId,
+    ): CreateChatCommand {
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
         $choices = NewAgentChoices::chosenProfile(Option::given($data->profile));
@@ -206,6 +216,7 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $users = new UserActorType()->among($memberIds);
+
         $allowed = array_filter($users, static fn (string $id): bool => $account->isForEveryone
             || $account->ownerActorId === $id || in_array($id, $account->userIds, true));
 

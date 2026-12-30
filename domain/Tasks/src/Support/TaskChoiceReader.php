@@ -32,7 +32,7 @@ final readonly class TaskChoiceReader
     /**
      * The most agents a searched choice offers at once.
      */
-    private const int HOLDERS_AT_ONCE = 20;
+    private const int HOLDER_LIMIT = 20;
 
     public function __construct(
         private CurrentActor $current,
@@ -60,8 +60,8 @@ final readonly class TaskChoiceReader
      */
     public function firstHolders(Option $words = new None(), Option $chosen = new None()): HolderChoices
     {
-        $found = $this->receivers->newest(self::HOLDERS_AT_ONCE + 1, $words);
-        $shown = array_slice($found, 0, self::HOLDERS_AT_ONCE);
+        $found = $this->receivers->newest(self::HOLDER_LIMIT + 1, $words);
+        $shown = array_slice($found, 0, self::HOLDER_LIMIT);
         $options = [...$this->peopleNamed($words), ...array_map(self::optionOf(...), $shown)];
         $offered = array_column($options, 'value');
         $missing = $chosen->filterNot(static fn (string $id): bool => in_array($id, $offered, true));
@@ -70,7 +70,7 @@ final readonly class TaskChoiceReader
             array_push($options, ...array_map(self::optionOf(...), $this->receivers->among([$actorId])));
         }
 
-        return new HolderChoices($options, $words->isDefined() || count($found) > self::HOLDERS_AT_ONCE);
+        return new HolderChoices($options, $words->isDefined() || count($found) > self::HOLDER_LIMIT);
     }
 
     /**

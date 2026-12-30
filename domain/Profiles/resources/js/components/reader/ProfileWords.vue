@@ -144,12 +144,7 @@ defineExpose({
     <template v-else>
         <div class="flex flex-col gap-1" data-profile-words>
             <template v-if="parts.includes('name')">
-                <ProfileQuietText
-                    name="name"
-                    :value="name"
-                    :label="word('profile_top.name')"
-                    is-title
-                />
+                <ProfileQuietText name="name" :value="name" :label="word('profile_top.name')" is-title />
             </template>
             <template v-if="parts.includes('description')">
                 <ProfileQuietText

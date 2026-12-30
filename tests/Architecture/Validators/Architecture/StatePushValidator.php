@@ -13,6 +13,7 @@ use PhpParser\Node\Name;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -31,20 +32,26 @@ final readonly class StatePushValidator extends CodeValidator
     /**
      * The folders of the states and of the engine that keeps their stacks.
      */
-    private const string STATE_FOLDERS = '~^(?:app/Engine/States/|(?:domain/(?:Core/)?[^/]+/src|tests/Fixtures/.+)/States/)~';
+    private const string STATE_FOLDERS = '~^(?:app/Engine/States/|(?:domain/(?:Core/)?[^/]+/src|tests/Fixtures/.+)/States/|src/States/)~';
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
-        return 'state-pushes:2';
+        return 'state-pushes:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $path = substr($file->path, strlen(base_path()) + 1);
+        $path = DomainFileReader::pathInOwner($file->path);
 
         if (self::regexMatch(self::STATE_FOLDERS, $path) === 1) {
             return [];
@@ -78,6 +85,9 @@ final readonly class StatePushValidator extends CodeValidator
             && $call->name instanceof Identifier && in_array($call->name->name, self::PUSHES, true);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -86,6 +96,9 @@ final readonly class StatePushValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

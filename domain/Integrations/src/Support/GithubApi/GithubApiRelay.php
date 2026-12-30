@@ -13,12 +13,12 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Support\GithubResponseStream;
 use GuzzleHttp\Psr7\Utils;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends a request of the GitHub command line on to GitHub with the login of a connected account, and gives back GitHub's
@@ -144,9 +144,25 @@ final readonly class GithubApiRelay
 
         // The API sends the old name of a repository on to its new address, which needs the login again.
         if (parse_url($address, PHP_URL_HOST) === RelayGithubApiRequest::API_HOST) {
-            return $client->get($address);
+            return self::repositoryAtNewName($client, $address);
         }
 
+        return $this->fileAt($address);
+    }
+
+    /**
+     * What the API gives at the new address of a repository, asked with the login.
+     */
+    private static function repositoryAtNewName(PendingRequest $client, string $address): Response
+    {
+        return $client->get($address);
+    }
+
+    /**
+     * The file the address holds, read without the login.
+     */
+    private function fileAt(string $address): Response
+    {
         return $this->http
             ->toPublicUrl($address, new ResponseSizeLimit(self::FILE_LIMIT), GithubResponseStream::SECONDS_LIMIT)
             ->get($address);

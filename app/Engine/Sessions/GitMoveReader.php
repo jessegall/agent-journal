@@ -102,7 +102,7 @@ final readonly class GitMoveReader
             'rebase' => new Some(GitMoveType::Rebase),
             'pull' => new Some(GitMoveType::Pull),
             'cherry-pick' => new Some(GitMoveType::CherryPick),
-            'stash' => in_array($after, self::STASH_LOOKS, true) ? new None() : new Some(GitMoveType::Stash),
+            'stash' => self::stashMove($after),
             default => new None(),
         };
     }
@@ -116,5 +116,20 @@ final readonly class GitMoveReader
             $segment->does->actions,
             static fn (Action $action): bool => in_array($action, [Action::Write, Action::Edit, Action::Delete], true),
         );
+    }
+
+    /**
+     * The move of a stash that changes something.
+     *
+     * @param  string  $after
+     * @return Option<GitMoveType>
+     */
+    private static function stashMove(string $after): Option
+    {
+        if (in_array($after, self::STASH_LOOKS, true)) {
+            return new None();
+        }
+
+        return new Some(GitMoveType::Stash);
     }
 }

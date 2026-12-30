@@ -9,6 +9,7 @@ use App\Engine\Data\Contracts\StagedData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Reflection\ReflectedProperty;
 
 /**
  * A command on its way through the bus's middleware: the command, its handler, and what the middleware fills in: the
@@ -56,5 +57,33 @@ final readonly class CommandCall
     public function withArguments(array $arguments): self
     {
         return clone ($this, ['arguments' => $arguments]);
+    }
+
+    /**
+     * The command, else the first of its public properties or of what was staged, that is of the class.
+     *
+     * @param  class-string  $class
+     * @param  list<ReflectedProperty>  $properties
+     * @return Option<object>
+     */
+    public function firstOfClass(string $class, array $properties): Option
+    {
+        $candidates = [$this->command];
+
+        foreach ($properties as $property) {
+            $candidates[] = $property->readFrom($this->command);
+        }
+
+        $candidates = [...$candidates, ...$this->staged];
+
+        return Option::fromValue(array_find($candidates, self::isA(?, $class)));
+    }
+
+    /**
+     * Whether the candidate is an object of the class.
+     */
+    private static function isA(mixed $candidate, string $class): bool
+    {
+        return $candidate instanceof $class;
     }
 }

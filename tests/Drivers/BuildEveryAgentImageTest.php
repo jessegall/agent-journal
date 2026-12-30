@@ -10,7 +10,9 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Models\DriverImage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RunsWhileDockerIsAway;
@@ -36,6 +38,36 @@ final class BuildEveryAgentImageTest extends EngineTestCase
 
     }
 
+    public function test_a_start_with_the_images_there_writes_and_builds_nothing_and_builds_one_that_went(): void
+    {
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
+        $this->app->call($this->app->make(BuildEveryAgentImage::class)->handle(...));
+
+        $built = count($docker->builtImages);
+        $writes = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$writes): void {
+            if (preg_match('/^(insert|update|delete)/i', $query->sql) === 1) {
+                $writes[] = $query->sql;
+            }
+        });
+
+        $this->app->call($this->app->make(BuildEveryAgentImage::class)->handle(...));
+
+        $this->assertSame([], $writes);
+        $this->assertCount($built, $docker->builtImages);
+
+        $docker->heldImages = [];
+
+        $this->app->call($this->app->make(BuildEveryAgentImage::class)->handle(...));
+
+        $this->assertCount($built * 2, $docker->builtImages);
+    }
+
     public function test_the_job_waits_while_nothing_answers_at_docker_and_then_builds(): void
     {
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
@@ -44,6 +76,7 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->app->make(Dispatcher::class)->dispatchNow($waiting);
 
         $this->assertCount(count($this->app->make(AccountProviderRegistry::class)->all()), $docker->builtImages);

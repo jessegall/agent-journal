@@ -27,8 +27,8 @@ final readonly class RememberPageQueries
             return $next($request);
         }
 
-        $make = static fn (): Response => $next($request);
+        $make = $next($request, ...);
 
-        return $this->queries->during(fn (): Response => $this->page->during($make));
+        return $this->queries->during($this->page->during($make, ...));
     }
 }

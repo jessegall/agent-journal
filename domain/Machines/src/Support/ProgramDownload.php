@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Domain\Machines\Support;
 
 use App\Engine\Http\ResponseSizeLimit;
+use Domain\Machines\Exceptions\ProgramReleaseInvalid;
+use Domain\Machines\MachinesDomain;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineProgram;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
-use UnexpectedValueException;
 
 /**
  * Downloads the exact GitHub release and the public TUF chain used to verify it.
@@ -42,11 +43,11 @@ final readonly class ProgramDownload
      */
     public function version(): string
     {
-        $release = $this->files->json(resource_path('machines/program.json'));
+        $release = $this->files->json(resource_path(MachinesDomain::RESOURCES.'/program.json'));
         $version = $release['version'] ?? null;
 
         if (! is_string($version) || ! preg_match('/\A(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\z/', $version)) {
-            throw new UnexpectedValueException('The shipped machine program version is invalid.');
+            throw ProgramReleaseInvalid::shippedVersion();
         }
 
         return $version;
@@ -123,7 +124,7 @@ final readonly class ProgramDownload
         $hash = $list['trusted_root.json']['hashes']['sha256'] ?? null;
 
         if (! is_string($hash) || strlen($hash) !== 64 || ! ctype_xdigit($hash)) {
-            throw new UnexpectedValueException('The top-level Sigstore metadata did not name the trusted root.');
+            throw ProgramReleaseInvalid::rootNotNamed();
         }
 
         $name = "{$hash}.trusted_root.json";
@@ -136,10 +137,10 @@ final readonly class ProgramDownload
      */
     private function get(string $url, int $limit): Response
     {
-        $limit = new ResponseSizeLimit($limit);
+        $bound = new ResponseSizeLimit($limit);
 
         return $this->http->connectTimeout(5)->timeout(45)->withOptions([
-            'progress' => $limit,
+            'progress' => $bound,
             'allow_redirects' => [
                 'max' => 3,
                 'protocols' => ['https'],
@@ -163,7 +164,7 @@ final readonly class ProgramDownload
     private function metadataVersion(mixed $value): int
     {
         if (! is_int($value) || $value < 1 || $value >= PHP_INT_MAX - 32) {
-            throw new UnexpectedValueException('The Sigstore metadata version is invalid.');
+            throw ProgramReleaseInvalid::metadataVersion();
         }
 
         return $value;

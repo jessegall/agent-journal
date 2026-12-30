@@ -82,7 +82,7 @@ describe("ChatFileEditList", () => {
         expect(view.get("[data-chat-file-edit-removed]").text()).toBe("−4");
         expect(view.get("[data-chat-file-edit-path]").text()).toBe("/app/notes.md");
         expect(view.get("[data-chat-file-edit-time]").text()).toBe("2 min ago");
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(0);
         expect(reload).not.toHaveBeenCalled();
 
         const toggle = view.get("[data-chat-edited-file] [aria-expanded]");
@@ -93,14 +93,14 @@ describe("ChatFileEditList", () => {
                 data: { fileEdits: "c1" },
             }),
         );
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(8);
 
         await view.setProps({ openByDefault: true });
         await view.setProps({ openByDefault: false });
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(8);
 
         await toggle.trigger("click");
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(0);
         view.unmount();
     });
 
@@ -114,15 +114,15 @@ describe("ChatFileEditList", () => {
         expect(reload).toHaveBeenCalledTimes(1);
         expect(reload.mock.lastCall?.[0].data).toEqual({ fileEdits: "c1,c2" });
         expect(view.findAll('[role="status"]')).toHaveLength(2);
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(0);
         deliver(reload.mock.lastCall?.[0], [file, second]);
         await flushPromises();
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(16);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(16);
 
         const updated = { ...file, editKey: "c3" };
         await view.setProps({ files: [updated, second] });
         expect(reload.mock.lastCall?.[0].data).toEqual({ fileEdits: "c3" });
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(16);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(16);
         deliver(reload.mock.lastCall?.[0], [updated]);
         await flushPromises();
         expect(view.get("[data-chat-edited-file] [aria-expanded]").attributes("aria-expanded")).toBe("true");
@@ -156,7 +156,7 @@ describe("ChatFileEditList", () => {
         await flushPromises();
         expect(reload).toHaveBeenCalledTimes(2);
         expect(reopened.get("[aria-expanded]").attributes("aria-expanded")).toBe("true");
-        expect(reopened.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(reopened.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(8);
         reopened.unmount();
     });
 
@@ -211,11 +211,11 @@ describe("ChatFileEditList", () => {
         host!.choose(showChanges, { choose: () => undefined });
         await flushPromises();
 
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(8);
 
         await view.get("[data-chat-edited-file] [aria-expanded]").trigger("click");
 
-        expect(view.findAll("[data-chat-diff-row]")).toHaveLength(0);
+        expect(view.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(0);
         view.unmount();
     });
 });

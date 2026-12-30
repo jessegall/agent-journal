@@ -34,7 +34,9 @@ export function useStartedAgentSteps(items: () => PanelItemData[]): ComputedRef<
         const item = items().find(({ key }) => key === step.agentId);
         const before = stepsOf.get(step.agentId);
 
-        if (item?.iconStatus !== "working" || (before !== undefined && step.step <= before.newest.step)) return;
+        const isOld = before !== undefined && step.step <= before.newest.step;
+
+        if (item?.iconStatus !== "working" || isOld) return;
 
         const queue = before?.queue ?? makeActivityQueue();
 

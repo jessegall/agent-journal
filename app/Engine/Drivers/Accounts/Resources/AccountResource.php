@@ -11,7 +11,9 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -60,4 +62,21 @@ final class AccountResource extends JournalResource implements AccountContract
         public readonly array $userIds,
         public readonly bool $isLocal,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function freeAt(): CarbonImmutable
+    {
+        $latest = CarbonImmutable::now();
+
+        foreach ($this->usageLimits as $limit) {
+            if ($limit->isUsedUp()) {
+                $latest = $latest->max($limit->resetsAt);
+            }
+        }
+
+        return $latest;
+    }
 }

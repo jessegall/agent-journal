@@ -46,8 +46,8 @@ final class ReviewAccountData extends JournalData
             'label' => $account->label,
             'models' => $provider->models()->all(),
             'efforts' => $provider->models()->efforts(),
-            'model' => $provider->models()->everyday()->key(),
-            'effort' => $provider->models()->defaultEffort()->key(),
+            'model' => $provider->models()->everydayKey(),
+            'effort' => $provider->models()->defaultEffortKey(),
         ]);
     }
 }

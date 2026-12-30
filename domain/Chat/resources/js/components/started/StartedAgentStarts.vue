@@ -41,6 +41,8 @@ const newIds = useNewStartedAgents(
 
 // ----------[ Computed ]----------
 
+const onlyState = computed(() => only.value?.state ?? null);
+
 const starts = computed(() =>
     props.entries.flatMap((entry) => {
         const { message } = entry;
@@ -94,21 +96,21 @@ function waitOf(place: number): Record<string, string> {
             class="started-agent-frame started-agent-badge group/start flex w-full max-w-120 items-center gap-1.5 overflow-hidden rounded-[14px] border bg-bg py-2.5 pr-2.5 pl-1.5 @min-[520px]:gap-2 @min-[520px]:pr-3.5 @min-[520px]:pl-2"
             :style="frameInk"
             :aria-label="only.spoken"
-            :data-status="only.state?.status"
-            :data-context-menu="only.state?.menu.mark"
+            :data-status="onlyState?.status"
+            :data-context-menu="onlyState?.menu.mark"
             :data-new="isFrameNew || undefined"
             data-started-agent-start
         >
             <StartedAgentCube
                 class="-my-1 w-24 flex-none @min-[520px]:w-31"
                 :mark="only.mark"
-                :status="only.state?.status ?? null"
+                :status="onlyState?.status ?? null"
                 :is-new="isFrameNew"
             />
             <StartedAgentStartWords
                 data-start-words
                 :entry="only.entry"
-                :state="only.state"
+                :state="onlyState"
                 :job="only.job"
                 :time="only.time"
             />

@@ -6,11 +6,11 @@ import CodePreview from "./CodePreview.vue";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CodePreview", () => {
-    it("numbers every line of the code", () => {
+    it("numbers every line of the code beside its text", () => {
         const view = mount(CodePreview, { props: { text: "first\nsecond\nthird", language: null } });
 
-        expect(view.get("[data-code-numbers]").text()).toBe("1\n2\n3");
-        expect(view.get("[data-code-numbers]").attributes("aria-hidden")).toBe("true");
+        expect(view.findAll("[data-code-line]").map((line) => line.attributes("data-number"))).toEqual(["1", "2", "3"]);
+        expect(view.get("code").element.textContent).toBe("first\nsecond\nthird");
     });
 
     it("copies the whole code, its lines kept", async () => {

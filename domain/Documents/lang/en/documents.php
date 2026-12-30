@@ -81,6 +81,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Documents',
+    'navigation.words' => 'reports, texts, designs',
 
     // ----------[ Reader History ]----------
 

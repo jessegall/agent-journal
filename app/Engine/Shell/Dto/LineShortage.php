@@ -24,4 +24,12 @@ final class LineShortage extends JournalDto
         public readonly int $freeBytes = 0,
         public readonly int $startingBytes = 0,
     ) {}
+
+    /**
+     * Whether what the line waits for is the processor.
+     */
+    public function isForProcessor(): bool
+    {
+        return $this->cause->is(LineShortageCause::Processor);
+    }
 }

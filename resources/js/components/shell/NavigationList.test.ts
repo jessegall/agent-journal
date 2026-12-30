@@ -29,6 +29,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: NavigationList } = await import("./NavigationList.vue");
+const { useShellOverlays } = await import("@/composables/useShellOverlays");
 
 function item(key: string, label: string): NavigationItemData {
     return {
@@ -61,6 +62,22 @@ function withBoxes(): void {
 }
 
 describe("the pages of the sidebar", () => {
+    it("has the Spotlight below the pages at the bottom, with its keys, which opens it", async () => {
+        page.props.navigation.items = [{ ...item("help", "Help"), isAtBottom: true }];
+
+        const view = mount(NavigationList, { props: { isMini: false } });
+        const spotlight = view.get("[data-spotlight-row]");
+
+        expect(spotlight.text()).toContain("Spotlight");
+        expect(spotlight.get("kbd").text()).toBe("Ctrl K");
+        expect(view.text().indexOf("Help")).toBeLessThan(view.text().indexOf("Spotlight"));
+
+        await spotlight.trigger("click");
+
+        expect(useShellOverlays().isSearchOpen.value).toBe(true);
+        useShellOverlays().isSearchOpen.value = false;
+    });
+
     beforeEach(() => {
         window.localStorage.clear();
         page.url = "/chats";

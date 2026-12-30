@@ -6,7 +6,7 @@ import { translate } from "@shared/translate";
 export interface TextBlock {
     key: string;
     label: string;
-    typed: string;
+    typed?: string;
     insert: (chain: ChainedCommands) => ChainedCommands;
     isActive?: (editor: Editor) => boolean;
 }
@@ -16,7 +16,6 @@ const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true };
 export const PLAIN_TEXT: TextBlock = {
     key: "text",
     label: translate("core.frontend.editor.blocks.text"),
-    typed: "",
     insert: (chain) => chain.clearNodes(),
 };
 

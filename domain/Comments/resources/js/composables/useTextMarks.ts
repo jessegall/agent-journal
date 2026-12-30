@@ -1,3 +1,4 @@
+import { isActivationKey } from "@shared/isActivationKey";
 import { onBeforeUnmount, onMounted, watch } from "vue";
 import { findQuote, type QuotedWords } from "@shared/quotedWords";
 import { quotedWordsOf } from "../commentQuotes";
@@ -109,7 +110,7 @@ export function useTextMarks(options: TextMarkOptions) {
     }
 
     function pressWordsWithKeys(event: KeyboardEvent): void {
-        if (event.key === "Enter" || event.key === " ") pressMark(event);
+        if (isActivationKey(event)) pressMark(event);
     }
 
     function pressMark(event: Event): void {

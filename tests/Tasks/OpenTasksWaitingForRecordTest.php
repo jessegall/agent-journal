@@ -41,7 +41,10 @@ final class OpenTasksWaitingForRecordTest extends EngineTestCase
 
         $this->dispatch(new DeletePlanCommand($plan->id));
 
-        $this->assertSame([TaskStatus::Open, TaskStatus::Blocked], [$this->statusOf($taskId), $this->statusOf($otherId)]);
+        $this->assertSame([TaskStatus::Open, TaskStatus::Blocked], [
+            $this->statusOf($taskId),
+            $this->statusOf($otherId),
+        ]);
     }
 
     public function test_the_tasks_of_several_records_that_went_together_all_open(): void

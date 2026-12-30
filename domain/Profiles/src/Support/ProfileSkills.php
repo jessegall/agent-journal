@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use Domain\Profiles\Contracts\ProfileSkillReader;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Models\Profile;
@@ -13,6 +14,7 @@ use Domain\Skills\Contracts\SkillContract;
 use Domain\Skills\Contracts\SkillsApi;
 use Domain\Skills\SkillFilters;
 use Domain\Skills\SkillsDomain;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -58,30 +60,17 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
         $skills = $skills->concat($original)->unique('id')->values();
         $selected = $this->skills->findManyById($chosen);
 
-        $choiceOf = static fn (SkillContract $skill): array => [
-            'value' => $skill->id,
-            'label' => $skill->name,
-            'line' => $skill->description,
-        ];
+        $selectedChoices = array_map(self::selectedChoiceOf(?, $selected), $chosen);
 
-        $isChosen = static fn (SkillContract $skill): bool => in_array($skill->id, $chosen, true);
-        $isAutomatic = static fn (SkillContract $skill): bool => in_array($skill->id, $automatic, true)
-            && ! in_array($skill->id, $originalIds, true);
-        $isForEveryone = static fn (SkillContract $skill): bool => $skill->isRequired;
-
-        $selectedChoices = array_map(
-            static fn (string $id): array => $selected->has($id)
-                ? $choiceOf($selected->get($id))
-                : ['value' => $id, 'label' => __('core.app_context.shell_menu.unavailable'), 'line' => ''],
-            $chosen,
-        );
-
-        $available = $skills->reject($isChosen)->reject($isAutomatic)->reject($isForEveryone);
+        $available = $skills
+            ->reject(self::isAmong(?, $chosen))
+            ->reject(self::isGivenByItself(?, $automatic, $originalIds))
+            ->reject(self::isForEveryone(...));
 
         return ProfileSkillsData::from([
             'chosen' => $selectedChoices,
-            'available' => $available->map($choiceOf)->values()->all(),
-            'everyAgent' => $skills->filter($isForEveryone)->map($choiceOf)->values()->all(),
+            'available' => $available->map(self::choiceOf(...))->values()->all(),
+            'everyAgent' => $skills->filter(self::isForEveryone(...))->map(self::choiceOf(...))->values()->all(),
         ]);
     }
 
@@ -102,6 +91,7 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
     /**
      * The explicit and automatic skill ids of a profile.
      *
+     * @param  Profile  $profile
      * @return list<string>
      */
     private function idsOf(Profile $profile): array
@@ -116,5 +106,69 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
             ->all();
 
         return array_values(array_unique([...$profile->skill_ids, ...$starting]));
+    }
+
+    /**
+     * The skill as a choice.
+     *
+     * @param  SkillContract  $skill
+     * @return array{value: string, label: string, line: string}
+     */
+    private static function choiceOf(SkillContract $skill): array
+    {
+        return [
+            'value' => $skill->id,
+            'label' => $skill->name,
+            'line' => $skill->description,
+        ];
+    }
+
+    /**
+     * The choice of the chosen id, which says so when its skill is gone.
+     *
+     * @param  string  $id
+     * @param  Collection<string, covariant SkillContract>  $selected
+     * @return array{value: string, label: string, line: string}
+     */
+    private static function selectedChoiceOf(string $id, Collection $selected): array
+    {
+        return Option::given($selected->get($id))->map(self::choiceOf(...))->getOrElse([
+            'value' => $id,
+            'label' => __('core.app_context.shell_menu.unavailable'),
+            'line' => '',
+        ]);
+    }
+
+    /**
+     * Whether the skill is among the ids.
+     *
+     * @param  SkillContract  $skill
+     * @param  array<array-key, string>  $ids
+     * @return bool
+     */
+    private static function isAmong(SkillContract $skill, array $ids): bool
+    {
+        return in_array($skill->id, $ids, true);
+    }
+
+    /**
+     * Whether the profile gets the skill by itself and did not have it chosen before.
+     *
+     * @param  SkillContract  $skill
+     * @param  array<array-key, string>  $automatic
+     * @param  array<array-key, string>  $originalIds
+     * @return bool
+     */
+    private static function isGivenByItself(SkillContract $skill, array $automatic, array $originalIds): bool
+    {
+        return self::isAmong($skill, $automatic) && ! self::isAmong($skill, $originalIds);
+    }
+
+    /**
+     * Whether every agent gets the skill.
+     */
+    private static function isForEveryone(SkillContract $skill): bool
+    {
+        return $skill->isRequired;
     }
 }

@@ -19,6 +19,9 @@ use Override;
  */
 final readonly class InboxMemberActors implements ResultFormat
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): Collection
     {
@@ -30,9 +33,17 @@ final readonly class InboxMemberActors implements ResultFormat
         $members = $filters->everyRecordOf($query->select(['id', 'inbox_id', 'actor_id']));
 
         return $members->groupBy(static fn (InboxMember $member): string => $member->inbox_id)
-            ->map(static fn (Collection $group): array => $group
-                ->map(static fn (InboxMember $member): string => $member->actor_id)
-                ->values()
-                ->all());
+            ->map(self::actorIdsOf(...));
+    }
+
+    /**
+     * The actor ids of the members.
+     *
+     * @param  Collection<array-key, InboxMember>  $group
+     * @return list<string>
+     */
+    private static function actorIdsOf(Collection $group): array
+    {
+        return $group->map(static fn (InboxMember $member): string => $member->actor_id)->values()->all();
     }
 }

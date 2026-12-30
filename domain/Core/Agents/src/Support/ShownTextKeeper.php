@@ -21,6 +21,7 @@ use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\MessageKeyFilter;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
+use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -38,6 +39,7 @@ final readonly class ShownTextKeeper
         private RunTextLog $log,
         private DriverRunStore $runs,
         private InboxesApi $inboxes,
+        private ImportantTag $important,
     ) {}
 
     /**
@@ -141,7 +143,13 @@ final readonly class ShownTextKeeper
             return false;
         }
 
-        $filters = MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, trim($words));
+        $kept = trim($this->important->without($words));
+        $filters = MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, $kept);
+
+        // Words that are called important stand there only as a message that is important too.
+        if ($this->important->isIn($words)) {
+            return $this->inboxes->messageExists($filters->calledImportant());
+        }
 
         return $this->inboxes->messageExists($filters);
     }

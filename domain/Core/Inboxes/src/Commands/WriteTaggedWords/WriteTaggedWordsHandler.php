@@ -75,8 +75,8 @@ final readonly class WriteTaggedWordsHandler extends CommandHandler
         }
 
         $opening = $origin->opening($command->writtenForActorId);
-        $data = CreateMessageData::new($rest);
-        $message = $held->unlessHeldBack('rest', fn (): Option => new Some($inbox->addMessage($actor, $data, $opening)));
+        $words = CreateMessageData::new($rest);
+        $message = $held->unlessHeldBack('rest', fn (): Option => new Some($inbox->addMessage($actor, $words, $opening)));
 
         foreach ($message as $opened) {
             yield new MentionLinker($inbox->id, $opened->id);

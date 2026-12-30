@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Policies;
 
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\MachineFilters;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Options\Some;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
@@ -43,7 +43,9 @@ final readonly class MachineAgentPolicy
         $chat = TerminalChat::findById($machineAgent->terminal_chat_id);
 
         return $chat->filter(static fn (TerminalChat $record): bool => (
-            $record->agent_actor_id === $actor->actorId() || $record->parent_actor_id->isSameAs(new Some($actor->actorId()))
+            $record->agent_actor_id === $actor->actorId() || $record->parent_actor_id->isSameAs(
+                new Some($actor->actorId()),
+            )
         ))->isDefined();
     }
 }

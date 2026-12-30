@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\Shell\Enums\StopReason;
 use Domain\Core\Agents\CleanUp\StartedAgentCleaner;
 use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Jobs\EndProgramsOfAgent;
@@ -33,7 +32,7 @@ final readonly class RetireAgentHandler extends CommandHandler
         $this->cleaner->retire($agent, $data->lostFiles);
 
         // After the clean-up, so a refused one ends nothing.
-        foreach ($this->ender->messagesFor($agent->actor_id, StopReason::CleanedUp) as $command) {
+        foreach ($this->ender->messagesFor($agent->actor_id) as $command) {
             yield $command;
         }
 

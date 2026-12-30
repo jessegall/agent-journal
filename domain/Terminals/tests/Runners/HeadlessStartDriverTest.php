@@ -26,9 +26,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
-use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -301,21 +301,30 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $run = DriverRun::query()->withToken($start->token)->sole();
         $reason = 'Could not make the copy: permission denied.';
 
-        Log::shouldReceive('warning')->once()->with('A terminal agent stopped.', ['run' => $run->id, 'reason' => $reason]);
+        Log::shouldReceive('warning')->once()->with('A terminal agent stopped.', [
+            'run' => $run->id,
+            'reason' => $reason,
+        ]);
 
         $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => $reason])->assertNoContent();
+
         $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($receipt->inboxId));
+
         $this->assertSame($reason, $starts->sole()->failure->get()->reason);
+
         $startId = $starts->sole()->id;
 
         $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => $reason])->assertNoContent();
+
         $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($receipt->inboxId));
+
         $this->assertSame($startId, $starts->sole()->id);
         $this->assertTrue($run->refresh()->is_ended);
         $this->assertStringContainsString($reason, $this->bodiesWrittenBy($receipt->inboxId, $child->actor_id)[0]);
 
         $command = new CleanUpAgentCommand($child->id, CleanUpAgentData::new());
         $cleaned = $this->asActor($parent->agent_actor_id, fn () => $this->dispatch($command));
+
         $this->assertTrue($cleaned->isDismissed);
     }
 
@@ -328,9 +337,11 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $start = $this->startsOf($parent)[0];
 
         $this->withToken($start->token)->post('/terminal/sessions/end', ['failure' => 'Copy failed.'])->assertNoContent();
+
         $this->startAgain($chat);
 
         $again = $this->startsOf($parent);
+
         $this->assertCount(1, $again);
         $this->assertNotSame($start->token, $again[0]->token);
     }

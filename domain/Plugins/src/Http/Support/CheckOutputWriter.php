@@ -31,7 +31,8 @@ final readonly class CheckOutputWriter
      */
     public function outputOf(PluginCheckRun $run): Option
     {
-        $lines = [...self::progressOf($run), ...self::findingsOf($run), ...$this->outcomeOf($run)];
+        $work = $run->coverage->work;
+        $lines = [...self::progressOf($run), ...self::findingsOf($run), ...$work, ...$this->outcomeOf($run)];
 
         return Option::fromValue(implode("\n", $lines))->filter(filled(...));
     }
@@ -48,10 +49,10 @@ final readonly class CheckOutputWriter
             return [];
         }
 
-        $line = __('plugins.frontend.findings.of_files', [
+        $line = $run->stageLabel()->getOrCall(static fn (): string => __('plugins.frontend.findings.of_files', [
             'checked' => $run->files_checked,
             'total' => $run->files_total,
-        ]);
+        ]));
 
         return [$line.ProcessProgressReader::sequenceOf(intdiv($run->files_checked * 100, $run->files_total))];
     }

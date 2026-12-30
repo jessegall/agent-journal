@@ -18,8 +18,8 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\Support\SeedsApprovals;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\TestSubject;
 use Tests\Fixtures\DockCards\Bookmark;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
@@ -41,7 +41,9 @@ final class ApplyApprovalTest extends EngineTestCase
     public function test_a_second_plan_is_refused_and_not_written(): void
     {
         $yes = $this->yesTo($this->record());
+
         $this->written($this->agent, $yes);
+
         $plans = Plan::query()->count();
 
         $this->assertRefused('approval_used', fn () => $this->written($this->agent, $yes));
@@ -51,6 +53,7 @@ final class ApplyApprovalTest extends EngineTestCase
     public function test_a_yes_that_was_taken_back_writes_no_plan(): void
     {
         $yes = $this->yesTo($this->record());
+
         $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
 
         $this->assertRefused('approval_withdrawn', fn () => $this->written($this->agent, $yes));
@@ -61,6 +64,7 @@ final class ApplyApprovalTest extends EngineTestCase
         $record = $this->record();
         $yes = $this->yesTo($record);
         $other = new ApprovedAhead($yes->approvalId, RecordReference::to(Plan::class, $this->written($this->agent)->id));
+
         $this->signedIn($this->user);
 
         $this->assertRefused('approval_of_another_record', fn () => $this->written($this->agent, $other));
@@ -69,7 +73,9 @@ final class ApplyApprovalTest extends EngineTestCase
     public function test_an_agent_that_may_not_work_on_the_record_writes_no_plan_with_the_yes(): void
     {
         $yes = $this->yesTo($this->record());
+
         $this->actor();
+
         $stranger = $this->agentActor();
 
         $this->assertRefused('approval_not_for_agent', fn () => $this->written($stranger, $yes));
@@ -98,6 +104,7 @@ final class ApplyApprovalTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
         $plan = $this->written($this->agent, $yes);
+
         $this->signedIn($this->user);
         $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
 
@@ -107,18 +114,20 @@ final class ApplyApprovalTest extends EngineTestCase
     public function test_the_yes_of_a_deleted_user_writes_no_plan(): void
     {
         $yes = $this->yesTo($this->record());
+
         $this->deleteUser($this->user);
 
         $this->assertRefused('approval_giver_gone', fn () => $this->written($this->agent, $yes));
     }
 
-    #[TestWith([false])]
     #[TestWith([true])]
+    #[TestWith([false])]
     public function test_work_added_with_the_yes_of_a_deleted_user_waits(bool $isStarted): void
     {
         $yes = $this->yesTo($this->record());
         $plan = $isStarted ? $this->startedPlan($yes) : $this->written($this->agent, $yes);
         $planId = $plan->id;
+
         $this->deleteUser($this->user);
 
         $this->assertWaits($this->grownById($planId, $yes, true));
@@ -127,6 +136,7 @@ final class ApplyApprovalTest extends EngineTestCase
     public function test_a_record_without_a_policy_approves_nothing(): void
     {
         $this->record();
+
         $bookmark = RecordReference::to(Bookmark::class, $this->bookmark()->id);
         $yes = $this->yesTo($bookmark);
 
@@ -151,7 +161,9 @@ final class ApplyApprovalTest extends EngineTestCase
     {
         $record = $this->record();
         $yes = $this->yesTo($record);
+
         $this->written($this->agent, $yes);
+
         $other = $this->written($this->agent);
 
         $this->assertRefused('approval_used', fn () => $this->grown($other, $yes, true));
@@ -161,7 +173,9 @@ final class ApplyApprovalTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
         $plan = $this->written($this->agent, $yes);
+
         $this->signedIn($this->user);
+
         $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Draft)));
 
         $added = $this->grown($plan, $yes, true);

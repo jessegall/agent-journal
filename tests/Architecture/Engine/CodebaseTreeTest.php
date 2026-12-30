@@ -20,14 +20,19 @@ final class CodebaseTreeTest extends TestCase
     {
         $files = new Filesystem();
         $path = tempnam(sys_get_temp_dir(), 'rename-read-');
+
         $files->put($path, '<?php class ReadOnce {}');
+
         ScanCache::forget();
+
         ScanCache::contentsOf($path);
+
         $files->delete($path);
 
         $tree = new CodebaseTree([$path]);
 
         self::assertCount(1, iterator_to_array($tree->files()));
+
         ScanCache::forget();
     }
 }

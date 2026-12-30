@@ -11,6 +11,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Commands\IntegrationChangeCommand;
+use Domain\Integrations\Data\RefuseIntegrationChangeData;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Resources\IntegrationChangeResource;
 
@@ -28,5 +29,6 @@ final readonly class RefuseIntegrationChangeCommand extends IntegrationChangeCom
     public function __construct(
         #[Target(IntegrationChange::class)]
         public string $changeId,
+        public RefuseIntegrationChangeData $data = new RefuseIntegrationChangeData(),
     ) {}
 }

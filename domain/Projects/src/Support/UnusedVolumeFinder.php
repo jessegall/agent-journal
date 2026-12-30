@@ -82,9 +82,9 @@ final readonly class UnusedVolumeFinder
     {
         $volumes = $this->docker->volumesNamed(ProjectDockerFolder::NAME_PREFIX);
         $names = array_map(self::dockerVolumeOf(...), $this->storagesByLocation());
-        $isUnknown = static fn (VolumeInspection $volume): bool => ! in_array($volume->name, $names, strict: true);
+        $unknown = array_values(array_filter($volumes, self::isNamedNone(?, $names)));
 
-        return array_map(self::ofOtherJournal(...), array_values(array_filter($volumes, $isUnknown)));
+        return array_map(self::ofOtherJournal(...), $unknown);
     }
 
     /**
@@ -321,5 +321,17 @@ final readonly class UnusedVolumeFinder
     private static function projectIdOf(ProjectStorage $storage): string
     {
         return $storage->project_id;
+    }
+
+    /**
+     * Whether the volume has none of the names.
+     *
+     * @param  VolumeInspection  $volume
+     * @param  array<array-key, string>  $names
+     * @return bool
+     */
+    private static function isNamedNone(VolumeInspection $volume, array $names): bool
+    {
+        return ! in_array($volume->name, $names, strict: true);
     }
 }

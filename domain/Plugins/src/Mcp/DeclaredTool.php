@@ -78,15 +78,9 @@ final class DeclaredTool extends Tool
     #[Override]
     public function toArray(): array
     {
-        $input = $this->declared->input;
-        $properties = $input['properties'] ?? [];
-
         return [
             ...parent::toArray(),
-            'inputSchema' => [
-                ...$input,
-                'properties' => $properties === [] ? (object) [] : $properties,
-            ],
+            'inputSchema' => $this->declared->inputSchema(),
         ];
     }
 }

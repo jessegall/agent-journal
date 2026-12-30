@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Options\Option;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Config\Repository;
@@ -118,6 +119,20 @@ final readonly class ExtensionList
     }
 
     /**
+     * The entry of the installed package.
+     *
+     * @param  string  $package
+     * @return Option<InstalledExtension>
+     */
+    public function installedAs(string $package): Option
+    {
+        return Option::fromValue(array_find(
+            $this->installed(),
+            static fn (InstalledExtension $entry): bool => $entry->package === $package,
+        ));
+    }
+
+    /**
      * The classes of the domains of the installed package; none for a package the journal does not hold.
      *
      * @param  string  $package
@@ -125,16 +140,9 @@ final readonly class ExtensionList
      */
     public function domainsOfPackage(string $package): array
     {
-        $entry = array_find(
-            $this->installed(),
-            static fn (InstalledExtension $installed): bool => $installed->package === $package,
-        );
-
-        if ($entry === null) {
-            return [];
-        }
-
-        return $entry->domains;
+        return $this->installedAs($package)
+            ->map(static fn (InstalledExtension $entry): array => $entry->domains)
+            ->getOrElse([]);
     }
 
     /**
@@ -142,10 +150,7 @@ final readonly class ExtensionList
      */
     public function holds(string $package): bool
     {
-        return array_any(
-            $this->installed(),
-            static fn (InstalledExtension $entry): bool => $entry->package === $package,
-        );
+        return $this->installedAs($package)->isDefined();
     }
 
     /**
@@ -156,7 +161,10 @@ final readonly class ExtensionList
      */
     private function warn(string $warning, array $context = []): void
     {
-        $this->app->booted(fn () => $this->log->warning($warning, [...$context, RecordSystemLogEntryData::COULD_NOT_WORK => true]));
+        $this->app->booted(fn () => $this->log->warning($warning, [
+            ...$context,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
+        ]));
     }
 
     /**

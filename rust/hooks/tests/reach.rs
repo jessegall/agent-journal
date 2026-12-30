@@ -352,3 +352,133 @@ fn the_private_names_are_those_of_php() {
         assert_eq!(kept[list], names, "{list}");
     }
 }
+
+/// What the tool reaches for an agent that may not read outside its folder.
+fn reached(name: &str, sort: &str, input: Value) -> (hooks::reach::Outside, bool) {
+    let tool: ToolUse =
+        serde_json::from_value(json!({ "name": name, "type": sort, "folder": FOLDER, "input": input })).unwrap();
+    let reach = reach(false);
+    let outside = reach.outside_of(&tool, false).unwrap();
+    let is_refused = reach.refuses(&outside);
+
+    (outside, is_refused)
+}
+
+#[test]
+fn a_line_with_very_many_paths_names_only_some() {
+    let line = format!("for a in b; do echo x:{}; done", "~/a:".repeat(15_000));
+    let (outside, is_refused) = reached("Bash", "shell", json!({ "command": line }));
+
+    assert!(is_refused);
+    assert!(outside.named.len() <= 32);
+    assert!(outside.named.iter().map(String::len).sum::<usize>() < 1_000);
+
+    let unbroken = format!("for a in b; do echo x:{}; done", "~/a=".repeat(15_000));
+    let (outside, is_refused) = reached("Bash", "shell", json!({ "command": unbroken }));
+
+    assert!(is_refused);
+    assert_eq!(outside.unchecked, Some(hooks::reach::Unchecked::TooMuch));
+
+    let apart: String = (0..100).map(|place| format!(" /etc/{place}")).collect();
+    let (outside, is_refused) = reached("Bash", "shell", json!({ "command": format!("cat{apart}") }));
+
+    assert!(is_refused);
+    assert_eq!(outside.named.len(), 32);
+}
+
+#[test]
+fn a_line_that_works_out_to_too_much_is_refused() {
+    let doubled = format!("a=xxxxxxxx; {}cat $a", "a=$a$a; ".repeat(40));
+    let (outside, is_refused) = reached("Bash", "shell", json!({ "command": doubled }));
+
+    assert!(is_refused);
+    assert_eq!(outside.unchecked, Some(hooks::reach::Unchecked::TooMuch));
+}
+
+#[test]
+fn a_patch_of_very_many_files_is_refused() {
+    let patch = |count: usize| {
+        let files: String = (0..count).map(|place| format!("*** Add File: src/{place}\n")).collect();
+
+        reached("apply_patch", "write", json!({ "command": files }))
+    };
+
+    assert!(!patch(1_000).1);
+    assert!(patch(1_001).1);
+}
+
+#[test]
+fn a_colon_ends_a_path_and_a_step_up_behind_it_still_counts() {
+    let line = "for a in b; do echo ~/copies/builder/project/x:/../../../../.ssh/id_rsa; done";
+    let (_, is_refused) = reached("Bash", "shell", json!({ "command": line }));
+
+    assert!(is_refused);
+
+    let inside = "for f in src/*.ts; do cat \"$f\"; done";
+
+    assert!(!reached("Bash", "shell", json!({ "command": inside })).1);
+    assert!(!reached("Bash", "shell", json!({ "command": "cd src && ls" })).1);
+}
+
+#[test]
+fn a_line_that_cannot_be_read_is_refused_for_an_agent_that_stays_in_its_folder() {
+    let many = format!("{}cat ~/.ssh/id_rsa", ":;".repeat(1_025));
+    let deep = format!("{}cat ~/.ssh/id_rsa{}", "( ".repeat(33), " )".repeat(33));
+    let long = format!("cat ~/.ssh/id_rsa # {}", "a".repeat(70_000));
+
+    for line in [many, deep, long, "cat ~/.ssh/id_rsa; ls *(N)".to_owned()] {
+        let (outside, is_refused) = reached("Bash", "shell", json!({ "command": line }));
+
+        assert!(is_refused);
+        assert_eq!(outside.unchecked, Some(hooks::reach::Unchecked::Unread));
+    }
+
+    for line in ["git add . && git commit -m \"a: b\"", "cd src && ls", "for f in src/*.ts; do cat \"$f\"; done"] {
+        assert!(!reached("Bash", "shell", json!({ "command": line })).1, "{line}");
+    }
+}
+
+#[test]
+fn another_spelling_of_a_private_file_is_as_private() {
+    let spelled = "/Users/ada/.\u{17f}\u{17f}h/id_r\u{17f}a";
+
+    for path in ["/Users/ada/.ssh/id_rsa", "/Users/ada/.SSH/ID_RSA", spelled, "/Users/ada/.\u{df}h/config"] {
+        let tool: ToolUse = serde_json::from_value(
+            json!({ "name": "Read", "type": "read", "folder": FOLDER, "input": { "file_path": path } }),
+        )
+        .unwrap();
+        let reach = reach(true);
+
+        assert!(reach.refuses(&reach.outside_of(&tool, true).unwrap()), "{path}");
+    }
+
+    let line = format!("cat {spelled}");
+    let tool: ToolUse = serde_json::from_value(
+        json!({ "name": "Bash", "type": "shell", "folder": FOLDER, "input": { "command": line } }),
+    )
+    .unwrap();
+    let reading = reach(true);
+
+    assert!(reading.refuses(&reading.outside_of(&tool, true).unwrap()));
+}
+
+#[test]
+fn another_spelling_of_a_path_outside_is_outside() {
+    for line in [
+        "rm -rf /Volumes/Backup/a",
+        "rm -rf /VOLUMES/Backup/a",
+        "rm -rf /bin/../Volumes/Backup/a",
+        "rm -rf /mnt/c/Users/ada/a",
+        "rm -rf /srv/a",
+        "rm -rf /root/a",
+        "rm -rf /media/a",
+        "rm -rf /data/a",
+        "for a in b; do cat /users/ADA/.\u{17f}\u{17f}h/config; done",
+    ] {
+        assert!(reached("Bash", "shell", json!({ "command": line })).1, "{line}");
+    }
+
+    for line in ["git add . && git commit -m \"a: b\"", "cd src && ls", "grep -rn /hooks/journal src"] {
+        assert!(!reached("Bash", "shell", json!({ "command": line })).1, "{line}");
+    }
+}

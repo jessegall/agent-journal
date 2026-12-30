@@ -191,7 +191,7 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private function holderIdsOf(ModelQuery $tasks): array
     {
-        $holders = $tasks->holderIds()->reorder('holder_actor_id')->toBase()->lazy(QueryLimit::MOST_RECORDS);
+        $holders = $tasks->holderIds()->reorder('holder_actor_id')->toBase()->lazy(QueryLimit::RECORD_LIMIT);
 
         return $holders->pluck('holder_actor_id')->collect()->values()->all();
     }
@@ -406,6 +406,9 @@ abstract class TasksPageLayout extends ListPageLayout
         $nextLines = $next->map(self::stateLineOf(...))->values()->all();
         $finishedLines = $finished->map(self::resultLineOf(...))->values()->all();
 
+        $startedTotal = $this->tasksWith(TaskStatus::Started)->count();
+        $openTotal = $this->tasksWith(TaskStatus::Open)->count();
+
         return [
             ReaderSectionData::from([
                 'title' => __('tasks.old_tasks.section'),
@@ -417,16 +420,8 @@ abstract class TasksPageLayout extends ListPageLayout
                 $waitingLines,
                 $waitingTotal,
             ),
-            ReaderSectionData::withTotal(
-                __('tasks.landing.started'),
-                $workingLines,
-                $this->tasksWith(TaskStatus::Started)->count(),
-            ),
-            ReaderSectionData::withTotal(
-                __('tasks.landing.next'),
-                $nextLines,
-                $this->tasksWith(TaskStatus::Open)->count(),
-            ),
+            ReaderSectionData::withTotal(__('tasks.landing.started'), $workingLines, $startedTotal),
+            ReaderSectionData::withTotal(__('tasks.landing.next'), $nextLines, $openTotal),
             ReaderSectionData::from([
                 'title' => __('tasks.landing.finished'),
                 'lines' => $finishedLines,

@@ -56,7 +56,9 @@ final readonly class LeftoverCleaner
         $names = array_map(self::nameOf(...), $leftover->volumes->all());
         $volumeNames = array_values($names);
 
-        return $this->runs->exists(DriverRunFilters::all()->open()->inFolders($volumeNames)) || $this->processes->hasRunningIn($volumeNames);
+        return $this->runs->exists(
+            DriverRunFilters::all()->open()->inFolders($volumeNames),
+        ) || $this->processes->hasRunningIn($volumeNames);
     }
 
     /**

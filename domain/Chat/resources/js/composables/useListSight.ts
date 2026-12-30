@@ -26,7 +26,9 @@ export function useListSight({ list, content, onLook }: ListSightOptions) {
     function look(): void {
         const view = list.value;
 
-        if (!isLooking.value || view === null || view.clientHeight === 0) return;
+        if (!isLooking.value) return;
+
+        if (view === null || view.clientHeight === 0) return;
 
         onLook(view);
     }

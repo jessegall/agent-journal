@@ -7,7 +7,6 @@ namespace Domain\Chat\Support;
 use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
@@ -113,7 +112,11 @@ final readonly class ChatAgentTurnReader
      */
     private function momentOf(DriverRunContract $run): ChatRunMomentData
     {
-        return new ChatRunMomentData($run->id, $run->newestCallNumber->getOrElse(0), ! $run->isInTurn);
+        return ChatRunMomentData::from([
+            'runId' => $run->id,
+            'call' => $run->newestCallNumber->getOrElse(0),
+            'isOver' => ! $run->isInTurn,
+        ]);
     }
 
     /**
@@ -128,7 +131,12 @@ final readonly class ChatAgentTurnReader
     {
         $stop = ChatStopData::ofRun($run);
 
-        return new ChatAgentTurnData($isWorking, $isWorking && $this->isThinking($run), new Some($stop), $moment);
+        return ChatAgentTurnData::from([
+            'isWorking' => $isWorking,
+            'isThinking' => $isWorking && $this->isThinking($run),
+            'stop' => $stop,
+            'moment' => $moment,
+        ]);
     }
 
     /**

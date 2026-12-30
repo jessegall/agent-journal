@@ -11,8 +11,5 @@ use App\Engine\Data\JournalData;
  */
 final class MachineGoneData extends JournalData
 {
-    /**
-     * @param  int  $at
-     */
     public function __construct(public readonly int $at) {}
 }

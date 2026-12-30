@@ -64,6 +64,7 @@ finish_rolling_release() {
     if [ -n "$workers" ]; then
         docker compose up -d --no-deps $workers || fail "$(print_text update.services_not_started)"
     fi
+    docker compose up -d --no-deps --no-recreate agent-docker || :
     build_agent_images
     rm -f "$1/rolling-app" "$1/ready-app"
 }

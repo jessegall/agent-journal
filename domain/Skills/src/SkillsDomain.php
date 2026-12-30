@@ -194,6 +194,7 @@ final readonly class SkillsDomain implements Domain
                 Icon::Book,
                 section: NavigationSection::Knowledge,
                 position: 40,
+                words: [__('skills.navigation.words')],
             ),
         );
     }

@@ -60,7 +60,9 @@ final readonly class SharedInboxResolver
     {
         $reference = RecordReference::findInText($recipient);
 
-        foreach ($reference->filter(static fn (RecordReference $record): bool => $record->isOf(Inbox::class)) as $inbox) {
+        foreach ($reference->filter(
+            static fn (RecordReference $record): bool => $record->isOf(Inbox::class),
+        ) as $inbox) {
             if ($inbox->toText() === $recipient) {
                 return $inbox->id;
             }

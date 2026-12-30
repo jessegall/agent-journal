@@ -22,6 +22,7 @@ final class GithubRepositoriesInNewChatTest extends EngineTestCase
     {
         $this->fakeSecrets();
         $this->fakeGithub();
+
         $this->connectedAccount($this->actor());
 
         $mark = MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark;

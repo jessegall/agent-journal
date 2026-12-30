@@ -15,12 +15,13 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\PageSwitches\PageTestCase;
 
 /**
  * Presses every action the pages a test opens offer, and proves that its response brings what it changed and not the
  * whole page. With PAGE_ACTIONS_FILE set it also writes there what each action brought, one line of JSON for each.
  *
- * @phpstan-require-extends \Tests\PageSwitches\PageTestCase
+ * @phpstan-require-extends PageTestCase
  */
 trait PressesPageActions
 {
@@ -139,7 +140,7 @@ trait PressesPageActions
             $name = $action->name($this->router());
             $sort = "{$address} {$name}";
 
-            if (isset(self::$pressed[$sort]) || in_array($name, $this->unpressed(), true)) {
+            if (isset(self::$pressed[$sort]) || in_array($name, $this->unpressed(), true) || ! $this->presses($name)) {
                 continue;
             }
 
@@ -159,6 +160,14 @@ trait PressesPageActions
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the action with the name is one this test presses.
+     */
+    protected function presses(string $name): bool
+    {
+        return true;
     }
 
     /**
@@ -196,13 +205,17 @@ trait PressesPageActions
 
         $chat = "/chats/{$chatId}";
         $message = "{$chat}/messages/{$written['id']}";
-        $changeAddress = $page['props']['conversation']['changeMessageHref'];
+        $href = $page['props']['conversation']['changeMessageHref'];
         $only = ['newestEntries'];
-        $change = ['message' => $written['id'], 'body' => 'Changed'];
+
+        $values = [
+            'message' => $written['id'],
+            'body' => 'Changed',
+        ];
 
         return [
             new PressedAction('post', "{$chat}/messages", ['body' => 'Hello'], $only),
-            new PressedAction('post', $changeAddress, $change, $only),
+            new PressedAction('post', $href, $values, $only),
             new PressedAction('post', "{$message}/reactions", ['reaction' => Reaction::Party->value], $only),
             new PressedAction('delete', "{$message}/reactions", ['reaction' => Reaction::Party->value], $only),
             new PressedAction('post', "{$chat}/settings", ['notifiesWhenBehind' => false]),
@@ -237,6 +250,9 @@ trait PressesPageActions
         return $named;
     }
 
+    /**
+     * @return Router
+     */
     private function router(): Router
     {
         return $this->app->make(Router::class);

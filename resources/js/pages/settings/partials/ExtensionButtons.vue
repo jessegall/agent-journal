@@ -27,7 +27,11 @@ function countAgain(): void {
     <ActionForms :forms="actions.forms">
         <template v-for="button in actions.buttons" :key="button.key ?? button.label">
             <span @click.capture="countAgain">
-                <PageActionButton :action="button" :is-outlined="!ghostsDanger" :is-ghost="ghostsDanger && button.isDangerous" />
+                <PageActionButton
+                    :action="button"
+                    :is-outlined="!ghostsDanger"
+                    :is-ghost="ghostsDanger && button.isDangerous"
+                />
             </span>
         </template>
     </ActionForms>

@@ -43,7 +43,9 @@ export function useDismissal({ isInside, dismiss, close }: Dismissable) {
     }
 
     function pressEscape(event: KeyboardEvent): void {
-        if (event.key !== "Escape" || !openPopovers.isTopmost(token) || laterDialogs().length > 0) return;
+        if (event.key !== "Escape" || !openPopovers.isTopmost(token)) return;
+
+        if (laterDialogs().length > 0) return;
 
         event.stopPropagation();
         close();

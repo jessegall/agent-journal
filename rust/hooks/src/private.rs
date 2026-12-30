@@ -1,6 +1,6 @@
 //! Which paths hold something private, such as a key, the same as PHP says (App\Engine\Projects\PrivatePathRule).
 
-use crate::places::is_in;
+use crate::places::{comparable, folded, is_in};
 
 /// The names that are private wherever they stand in a path, in lower case.
 pub const NAMES: [&str; 29] = [
@@ -64,15 +64,19 @@ const PATTERN_SIGNS: [char; 4] = ['*', '?', '[', '{'];
 /// Whether a part of the path is private or could stand for something private, or whether it lies in the folder a driver
 /// keeps in a home folder.
 pub fn is_private(path: &str, driver_folders: &[String]) -> bool {
-    let lower = path.to_lowercase();
-    let is_path = PATHS.iter().any(|known| format!("/{lower}/").contains(&format!("/{known}/")));
+    // As written too: a step up behind a private name does not hide it.
+    let is_named = [folded(path), comparable(path)].iter().any(|spelling| {
+        let is_path = PATHS.iter().any(|known| format!("/{spelling}/").contains(&format!("/{known}/")));
 
-    is_path || path.split('/').any(is_private_part) || is_of_driver(path, driver_folders)
+        is_path || spelling.split('/').any(is_private_part)
+    });
+
+    is_named || is_of_driver(path, driver_folders)
 }
 
 /// Whether the path in a home folder is a sign-in, which stays closed also in a folder that is open.
 pub fn is_sign_in(path: &str) -> bool {
-    let path = path.to_lowercase();
+    let path = comparable(path);
     let Some(inside) = inside_home(&path) else {
         return false;
     };
@@ -85,22 +89,22 @@ pub fn is_sign_in(path: &str) -> bool {
 
 /// Whether going through the folder would reach a sign-in.
 pub fn holds_sign_ins(folder: &str) -> bool {
-    let lower = folder.to_lowercase();
+    let spelling = comparable(folder);
 
-    is_sign_in(folder) || inside_home(&lower).is_some_and(|inside| SIGN_IN_HOLDERS.contains(&inside))
+    is_sign_in(folder) || inside_home(&spelling).is_some_and(|inside| SIGN_IN_HOLDERS.contains(&inside))
 }
 
-fn is_private_part(part: &str) -> bool {
-    let name = part.to_lowercase();
+/// Whether one part of a folded path is private.
+fn is_private_part(name: &str) -> bool {
     let is_key = KEY_ENDINGS.iter().any(|ending| name.strip_suffix(ending).is_some_and(|start| !start.is_empty()));
     let is_environment = name.strip_prefix(".env").is_some_and(|rest| !rest.starts_with(".example"));
 
-    NAMES.contains(&name.as_str())
+    NAMES.contains(&name)
         || BEGINNINGS.iter().any(|start| name.starts_with(start))
         || is_key
         || is_environment
         || name.contains('{')
-        || (name.contains(PATTERN_SIGNS) && (name.starts_with('.') || !names_extension(&name)))
+        || (name.contains(PATTERN_SIGNS) && (name.starts_with('.') || !names_extension(name)))
 }
 
 /// Whether the pattern ends in the extension of an ordinary file, such as `*.md`.
@@ -112,15 +116,13 @@ fn names_extension(name: &str) -> bool {
 
 /// Whether the path lies in the folder a driver keeps in a home folder, or is a file of the same name beside it.
 fn is_of_driver(path: &str, driver_folders: &[String]) -> bool {
-    let path = path.to_lowercase();
+    let path = comparable(path);
     let Some(inside) = inside_home(&path) else {
         return false;
     };
 
     driver_folders.iter().any(|folder| {
-        inside
-            .strip_prefix(folder.to_lowercase().as_str())
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '.']))
+        inside.strip_prefix(folded(folder).as_str()).is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '.']))
     })
 }
 

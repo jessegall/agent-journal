@@ -49,16 +49,15 @@ final readonly class PlannedWorkWriter
     public function addTasks(Plan $plan, string $phaseId, string $projectId, array $tasks): void
     {
         foreach ($tasks as $planned) {
-            $this->current->actingAs($plan->actor_id, fn (): mixed => $this->addTask($plan, $phaseId, $projectId, $planned));
+            $this->current->actingAs(
+                $plan->actor_id,
+                fn (): mixed => $this->addTask($plan, $phaseId, $projectId, $planned),
+            );
         }
     }
 
     /**
-     * @param  Plan  $plan
-     * @param  string  $phaseId
-     * @param  string  $projectId
-     * @param  PlannedTask  $planned
-     * @return mixed
+     * Creates the task and adds it to the phase.
      */
     private function addTask(Plan $plan, string $phaseId, string $projectId, PlannedTask $planned): mixed
     {

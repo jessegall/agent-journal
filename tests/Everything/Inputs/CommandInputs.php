@@ -25,6 +25,11 @@ use Spatie\LaravelData\Data;
  */
 final readonly class CommandInputs
 {
+    /**
+     * The commands that do nothing for an id of nobody, as what they stop may be over by then.
+     */
+    private const array TAKES_GONE = ['StopExtensionInstallCommand'];
+
     public function __construct(private RuleInputs $inputs, private RecordFinder $records) {}
 
     /**
@@ -51,11 +56,13 @@ final readonly class CommandInputs
             }
 
             $argument = CommandBuilder::argumentOf($parameter->name());
+
             $record = Option::fromValue($together[$argument] ?? null)
                 ->orElse($this->recordFor($parameter, $target));
 
             if ($record->isDefined() && $parameter->typeAssignableTo(Option::class)->isDefined()) {
                 $rules[$argument] = ['sometimes', 'string'];
+
                 $known[$argument] = $record->get();
 
                 continue;
@@ -71,16 +78,19 @@ final readonly class CommandInputs
         }
 
         $rules = [...$rules, ...array_diff_key($heard, $given)];
+
         $ofData = array_filter(
             array_combine(array_keys($rules), array_map(CommandBuilder::argumentOf(...), array_keys($rules))),
             static fn (string $argument, string $field): bool => $argument !== $field && isset($together[$argument]),
             ARRAY_FILTER_USE_BOTH,
         );
+
         $known = [
             ...$known,
             ...array_map(static fn (string $argument): string => $together[$argument], $ofData),
             ...$this->records->seenValues(array_keys($rules), $together, $classes),
         ];
+
         $noted = $this->records->notedFor(class_basename($command));
 
         if (isset($noted['target'])) {
@@ -90,7 +100,16 @@ final readonly class CommandInputs
 
         unset($noted['target']);
 
-        return $this->inputs->of($rules, [...$given, ...$noted], $known);
+        $inputs = $this->inputs->of($rules, [...$given, ...$noted], $known);
+
+        if (! in_array(class_basename($command), self::TAKES_GONE, true)) {
+            return $inputs;
+        }
+
+        return array_map(
+            static fn (CallInput $input): CallInput => new CallInput($input->name, $input->values, $input->isValid),
+            $inputs,
+        );
     }
 
     /**
@@ -132,7 +151,11 @@ final readonly class CommandInputs
             static fn (ReflectedParameter $parameter): bool => $parameter->hasAttribute(Target::class),
         );
 
-        return $target === null ? 'target' : CommandBuilder::argumentOf($target->name());
+        if ($target === null) {
+            return 'target';
+        }
+
+        return CommandBuilder::argumentOf($target->name());
     }
 
     /**
@@ -167,7 +190,11 @@ final readonly class CommandInputs
             }
         }
 
-        return $classes === [] ? [] : $this->records->together(array_values(array_unique($names)), $classes);
+        if ($classes === []) {
+            return [];
+        }
+
+        return $this->records->together(array_values(array_unique($names)), $classes);
     }
 
     /**
@@ -182,6 +209,7 @@ final readonly class CommandInputs
             static fn (ReflectedParameter $parameter): string => $parameter->name(),
             self::parametersOf($data),
         );
+
         $ids = array_filter($names, static fn (string $name): bool => CommandBuilder::argumentOf($name) !== $name);
 
         return array_values(array_map(CommandBuilder::argumentOf(...), $ids));
@@ -210,7 +238,11 @@ final readonly class CommandInputs
             }
         }
 
-        return $targets === [] ? [] : [...$targets, ...$children];
+        if ($targets === []) {
+            return [];
+        }
+
+        return [...$targets, ...$children];
     }
 
     /**
@@ -276,12 +308,15 @@ final readonly class CommandInputs
             return [$need, Rule::enum($enum)];
         }
 
-        return [$need, match (true) {
-            $parameter->isBoolean() => 'boolean',
-            $parameter->isInteger() => 'integer',
-            $parameter->isArray() => 'array',
-            default => 'string',
-        }];
+        return [
+            $need,
+            match (true) {
+                $parameter->isBoolean() => 'boolean',
+                $parameter->isInteger() => 'integer',
+                $parameter->isArray() => 'array',
+                default => 'string',
+            },
+        ];
     }
 
     /**

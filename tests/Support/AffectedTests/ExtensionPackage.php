@@ -26,6 +26,8 @@ final readonly class ExtensionPackage
     private const string NAMESPACE_PATTERN = '/^(?:[A-Z][A-Za-z0-9]*\\\\){1,2}$/D';
 
     /**
+     * @param  string  $name
+     * @param  string  $path
      * @param  string  $namespace  the one all its classes stand under: that of its domain, or of an extension of several
      * @param  array<string, non-empty-string>  $retainedModels
      * @param  array<string, non-empty-string>  $ownedWords
@@ -62,10 +64,12 @@ final readonly class ExtensionPackage
             }
 
             $namespaces = array_keys($package['autoload']['psr-4'] ?? []);
+
             $namespace = array_find(
                 $namespaces,
                 static fn (string $prefix): bool => preg_match(self::NAMESPACE_PATTERN, $prefix) === 1,
             );
+
             $absolute = realpath($path);
 
             if (is_string($namespace) && $absolute !== false && is_dir($absolute.'/src')) {
@@ -126,6 +130,7 @@ final readonly class ExtensionPackage
     /**
      * The physical files of this extension, optionally limited to its changes since HEAD.
      *
+     * @param  bool  $changed
      * @return list<string>
      */
     public function files(bool $changed): array
@@ -135,6 +140,7 @@ final readonly class ExtensionPackage
         }
 
         $ignored = new Process(['git', 'check-ignore', '--quiet', '--', 'composer.json'], $this->path);
+
         $ignored->run();
 
         if ($ignored->isSuccessful()) {
@@ -263,6 +269,7 @@ final readonly class ExtensionPackage
      * The package's refactor tree, with optional paths relative to its Composer manifest.
      *
      * @param  list<string>  $only
+     * @return CodebaseTree
      */
     public function tree(array $only = []): CodebaseTree
     {
@@ -294,6 +301,7 @@ final readonly class ExtensionPackage
     private function git(array $arguments): array
     {
         $process = new Process(['git', ...$arguments], $this->path);
+
         $process->run();
 
         if (! $process->isSuccessful()) {

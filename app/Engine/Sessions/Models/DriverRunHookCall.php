@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Models;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -20,6 +21,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\ToolRefusalRecorded;
@@ -27,13 +29,13 @@ use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Database\Eloquent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -101,6 +103,7 @@ use Override;
 #[KeepsNewest(self::KEPT)]
 #[SequenceNumber('number')]
 #[Table('driver_run_hook_calls')]
+#[RawData('the hook of a driver as it came in', 'payload')]
 final class DriverRunHookCall extends ChildModel implements Prunable
 {
     use DriverRunHookCallRelationApi;
@@ -323,6 +326,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The tool of this request among those of the requests its native agent made; none when it gives none.
+     *
+     * @param  Eloquent\Collection<int, DriverRunHookCall>  $requests
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallAmong(Eloquent\Collection $requests): Option
+    {
+        return Option::fromValue(array_first($this->root->toolCallsOfNative($requests)));
+    }
 
     /**
      * The calls of more than a day ago that nothing reads back. A run that goes on still reads those of its newest
@@ -713,11 +727,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     #[Scope]
     protected function forServerToolsWithoutEnd(Builder $query, string $turnId): void
     {
-        $ends = DB::table('driver_run_hook_calls as ends')
-            ->whereColumn('ends.driver_run_id', 'driver_run_hook_calls.driver_run_id')
-            ->whereColumn('ends.driver_call_id', 'driver_run_hook_calls.driver_call_id')
-            ->where('ends.event', HookType::ToolFinished->value);
-
         $query->where('event', HookType::ToolRequested->value)
             ->where('turn_id', $turnId)
             ->where('tool_name', 'like', 'mcp\\_\\_%')
@@ -726,7 +735,18 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->where(static fn (Builder $open): Builder => $open
                 ->whereNull('decision')
                 ->orWhereNot('decision', HookDecision::Deny))
-            ->whereNotExists($ends);
+            ->whereNotExists(self::endsOfTheCall(...));
+    }
+
+    /**
+     * The finishes of the driver call of the row the outer query is at.
+     */
+    private static function endsOfTheCall(Query\Builder $ends): void
+    {
+        $ends->from('driver_run_hook_calls as ends')
+            ->whereColumn('ends.driver_run_id', 'driver_run_hook_calls.driver_run_id')
+            ->whereColumn('ends.driver_call_id', 'driver_run_hook_calls.driver_call_id')
+            ->where('ends.event', HookType::ToolFinished->value);
     }
 
     /**
@@ -869,18 +889,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     #[Scope]
     protected function newestToolRequestsOfEachRun(Builder $query, array $runIds, array $types, int $limit): void
     {
-        $requests = static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls', 'of_run')
-            ->select('of_run.id as request_id')
-            ->whereColumn('of_run.driver_run_id', 'driver_runs.id')
-            ->where('of_run.event', HookType::ToolRequested)
-            ->whereIn('of_run.tool_type', $types)
-            ->orderByDesc('of_run.number')
-            ->limit($limit);
-
-        $query->whereIn('id', static fn (Query\Builder $runs): Query\Builder => $runs->from('driver_runs')
-            ->joinLateral($requests, 'newest_requests')
-            ->select('newest_requests.request_id')
-            ->whereIn('driver_runs.id', $runIds));
+        $query->whereIn('id', self::selectNewestRequests(?, $runIds, $types, $limit));
     }
 
     /**
@@ -973,5 +982,39 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->whereNull('dispatched_native_key')
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
             ->orderBy('number');
+    }
+
+    /**
+     * Selects the ids of the newest tool requests of each of the runs.
+     *
+     * @param  Query\Builder  $runs
+     * @param  list<string>  $runIds
+     * @param  list<ToolType>  $types
+     * @param  int  $limit
+     */
+    private static function selectNewestRequests(Query\Builder $runs, array $runIds, array $types, int $limit): void
+    {
+        $runs->from('driver_runs')
+            ->joinLateral(self::newestOfRun(?, $types, $limit), 'newest_requests')
+            ->select('newest_requests.request_id')
+            ->whereIn('driver_runs.id', $runIds);
+    }
+
+    /**
+     * Selects the newest tool requests of the run joined to.
+     *
+     * @param  Query\Builder  $calls
+     * @param  list<ToolType>  $types
+     * @param  int  $limit
+     */
+    private static function newestOfRun(Query\Builder $calls, array $types, int $limit): void
+    {
+        $calls->from('driver_run_hook_calls', 'of_run')
+            ->select('of_run.id as request_id')
+            ->whereColumn('of_run.driver_run_id', 'driver_runs.id')
+            ->where('of_run.event', HookType::ToolRequested)
+            ->whereIn('of_run.tool_type', $types)
+            ->orderByDesc('of_run.number')
+            ->limit($limit);
     }
 }

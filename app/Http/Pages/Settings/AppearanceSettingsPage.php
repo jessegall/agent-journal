@@ -16,7 +16,7 @@ use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Appearance section of the settings: how code looks in the browser that shows it.
+ * The Appearance section of the settings: how code looks, with an example of the chosen theme.
  */
 #[TypeScript]
 #[PageRequest(SettingAppearanceRequest::class)]
@@ -36,8 +36,8 @@ final class AppearanceSettingsPage extends SettingGroupPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function sectionContent(): Option
+    protected function sectionFooter(): Option
     {
-        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/Appearance'));
+        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/CodeThemeExample'));
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Enums\MachineAgentState;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
@@ -34,9 +34,10 @@ final class MoveMachineAgentTest extends EngineTestCase
 
         $this->assertSame(MachineAgentState::Moving, $source->state);
         $this->assertSame($destination->id, $source->move->get()->destinationId);
+
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $event): bool => $event->source === "machine-move:{$source->id}",
+            TerminalNewsReported::class,
+            static fn (TerminalNewsReported $event): bool => $event->source === "machine-move:{$source->id}",
         );
     }
 

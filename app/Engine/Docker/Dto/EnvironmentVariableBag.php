@@ -98,6 +98,21 @@ final class EnvironmentVariableBag extends JournalDto
     }
 
     /**
+     * Every entry but the one of the name, sorted.
+     *
+     * @param  string  $name
+     * @return list<string>
+     */
+    public function sortedEntriesWithout(string $name): array
+    {
+        $entries = array_map(self::entryOf(...), $this->without($name));
+
+        sort($entries);
+
+        return $entries;
+    }
+
+    /**
      * The variable of the name, or one of that name without a value.
      */
     private function variableNamed(string $name): EnvironmentVariable

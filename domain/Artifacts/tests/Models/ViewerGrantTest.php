@@ -16,8 +16,8 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
-#[TestSubject('domain/Artifacts/database/migrations/2027_03_04_100000_allow_the_viewer_to_read_artifact_links.php')]
 #[WritesRecords('The lease build stamped by the viewer deployment')]
+#[TestSubject('domain/Artifacts/database/migrations/2027_03_04_100000_allow_the_viewer_to_read_artifact_links.php')]
 final class ViewerGrantTest extends EngineTestCase
 {
     use SharesByLink;
@@ -28,12 +28,16 @@ final class ViewerGrantTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         [, $artifact] = $this->publishedScreen();
+
         $this->signIn($this->actor());
+
         $link = $this->sharedLink($artifact);
         $release = $this->linkOf($artifact)->release_id->get();
+
         ArtifactLinkLease::query()->whereKey('journal')->update(['viewer_build' => 'fixture']);
 
         $grant = $this->grant(self::ORIGIN, 'direct', 1, $release, $link->generation, 'fixture');
+
         $this->assertSame([$release, $link->generation], [$grant[0]->release_id, $grant[0]->generation]);
         $this->assertSame([], $this->grant(self::ORIGIN, 'tunnel', 1, $release, $link->generation, 'fixture'));
         $this->assertSame([], $this->grant('https://other.example', 'direct', 1, $release, $link->generation, 'fixture'));
@@ -70,8 +74,8 @@ final class ViewerGrantTest extends EngineTestCase
         $this->assertSame('', $this->migrateAs('CREATEROLE', isMember: false, areRolesThere: false));
     }
 
-    #[TestWith([true, false], 'the roles there without membership')]
     #[TestWith([false, false], 'no roles')]
+    #[TestWith([true, false], 'the roles there without membership')]
     public function test_a_migrator_that_may_not_is_told_what_to_run_first(bool $areRolesThere, bool $isMember): void
     {
         $this->assertStringContainsString('provision.sql', $this->migrateAs('NOCREATEROLE', $isMember, $areRolesThere));
@@ -83,7 +87,9 @@ final class ViewerGrantTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         [, $artifact] = $this->publishedScreen();
+
         $this->signIn($this->actor());
+
         $first = $this->sharedLink($artifact);
         $firstRelease = $this->linkOf($artifact)->release_id->get();
         $second = $this->sharedLink($artifact, 'second secret');
@@ -122,6 +128,7 @@ final class ViewerGrantTest extends EngineTestCase
         $path = base_path(
             'domain/Artifacts/database/migrations/2027_03_04_100000_allow_the_viewer_to_read_artifact_links.php',
         );
+
         $migration = require $path;
         $refusal = '';
 
@@ -159,6 +166,12 @@ final class ViewerGrantTest extends EngineTestCase
     /**
      * The grant returned to the viewer login.
      *
+     * @param  string  $origin
+     * @param  string  $door
+     * @param  int  $position
+     * @param  string  $release
+     * @param  int  $generation
+     * @param  string  $build
      * @return list<object>
      */
     private function grant(
@@ -176,7 +189,13 @@ final class ViewerGrantTest extends EngineTestCase
 
             try {
                 return DB::select('SELECT * FROM artifact_viewer.read_screen(?, ?, ?, ?, ?, ?, ?)', [
-                    $digest, $origin, $door, $position, $release, $generation, $build,
+                    $digest,
+                    $origin,
+                    $door,
+                    $position,
+                    $release,
+                    $generation,
+                    $build,
                 ]);
             } finally {
                 DB::statement('RESET ROLE');

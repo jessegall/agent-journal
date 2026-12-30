@@ -197,7 +197,9 @@ final class ProjectCheckout extends RootModel
             new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $checkout->actor_id),
         );
 
-        if ($location->filter(static fn (JournalDto $place): bool => $place instanceof CheckoutAssignment)->isDefined()) {
+        if ($location->filter(
+            static fn (JournalDto $place): bool => $place instanceof CheckoutAssignment,
+        )->isDefined()) {
             $checkout->raise(new ProjectCheckoutAssigned($project->id, $project->number, $checkout->id));
         }
 
@@ -441,6 +443,19 @@ final class ProjectCheckout extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * What the list of moments says of the copy, by the name of who it is for.
+     */
+    public function momentText(string $name): string
+    {
+        return $this->branch
+            ->map(static fn (string $branch): string => __('projects.page.moments.copy_on_branch', [
+                'name' => $name,
+                'branch' => $branch,
+            ]))
+            ->getOrCall(static fn (): string => __('projects.page.moments.copy', ['name' => $name]));
+    }
+
+    /**
      * The name of the Git settings this one uses: its own, those of the checkout whose folder it shares, or those all readers
      * of a folder have together.
      */
@@ -676,11 +691,7 @@ final class ProjectCheckout extends RootModel
             return;
         }
 
-        $query->where(static function (Builder $any) use ($runs): void {
-            foreach ($runs as $run) {
-                $any->orWhere(static fn (Builder $one): Builder => $one->forRun($run));
-            }
-        });
+        $query->where(self::forAnyRun(?, $runs));
     }
 
     /**
@@ -822,5 +833,29 @@ final class ProjectCheckout extends RootModel
     protected function separateCopy(Builder $query): void
     {
         $query->where('mode', FolderMode::SeparateCopy)->where('status', '!=', ProjectCheckoutStatus::Failed);
+    }
+
+    /**
+     * Narrows the checkouts to those of one of the runs.
+     *
+     * @param  Builder<self>  $any
+     * @param  array<array-key, DriverRunContract>  $runs
+     */
+    private static function forAnyRun(Builder $any, array $runs): void
+    {
+        foreach ($runs as $run) {
+            $any->orWhere(self::ofRun(?, $run));
+        }
+    }
+
+    /**
+     * Narrows the checkouts to those of the run.
+     *
+     * @param  Builder<self>  $one
+     * @param  DriverRunContract  $run
+     */
+    private static function ofRun(Builder $one, DriverRunContract $run): void
+    {
+        $one->forRun($run);
     }
 }

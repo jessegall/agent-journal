@@ -326,13 +326,10 @@ final readonly class LocalAgentQueue
      */
     private function commandText(): string
     {
-        $commit = $this->updates->status()->installed
-            ->map(static fn (string $installed): string => __('terminals.local_agent_queue.command_text', [
-                'installed' => $installed,
-            ]))
-            ->getOrElse('');
+        $commit = $this->updates->installedByStatus()
+            ->map(static fn (string $installed): string => "JOURNAL_RUNS_COMMIT={$installed}\n");
 
-        return $commit.$this->files->get(base_path(self::COMMAND_PATH));
+        return implode([...$commit, $this->files->get(base_path(self::COMMAND_PATH))]);
     }
 
     /**

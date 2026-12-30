@@ -105,7 +105,15 @@ final readonly class PrivatePathRule
      */
     public function matches(string $path): bool
     {
-        return preg_match(self::privatePart(), $path) === 1 || $this->isOfDriver($path);
+        // As written too: a step up behind a private name does not hide it.
+        $spellings = [ComparablePath::folded($path), ComparablePath::of($path)];
+
+        $isNamed = array_any(
+            $spellings,
+            static fn (string $spelling): bool => preg_match(self::privatePart(), $spelling) === 1,
+        );
+
+        return $isNamed || $this->isOfDriver($path);
     }
 
     /**
@@ -116,7 +124,7 @@ final readonly class PrivatePathRule
         $folders = self::alternatives(self::SIGN_IN_FOLDERS);
         $pattern = '~^'.self::HOME."/(?:(?:{$folders})(?:/|$)|(?:.*/)?(?:auth\\.json|\\.credentials[^/]*)$)~i";
 
-        return preg_match($pattern, $path) === 1;
+        return preg_match($pattern, ComparablePath::of($path)) === 1;
     }
 
     /**
@@ -126,7 +134,9 @@ final readonly class PrivatePathRule
     {
         $holders = self::alternatives(self::SIGN_IN_HOLDERS);
 
-        return self::isSignIn($folder) || preg_match('~^'.self::HOME."/(?:{$holders})/?$~i", $folder) === 1;
+        $pattern = '~^'.self::HOME."/(?:{$holders})/?$~i";
+
+        return self::isSignIn($folder) || preg_match($pattern, ComparablePath::of($folder)) === 1;
     }
 
     /**
@@ -168,6 +178,6 @@ final readonly class PrivatePathRule
     {
         $names = implode('|', array_map(preg_quote(...), $this->providers->homeCacheFolders()));
 
-        return preg_match('~^'.self::HOME."/(?:{$names})(?:[/.]|$)~i", $path) === 1;
+        return preg_match('~^'.self::HOME."/(?:{$names})(?:[/.]|$)~i", ComparablePath::of($path)) === 1;
     }
 }

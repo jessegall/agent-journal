@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { nextTick, onMounted, useTemplateRef, watch } from "vue";
 import FlowDiagram from "@components/reading/FlowDiagram.vue";
-import CodeText from "./CodeText.vue";
 import { useDiagrams } from "./useDiagrams";
-import { useCodeColoring } from "@shared/useCodeColors";
+import { colorCode } from "@shared/codeColors";
 
 /**
  * A text the journal's safe Markdown renderer turned into HTML on the server, such as a report's or a revision's text.
@@ -30,17 +29,29 @@ const diagrams = useDiagrams(
 
 // ----------[ Lifecycle ]----------
 
-useCodeColoring(
-    () => text.value,
+onMounted(colorBlocks);
+watch(
     () => props.html,
+    () => nextTick(colorBlocksAgain),
 );
+
+// ----------[ Methods ]----------
+
+function colorBlocks(): void {
+    if (text.value !== null) void colorCode(text.value);
+}
+
+function colorBlocksAgain(): void {
+    text.value?.querySelectorAll("code[data-colored]").forEach((code) => code.removeAttribute("data-colored"));
+    colorBlocks();
+}
 </script>
 
 <template>
-    <CodeText>
+    <div class="relative">
         <div ref="text" class="rich-text [overflow-wrap:anywhere]" v-html="html" />
         <template v-for="({ place, diagram }, index) in diagrams" :key="index">
             <Teleport :to="place"><FlowDiagram :diagram="diagram" /></Teleport>
         </template>
-    </CodeText>
+    </div>
 </template>

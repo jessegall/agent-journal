@@ -6,7 +6,6 @@ namespace Tests\Http;
 
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
-use App\Engine\Options\Some;
 use App\Http\Pages\Settings\ExtensionVersionSettingsPage;
 use Domain\TestExtension\TestExtensionDomain;
 use Inertia\Testing\AssertableInertia;
@@ -35,7 +34,7 @@ final class ExtensionVersionSettingsPageTest extends EngineTestCase
         $this->actingOwner();
 
         $facts = ExtensionFacts::from([
-            'description' => new Some('Teams of agents'),
+            'description' => 'Teams of agents',
             'authors' => ['Wren'],
             'tools' => ['teams_create'],
             'tables' => ['ticket_board_teams'],

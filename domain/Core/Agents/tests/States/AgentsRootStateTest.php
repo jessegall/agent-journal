@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
-use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
@@ -18,6 +15,9 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Records\Dto\Audience;
+use App\Engine\Records\Events\RecordShared;
+use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -39,14 +39,22 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use ArrayObject;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\HealthAlertNoticed;
+use Domain\Core\Agents\Events\SlowQueriesSummed;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\AgentsRootState;
@@ -58,6 +66,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\GuardsAgentMessages;
 use Domain\Core\Inboxes\Tests\Support\RefusingGuard;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -91,6 +100,62 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame([], $depths);
     }
 
+    public function test_an_agent_hears_once_that_a_record_was_shared_with_it(): void
+    {
+        $sharerId = $this->agentActor()->actorId();
+        $receiver = $this->agentActor()->actorId();
+
+        $held = $this->heldFromNowOn();
+
+        event(new RecordShared('share', 'note:01JAAAAAAAAAAAAAAAAAAAAAAA', $sharerId, Audience::ofActor($receiver)));
+
+        $this->assertCount(1, $held);
+        $this->assertSame($receiver, $held[0]->actorId);
+    }
+
+    public function test_an_agent_hears_of_a_record_that_is_its_own_from_now_on(): void
+    {
+        $receiverId = $this->agentActor()->actorId();
+
+        $held = $this->heldFromNowOn();
+
+        event(new RecordTransferred('transfer', 'note:01JAAAAAAAAAAAAAAAAAAAAAAA', 'agent', $receiverId));
+
+        $this->assertCount(1, $held);
+        $this->assertStringContainsString('yours', $held[0]->text);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_nobody_is_told_of_a_record_shared_with_a_project_or_with_a_user(bool $isProject): void
+    {
+        $this->agentActor();
+
+        $user = $this->actor()->actorId();
+        $audience = $isProject ? Audience::ofProject('01JPROJECTAAAAAAAAAAAAAAAA') : Audience::ofActor($user);
+
+        $held = $this->heldFromNowOn();
+
+        event(new RecordShared('share', 'document:01JAAAAAAAAAAAAAAAAAAAAAAA', 'agent', $audience));
+
+        $this->assertCount(0, $held);
+    }
+
+    public function test_an_agent_is_told_of_a_health_alert_and_of_new_slow_queries(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $actorId = $this->agentActor()->actorId();
+
+        $held = $this->heldFromNowOn();
+
+        event(new HealthAlertNoticed([$actorId], 'alert:01JAAAAAAAAAAAAAAAAAAAAAAA', 'Memory is high.'));
+        event(new SlowQueriesSummed([$actorId], 2));
+
+        $this->assertSame('Memory is high.', $held[0]->text);
+        $this->assertSame(trans_choice('agents.prompts.slow_query_summary', 2), $held[1]->text);
+    }
+
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
         $actorId = $this->agentActor()->actorId();
@@ -115,12 +180,14 @@ final class AgentsRootStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $token = 'native-launch-token';
         $command = new CreateDriverRunCommand($agent->actorId(), 'chat', DriverRun::hashOf($token), $driver, $type);
+
         $this->dispatch($command);
 
         [$recording, $tool] = match ($provider) {
             'claude' => ['background child and a message to it', 'Agent'],
             'codex' => ['siblings and nested children', 'collaborationspawn_agent'],
         };
+
         $launch = RecordedDelegation::named($provider, $recording)->hooks('PreToolUse', $tool)[0];
         $response = $this->withToken($token)->postJson("/hooks/{$provider}", $launch)->assertJsonPath('exitCode', 0);
         $output = $response->json('stdout') ?? '{}';
@@ -191,7 +258,10 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => 'Hello', 'journal_model' => 'claude-opus-5-5'],
+            [
+                'prompt' => 'Hello',
+                'journal_model' => 'claude-opus-5-5',
+            ],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -211,7 +281,11 @@ final class AgentsRootStateTest extends EngineTestCase
             'a prompt, by the status line' => ['UserPromptSubmit', ['journal_effort' => 'high']],
             'a tool, by the hook itself' => [
                 'PreToolUse',
-                ['tool_name' => 'Read', 'effort' => ['level' => 'high'], 'journal_effort' => 'low'],
+                [
+                    'tool_name' => 'Read',
+                    'effort' => ['level' => 'high'],
+                    'journal_effort' => 'low',
+                ],
             ],
             'a terminal that closes' => ['SessionEnd', ['journal_effort' => 'high']],
         ];
@@ -241,8 +315,9 @@ final class AgentsRootStateTest extends EngineTestCase
         $agent = $this->terminalAgent();
         $inboxId = $this->openInbox('Talk', [$agent])->id;
 
-        $used = UsedChoiceData::ofAgent($agent);
-        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
+        $choice = UsedChoiceData::ofAgent($agent);
+
+        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $choice, $inboxId));
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
 
         $this->callHook($agent, 'UserPromptSubmit', ['journal_effort' => 'low']);
@@ -297,13 +372,16 @@ final class AgentsRootStateTest extends EngineTestCase
         $agent = $this->terminalAgent();
         $inboxId = $this->openInbox('Talk', [$agent])->id;
 
-        $used = UsedChoiceData::ofAgent($agent);
-        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
+        $choice = UsedChoiceData::ofAgent($agent);
+
+        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $choice, $inboxId));
 
         [$model, $effort] = $chosen;
+
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(model: $model, effort: $effort)));
 
         [$reportedModel, $reportedEffort] = $reported;
+
         $this->callHook($agent, 'UserPromptSubmit', [
             'journal_model' => $reportedModel,
             'journal_effort' => $reportedEffort,
@@ -317,10 +395,16 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_a_choice_made_before_the_first_message_of_a_terminal_stands(): void
     {
         $agent = $this->terminalAgent();
+
         $this->workInRun($agent, $this->openInbox('Talk', [$agent])->id);
+
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(compactWindow: 600_000)));
 
-        $start = ['source' => 'startup', 'model' => 'claude-opus-5-6'];
+        $start = [
+            'source' => 'startup',
+            'model' => 'claude-opus-5-6',
+        ];
+
         $this->asActor($agent, fn () => $this->callHook($agent, 'SessionStart', $start));
 
         $started = Agent::query()->forActorIds([$agent->actorId()])->sole();
@@ -328,10 +412,14 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertTrue($started->used_choice->get()->isSameAs(UsedChoiceData::ofAgent($agent)));
         $this->assertSame([600_000, 600_000], $this->windowsOf($agent));
 
-        $choice = UpdateAgentData::new(model: 'sonnet', effort: 'high');
-        $this->dispatch(new UpdateAgentCommand($agent->id, $choice));
+        $data = UpdateAgentData::new(model: 'sonnet', effort: 'high');
 
-        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-opus-5-6', 'journal_effort' => 'low']);
+        $this->dispatch(new UpdateAgentCommand($agent->id, $data));
+
+        $this->callHook($agent, 'UserPromptSubmit', [
+            'journal_model' => 'claude-opus-5-6',
+            'journal_effort' => 'low',
+        ]);
 
         $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
 
@@ -345,11 +433,17 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->dispatch(new RecordUsedChoiceCommand($agent->id, UsedChoiceData::ofAgent($agent), $inboxId));
 
-        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-opus-5-6', 'journal_compact_window' => 600_000]);
+        $this->callHook($agent, 'UserPromptSubmit', [
+            'journal_model' => 'claude-opus-5-6',
+            'journal_compact_window' => 600_000,
+        ]);
 
         $this->assertSame([600_000, 600_000], $this->windowsOf($agent));
 
-        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-sonnet-5-6', 'journal_compact_window' => 0]);
+        $this->callHook($agent, 'UserPromptSubmit', [
+            'journal_model' => 'claude-sonnet-5-6',
+            'journal_compact_window' => 0,
+        ]);
 
         $this->assertSame([600_000, 0], $this->windowsOf($agent));
 
@@ -409,7 +503,10 @@ final class AgentsRootStateTest extends EngineTestCase
         foreach (['version-6', 'version-6', 'local/lamps'] as $branch) {
             $call = new HookCall(
                 'PostToolUse',
-                ['tool_name' => 'Bash', 'journal_branch' => $branch],
+                [
+                    'tool_name' => 'Bash',
+                    'journal_branch' => $branch,
+                ],
                 ToolType::Other,
                 shellCall: None::create(),
                 toolSummary: None::create(),
@@ -432,8 +529,18 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $contexts = [];
 
-        foreach ([['a1', 2, ['lamp.php']], ['a1', 2, ['lamp.php']], ['b2', 3, []], ['b2', 0, []]] as [$commit, $commits, $files]) {
-            $lag = ['base' => 'main', 'commit' => $commit, 'commits' => $commits, 'files' => $files];
+        foreach ([
+            ['a1', 2, ['lamp.php']],
+            ['a1', 2, ['lamp.php']],
+            ['b2', 3, []],
+            ['b2', 0, []],
+        ] as [$commit, $commits, $files]) {
+            $lag = [
+                'base' => 'main',
+                'commit' => $commit,
+                'commits' => $commits,
+                'files' => $files,
+            ];
 
             $call = new HookCall(
                 'UserPromptSubmit',
@@ -486,6 +593,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->dispatch(new FinishProcessCommand($tests->id, FinishProcessData::new(exitCode: 3)));
         $this->dispatch(new FinishProcessCommand($build->id, FinishProcessData::new(exitCode: 137)));
+
         $stopper = $this->newActor();
 
         $this->asActor($stopper, fn () => $this->dispatch(new StopProcessCommand($server->id)));
@@ -495,13 +603,18 @@ final class AgentsRootStateTest extends EngineTestCase
             'code' => 3,
             'process' => $tests->number->get(),
         ]);
+
         Queue::assertPushed(DeliverNotice::class, static fn (
             DeliverNotice $job,
         ): bool => $job->actorId === $agent->actorId()
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
             && $job->notice === $ended);
 
-        $killed = __('agents.prompts.process_killed', ['name' => 'the build', 'process' => $build->number->get()]);
+        $killed = __('agents.prompts.process_killed', [
+            'name' => 'the build',
+            'process' => $build->number->get(),
+        ]);
+
         Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $killed);
 
         $stopped = __('agents.prompts.process_stopped.by', [
@@ -509,6 +622,7 @@ final class AgentsRootStateTest extends EngineTestCase
             'process' => $server->number->get(),
             'stopper' => $this->domain(ActorNameReader::class)->nameOf($stopper->actorId()),
         ]);
+
         Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $stopped);
     }
 
@@ -586,7 +700,11 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
         $moved = $this->moveCommandToBackground($run->id, 'make all');
-        $values = ['name' => 'make all', 'process' => $moved->number->get()];
+
+        $values = [
+            'name' => 'make all',
+            'process' => $moved->number->get(),
+        ];
 
         $this->dispatch(new RequestProcessReviewCommand($moved->id));
         $this->dispatch(new RecordFailedStopCommand($moved->id));
@@ -671,7 +789,10 @@ final class AgentsRootStateTest extends EngineTestCase
             $notices[$job->actorId] = str_contains($job->notice, '"own"') ? 'own' : 'of the child';
         }
 
-        $this->assertSame([$host->actorId => 'own', $child->actorId => 'of the child'], $notices);
+        $this->assertSame([
+            $host->actorId => 'own',
+            $child->actorId => 'of the child',
+        ], $notices);
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void
@@ -700,7 +821,9 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
+
         $this->guardMessagesWith(new RefusingGuard([$inbox->id]));
+
         $inboxes = $this->domain(InboxesApi::class);
 
         try {
@@ -709,7 +832,10 @@ final class AgentsRootStateTest extends EngineTestCase
             // Nobody reads this refusal, as when the journal writes the agent's words.
         }
 
-        $notice = __('agents.prompts.message_refused', ['inbox' => $inbox->id, 'reason' => RefusingGuard::REASON]);
+        $notice = __('agents.prompts.message_refused', [
+            'inbox' => $inbox->id,
+            'reason' => RefusingGuard::REASON,
+        ]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
     }
@@ -743,6 +869,7 @@ final class AgentsRootStateTest extends EngineTestCase
     /**
      * The window chosen for the agent, and the one its driver last reported.
      *
+     * @param  AgentResource  $agent
      * @return array{int, int}
      */
     private function windowsOf(AgentResource $agent): array
@@ -783,5 +910,19 @@ final class AgentsRootStateTest extends EngineTestCase
         );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
+    }
+
+    /**
+     * The notices held from now on.
+     *
+     * @return ArrayObject<int, AgentNoticeHeld>
+     */
+    private function heldFromNowOn(): ArrayObject
+    {
+        $held = new ArrayObject();
+
+        Event::listen(AgentNoticeHeld::class, static fn (AgentNoticeHeld $event) => $held->append($event));
+
+        return $held;
     }
 }

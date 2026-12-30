@@ -49,13 +49,12 @@ final readonly class RunningTunnel
         }
 
         $didNotStart = Option::when($newest->state->is(TunnelStatus::Starting), TunnelFault::DidNotStart);
-        $fault = $newest->fault->orElse($didNotStart);
 
         return new TunnelReading(
             TunnelStatus::Stopped,
             $newest->address,
             $newest->isAddressKept,
-            $fault,
+            $newest->fault->orElse($didNotStart),
             $newest->isRemembered,
         );
     }
@@ -66,7 +65,7 @@ final readonly class RunningTunnel
      */
     public function serves(JournalTunnel $tunnel): bool
     {
-        $hasStarted = $this->lines->newest->state->isNot(TunnelStatus::Starting);
+        $hasStarted = $this->lines->hasStarted();
         $isStartedAgain = $hasStarted && $tunnel->state->is(TunnelStatus::Starting);
 
         return ! $isStartedAgain

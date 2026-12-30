@@ -111,7 +111,7 @@ final readonly class ChatEntryReader
         $filters = MessageFilters::inInbox($inbox->id)->only($messageId);
         $records = $this->inboxes->findMessages($filters, new MessageHeaders())->values();
         $page = new ChatEntryPage($records, new None(), hasNewer: false);
-        $entries = $records->isEmpty() ? [] : $this->itemsOf($inbox, $page, $this->cursorOf($inbox));
+        $entries = $this->entriesOf($records, $inbox, $page);
 
         return Option::fromValue(array_find(
             $entries,
@@ -135,13 +135,11 @@ final readonly class ChatEntryReader
         foreach (ChatMark::findById($markId) as $mark) {
             $showsRecord = $this->mayDifferByViewer($mark);
             $isPersonal = $showsRecord || $mark->foundSearch()->isDefined();
-            $groups = $isPersonal ? array_chunk($viewerIds, 1) : [$viewerIds];
+            $groups = $this->viewerGroups($isPersonal, $viewerIds);
             $firstIds = array_column($groups, 0);
             $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
 
-            $factories = $showsRecord
-                ? $this->factoriesAsEach($inbox, $page, $firstIds)
-                : $this->factories->factoriesFor($inbox, $page, new Collection(), $firstIds, isAgentAway: false);
+            $factories = $this->factoriesOfPage($showsRecord, $inbox, $page, $firstIds);
 
             foreach ($groups as $groupIds) {
                 foreach ($factories[$groupIds[0]]->entryOf($mark) as $entry) {
@@ -160,11 +158,8 @@ final readonly class ChatEntryReader
     {
         $types = $this->recordTypes->viewerOnlyTypes();
 
-        $isViewerOnly = static fn (RecordReference $record): bool => in_array($record->type, $types, true);
-        $isDrawn = fn (RecordReference $record): bool => $isViewerOnly($record) || $this->moments->isDrawn($record);
-
-        return $mark->openedRecord()->filter($isViewerOnly)->isDefined()
-            || $mark->record()->filter($isDrawn)->isDefined();
+        return $mark->openedRecord()->filter(self::isOfTypes(?, $types))->isDefined()
+            || $mark->record()->filter($this->isShownApart(?, $types))->isDefined();
     }
 
     /**
@@ -236,7 +231,7 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * The replies to the viewer that were not on the screen yet.
+     * The replies to the viewer and the important messages that were not on the screen yet.
      *
      * @param  InboxContract  $inbox
      * @param  Actor  $viewer
@@ -245,23 +240,23 @@ final readonly class ChatEntryReader
      */
     private function missedIdsOf(InboxContract $inbox, Actor $viewer, Collection $messages): array
     {
-        $replyIds = $messages->filter(self::isReplyTo(?, $viewer))->keys()->values()->all();
+        $meantIds = $messages->filter(self::isMeantFor(?, $viewer))->keys()->values()->all();
 
-        if ($replyIds === []) {
+        if ($meantIds === []) {
             return [];
         }
 
-        $filters = MessageFilters::inInbox($inbox->id)->only($replyIds)->unreadBy($viewer);
+        $filters = MessageFilters::inInbox($inbox->id)->only($meantIds)->unreadBy($viewer);
 
         return $this->inboxes->findMessages($filters, new Ids());
     }
 
     /**
-     * Whether the message answers one of the viewer.
+     * Whether the message answers one of the viewer, or is important.
      */
-    private static function isReplyTo(MessageContract $message, Actor $viewer): bool
+    private static function isMeantFor(MessageContract $message, Actor $viewer): bool
     {
-        return $message->quotedMessage()
+        return $message->isImportant || $message->quotedMessage()
             ->filter(static fn (MessageContract $quoted): bool => $quoted->actorId === $viewer->actorId())
             ->isDefined();
     }
@@ -299,5 +294,80 @@ final readonly class ChatEntryReader
             ->withDelivery($viewer);
 
         return $this->inboxes->findMessages($filters);
+    }
+
+    /**
+     * The entries of the records.
+     *
+     * @param  Collection<array-key, mixed>  $records
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @return list<ChatEntryData>
+     */
+    private function entriesOf(Collection $records, InboxContract $inbox, ChatEntryPage $page): array
+    {
+        if ($records->isEmpty()) {
+            return [];
+        }
+
+        return $this->itemsOf($inbox, $page, $this->cursorOf($inbox));
+    }
+
+    /**
+     * The viewers who are answered together.
+     *
+     * @param  bool  $isPersonal
+     * @param  non-empty-list<string>  $viewerIds
+     * @return non-empty-list<non-empty-list<string>>
+     */
+    private function viewerGroups(bool $isPersonal, array $viewerIds): array
+    {
+        if (! $isPersonal) {
+            return [$viewerIds];
+        }
+
+        return array_chunk($viewerIds, 1);
+    }
+
+    /**
+     * The factories of the entries on the page.
+     *
+     * @param  bool  $showsRecord
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  non-empty-list<string>  $firstIds
+     * @return array<string, ChatEntryFactory>
+     */
+    private function factoriesOfPage(bool $showsRecord, InboxContract $inbox, ChatEntryPage $page, array $firstIds): array
+    {
+        if ($showsRecord) {
+            return $this->factoriesAsEach($inbox, $page, $firstIds);
+        }
+
+        return $this->factories->factoriesFor($inbox, $page, new Collection(), $firstIds, isAgentAway: false);
+    }
+
+    /**
+     * Whether the record is of one of the types.
+     *
+     * @param  RecordReference  $record
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private static function isOfTypes(RecordReference $record, array $types): bool
+    {
+        return in_array($record->type, $types, true);
+    }
+
+    /**
+     * Whether the record is not read by every viewer, or is drawn with another record.
+     *
+     * @param  RecordReference  $record
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private function isShownApart(RecordReference $record, array $types): bool
+    {
+        return self::isOfTypes($record, $types) || $this->moments->isDrawn($record);
     }
 }

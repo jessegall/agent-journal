@@ -37,7 +37,7 @@ defineProps<{
         </template>
         <template #code>
             <template v-if="preview.text">
-                <CodePreview :text="preview.text" :language="preview.language" />
+                <CodePreview :text="preview.text" :language="preview.language" :file-name="preview.name" />
             </template>
         </template>
         <template #image>

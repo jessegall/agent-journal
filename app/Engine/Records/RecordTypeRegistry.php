@@ -22,6 +22,7 @@ use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Override;
 
@@ -32,6 +33,11 @@ use Override;
 #[Scoped]
 final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
+    /**
+     * For how many viewers one query asks whether they may see a record.
+     */
+    private const int VIEWERS_IN_ONE_QUESTION = 100;
+
     public function __construct(private CurrentActor $current, private Container $container) {}
 
     /**
@@ -152,9 +158,55 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     {
         $types = $this->viewerOnlyTypes();
 
-        $isViewerOnly = static fn (RecordReference $one): bool => in_array($one->type, $types, true);
+        $viewerOnly = array_values(array_filter($references, self::isOfTypes(?, $types)));
 
-        return $this->hiddenFrom($viewer, array_values(array_filter($references, $isViewerOnly)));
+        return $this->hiddenFrom($viewer, $viewerOnly);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function viewersOf(RecordReference $record, array $viewers): array
+    {
+        $viewerIds = array_map(static fn (Actor $viewer): string => $viewer->actorId(), $viewers);
+        $found = [];
+
+        foreach ($this->findClassOf($record->type) as $class) {
+            if (! self::isPrivate($class)) {
+                return $viewerIds;
+            }
+
+            foreach (array_chunk($viewers, self::VIEWERS_IN_ONE_QUESTION) as $part) {
+                $questions = array_map(fn (Actor $viewer): Builder => $this->shownTo($viewer, $class, $record), $part);
+                $question = array_shift($questions);
+
+                foreach ($questions as $other) {
+                    $question->unionAll($other);
+                }
+
+                array_push($found, ...$question->pluck('viewer_id')->all());
+            }
+        }
+
+        return array_values(array_intersect($viewerIds, $found));
+    }
+
+    /**
+     * Asks whether the viewer may see the record, which answers with the id of the viewer.
+     *
+     * @param  Actor  $viewer
+     * @param  class-string<PrivateRecord&RootModel>  $class
+     * @param  RecordReference  $record
+     * @return Builder
+     */
+    private function shownTo(Actor $viewer, string $class, RecordReference $record): Builder
+    {
+        $shown = $class::shownQuery()->whereKey($record->id);
+
+        $this->permissions()->limitToViewer($shown, $class, $viewer);
+
+        return $shown->toBase()->reorder()->select([])->selectRaw('? as viewer_id', [$viewer->actorId()]);
     }
 
     /**
@@ -163,9 +215,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function viewerOnlyTypes(): array
     {
-        $isViewerOnly = static fn (string $class): bool => Reflector::isStrictSubtype($class, ViewerOnlyRecord::class);
-
-        return array_keys(array_filter(Relation::morphMap(), $isViewerOnly));
+        return array_keys(array_filter(Relation::morphMap(), self::isViewerOnly(...)));
     }
 
     /**
@@ -174,10 +224,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function closableTypes(): array
     {
-        $isClosable = static fn (string $class): bool => Reflector::isStrictSubtype($class, ViewerOnlyRecord::class)
-            || Reflector::isStrictSubtype($class, HangingRecord::class);
-
-        return array_keys(array_filter(Relation::morphMap(), $isClosable));
+        return array_keys(array_filter(Relation::morphMap(), self::isClosable(...)));
     }
 
     /**
@@ -205,9 +252,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 
         $shownIds = $shown->textsOf('id');
 
-        $isHidden = static fn (RecordReference $reference): bool => ! self::isAmong($reference, $shownIds);
-
-        return array_values(array_filter($references, $isHidden));
+        return array_values(array_filter($references, self::isMissingFrom(?, $shownIds)));
     }
 
     /**
@@ -271,14 +316,6 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         }
 
         return $found;
-    }
-
-    /**
-     * What a user may, made only where private records are read.
-     */
-    private function permissions(): UserPermissions
-    {
-        return $this->container->make(UserPermissions::class);
     }
 
     /**
@@ -417,5 +454,53 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         if (ctype_digit($given)) {
             throw RecordNamedByNumber::for($type, $given);
         }
+    }
+
+    /**
+     * The permissions of users, made only when a question needs them.
+     */
+    private function permissions(): UserPermissions
+    {
+        return $this->container->make(UserPermissions::class);
+    }
+
+    /**
+     * Whether the reference is to a record of one of the types.
+     *
+     * @param  RecordReference  $reference
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private static function isOfTypes(RecordReference $reference, array $types): bool
+    {
+        return in_array($reference->type, $types, true);
+    }
+
+    /**
+     * Whether the records of the class are for their viewers only.
+     */
+    private static function isViewerOnly(string $class): bool
+    {
+        return Reflector::isStrictSubtype($class, ViewerOnlyRecord::class);
+    }
+
+    /**
+     * Whether the records of the class can be closed to a viewer.
+     */
+    private static function isClosable(string $class): bool
+    {
+        return self::isViewerOnly($class) || Reflector::isStrictSubtype($class, HangingRecord::class);
+    }
+
+    /**
+     * Whether the reference is to a record that is not among the shown ones.
+     *
+     * @param  RecordReference  $reference
+     * @param  list<string>  $shownIds
+     * @return bool
+     */
+    private static function isMissingFrom(RecordReference $reference, array $shownIds): bool
+    {
+        return ! self::isAmong($reference, $shownIds);
     }
 }

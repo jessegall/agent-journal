@@ -32,6 +32,9 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
 
     private string $updates;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -42,22 +45,32 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
             $this->recording('rolling-release'),
             $this->recording('updated'),
         ]);
+
         $this->docker->addExecutable('git', "#!/bin/sh\nexit 0\n");
+
         $this->docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
         $home = $this->docker->home;
+
         $this->releases = "{$home}/releases";
         $this->updates = "{$home}/updates";
+
         $old = "{$this->releases}/".self::OLD_COMMIT;
         $target = "{$this->releases}/".self::NEW_COMMIT;
+
         File::ensureDirectoryExists($old);
         File::ensureDirectoryExists("{$target}/.docker/web");
         File::ensureDirectoryExists("{$this->updates}/development-work");
+
         File::put("{$home}/.env", "JOURNAL_SOURCE_FOLDER={$old}\nJOURNAL_RELEASES_FOLDER={$this->releases}\n");
         File::put("{$target}/.docker/web/Caddyfile", "candidate configuration\n");
         File::put("{$this->updates}/development-work/prepared", '');
         File::put("{$this->updates}/development-release", self::OLD_COMMIT.' '.self::NEW_COMMIT."\n");
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -76,29 +89,37 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         if ($held) {
             $failure = $this->recording('pending-migration');
             $call = 'compose run --rm --no-deps -T app php artisan migrate:status --pending=1';
+
             $this->docker->respondOnceAs($failure, $call, $check);
+
             $status = 'exec '.self::CANDIDATE.' php artisan migrate:status --pending=1';
+
             $this->docker->respondOnceAs($failure, $call, $status);
         }
 
         $run = $this->runRelease();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+
         $calls = $this->docker->calls();
         $migrated = array_search('exec '.self::CANDIDATE.' php artisan migrate --force', $calls, true);
+
         $route = array_search(
             'compose exec -T -e JOURNAL_APP_HOST=journal-fake-app-2 web caddy reload'
             .' --address unix//run/journal-caddy.sock --config - --adapter caddyfile',
             $calls,
             true,
         );
+
         $stopped = array_search('stop '.self::OLD_APP, $calls, true);
+
         $this->assertIsInt($migrated);
         $this->assertIsInt($route);
         $this->assertIsInt($stopped);
         $this->assertGreaterThan($migrated, $route);
         $this->assertGreaterThan($route, $stopped);
         $this->assertNotContains('compose stop turns', $calls);
+        $this->assertNotEmpty(preg_grep('/ up -d --no-deps --no-recreate --no-build agent-docker$/', $calls));
         $this->assertSame(self::NEW_COMMIT."\n", File::get("{$this->updates}/development-turns"));
         $this->assertFileDoesNotExist("{$this->updates}/development-release");
 
@@ -120,6 +141,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
     {
         $migrate = 'exec '.self::CANDIDATE.' php artisan migrate --force';
         $recorded = 'compose run --rm --no-deps -T app php artisan migrate --force';
+
         $this->docker->respondOnceAs($this->recording('met-migration'), $recorded, $migrate);
 
         $run = $this->runRelease();
@@ -131,19 +153,26 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
     public function test_a_candidate_that_fails_readiness_leaves_the_old_app_and_checkout_serving(): void
     {
         $target = "{$this->releases}/".self::NEW_COMMIT;
+
         $attempt = "compose --project-directory . -f {$target}/compose.yaml -f {$target}/compose.override.yaml"
             .' up -d --wait --wait-timeout 60 --no-deps --no-recreate --scale app=2 app';
+
         $recorded = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
+
         $this->docker->respondOnceAs($this->recording('app-crashed'), $recorded, $attempt);
 
         $run = $this->runRelease();
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringContainsString('installed='.self::OLD_COMMIT, File::get("{$this->updates}/status"));
+
         $settings = File::get("{$this->docker->home}/.env");
         $old = "{$this->releases}/".self::OLD_COMMIT;
+
         $this->assertStringContainsString("JOURNAL_SOURCE_FOLDER={$old}\n", $settings);
+
         $calls = $this->docker->calls();
+
         $this->assertContains('rm '.self::CANDIDATE, $calls);
         $this->assertNotContains('stop '.self::OLD_APP, $calls);
         $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $calls);
@@ -154,6 +183,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $folder = "{$this->docker->home}/door";
 
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/Caddyfile", "import Viewer\n:80 {\n\timport from_the_viewer\n}\n");
         File::put("{$folder}/Viewer", "(from_the_viewer) {\n\trespond ok\n}\n");
 
@@ -163,14 +193,15 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         ]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $this->assertSame(
             "(from_the_viewer) {\n\trespond ok\n}\n:80 {\n\timport from_the_viewer\n}\n",
             $run->output,
         );
     }
 
-    #[TestWith(["FROM caddy:2.11\nCOPY new /new\n", false], 'other files on the same base image')]
     #[TestWith(["FROM caddy:2.12\n", true], 'another base image')]
+    #[TestWith(["FROM caddy:2.11\nCOPY new /new\n", false], 'other files on the same base image')]
     #[TestWith(["FROM caddy:2.11\nLABEL journal.definition=2\n", true], 'a definition the pages need')]
     public function test_the_running_front_door_goes_on_until_its_base_image_or_its_label_changes(
         string $dockerfile,
@@ -189,6 +220,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
             'NEW_COMMIT' => self::NEW_COMMIT,
             'OLD_COMMIT' => self::OLD_COMMIT,
         ]);
+
         $starts = array_filter(
             $this->docker->calls(),
             static fn (string $call): bool => str_ends_with($call, '--no-build web'),
@@ -226,6 +258,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $checkout = "{$this->releases}/{$commit}";
 
         File::ensureDirectoryExists("{$checkout}/.docker/web");
+
         File::put("{$checkout}/compose.yaml", "services: {}\n");
         File::put("{$checkout}/.docker/web/Dockerfile", $dockerfile);
     }
@@ -235,9 +268,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
      */
     private function runRelease(): ShellRun
     {
-        $fixture = base_path('tests/Fixtures/Development/release-round.sh');
-
-        return $this->docker->run($fixture, [
+        return $this->docker->run(base_path('tests/Fixtures/Development/release-round.sh'), [
             'JOURNAL_TEST_SOURCE' => base_path(),
             'UPDATER_BEAT_SECONDS' => '0.1',
         ]);

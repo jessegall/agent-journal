@@ -23,6 +23,7 @@ use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
+use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -47,6 +48,7 @@ final readonly class ShownTextWriter
         private OutsiderReader $outsiders,
         private DatabaseManager $database,
         private ToolIndex $tools,
+        private ImportantTag $important,
     ) {}
 
     /**
@@ -180,8 +182,12 @@ final readonly class ShownTextWriter
      * @param  Option<array{actorId: string, since: string}>  $asked
      * @return Option<AtomicCommandBatch>
      */
-    private function batchIn(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn, Option $asked = new None()): Option
-    {
+    private function batchIn(
+        string $inboxId,
+        RunOrigin $origin,
+        bool $isOfStoppedTurn,
+        Option $asked = new None(),
+    ): Option {
         $isAmongUsers = $this->isAmongUsers($inboxId, $origin->actorId);
 
         if ($this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn) === []) {
@@ -205,15 +211,15 @@ final readonly class ShownTextWriter
      */
     private function messagesOf(RunOrigin $origin, bool $isAmongUsers, bool $isOfStoppedTurn): array
     {
-        $staying = $isAmongUsers ? $this->texts->stayingTextsOf($origin) : [];
+        $staying = $this->stayingTexts($isAmongUsers, $origin);
         $going = [];
 
         foreach ($this->texts->textsOf($origin) as $text) {
-            $goes = $this->hasReplies($text)
-                ? ! $isOfStoppedTurn
-                : in_array($text, $staying, true) && $this->replies->textOf($text)->isOnly($text);
+            $goes = $this->isGone($text, $isOfStoppedTurn, $staying);
 
-            if ($goes && mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT) {
+            $hasWords = ! $this->important->isAlone($text);
+
+            if ($goes && $hasWords && mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT) {
                 $going[] = $text;
             }
         }
@@ -277,7 +283,7 @@ final readonly class ShownTextWriter
     ): Generator {
         $texts = $this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn);
         $opening = array_find_key($texts, $this->leavesWords(...));
-        $agentId = $opening === null ? new None() : $this->askerAwaiting($inboxId, $asked);
+        $agentId = $this->askerFor($opening, $inboxId, $asked);
 
         foreach ($texts as $index => $text) {
             $writtenAt = $this->writtenAtOf($origin, $text, $isOfStoppedTurn);
@@ -392,5 +398,55 @@ final readonly class ShownTextWriter
         $otherIds = array_values(array_diff($memberIds, [$actorId]));
 
         return Agent::query()->forActorIds($otherIds)->doesntExist();
+    }
+
+    /**
+     * The texts that stay among users.
+     *
+     * @param  bool  $isAmongUsers
+     * @param  RunOrigin  $origin
+     * @return list<string>
+     */
+    private function stayingTexts(bool $isAmongUsers, RunOrigin $origin): array
+    {
+        if (! $isAmongUsers) {
+            return [];
+        }
+
+        return $this->texts->stayingTextsOf($origin);
+    }
+
+    /**
+     * Whether the text goes.
+     *
+     * @param  string  $text
+     * @param  bool  $isOfStoppedTurn
+     * @param  list<string>  $staying
+     * @return bool
+     */
+    private function isGone(string $text, bool $isOfStoppedTurn, array $staying): bool
+    {
+        if ($this->hasReplies($text)) {
+            return ! $isOfStoppedTurn;
+        }
+
+        return in_array($text, $staying, true) && $this->replies->textOf($text)->isOnly($text);
+    }
+
+    /**
+     * The agent that waits for an answer.
+     *
+     * @param  mixed  $opening
+     * @param  string  $inboxId
+     * @param  Option<mixed>  $asked
+     * @return Option<string>
+     */
+    private function askerFor(mixed $opening, string $inboxId, Option $asked = new None()): Option
+    {
+        if ($opening === null) {
+            return new None();
+        }
+
+        return $this->askerAwaiting($inboxId, $asked);
     }
 }

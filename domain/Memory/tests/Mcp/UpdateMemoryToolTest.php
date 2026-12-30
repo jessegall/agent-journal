@@ -31,4 +31,28 @@ final class UpdateMemoryToolTest extends EngineTestCase
             'text' => self::NEW_TEXT,
         ]);
     }
+
+    public function test_making_the_tenth_permanent_memory_gives_no_review_line(): void
+    {
+        $memory = $this->memory();
+
+        $this->savePermanentThroughTool(9);
+
+        JournalServer::tool(UpdateMemoryTool::class, [
+            'memory' => $memory->id,
+            'status' => 'permanent',
+        ])->assertHasNoErrors()->assertDontSee($this->reviewLine(10));
+    }
+
+    public function test_making_the_eleventh_permanent_memory_asks_to_go_through_them(): void
+    {
+        $memory = $this->memory();
+
+        $this->savePermanentThroughTool(10);
+
+        JournalServer::tool(UpdateMemoryTool::class, [
+            'memory' => $memory->id,
+            'status' => 'permanent',
+        ])->assertHasNoErrors()->assertSee($this->reviewLine(11));
+    }
 }

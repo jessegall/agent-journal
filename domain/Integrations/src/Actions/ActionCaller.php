@@ -8,10 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Support\WaitingRequests;
 use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Integrations\Actions\ActionRequestBuilder;
-use Domain\Integrations\Actions\ActionSender;
-use Domain\Integrations\Actions\OfferedAction;
-use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
 use Domain\Integrations\Data\ActionOutputData;
@@ -101,10 +97,10 @@ final readonly class ActionCaller
     private function send(OfferedAction $offer, PreparedRequestData $request, Actor $actor): ActionOutputData
     {
         $permit = $this->access->permitToCall($offer);
-        $offered = fn (): OfferedAction => $this->offers->get($actor->actorId(), $offer->reference());
+        $offered = $this->offers->get($actor->actorId(), $offer->reference(), ...);
 
         return $this->waiting
-            ->run(fn (): ActionOutputData => $this->sender->send($offer, $permit, $request, $offered))
+            ->run($this->sender->send($offer, $permit, $request, $offered, ...))
             ->getOrThrow(ActionRefused::busy());
     }
 

@@ -36,7 +36,10 @@ final readonly class KeepStoppedText
         $filters = DriverRunFilters::byActors($stop->actorId)->open()->withMachineRun();
 
         $endsWithTurn = $this->runs->findFirst($filters)
-            ->filter(static fn (DriverRunContract $open): bool => $open->id === $stop->runId && $open->worksInAgentContainer())
+            ->filter(
+                static fn (DriverRunContract $open): bool => $open->id === $stop->runId
+                    && $open->worksInAgentContainer(),
+            )
             ->isDefined();
 
         $origin = new RunOrigin($stop->runId, $stop->actorId, $stop->subject);

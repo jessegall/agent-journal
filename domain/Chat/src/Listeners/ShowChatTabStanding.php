@@ -36,9 +36,7 @@ final readonly class ShowChatTabStanding implements NewestDisplay
     public function handle(DriverRunStateEvent $event): void
     {
         foreach (self::shownBy($event) as $inboxId) {
-            $members = $event instanceof DriverRunEnded
-                ? $this->members->currentMembersOf($inboxId)
-                : $this->members->membersOf($inboxId);
+            $members = $this->membersFor($event, $inboxId);
 
             if ($members['users'] === []) {
                 return;
@@ -62,5 +60,21 @@ final readonly class ShowChatTabStanding implements NewestDisplay
         }
 
         return InboxSubject::inboxIdOf($event->subject);
+    }
+
+    /**
+     * The members of the chat the event is about.
+     *
+     * @param  DriverRunStateEvent  $event
+     * @param  string  $inboxId
+     * @return array{actors: list<string>, users: list<string>}
+     */
+    private function membersFor(DriverRunStateEvent $event, string $inboxId): array
+    {
+        if ($event instanceof DriverRunEnded) {
+            return $this->members->currentMembersOf($inboxId);
+        }
+
+        return $this->members->membersOf($inboxId);
     }
 }

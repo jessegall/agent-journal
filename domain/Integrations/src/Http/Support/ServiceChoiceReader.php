@@ -45,8 +45,14 @@ final readonly class ServiceChoiceReader
      */
     public function named(string $name): Option
     {
-        $isNamed = static fn (ServiceChoice $choice): bool => mb_strtolower($choice->name) === mb_strtolower($name);
+        return Option::fromValue(array_find($this->all(), self::isCalled(?, $name)));
+    }
 
-        return Option::fromValue(array_find($this->all(), $isNamed));
+    /**
+     * Whether the service goes by the name, in any capitals.
+     */
+    private static function isCalled(ServiceChoice $choice, string $name): bool
+    {
+        return mb_strtolower($choice->name) === mb_strtolower($name);
     }
 }

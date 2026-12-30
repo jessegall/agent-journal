@@ -72,7 +72,7 @@ abstract class ReadingPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|Option $contents {
-        get => $this->followed($this->contents(...));
+        get => $this->followed($this->contents(...), $this->contentsSignals());
     }
 
     /**
@@ -92,7 +92,7 @@ abstract class ReadingPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|Option $article {
-        get => $this->followed($this->article(...));
+        get => $this->followed($this->article(...), $this->articleSignals());
     }
 
     /**
@@ -238,7 +238,27 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The record those events have to happen in, such as the book the page is of; none for a page that hears of each.
+     * The event groups that change the contents: those of the page, unless it names fewer.
+     *
+     * @return list<class-string>
+     */
+    protected function contentsSignals(): array
+    {
+        return $this->readingSignals();
+    }
+
+    /**
+     * The event groups that change the article: those of the page, unless it names fewer.
+     *
+     * @return list<class-string>
+     */
+    protected function articleSignals(): array
+    {
+        return $this->readingSignals();
+    }
+
+    /**
+     * The record those events have to happen in, such as the book the page is of; none for a page that listens to each.
      *
      * @return Option<RecordReference>
      */
@@ -253,12 +273,11 @@ abstract class ReadingPageLayout extends PageObject implements Screen
      * @template TValue
      *
      * @param  Closure(): TValue  $read
+     * @param  list<class-string>  $signals
      * @return LiveProp|ClosureLazy
      */
-    private function followed(Closure $read): LiveProp|ClosureLazy
+    private function followed(Closure $read, array $signals): LiveProp|ClosureLazy
     {
-        $signals = $this->readingSignals();
-
         if ($signals === []) {
             return DataResolver::lazyReadOf($read);
         }

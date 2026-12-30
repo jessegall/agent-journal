@@ -31,6 +31,7 @@ final readonly class NavigationItem implements NavigationEntry
      * @param  Option<string>  $entryRoute  the route a press leads to; the page itself without one
      * @param  list<string>  $tabRoutes  the routes of its tabs whose address does not stand under its own
      * @param  bool  $isAtBottom  true for a page outside every section, at the bottom of the sidebar
+     * @param  list<string>  $words  other words the Spotlight finds the page by, such as “to do” for the tasks
      */
     public function __construct(
         public string $routeName,
@@ -43,6 +44,7 @@ final readonly class NavigationItem implements NavigationEntry
         public Option $entryRoute = new None(),
         public array $tabRoutes = [],
         public bool $isAtBottom = false,
+        public array $words = [],
     ) {}
 
     /**

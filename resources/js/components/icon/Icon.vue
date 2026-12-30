@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import Spinner from "@components/feedback/Spinner.vue";
 import { extensionIcons } from "@components/icon/extensionIcons";
+import SiteIcon from "@components/icon/SiteIcon.vue";
 import { SHAPES, STATE_SHAPES, STRIKE, type IconName as ShapeName } from "@components/icon/iconShapes";
 import type { IconStatus } from "@/generated/types/core";
 
 /**
  * One of the journal's icons or an extension's, which shows its record's state by its form; a spinner stands in its
- * place while the record is loading. A name nobody brings draws the icon of a record.
+ * place while the record is loading. A name nobody brings draws the icon of a record. A brand icon whose provider's own
+ * icon the journal keeps is drawn as that one.
  */
 
 // ----------[ Types ]----------
@@ -54,8 +57,11 @@ const FILLS: Partial<Record<IconStatus, string>> = {
     done: "fill-current",
 };
 
+const page = usePage<{ providerIcons?: Record<string, string> }>();
+
 // ----------[ Computed ]----------
 
+const picture = computed(() => page.props?.providerIcons?.[props.name]);
 const side = computed(() => (typeof props.size === "number" ? `${props.size}px` : `var(--icon-${props.size})`));
 const own = computed<ShapeName>(() => (Object.hasOwn(SHAPES, props.name) ? (props.name as ShapeName) : "records"));
 const brought = computed(() => (Object.hasOwn(SHAPES, props.name) ? undefined : extensionIcons.get(props.name)));
@@ -78,6 +84,9 @@ const look = computed(() => {
     <template v-if="state === 'loading'">
         <Spinner />
     </template>
+    <template v-else-if="picture">
+        <SiteIcon :address="picture" :size="side" />
+    </template>
     <template v-else-if="brought">
         <span class="relative inline-flex shrink-0" :style="{ width: side, height: side }">
             <component
@@ -88,17 +97,18 @@ const look = computed(() => {
                 aria-hidden="true"
                 :data-icon-state="state ?? undefined"
             />
-            <svg
-                v-if="state === 'cancelled'"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                aria-hidden="true"
-                class="absolute inset-0 size-full text-text-4"
-                v-html="STRIKE"
-            />
+            <template v-if="state === 'cancelled'">
+                <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                    class="absolute inset-0 size-full text-text-4"
+                    v-html="STRIKE"
+                />
+            </template>
         </span>
     </template>
     <template v-else>

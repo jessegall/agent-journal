@@ -11,16 +11,17 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Contracts\AssignmentWait;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\Support\WalkedAgentReader;
@@ -29,9 +30,8 @@ use Generator;
 use Override;
 
 /**
- * Keeps a journal child agent's assignment open on its stack: the brief and its parent's newest message, which it
- * reminds the child agent of at each start of a turn in the assignment's inbox, until a reply covers that message or
- * the parent withdraws the work.
+ * Keeps a journal child agent's assignment on its stack until the parent withdraws the work, and has the child agent
+ * report before it stops: again for a new message of the parent, or once it goes on after a wait.
  */
 #[State(Actor::class, 'agents.given_work', uniqueBy: new Some(['inboxId']))]
 final class GivenWorkState extends ActorState implements ReplyOwingState
@@ -64,11 +64,25 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     public int $owedMessageNumber = 0;
 
     /**
-     * Whether the assignment is answered or cancelled.
+     * Whether the agent reported on its newest work, so it owes nothing.
      */
     public bool $isDone = false;
 
-    public function __construct(private readonly DriverRunStore $runs, private readonly WalkedAgentReader $walked) {}
+    /**
+     * Whether the work is cancelled: its brief, its parent or its inbox is gone.
+     */
+    public bool $isWithdrawn = false;
+
+    /**
+     * Whether a wait ended, so words that only say there is nothing to add are no report.
+     */
+    public bool $hasWaited = false;
+
+    public function __construct(
+        private readonly DriverRunStore $runs,
+        private readonly WalkedAgentReader $walked,
+        private readonly AssignmentWait $waits,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -79,6 +93,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
         if ($incoming instanceof self && $incoming->owedMessageNumber > $this->owedMessageNumber) {
             $this->owedMessageId = $incoming->owedMessageId;
             $this->owedMessageNumber = $incoming->owedMessageNumber;
+            $this->isDone = false;
         }
     }
 
@@ -88,15 +103,14 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     #[Override]
     public function isFinished(): bool
     {
-        return $this->isDone;
+        return $this->isWithdrawn;
     }
 
     // ----------[ Hooks ]----------
 
     /**
      * Keeps the child agent working until it reported to its parent: its stop passes when its closing words become the
-     * report, or as a pause while one of its own child agents still works. A command it waits for lets it stop before
-     * this.
+     * report, or as a pause while it waits.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
@@ -120,6 +134,23 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     // ----------[ Events ]----------
 
     /**
+     * Has the child agent report again once it goes on after a wait.
+     *
+     * @param  AgentWaitEnded  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onAgentWaitEnded(AgentWaitEnded $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->isDone = false;
+            $this->hasWaited = true;
+        }
+
+        return [];
+    }
+
+    /**
      * Ends the assignment when the parent agent was deleted, so no reminder or answer is owed to it any more.
      *
      * @param  AgentDeleted  $event
@@ -129,7 +160,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     public function onAgentDeleted(AgentDeleted $event): array
     {
         if ($event->actorId === $this->parentActorId) {
-            $this->isDone = true;
+            $this->withdraw();
         }
 
         return [];
@@ -145,7 +176,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     public function onMessageDeleted(MessageDeleted $event): array
     {
         if ($event->messageId === $this->briefId) {
-            $this->isDone = true;
+            $this->withdraw();
         } elseif ($event->messageId === $this->owedMessageId) {
             $this->owedMessageId = $this->briefId;
         }
@@ -164,7 +195,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     private function hasClosingWords(string $words, Option $run = new None()): bool
     {
-        return Option::fromValue($words)->isDefined()
+        return Option::fromValue($words)->filter($this->isReport(...))->isDefined()
             || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
     }
 
@@ -177,23 +208,20 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     private function wordsOfRefusedStop(DriverRunContract $run): Option
     {
         return $this->runs->wordsOfRefusedStop($run->origin())->filter(
-            static fn (string $words): bool => Option::fromValue(trim($words))->isDefined(),
+            fn (string $words): bool => Option::fromValue(trim($words))->filter($this->isReport(...))->isDefined(),
         );
     }
 
     /**
-     * Whether a child agent the child agent started still runs.
+     * Whether the words can be the report: after a wait, those that only say there is nothing to add are none.
      */
-    private function hasWorkingChild(): bool
+    private function isReport(string $words): bool
     {
-        $childIds = Agent::query()->below($this->actorId)->pluck('actor_id')->values()->all();
-
-        return $this->runs->exists(DriverRunFilters::byActors($childIds)->open());
+        return ! $this->hasWaited || ! TurnReply::saysNothingNew($words);
     }
 
     /**
-     * Whether the agent has work left it wrote no closing words on, with no child agent of its own still at work for
-     * it.
+     * Whether the agent has work left it wrote no closing words on, and waits for nothing.
      *
      * @param  string  $words  the words it ends its turn with
      * @param  Option<DriverRunContract>  $run
@@ -201,7 +229,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     private function owesReport(string $words, Option $run = new None()): bool
     {
-        return $this->isAtWork($run) && ! $this->hasClosingWords($words, $run) && ! $this->hasWorkingChild();
+        return $this->isAtWork($run) && ! $this->hasClosingWords($words, $run) && ! $this->isWaiting();
     }
 
     /**
@@ -231,6 +259,41 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     private function isInInbox(DriverRunContract $run): bool
     {
         return $run->subject === InboxSubject::of($this->inboxId);
+    }
+
+    /**
+     * Whether the agent still waits for something in this work.
+     */
+    private function isWaiting(): bool
+    {
+        return $this->waits->isWaiting($this->inboxId, $this->actorId);
+    }
+
+    /**
+     * Whether an answer given now ends what the agent owes: one given while it waits does not.
+     */
+    private function endsWithAnswer(): bool
+    {
+        return ! $this->isWaiting();
+    }
+
+    /**
+     * Ends the state, as there is no work left to report on.
+     */
+    private function withdraw(): void
+    {
+        $this->isDone = true;
+        $this->isWithdrawn = true;
+    }
+
+    /**
+     * Withdraws the work when its inbox is gone or the agent left it.
+     */
+    private function forgetInbox(string $inboxId): void
+    {
+        if ($inboxId === $this->inboxId) {
+            $this->withdraw();
+        }
     }
 
     /**

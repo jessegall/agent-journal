@@ -47,4 +47,12 @@ final class TunnelReading extends JournalDto
     {
         return new self($state, fault: new Some($fault));
     }
+
+    /**
+     * Whether the tunnel is past its start.
+     */
+    public function hasStarted(): bool
+    {
+        return $this->state->isNot(TunnelStatus::Starting);
+    }
 }

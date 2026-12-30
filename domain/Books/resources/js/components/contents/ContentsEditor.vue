@@ -7,12 +7,7 @@ import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
-import type {
-    DeletedEntriesData,
-    DeletedEntryData,
-    EditedContentsData,
-    EditedEntryData,
-} from "@generated/types/books";
+import type { DeletedEntriesData, DeletedEntryData, EditedContentsData, EditedEntryData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
 import { useContentsDrag } from "../../composables/useContentsDrag";
 import ContentsName from "./ContentsName.vue";
@@ -71,12 +66,14 @@ function chaptersNow(): EditedEntryData[] {
 }
 
 function save(href: string, values: Record<string, string>): void {
-    change.transform(() => values).post(href, {
-        only: CHANGED,
-        preserveState: true,
-        preserveScroll: true,
-        showProgress: false,
-    });
+    change
+        .transform(() => values)
+        .post(href, {
+            only: CHANGED,
+            preserveState: true,
+            preserveScroll: true,
+            showProgress: false,
+        });
 }
 
 function rename(line: ContentsLine, title: string): void {
@@ -88,10 +85,13 @@ function rename(line: ContentsLine, title: string): void {
 function moveTo(line: ContentsLine, place: ContentsPlace | null): void {
     if (place === null || place.previous === line.part.id) return;
 
-    save(line.part.moveHref, {
-        ...(place.chapter === undefined ? {} : { chapter: place.chapter }),
-        ...(place.previous === null ? {} : { previous: place.previous }),
-    });
+    const moved: { chapter?: string; previous?: string } = {};
+
+    if (place.chapter !== undefined) moved.chapter = place.chapter;
+
+    if (place.previous !== null) moved.previous = place.previous;
+
+    save(line.part.moveHref, moved);
 }
 
 function moveBy(line: ContentsLine, step: -1 | 1): void {
@@ -149,18 +149,16 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                         @add-page="addedUnder = line.part"
                         @remove="choose(line.part.delete)"
                     />
-                    <li
-                        v-if="isAddedAfter(line)"
-                        class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12"
-                        data-new-page
-                    >
-                        <ContentsName
-                            :label="translate('books.frontend.contents.add_page')"
-                            :value="translate('books.frontend.contents.new_page')"
-                            @keep="addPage"
-                            @cancel="addedUnder = null"
-                        />
-                    </li>
+                    <template v-if="isAddedAfter(line)">
+                        <li class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12" data-new-page>
+                            <ContentsName
+                                :label="translate('books.frontend.contents.add_page')"
+                                :value="translate('books.frontend.contents.new_page')"
+                                @keep="addPage"
+                                @cancel="addedUnder = null"
+                            />
+                        </li>
+                    </template>
                 </template>
             </ul>
             <template v-if="isAddingChapter">
@@ -184,11 +182,7 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                 </BaseButton>
             </template>
             <template v-if="editedContents.deletedCount > 0">
-                <DeletedEntries
-                    :count="editedContents.deletedCount"
-                    :deleted="deletedEntries"
-                    @put-back="putBack"
-                />
+                <DeletedEntries :count="editedContents.deletedCount" :deleted="deletedEntries" @put-back="putBack" />
             </template>
         </template>
     </div>

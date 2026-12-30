@@ -77,7 +77,7 @@ final readonly class SignInToTunnelHandler extends CommandHandler implements Sta
      */
     public function handle(SignInToTunnelCommand $command, Actor $actor, StagedSeal $seal): Generator
     {
-        $this->asked->requireStill($command->seen);
+        $this->asked->assertStill($command->seen);
 
         $tunnel = JournalTunnel::of($command->provider, $seal->take()->map(self::tunnelIdOf(...)));
         $replaced = EndTunnelSignIn::of($tunnel->asResource());

@@ -6,7 +6,6 @@ namespace App\Mcp;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use App\Engine\Records\Enums\OwnerGroup;
@@ -67,34 +66,32 @@ abstract class IndexTool extends JournalTool
         CurrentActor $current,
         ActorNameReader $names,
     ): Response {
-        try {
-            $query = $this->query($request);
+        $query = $this->query($request);
 
-            if ($this->ownerGroups() !== [] && $this->numberIn($request)->isEmpty()) {
-                $owner = $choices->read($request->string('owner')->toString(), $this->ownerGroups());
+        if ($this->ownerGroups() !== [] && $this->numberIn($request)->isEmpty()) {
+            $owner = $choices->read($request->string('owner')->toString(), $this->ownerGroups());
 
-                $owners->limit($query, $owner, $current->actor()->actorId());
-            }
-        } catch (DomainRefusal $refusal) {
-            return Response::error($refusal->messageForAgent());
+            $owners->limit($query, $owner, $current->actor()->actorId());
         }
 
         $page = max(1, $request->integer('page', 1));
 
-        if ($request->filled('filter') || $this->numberIn($request)->isEmpty()) {
+        $asked = $this->numberIn($request);
+
+        if ($request->filled('filter') || $asked->isEmpty()) {
             $this->filterOf($request->string('filter')->toString())->filter($query);
         }
 
         $itemOf = $this->identifiedItemOf(...);
 
-        foreach ($this->numberIn($request) as $number) {
+        foreach ($asked as $number) {
             $query->scopes([self::NUMBER_SCOPE => $number]);
 
             $itemOf = $this->detailedItemOf(...);
         }
 
         $records = $this->pageOf($query, $page, self::pageSizeOf($request));
-        $ownerNames = $this->namesOwner ? $names->namesOfOwners($records->getCollection()) : [];
+        $ownerNames = $this->ownerNamesOf($names, $records);
         $facts = $this->pageFactsOf($records->getCollection());
         $items = [];
 
@@ -344,5 +341,21 @@ abstract class IndexTool extends JournalTool
     private function detailedItemOf(Model $record): array
     {
         return [...$this->identifiedItemOf($record), ...$this->detailsOf($record)];
+    }
+
+    /**
+     * The names of the owners, when the list names them.
+     *
+     * @param  ActorNameReader  $names
+     * @param  LengthAwarePaginator<int, TModel>  $records
+     * @return array<string, string>
+     */
+    private function ownerNamesOf(ActorNameReader $names, LengthAwarePaginator $records): array
+    {
+        if (! $this->namesOwner) {
+            return [];
+        }
+
+        return $names->namesOfOwners($records->getCollection());
     }
 }

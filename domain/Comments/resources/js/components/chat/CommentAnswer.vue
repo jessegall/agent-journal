@@ -30,6 +30,9 @@ defineEmits<{
 
 // ----------[ Computed ]----------
 
+const comment = computed(() => props.moment.comment);
+const answer = computed(() => props.moment.answer);
+
 const commentWords = computed(() => wordsOfLinked(props.moment.comment.text));
 
 const waitWord = computed(() =>
@@ -39,14 +42,14 @@ const waitWord = computed(() =>
 
 <template>
     <div class="grid min-w-0 gap-1.75" data-comment-answer>
-        <template v-if="moment.comment.quote">
-            <p class="min-w-0 truncate leading-5 text-text-2" :title="moment.comment.quote">
-                <mark class="comment-quote px-0.5 py-px text-inherit">{{ moment.comment.quote }}</mark>
+        <template v-if="comment.quote">
+            <p class="min-w-0 truncate leading-5 text-text-2" :title="comment.quote">
+                <mark class="comment-quote px-0.5 py-px text-inherit">{{ comment.quote }}</mark>
             </p>
         </template>
         <p class="flex min-w-0 items-center gap-1.75 text-text-2">
-            <ActorAvatar :name="moment.comment.writerName" />
-            <span class="max-w-1/2 shrink-0 truncate font-medium text-text">{{ moment.comment.writerName }}</span>
+            <ActorAvatar :name="comment.writerName" />
+            <span class="max-w-1/2 shrink-0 truncate font-medium text-text">{{ comment.writerName }}</span>
             <template v-if="moment.isUserComment">
                 <time class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums" :datetime="at">
                     {{ clockTime(at) }}
@@ -57,19 +60,19 @@ const waitWord = computed(() =>
             </template>
         </p>
         <template v-if="moment.isUserComment">
-            <CommentText :text="moment.comment.text" />
+            <CommentText :text="comment.text" />
         </template>
         <div class="flex min-w-0 items-center gap-1.75">
-            <template v-if="moment.answer">
+            <template v-if="answer">
                 <template v-if="!moment.isUserComment && mark">
                     <span class="grid size-4.5 flex-none place-items-center" aria-hidden="true">
                         <DriverMark :mark="mark" :size="16" />
                     </span>
                 </template>
                 <template v-else>
-                    <ActorAvatar :name="moment.answer.writerName" />
+                    <ActorAvatar :name="answer.writerName" />
                 </template>
-                <span class="min-w-0 truncate font-medium">{{ moment.answer.writerName }}</span>
+                <span class="min-w-0 truncate font-medium">{{ answer.writerName }}</span>
             </template>
             <template v-else>
                 <p class="text-small text-text-3" data-comment-no-answer>
@@ -94,8 +97,8 @@ const waitWord = computed(() =>
                 <Icon name="chevron" :size="12" />
             </Link>
         </div>
-        <template v-if="moment.answer">
-            <CommentText :text="moment.answer.text" />
+        <template v-if="answer">
+            <CommentText :text="answer.text" />
         </template>
     </div>
 </template>

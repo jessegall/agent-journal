@@ -89,13 +89,11 @@ final class ExtensionBootCheck extends Command
         $lines = [];
 
         foreach ($active as $one) {
-            foreach ($one->domains as $domain) {
-                if (! class_exists($domain)) {
-                    $lines[] = __('core.screens.console.extension_boot_check.missing_of', [
-                        'package' => $one->package,
-                        'domain' => $domain,
-                    ]);
-                }
+            foreach ($one->missingDomains() as $domain) {
+                $lines[] = __('core.screens.console.extension_boot_check.missing_of', [
+                    'package' => $one->package,
+                    'domain' => $domain,
+                ]);
             }
         }
 
@@ -114,7 +112,7 @@ final class ExtensionBootCheck extends Command
 
         foreach ($active as $one) {
             foreach ($one->extensionClass() as $class) {
-                if (! is_subclass_of($class, Extension::class) || $this->listedBy($class) !== $one->domains) {
+                if (! is_subclass_of($class, Extension::class) || ! $one->hasDomains($this->listedBy($class))) {
                     $lines[] = __('core.screens.console.extension_boot_check.other_domains_of', [
                         'package' => $one->package,
                         'extension' => $class,

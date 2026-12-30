@@ -86,10 +86,7 @@ final readonly class GithubIssueOfferSource implements ActionOfferSource
      */
     private static function actionWith(SignInCredentialData $credential): IntegrationActionData
     {
-        $name = [
-            'type' => 'string',
-            'maxLength' => 100,
-        ];
+        $name = self::textOfAtMost(100);
 
         return IntegrationActionData::from([
             'key' => self::KEY,
@@ -102,15 +99,23 @@ final readonly class GithubIssueOfferSource implements ActionOfferSource
             'fields' => [
                 ActionFieldData::named('owner', ActionPosition::Path, true, $name),
                 ActionFieldData::named('repository', ActionPosition::Path, true, $name),
-                ActionFieldData::named('title', ActionPosition::Body, true, [
-                    'type' => 'string',
-                    'maxLength' => self::TITLE_LIMIT,
-                ]),
-                ActionFieldData::named('body', ActionPosition::Body, true, [
-                    'type' => 'string',
-                    'maxLength' => self::TEXT_LIMIT,
-                ]),
+                ActionFieldData::named('title', ActionPosition::Body, true, self::textOfAtMost(self::TITLE_LIMIT)),
+                ActionFieldData::named('body', ActionPosition::Body, true, self::textOfAtMost(self::TEXT_LIMIT)),
             ],
         ]);
+    }
+
+    /**
+     * The schema of a text of at most so many characters.
+     *
+     * @param  int  $characters
+     * @return array{type: string, maxLength: int}
+     */
+    private static function textOfAtMost(int $characters): array
+    {
+        return [
+            'type' => 'string',
+            'maxLength' => $characters,
+        ];
     }
 }

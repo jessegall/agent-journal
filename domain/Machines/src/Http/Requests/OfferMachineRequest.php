@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Http\Requests\OptionalInput;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -29,6 +30,6 @@ final class OfferMachineRequest extends FormRequest
      */
     public function machineId(): Option
     {
-        return Option::fromValue($this->query('machineId'));
+        return OptionalInput::addressStringOf($this, 'machineId');
     }
 }

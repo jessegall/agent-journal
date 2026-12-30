@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http\Packages;
 
+use App\Engine\Records\Contracts\WaitingRecordReader;
+use App\Engine\Records\WaitingRecordFilters;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Models\Note;
@@ -25,6 +27,9 @@ final class WaitingNoteSourceTest extends EngineTestCase
     use MigratesFixtures;
     use ReadsWaitingRecords;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,6 +49,13 @@ final class WaitingNoteSourceTest extends EngineTestCase
         $waiting = $this->waitingFor($user, Note::class);
 
         $this->assertSame(['Which milk?'], array_column($waiting, 'title'));
+
+        $reader = $this->app->make(WaitingRecordReader::class);
+        $filters = WaitingRecordFilters::for($user)->ofTypes(Note::class);
+
+        $this->assertCount(1, $reader->findMany($filters->askedBy($user->actorId())));
+        $this->assertSame([], $reader->findMany($filters->askedBy($this->newActor()->actorId())));
+
         $this->get('/test-notes')->assertInertia(fn (AssertableInertia $page) => $page->where('waitingCount', 1)->etc());
 
         $this->actingAs($this->newActor());

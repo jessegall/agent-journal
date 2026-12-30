@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -259,14 +261,17 @@ final class InboxTurnRunnerTest extends EngineTestCase
      * @param  bool  $isWaiting  whether the child agent waits for a command when its turn ends
      * @param  string  $words  the words it ends its turn with
      * @param  list<string>  $expected  what the parent finds of them
+     * @param  string  $driver
      */
-    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
     #[TestWith([true, 'I wait for the tests.', []])]
+    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
+    #[TestWith([true, 'I wait for the tests.', [], AppServerDriver::class])]
     #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
     public function test_the_words_a_child_ends_its_turn_with_are_its_report_unless_it_waits(
         bool $isWaiting,
         string $words,
         array $expected,
+        string $driver = StreamJsonDriver::class,
     ): void {
         Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
@@ -279,7 +284,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
             $this->asActor($child, fn () => $this->dispatch($command));
         }
 
-        $this->endWorkTurnWith($family, str_replace('INBOX', $inboxId, $words));
+        $this->endWorkTurnWith($family, str_replace('INBOX', $inboxId, $words), $driver);
 
         $this->assertEqualsCanonicalizing(['Read the routes.', ...$expected], $this->bodiesIn($inboxId));
     }
@@ -299,6 +304,32 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->endWorkTurnWith($family, 'I wait for the tests.');
 
         $this->assertContains('I wait for the tests.', $this->bodiesIn($inboxId));
+    }
+
+    public function test_an_agent_nobody_gave_work_keeps_all_its_words_while_it_waits(): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        $agent = $this->agentActor();
+        $inboxId = $this->sharedInbox($this->outsider(), $agent)->id;
+        $processId = $this->backgroundProcessOf($agent, $inboxId, 'the test suite', 'npm test');
+        $command = new AwaitProcessCommand($processId, new Some($inboxId));
+
+        $this->asActor($agent, fn () => $this->dispatch($command));
+
+        $reply = new TurnReply($this->runOf($agent, $inboxId), ['I wait.'], new Some('I wait.'));
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturn(new Some($reply));
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Go on.', []));
+
+        $this->assertContains('I wait.', $this->bodiesIn($inboxId));
     }
 
     public function test_the_report_of_a_child_answers_its_parent_also_after_an_answer_in_an_earlier_turn(): void
@@ -324,12 +355,13 @@ final class InboxTurnRunnerTest extends EngineTestCase
      *
      * @param  array{Actor, Actor, string, string}  $family  as assignedFamily gives it
      * @param  string  $words
+     * @param  class-string<Driver>  $driver
      */
-    private function endWorkTurnWith(array $family, string $words): void
+    private function endWorkTurnWith(array $family, string $words, string $driver = StreamJsonDriver::class): void
     {
         [, $child, $inboxId, $briefId] = $family;
 
-        $reply = new TurnReply($this->runOf($child, $inboxId), [$words], new Some($words));
+        $reply = new TurnReply($this->runOf($child, $inboxId, $driver), [$words], new Some($words));
         $sessions = $this->createStub(SessionRunner::class);
 
         $sessions->method('request')->willReturn(new Some($reply));
@@ -488,14 +520,19 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
     /**
      * The turn of the agent in the inbox.
+     *
+     * @param  Actor  $agent
+     * @param  string  $inboxId
+     * @param  class-string<Driver>  $driver
+     * @return RunOrigin
      */
-    private function runOf(Actor $agent, string $inboxId): RunOrigin
+    private function runOf(Actor $agent, string $inboxId, string $driver = StreamJsonDriver::class): RunOrigin
     {
         $run = $this->dispatch(new CreateDriverRunCommand(
             $agent->actorId(),
             InboxSubject::of($inboxId),
             DriverRun::hashOf('token'),
-            StreamJsonDriver::class,
+            $driver,
         ));
 
         return DriverRun::query()->findOrFail($run->id)->origin();

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { FilePreviewData, FilePreviewType } from "@generated/types/chat";
@@ -61,10 +62,11 @@ function thumbnailTypeOf(type: FilePreviewType): ThumbnailType {
             />
         </template>
         <template #code>
-            <pre
-                class="size-full overflow-hidden px-3 py-2.5 font-mono text-[8px] leading-relaxed text-text-2"
+            <CodeLines
+                class="size-full overflow-hidden! px-3 py-2.5 text-[8px] leading-relaxed"
                 data-thumbnail-code
-                v-text="preview.text"
+                :code="preview.text ?? ''"
+                :file-name="preview.name"
             />
         </template>
         <template #pdf>

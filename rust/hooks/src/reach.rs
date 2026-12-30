@@ -4,16 +4,35 @@
 use serde::Deserialize;
 use shell::{Dialect, Outcome, ShellLine};
 
-use crate::places::{from_root, is_in};
+use crate::places::{comparable, folded, from_root, is_in, spelled_length};
 use crate::private::{holds_sign_ins, is_private, is_sign_in};
 use crate::tool::{ToolType, ToolUse};
 use crate::walk::{is_folder_name, walks};
-use crate::words::{Command, commands_of};
+use crate::words::{Command, MOST_WORK, commands_of};
 
-/// The first folders of a path on the machine. An argument that starts elsewhere, such as a search pattern like
-/// /hooks/journal, is no path.
-const MACHINE_ROOTS: [&str; 12] =
-    ["Users", "home", "private", "tmp", "var", "etc", "opt", "Volumes", "usr", "System", "Library", "Applications"];
+/// The first folders of a path on the machine, as they are compared. An argument that starts elsewhere, such as a search
+/// pattern like /hooks/journal, is no path.
+const MACHINE_ROOTS: [&str; 19] = [
+    "users",
+    "home",
+    "private",
+    "tmp",
+    "var",
+    "etc",
+    "opt",
+    "volumes",
+    "usr",
+    "system",
+    "library",
+    "applications",
+    "mnt",
+    "srv",
+    "root",
+    "media",
+    "data",
+    "run",
+    "proc",
+];
 
 /// The commands whose first word is the text they look for.
 const SEARCHES: [&str; 6] = ["grep", "egrep", "fgrep", "rg", "ag", "ack"];
@@ -37,11 +56,17 @@ const CONTAINER_PROGRAMS: [&str; 3] = ["docker", "docker-compose", "podman"];
 /// The fields in which a tool that reads or changes files names them.
 const FILE_FIELDS: [&str; 3] = ["file_path", "notebook_path", "path"];
 
+/// The most paths outside that are named.
+const MOST_NAMED: usize = 32;
+
+/// The most files one patch may change.
+const MOST_PATCH_FILES: usize = 1000;
+
 /// What opens the line of a patch that names a file.
 const PATCH_FILES: [&str; 4] = ["*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: "];
 
 /// What ends a path in a line that is not split.
-const PATH_ENDS: [char; 13] = [' ', '\t', '\n', '\r', '\'', '"', '`', ';', '|', '&', '<', '>', '('];
+const PATH_ENDS: [char; 15] = [' ', '\t', '\n', '\r', '\'', '"', '`', ';', '|', '&', '<', '>', '(', ')', '$'];
 
 /// What may stand right before a path in a line that is not split.
 const BEFORE_PATH: [char; 14] = [' ', '\t', '\n', '\r', '\'', '"', '=', ':', ';', '|', '&', '<', '>', '('];
@@ -81,6 +106,17 @@ pub struct Outside {
     pub walked: Vec<String>,
     /// The runs whose saved output the tool uses, by the name that stands for it: it is open when the run is the agent's.
     pub outputs: Vec<(String, String)>,
+    /// Why it cannot be told where the tool goes, so it is refused; none when that was told.
+    pub unchecked: Option<Unchecked>,
+}
+
+/// Why it cannot be told where a tool goes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Unchecked {
+    /// It asks for more work than is done for one tool.
+    TooMuch,
+    /// Its line cannot be read.
+    Unread,
 }
 
 /// How a tool may use a place outside.
@@ -113,7 +149,7 @@ impl Reach {
                 let Some(command) = field_of(tool, "command") else { return false };
                 let line = ShellLine::read(command, Dialect::Bash);
 
-                if line.outcome == Outcome::Unsupported {
+                if line.outcome != Outcome::Complete {
                     return false;
                 }
 
@@ -122,7 +158,7 @@ impl Reach {
             ToolType::Write => {
                 let files = files_of(tool);
 
-                if files.is_empty() {
+                if files.is_empty() || files.len() > MOST_PATCH_FILES {
                     return false;
                 }
 
@@ -153,7 +189,13 @@ impl Reach {
             }
             ToolType::Read | ToolType::Write => {
                 let only_reads = tool.sort == ToolType::Read;
-                let mut outside = self.outside_of_files(&files_of(tool), current, only_reads);
+                let files = files_of(tool);
+
+                if files.len() > MOST_PATCH_FILES {
+                    return Some(Outside { only_reads, unchecked: Some(Unchecked::TooMuch), ..Outside::default() });
+                }
+
+                let mut outside = self.outside_of_files(&files, current, only_reads);
 
                 if only_reads && tool.name.as_deref() == Some(SEARCH_TOOL) {
                     self.walk_of_search(tool, current, &mut outside);
@@ -197,15 +239,27 @@ impl Reach {
         let using = Use { reach: self, only_reads };
         let mut outside = Outside { only_reads, ..Outside::default() };
 
+        if matches!(line.outcome, Outcome::Invalid | Outcome::LimitExceeded) {
+            outside.unchecked = Some(Unchecked::Unread);
+
+            return outside;
+        }
+
         if line.outcome == Outcome::Unsupported {
-            for path in self.written_in(line.source) {
-                using.add(&mut outside, path, &self.whole_of(path));
+            match self.written_in(line.source) {
+                Some(paths) => paths.iter().for_each(|path| using.add(&mut outside, path, &self.whole_of(path))),
+                None => outside.unchecked = Some(Unchecked::TooMuch),
             }
 
             return outside;
         }
 
-        let commands = commands_of(line, current);
+        let Some(commands) = commands_of(line, current) else {
+            outside.unchecked = Some(Unchecked::TooMuch);
+
+            return outside;
+        };
+        let mut work_left = MOST_WORK;
         let is_handed_on = commands.iter().any(|command| is_among(&["xargs"], command.program.as_deref()));
 
         for command in &commands {
@@ -218,6 +272,13 @@ impl Reach {
             let mut roots = Vec::new();
 
             for (place, word) in words.into_iter().enumerate() {
+                let Some(left) = work_left.checked_sub(command.folder.len() + word.len()) else {
+                    outside.unchecked = Some(Unchecked::TooMuch);
+
+                    return outside;
+                };
+                work_left = left;
+
                 if let Some(path) = self.path_in(word, &command.folder, runs_outside) {
                     using.add(&mut outside, word, &path);
 
@@ -261,32 +322,55 @@ impl Reach {
         let has_private = outside.has_private || outside.named.iter().any(is_private);
         let may_read = outside.only_reads && self.reads_outside && !has_private;
 
-        !outside.walked.is_empty() || (!outside.named.is_empty() && !may_read)
+        outside.unchecked.is_some() || !outside.walked.is_empty() || (!outside.named.is_empty() && !may_read)
     }
 
     /// The paths in the home folder that stand in the text of a line that is not split, such as one with a loop. A path
-    /// elsewhere often belongs to a container or to the text of a script there.
-    fn written_in<'line>(&self, source: &'line str) -> Vec<&'line str> {
+    /// elsewhere often belongs to a container or to the text of a script there. A colon ends one, but a path that goes
+    /// up behind a colon is read whole too. None when they take more work than one line gets.
+    fn written_in<'line>(&self, source: &'line str) -> Option<Vec<&'line str>> {
         let homes = ["~/".to_owned(), format!("~{}/", self.user()), format!("{}/", self.home)];
         let mut found = Vec::new();
+        let mut work_left = MOST_WORK;
 
-        for home in &homes {
-            for (start, _) in source.match_indices(home.as_str()) {
-                let (before, rest) = source.split_at(start);
-                let end =
-                    rest.find(|sign| PATH_ENDS.contains(&sign) || sign == ')' || sign == '$').unwrap_or(rest.len());
-                let path = rest.split_at(end).0;
-                let begins = before.chars().next_back().is_none_or(|sign| BEFORE_PATH.contains(&sign));
+        let homes = homes.map(|home| folded(&home));
 
-                if begins && path.len() > home.len() {
-                    found.push((start, path));
+        for (start, _) in source.match_indices(['~', '/']) {
+            let (before, rest) = source.split_at(start);
+
+            if before.chars().next_back().is_some_and(|sign| !BEFORE_PATH.contains(&sign)) {
+                continue;
+            }
+
+            for home in &homes {
+                let Some(home_length) = spelled_length(rest, home) else {
+                    continue;
+                };
+
+                let end = rest.find(|sign| sign == ':' || PATH_ENDS.contains(&sign)).unwrap_or(rest.len());
+                let (path, after) = rest.split_at(end);
+                work_left = work_left.checked_sub(end)?;
+
+                if path.len() <= home_length {
+                    continue;
+                }
+
+                found.push((start, path));
+
+                if after.starts_with(':') {
+                    let whole = after.find(|sign| PATH_ENDS.contains(&sign)).unwrap_or(after.len());
+                    work_left = work_left.checked_sub(whole)?;
+
+                    if after.split_at(whole).0.contains("/..") {
+                        found.push((start, rest.split_at(end + whole).0));
+                    }
                 }
             }
         }
 
         found.sort_unstable();
 
-        found.into_iter().map(|(_, path)| path).collect()
+        Some(found.into_iter().map(|(_, path)| path).collect())
     }
 
     /// The full path a word names, the value of an option such as `--cwd=/x` included; none for a word that is no path.
@@ -326,12 +410,10 @@ impl Reach {
 
     /// The path with its home folder written as the machine does, as another spelling opens the same files.
     fn with_own_home(&self, path: String) -> String {
-        match path.get(..self.home.len()) {
-            Some(start) if start.eq_ignore_ascii_case(&self.home) && is_in(start, &path) => {
-                format!("{}{}", self.home, path.get(self.home.len()..).unwrap_or_default())
-            }
-            _ => path,
-        }
+        let steps = self.home.split('/').filter(|step| !step.is_empty()).count();
+        let (start, rest) = path.split_at(path.match_indices('/').nth(steps).map_or(path.len(), |(place, _)| place));
+
+        if comparable(start) == comparable(&self.home) { format!("{}{rest}", self.home) } else { path }
     }
 
     /// The name of the user of the home folder.
@@ -352,16 +434,18 @@ impl Reach {
 
     /// Whether the path starts at the root of the machine, in one of the folders that stand there.
     fn is_on_machine(&self, path: &str) -> bool {
-        if path == "/" {
-            return true;
+        if !path.starts_with('/') {
+            return false;
         }
 
-        let Some(rest) = path.strip_prefix('/') else {
-            return false;
-        };
-        let first = rest.split('/').find(|step| !step.is_empty() && *step != ".").unwrap_or_default();
+        let whole = from_root(path);
+        let first = whole.split('/').nth(1).unwrap_or_default();
 
-        MACHINE_ROOTS.contains(&first) || is_in(&self.home.to_lowercase(), &from_root(path).to_lowercase())
+        // Steps up that end at the root reach it too.
+        path == "/"
+            || (first.is_empty() && path.contains(".."))
+            || MACHINE_ROOTS.contains(&folded(first).as_str())
+            || is_in(&comparable(&self.home), &comparable(&whole))
     }
 
     /// Whether the agent may use the path as its own.
@@ -391,14 +475,24 @@ impl Use<'_> {
         }
 
         if let Some(run) = self.reach.run_of(path) {
-            outside.outputs.push((name.to_owned(), run));
+            if outside.outputs.iter().any(|(known, of)| known == name && *of == run) {
+                return;
+            }
+
+            if outside.outputs.len() < MOST_NAMED {
+                outside.outputs.push((name.to_owned(), run));
+            } else {
+                outside.unchecked = Some(Unchecked::TooMuch);
+            }
 
             return;
         }
 
-        outside.has_private |= is_sign_in || is_private(path, &self.reach.driver_folders);
+        // Also of a path that is not named any more, as the names are read again for what is private.
+        outside.has_private |=
+            is_sign_in || is_private(path, &self.reach.driver_folders) || is_private(name, &self.reach.driver_folders);
 
-        if !outside.named.iter().any(|known| known == name) {
+        if outside.named.len() < MOST_NAMED && !outside.named.iter().any(|known| known == name) {
             outside.named.push(name.to_owned());
         }
     }
@@ -411,7 +505,7 @@ impl Use<'_> {
 
         let is_allowed = !holds_sign_ins(path) && (self.reach.may_use(path) || self.is_named(path));
 
-        if !is_allowed && !outside.walked.iter().any(|known| known == name) {
+        if !is_allowed && outside.walked.len() < MOST_NAMED && !outside.walked.iter().any(|known| known == name) {
             outside.walked.push(name.to_owned());
         }
     }

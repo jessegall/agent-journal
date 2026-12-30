@@ -50,6 +50,15 @@ final readonly class WaitingNoteSource extends WaitingQuerySource
      * {@inheritDoc}
      */
     #[Override]
+    protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery
+    {
+        return $waiting->forActorIds($actorIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function entryOf(RootModel $record): WaitingRecord
     {
         $since = $record->created_at ?? throw new \LogicException('A saved note has no creation time.');

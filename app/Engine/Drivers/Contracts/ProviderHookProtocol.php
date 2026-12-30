@@ -8,6 +8,7 @@ use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ScriptReply;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Drivers\Subagents\NativeSubagentMessage;
 use App\Engine\Drivers\Subagents\NativeSubagentSighting;
@@ -112,20 +113,20 @@ interface ProviderHookProtocol
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     * @return ScriptReply
      */
-    public function replyOf(HookCall $call, HookResponse $response): array;
+    public function replyOf(HookCall $call, HookResponse $response): ScriptReply;
 
     /**
      * The reply that also shows the user, in the driver's terminal, the context lines the agent reads with it; the reply
      * as it is for an answer without them, or a driver that cannot show them.
      *
-     * @param  array{stdout?: string, stderr?: string, exitCode: int}  $reply
+     * @param  ScriptReply  $reply
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     * @return ScriptReply
      */
-    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array;
+    public function withShownContext(ScriptReply $reply, HookCall $call, HookResponse $response): ScriptReply;
 
     /**
      * Whether the driver runs the shell line a hook answer rewrites in place of the one it requested.

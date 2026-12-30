@@ -31,6 +31,7 @@ final readonly class ExtensionPlace
     /**
      * The place of the file inside an extension of several domains; none for any other file.
      *
+     * @param  string  $path
      * @return Option<self>
      */
     public static function of(string $path): Option
@@ -61,6 +62,7 @@ final readonly class ExtensionPlace
      * The namespace of the extension of several domains in the folder, as its composer.json declares it for the folder
      * of a domain; none for any other folder, the journal's own included.
      *
+     * @param  string  $folder
      * @return Option<ExtensionRoot>
      */
     private static function namespaceAt(string $folder): Option

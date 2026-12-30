@@ -44,6 +44,7 @@ final readonly class WritePlanHandler extends CommandHandler
 
         foreach ($command->ahead as $ahead) {
             $this->commands->dispatch(new ApplyApprovalCommand($plan->id, $ahead->approvalId));
+
             $plan->refresh();
         }
 
@@ -51,8 +52,7 @@ final readonly class WritePlanHandler extends CommandHandler
     }
 
     /**
-     * @param  WritePlanCommand  $command
-     * @return string
+     * Creates the plan with its phases and gives its id.
      */
     private function write(WritePlanCommand $command): string
     {

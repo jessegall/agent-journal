@@ -6,14 +6,21 @@ namespace Domain\Terminals\Runners;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Dto\AtPreviousHost;
+use Domain\Terminals\Events\TerminalNewsReported;
+use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\KnownTerminalChats;
+use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Psr\Log\LoggerInterface;
 
@@ -28,6 +35,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
         private CurrentActor $current,
         private LoggerInterface $log,
         private KnownTerminalChats $chats,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -49,51 +57,83 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
-     * Holds the work for the agent, whose driver in the terminal is sent at its next hook. One without a window whose
-     * program ended is started again while the terminal it ran in is open.
+     * The driver in the terminal is sent what is held at its next hook. One without a window whose program ended is
+     * started again while the terminal it ran in is open.
      */
     #[Override]
-    public function deliver(AgentNotice $notice): void
+    public function deliver(AgentNotice $notice): Option
     {
-        $this->agents->holdNotice($notice);
-
-        $this->startWhenEnded($notice->actorId());
+        return $this->startWhenEnded($notice->actorId());
     }
 
     /**
      * Holds the text for the agent in the inbox, as any other work for it.
      */
-    public function deliverText(string $actorId, string $inboxId, string $text): void
+    public function deliverText(TextNotice $notice): void
     {
-        $this->agents->holdText($actorId, $inboxId, $text);
+        $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
-        $this->startWhenEnded($actorId);
+        $this->startWhenEnded($notice->agentActorId);
     }
 
     /**
-     * Starts the agent again when its program ended and the terminal it ran in is open.
+     * Starts the agent again when its program ended and the terminal it ran in is open, and gives why it could not. One
+     * with a window of its own that was closed waits for its user.
+     *
+     * @param  string  $actorId
+     * @return Option<DomainRefusal>
      */
-    private function startWhenEnded(string $actorId): void
+    private function startWhenEnded(string $actorId): Option
     {
-        $chats = TerminalChat::query()->forAgent($actorId)->option();
+        foreach (TerminalChat::query()->forAgent($actorId)->option() as $chat) {
+            if ($chat->canStartAgain()) {
+                return $this->startAgain($chat);
+            }
 
-        $chats->filter(static fn (TerminalChat $chat): bool => $chat->canStartAgain())->forAll($this->startAgain(...));
+            if (! $chat->is_connected && $chat->parent_actor_id->isDefined()) {
+                return $this->refused($chat->agent_actor_id, TerminalChatRefused::notConnected());
+            }
+        }
+
+        return new None();
     }
 
     /**
      * Asks for the agent of the chat to go on where it ran. When that is refused, as when another notice was sooner or
      * its account was taken away, the work stays held.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<DomainRefusal>
      */
-    private function startAgain(TerminalChat $chat): void
+    private function startAgain(TerminalChat $chat): Option
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $place = new AtPreviousHost($chat->id, $chat->driver_run_id, $chat->version);
-        $start = fn (): StartedAgent => $this->agents->resume($place, $agent->id, $chat->inbox_id);
+        $start = $this->agents->resume($place, $agent->id, $chat->inbox_id, ...);
 
         try {
             $this->current->actingAs($chat->agent_actor_id, $start);
         } catch (DomainRefusal $refusal) {
-            $this->log->info("Agent {$agent->number} was not started again: {$refusal->getMessage()}");
+            return $this->refused($chat->agent_actor_id, $refusal);
         }
+
+        return new None();
+    }
+
+    /**
+     * Writes in the system log why the program of the agent was not started again, and gives that back.
+     *
+     * @param  string  $actorId
+     * @param  DomainRefusal  $refusal
+     * @return Option<DomainRefusal>
+     */
+    private function refused(string $actorId, DomainRefusal $refusal): Option
+    {
+        $this->log->warning("An agent was not started again: {$refusal->getMessage()}", [
+            'agent' => $actorId,
+            RecordSystemLogEntryData::COULD_NOT_WORK => true,
+        ]);
+
+        return new Some($refusal);
     }
 }

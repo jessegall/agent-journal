@@ -25,6 +25,7 @@ use Domain\Terminals\Dto\MachineCopyStart;
 use Domain\Terminals\Dto\MachineDestination;
 use Domain\Terminals\Dto\MachineMove;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Exceptions\UnsupportedStart;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
@@ -34,7 +35,6 @@ use Domain\Terminals\Support\MachineChooser;
 use Domain\Terminals\Support\MachineCopyStarter;
 use Domain\Terminals\Support\MachineStartProject;
 use Generator;
-use LogicException;
 use Override;
 
 /**
@@ -93,7 +93,7 @@ final readonly class MachineStartDriver implements AgentStartDriver
             return $this->prepareMove($request, $place, $request->data);
         }
 
-        throw new LogicException('A connected machine starts a new agent, and one that moves there.');
+        throw UnsupportedStart::atMachine();
     }
 
     /**
@@ -102,9 +102,7 @@ final readonly class MachineStartDriver implements AgentStartDriver
     #[Override]
     public function start(PreparedAgentStart $plan, StartedAgent $subject): Generator
     {
-        $runId = $subject->opened->isDefined()
-            ? $this->copies->prepare($plan->detailsFor(MachineDestination::class), $subject->conversation())
-            : $this->copies->move($plan->detailsFor(MachineMove::class));
+        $runId = $this->preparedRunId($subject, $plan);
 
         yield new PublishAgentFilesCommand([$subject->agent->actorId]);
 
@@ -123,9 +121,7 @@ final readonly class MachineStartDriver implements AgentStartDriver
             ->map($this->projects->forOwner(?, $ownerId, $place->project))
             ->getOrCall(fn (): ProjectContract => $this->projects->selectedFor($place->project->get(), $ownerId));
 
-        $machine = $place->isAny()
-            ? $this->machines->withMostRoom($ownerId, $provider)
-            : $this->machines->named($ownerId, $place->name);
+        $machine = $this->machineFor($place, $ownerId, $provider);
 
         $copy = $this->copyFor($place, $project, $provider, $data->role->getOrElse($data->label));
         $destination = new MachineDestination($machine, $project, $copy, $ownerId);
@@ -232,5 +228,29 @@ final readonly class MachineStartDriver implements AgentStartDriver
             'memory' => $machine->room()->freeMemory(),
             'waiting' => $machine->room()->waitingProcesses,
         ]);
+    }
+
+    /**
+     * The run on the machine, new or moved.
+     */
+    private function preparedRunId(StartedAgent $subject, PreparedAgentStart $plan): string
+    {
+        if ($subject->opened->isDefined()) {
+            return $this->copies->prepare($plan->detailsFor(MachineDestination::class), $subject->conversation());
+        }
+
+        return $this->copies->move($plan->detailsFor(MachineMove::class));
+    }
+
+    /**
+     * The machine the agent starts on.
+     */
+    private function machineFor(OnMachine $place, string $ownerId, AccountProvider $provider): MachineContract
+    {
+        if ($place->isAny()) {
+            return $this->machines->withMostRoom($ownerId, $provider);
+        }
+
+        return $this->machines->named($ownerId, $place->name);
     }
 }

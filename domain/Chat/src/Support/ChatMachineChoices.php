@@ -28,7 +28,9 @@ final readonly class ChatMachineChoices
      */
     public function offers(): array
     {
-        return array_merge(...array_map(static fn (ChatMachineSource $source): array => $source->offers(), $this->sources()));
+        return array_merge(
+            ...array_map(static fn (ChatMachineSource $source): array => $source->offers(), $this->sources()),
+        );
     }
 
     /**

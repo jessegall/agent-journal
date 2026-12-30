@@ -21,6 +21,7 @@ final class NoticeSlowQueryTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $this->travelTo(now()->startOfHour());
+
         $events = $this->app->make(Dispatcher::class);
         $cache = $this->app->make(Repository::class);
         $key = NoticeSlowQuery::keyFor(now());
@@ -35,10 +36,10 @@ final class NoticeSlowQueryTest extends EngineTestCase
     /**
      * A query that took 340 milliseconds.
      */
-    private function slowQuery(string $kind): SlowQueryFound
+    private function slowQuery(string $type): SlowQueryFound
     {
         $sql = 'select * from "tasks" where "id" = ?';
 
-        return new SlowQueryFound($kind, $sql, 340, 'domain/Tasks/src/Models/Task.php:12');
+        return new SlowQueryFound($type, $sql, 340, 'domain/Tasks/src/Models/Task.php:12');
     }
 }

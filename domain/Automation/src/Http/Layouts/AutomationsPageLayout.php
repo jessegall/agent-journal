@@ -247,6 +247,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
         if ($items !== []) {
             $label = __('automation.draft.group');
+
             $section = ListSectionData::from([
                 'key' => DraftListItemReader::SECTION,
                 'label' => $label,

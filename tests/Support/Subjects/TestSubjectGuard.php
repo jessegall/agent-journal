@@ -38,7 +38,9 @@ final readonly class TestSubjectGuard
 
     /**
      * Checks the selected classes and the folders where their subjects could be named again.
+     *
      * @param  array<class-string, string>  $selected
+     * @param  bool  $isExtension
      * @return int
      */
     public function verifySelected(array $selected, bool $isExtension = false): int
@@ -62,6 +64,7 @@ final readonly class TestSubjectGuard
             }
 
             unset($declaration);
+
             $files[$relative] = $declarations;
         }
 
@@ -72,6 +75,7 @@ final readonly class TestSubjectGuard
 
     /**
      * The domain and shared tests of the subject, or the selected test's folder for an engine subject.
+     *
      * @param  TestClass  $class
      * @param  string  $path
      * @return list<string>
@@ -92,6 +96,7 @@ final readonly class TestSubjectGuard
 
     /**
      * Checks each declaration and returns the number of walker exemptions.
+     *
      * @param  array<string, list<TestClass>>  $files
      * @return int
      */
@@ -119,6 +124,7 @@ final readonly class TestSubjectGuard
 
         if ($findings !== []) {
             sort($findings);
+
             $report = implode("\n", $findings);
 
             throw new RuntimeException("Test subject check failed ({$walkers} walker exemptions):\n{$report}");
@@ -158,10 +164,14 @@ final readonly class TestSubjectGuard
     private function findingOf(array $class, array $parents, string $path, array &$owners): string
     {
         $owner = "{$path} ({$class['name']})";
-        $marks = count($class['subjects']) + $class['walkers'];
+        $marks = count($class['subjects']) + $class['walkers'] + $class['stories'];
 
         if ($marks > 1) {
-            return "{$owner}: name one #[TestSubject] or carry one #[WalkerTest].";
+            return "{$owner}: name one #[TestSubject], or carry one #[WalkerTest] or #[Story].";
+        }
+
+        if ($class['stories'] > 0 && ! str_contains($path, 'tests/Stories/')) {
+            return "{$owner}: a #[Story] stands in tests/Stories.";
         }
 
         if ($marks === 0 && self::isFeature($class['name'], $parents)) {
@@ -244,6 +254,7 @@ final readonly class TestSubjectGuard
             }
 
             $visited[$parent] = true;
+
             $parent = $parents[$parent] ?? '';
         }
 

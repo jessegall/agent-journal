@@ -1,15 +1,18 @@
 //! Compares commands written in a tool with the refused commands on its card.
 
-use serde::Deserialize;
-use shell::{Argument, Dialect, Outcome, Rules, ShellLine};
+use std::collections::HashMap;
 
+use serde::Deserialize;
+use shell::{Argument, Dialect, Outcome, Rules, Segment, ShellLine};
+
+use crate::plain_line::is_plain;
 use crate::push::{Push, push_to};
 
 /// What stands after the reason of a push that names no branch.
 const NAME_THE_BRANCH: &str = "This line does not name the branch it pushes: name it, as in git push origin my-branch.";
 
 /// The refusal of a line with a command inside it that cannot be read.
-const WRITE_IT_OUT: &str =
+pub(crate) const WRITE_IT_OUT: &str =
     "The Journal could not read the command that a shell in this line runs. Write that command out in full.";
 
 /// How deep a shell inside a shell is still read.
@@ -37,7 +40,11 @@ pub(crate) struct WrittenCommand {
 #[derive(Default)]
 pub(crate) struct WrittenLine {
     commands: Vec<WrittenCommand>,
+    /// The texts of the parts that could not be read whole.
+    left_unread: Vec<String>,
     is_partly_unread: bool,
+    /// Whether the line does nothing besides running its commands.
+    is_plain: bool,
 }
 
 impl WrittenLine {
@@ -46,18 +53,40 @@ impl WrittenLine {
         let mut refusals: Vec<String> =
             rules.iter().filter_map(|rule| self.commands.iter().find_map(|command| rule.refusal_of(command))).collect();
 
-        if self.is_partly_unread && !rules.is_empty() {
+        // Of a line that is not read whole, only one that names a program of a rule has to be written out.
+        let is_named = rules.iter().any(|rule| self.left_unread.iter().any(|text| names(text, &rule.program)));
+
+        if (self.is_partly_unread || is_named) && !rules.is_empty() {
             refusals.push(WRITE_IT_OUT.to_owned());
         }
 
         refusals
+    }
+
+    /// Whether the line does nothing but run commands that each begin as one of the allowed ones does.
+    pub(crate) fn keeps_to(&self, allowed: &[String]) -> bool {
+        self.is_plain
+            && !self.is_partly_unread
+            && !self.commands.is_empty()
+            && self.commands.iter().all(|command| allowed.iter().any(|words| command.begins_as(words)))
+    }
+}
+
+impl WrittenCommand {
+    /// Whether it is the program of the words, with the rest of them as its first operands.
+    fn begins_as(&self, words: &str) -> bool {
+        let mut words = words.split(' ');
+
+        words.next() == Some(self.program.as_str())
+            && words.enumerate().all(|(place, word)| self.operands.get(place).and_then(Option::as_deref) == Some(word))
     }
 }
 
 impl RefusedCommand {
     /// The reason to refuse the command; none when the rule lets it through.
     fn refusal_of(&self, command: &WrittenCommand) -> Option<String> {
-        if self.program != command.program {
+        // A Mac runs a program in any capitals.
+        if !self.program.eq_ignore_ascii_case(&command.program) {
             return None;
         }
 
@@ -114,9 +143,32 @@ fn collect(source: &str, rules: &Rules, depth: usize, found: &mut WrittenLine) {
 
     // The line of the tool itself is judged by the commands that can be read; one inside it has to be read whole.
     found.is_partly_unread |= depth > 0 && line.outcome != Outcome::Complete && through.is_none();
+    // A line of which nothing is read at all shows none of its commands.
+    found.is_partly_unread |= matches!(line.outcome, Outcome::Invalid | Outcome::LimitExceeded);
+
+    if line.outcome == Outcome::Unsupported && through.is_none() {
+        found.left_unread.push(source.to_owned());
+    }
+
+    if depth == 0 {
+        found.is_plain = is_plain(&line, rules);
+    }
+
+    let mut named = HashMap::new();
 
     for segment in &through.as_ref().unwrap_or(&line).segments {
-        let Some(behind) = rules.command_behind(segment) else { continue };
+        note_variables(segment, &mut named);
+
+        let Some(behind) = rules.command_behind(segment) else {
+            // A program kept in a variable the line itself set, as in `G=git; $G push`.
+            if let Some(program) = segment.program.as_ref().and_then(|program| value_of(program, source, &named)) {
+                let arguments = segment.arguments.iter().map(written_word).collect();
+
+                inspect(basename(&program), arguments, rules, depth, found);
+            }
+
+            continue;
+        };
         let mut words = segment.program.iter().chain(&segment.arguments).skip(behind.start);
         let Some(program) = words.next().and_then(Argument::literal) else { continue };
         let program = String::from_utf8_lossy(&program);
@@ -125,6 +177,33 @@ fn collect(source: &str, rules: &Rules, depth: usize, found: &mut WrittenLine) {
 
         inspect(basename(&program), arguments, rules, depth, found);
     }
+}
+
+/// The variables the command sets to a word written out, for the commands behind it.
+fn note_variables(segment: &Segment<'_>, named: &mut HashMap<String, String>) {
+    if segment.program.is_some() {
+        return;
+    }
+
+    for assignment in &segment.assignments {
+        let Some(text) = assignment.literal() else { continue };
+
+        if let Some((name, value)) = String::from_utf8_lossy(&text).split_once('=') {
+            named.insert(name.to_owned(), value.to_owned());
+        }
+    }
+}
+
+/// The value of a word that is one such variable alone; none for any other word.
+fn value_of(word: &Argument<'_>, source: &str, named: &HashMap<String, String>) -> Option<String> {
+    let [value] = &*word.values else { return None };
+    let written = String::from_utf8_lossy(value.span.slice(source.as_bytes()));
+
+    named.get(written.strip_prefix('$')?.trim_matches(['{', '}'])).cloned()
+}
+
+fn written_word(argument: &Argument<'_>) -> Option<String> {
+    argument.literal().map(|word| String::from_utf8_lossy(&word).into_owned())
 }
 
 fn inspect(program: &str, arguments: Vec<Option<String>>, rules: &Rules, depth: usize, found: &mut WrittenLine) {
@@ -137,6 +216,12 @@ fn inspect(program: &str, arguments: Vec<Option<String>>, rules: &Rules, depth: 
     }
 
     found.commands.push(WrittenCommand::from_words(program.to_owned(), arguments, rules));
+}
+
+/// Whether a word of the text is the program, with or without its folder, in any capitals.
+fn names(text: &str, program: &str) -> bool {
+    text.split(|sign: char| !(sign.is_alphanumeric() || "_-./".contains(sign)))
+        .any(|word| basename(word).eq_ignore_ascii_case(program))
 }
 
 fn basename(path: &str) -> &str {
@@ -177,18 +262,25 @@ impl WrittenCommand {
         let mut operands = Vec::new();
         let mut arguments = arguments.into_iter();
         let mut reads_options = true;
+        // The operands written out so far, up to the first that is not.
+        let mut prefix: Vec<String> = Vec::new();
 
         while let Some(argument) = arguments.next() {
             match argument.as_deref() {
                 Some("--") if reads_options => reads_options = false,
                 Some(flag) if reads_options && flag.starts_with('-') && flag.len() > 1 => {
-                    let prefix: Vec<_> = operands.iter().map_while(|word: &Option<String>| word.clone()).collect();
                     let (name, value) = split_option(&program, &prefix, flag);
                     let separate = value.is_none() && rules.option_width(&program, &prefix, flag) == 2;
                     let value = if separate { arguments.next().flatten() } else { value.map(str::to_owned) };
                     options.push((name.to_owned(), value));
                 }
-                _ => operands.push(argument),
+                _ => {
+                    if prefix.len() == operands.len() {
+                        prefix.extend(argument.clone());
+                    }
+
+                    operands.push(argument);
+                }
             }
         }
 

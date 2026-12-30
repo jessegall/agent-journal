@@ -34,13 +34,25 @@ final class RunAutomationTool extends AutomationCommandTool
     protected string $command = RunAutomationNowCommand::class;
 
     #[Override]
-    protected function commandIn(Automation $automation, Command&ChangesAutomation $command): Command
+    protected function assertMayChange(Automation $automation, Command&ChangesAutomation $command): void
     {
         if (! $command instanceof RunAutomationNowCommand) {
-            return $command;
+            return;
         }
 
-        if (! $automation->trigger->isCheck()) {
+        $version = $command->version->get();
+
+        if ($version > $automation->version) {
+            $automation->assertVersion($version);
+        }
+
+        $this->access->assertMayStart($automation);
+    }
+
+    #[Override]
+    protected function commandIn(Automation $automation, Command&ChangesAutomation $command): Command
+    {
+        if (! $command instanceof RunAutomationNowCommand || ! $automation->trigger->isCheck()) {
             return $command;
         }
 

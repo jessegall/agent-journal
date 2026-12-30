@@ -71,7 +71,7 @@ final class ProcessStateData extends JournalData
      */
     private static function ofStopped(ProcessObservation $observation, string $words): self
     {
-        $isExplained = $observation->process->stopReason->isDefined();
+        $isExplained = $observation->process->isStopExplained();
 
         $shown = $observation->lastPercentage()
             ->filter(static fn (): bool => ! $isExplained)

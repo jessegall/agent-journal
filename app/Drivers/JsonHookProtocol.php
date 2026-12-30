@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Drivers\ScriptReply;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Drivers\Subagents\NativeSubagentSighting;
@@ -534,20 +535,16 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * Gives the stdout, stderr and exit code that answer a hook call.
      */
     #[Override]
-    public function replyOf(HookCall $call, HookResponse $response): array
+    public function replyOf(HookCall $call, HookResponse $response): ScriptReply
     {
         if ($response->decision->is(HookDecision::Stop)) {
-            return [
-                'stdout' => json_encode($this->stopOf($call, $response->reason->get()), JSON_THROW_ON_ERROR),
-                'exitCode' => 0,
-            ];
+            $stopped = json_encode($this->stopOf($call, $response->reason->get()), JSON_THROW_ON_ERROR);
+
+            return new ScriptReply(stdout: new Some($stopped));
         }
 
         if ($response->decision->is(HookDecision::Deny)) {
-            return [
-                'stderr' => $response->reason->get(),
-                'exitCode' => self::REFUSED_EXIT_CODE,
-            ];
+            return new ScriptReply(self::REFUSED_EXIT_CODE, stderr: new Some($response->reason->get()));
         }
 
         return $this->passedReplyOf($call, $response);
@@ -557,7 +554,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function withShownContext(array $reply, HookCall $call, HookResponse $response): array
+    public function withShownContext(ScriptReply $reply, HookCall $call, HookResponse $response): ScriptReply
     {
         return $reply;
     }
@@ -582,20 +579,20 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @return array{stdout?: string, stderr?: string, exitCode: int}
+     * @return ScriptReply
      */
-    protected function passedReplyOf(HookCall $call, HookResponse $response): array
+    protected function passedReplyOf(HookCall $call, HookResponse $response): ScriptReply
     {
         $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
-        $reply = ['exitCode' => 0];
+        $reply = new ScriptReply();
 
         foreach ($response->context as $context) {
             if ($isToolHook) {
                 return $this->toolReplyOf($call, $context);
             }
 
-            $reply['stdout'] = $context;
+            $reply = new ScriptReply(stdout: new Some($context));
         }
 
         return $reply;
@@ -607,19 +604,18 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      *
      * @param  HookCall  $call
      * @param  string  $context
-     * @return array{stdout: string, exitCode: int}
+     * @return ScriptReply
      */
-    private function toolReplyOf(HookCall $call, string $context): array
+    private function toolReplyOf(HookCall $call, string $context): ScriptReply
     {
         $output = [
-            'hookEventName' => $call->payload['hook_event_name'] ?? $call->event,
+            'hookEventName' => $call->reportedEvent(),
             'additionalContext' => $context,
         ];
 
-        return [
-            'stdout' => json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR),
-            'exitCode' => 0,
-        ];
+        $printed = json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR);
+
+        return new ScriptReply(stdout: new Some($printed));
     }
 
     /**

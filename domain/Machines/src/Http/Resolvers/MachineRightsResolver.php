@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Http\Resolvers;
 
-use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Machines\Data\MachineRightsData;
 use Domain\Machines\Http\Requests\MachineShowRequest;
-use Domain\Machines\Models\Machine;
+use Domain\Machines\Http\Resolvers\Concerns\PlacedOnShownMachine;
 use Domain\Machines\Support\MachineRows;
 use Override;
 
@@ -20,19 +19,12 @@ use Override;
  */
 final readonly class MachineRightsResolver implements PageResolver, PlacedResolver
 {
+    use PlacedOnShownMachine;
+
     public function __construct(
         private MachineShowRequest $request,
         private MachineRows $rows,
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function place(): RecordReference
-    {
-        return RecordReference::to(Machine::class, $this->request->machine()->id);
-    }
 
     /**
      * Both rights and their buttons.

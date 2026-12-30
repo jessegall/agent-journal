@@ -32,8 +32,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One task beside the list, with its outcome, its brief and its log by day. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/tasks/{task}', 'tasks.show')]
 #[PageRequest(TaskShowRequest::class)]
+#[Route('/tasks/{task}', 'tasks.show')]
 final class TaskShowPage extends TasksPageLayout
 {
     use HasRecordReader;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\System;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -49,14 +50,31 @@ final readonly class SystemTokens
      */
     private const int GROUP_LIMIT = 500;
 
+    /**
+     * A value that stands for the value of another colour, by its name.
+     */
+    private const string REFERENCE = '/\A\{([A-Za-z0-9_-]{1,64})\}\z/';
+
+    /**
+     * The most names followed to reach a value.
+     */
+    private const int REFERENCE_LIMIT = 8;
+
     private const string COLOUR = '/\A(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\([0-9a-z%., \/+-]*\))\z/i';
 
     /**
      * @param  list<string>  $themes
      * @param  array<string, list<SystemToken>>  $groups  each by the name of its group
      * @param  array<string, string>  $families
+     * @param  list<SystemTextStyle>  $textStyles
      */
-    private function __construct(private array $themes, private array $groups, private array $families) {}
+    private function __construct(
+        private array $themes,
+        #[RawData('the groups of a tokens file as it was uploaded')]
+        private array $groups,
+        private array $families,
+        private array $textStyles,
+    ) {}
 
     /**
      * Why the file is not taken; none when it is, or when it is no JSON object.
@@ -102,7 +120,7 @@ final readonly class SystemTokens
      */
     public static function read(string $json): Option
     {
-        $tokens = strlen($json) <= self::BYTE_LIMIT ? json_decode($json, true, 32) : [];
+        $tokens = self::decodedTokens($json);
 
         if (! is_array($tokens) || array_is_list($tokens)) {
             return new None();
@@ -116,14 +134,16 @@ final readonly class SystemTokens
             }
 
             $entries = is_array($content) && is_array($content['tokens'] ?? null) ? $content['tokens'] : [];
-            $read = self::tokensOf($entries);
+            $read = self::tokensOf(self::followedEntries($group, $entries));
 
             if ($read !== []) {
                 $groups[(string) $group] = $read;
             }
         }
 
-        return new Some(new self(self::themesOf($tokens), $groups, self::familiesOf($tokens)));
+        $themes = self::themesOf($tokens);
+
+        return new Some(new self($themes, $groups, self::familiesOf($tokens), SystemTextStyle::allOf($tokens)));
     }
 
     /**
@@ -143,7 +163,7 @@ final readonly class SystemTokens
 
         foreach (array_merge(...array_values($this->groups)) as $token) {
             if (array_keys($token->values) === ['']) {
-                $shared[] = "--{$token->name}:{$token->values['']}";
+                $shared[] = "--{$token->name}:{$token->plainValue()}";
 
                 continue;
             }
@@ -155,7 +175,7 @@ final readonly class SystemTokens
             }
         }
 
-        $css = $shared === [] ? [] : [':root{'.implode(';', $shared).'}'];
+        $css = $this->sharedCss($shared);
 
         foreach ($byTheme as $theme => $values) {
             if ($values === []) {
@@ -181,13 +201,38 @@ final readonly class SystemTokens
      */
     public function colours(): array
     {
-        return array_values(array_filter(
-            $this->groups[self::COLOURS] ?? [],
-            static fn (SystemToken $token): bool => array_all(
-                $token->values,
-                static fn (string $value): bool => preg_match(self::COLOUR, $value) === 1,
-            ),
-        ));
+        return array_values(array_filter($this->groups[self::COLOURS] ?? [], self::isSureColour(...)));
+    }
+
+    /**
+     * The values of one group, such as `radius`; none when the file has no such group.
+     *
+     * @param  string  $name
+     * @return list<SystemToken>
+     */
+    public function group(string $name): array
+    {
+        return $this->groups[$name] ?? [];
+    }
+
+    /**
+     * The fonts it names, by their names.
+     *
+     * @return array<string, string>
+     */
+    public function families(): array
+    {
+        return $this->families;
+    }
+
+    /**
+     * The styles of text it names, in their order.
+     *
+     * @return list<SystemTextStyle>
+     */
+    public function textStyles(): array
+    {
+        return $this->textStyles;
     }
 
     /**
@@ -211,7 +256,7 @@ final readonly class SystemTokens
 
         foreach ($this->groups as $group => $tokens) {
             foreach ($tokens as $token) {
-                $values[$group][$token->name] = array_keys($token->values) === [''] ? $token->values[''] : $token->values;
+                $values[$group][$token->name] = array_keys($token->values) === [''] ? $token->plainValue() : $token->values;
             }
         }
 
@@ -235,6 +280,68 @@ final readonly class SystemTokens
     }
 
     /**
+     * The entries with each value that names another entry replaced by that entry's value in the same theme.
+     *
+     * @param  array<array-key, mixed>  $entries
+     * @return array<array-key, mixed>
+     */
+    private static function followed(array $entries): array
+    {
+        $named = [];
+
+        foreach ($entries as $entry) {
+            if (is_array($entry) && is_string($entry['name'] ?? null)) {
+                $named[$entry['name']] = $entry['value'] ?? null;
+            }
+        }
+
+        foreach ($entries as $at => $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $value = $entry['value'] ?? null;
+
+            // A colour without themes that names one with themes takes its themes, each followed below.
+            if (! is_array($value)) {
+                $value = self::valueOfName($value, $named, '');
+            }
+
+            if (is_array($value)) {
+                foreach ($value as $theme => $text) {
+                    $value[$theme] = self::valueOfName($text, $named, (string) $theme);
+                }
+            }
+
+            $entries[$at]['value'] = $value;
+        }
+
+        return $entries;
+    }
+
+    /**
+     * The value a text stands for: itself, or that of the colour it names.
+     *
+     * @param  mixed  $text
+     * @param  array<string, mixed>  $named  the value of each entry by its name
+     * @param  string  $theme
+     * @return mixed
+     */
+    private static function valueOfName(mixed $text, array $named, string $theme): mixed
+    {
+        for ($followed = 0; $followed < self::REFERENCE_LIMIT; $followed++) {
+            if (! is_string($text) || preg_match(self::REFERENCE, $text, $found) !== 1) {
+                return $text;
+            }
+
+            $next = $named[$found[1]] ?? null;
+            $text = self::valueIn($next, $theme);
+        }
+
+        return $text;
+    }
+
+    /**
      * @param  array<array-key, mixed>  $entries
      * @return list<SystemToken>
      */
@@ -244,7 +351,7 @@ final readonly class SystemTokens
 
         foreach (array_slice($entries, 0, self::GROUP_LIMIT) as $entry) {
             $name = is_array($entry) && is_string($entry['name'] ?? null) ? $entry['name'] : '';
-            $values = is_array($entry) ? self::valuesOf($entry['value'] ?? null) : [];
+            $values = self::valuesOfEntry($entry);
 
             if (preg_match(self::NAME, $name) === 1 && $values !== []) {
                 $usage = Option::when(is_string($entry['usage'] ?? null), static fn () => Str::limit($entry['usage'], self::VALUE_LIMIT));
@@ -329,5 +436,91 @@ final readonly class SystemTokens
         }
 
         return $families;
+    }
+
+    /**
+     * The tokens of the file, none when it is too large.
+     */
+    private static function decodedTokens(string $json): mixed
+    {
+        if (strlen($json) > self::BYTE_LIMIT) {
+            return [];
+        }
+
+        return json_decode($json, true, 32);
+    }
+
+    /**
+     * The entries with their references followed for colours.
+     *
+     * @param  mixed  $group
+     * @param  array<array-key, mixed>  $entries
+     * @return array<array-key, mixed>
+     */
+    private static function followedEntries(mixed $group, array $entries): array
+    {
+        if ($group !== self::COLOURS) {
+            return $entries;
+        }
+
+        return self::followed($entries);
+    }
+
+    /**
+     * The rule that holds the shared values.
+     *
+     * @param  list<string>  $shared
+     * @return list<string>
+     */
+    private function sharedCss(array $shared): array
+    {
+        if ($shared === []) {
+            return [];
+        }
+
+        return [':root{'.implode(';', $shared).'}'];
+    }
+
+    /**
+     * The value of the token in the theme.
+     */
+    private static function valueIn(mixed $next, string $theme): mixed
+    {
+        if (! is_array($next) || $theme === '') {
+            return $next;
+        }
+
+        return $next[$theme] ?? array_first($next);
+    }
+
+    /**
+     * The values the entry gives.
+     *
+     * @param  mixed  $entry
+     * @return array<string, string>
+     */
+    private static function valuesOfEntry(mixed $entry): array
+    {
+        if (! is_array($entry)) {
+            return [];
+        }
+
+        return self::valuesOf($entry['value'] ?? null);
+    }
+
+    /**
+     * Whether every value of the token is written as a colour.
+     */
+    private static function isSureColour(SystemToken $token): bool
+    {
+        return array_all($token->values, self::isColour(...));
+    }
+
+    /**
+     * Whether the value is written as a colour.
+     */
+    private static function isColour(string $value): bool
+    {
+        return preg_match(self::COLOUR, $value) === 1;
     }
 }

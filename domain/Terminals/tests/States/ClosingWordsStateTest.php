@@ -1000,6 +1000,33 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER, 'The upload is done too.'], $this->bodiesOfAgentIn($chat));
     }
 
+    public function test_closing_words_called_important_are_written_also_when_they_repeat_the_answer(): void
+    {
+        $chat = $this->answeredChat();
+
+        $this->assertNotSame(
+            HookDecision::Deny,
+            $this->stopWith($chat, "![[Important]]\n".self::REPEATED_CLOSING)->decision,
+        );
+
+        $this->assertSame([self::SENT_ANSWER, self::REPEATED_CLOSING], $this->bodiesOfAgentIn($chat));
+        $this->assertSame([false, true], array_column($this->messagesOf($chat), 'isImportant'));
+    }
+
+    public function test_closing_words_that_repeat_an_important_answer_are_sent_back_also_with_the_tag(): void
+    {
+        $chat = $this->chat();
+        $words = "![[Important]]\n".self::SENT_ANSWER;
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($chat->agent_actor_id, static fn () => $inboxes->send($chat->inbox_id, $words));
+
+        $decision = $this->stopWith($chat, "![[Important]]\n".self::REPEATED_CLOSING)->decision;
+
+        $this->assertSame(HookDecision::Deny, $decision);
+        $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+    }
+
     #[TestWith([''])]
     #[TestWith([TurnReply::NOTHING_NEW])]
     public function test_an_agent_with_nothing_new_leaves_no_message(string $words): void
@@ -1086,9 +1113,10 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  list<string>  $written  what the turn leaves in the chat
      */
     #[TestWith(['Done', Reaction::ThumbsUp, []])]
+    #[TestWith([TurnReply::NOTHING_NEW, Reaction::Eyes, []])]
     #[TestWith([TurnReply::NOTHING_NEW, Reaction::ThumbsUp, []])]
-    #[TestWith([TurnReply::NOTHING_NEW, Reaction::Eyes, [TurnReply::NOTHING_NEW]])]
-    public function test_nothing_new_leaves_no_message_after_a_reaction_that_closes_the_talk(
+    #[TestWith(['The port is closed.', Reaction::Eyes, ['The port is closed.']])]
+    public function test_nothing_new_leaves_no_message_after_any_reaction(
         string $words,
         Reaction $reaction,
         array $written,
@@ -1121,9 +1149,11 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  string  $words  what it closes the turn with
      * @param  list<string>  $written  what the agent above it finds of them
      * @param  bool  $hasUser  whether a user reads along in the chat
+     * @param  bool  $usesClaude
      */
-    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
     #[TestWith([true, 'I wait for the tests.', []])]
+    #[TestWith([true, 'I wait for the tests.', [], false, true])]
+    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
     #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.'], true])]
     #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
     public function test_a_subagent_that_waits_for_a_command_writes_nothing_but_words_with_a_tag(
@@ -1131,10 +1161,12 @@ final class ClosingWordsStateTest extends EngineTestCase
         string $words,
         array $written,
         bool $hasUser = false,
+        bool $usesClaude = false,
     ): void {
         Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
-        $chat = $this->chat();
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $agents = $this->domain(AgentsApi::class);
         $child = $agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $parent = $this->agentOn($this->codexAccount('Parent'));
@@ -1142,6 +1174,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
 
         $this->domain(InboxesApi::class)->addMember($chat->inbox_id, $parent->actorId());
+
         $this->asActor($parent, fn () => $this->dispatch(
             new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
         ));
@@ -1160,6 +1193,107 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->stopWith($chat, str_replace('INBOX', $chat->inbox_id, $words));
 
         $this->assertSame($written, $this->bodiesOfAgentIn($chat));
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_of_a_turn_for_another_agent_only_the_closing_words_are_written(bool $usesClaude): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $child = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $parent = $this->agentOn($this->codexAccount('Parent'));
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), hash('sha256', 'a'), hash('sha256', 'b'));
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->addMember($chat->inbox_id, $parent->actorId());
+
+        $briefId = $this->asActor($parent, fn (): string => $this->dispatch(
+            new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
+        )->messageId);
+
+        $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
+
+        $brief = $inboxes->findMessageById($briefId)->get();
+
+        $this->asActor($child, fn () => $inboxes->read([$chat->inbox_id], [$briefId => $brief->version]));
+
+        $this->hook($chat, 'Stop', [
+            'last_assistant_message' => 'The routes are read.',
+            'journal_texts' => [
+                [
+                    'id' => 'way',
+                    'text' => 'I open the routes.',
+                    'secondsAgo' => 2,
+                ],
+                [
+                    'id' => 'closing',
+                    'text' => 'The routes are read.',
+                    'secondsAgo' => 1,
+                ],
+            ],
+        ]);
+
+        $this->assertSame(['The routes are read.'], $this->bodiesOfAgentIn($chat));
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_words_written_before_a_message_came_do_not_answer_it(bool $usesClaude): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $child = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $parent = $this->agentOn($this->codexAccount('Parent'));
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), hash('sha256', 'a'), hash('sha256', 'b'));
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->addMember($chat->inbox_id, $parent->actorId());
+
+        $briefId = $this->asActor($parent, fn (): string => $this->dispatch(
+            new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
+        )->messageId);
+
+        $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
+
+        $brief = $inboxes->findMessageById($briefId)->get();
+
+        $this->asActor($child, fn () => $inboxes->read([$chat->inbox_id], [$briefId => $brief->version]));
+
+        $this->travel(1)->minutes();
+
+        $later = $this->asActor($parent, fn (): MessageHeader => $inboxes->send($chat->inbox_id, 'And the pages?'));
+
+        $this->asActor($child, fn () => $inboxes->read([$chat->inbox_id], [$later->id => $later->version]));
+
+        $this->hook($chat, 'Stop', [
+            'last_assistant_message' => 'The routes are read.',
+            'journal_texts' => [[
+                'id' => 'closing',
+                'text' => 'The routes are read.',
+                'secondsAgo' => 30,
+            ]],
+        ]);
+
+        $written = $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->writtenBy($child)->last(1));
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $written->first()->id,
+            'replies_to_message_id' => $briefId,
+        ]);
+
+        $report = __('agents.prompts.report_before_stop', [
+            'inbox' => $chat->inbox_id,
+            'message' => $later->id,
+        ]);
+
+        $next = $this->receivedHook($chat->driver_run_id, $chat, 'Stop', ['last_assistant_message' => '']);
+
+        $this->assertStringContainsString($report, $next->reason->getOrElse(''));
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void

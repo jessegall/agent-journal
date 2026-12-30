@@ -33,6 +33,10 @@ final readonly class RunSubagents
 
     private function __construct(private DriverRun $run) {}
 
+    /**
+     * @param  DriverRun  $run
+     * @return self
+     */
     public static function of(DriverRun $run): self
     {
         return new self($run);
@@ -59,7 +63,7 @@ final readonly class RunSubagents
      */
     public function messageOf(array $payload): Option
     {
-        return $this->run->hooks()->nativeMessageOf($payload)->map(
+        return $this->run->nativeMessageOf($payload)->map(
             fn (NativeSubagentMessage $sent): NativeSubagentMessageData => NativeSubagentMessageData::from([
                 'key' => $this->run->nativeKeyOf($sent->child),
                 'isByChild' => $sent->isByChild,
@@ -108,6 +112,7 @@ final readonly class RunSubagents
             ->nativeStartsAndStopsNewestFirst()
             ->limit(self::NATIVE_EVENTS_LIMIT)
             ->get();
+
         $isRunningById = [];
 
         foreach ($calls->reverse() as $call) {

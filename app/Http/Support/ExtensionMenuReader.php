@@ -51,7 +51,11 @@ final readonly class ExtensionMenuReader
         foreach ($rows as $number => [, $label, $isNew]) {
             $startsBlock = $number > 0 && $rows[$number - 1][2] !== $isNew;
 
-            $preview[] = new ExtensionMenuPreviewData($label, $isNew, $startsBlock);
+            $preview[] = ExtensionMenuPreviewData::from([
+                'label' => $label,
+                'isNew' => $isNew,
+                'startsBlock' => $startsBlock,
+            ]);
         }
 
         return $preview;

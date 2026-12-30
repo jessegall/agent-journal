@@ -37,34 +37,6 @@ final readonly class ArtifactVersionFiles
     }
 
     /**
-     * The files of the version before that stay as they are.
-     *
-     * @param  PublishArtifactCommand  $command
-     * @param  array<string, ArtifactFile>  $base
-     * @return array<string, ArtifactFile>
-     */
-    public function carriedOf(PublishArtifactCommand $command, array $base): array
-    {
-        $given = array_column($command->files, 'path');
-
-        foreach (array_diff_key($given, array_unique($given)) as $path) {
-            throw ArtifactRefused::twice($path);
-        }
-
-        foreach ($command->removed as $path) {
-            if (in_array($path, $given, true)) {
-                throw ArtifactRefused::twice($path);
-            }
-
-            if (! array_key_exists($path, $base)) {
-                throw ArtifactRefused::fileMissing($path);
-            }
-        }
-
-        return array_diff_key($base, array_flip([...$given, ...$command->removed]));
-    }
-
-    /**
      * Gives the version the room the actor holds for each file of the command, and asks once more for the right to the
      * chat a file came from.
      *

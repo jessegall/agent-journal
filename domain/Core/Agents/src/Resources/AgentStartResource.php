@@ -54,4 +54,14 @@ final class AgentStartResource extends JournalResource
     {
         return array_any($this->steps, static fn (StartProgressData $progress): bool => $progress->isReadingPrompt());
     }
+
+    /**
+     * Whether it failed without a word of why from its driver.
+     */
+    public function isSilentFailure(): bool
+    {
+        return $this->failure
+            ->filter(static fn (StartFailureData $failure): bool => $failure->output->isEmpty())
+            ->isDefined();
+    }
 }

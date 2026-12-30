@@ -56,7 +56,12 @@ final readonly class PlaceReturnedBundle implements BusMessage, ShouldQueue
         $target = $sources->gitFolderOf($project->checkoutSource()->asResource());
 
         if ($git->accept($bundle->asResource(), $target)) {
-            $command = new PublishProjectBundleCommand($project->id, $bundle->id, $bundle->reader_run_id, $bundle->commit->get());
+            $command = new PublishProjectBundleCommand(
+                $project->id,
+                $bundle->id,
+                $bundle->reader_run_id,
+                $bundle->commit->get(),
+            );
 
             $commands->dispatch($command);
         }

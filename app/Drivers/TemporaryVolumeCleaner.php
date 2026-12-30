@@ -64,7 +64,7 @@ final readonly class TemporaryVolumeCleaner
 
         foreach (array_diff(array_keys($volumesByActor), $workingIds) as $actorId) {
             foreach ($volumesByActor[$actorId] as $volume) {
-                rescue(fn () => $this->idleAgents->run($actorId, fn () => $this->remove($volume)));
+                rescue($this->idleAgents->run($actorId, $this->remove($volume, ...), ...));
             }
         }
     }

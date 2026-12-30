@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\DeleteTask;
 
-use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use Domain\Tasks\Jobs\MeetWaitsOnRecord;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
@@ -34,7 +34,9 @@ final readonly class DeleteTaskHandler extends CommandHandler
 
         $record = RecordReference::of($task);
 
-        yield from EndApprovedChecks::of($task->waits()->get());
+        $waits = $task->waits()->get();
+
+        yield from EndApprovedChecks::of($waits);
 
         $task->delete();
 

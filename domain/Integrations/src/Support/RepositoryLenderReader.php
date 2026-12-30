@@ -30,11 +30,8 @@ final readonly class RepositoryLenderReader
             $uses = ProjectGithubAccount::query()->forRepository($address)->oldest('id')->get();
 
             $accounts = $uses->flatMap(static fn (ProjectGithubAccount $use): array => [...$use->findAccount()]);
-            $isOwn = static fn (IntegrationAccount $account): bool => (
-                $account->owner_actor_id === $repository->actor_id
-            );
 
-            if ($accounts->isNotEmpty() && ! $accounts->contains($isOwn)) {
+            if ($accounts->isNotEmpty() && ! $accounts->contains(self::isOfAsker(?, $repository))) {
                 return new Some($accounts->firstOrFail());
             }
         }
@@ -52,16 +49,25 @@ final readonly class RepositoryLenderReader
     public function requestFor(ChatRepository $repository, IntegrationAccount $account): Option
     {
         foreach ($repository->address() as $address) {
-            return Option::fromValue(
-                RepositoryRequest::query()
-                    ->forAccount($account->id)
-                    ->forChat($repository->inbox_id)
-                    ->oldest('id')
-                    ->get()
-                    ->first(static fn (RepositoryRequest $request): bool => $request->includes($address)),
-            );
+            $requests = RepositoryRequest::query()
+                ->forAccount($account->id)
+                ->forChat($repository->inbox_id)
+                ->oldest('id')
+                ->get();
+
+            $asking = $requests->first(static fn (RepositoryRequest $request): bool => $request->includes($address));
+
+            return Option::fromValue($asking);
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the account is of the one who gave the repository.
+     */
+    private static function isOfAsker(IntegrationAccount $account, ChatRepository $repository): bool
+    {
+        return $account->owner_actor_id === $repository->actor_id;
     }
 }

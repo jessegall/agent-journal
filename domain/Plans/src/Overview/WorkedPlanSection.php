@@ -13,7 +13,7 @@ use Domain\Plans\Support\WorkedPlanReader;
 use Override;
 
 /**
- * The plan an agent works on in its overview, whole.
+ * The plan an agent works on in its overview, whole but for its ended tasks, which are counted.
  */
 final readonly class WorkedPlanSection implements OverviewSection
 {
@@ -44,7 +44,7 @@ final readonly class WorkedPlanSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         return $this->plans->planOf($actor)
-            ->map(fn (Plan $plan): array => RecordLines::of($this->overviews->overviewOf($plan->id)))
+            ->map(fn (Plan $plan): array => RecordLines::of($this->overviews->workingOverviewOf($plan->id)))
             ->getOrElse([]);
     }
 }

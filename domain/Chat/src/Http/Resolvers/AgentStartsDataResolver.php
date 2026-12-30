@@ -133,10 +133,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
      */
     private function standsOnChange(AgentStartResource $start, AgentContract $agent): bool
     {
-        return $start->failure
-            ->filter(static fn (StartFailureData $failure): bool => $failure->output->isEmpty())
-            ->flatMap(fn (): Option => $this->changes->changeOf($agent, $start->inboxId))
-            ->isDefined();
+        return $start->isSilentFailure() && $this->changes->changeOf($agent, $start->inboxId)->isDefined();
     }
 
     /**

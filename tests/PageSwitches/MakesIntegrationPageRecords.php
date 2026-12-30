@@ -36,12 +36,18 @@ trait MakesIntegrationPageRecords
      */
     private string $githubAccountId = '';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected static function opens(string $address): bool
     {
         return explode('/', $address)[0] === 'integrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function openJournal(string $address): void
     {
@@ -60,6 +66,9 @@ trait MakesIntegrationPageRecords
         $this->makeOwner($this->owner);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function recordAt(string $address, array $records): string
     {

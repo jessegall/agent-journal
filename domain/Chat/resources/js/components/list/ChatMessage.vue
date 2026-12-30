@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
+import Chip from "@components/display/Chip.vue";
 import { useCopy } from "@shared/useCopy";
 import { newReplies } from "../../newReplies";
 import AnswerRequested from "../display/AnswerRequested.vue";
@@ -51,6 +52,7 @@ const emit = defineEmits<{
 }>();
 
 const EDITED = translate("chat.frontend.list.message.edited");
+const IMPORTANT = translate("chat.frontend.list.message.important");
 const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 // ----------[ Composables ]----------
@@ -77,6 +79,8 @@ const messageTarget = useMenuTarget(() => ({
 
 // ----------[ Computed ]----------
 
+const author = computed(() => props.message.author);
+
 const time = computed(() => messageTime(props.message.at, new Date()));
 const isNew = computed(() => newIds?.value.has(props.message.id) ?? false);
 
@@ -95,7 +99,7 @@ function run(item: MenuItemData): void {
     <article
         :id="`message-${message.id}`"
         tabindex="0"
-        :aria-label="`${message.author.name}, ${time}`"
+        :aria-label="`${author.name}, ${time}`"
         class="group/message flex max-w-full flex-col gap-1 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         :class="{
             'relative before:absolute before:top-0 before:bottom-1 before:-left-2.5 before:w-[3px] before:rounded-full before:bg-brand':
@@ -107,19 +111,24 @@ function run(item: MenuItemData): void {
     >
         <template v-if="showsName">
             <span class="flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
-                <ChatAvatar :author="message.author" />
-                <span class="font-medium text-text-2">{{ message.author.name }}</span>
-                <template v-if="message.author.journalName">
-                    <span class="truncate" data-chat-author-journal>· {{ message.author.journalName }}</span>
+                <ChatAvatar :author="author" />
+                <span class="font-medium text-text-2">{{ author.name }}</span>
+                <template v-if="author.journalName">
+                    <span class="truncate" data-chat-author-journal>· {{ author.journalName }}</span>
                 </template>
             </span>
         </template>
         <template v-if="message.writtenFor">
             <WrittenForLine :agent="message.writtenFor" />
         </template>
-        <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
+        <ChatBubble :is-own="message.isByViewer" :is-person="author.isPerson" class="flex flex-col gap-0.5">
             <template v-if="message.replyTo && !message.isByViewer">
                 <AnswerLine :message="message.replyTo" :is-new="isNew" />
+            </template>
+            <template v-if="message.isImportant">
+                <span class="self-start" data-chat-important>
+                    <Chip>{{ IMPORTANT }}</Chip>
+                </span>
             </template>
             <ChatMessageBody
                 :text="message.text"

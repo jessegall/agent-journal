@@ -25,12 +25,7 @@ const SPACING = IS_IN_DIALOG ? "-mx-2 self-stretch" : "w-full gap-2.5";
 </script>
 
 <template>
-    <nav
-        class="flex flex-col"
-        :class="SPACING"
-        :aria-label="label"
-        data-setup-options
-    >
+    <nav class="flex flex-col" :class="SPACING" :aria-label="label" data-setup-options>
         <template v-for="option in options" :key="option.choice">
             <component
                 :is="CARD"

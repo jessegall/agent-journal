@@ -7,6 +7,7 @@ namespace Domain\Terminals\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
@@ -25,6 +26,7 @@ use Override;
  * Moves an agent after its user names the destination in a message.
  */
 #[Name('agents_move')]
+#[RequiresSkill('connected-machines')]
 #[UseWords('terminals.mcp.move.done')]
 #[Policy(MachineAgent::class, Authorize::Use)]
 #[Description('terminals.mcp.move.description')]

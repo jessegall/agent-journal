@@ -161,9 +161,9 @@ final class RunningPlanCheck
      */
     private function keep(QueryExecuted $query, string $shape, string $file): void
     {
-        $kind = hash('xxh128', $shape);
+        $type = hash('xxh128', $shape);
 
-        $this->pending[$kind] = new PendingLook($query->connection, $query->sql, $query->bindings, $file);
+        $this->pending[$type] = new PendingLook($query->connection, $query->sql, $query->bindings, $file);
 
         defer($this->look(...), 'query-plans', always: true);
     }
@@ -181,8 +181,8 @@ final class RunningPlanCheck
         $cache = Container::getInstance()->make(Repository::class);
         $explainers = [];
 
-        foreach ($pending as $kind => $query) {
-            $claim = "query-plans:kind:{$kind}";
+        foreach ($pending as $type => $query) {
+            $claim = "query-plans:type:{$type}";
 
             try {
                 $this->lookAt($query, $claim, $cache, $explainers);

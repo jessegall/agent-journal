@@ -516,9 +516,7 @@ final class ProjectPlugin extends ChildModel
 
         return PluginManifest::of($this->release->manifest)->dashboard
             ->flatMap(static fn (DashboardDescription $dashboard): Option => $dashboard->everyMinutes)
-            ->filter(static fn (int $minutes): bool => $lastTry
-                ->map(static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes))
-                ->getOrElse(true))
+            ->filter(self::isOlderThan(?, $lastTry, $now))
             ->isDefined();
     }
 
@@ -731,12 +729,10 @@ final class ProjectPlugin extends ChildModel
      */
     private function checkingActorIds(): array
     {
-        $values = [[
+        return app(KnownFrameReader::class)->holdersMatching(PluginCheckState::class, [[
             'pluginId' => $this->plugin_id,
             'projectId' => $this->project_id,
-        ]];
-
-        return app(KnownFrameReader::class)->holdersMatching(PluginCheckState::class, $values);
+        ]]);
     }
 
     // ----------[ Scopes ]----------
@@ -789,15 +785,7 @@ final class ProjectPlugin extends ChildModel
     #[Scope]
     protected function withWholeRunDue(Builder $query, CarbonImmutable $time): void
     {
-        $query->where(static function (Builder $choices) use ($time): void {
-            foreach (RunSchedule::cases() as $schedule) {
-                foreach ($schedule->days() as $days) {
-                    $choices->orWhere(static fn (Builder $choice): Builder => $choice
-                        ->where('whole_runs', $schedule)
-                        ->whereDoesntHave('root.checkRuns', self::wholeRunsSince(?, $time->subDays($days))));
-                }
-            }
-        });
+        $query->where(self::dueBySchedule(?, $time));
     }
 
     /**
@@ -853,5 +841,48 @@ final class ProjectPlugin extends ChildModel
     protected function withGrant(Builder $query, int $revision): void
     {
         $query->where('grant_revision', $revision);
+    }
+
+    /**
+     * Whether the last try is that many minutes ago or longer, or there was none.
+     *
+     * @param  int  $minutes
+     * @param  Option<CarbonImmutable>  $lastTry
+     * @param  CarbonImmutable  $now
+     * @return bool
+     */
+    private static function isOlderThan(int $minutes, Option $lastTry, CarbonImmutable $now): bool
+    {
+        return $lastTry
+            ->map(static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes))
+            ->getOrElse(true);
+    }
+
+    /**
+     * Narrows the choices to those whose schedule has had no whole run for its days.
+     *
+     * @param  Builder<self>  $choices
+     * @param  CarbonImmutable  $time
+     */
+    private static function dueBySchedule(Builder $choices, CarbonImmutable $time): void
+    {
+        foreach (RunSchedule::cases() as $schedule) {
+            foreach ($schedule->days() as $days) {
+                $choices->orWhere(self::withoutRunSince(?, $schedule, $time->subDays($days)));
+            }
+        }
+    }
+
+    /**
+     * Narrows the choices to those of the schedule without a whole run since the moment.
+     *
+     * @param  Builder<self>  $choice
+     * @param  RunSchedule  $schedule
+     * @param  CarbonImmutable  $since
+     */
+    private static function withoutRunSince(Builder $choice, RunSchedule $schedule, CarbonImmutable $since): void
+    {
+        $choice->where('whole_runs', $schedule)
+            ->whereDoesntHave('root.checkRuns', self::wholeRunsSince(?, $since));
     }
 }

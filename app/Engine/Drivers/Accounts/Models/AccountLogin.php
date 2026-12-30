@@ -9,11 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Data\LoginWaitData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginWait;
 use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Providers\ProviderSignIn;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -37,6 +40,7 @@ use Override;
  * @property ClearableOption<string> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<AccountLoginWait> $waits_for
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -58,6 +62,7 @@ final class AccountLogin extends RootModel
         'challenge_url' => None::class,
         'challenge_code' => None::class,
         'failure' => None::class,
+        'waits_for' => None::class,
     ];
 
     /**
@@ -72,6 +77,7 @@ final class AccountLogin extends RootModel
             'challenge_url' => ClearableOption::class,
             'challenge_code' => ClearableOption::class,
             'failure' => ClearableOption::class,
+            'waits_for' => ClearableOption::asCast(AccountLoginWait::class),
         ];
     }
 
@@ -112,6 +118,24 @@ final class AccountLogin extends RootModel
     }
 
     /**
+     * Shows what the starting login waits for, and says so only when that changes.
+     */
+    public function showWait(LoginWaitData $wait): void
+    {
+        $this->assertLive();
+
+        if ($this->waits_for->getOrElse(false) === $wait->waitsFor->getOrElse(false)) {
+            return;
+        }
+
+        $this->fillFromData($wait);
+
+        $this->save();
+
+        $this->raise(new AccountLoginChanged($this->id, $this->actor_id));
+    }
+
+    /**
      * Ends the login with its account connected.
      */
     public function markConnected(): void
@@ -144,6 +168,14 @@ final class AccountLogin extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * How someone signs in to its provider.
+     */
+    public function signIn(): ProviderSignIn
+    {
+        return $this->provider->signIn();
+    }
 
     /**
      * The connected account of the provider under the name the provider gave; none when there is none yet.

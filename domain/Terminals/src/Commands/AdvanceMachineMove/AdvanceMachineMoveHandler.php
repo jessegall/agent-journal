@@ -15,7 +15,6 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Machines\Contracts\MachineContract;
 use Domain\Machines\Contracts\MachinesApi;
 use Domain\Machines\MachineFilters;
@@ -75,7 +74,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
         $found = $this->machines->findFirst($destinationFilters);
         $destination = $found->getOrThrow(MachineStartRefused::unknown());
 
-        $this->check->check($destination, $terminalChat->owner_id);
+        $this->check->assertMayStart($destination, $terminalChat->owner_id);
 
         $machineAgent->acceptMove();
 
@@ -92,11 +91,9 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
 
         $snapshot = $machineAgent->move->get()->snapshot;
 
-        if ($snapshot->isEmpty() || ($online && $machineAgent->ended_at->isEmpty())) {
-            return;
-        }
+        $isStillRunning = $machineAgent->ended_at->isEmpty() && ($online || ! $move->useSavedSnapshot);
 
-        if ($machineAgent->ended_at->isEmpty() && ! $move->useSavedSnapshot) {
+        if ($snapshot->isEmpty() || $isStillRunning) {
             return;
         }
 
@@ -159,12 +156,15 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
     /**
      * Has the agent of the chat go on at the destination, from the snapshot.
      */
-    private function startAt(MachineContract $destination, MachineAgent $source, TerminalChat $chat, string $snapshot): void
-    {
+    private function startAt(
+        MachineContract $destination,
+        MachineAgent $source,
+        TerminalChat $chat,
+        string $snapshot,
+    ): void {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $place = new FromSnapshot($source->id, $source->run_id, $destination->id, $snapshot, $chat->version);
-        $start = fn (): StartedAgent => $this->agents->resume($place, $agent->id, $chat->inbox_id);
 
-        $this->current->actingAs($chat->owner_id, $start);
+        $this->current->actingAs($chat->owner_id, $this->agents->resume($place, $agent->id, $chat->inbox_id, ...));
     }
 }

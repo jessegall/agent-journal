@@ -10,10 +10,12 @@ use Domain\Artifacts\Events\ArtifactScreensMade;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
+use Illuminate\Container\Attributes\Singleton;
 
 /**
  * Makes the notice of what the screens of a version do not show.
  */
+#[Singleton]
 final readonly class ScreensReport
 {
     /**
@@ -55,11 +57,10 @@ final readonly class ScreensReport
     }
 
     /**
-     * @param  ArtifactScreen  $screen
-     * @return bool
+     * Whether the screen lacks something it was given.
      */
     private static function isShort(ArtifactScreen $screen): bool
     {
-        return $screen->reason->isDefined() || ! empty($screen->left_out['notes']);
+        return $screen->reason->isDefined() || $screen->leftOutNotes() !== [];
     }
 }

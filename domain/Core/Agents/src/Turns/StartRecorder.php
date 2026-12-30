@@ -111,6 +111,22 @@ final readonly class StartRecorder
     }
 
     /**
+     * Takes away the failure of an earlier start for the inbox, as the agent was started since.
+     */
+    public function clearFailure(string $actorId, string $inboxId): void
+    {
+        $hasFailed = AgentStart::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Failed)
+            ->exists();
+
+        if ($hasFailed) {
+            $this->record($actorId, $inboxId, StartObservation::finished());
+        }
+    }
+
+    /**
      * Each start of the agent that runs has come to its answer.
      */
     public function finishAll(string $actorId): void

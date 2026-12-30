@@ -37,9 +37,7 @@ final readonly class ShippedInstructions
      */
     public function pieceOfKey(string $key): Option
     {
-        $isIts = static fn (Instruction $piece): bool => $piece->key === $key;
-
-        return Option::fromValue(array_find($this->all(), $isIts));
+        return Option::fromValue(array_find($this->all(), self::hasKey(?, $key)));
     }
 
     /**
@@ -51,5 +49,13 @@ final readonly class ShippedInstructions
     public function pieceOf(ShippedInstruction $instruction): Option
     {
         return $this->pieceOfKey((string) $instruction->shipped_key);
+    }
+
+    /**
+     * Whether the piece is shipped under the key.
+     */
+    private static function hasKey(Instruction $piece, string $key): bool
+    {
+        return $piece->key === $key;
     }
 }

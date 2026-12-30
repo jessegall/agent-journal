@@ -17,9 +17,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the texts an agent in a terminal wrote since its last message, and passes each piece on to the receivers.
@@ -258,14 +258,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         // The driver may give its texts the same ids again after they were cleared.
         $period = $this->periodOf($origin);
 
-        return $this->kept->look($origin, function () use ($origin, $text, $period): string {
-            $open = $this->unwrittenIn($origin) + $this->newOf($origin);
-            $openId = array_find_key($open, static fn (string $other): bool => $other === $text);
-            $textId = Option::fromValue($openId)->getOrElse($text);
-            $start = $this->lengthInMessageOf($origin, $textId);
-
-            return hash('sha256', "{$period}:{$textId}:{$start}");
-        });
+        return $this->kept->look($origin, $this->keyInPeriod($origin, $text, $period, ...));
     }
 
     /**
@@ -603,27 +596,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         string $key,
         Option $writtenAt = new None(),
     ): void {
-        $this->kept->change($origin, function () use ($origin, $text, $key, $writtenAt): void {
-            $textId = array_find_key($this->unwrittenIn($origin), static fn (string $other): bool => $other === $text);
-
-            if ($textId === null) {
-                return;
-            }
-
-            $start = $this->lengthInMessageOf($origin, $textId);
-            $pieces = $this->kept->part($origin, self::PIECES, [])[$textId];
-
-            $time = $writtenAt->map(self::timeOf(...));
-
-            $awaiting = $this->stoppedTextOf($origin)
-                ->filter(static fn (StoppedTextData $stopped): bool => $stopped->key->isEmpty());
-
-            foreach ($awaiting as $stopped) {
-                $written = $stopped->inMessage($key, (string) $textId, $start, $pieces, $time);
-
-                $this->keepStoppedText($origin, $written);
-            }
-        });
+        $this->kept->change($origin, $this->placeStoppedText($origin, $text, $key, $writtenAt, ...));
     }
 
     /**
@@ -641,24 +614,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     #[Override]
     public function settleStoppedText(RunOrigin $origin, bool $isWritten): void
     {
-        $this->kept->change($origin, function () use ($origin, $isWritten): void {
-            $open = $this->stoppedTextOf($origin)
-                ->filterNot(static fn (StoppedTextData $stopped): bool => $stopped->isSettled);
-
-            foreach ($open as $stopped) {
-                if ($isWritten) {
-                    $stopped = $stopped->writtenWhole();
-                }
-
-                $this->keepStoppedText($origin, $stopped->settled());
-
-                foreach ($stopped->textId as $textId) {
-                    if ($this->isGivenBack($origin, $textId, $stopped)) {
-                        $this->giveBack($origin, $textId, $stopped);
-                    }
-                }
-            }
-        });
+        $this->kept->change($origin, $this->settleOpenText($origin, $isWritten, ...));
     }
 
     /**
@@ -962,5 +918,94 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private static function isWritten(string $text): bool
     {
         return Option::fromValue($text)->isDefined();
+    }
+
+    /**
+     * The key the text is sent by in the period.
+     */
+    private function keyInPeriod(RunOrigin $origin, string $text, string $period): string
+    {
+        $open = $this->unwrittenIn($origin) + $this->newOf($origin);
+        $openId = array_find_key($open, self::isSameText(?, $text));
+        $textId = Option::fromValue($openId)->getOrElse($text);
+        $start = $this->lengthInMessageOf($origin, $textId);
+
+        return hash('sha256', "{$period}:{$textId}:{$start}");
+    }
+
+    /**
+     * Whether the two texts are the same.
+     */
+    private static function isSameText(string $other, string $text): bool
+    {
+        return $other === $text;
+    }
+
+    /**
+     * Notes where the stopped text stands in the message, for those that wait for it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $text
+     * @param  string  $key
+     * @param  Option<CarbonImmutable>  $writtenAt
+     */
+    private function placeStoppedText(RunOrigin $origin, string $text, string $key, Option $writtenAt = new None()): void
+    {
+        $textId = array_find_key($this->unwrittenIn($origin), self::isSameText(?, $text));
+
+        if ($textId === null) {
+            return;
+        }
+
+        $start = $this->lengthInMessageOf($origin, $textId);
+        $pieces = $this->kept->part($origin, self::PIECES, [])[$textId];
+
+        $time = $writtenAt->map(self::timeOf(...));
+
+        $awaiting = $this->stoppedTextOf($origin)->filter(self::awaitsKey(...));
+
+        foreach ($awaiting as $stopped) {
+            $written = $stopped->inMessage($key, (string) $textId, $start, $pieces, $time);
+
+            $this->keepStoppedText($origin, $written);
+        }
+    }
+
+    /**
+     * Whether the stopped text has no key yet.
+     */
+    private static function awaitsKey(StoppedTextData $stopped): bool
+    {
+        return $stopped->key->isEmpty();
+    }
+
+    /**
+     * Settles the stopped text that is still open, and gives the run its text again where it holds it.
+     */
+    private function settleOpenText(RunOrigin $origin, bool $isWritten): void
+    {
+        $open = $this->stoppedTextOf($origin)->filterNot(self::isSettled(...));
+
+        foreach ($open as $stopped) {
+            if ($isWritten) {
+                $stopped = $stopped->writtenWhole();
+            }
+
+            $this->keepStoppedText($origin, $stopped->settled());
+
+            foreach ($stopped->textId as $textId) {
+                if ($this->isGivenBack($origin, $textId, $stopped)) {
+                    $this->giveBack($origin, $textId, $stopped);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether the stopped text was settled.
+     */
+    private static function isSettled(StoppedTextData $stopped): bool
+    {
+        return $stopped->isSettled;
     }
 }

@@ -16,12 +16,14 @@ use Domain\Machines\MachineFilters;
 use Domain\Terminals\Data\MachineMoveData;
 use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Dto\MachineRunNotice;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\MachineMoveAccess;
 use Domain\Terminals\Support\MachineStartCheck;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Keeps the owner-authorized destination while the source finishes its turn.
@@ -36,6 +38,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         private AccountProviderRegistry $providers,
         private AgentsApi $agents,
         private LocalAgentAccountChooser $accounts,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -55,7 +58,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         $other = $this->machines->findFirst($othersFilters);
         $destination = $other->getOrThrow(MachineStartRefused::unknown());
 
-        $this->check->check($destination, $source->actorId);
+        $this->check->assertMayStart($destination, $source->actorId);
 
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $provider = $this->providers->of($machineAgent->startData()->driver);
@@ -74,7 +77,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         $key = 'machine-move:'.$machineAgent->id;
         $notice = new MachineRunNotice($chat->agent_actor_id, $key, $message);
 
-        $this->agents->holdNotice($notice);
+        $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
         return $machineAgent;
     }

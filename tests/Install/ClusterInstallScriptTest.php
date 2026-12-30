@@ -113,6 +113,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker = $this->localCluster();
         $world = WorldWithoutDocker::of($docker);
         $commit = $this->publishRelease($docker);
+
         $world->restartK3s(5);
 
         $run = $this->install($docker, $world->settings());
@@ -125,7 +126,9 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $docker = $this->localCluster();
         $world = WorldWithoutDocker::of($docker);
+
         $this->publishRelease($docker);
+
         $world->restartK3s(1_000);
 
         $run = $this->install($docker, $world->settings());
@@ -178,27 +181,21 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
     public function test_a_node_that_refuses_signals_in_a_container_gets_pods_without_its_profile(): void
     {
-        $values = $this->valuesWith([
-            '-n agent-journal logs journal-signal-check' => 'refused',
-        ]);
+        $values = $this->valuesWith(['-n agent-journal logs journal-signal-check' => 'refused']);
 
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
     public function test_a_node_whose_signals_were_not_seen_to_pass_gets_pods_without_its_profile(): void
     {
-        $values = $this->valuesWith([
-            '-n agent-journal logs journal-signal-check' => '',
-        ]);
+        $values = $this->valuesWith(['-n agent-journal logs journal-signal-check' => '']);
 
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
     public function test_a_node_that_passes_signals_keeps_its_own_profile(): void
     {
-        $values = $this->valuesWith([
-            '-n agent-journal logs journal-signal-check' => 'passed',
-        ]);
+        $values = $this->valuesWith(['-n agent-journal logs journal-signal-check' => 'passed']);
 
         $this->assertArrayNotHasKey('appArmor', $values);
     }
@@ -286,6 +283,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         ]);
 
         $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
+
         $this->publishRelease($docker);
 
         $run = $this->install($docker, ['JOURNAL_DOMAIN' => 'journal.example.com']);
@@ -364,6 +362,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker->addExecutable('helm', self::WAITING_HELM);
 
         mkdir("{$docker->home}/recorded");
+
         rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
 
         $docker->addExecutable('kubectl', <<<'SH'
@@ -381,7 +380,13 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->publishRelease($docker);
 
         $run = $this->install($docker);
-        $names = [':namespace' => 'agent-journal', ':pod' => 'journal-0', ':part' => 'app'];
+
+        $names = [
+            ':namespace' => 'agent-journal',
+            ':pod' => 'journal-0',
+            ':part' => 'app',
+        ];
+
         $failure = strtr($this->terminalText('install.cluster_part_stopping'), $names);
 
         $this->assertFalse($run->hasSucceeded());
@@ -396,6 +401,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker->addExecutable('helm', self::WAITING_HELM);
 
         File::makeDirectory("{$docker->home}/recorded");
+
         File::move("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
 
         $docker->addExecutable('kubectl', <<<'SH'
@@ -424,6 +430,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker = $this->localCluster();
 
         mkdir("{$docker->home}/recorded");
+
         rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
 
         $docker->addExecutable('kubectl', <<<'SH'
@@ -498,6 +505,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
 
         $this->publishRelease($docker);
+
         $this->install($docker, $settings);
 
         return json_decode((string) file_get_contents("{$docker->home}/chart-values.json"), true);
@@ -506,6 +514,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * The chart's values for a cluster of one node with this much memory.
      *
+     * @param  string  $memory
      * @return array<string, mixed>
      */
     private function valuesOnNode(string $memory): array
@@ -533,6 +542,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
         // The recorded one answers under its own name, so it keeps that in a folder beside the others.
         mkdir("{$docker->home}/recorded");
+
         rename("{$docker->home}/bin/kubectl", "{$docker->home}/recorded/kubectl");
 
         $docker->addExecutable('kubectl', "#!/bin/sh\ncase \"$*\" in\n{$cases}    *' apply '* | *' run '*) exit 0 ;;\nesac\nexec \"\$HOME/recorded/kubectl\" \"$@\"\n");
@@ -659,6 +669,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * The images of the journal at the commit, in the order they are built.
      *
+     * @param  string  $commit
      * @return list<string>
      */
     private function imagesOf(string $commit): array

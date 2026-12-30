@@ -9,12 +9,12 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
@@ -25,6 +25,7 @@ use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
+use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
@@ -111,6 +112,7 @@ trait MakesPageRecords
     use PublishesArtifacts;
     use RecordsHealth;
     use RecordsNativeChildren;
+    use SeedsDesignSystems;
     use SeedsDockItems;
     use SeedsExtensions;
     use SeedsInbox;
@@ -205,6 +207,7 @@ trait MakesPageRecords
             'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'artifacts/{artifact}' => $this->artifact(),
+            'artifacts/{artifact}/components/{component}' => 'Button',
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
             'books/new/{type}' => BookType::FunctionalDesign->value,
@@ -404,7 +407,7 @@ trait MakesPageRecords
      */
     private function artifact(): string
     {
-        Storage::fake('artifacts');
+        $this->fakeArtifactDisk();
 
         $data = CreateArtifactData::new(type: ArtifactType::Design, title: "Screens {$this->made}");
         $id = $this->dispatch(new CreateArtifactCommand($data))->id;
@@ -425,6 +428,55 @@ trait MakesPageRecords
         ]);
 
         return $id;
+    }
+
+    /**
+     * The design systems made for the addresses of their tabs.
+     *
+     * @var list<string>
+     */
+    private array $designSystems = [];
+
+    private bool $isArtifactDiskFaked = false;
+
+    /**
+     * The tabs of a design system stand under an artifact too, which then has to be a design system.
+     *
+     * @param  string  $address
+     * @param  array<string, string>  $records
+     * @return string
+     */
+    protected function addressWith(string $address, array &$records): string
+    {
+        $isTab = preg_match('#\Aartifacts/\{artifact\}/(styles|components|rules)#', $address) === 1;
+
+        if ($isTab && ! in_array($records['artifacts/{artifact}'] ?? '', $this->designSystems, true)) {
+            $records['artifacts/{artifact}'] = $this->designSystem();
+        }
+
+        return parent::addressWith($address, $records);
+    }
+
+    /**
+     * A design system the viewer brought in, by its id.
+     */
+    private function designSystem(): string
+    {
+        $this->fakeArtifactDisk();
+
+        return $this->designSystems[] = $this->systemOf($this->viewer());
+    }
+
+    /**
+     * Fakes the disk of artifacts once, as a second time would take the files of the first with it.
+     */
+    private function fakeArtifactDisk(): void
+    {
+        if (! $this->isArtifactDiskFaked) {
+            Storage::fake('artifacts');
+
+            $this->isArtifactDiskFaked = true;
+        }
     }
 
     /**
@@ -560,6 +612,7 @@ trait MakesPageRecords
     }
 
     /**
+     * @param  Option  $projectId
      * @return string
      */
     private function task(Option $projectId = new None()): string

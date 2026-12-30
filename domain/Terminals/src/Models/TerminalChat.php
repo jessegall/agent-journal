@@ -7,6 +7,7 @@ namespace Domain\Terminals\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\FoundByAny;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -98,7 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> askingUser()
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $agentActorId, string $folder)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $actorId, string $folder)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forChildrenOfAny(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
@@ -255,9 +256,9 @@ final class TerminalChat extends RootModel
         $chat->setAgentActor($agent);
         $chat->setInbox($inbox);
 
-        $chat->driver_run_id = $run->id;
-
         $chat->fillFromData($data);
+
+        $chat->driver_run_id = $run->id;
 
         $chat->owner_id = $owner->actorId();
 
@@ -647,7 +648,7 @@ final class TerminalChat extends RootModel
             return false;
         }
 
-        $deadline = $this->worksOnMachine() ? $time->copy()->subDays(self::MACHINE_RETURN_DAYS) : self::latestReturnAt($time);
+        $deadline = $this->returnDeadline($time);
 
         return $this->connected_until->lessThan($deadline);
     }
@@ -779,9 +780,7 @@ final class TerminalChat extends RootModel
      */
     public function runIdFor(TerminalRegistration $registration): string
     {
-        if (! $this->isRegisteredBy($registration)) {
-            throw TerminalRegistrationRefused::alreadyUsed();
-        }
+        $this->assertRegisteredBy($registration);
 
         return $this->driver_run_id;
     }
@@ -796,6 +795,16 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a registration other than the one of the chat as it stands.
+     */
+    private function assertRegisteredBy(TerminalRegistration $registration): void
+    {
+        if (! $this->isRegisteredBy($registration)) {
+            throw TerminalRegistrationRefused::alreadyUsed();
+        }
+    }
 
     /**
      * Refuses while a terminal still has the chat open.
@@ -966,13 +975,13 @@ final class TerminalChat extends RootModel
      * Limits the chats to those of the agent whose last run worked in the folder.
      *
      * @param  Builder<self>  $query
-     * @param  string  $agentActorId
+     * @param  string  $actorId
      * @param  string  $folder
      */
     #[Scope]
-    protected function forAgentInFolder(Builder $query, string $agentActorId, string $folder): void
+    protected function forAgentInFolder(Builder $query, string $actorId, string $folder): void
     {
-        $query->where('agent_actor_id', $agentActorId)
+        $query->forAgent($actorId)
             ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder));
     }
 
@@ -1064,11 +1073,7 @@ final class TerminalChat extends RootModel
 
         $machineDeadline = $time->copy()->subDays(self::MACHINE_RETURN_DAYS);
 
-        $query->where(static function (Builder $waiting) use ($machineRuns, $machineDeadline, $terminalDeadline): void {
-            $waiting->where('connected_until', '<', $machineDeadline)
-                ->orWhere(static fn (Builder $ordinary): Builder => $ordinary
-                    ->where('connected_until', '<', $terminalDeadline)->whereNotIn('driver_run_id', $machineRuns));
-        });
+        $query->where(self::unheardSince(?, $machineRuns, $machineDeadline, $terminalDeadline));
     }
 
     /**
@@ -1283,5 +1288,47 @@ final class TerminalChat extends RootModel
     protected function ofRunInTerminal(Builder $query, DriverRunContract $run): void
     {
         $query->where(static fn (Builder $chats): Builder => $chats->forRunOrFolder($run));
+    }
+
+    /**
+     * Until when the chat can come back.
+     */
+    private function returnDeadline(CarbonInterface $time): CarbonInterface
+    {
+        if ($this->worksOnMachine()) {
+            return $time->copy()->subDays(self::MACHINE_RETURN_DAYS);
+        }
+
+        return self::latestReturnAt($time);
+    }
+
+    /**
+     * Narrows the chats to those unheard past the deadline of a machine, or of an ordinary terminal.
+     *
+     * @param  Builder<self>  $waiting
+     * @param  ModelQuery<MachineAgent>  $machineRuns
+     * @param  CarbonInterface  $machineDeadline
+     * @param  CarbonInterface  $terminalDeadline
+     */
+    private static function unheardSince(
+        Builder $waiting,
+        ModelQuery $machineRuns,
+        CarbonInterface $machineDeadline,
+        CarbonInterface $terminalDeadline,
+    ): void {
+        $waiting->where('connected_until', '<', $machineDeadline)
+            ->orWhere(self::unheardTerminal(?, $machineRuns, $terminalDeadline));
+    }
+
+    /**
+     * Narrows the chats to ordinary ones unheard past the deadline.
+     *
+     * @param  Builder<self>  $ordinary
+     * @param  ModelQuery<MachineAgent>  $machineRuns
+     * @param  CarbonInterface  $deadline
+     */
+    private static function unheardTerminal(Builder $ordinary, ModelQuery $machineRuns, CarbonInterface $deadline): void
+    {
+        $ordinary->where('connected_until', '<', $deadline)->whereNotIn('driver_run_id', $machineRuns);
     }
 }

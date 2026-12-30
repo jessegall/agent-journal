@@ -24,6 +24,7 @@ final class BrowserChatsTest extends EngineTestCase
 
         $this->inBrowser(self::FIRST)->post("/chats/{$first}/open")->assertNoContent();
         $this->travel(1)->minutes();
+
         $this->inBrowser(self::SECOND)->post("/chats/{$second}/open")->assertNoContent();
 
         $this->inBrowser(self::FIRST)->get('/last-chat')->assertRedirect("/chats/{$first}");
@@ -80,6 +81,7 @@ final class BrowserChatsTest extends EngineTestCase
         $this->openInbox('Second', [$user]);
 
         $this->travel(1)->minutes();
+
         $this->inBrowser(self::FIRST)->post("/chats/{$first}/open")->assertNoContent();
 
         $this->inBrowser(self::SECOND)->get('/last-chat')->assertRedirect("/chats/{$first}");
@@ -89,13 +91,13 @@ final class BrowserChatsTest extends EngineTestCase
     {
         $user = $this->actor();
         $kept = $this->openInbox('Kept', [$user])->id;
-        $archived = $this->openInbox('Archived', [$user])->id;
+        $inboxId = $this->openInbox('Archived', [$user])->id;
 
-        foreach ([$kept, $archived] as $chatId) {
+        foreach ([$kept, $inboxId] as $chatId) {
             $this->inBrowser(self::FIRST)->post("/chats/{$chatId}/open")->assertNoContent();
         }
 
-        $this->dispatch(new ArchiveInboxCommand($archived));
+        $this->dispatch(new ArchiveInboxCommand($inboxId));
 
         $this->inBrowser(self::FIRST)->get('/last-chat')->assertRedirect("/chats/{$kept}");
         $this->assertSame([$kept], $this->tabsIn(self::FIRST, $kept));
@@ -107,9 +109,10 @@ final class BrowserChatsTest extends EngineTestCase
         $opened = $this->openInbox('Opened', [$user])->id;
 
         $this->inBrowser(self::FIRST)->post("/chats/{$opened}/open")->assertNoContent();
+
         $this->travel(1)->minutes();
 
-        foreach (range(1, BrowserChats::MOST_SHOWN) as $number) {
+        foreach (range(1, BrowserChats::SHOWN_LIMIT) as $number) {
             $newest = $this->openInbox("Chat {$number}", [$user])->id;
         }
 
@@ -120,7 +123,7 @@ final class BrowserChatsTest extends EngineTestCase
 
         $shown = $this->tabsIn(self::SECOND, $newest);
 
-        $this->assertCount(BrowserChats::MOST_SHOWN, $shown);
+        $this->assertCount(BrowserChats::SHOWN_LIMIT, $shown);
         $this->assertNotContains($opened, $shown);
     }
 }

@@ -4,6 +4,7 @@ import CopyButton from "@components/button/CopyButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ExtensionRunData } from "@/generated/types/core";
 
 /**
@@ -43,14 +44,12 @@ defineProps<{
                     :data-state="step.state"
                 >
                     <span class="flex h-5 w-4 flex-none items-center justify-center">
-                        <template v-if="step.state === 'done'">
-                            <Icon name="tick" :size="14" class="text-good" />
-                        </template>
-                        <template v-else-if="step.state === 'now'"><Spinner size="md" /></template>
-                        <template v-else-if="step.state === 'failed'">
-                            <Icon name="close" :size="14" class="text-danger" />
-                        </template>
-                        <template v-else><span class="size-2.5 rounded-full border border-border-3" /></template>
+                        <SwitchCase :value="step.state">
+                            <template #done><Icon name="tick" :size="14" class="text-good" /></template>
+                            <template #now><Spinner size="md" /></template>
+                            <template #failed><Icon name="close" :size="14" class="text-danger" /></template>
+                            <template #default><span class="size-2.5 rounded-full border border-border-3" /></template>
+                        </SwitchCase>
                     </span>
                     <span class="min-w-0 flex-1">
                         {{ step.name }}

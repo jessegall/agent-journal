@@ -54,7 +54,10 @@ final readonly class DriverImageVersion
      */
     public function hasVersion(AccountProvider $provider, DriverImageData $image, string $version): bool
     {
-        return $this->versionOf($image, $provider->executableName())->map(self::numberIn(...))->select($version)->isDefined();
+        return $this->versionOf($image, $provider->executableName())
+            ->map(self::numberIn(...))
+            ->select($version)
+            ->isDefined();
     }
 
     /**

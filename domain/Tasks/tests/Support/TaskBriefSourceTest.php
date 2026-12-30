@@ -29,7 +29,9 @@ final class TaskBriefSourceTest extends EngineTestCase
     public function test_the_brief_somebody_else_wrote_counts_until_the_task_is_done(): void
     {
         $holder = $this->newActor();
+
         $this->actor();
+
         $task = $this->taskOf($holder);
 
         $this->assertSame([self::BRIEF], $this->briefsFor($holder));
@@ -42,7 +44,9 @@ final class TaskBriefSourceTest extends EngineTestCase
     public function test_a_brief_its_holder_wrote_does_not_count(): void
     {
         $holder = $this->newActor();
+
         $this->actor();
+
         $task = $this->taskOf($holder);
 
         $change = fn (string $brief): mixed => $this->dispatch(
@@ -50,9 +54,11 @@ final class TaskBriefSourceTest extends EngineTestCase
         );
 
         $this->asActor($holder, static fn (): mixed => $change('Read /Users/ada/letters.'));
+
         $this->assertSame([], $this->briefsFor($holder));
 
         $change('Read /Users/ada/notes.');
+
         $this->assertSame(['Read /Users/ada/notes.'], $this->briefsFor($holder));
 
         $this->asActor($holder, fn (): TaskResource => $this->taskOf($holder));
@@ -62,22 +68,28 @@ final class TaskBriefSourceTest extends EngineTestCase
     public function test_briefs_are_read_in_bounded_parts_with_only_the_needed_columns(): void
     {
         $holder = $this->newActor();
+
         $this->actor();
+
         $this->taskOf($holder);
+
         $source = $this->app->make(TaskBriefSource::class);
 
         $briefs = [];
+
         $queries = $this->queriesOn('tasks', function () use ($holder, $source, &$briefs): void {
             $briefs = $source->workTextsFor($holder->actorId());
         });
 
         $this->assertSame([self::BRIEF], $briefs);
         $this->assertCount(1, $queries);
+
         $this->assertStringContainsString(
             'select "id", "actor_id", "brief_actor_id", "brief" from "tasks"',
             $queries[0],
         );
-        $this->assertStringContainsString('limit '.QueryLimit::MOST_RECORDS, $queries[0]);
+
+        $this->assertStringContainsString('limit '.QueryLimit::RECORD_LIMIT, $queries[0]);
     }
 
     /**

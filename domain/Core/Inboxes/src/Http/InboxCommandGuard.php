@@ -56,11 +56,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
-        if ($this->permissions->coversAll($user)) {
-            return true;
-        }
-
-        if (! $this->guards($command::class)) {
+        if ($this->permissions->coversAll($user) || ! $this->guards($command::class)) {
             return true;
         }
 

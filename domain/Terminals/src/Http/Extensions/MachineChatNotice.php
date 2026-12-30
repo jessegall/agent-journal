@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Extensions;
 
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\Enums\MachineStatus;
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Data\MachinePreparationData;
 use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachinePreparationResult;
-use Domain\Machines\Enums\MachineStatus;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Policies\MachineAgentPolicy;
@@ -40,7 +40,11 @@ final readonly class MachineChatNotice
     public function forChat(TerminalChat $chat): Option
     {
         return MachineAgent::query()->where('terminal_chat_id', $chat->id)->latest('id')->option()
-            ->flatMap(fn (MachineAgent $run): Option => $this->machines->findById($run->machine_id)->map($this->notice($run, ?)));
+            ->flatMap(
+                fn (MachineAgent $run): Option => $this->machines
+                    ->findById($run->machine_id)
+                    ->map($this->notice($run, ?)),
+            );
     }
 
     /**
@@ -75,11 +79,9 @@ final readonly class MachineChatNotice
      */
     private function stopAction(MachineAgent $run): Option
     {
-        if ($run->ended_at->isDefined() || $run->state->is(MachineAgentState::Stopping)) {
-            return new None();
-        }
+        $isOver = $run->ended_at->isDefined() || $run->state->is(MachineAgentState::Stopping);
 
-        if (! $this->policy->update($this->current->actor(), $run)) {
+        if ($isOver || ! $this->policy->update($this->current->actor(), $run)) {
             return new None();
         }
 

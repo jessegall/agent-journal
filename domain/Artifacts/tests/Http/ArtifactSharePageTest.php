@@ -40,6 +40,7 @@ final class ArtifactSharePageTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);
@@ -103,10 +104,14 @@ final class ArtifactSharePageTest extends EngineTestCase
     public function test_it_shows_the_current_links_reset_until_the_limit_expires(): void
     {
         $disk = Storage::fake('artifact-viewer');
+
         $this->sharedLink($this->artifactId);
+
         $release = $this->linkOf($this->artifactId)->release_id->get();
         $reset = now()->utc()->addMinute();
+
         $disk->put('summary', json_encode([$release => $reset->timestamp], JSON_THROW_ON_ERROR));
+
         $route = route('artifacts.share', [$this->artifactId, 1]);
 
         $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
@@ -121,6 +126,7 @@ final class ArtifactSharePageTest extends EngineTestCase
     public function test_it_says_that_an_update_ended_the_link(): void
     {
         $this->sharedLink($this->artifactId);
+
         $route = route('artifacts.share', [$this->artifactId, 1]);
 
         $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page

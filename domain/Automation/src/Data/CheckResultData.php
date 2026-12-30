@@ -83,11 +83,11 @@ final class CheckResultData extends JournalData
     }
 
     /**
-     * A result that says only how far the check is.
+     * A check that is not done yet.
      */
-    public static function fromCheckStatus(CheckStatus $status): self
+    public static function waiting(): self
     {
-        return new self($status);
+        return new self(CheckStatus::Waiting);
     }
 
     /**
@@ -111,7 +111,7 @@ final class CheckResultData extends JournalData
      */
     public function withOutput(string $output): self
     {
-        return new self($this->status, $output, $this->reason, $this->exitCode);
+        return clone ($this, ['output' => $output]);
     }
 
     /**

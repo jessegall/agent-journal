@@ -456,7 +456,9 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         $named = clone ($this, $changes);
 
         return $this->bodyMarkdown
-            ->map(static fn (string $markdown): static => $named->withShownBody($numbers->textOf($markdown), $reference))
+            ->map(
+                static fn (string $markdown): static => $named->withShownBody($numbers->textOf($markdown), $reference),
+            )
             ->getOrElse($named);
     }
 

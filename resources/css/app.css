@@ -689,6 +689,8 @@
 
     .reading-text .tiptap :where(pre) {
         @apply mt-6 mb-7 overflow-x-auto rounded-card border border-border-2 px-4.5 py-4 font-mono text-field leading-6;
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--scheme-code-text, inherit);
     }
 
     .reading-text :where(th) {
@@ -821,6 +823,104 @@
 
     .editor-text :where(th p, td p) {
         @apply mb-0;
+    }
+
+    /* Code to read, in the chosen theme or else the journal's own tones: a box of lines, numbered and marked. */
+    .code-surface {
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--scheme-code-text, var(--color-text));
+    }
+
+    .code-lines {
+        @apply relative m-0 overflow-x-auto font-mono;
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--scheme-code-text, var(--color-text));
+    }
+
+    .code-lines > code {
+        @apply block w-max min-w-full;
+    }
+
+    .code-lines-wrapped > code {
+        @apply w-auto;
+    }
+
+    .code-line {
+        @apply relative block whitespace-pre;
+        padding-left: var(--code-start, 0px);
+        padding-right: var(--code-end, 0px);
+    }
+
+    .code-lines-wrapped .code-line {
+        @apply wrap-anywhere whitespace-pre-wrap;
+    }
+
+    .code-line[data-number] {
+        min-height: 1lh;
+        padding-left: calc(var(--number-left, 0px) + var(--number-width, 2rem) + var(--number-gap, 1rem));
+    }
+
+    .code-line[data-number]::before {
+        @apply absolute top-0 text-right select-none;
+        content: attr(data-number);
+        left: var(--number-left, 0px);
+        width: var(--number-width, 2rem);
+        color: var(--script-line-number, var(--color-text-3));
+    }
+
+    /* A line between the numbers and the text, as a file opened to read has. */
+    .code-lines-divided .code-line[data-number] {
+        --number-gap: calc(1.375rem + 1px);
+    }
+
+    .code-lines-divided .code-line[data-number]::before {
+        @apply bottom-0 box-content border-r pr-2.5;
+        border-color: var(--scheme-code-line, var(--color-line));
+    }
+
+    .code-line[data-sign]:not([data-number])::before {
+        @apply select-none;
+        content: attr(data-sign) " ";
+    }
+
+    .code-line[data-tone="open"] {
+        background: color-mix(in srgb, var(--color-tone-warn) 20%, transparent);
+    }
+
+    .code-line[data-tone="open"]::before {
+        color: var(--color-tone-warn);
+    }
+
+    .code-line[data-tone="selected"] {
+        background: var(--scheme-code-sel, var(--color-sel));
+    }
+
+    .code-line[data-tone="added"] {
+        background: color-mix(in srgb, var(--color-tone-good) 14%, transparent);
+    }
+
+    .code-line[data-tone="added"]::before {
+        color: var(--color-tone-good);
+    }
+
+    .code-line[data-tone="removed"] {
+        background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    }
+
+    .code-line[data-tone="removed"]::before {
+        color: var(--color-danger);
+    }
+
+    .code-line[data-tone="quiet"] {
+        opacity: 0.6;
+    }
+
+    .code-dot {
+        @apply absolute top-1.75 left-1.25 size-1.5 rounded-full border border-tone-warn sm:left-2.25;
+    }
+
+    .code-dot[data-dot="full"] {
+        @apply bg-tone-warn;
     }
 
     /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */

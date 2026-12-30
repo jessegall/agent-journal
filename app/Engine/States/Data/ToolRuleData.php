@@ -49,6 +49,7 @@ final class ToolRuleData extends JournalData
      * @param  Option<FolderReachData>  $reach  where the agent may go, for a rule that keeps it in its folder
      * @param  Option<LineRefusalsData>  $lineRefusals  why a shell line is refused, for a rule about one
      * @param  list<RefusedCommandData>  $refusedCommands
+     * @param  list<string>  $allowedCommands  the only commands a line may run, such as git add
      */
     public function __construct(
         public readonly ToolRuleType $type,
@@ -61,6 +62,7 @@ final class ToolRuleData extends JournalData
         public readonly Option $lineRefusals = new None(),
         #[DataCollectionOf(RefusedCommandData::class)]
         public readonly array $refusedCommands = [],
+        public readonly array $allowedCommands = [],
     ) {}
 
     // ----------[ Constructors ]----------
@@ -142,6 +144,23 @@ final class ToolRuleData extends JournalData
     public static function refusedCommands(array $commands): self
     {
         return new self(ToolRuleType::RefusedCommands, ToolConditionData::everyTool(), refusedCommands: $commands);
+    }
+
+    /**
+     * Refuses a shell line that runs anything but these commands, with the reason.
+     *
+     * @param  non-empty-list<string>  $commands  each as its program and first words, such as git commit
+     * @param  string  $reason
+     * @return self
+     */
+    public static function allowedCommands(array $commands, string $reason): self
+    {
+        return new self(
+            ToolRuleType::AllowedCommands,
+            ToolConditionData::ofTypes(ToolType::Shell),
+            new Some($reason),
+            allowedCommands: $commands,
+        );
     }
 
     /**

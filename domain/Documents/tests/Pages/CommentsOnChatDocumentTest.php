@@ -18,9 +18,9 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[TestSubject(ChatDocumentPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[RequiresOptionalDomain(CommentsDomain::class)]
-#[TestSubject(ChatDocumentPage::class)]
 final class CommentsOnChatDocumentTest extends EngineTestCase
 {
     use SeedsInbox;
@@ -29,7 +29,11 @@ final class CommentsOnChatDocumentTest extends EngineTestCase
     {
         [$chatId, $recordId] = $this->dockedChat();
 
-        $uri = route('chats.documents.show', ['inbox' => $chatId, 'record' => $recordId]);
+        $uri = route('chats.documents.show', [
+            'inbox' => $chatId,
+            'record' => $recordId,
+        ]);
+
         $sendHref = $this->get($uri)->inertiaProps('recordComments.textPart.comments.sendHref');
 
         $this->from($uri)->post($sendHref, [

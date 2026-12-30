@@ -10,9 +10,9 @@ use App\Engine\Options\Option;
 use Domain\Tasks\Contracts\TaskPrioritySource;
 use Domain\Tasks\Dto\DecidedPriority;
 use Domain\Tasks\Models\Task;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent;
 use Illuminate\Support\Collection;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the priorities other domains decide for tasks.
@@ -34,6 +34,17 @@ final readonly class TaskPriorityReader
     public function decidedFor(array $taskIds): array
     {
         return $this->page->rememberEach('task-priorities', $taskIds, $this->readFor(...));
+    }
+
+    /**
+     * The decided priority of each task the list is keyed by.
+     *
+     * @param  Collection<string, mixed>  $byId
+     * @return array<string, DecidedPriority>
+     */
+    public function decidedForKeys(Collection $byId): array
+    {
+        return $this->decidedFor($byId->keys()->map(static fn (int|string $id): string => (string) $id)->values()->all());
     }
 
     /**

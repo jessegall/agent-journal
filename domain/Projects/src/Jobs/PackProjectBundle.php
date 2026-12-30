@@ -105,8 +105,12 @@ final readonly class PackProjectBundle implements BusMessage, ShouldQueue
      * @param  ProjectStorage  $volume
      * @return Option<PackedBundle|PackedPrivateFiles>
      */
-    private function packIn(ProjectBundle $bundle, BundleGitRunner $git, FolderSourceResolver $sources, ProjectStorage $volume): Option
-    {
+    private function packIn(
+        ProjectBundle $bundle,
+        BundleGitRunner $git,
+        FolderSourceResolver $sources,
+        ProjectStorage $volume,
+    ): Option {
         $resource = $bundle->asResource();
         $folder = $sources->gitFolderOf($volume->asResource());
 

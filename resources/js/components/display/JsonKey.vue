@@ -12,7 +12,7 @@ defineProps<{
 
 <template>
     <template v-if="name">
-        <span class="text-sx-key">"{{ name }}"</span>
-        <span class="text-sx-punct">{{ ": " }}</span>
+        <span class="text-(--script-member,var(--color-sx-key))">"{{ name }}"</span>
+        <span class="text-(--scheme-code-quiet,var(--color-sx-punct))">{{ ": " }}</span>
     </template>
 </template>

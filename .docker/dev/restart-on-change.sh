@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs a long-lived PHP command in development and starts it again once the journal was updated, which writes
 # .installed-commit. With hot reload on it also starts it again once PHP files the app runs changed and stayed still
-# for QUIET_SECONDS (10). Tests never count as a change.
+# for QUIET_SECONDS (10). Tests never count as a change. The web server of a checkout of its own, which
+# JOURNAL_SOURCE_FOLDER names, never starts again for an update, as a release brings a server of its own.
 set -eu
 
 dev_scripts=$(dirname "$0")
@@ -12,6 +13,10 @@ main() {
     local stamp quiet child pause retiring=
     pause=${POLL_SECONDS:-$(pause_for "$@")}
     hot_reload_at_start=$(read_setting JOURNAL_HOT_RELOAD 2>/dev/null || true)
+    watch_updates=yes
+    case "$*" in
+        *serve.sh*) [ -z "${JOURNAL_SOURCE_FOLDER:-}" ] || watch_updates=no ;;
+    esac
     stamp=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     quiet=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     start_command "$@"
@@ -74,7 +79,7 @@ has_changes() {
 
 # Whether an update was written as installed since the stamp: its files are all there by then.
 was_updated() {
-    [ .installed-commit -nt "$1" ]
+    [ "$watch_updates" = yes ] && [ .installed-commit -nt "$1" ]
 }
 
 has_code_changes() {

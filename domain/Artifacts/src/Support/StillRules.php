@@ -43,7 +43,7 @@ final class StillRules implements BuildValue
             return $number;
         }
 
-        $number = $this->files->isFile($this->record) ? $this->files->get($this->record) : $this->digest();
+        $number = $this->recordedNumber();
 
         $this->number = new Some($number);
 
@@ -86,5 +86,17 @@ final class StillRules implements BuildValue
         }
 
         return hash_final($hash);
+    }
+
+    /**
+     * The recorded number, or the digest.
+     */
+    private function recordedNumber(): string
+    {
+        if (! $this->files->isFile($this->record)) {
+            return $this->digest();
+        }
+
+        return $this->files->get($this->record);
     }
 }

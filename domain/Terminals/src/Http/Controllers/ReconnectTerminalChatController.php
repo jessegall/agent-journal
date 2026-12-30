@@ -57,6 +57,9 @@ final readonly class ReconnectTerminalChatController
         $proof = $request->proof();
         $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $proof);
 
-        return $this->current->actingAs($request->ownerId(), fn (): DriverRunContract => $this->commands->dispatch($command));
+        return $this->current->actingAs(
+            $request->ownerId(),
+            fn (): DriverRunContract => $this->commands->dispatch($command),
+        );
     }
 }

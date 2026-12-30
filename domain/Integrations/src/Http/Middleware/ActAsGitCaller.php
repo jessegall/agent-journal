@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Middleware;
 
+use App\Engine\Options\Some;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Requests\OptionalInput;
 use Closure;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\GitService;
@@ -67,12 +69,12 @@ final readonly class ActAsGitCaller
     private function callerWithFetchKey(Request $request, #[SensitiveParameter] string $key): Option
     {
         if ($request->isMethod(Request::METHOD_GET)) {
-            $service = $request->query('service');
+            $service = OptionalInput::addressStringOf($request, 'service');
         } else {
-            $service = $request->route('operation');
+            $service = Option::fromValue($request->route('operation'));
         }
 
-        if ($service !== GitService::UploadPack->value) {
+        if (! $service->isSameAs(new Some(GitService::UploadPack->value))) {
             return new None();
         }
 

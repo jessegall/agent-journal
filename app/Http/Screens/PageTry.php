@@ -54,10 +54,14 @@ final readonly class PageTry
     {
         $thrown = $response instanceof Response ? $response->exception : null;
 
-        for ($cause = $thrown; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
+        $cause = $thrown;
+
+        while ($cause instanceof Throwable) {
             if ($cause instanceof DecryptException) {
                 return TriedPage::notTried($address);
             }
+
+            $cause = $cause->getPrevious();
         }
 
         if (! $response->isServerError()) {

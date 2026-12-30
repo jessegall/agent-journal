@@ -56,6 +56,6 @@ final class ChatAgentTurnData extends JournalData
      */
     public function withoutTools(): self
     {
-        return new self($this->isWorking, isThinking: false, stop: $this->stop, moment: $this->moment);
+        return clone ($this, ['isThinking' => false]);
     }
 }

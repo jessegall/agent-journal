@@ -33,6 +33,7 @@ Check these questions in order and stop at the first yes.
 - Agents resume their conversation when they move images. If resuming on the new image fails, the agent page gives
   the reason the agent stayed on the previous image.
 - Change an image other profiles use only when the user asked for it; else make a new one.
-- An image or a toolkit of another agent is refused, unless it is your subagent or the agent that started you. Make your own: `toolkits_copy` copies
+- An image or a toolkit of another agent is refused, unless that agent is your subagent or the agent that started you, or
+  your user made it. Make your own: `toolkits_copy` copies
   a toolkit.
 - Tell the user which image you changed and that it builds.

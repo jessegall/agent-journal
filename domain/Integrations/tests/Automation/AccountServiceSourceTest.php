@@ -72,7 +72,7 @@ final class AccountServiceSourceTest extends EngineTestCase
 
         $offered = $this->services()->offeredIn($this->chat());
 
-        $this->assertSame([$reference], array_map(static fn (ServiceStanding $one): string => $one->reference, $offered));
+        $this->assertSame([$reference], array_map(static fn (ServiceStanding $one): string => $one->reference->get(), $offered));
         $this->assertTrue($offered[0]->hasChanges);
         $this->assertSame(ServiceState::Connected, $offered[0]->state);
     }
@@ -159,16 +159,16 @@ final class AccountServiceSourceTest extends EngineTestCase
 
         $read = ServiceDraftData::ofProposal($proposal);
 
-        $service = $read->withSignIn($read->reading->signIns[0]->key, $this->weatherSignIn())
+        $data = $read->withSignIn($read->reading->signIns[0]->key, $this->weatherSignIn())
             ->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service));
+        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $data));
 
         $this->assertSame([], $gaps->in($draft->definition(), $this->chat()));
 
         $standing = $this->services()->standingsOf($draft->definition()->services(), $this->chat())[$reference];
 
-        $this->assertSame(self::reference(IntegrationAccount::query()->sole()), $standing->reference);
+        $this->assertSame(self::reference(IntegrationAccount::query()->sole()), $standing->reference->get());
     }
 
     public function test_a_service_named_before_it_is_connected_is_asked_for_and_used_once_it_is(): void
@@ -207,6 +207,7 @@ final class AccountServiceSourceTest extends EngineTestCase
         $missing = $this->standingOfNamed('Sentry');
 
         $this->assertSame([ServiceState::NotConnected, Icon::Sentry], [$missing->state, $missing->icon]);
+
         $this->assertSame(
             DialogReferenceData::to(SentryDialog::class)->key,
             $missing->action->get()->dialog->get()->key,
@@ -219,13 +220,13 @@ final class AccountServiceSourceTest extends EngineTestCase
 
         $address = ['servers' => [['url' => 'https://mcp.sentry.dev']]];
         $draft = $this->weatherDraft($this->weatherSpecification($address));
-        $service = $draft->toService('Errors of the shop', ActionChoiceData::from(['isAll' => true]));
+        $data = $draft->toService('Errors of the shop', ActionChoiceData::from(['isAll' => true]));
 
-        $this->asActor($this->user, fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
+        $this->asActor($this->user, fn () => $this->dispatch(new CreateDescribedServiceCommand($data)));
 
         $account = IntegrationAccount::query()->findOrFail($draft->accountId);
 
-        $this->assertSame(self::reference($account), $this->standingOfNamed('Sentry')->reference);
+        $this->assertSame(self::reference($account), $this->standingOfNamed('Sentry')->reference->get());
         $this->assertSame(ServiceState::NotConnected, $this->standingOfNamed('Sent')->state);
     }
 
@@ -291,6 +292,7 @@ final class AccountServiceSourceTest extends EngineTestCase
 
         foreach ($silent->action as $action) {
             $this->actingAs($this->user);
+
             $this->post($action->href->get())->assertSessionHasNoErrors();
         }
 
@@ -374,9 +376,9 @@ final class AccountServiceSourceTest extends EngineTestCase
     private function accountWith(array $paths): IntegrationAccount
     {
         $draft = $this->weatherDraft($this->weatherSpecification(['paths' => $paths]));
-        $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
+        $data = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $this->asActor($this->user, fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
+        $this->asActor($this->user, fn () => $this->dispatch(new CreateDescribedServiceCommand($data)));
 
         return IntegrationAccount::query()->findOrFail($draft->accountId);
     }

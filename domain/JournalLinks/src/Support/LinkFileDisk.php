@@ -9,11 +9,11 @@ use Closure;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the files of other journals that came in before the message they belong to. Each waits under its link and its id over
@@ -53,7 +53,7 @@ final readonly class LinkFileDisk
     {
         $name = "journal-link:{$linkId}:file-bytes";
 
-        if ($bytes > FileSizeLimit::BYTES || $this->limiter->attempts($name) + $bytes > self::BYTES_PER_DAY) {
+        if ($bytes > FileSizeLimit::BYTE_LIMIT || $this->limiter->attempts($name) + $bytes > self::BYTES_PER_DAY) {
             return false;
         }
 

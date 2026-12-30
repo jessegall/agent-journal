@@ -47,7 +47,7 @@ final class CreateAgentTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        if (! in_array($request->get('driver'), $this->drivers->containerKeys(), true)) {
+        if (! in_array($request->string('driver')->toString(), $this->drivers->containerKeys(), true)) {
             throw DriverStartRefused::notLaunchable();
         }
 

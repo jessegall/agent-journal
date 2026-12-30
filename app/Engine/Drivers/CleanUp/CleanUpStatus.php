@@ -32,8 +32,7 @@ final readonly class CleanUpStatus
      */
     public function awaitsOnlyALook(): bool
     {
-        return ! $this->isFree()
-            && array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof CopyUnread);
+        return ! $this->isFree() && $this->hasOnly(CopyUnread::class);
     }
 
     /**
@@ -41,8 +40,7 @@ final readonly class CleanUpStatus
      */
     public function isKeptByCopyAlone(): bool
     {
-        return ! $this->isFree()
-            && array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof CopyReason);
+        return ! $this->isFree() && $this->hasOnly(CopyReason::class);
     }
 
     /**
@@ -76,5 +74,16 @@ final readonly class CleanUpStatus
         if (! $this->isFree()) {
             throw CleanUpRefused::because($this);
         }
+    }
+
+    /**
+     * Whether every reason is of the class.
+     *
+     * @param  class-string  $class
+     * @return bool
+     */
+    private function hasOnly(string $class): bool
+    {
+        return array_all($this->reasons, static fn (CleanUpReason $reason): bool => $reason instanceof $class);
     }
 }

@@ -21,11 +21,13 @@ defineProps<{
     <section class="flex flex-col items-start gap-2 border-b border-line py-3">
         <div class="flex w-full flex-wrap items-center gap-2">
             <h3 class="m-0 flex-1 font-medium">{{ title }}</h3>
-            <PageActionButton v-if="right.connect" :action="right.connect" />
-            <PageActionButton v-if="right.stop" :action="right.stop" is-outlined />
+            <template v-if="right.connect"><PageActionButton :action="right.connect" /></template>
+            <template v-if="right.stop"><PageActionButton :action="right.stop" is-outlined /></template>
         </div>
-        <MachineStatus v-if="status" :status="status" />
-        <p v-else class="text-small text-text-3">{{ translate("machines.frontend.off") }}</p>
+        <template v-if="status"><MachineStatus :status="status" /></template>
+        <template v-else>
+            <p class="text-small text-text-3">{{ translate("machines.frontend.off") }}</p>
+        </template>
         <slot />
     </section>
 </template>

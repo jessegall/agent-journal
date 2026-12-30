@@ -2,7 +2,11 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, router: { on: () => () => undefined } }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
+    Link: { template: "<a><slot /></a>" },
+    router: { on: () => () => undefined },
+}));
 
 const { default: ViewMenu } = await import("./ViewMenu.vue");
 

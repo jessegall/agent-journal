@@ -11,7 +11,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Contracts\WaitingRecordSource;
 use App\Engine\Records\Dto\WaitingRecord;
-use App\Engine\Records\Dto\WaitingViewer;
+use App\Engine\Records\Dto\WaitingSelection;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Automation\Events\AutomationDraftEvent;
@@ -31,7 +31,7 @@ final readonly class WaitingDraftSource implements WaitingRecordSource
     /**
      * The most drafts looked at for a viewer.
      */
-    private const int MOST_READ = 50;
+    private const int READ_LIMIT = 50;
 
     public function __construct(private DraftGapFinder $gaps, private AutomationNamer $names) {}
 
@@ -39,16 +39,19 @@ final readonly class WaitingDraftSource implements WaitingRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function waitingFor(WaitingViewer $viewer, int $most): array
+    public function waitingFor(WaitingSelection $selection): array
     {
-        return AutomationDraft::query()
-            ->forActorIds($viewer->actorIds)
+        $drafts = AutomationDraft::query()->forActorIds($selection->viewer->actorIds);
+
+        $selection->askerActorIds->forAll($drafts->forActorIds(...));
+
+        return $drafts
             ->lastChangedFirst()
-            ->limit(self::MOST_READ)
+            ->limit(self::READ_LIMIT)
             ->get()
             ->filter($this->gaps->waitsForUser(...))
             ->sortBy('updated_at')
-            ->take($most)
+            ->take($selection->most)
             ->map($this->entryOf(...))
             ->values()
             ->all();

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\States;
 
 use App\Engine\Options\None;
+use App\Engine\States\WakeLine;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Events\CopiedToolRan;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\States\PluginRootState;
@@ -50,14 +52,21 @@ final class PluginRootStateTest extends EngineTestCase
         Queue::fake();
 
         $this->actor();
+
         $this->owner = $this->journalOwner();
         $this->agent = $this->agentActor();
+
         $this->useImportedReleases($this->owner->actorId());
+
         $this->release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run'], [
-            'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
+            'checks' => [[
+                'id' => 'style',
+                'paths' => ['src/**/*.php'],
+            ]],
         ]);
 
         $this->choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+
         $this->changeSettings([], CheckRuns::AfterEdits);
 
         $this->workIn(self::PROJECT, $this->choice->checkoutId);
@@ -101,6 +110,23 @@ final class PluginRootStateTest extends EngineTestCase
         $this->assertStringContainsString($run->id, $this->afterTool()->context->getOrElse(''));
     }
 
+    public function test_the_answer_of_a_tool_that_ran_on_a_sent_copy_wakes_its_caller_only(): void
+    {
+        $state = $this->app->make(PluginRootState::class);
+
+        $state->actorId = $this->agent->actorId();
+
+        $mine = new CopiedToolRan('process', $this->agent->actorId(), 'clean');
+        $others = new CopiedToolRan('process', 'someone-else', 'clean');
+
+        $this->assertEquals(
+            [new WakeLine('plugin-copy:process', 'clean')],
+            iterator_to_array($state->onCopiedToolRan($mine), false),
+        );
+
+        $this->assertSame([], iterator_to_array($state->onCopiedToolRan($others), false));
+    }
+
     public function test_the_project_narrows_the_files_that_start_a_check_or_lets_checks_run_by_hand_only(): void
     {
         $this->changeSettings(['src/Models/**'], CheckRuns::AfterEdits);
@@ -142,6 +168,7 @@ final class PluginRootStateTest extends EngineTestCase
      * The owner narrows the checks to the patterns and sets when they run.
      *
      * @param  list<string>  $patterns
+     * @param  CheckRuns  $runs
      */
     private function changeSettings(array $patterns, CheckRuns $runs): void
     {

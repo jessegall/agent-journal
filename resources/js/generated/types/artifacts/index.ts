@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, OutlineEntryData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { RecordCommentsData } from '../comments';
 export type ApproveRulesData = {
@@ -251,7 +251,8 @@ readonly timesGivenBack: number,
 };
 export type ArtifactScreensPageLayout = {
 sheet: ArtifactSheetData,
-system: SystemPageData | null,
+systemHead: SystemHeadData | null,
+system: SystemOverviewData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -286,7 +287,8 @@ readonly rows: ScreenRowData[],
 };
 export type ArtifactShowPage = {
 sheet: ArtifactSheetData,
-system: SystemPageData | null,
+systemHead: SystemHeadData | null,
+system: SystemOverviewData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -337,7 +339,8 @@ readonly caution: string | null,
 export type ArtifactType = 'design' | 'report' | 'system';
 export type ArtifactVersionPage = {
 sheet: ArtifactSheetData,
-system: SystemPageData | null,
+systemHead: SystemHeadData | null,
+system: SystemOverviewData | null,
 heading: string,
 head: ArtifactHeadData,
 titleExtensions: ReaderTitleExtensionData[],
@@ -349,10 +352,12 @@ export type ArtifactVersionResource = {
 readonly id: string,
 readonly artifactId: string,
 readonly actorId: string,
+readonly systemArtifactId: string | null,
 readonly number: number,
 readonly change: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly systemVersion: number | null,
 readonly root: ArtifactResource | null,
 };
 export type ArtifactVersionsPage = {
@@ -386,6 +391,7 @@ readonly title: string,
 readonly summary: string | null,
 readonly projectKey: string | null,
 };
+export type DesignSystemListFilter = 'all';
 export type DesignSystemNewPage = {
 canSetDefault: boolean,
 checkHref: string,
@@ -393,6 +399,7 @@ createHref: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type DrawingPart = 'drawing' | 'pane';
 export type KeptVersionsData = {
 readonly count: number,
 };
@@ -513,15 +520,26 @@ readonly size: string,
 readonly href: string,
 readonly isShown: boolean,
 };
-export type SwatchData = {
-readonly name: string,
-readonly color: string,
-};
 export type SystemActionData = {
 readonly label: string,
 readonly href: string,
 readonly version: number,
 readonly note: string | null,
+};
+export type SystemCardData = {
+readonly name: string,
+readonly href: string,
+readonly summary: string | null,
+readonly frame: ScreenFrameData | null,
+readonly line: string | null,
+};
+export type SystemChangesData = {
+readonly title: string,
+readonly summary: string,
+readonly count: number,
+readonly colours: SystemColourChangeData[],
+readonly components: SystemFactData[],
+readonly lines: RuleLineData[],
 };
 export type SystemChoiceData = {
 readonly value: string,
@@ -529,34 +547,210 @@ readonly options: SystemOptionData[],
 readonly save: string,
 readonly newHref: string,
 };
-export type SystemGetData = {
-readonly title: string,
-readonly detail: string,
+export type SystemColourChangeData = {
+readonly name: string,
+readonly before: string,
+readonly after: string,
+};
+export type SystemColourData = {
+readonly name: string,
+readonly look: string,
+readonly usage: string | null,
+readonly values: string[],
+};
+export type SystemColourGroupData = {
+readonly name: string,
+readonly colours: SystemColourData[],
+};
+export type SystemComponentData = {
+readonly name: string,
+readonly summary: string | null,
+readonly group: string,
+readonly groupCount: number,
+readonly allHref: string,
+readonly total: number,
+readonly siblings: SystemSiblingData[],
+readonly frames: SystemThemeFrameData[],
+readonly sections: SystemTextData[],
+};
+export type SystemComponentPage = {
+detail: SystemComponentData,
+systemHead: SystemHeadData,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type SystemComponentsPage = {
+listing: SystemListingData,
+systemHead: SystemHeadData,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type SystemFactData = {
+readonly label: string,
 readonly value: string,
-readonly isGiven: boolean,
+readonly isGood: boolean,
+};
+export type SystemFontData = {
+readonly name: string,
+readonly family: string,
+readonly stack: string,
+readonly hasFile: boolean,
+};
+export type SystemGroupData = {
+readonly name: string,
+readonly count: number,
+readonly href: string,
+readonly isOpen: boolean,
+};
+export type SystemHeadData = {
+readonly tabs: SystemTabData[],
+readonly versionLine: string,
+};
+export type SystemListingData = {
+readonly themes: SystemThemeData[],
+readonly total: number,
+readonly groups: SystemGroupData[],
+readonly sections: SystemSectionData[],
+readonly group: string,
+readonly search: string,
+};
+export type SystemLookData = {
+readonly id: string,
+readonly ground: string,
+readonly ink: string,
+readonly drawings: SystemCardData[],
+readonly strip: string[],
+};
+export type SystemMeasureData = {
+readonly name: string,
+readonly value: string,
 };
 export type SystemOptionData = {
 readonly value: string,
 readonly label: string,
 };
-export type SystemPageData = {
-readonly chosenLine: string,
-readonly versionLine: string,
-readonly newer: SystemActionData | null,
-readonly rules: RuleLineData[],
-readonly approve: SystemActionData | null,
-readonly gets: SystemGetData[],
-readonly colours: SwatchData[],
-readonly fonts: string[],
-readonly parts: SystemPartData[],
+export type SystemOverviewData = {
+readonly name: string,
+readonly tagline: string | null,
+readonly looks: SystemLookData[],
+readonly tiles: SystemTileData[],
+readonly samples: SystemTileData[],
+readonly type: SystemTypeData | null,
+readonly shape: SystemShapeData | null,
+readonly uses: SystemFactData[],
+readonly contents: SystemFactData[],
 };
-export type SystemPartData = {
+export type SystemRulesData = {
+readonly state: string | null,
+readonly notice: string | null,
+readonly action: SystemActionData | null,
+readonly asks: boolean,
+readonly html: string,
+readonly outline: OutlineEntryData[],
+readonly changes: SystemChangesData | null,
+};
+export type SystemRulesPage = {
+rules: SystemRulesData,
+systemHead: SystemHeadData,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type SystemSectionData = {
+readonly name: string,
+readonly count: number,
+readonly moreHref: string | null,
+readonly cards: SystemCardData[],
+};
+export type SystemShapeData = {
+readonly corners: SystemMeasureData[],
+readonly spaces: SystemMeasureData[],
+readonly shadows: SystemMeasureData[],
+readonly sizes: SystemMeasureData[],
+};
+export type SystemSiblingData = {
 readonly name: string,
 readonly href: string,
+readonly isOpen: boolean,
+};
+export type SystemSource = 'named' | 'project' | 'journal';
+export type SystemStepData = {
+readonly name: string,
+readonly size: string,
+readonly weight: number,
+readonly isMono: boolean,
+readonly sample: string | null,
+};
+export type SystemStylesData = {
+readonly themes: SystemThemeData[],
+readonly groups: SystemColourGroupData[],
+readonly type: SystemTypeData | null,
+readonly shape: SystemShapeData | null,
+};
+export type SystemStylesPage = {
+styles: SystemStylesData,
+systemHead: SystemHeadData,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type SystemTabData = {
+readonly key: string,
+readonly label: string,
+readonly href: string,
+readonly isOpen: boolean,
+readonly asks: boolean,
+};
+export type SystemTabPageLayout = {
+systemHead: SystemHeadData,
+heading: string,
+head: ArtifactHeadData,
+titleExtensions: ReaderTitleExtensionData[],
+line: ArtifactLineData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type SystemTextData = {
+readonly title: string,
+readonly html: string,
+readonly rows: number,
+};
+export type SystemThemeData = {
+readonly id: string,
+readonly label: string,
+readonly ground: string,
+readonly ink: string,
+};
+export type SystemThemeFrameData = {
+readonly id: string,
+readonly label: string,
 readonly frame: ScreenFrameData | null,
 readonly line: string | null,
 };
-export type SystemSource = 'named' | 'project' | 'journal';
+export type SystemTileData = {
+readonly name: string,
+readonly ground: string,
+readonly ink: string,
+};
+export type SystemTypeData = {
+readonly fonts: SystemFontData[],
+readonly weights: number[],
+readonly steps: SystemStepData[],
+};
 export type TextEditData = {
 readonly old: string,
 readonly new: string,

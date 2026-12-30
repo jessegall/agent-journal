@@ -15,7 +15,7 @@ final class HookRoom
     /**
      * The most characters of all texts together, below the ten thousand Claude Code passes on.
      */
-    private const int LENGTH = 8_000;
+    private const int CHARACTER_LIMIT = 8_000;
 
     /**
      * How many characters are taken.
@@ -34,7 +34,7 @@ final class HookRoom
     {
         $taken = $this->taken + Str::length($text);
 
-        if ($this->isFull || ($this->taken > 0 && $taken > self::LENGTH)) {
+        if ($this->isFull || ($this->taken > 0 && $taken > self::CHARACTER_LIMIT)) {
             $this->isFull = true;
 
             return false;

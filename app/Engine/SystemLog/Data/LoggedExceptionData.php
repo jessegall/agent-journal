@@ -22,7 +22,7 @@ final class LoggedExceptionData extends JournalData
     /**
      * The most calls the shortened exception holds.
      */
-    private const int MOST_CALLS = 39;
+    private const int CALL_LIMIT = 39;
 
     /**
      * @param  string  $class
@@ -60,7 +60,7 @@ final class LoggedExceptionData extends JournalData
     {
         $own = array_filter($this->trace, static fn (string $call): bool => ! str_starts_with($call, 'vendor/'));
         $calls = [...$own, ...array_diff_key($this->trace, $own)];
-        $shown = array_slice($calls, 0, self::MOST_CALLS);
+        $shown = array_slice($calls, 0, self::CALL_LIMIT);
         $hidden = count($calls) - count($shown);
 
         if ($hidden > 0) {

@@ -11,6 +11,9 @@
             "Domain\\TestExtension\\": "src/"
         }
     },
+    "scripts": {
+        "test:extension": "@php ../../../../tests/bin/extension.php test"
+    },
     "extra": {
         "journal": {
             "commit": "05bb2cb1c7b",

@@ -16,8 +16,8 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Identifier;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use Tests\Support\ScanCache\NodeIndex;
@@ -80,6 +80,7 @@ final readonly class ClockJobCallReader
      * The class of each variable a job was put in.
      *
      * @param  array<array-key, Stmt>  $statements
+     * @param  MethodCall  $call
      * @return array<string, string>
      */
     private static function variablesAt(array $statements, MethodCall $call): array
@@ -138,6 +139,7 @@ final readonly class ClockJobCallReader
 
     /**
      * @param  array<array-key, Stmt>  $statements
+     * @param  string  $name
      * @return list<MethodCall>
      */
     private static function callsNamed(array $statements, string $name): array
@@ -149,8 +151,10 @@ final readonly class ClockJobCallReader
     }
 
     /**
+     * @param  Expr  $receiver
      * @param  array<string, string>  $variables
      * @param  Closure(string): bool  $isClockJob
+     * @return bool
      */
     private static function isOnClockJob(Expr $receiver, array $variables, Closure $isClockJob): bool
     {
@@ -162,6 +166,7 @@ final readonly class ClockJobCallReader
     }
 
     /**
+     * @param  Expr  $receiver
      * @param  array<string, string>  $variables  the class of each variable a job was put in
      * @return Option<string>
      */
@@ -177,6 +182,7 @@ final readonly class ClockJobCallReader
     /**
      * The class the expression makes: new X or make(X::class).
      *
+     * @param  Expr  $expression
      * @return Option<string>
      */
     private static function classMadeBy(Expr $expression): Option

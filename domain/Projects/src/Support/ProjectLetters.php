@@ -14,9 +14,9 @@ final class ProjectLetters
     /**
      * The fewest and the most characters the letters have.
      */
-    public const int SHORTEST = 2;
+    public const int LETTER_MINIMUM = 2;
 
-    public const int LONGEST = 5;
+    public const int LETTER_LIMIT = 5;
 
     /**
      * The letters taken of a name that is one word.
@@ -76,7 +76,7 @@ final class ProjectLetters
             return $letters;
         }
 
-        return substr($letters, 0, self::LONGEST - strlen((string) $place)).$place;
+        return substr($letters, 0, self::LETTER_LIMIT - strlen((string) $place)).$place;
     }
 
     /**
@@ -92,10 +92,10 @@ final class ProjectLetters
             $letters = substr(implode($words), 0, self::OF_ONE_WORD);
         }
 
-        if (strlen($letters) < self::SHORTEST) {
+        if (strlen($letters) < self::LETTER_MINIMUM) {
             return self::FALLBACK;
         }
 
-        return strtoupper(substr($letters, 0, self::LONGEST));
+        return strtoupper(substr($letters, 0, self::LETTER_LIMIT));
     }
 }

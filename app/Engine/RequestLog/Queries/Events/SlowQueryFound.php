@@ -12,7 +12,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 final readonly class SlowQueryFound implements BusMessage
 {
     public function __construct(
-        public string $kind,
+        public string $type,
         public string $sql,
         public int $milliseconds,
         public string $place,

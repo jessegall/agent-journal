@@ -92,12 +92,12 @@ final readonly class MachineShares
     /**
      * The part of somebody's own machine that Docker may use, so their other programs keep the most of it.
      */
-    private const float OWN_COMPUTER_PART = 5 / 12;
+    private const float OWN_COMPUTER_PART_LIMIT = 5 / 12;
 
     /**
      * The least Docker needs on somebody's own machine to run the journal at all.
      */
-    private const int OWN_COMPUTER_LEAST_BYTES = 4 * self::GIGABYTE;
+    private const int OWN_COMPUTER_BYTE_MINIMUM = 4 * self::GIGABYTE;
 
     /**
      * What somebody's own machine always keeps for its other programs.
@@ -107,7 +107,7 @@ final readonly class MachineShares
     /**
      * The least part of somebody's own machine that can be chosen for Docker.
      */
-    private const float OWN_COMPUTER_LEAST_PART = 0.25;
+    private const float OWN_COMPUTER_PART_MINIMUM = 0.25;
 
     /**
      * The part of somebody's own machine past which Docker leaves little for their other programs.
@@ -264,11 +264,14 @@ final readonly class MachineShares
             $mostBytes = $this->calculatedTotalBytes()->getOrElse($computer);
 
             if ($this->isOnServer) {
-                return new TotalRange(min(self::OWN_COMPUTER_LEAST_BYTES, $mostBytes), $mostBytes, new None());
+                return new TotalRange(min(self::OWN_COMPUTER_BYTE_MINIMUM, $mostBytes), $mostBytes, new None());
             }
 
             return new TotalRange(
-                max(self::OWN_COMPUTER_LEAST_BYTES, self::wholeSteps((int) ($computer * self::OWN_COMPUTER_LEAST_PART))),
+                max(
+                    self::OWN_COMPUTER_BYTE_MINIMUM,
+                    self::wholeSteps((int) ($computer * self::OWN_COMPUTER_PART_MINIMUM)),
+                ),
                 max($mostBytes, self::wholeSteps($computer - self::OWN_PROGRAMS_BYTES)),
                 new Some((int) ($computer * self::OWN_COMPUTER_COMFORTABLE_PART)),
             );
@@ -331,11 +334,7 @@ final readonly class MachineShares
      */
     public function limitPerContainer(): Option
     {
-        return $this->coresPerContainer()->flatMap(
-            fn (int $cores): Option => $this->agentBytes()->map(
-                static fn (int $bytes): ContainerLimit => ContainerLimit::ofBytes($cores, max($bytes, self::GIGABYTE)),
-            ),
-        );
+        return $this->coresPerContainer()->flatMap($this->limitOfCores(...));
     }
 
     /**
@@ -424,7 +423,7 @@ final readonly class MachineShares
      */
     private static function ownComputerBytes(int $totalBytes): int
     {
-        return max(self::OWN_COMPUTER_LEAST_BYTES, self::wholeSteps((int) ($totalBytes * self::OWN_COMPUTER_PART)));
+        return max(self::OWN_COMPUTER_BYTE_MINIMUM, self::wholeSteps((int) ($totalBytes * self::OWN_COMPUTER_PART_LIMIT)));
     }
 
     /**
@@ -433,5 +432,24 @@ final readonly class MachineShares
     private static function wholeSteps(int $bytes): int
     {
         return $bytes - $bytes % self::TOTAL_STEP_BYTES;
+    }
+
+    /**
+     * The limit with the processors, when the memory of the agents is known.
+     *
+     * @param  int  $cores
+     * @return Option<ContainerLimit>
+     */
+    private function limitOfCores(int $cores): Option
+    {
+        return $this->agentBytes()->map(self::limitOfBytes(?, $cores));
+    }
+
+    /**
+     * The limit of the memory, at least a gigabyte, with the processors.
+     */
+    private static function limitOfBytes(int $bytes, int $cores): ContainerLimit
+    {
+        return ContainerLimit::ofBytes($cores, max($bytes, self::GIGABYTE));
     }
 }

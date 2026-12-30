@@ -8,6 +8,7 @@ use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\DriverWorkSignals;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Dto\WaiterAbilities;
@@ -61,12 +62,12 @@ final readonly class TakeTerminalProcessWorkController
         $run = ActAsDriverRun::runOf($request);
         $waiter = WaiterAbilities::in($request);
         $signal = ActAsDriverRun::recordOf($request)->workSignal();
-        $signals = $waiter->usesSignal ? $this->signals->offerTo($run->id, $signal) : new None();
+        $signals = $this->offeredSignals($waiter, $run, $signal);
 
         $this->lostStarts->endFor($run->actorId);
 
         $hasWork = $this->queue->hasWork($run->id);
-        $work = $hasWork ? $this->work->takeFor($run, $request) : new TerminalProcessWorkData([], []);
+        $work = $this->workFor($hasWork, $run, $request);
 
         $this->reports->record($run, $request);
 
@@ -96,5 +97,34 @@ final readonly class TakeTerminalProcessWorkController
     private function hasUnsignalledAgent(DriverRunContract $run, WaiterAbilities $waiter): bool
     {
         return $waiter->usesSignal && $this->agents->hasWaiting($run->actorId);
+    }
+
+    /**
+     * The signals for a waiter that uses them.
+     *
+     * @param  WaiterAbilities  $waiter
+     * @param  DriverRunContract  $run
+     * @param  mixed  $signal
+     * @return Option<mixed>
+     */
+    private function offeredSignals(WaiterAbilities $waiter, DriverRunContract $run, mixed $signal): Option
+    {
+        if (! $waiter->usesSignal) {
+            return new None();
+        }
+
+        return $this->signals->offerTo($run->id, $signal);
+    }
+
+    /**
+     * The work of the run, empty when there is none.
+     */
+    private function workFor(bool $hasWork, DriverRunContract $run, Request $request): TerminalProcessWorkData
+    {
+        if ($hasWork) {
+            return $this->work->takeFor($run, $request);
+        }
+
+        return new TerminalProcessWorkData([], []);
     }
 }

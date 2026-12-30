@@ -62,6 +62,14 @@ final class TunnelLineReader
     }
 
     /**
+     * Whether the newest reading is past the start of the tunnel.
+     */
+    public function hasStarted(): bool
+    {
+        return $this->newest->hasStarted();
+    }
+
+    /**
      * Reads what is left once the program ended.
      */
     public function finish(): void
@@ -79,7 +87,9 @@ final class TunnelLineReader
     private function read(#[SensitiveParameter] string $line): void
     {
         $isFinal = $this->newest->fault
-            ->filter(static fn (TunnelFault $fault): bool => in_array($fault, [TunnelFault::InUse, TunnelFault::NameTaken], true))
+            ->filter(
+                static fn (TunnelFault $fault): bool => $fault->isOneOf(TunnelFault::InUse, TunnelFault::NameTaken),
+            )
             ->isDefined();
 
         if ($isFinal) {
@@ -103,7 +113,13 @@ final class TunnelLineReader
             return;
         }
 
-        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept, $reading->fault, $this->isRemembered($reading));
+        $this->newest = new TunnelReading(
+            $reading->state,
+            $address,
+            $isAddressKept,
+            $reading->fault,
+            $this->isRemembered($reading),
+        );
     }
 
     /**

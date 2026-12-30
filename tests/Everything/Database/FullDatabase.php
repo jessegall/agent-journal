@@ -11,6 +11,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Str;
 use Tests\Support\Database\PostgresDatabase;
 use Tests\Support\HookDatabase;
+use Tests\Support\QueryPlans\PlanConnection;
 
 /**
  * The database beside that of the other tests which holds a journal full of records: it is filled once, and kept for as
@@ -22,6 +23,12 @@ final readonly class FullDatabase
      * What stands behind the name of the database of the other tests.
      */
     public const string SUFFIX = '_full';
+
+    /**
+     * What stands behind the name of the full database for the copy of its tables without a record, on which queries are
+     * planned.
+     */
+    private const string CLEAN_SUFFIX = '_clean';
 
     /**
      * The connection to the server that makes a database.
@@ -47,11 +54,16 @@ final readonly class FullDatabase
         $isMade = $this->createWhenMissing($name);
 
         $this->app->make('config')->set("database.connections.{$connection}.database", $name);
+
         $this->databases->purge($connection);
 
         if ($isMade || ! $this->isFilled()) {
             $this->app->make(Kernel::class)->call('migrate:fresh', ['--force' => true]);
+
+            $this->copyClean($name);
         }
+
+        PlanConnection::prepare($this->connection(), $name.self::CLEAN_SUFFIX);
     }
 
     /**
@@ -81,7 +93,11 @@ final readonly class FullDatabase
     public function markFilled(array $recordIds): void
     {
         $connection = $this->connection();
-        $note = json_encode(['digest' => $this->digest(), 'records' => $recordIds], JSON_THROW_ON_ERROR);
+
+        $note = json_encode([
+            'digest' => $this->digest(),
+            'records' => $recordIds,
+        ], JSON_THROW_ON_ERROR);
 
         $connection->statement(sprintf(
             'comment on database "%s" is %s',
@@ -123,11 +139,7 @@ final readonly class FullDatabase
      */
     private function createWhenMissing(string $name): bool
     {
-        $server = $this->databases->connectUsing(self::SERVER, [
-            ...$this->connection()->getConfig(),
-            'database' => 'postgres',
-        ]);
-
+        $server = $this->server();
         $isMissing = ! PostgresDatabase::existsOn(self::SERVER, $name);
 
         if ($isMissing) {
@@ -139,6 +151,37 @@ final readonly class FullDatabase
         return $isMissing;
     }
 
+    /**
+     * Copies the tables of the database before it is filled, in the place of an earlier copy.
+     */
+    private function copyClean(string $name): void
+    {
+        $clean = $name.self::CLEAN_SUFFIX;
+
+        $this->databases->purge($this->databases->getDefaultConnection());
+
+        $server = $this->server();
+
+        $server->statement("DROP DATABASE IF EXISTS \"{$clean}\"");
+        $server->statement("CREATE DATABASE \"{$clean}\" TEMPLATE \"{$name}\"");
+
+        $this->databases->purge(self::SERVER);
+    }
+
+    /**
+     * A connection to the server itself, beside every database it holds.
+     */
+    private function server(): Connection
+    {
+        return $this->databases->connectUsing(self::SERVER, [
+            ...$this->connection()->getConfig(),
+            'database' => 'postgres',
+        ]);
+    }
+
+    /**
+     * @return Connection
+     */
     private function connection(): Connection
     {
         return $this->databases->connection();

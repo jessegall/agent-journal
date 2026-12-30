@@ -14,8 +14,8 @@ use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Exceptions\ActionRefused;
-use SensitiveParameter;
 use Illuminate\Container\Attributes\Scoped;
+use SensitiveParameter;
 
 /**
  * Seals what an imported service is signed in to with, and opens it for one request.
@@ -43,7 +43,10 @@ final readonly class SignInSeal
      */
     public function sealIntegration(DescribedServiceData $service, string $owner, Closure $seal): SealedIntegration
     {
-        $signInReference = $service->signIn->map(static fn (SavedSignInData $new): string => $seal($new->toJson(), $owner));
+        $signInReference = $service->signIn->map(
+            static fn (SavedSignInData $new): string => $seal($new->toJson(), $owner),
+        );
+
         $keyToken = $service->signIn->flatMap(static fn (SavedSignInData $signIn): Option => $signIn->keyToken());
 
         return new SealedIntegration($service, $signInReference, $keyToken);

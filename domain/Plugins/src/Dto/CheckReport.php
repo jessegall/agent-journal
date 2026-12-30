@@ -103,6 +103,14 @@ final readonly class CheckReport
     }
 
     /**
+     * The same report, with what the checker printed beside it.
+     */
+    public function withPrinted(string $errors): self
+    {
+        return clone ($this, ['coverage' => $this->coverage->withPrinted($errors)]);
+    }
+
+    /**
      * The same report without the rules the closure says are off: their findings, and the rules among those that were
      * checked.
      *
@@ -200,7 +208,8 @@ final readonly class CheckReport
     public static function ofContainer(ContainerResult $result): self
     {
         return match (true) {
-            array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => self::fromPrinted($result->output),
+            array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => self::fromPrinted($result->output)
+                ->withPrinted($result->errors->getOrElse('')),
             $result->isOutOfMemory => self::incomplete('checker-out-of-memory'),
             $result->exitCode->isEmpty() => self::incomplete(self::OUT_OF_TIME),
             default => self::incomplete(PluginCheckRun::CHECKER_FAILED),

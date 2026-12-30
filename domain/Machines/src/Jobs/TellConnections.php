@@ -78,12 +78,12 @@ final class TellConnections implements BusMessage, ShouldQueue
     private function passYes(string $machineId, ConnectionService $service, OrderKey $key): void
     {
         foreach (Machine::query()->runningProcesses()->whereKey($machineId)->option() as $machine) {
-            $yes = new YesData(
-                $machine->id,
-                $machine->process_meeting_id->get(),
-                $machine->process_key_digest->get(),
-                Carbon::parse($machine->process_allowed_at->get())->getTimestamp(),
-            );
+            $yes = YesData::from([
+                'machine' => $machine->id,
+                'meeting' => $machine->process_meeting_id->get(),
+                'key' => $machine->process_key_digest->get(),
+                'signedAt' => Carbon::parse($machine->process_allowed_at->get())->getTimestamp(),
+            ]);
 
             $service->passYes($machine->id, $key->sign(SignedRequest::Yes, $yes));
         }

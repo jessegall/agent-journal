@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
-use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -64,5 +64,11 @@ abstract class ProfilesPageLayout extends ListPageLayout
     final protected function wayLine(): string
     {
         return __('profiles.landing.way_line');
+    }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
     }
 }

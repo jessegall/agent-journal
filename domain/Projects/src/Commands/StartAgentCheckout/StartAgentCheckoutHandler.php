@@ -102,7 +102,8 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         }
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
-        $startCommit = $this->git->read($parentFolder)->commit->getOrThrow(ProjectRefused::emptyRepository());
+        $parentState = $this->git->read($parentFolder);
+        $startCommit = $parentState->commit->getOrThrow(ProjectRefused::emptyRepository());
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,

@@ -55,6 +55,7 @@ final class DeleteCommentsOfRecordTest extends EngineTestCase
         }
 
         DB::table('comments')->insert($replies);
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteCommentsOfRecordCommand($first->record));

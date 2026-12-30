@@ -58,18 +58,13 @@ final class MakeArtifactRelease implements BusMessage, ShouldQueue
                 $commands->dispatch(new RemakeStillScreenCommand($screen->id));
             }
 
-            if ($stale !== [] || array_any($screens, static fn (ArtifactScreen $screen): bool => $screen->isWaiting())) {
+            if ($stale !== [] || self::isAnyWaiting($screens)) {
                 $this->release(self::WAIT_SECONDS);
 
                 return;
             }
 
-            $isShown = $screens !== [] && array_all(
-                $screens,
-                static fn (ArtifactScreen $screen): bool => $screen->state === ScreenState::Shown,
-            );
-
-            if (! $isShown) {
+            if (! self::isAllShown($screens)) {
                 $commands->dispatch(new FailArtifactReleaseCommand($release->id, ReleaseFault::ScreenNotShown));
 
                 return;
@@ -112,5 +107,35 @@ final class MakeArtifactRelease implements BusMessage, ShouldQueue
 
         return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
             ->values()->all();
+    }
+
+    /**
+     * Whether one of the screens still waits to be drawn.
+     *
+     * @param  array<array-key, ArtifactScreen>  $screens
+     * @return bool
+     */
+    private static function isAnyWaiting(array $screens): bool
+    {
+        return array_any($screens, static fn (ArtifactScreen $screen): bool => $screen->isWaiting());
+    }
+
+    /**
+     * Whether there are screens and each of them is shown.
+     *
+     * @param  array<array-key, ArtifactScreen>  $screens
+     * @return bool
+     */
+    private static function isAllShown(array $screens): bool
+    {
+        return $screens !== [] && array_all($screens, self::isShown(...));
+    }
+
+    /**
+     * Whether the screen is shown.
+     */
+    private static function isShown(ArtifactScreen $screen): bool
+    {
+        return $screen->state === ScreenState::Shown;
     }
 }

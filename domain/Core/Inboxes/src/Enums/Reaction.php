@@ -18,12 +18,4 @@ enum Reaction: string
     case Party = '🎉';
     case Eyes = '👀';
     case Done = '✅';
-
-    /**
-     * Whether nothing is left to say after it; eyes only mean that somebody looks into it.
-     */
-    public function closesTalk(): bool
-    {
-        return $this !== self::Eyes;
-    }
 }

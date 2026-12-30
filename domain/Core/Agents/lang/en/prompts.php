@@ -114,6 +114,14 @@ return [
 
     'outside_own_folder' => 'Refused: :paths lies outside your folder :folder. Change files only inside it. Elsewhere you may read one file or list a folder, never keys, sign-ins or private files; your user sets this in the chat.',
 
+    // ----------[ Too Much To Check ]----------
+
+    'too_much_to_check' => 'Refused: this is more than the journal checks in one call. Split it into shorter commands, or fewer files in one patch.',
+
+    // ----------[ Write Command Out ]----------
+
+    'write_command_out' => 'Refused: the journal could not read this command. Write that command out in full.',
+
     // ----------[ Own Script ]----------
 
     'own_script' => 'You run a script of your own. Before the next one, look whether the codebase already has something for it.',

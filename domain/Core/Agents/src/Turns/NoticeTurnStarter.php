@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Turns;
 
 use Domain\Core\Agents\Contracts\NoticeTurns;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
@@ -17,8 +18,8 @@ final readonly class NoticeTurnStarter implements NoticeTurns
     public function __construct(private Dispatcher $jobs) {}
 
     #[Override]
-    public function start(string $actorId, string $inboxId, string $text): void
+    public function start(TextNotice $notice): void
     {
-        $this->jobs->dispatch(new DeliverNotice($actorId, $inboxId, $text));
+        $this->jobs->dispatch(new DeliverNotice($notice->agentActorId, $notice->inboxId, $notice->notice));
     }
 }

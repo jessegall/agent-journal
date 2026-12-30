@@ -34,6 +34,7 @@ final class EndLinkControllerTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);

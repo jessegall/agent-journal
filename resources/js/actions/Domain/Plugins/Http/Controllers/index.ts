@@ -7,6 +7,7 @@ import RefreshDashboardController from './RefreshDashboardController'
 import RetryPluginCheckController from './RetryPluginCheckController'
 import GiveFindingsController from './GiveFindingsController'
 import ReceiveFolderFilesController from './ReceiveFolderFilesController'
+import ReceiveCopyFilesController from './ReceiveCopyFilesController'
 
 const Controllers = {
     StagePluginReleaseController: Object.assign(StagePluginReleaseController, StagePluginReleaseController),
@@ -18,6 +19,7 @@ const Controllers = {
     RetryPluginCheckController: Object.assign(RetryPluginCheckController, RetryPluginCheckController),
     GiveFindingsController: Object.assign(GiveFindingsController, GiveFindingsController),
     ReceiveFolderFilesController: Object.assign(ReceiveFolderFilesController, ReceiveFolderFilesController),
+    ReceiveCopyFilesController: Object.assign(ReceiveCopyFilesController, ReceiveCopyFilesController),
 }
 
 export default Controllers

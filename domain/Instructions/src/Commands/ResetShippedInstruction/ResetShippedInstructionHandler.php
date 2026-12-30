@@ -20,9 +20,14 @@ final readonly class ResetShippedInstructionHandler extends CommandHandler
     /**
      * Gives a shipped piece of instructions the text the journal ships again.
      */
-    public function handle(ShippedInstruction $shippedInstruction, Actor $actor, ShippedPartsData $data): ShippedInstruction
-    {
-        $piece = $this->shipped->pieceOf($shippedInstruction)->getOrThrow(ShippedRefused::notShipped($shippedInstruction->name));
+    public function handle(
+        ShippedInstruction $shippedInstruction,
+        Actor $actor,
+        ShippedPartsData $data,
+    ): ShippedInstruction {
+        $piece = $this->shipped->pieceOf($shippedInstruction)->getOrThrow(
+            ShippedRefused::notShipped($shippedInstruction->name),
+        );
 
         $shippedInstruction->resetShipped($actor, $piece, $data);
 

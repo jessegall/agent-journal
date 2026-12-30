@@ -212,8 +212,7 @@ final class ZipListing
     }
 
     /**
-     * @param  int  $count
-     * @return void
+     * Refuses a zip with this many entries.
      */
     private function refuseEntryCount(int $count): void
     {

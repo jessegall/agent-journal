@@ -27,5 +27,18 @@ final class ArtifactLinkResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
-    public function __construct(public readonly string $artifactId, public readonly Option $releaseId, public readonly string $issuerActorId, public readonly string $operationId, public readonly Option $secretDigest, public readonly int $generation, public readonly Carbon $issuedAt, public readonly Carbon $expiresAt, public readonly Option $endedAt, public readonly Option $endReason, public readonly Carbon $createdAt, public readonly Carbon $updatedAt) {}
+    public function __construct(
+        public readonly string $artifactId,
+        public readonly Option $releaseId,
+        public readonly string $issuerActorId,
+        public readonly string $operationId,
+        public readonly Option $secretDigest,
+        public readonly int $generation,
+        public readonly Carbon $issuedAt,
+        public readonly Carbon $expiresAt,
+        public readonly Option $endedAt,
+        public readonly Option $endReason,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+    ) {}
 }

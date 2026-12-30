@@ -11,14 +11,20 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -29,6 +35,9 @@ use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Exceptions\DelegationRefused;
+use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
+use Domain\Machines\Data\ChangeMachineLimitData;
+use Domain\Machines\Resources\MachineResource;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -41,19 +50,22 @@ use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Contracts\TasksApi;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\DispatchedTasks;
-use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
-use Domain\Machines\Data\ChangeMachineLimitData;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Machines\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
+use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
@@ -71,6 +83,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     use SeedsInbox;
     use SeedsStorage;
     use SeedsToolkitImages;
+    use SignsInOnMachines;
 
     public function test_a_child_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
     {
@@ -87,8 +100,8 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     }
 
     #[TestWith([new ClaudeAccountProvider(), 'haiku', ['read']])]
-    #[TestWith([new ClaudeAccountProvider(), 'haiku', ['read', 'write']])]
     #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', ['read']])]
+    #[TestWith([new ClaudeAccountProvider(), 'haiku', ['read', 'write']])]
     #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', ['read', 'write']])]
     public function test_a_child_without_a_window_in_its_own_copy_starts_one_in_a_container(
         AccountProvider $provider,
@@ -100,15 +113,16 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $parent = $this->startedParent();
 
         $this->codexAccount('Work');
+
         $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($parent->project_id));
 
         $image = $this->createBuiltImage('Web tools');
         $lead = $this->dispatchedBy($parent, ['read', 'write'], $provider, $model, startsAgents: true);
         $leadActorId = Agent::query()->findOrFail($lead->agentId)->actor_id;
         $run = DriverRun::query()->where('actor_id', $leadActorId)->sole();
-        $start = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
+        $call = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
 
-        $this->dispatch(new RecordHookCallCommand($run->id, $start, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Helper',
@@ -132,6 +146,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $checkout = ProjectCheckout::query()->activeOf($childActorId)->sole();
 
         $this->assertSame(TerminalChat::query()->forAgent($leadActorId)->sole()->project_id, $checkout->project_id);
+
         $this->assertSame(
             in_array('write', $tools, true) ? CheckoutRole::Ordinary : CheckoutRole::Reader,
             $checkout->role,
@@ -216,7 +231,9 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $data = DispatchAgentData::new('Ada', 'Judge the plan.', requestKey: 'plan', machine: 'any');
 
         $started = $this->dispatchedFrom($parent, $profileId, $data);
+
         $this->onlineMachine('Birch');
+
         $again = $this->dispatchedFrom($parent, $profileId, $data);
 
         $this->assertStringContainsString('Atlas', $started->placement->get());
@@ -229,8 +246,11 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     public function test_a_named_machine_without_a_free_place_is_refused_and_no_other_takes_the_child(): void
     {
         $parent = $this->startedParent();
+
         $this->limitTo($this->onlineMachine('Atlas'), 1);
+
         $this->onlineMachine('Birch');
+
         $profileId = $this->criticProfile()->id;
         $onAtlas = static fn (string $role): DispatchAgentData => DispatchAgentData::new($role, 'Judge the plan.', machine: 'Atlas');
 
@@ -248,7 +268,9 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     public function test_a_handover_that_fails_takes_back_the_child_its_message_and_its_place_on_the_machine(): void
     {
         $parent = $this->startedParent();
+
         $this->onlineMachine('Atlas');
+
         $profileId = $this->criticProfile()->id;
         $before = $this->startCounts();
         $data = DispatchAgentData::new('Ada', 'Judge the plan.', machine: 'Atlas');
@@ -258,6 +280,120 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatchedFrom($parent, $profileId, $data), RuntimeException::class);
 
         $this->assertSame($before, $this->startCounts());
+    }
+
+    #[TestWith([new ClaudeAccountProvider(), 'haiku'])]
+    #[TestWith([new CodexAccountProvider(), 'gpt-6-luna'])]
+    public function test_a_task_given_right_after_a_dispatch_starts_no_turn_of_a_container_agent_before_its_brief(
+        AccountProvider $provider,
+        string $model,
+    ): void {
+        $this->offerSharedFolder();
+
+        $parent = $this->startedParent();
+
+        $this->heldAccount($provider, 'Work');
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($parent->project_id));
+
+        $task = $this->taskFor($parent);
+        $image = $this->createBuiltImage('Web tools');
+
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
+
+        $receipt = $this->dispatchedInTerminal($parent, imageId: $image->id, provider: $provider, model: $model);
+        $actorId = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->giveTask($parent, $task, $actorId);
+
+        $job = Queue::pushed(StartWithNotice::class)->sole();
+
+        $this->app->call([$job, 'handle']);
+
+        // A start that runs, waits or fails is recorded for its agent.
+        $this->assertSame($actorId, $job->actorId);
+        $this->assertSame(0, AgentStart::query()->forActorId($actorId)->count());
+    }
+
+    #[TestWith([new ClaudeAccountProvider(), 'haiku', new None()])]
+    #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', new None()])]
+    #[TestWith([new ClaudeAccountProvider(), 'haiku', new Some('Atlas')])]
+    #[TestWith([new CodexAccountProvider(), 'gpt-6-luna', new Some('Atlas')])]
+    public function test_an_agent_on_a_users_machine_is_woken_only_once_its_brief_is_there_and_reads_it_first(
+        AccountProvider $provider,
+        string $model,
+        Option $machine,
+    ): void {
+        $parent = $this->startedParent();
+
+        // Another machine signs in to Claude only with a setup token.
+        if ($provider instanceof ClaudeAccountProvider) {
+            $this->claudeAccount('Work');
+        } else {
+            $this->heldAccount($provider, 'Work');
+        }
+
+        foreach ($machine as $name) {
+            $this->onlineMachine($name);
+        }
+
+        $task = $this->taskFor($parent);
+
+        Queue::fake([DeliverMessage::class]);
+
+        $receipt = $this->dispatchedInTerminal(
+            $parent,
+            provider: $provider,
+            model: $model,
+            machine: $machine->getOrElse(new Optional()),
+        );
+
+        $actorId = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+
+        $this->giveTask($parent, $task, $actorId);
+
+        $this->assertSame('', $this->hookOf($actorId, HookCall::ofHookType(HookType::WakeRequested)));
+
+        $this->app->call([Queue::pushed(DeliverMessage::class)->sole(), 'handle']);
+
+        $wake = $this->hookOf($actorId, HookCall::ofHookType(HookType::WakeRequested));
+
+        $this->assertSame(JournalPrompt::of(__('agents.prompts.message_waiting')), $wake);
+
+        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $wake], ToolType::Other);
+        $lines = $this->hookOf($actorId, $prompt);
+
+        $this->assertStringContainsString('Judge the plan.', $lines);
+        $this->assertSame(1, substr_count($lines, $task->title));
+        $this->assertLessThan(strpos($lines, $task->title), strpos($lines, 'Judge the plan.'));
+    }
+
+    /**
+     * A task of the agent of the chat, to give with a dispatch.
+     */
+    private function taskFor(TerminalChat $parent): TaskResource
+    {
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'Do it well.'));
+
+        return $this->asActor($parent->agent_actor_id, fn (): TaskResource => $this->dispatch($command));
+    }
+
+    /**
+     * Has the agent of the chat give its task to the child agent.
+     */
+    private function giveTask(TerminalChat $parent, TaskResource $task, string $childActorId): void
+    {
+        $tasks = $this->domain(TasksApi::class);
+
+        $this->asActor($parent->agent_actor_id, static fn () => $tasks->assign($task->id, $childActorId));
+    }
+
+    /**
+     * What the journal adds to the hook of the actor's driver.
+     */
+    private function hookOf(string $actorId, HookCall $call): string
+    {
+        return $this->dispatch(new ListenHookCommand($actorId, $call))->context->getOrElse('');
     }
 
     /**
@@ -281,6 +417,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
      * @param  AccountProvider  $provider
      * @param  string  $model
      * @param  string  $role
+     * @param  string|Optional  $machine
      * @return DispatchedAgentData
      */
     private function dispatchedInTerminal(
@@ -290,9 +427,10 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         AccountProvider $provider = new CodexAccountProvider(),
         string $model = 'gpt-6-luna',
         string $role = 'Ada',
+        string|Optional $machine = new Optional(),
     ): DispatchedAgentData {
         $profile = $this->criticProfile($tools, $provider, $model);
-        $data = DispatchAgentData::new($role, 'Judge the plan.', image: $imageId);
+        $data = DispatchAgentData::new($role, 'Judge the plan.', image: $imageId, machine: $machine);
 
         return $this->dispatchedFrom($parent, $profile->id, $data);
     }
@@ -370,7 +508,16 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
      */
     private function startCounts(): array
     {
-        $tables = ['agents', 'actors', 'inboxes', 'messages', 'agent_assignments', 'driver_runs', 'terminal_chats', 'machine_agents'];
+        $tables = [
+            'agents',
+            'actors',
+            'inboxes',
+            'messages',
+            'agent_assignments',
+            'driver_runs',
+            'terminal_chats',
+            'machine_agents',
+        ];
 
         return array_combine($tables, array_map(static fn (string $table): int => DB::table($table)->count(), $tables));
     }

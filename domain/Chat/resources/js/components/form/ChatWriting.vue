@@ -75,14 +75,14 @@ defineExpose({
 </script>
 
 <template>
-    <span v-if="hasUnkeptFiles" data-unsaved hidden />
-    <span v-if="isUploading" data-on-its-way hidden />
+    <template v-if="hasUnkeptFiles"><span data-unsaved hidden /></template>
+    <template v-if="isUploading"><span data-on-its-way hidden /></template>
     <SwitchCase :value="part">
         <template #ending>
-            <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
+            <template v-if="connection?.ending"><ChatEnding :ending="connection.ending" /></template>
         </template>
         <template #archived>
-            <ChatArchived v-if="conversation.unarchive" :unarchive="conversation.unarchive" />
+            <template v-if="conversation.unarchive"><ChatArchived :unarchive="conversation.unarchive" /></template>
         </template>
         <template #writing>
             <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :message="null" />

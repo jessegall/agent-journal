@@ -30,8 +30,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_checks_read')]
-#[Description('plugins.mcp.tools.read_check.description')]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
+#[Description('plugins.mcp.tools.read_check.description')]
 final class ReadPluginCheckTool extends JournalTool
 {
     use FindsPluginRun;
@@ -128,6 +128,7 @@ final class ReadPluginCheckTool extends JournalTool
                 'rule' => $skipped->rule->getOrElse(null),
                 'file' => $skipped->file->getOrElse(null),
                 'reason' => $skipped->reason->getOrElse(null),
+                'detail' => $skipped->detail->getOrElse(null),
             ])
             ->values()
             ->all();

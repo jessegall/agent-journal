@@ -18,7 +18,10 @@ final class SettingBounds extends JournalDto
      * @param  Option<int>  $least
      * @param  Option<int>  $most
      */
-    public function __construct(public readonly Option $least = new None(), public readonly Option $most = new None()) {}
+    public function __construct(
+        public readonly Option $least = new None(),
+        public readonly Option $most = new None(),
+    ) {}
 
     /**
      * Refuses a number outside the bounds.

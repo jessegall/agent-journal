@@ -60,16 +60,16 @@ final readonly class ArtifactReader
     {
         $share = RecordShareMenuExtension::share(RecordReference::of($artifact));
 
-        return new ArtifactHeadData(
-            $artifact->title,
-            RecordMenu::referenceOf($artifact),
-            $artifact->version,
-            $this->urls->route('artifacts.show', $artifact->id),
-            $this->urls->route('artifacts.versions', $artifact->id),
-            $share->named(__('core.receivers.share.pill')),
-            $this->commentsAddressOf($artifact),
-            $artifact->type->is(ArtifactType::System),
-        );
+        return ArtifactHeadData::from([
+            'title' => $artifact->title,
+            'contextMenu' => RecordMenu::referenceOf($artifact),
+            'newest' => $artifact->version,
+            'newestHref' => $this->urls->route('artifacts.show', $artifact->id),
+            'historyHref' => $this->urls->route('artifacts.versions', $artifact->id),
+            'share' => $share->named(__('core.receivers.share.pill')),
+            'commentsHref' => $this->commentsAddressOf($artifact),
+            'isSystem' => $artifact->type->is(ArtifactType::System),
+        ]);
     }
 
     /**
@@ -118,15 +118,15 @@ final readonly class ArtifactReader
         $screensHref = Option::when($hasVersion, fn (): string => $this->versionHref($artifact, $number));
         $shownVersion = $hasVersion ? $number : 0;
 
-        return new ArtifactLineData(
-            $shownVersion,
-            $version->map($this->madeByOf(...)),
-            $steps,
-            $here,
-            $screensHref,
-            $sourceHref,
-            $this->bringBackOf($artifact, $number),
-        );
+        return ArtifactLineData::from([
+            'version' => $shownVersion,
+            'madeBy' => $version->map($this->madeByOf(...)),
+            'steps' => $steps,
+            'here' => $here,
+            'screensHref' => $screensHref,
+            'sourceHref' => $sourceHref,
+            'bringBack' => $this->bringBackOf($artifact, $number),
+        ]);
     }
 
     /**
@@ -143,20 +143,22 @@ final readonly class ArtifactReader
         $total = count($screens);
 
         if ($request->isOverview()) {
-            $rows = $request->version()->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
+            $rows = $request->version()
+                ->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
                 ->getOrElse([]);
 
-            return new ArtifactSheetData(
-                $total,
-                0,
-                new None(),
-                new None(),
-                new None(),
-                $rows,
-            );
+            return ArtifactSheetData::from([
+                'total' => $total,
+                'position' => 0,
+                'screen' => new None(),
+                'previousHref' => new None(),
+                'nextHref' => new None(),
+                'rows' => $rows,
+            ]);
         }
 
         $position = min($request->screenNumber(), max(1, $total));
+
         $screen = Option::fromValue($screens[$position - 1] ?? null)
             ->map(fn (ArtifactScreen $found): ShownScreenData => $this->shownScreenOf($artifact, $found));
 
@@ -170,14 +172,14 @@ final readonly class ArtifactReader
             fn (): string => $this->screenHref($artifact, $number, $position + 1),
         );
 
-        return new ArtifactSheetData(
-            $total,
-            $position,
-            $screen,
-            $previousHref,
-            $nextHref,
-            [],
-        );
+        return ArtifactSheetData::from([
+            'total' => $total,
+            'position' => $position,
+            'screen' => $screen,
+            'previousHref' => $previousHref,
+            'nextHref' => $nextHref,
+            'rows' => [],
+        ]);
     }
 
     /**
@@ -192,19 +194,17 @@ final readonly class ArtifactReader
         $names = $this->makersOf($versions);
 
         return $versions->map(function (ArtifactVersion $version) use ($artifact, $names): EditorVersionData {
-            $href = $version->number === $artifact->version
-                ? $this->urls->route('artifacts.show', $artifact->id)
-                : $this->versionHref($artifact, $version->number);
+            $href = $this->hrefOfVersion($version, $artifact);
 
-            return new EditorVersionData(
-                $version->id,
-                $names[$version->actor_id],
-                $version->created_at,
-                $href,
-                false,
-                new Some(__('artifacts.page.version', ['version' => $version->number])),
-                new Some($version->change),
-            );
+            return EditorVersionData::from([
+                'key' => $version->id,
+                'name' => $names[$version->actor_id],
+                'time' => $version->created_at,
+                'href' => $href,
+                'isShown' => false,
+                'detail' => __('artifacts.page.version', ['version' => $version->number]),
+                'change' => $version->change,
+            ]);
         })->values()->all();
     }
 
@@ -217,7 +217,12 @@ final readonly class ArtifactReader
         $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
         $tryAgain = Option::when($screen->wasGivenUp(), fn (): PageActionData => $this->tryAgainOf($artifact, $screen));
 
-        return new ShownScreenData($screen->title, $frame, $line, $tryAgain);
+        return ShownScreenData::from([
+            'title' => $screen->title,
+            'frame' => $frame,
+            'line' => $line,
+            'tryAgain' => $tryAgain,
+        ]);
     }
 
     /**
@@ -330,12 +335,12 @@ final readonly class ArtifactReader
     {
         $address = $this->urls->route('artifacts.screens.show', $screen->id, absolute: false).$screen->madeQuery();
 
-        return new ScreenFrameData(
-            $address,
-            $screen->title,
-            $screen->width,
-            Option::when($screen->height > 0, static fn (): int => $screen->height),
-        );
+        return ScreenFrameData::from([
+            'address' => $address,
+            'title' => $screen->title,
+            'width' => $screen->width,
+            'height' => Option::when($screen->height > 0, static fn (): int => $screen->height),
+        ]);
     }
 
     /**
@@ -363,20 +368,26 @@ final readonly class ArtifactReader
             $entries = [];
 
             foreach ($row['screens'] as $name) {
-                if (array_key_exists($name, $numbers)) {
-                    $number = $numbers[$name];
-                    $screen = $screens[$number - 1];
-
-                    $entries[] = new ScreenEntryData(
-                        $screen->title,
-                        $this->sizeOf($screen),
-                        $this->screenHref($artifact, $version->number, $number),
-                        $this->lineFor($screen),
-                    );
+                if (! array_key_exists($name, $numbers)) {
+                    continue;
                 }
+
+                $number = $numbers[$name];
+                $screen = $screens[$number - 1];
+
+                $entries[] = ScreenEntryData::from([
+                    'title' => $screen->title,
+                    'size' => $this->sizeOf($screen),
+                    'href' => $this->screenHref($artifact, $version->number, $number),
+                    'line' => $this->lineFor($screen),
+                ]);
             }
 
-            return new ScreenRowData($row['title'], $row['note'], $entries);
+            return ScreenRowData::from([
+                'title' => $row['title'],
+                'note' => $row['note'],
+                'screens' => $entries,
+            ]);
         }, $indexRows);
     }
 
@@ -410,5 +421,17 @@ final readonly class ArtifactReader
             $number,
             'view' => 'screens',
         ]);
+    }
+
+    /**
+     * Where the version is read.
+     */
+    private function hrefOfVersion(ArtifactVersion $version, Artifact $artifact): string
+    {
+        if ($version->number === $artifact->version) {
+            return $this->urls->route('artifacts.show', $artifact->id);
+        }
+
+        return $this->versionHref($artifact, $version->number);
     }
 }

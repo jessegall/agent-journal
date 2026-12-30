@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Still;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The pieces CSS is read in, as the standard names them.
  */
 enum CssType
 {
+    use ComparesSelf;
+
     case Whitespace;
     case Comment;
     case Ident;

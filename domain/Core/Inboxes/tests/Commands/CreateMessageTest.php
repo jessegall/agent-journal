@@ -46,6 +46,30 @@ final class CreateMessageTest extends EngineTestCase
         );
     }
 
+    public function test_only_an_agent_calls_its_words_important_with_the_tag(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->inboxWith($user, $agent);
+        $data = CreateMessageData::new("![[Important]]\nThe disk is full.");
+
+        $typed = $this->dispatch(new CreateMessageCommand($inbox->id, $data));
+
+        $written = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data)));
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $typed->id,
+            'body' => $data->body,
+            'is_important' => false,
+        ]);
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $written->id,
+            'body' => 'The disk is full.',
+            'is_important' => true,
+        ]);
+    }
+
     public function test_the_journal_writes_once_under_a_key_in_an_inbox_it_is_no_member_of(): void
     {
         $inbox = $this->inboxWith($this->actor());
@@ -59,7 +83,11 @@ final class CreateMessageTest extends EngineTestCase
 
         $this->assertSame($first, $again);
         $this->assertDatabaseCount('messages', 1);
-        $this->assertDatabaseHas('messages', ['id' => $first, 'actor_id' => JournalActor::ID]);
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $first,
+            'actor_id' => JournalActor::ID,
+        ]);
     }
 
     public function test_a_message_with_a_key_is_written_once_and_not_changed_afterwards(): void
@@ -105,13 +133,17 @@ final class CreateMessageTest extends EngineTestCase
 
         // All of it happens within one second, so what was saved first says nothing.
         $this->freezeSecond();
+
         $this->travel(100)->milliseconds();
+
         $copy = new MessageCopy(writtenAt: new Some(now()));
 
         $this->travel(500)->milliseconds();
+
         $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
 
         $this->travel(100)->milliseconds();
+
         $second = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'And when?'));
 
         $late = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
@@ -154,6 +186,7 @@ final class CreateMessageTest extends EngineTestCase
         $this->recordEvents();
 
         $data = CreateMessageData::new('Because');
+
         $reply = $this->asActor($writer, fn () => $this->dispatch(
             new CreateMessageCommand($inbox->id, $data, repliesToMessageId: new Some($question->id)),
         ));
@@ -173,6 +206,7 @@ final class CreateMessageTest extends EngineTestCase
     /**
      * The ids of the messages in the order they stand in the inbox.
      *
+     * @param  string  $inboxId
      * @return list<string>
      */
     private function orderIn(string $inboxId): array

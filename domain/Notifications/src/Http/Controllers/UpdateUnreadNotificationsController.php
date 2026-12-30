@@ -35,7 +35,7 @@ final readonly class UpdateUnreadNotificationsController
         $notificationIds = Notification::query()->unreadFor($mailbox)->textsOf('id');
 
         // One command names a bounded number of records, so many of them go in parts.
-        array_map($this->markAsRead(...), array_chunk($notificationIds, QueryLimit::MOST_RECORDS));
+        array_map($this->markAsRead(...), array_chunk($notificationIds, QueryLimit::RECORD_LIMIT));
 
         $count = count($notificationIds);
 

@@ -70,6 +70,7 @@ final class TasksRootStateTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $this->actor();
+
         [$parent, $child] = $this->assignedFamily();
         $task = $this->taskOf($child, 'Write the docs');
 
@@ -87,6 +88,7 @@ final class TasksRootStateTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $this->actor();
+
         [$parent, $child] = $this->assignedFamily();
         $task = $this->taskOf($child, 'Write the docs');
         $awaited = $this->taskOf($child, 'Fix the socket');
@@ -103,13 +105,18 @@ final class TasksRootStateTest extends EngineTestCase
     public function test_the_stop_of_the_turn_an_agent_was_woken_for_notes_that_it_heard(): void
     {
         $this->actor();
+
         $agent = $this->agentActor();
         $task = $this->taskOf($agent, 'Write the docs');
+
         $this->change($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+
         $news = new NotifyTaskChange($task->id, $agent->actorId(), $agent->actorId(), TaskNews::StillStarted);
 
         $this->callHook($agent, 'Stop', ToolType::Other);
+
         $before = Task::query()->findOrFail($task->id)->is_woken;
+
         $this->app->call([$news, 'handle']);
         $this->callHook($agent, 'Stop', ToolType::Other);
 
@@ -151,14 +158,14 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $change = UpdateTaskData::new(status: $status);
+        $data = UpdateTaskData::new(status: $status);
 
         for ($number = 1; $number <= $many; $number++) {
             $this->assertStringNotContainsString($words, $this->linesAfter($agent, ToolType::Shell));
 
             $task = $this->taskOf($agent, "Task {$number}");
 
-            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $change)));
+            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $data)));
         }
 
         $this->assertStringContainsString("{$many} {$words}", $this->linesAfter($agent, ToolType::Shell));
@@ -171,13 +178,13 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $change = UpdateTaskData::fromTaskStatus(TaskStatus::Started);
+        $data = UpdateTaskData::fromTaskStatus(TaskStatus::Started);
         $remindedAt = [];
 
         foreach (range(1, 10) as $number) {
             $task = $this->taskOf($agent, "Task {$number}");
 
-            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $change)));
+            $this->asActor($agent, fn () => $this->dispatch(new UpdateTaskCommand($task->id, $data)));
 
             if (str_contains($this->linesAfter($agent, ToolType::Shell), 'started tasks')) {
                 $remindedAt[] = $number;
@@ -187,6 +194,11 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertSame([5, 10], $remindedAt);
     }
 
+    /**
+     * @param  string  $taskId
+     * @param  UpdateTaskData  $change
+     * @return void
+     */
     private function change(string $taskId, UpdateTaskData $change): void
     {
         $this->dispatch(new UpdateTaskCommand($taskId, $change));
@@ -195,6 +207,7 @@ final class TasksRootStateTest extends EngineTestCase
     /**
      * The tasks the state of the agent keeps, the one in focus first.
      *
+     * @param  Actor  $agent
      * @return list<string>
      */
     private function startedIdsOf(Actor $agent): array

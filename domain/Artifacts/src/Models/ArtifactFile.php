@@ -41,6 +41,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> drawnWith()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -385,6 +386,17 @@ final class ArtifactFile extends RootModel
     protected function forVersion(Builder $query, string $versionId): void
     {
         $query->where('version_id', $versionId)->whereNotNull('name');
+    }
+
+    /**
+     * Limits the files to those a screen drawn with a design system takes.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function drawnWith(Builder $query): void
+    {
+        $query->whereIn('type', [ArtifactFileType::Tokens, ArtifactFileType::Bundle, ArtifactFileType::Font]);
     }
 
     /**

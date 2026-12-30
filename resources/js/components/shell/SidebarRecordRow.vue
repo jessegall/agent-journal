@@ -94,14 +94,9 @@ function toggle(): void {
     <template v-if="isFolding">
         <div :id="contentId" class="flex flex-none flex-col gap-px max-[760px]:gap-0">
             <template v-if="isShown">
-                <SidebarRecordRow
-                    v-for="child in row.rows"
-                    :key="child.url"
-                    :row="child"
-                    :place="place"
-                    :is-mini="isMini"
-                    :depth="depth + 1"
-                />
+                <template v-for="child in row.rows" :key="child.url">
+                    <SidebarRecordRow :row="child" :place="place" :is-mini="isMini" :depth="depth + 1" />
+                </template>
             </template>
         </div>
     </template>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
@@ -21,6 +22,7 @@ use Override;
  * Leaves a chat with another journal by its inbox, as that is what an agent has of it.
  */
 #[Name('journal_links_leave')]
+#[RequiresSkill('journal-links')]
 #[UseWords('journal-links.mcp.leave.done')]
 #[Description('journal-links.mcp.leave.description')]
 final class LeaveJournalTool extends CommandTool

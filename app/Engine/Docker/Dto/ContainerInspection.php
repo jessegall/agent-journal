@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Docker\Support\ContainerDescriptor;
@@ -40,6 +41,7 @@ final class ContainerInspection extends JournalDto
         #[MapInputName('Image')]
         public readonly Option $imageDigest = new None(),
         #[MapInputName('HostConfig')]
+        #[RawData('as the Docker API answers it')]
         public readonly array $hostConfig = [],
     ) {}
 

@@ -6,11 +6,11 @@ namespace Tests\PageSwitches;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
+use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
@@ -27,6 +27,7 @@ trait MakesScriptEvents
     /**
      * A script that gets another name and source, is approved, tested and compiled, and another that is deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function scriptEvents(PageEvent $event): Generator
@@ -69,6 +70,7 @@ trait MakesScriptEvents
     /**
      * A value the script keeps, which is set, changed and deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function scriptStoreValueEvents(PageEvent $event): Generator
@@ -94,6 +96,7 @@ trait MakesScriptEvents
     /**
      * Every value the script of the page keeps is deleted at once.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function scriptStoreClearEvents(PageEvent $event): Generator

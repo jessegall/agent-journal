@@ -1,5 +1,6 @@
 # A short-lived container that checks a snapshot mounted read only at /snapshots with Code Commandments, built from one
-# exact commit, in every language it reads. It has no network, and keeps only what it remembers of a project, in /cache.
+# exact commit, in every language it reads. It has no network, and keeps only what it remembers of a project, in /cache,
+# and what a plugin keeps in it, in /data.
 FROM golang:1.25-alpine AS build
 
 RUN apk add --no-cache git
@@ -7,9 +8,9 @@ RUN apk add --no-cache git
 WORKDIR /source
 RUN git init --quiet . \
     && git fetch --quiet --depth 1 https://github.com/jessegall/code-commandments.git \
-        0c9d93fcd63df5273e866306f92abb41ee380f41 \
+        9b6190ffe4d7c9619ef6f2950cd0730650b31c42 \
     && git checkout --quiet FETCH_HEAD \
-    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.28.2" -o /commandments ./cmd/commandments
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.31.0" -o /commandments ./cmd/commandments
 
 # Debian, as the reader of C# needs the C library of Debian.
 FROM php:8.5-cli
@@ -27,12 +28,12 @@ RUN apt-get update \
 RUN set -eu; \
     machine=$(dpkg --print-architecture); \
     case $machine in \
-        amd64) sum=a3db938714dbc12b2034346f999e830d620d0952cc737c30262533d03e0c4af1 ;; \
-        arm64) sum=4092ef38928d5d466464d44052169086afdc45a0d64f17e84c2a13ab8aea6a28 ;; \
+        amd64) sum=f7ae08a80cfe0e876240d8db34f3bce34c9d2b6b862719a2ca015d4603de82a0 ;; \
+        arm64) sum=0fb4042a34912284fa65fca85277c107abf7c07d16bfc5a8dc936457c9e58e0c ;; \
         *) echo "There is no reader of C# for $machine." >&2; exit 1 ;; \
     esac; \
     curl --fail --silent --show-error --location --output /usr/local/bin/roslyn-bridge \
-        "https://github.com/jessegall/code-commandments/releases/download/v8.28.2/roslyn-bridge-linux-$machine"; \
+        "https://github.com/jessegall/code-commandments/releases/download/v8.31.0/roslyn-bridge-linux-$machine"; \
     echo "$sum  /usr/local/bin/roslyn-bridge" | sha256sum --check --quiet; \
     chmod 0755 /usr/local/bin/roslyn-bridge
 
@@ -41,9 +42,11 @@ COPY --from=build /usr/local/go/src /usr/local/go/src
 COPY --from=build /commandments /usr/local/bin/commandments
 COPY check.sh tool.sh unpack.php /opt/checker/
 COPY lib /opt/checker/lib
-RUN chmod 0755 /opt/checker/check.sh /opt/checker/tool.sh && install -d -o 10001 -g 10001 /cache
+RUN chmod 0755 /opt/checker/check.sh /opt/checker/tool.sh && install -d -o 10001 -g 10001 /cache /data
 
-ENV COMMANDMENTS_MYPY_PYTHON=/opt/mypy/bin/python \
+# What it remembers of a project is dropped only after 30 days without a scan that used it.
+ENV COMMANDMENTS_CACHE_HOURS=720 \
+    COMMANDMENTS_MYPY_PYTHON=/opt/mypy/bin/python \
     COMMANDMENTS_ROSLYN=/usr/local/bin/roslyn-bridge \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
     GOROOT=/usr/local/go

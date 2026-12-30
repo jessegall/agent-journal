@@ -27,8 +27,8 @@ final class ActionApprovalGrantTest extends EngineTestCase
     use OffersActions;
     use SeedsServices;
 
-    #[TestWith([true], 'of the user the agent works for')]
     #[TestWith([false], 'of another user')]
+    #[TestWith([true], 'of the user the agent works for')]
     public function test_the_tool_that_changes_a_profile_gives_it_no_action(bool $isOfAgentUser): void
     {
         $this->fakeSecrets();
@@ -50,8 +50,8 @@ final class ActionApprovalGrantTest extends EngineTestCase
         $this->assertSame($chosen, Profile::query()->findOrFail($profileId)->access->grants);
     }
 
-    #[TestWith([true], 'of the user the agent works for')]
     #[TestWith([false], 'of another user')]
+    #[TestWith([true], 'of the user the agent works for')]
     public function test_the_tool_that_makes_a_profile_gives_it_no_action(bool $isOfAgentUser): void
     {
         $this->fakeSecrets();
@@ -147,11 +147,15 @@ final class ActionApprovalGrantTest extends EngineTestCase
                 return $prepared === $actionsOffered && $reads === $readsOffered;
             })
             ->etc());
+
         $services = [];
+
         $showAndCount = function () use ($show, &$services): void {
             $services = $this->queriesOn('described_services', $show);
         };
+
         $queries = $this->queriesOn('integration_accounts', $showAndCount);
+
         $accounts = array_filter(
             $queries,
             static fn (string $sql): bool => str_starts_with(

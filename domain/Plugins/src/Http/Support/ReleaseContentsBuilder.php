@@ -114,6 +114,11 @@ final readonly class ReleaseContentsBuilder
                 'line' => __('plugins.rights.dashboard_line'),
                 'icon' => Icon::Records,
             ]),
+            'profiles.publish' => PluginRightData::from([
+                'label' => __('plugins.rights.profiles'),
+                'line' => __('plugins.rights.profiles_line'),
+                'icon' => Icon::Agents,
+            ]),
             default => PluginRightData::from([
                 'label' => $permission,
                 'icon' => Icon::Lock,

@@ -104,9 +104,9 @@ final readonly class JournalToolWords
             'holder' => self::oneOf(implode(' ', array_slice($parts, 0, -2))),
         ];
 
-        return match ($parts[count($parts) - 2]) {
-            'add' => new Some(__('chat.tool_action.added_to', $names)),
-            'remove' => new Some(__('chat.tool_action.removed_from', $names)),
+        return match (JournalToolAction::tryFrom($parts[count($parts) - 2])) {
+            JournalToolAction::Add => new Some(__('chat.tool_action.added_to', $names)),
+            JournalToolAction::Remove => new Some(__('chat.tool_action.removed_from', $names)),
             default => new None(),
         };
     }

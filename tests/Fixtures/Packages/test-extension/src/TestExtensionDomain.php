@@ -47,6 +47,7 @@ use Domain\TestExtension\Http\Pages\NotesAgentPage;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Http\Pages\NotesRoleNewPage;
 use Domain\TestExtension\Http\Pages\NotesRoleShowPage;
+use Domain\TestExtension\Http\Pages\NotesWaitingPage;
 use Domain\TestExtension\Http\Pages\Setup\NotesReadingSetupPage;
 use Domain\TestExtension\Http\Pages\Setup\NotesWritingSetupPage;
 use Domain\TestExtension\Listeners\CreateNoteOfPlan;
@@ -57,6 +58,7 @@ use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
 use Domain\TestExtension\Messages\NotesMessageGuard;
 use Domain\TestExtension\Models\Note;
 use Domain\TestExtension\Setup\NotesSetup;
+use Domain\TestExtension\States\AnswerNoteState;
 use Domain\TestExtension\States\NotesRootState;
 use Domain\TestExtension\Support\NotesSwitchOffNotice;
 use Domain\TestExtension\Support\WaitingNoteSource;
@@ -84,10 +86,11 @@ use Override;
         StopNotesAgentCommand::class,
     ],
     tools: [StartNotesReaderTool::class, AddNoteTool::class, ReadAgentTool::class],
-    states: [NotesRootState::class],
+    states: [NotesRootState::class, AnswerNoteState::class],
     pages: [
         NotesIndexPage::class,
         NotesAgentPage::class,
+        NotesWaitingPage::class,
         NotesRoleNewPage::class,
         NotesRoleShowPage::class,
         NotesWritingSetupPage::class,
@@ -213,6 +216,6 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return ['notes' => static fn (): array => Note::query()->latest('id')->pluck('title')->all()];
+        return ['notes' => static fn (): array => Note::query()->latest('id')->limit(50)->pluck('title')->all()];
     }
 }

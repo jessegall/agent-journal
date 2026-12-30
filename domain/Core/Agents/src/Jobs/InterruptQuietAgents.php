@@ -40,7 +40,7 @@ final class InterruptQuietAgents implements BusMessage, ShouldQueue
     {
         $since = now()->subMinutes(self::QUIET_MINUTES);
 
-        $filters = DriverRunFilters::observedQuietSince($since)->limit(QueryLimit::MOST_RECORDS);
+        $filters = DriverRunFilters::observedQuietSince($since)->limit(QueryLimit::RECORD_LIMIT);
 
         foreach ($runs->findMany($filters) as $run) {
             rescue(static function () use ($commands, $run): void {

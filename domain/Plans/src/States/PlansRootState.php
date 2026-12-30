@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\States;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStatusReported;
-use Domain\Plans\Jobs\HandPlanNotice;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
@@ -61,7 +62,7 @@ final class PlansRootState extends ActorState
      * Keeps a plan of the agent that was started, and delivers a notice if the reported status is still current.
      *
      * @param  PlanStatusReported  $event
-     * @return Generator<mixed, HandPlanNotice>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('ownerId')]
     public function onPlanStatusReported(PlanStatusReported $event): Generator
@@ -84,7 +85,7 @@ final class PlansRootState extends ActorState
         foreach ($plans as $plan) {
             $line = __($prompt, ['number' => $plan->number]);
 
-            yield new HandPlanNotice($this->actorId, $plan->id, $line);
+            yield WakeLine::about(RecordReference::to(Plan::class, $plan->id), $line);
         }
     }
 

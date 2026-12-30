@@ -14,7 +14,7 @@ final readonly class DeleteNoteHandler extends CommandHandler
     /**
      * Deletes the note.
      */
-    public function handle(DeleteNoteCommand $command, Note $note): void
+    public function handle(Note $note): void
     {
         $note->delete();
     }

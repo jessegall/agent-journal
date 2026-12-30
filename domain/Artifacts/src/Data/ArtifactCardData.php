@@ -59,15 +59,13 @@ final class ArtifactCardData extends RecordCardData
             'tone' => StateTone::Quiet,
         ]);
 
-        $body = $artifact->version === 0 ? new Optional() : PageComponentData::ofPage(self::class, self::BODY);
-
         $card = new self(
             __('artifacts.card.label'),
             $artifact->title,
             $badge,
             route('artifacts.show', $artifact->id),
             $artifact->id,
-            $body,
+            self::bodyOf($artifact),
         );
 
         if ($artifact->version === 0) {
@@ -77,5 +75,17 @@ final class ArtifactCardData extends RecordCardData
         $version = __('artifacts.card.version', ['version' => $artifact->version]);
 
         return $card->withValue(RecordCardValueData::text($version));
+    }
+
+    /**
+     * The body of the card, left out before the first version.
+     */
+    private static function bodyOf(Artifact $artifact): Optional|PageComponentData
+    {
+        if ($artifact->version === 0) {
+            return new Optional();
+        }
+
+        return PageComponentData::ofPage(self::class, self::BODY);
     }
 }

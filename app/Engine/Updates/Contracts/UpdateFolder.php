@@ -9,6 +9,7 @@ use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates;
 use App\Engine\Updates\Dto\ContainerOrigin;
 use App\Engine\Updates\Dto\ContainerUsage;
+use App\Engine\Updates\Dto\ExtensionRun;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\StoppedService;
@@ -198,4 +199,18 @@ interface UpdateFolder
      * Whether the updater kept what an update printed, which it does from the first update on.
      */
     public function hasLastLog(): bool;
+
+    /**
+     * The commit the updater says is installed; none while it says none.
+     *
+     * @return Option<string>
+     */
+    public function installedByStatus(): Option;
+
+    /**
+     * How the install or removal of an extension goes, as the updater last wrote; none when it wrote of none.
+     *
+     * @return Option<ExtensionRun>
+     */
+    public function extensionRun(): Option;
 }

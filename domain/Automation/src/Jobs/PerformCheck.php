@@ -90,7 +90,7 @@ final class PerformCheck implements Job, ShouldQueue
                 return;
             }
 
-            $result = CheckResultData::fromCheckStatus(CheckStatus::Waiting);
+            $result = CheckResultData::waiting();
 
             if ($this->isWanted($automation)) {
                 if ($access->allows($automation)) {
@@ -151,9 +151,7 @@ final class PerformCheck implements Job, ShouldQueue
      */
     private function openerOf(Automation $automation, ActionRegistry $actions): Option
     {
-        return $actions->available($automation->action->key)->flatMap(
-            static fn (object $action): Option => $action instanceof OpensOnPass ? new Some($action) : new None(),
-        );
+        return $actions->available($automation->action->key)->flatMap(self::asOpener(...));
     }
 
     /**
@@ -212,7 +210,22 @@ final class PerformCheck implements Job, ShouldQueue
 
             return $runners->run($actor, $check);
         } catch (AuthorizationException) {
-            return CheckResultData::fromCheckStatus(CheckStatus::Waiting);
+            return CheckResultData::waiting();
         }
+    }
+
+    /**
+     * The action when it opens on a pass.
+     *
+     * @param  object  $action
+     * @return Option<OpensOnPass>
+     */
+    private static function asOpener(object $action): Option
+    {
+        if (! $action instanceof OpensOnPass) {
+            return new None();
+        }
+
+        return new Some($action);
     }
 }

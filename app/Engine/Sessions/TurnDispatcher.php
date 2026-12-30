@@ -180,7 +180,9 @@ final class TurnDispatcher
         }
     }
 
-    /** Whether any current worker still has a turn. */
+    /**
+     * Whether any current worker still has a turn.
+     */
     public function hasRunningWorkers(): bool
     {
         return array_any($this->workers, self::isRunning(...));

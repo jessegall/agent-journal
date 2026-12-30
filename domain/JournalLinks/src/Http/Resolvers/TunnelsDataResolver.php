@@ -53,7 +53,7 @@ final readonly class TunnelsDataResolver implements PageResolver
     #[Override]
     public function resolve(): TunnelsData
     {
-        $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
+        $tunnels = JournalTunnel::byProvider();
         $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
 
         $used = $chosen->filter(static fn (JournalTunnel $tunnel): bool => (
@@ -69,7 +69,7 @@ final readonly class TunnelsDataResolver implements PageResolver
         if ($this->own->isPublic()) {
             return TunnelsData::from([
                 'address' => $this->ownAddress($status, $isTunnelOn),
-                'services' => $isTunnelOn ? $this->servicesOf($tunnels, $chats, $chosen) : [],
+                'services' => $this->servicesWhenOn($isTunnelOn, $tunnels, $chats, $chosen),
                 'uses' => $this->uses->usesOf($chats, $status),
             ]);
         }
@@ -82,7 +82,7 @@ final readonly class TunnelsDataResolver implements PageResolver
             'services' => $services,
             'uses' => $this->uses->usesOf($chats, $status),
             'offers' => $services === [] ? $this->offers() : [],
-            'disabled' => $services === [] ? [] : $this->disabled($tunnels),
+            'disabled' => $this->disabledOf($services, $tunnels),
         ]);
     }
 
@@ -286,5 +286,39 @@ final readonly class TunnelsDataResolver implements PageResolver
         );
 
         return array_values($on);
+    }
+
+    /**
+     * The services, when the tunnel is on.
+     *
+     * @param  bool  $isTunnelOn
+     * @param  Collection<array-key, mixed>  $tunnels
+     * @param  AddressUsage  $chats
+     * @param  Option<mixed>  $chosen
+     * @return list<TunnelServiceData>
+     */
+    private function servicesWhenOn(bool $isTunnelOn, Collection $tunnels, AddressUsage $chats, Option $chosen = new None()): array
+    {
+        if (! $isTunnelOn) {
+            return [];
+        }
+
+        return $this->servicesOf($tunnels, $chats, $chosen);
+    }
+
+    /**
+     * What is switched off, when there are services.
+     *
+     * @param  list<mixed>  $services
+     * @param  Collection<array-key, mixed>  $tunnels
+     * @return list<PageActionData>
+     */
+    private function disabledOf(array $services, Collection $tunnels): array
+    {
+        if ($services === []) {
+            return [];
+        }
+
+        return $this->disabled($tunnels);
     }
 }

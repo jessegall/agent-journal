@@ -16,11 +16,11 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Updates\Contracts\GithubKeySource;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Integrations\Http\Support\BuiltInServicePlace;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\ProfileActionLimit;
@@ -53,6 +53,7 @@ use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepProjectGithubAccount\KeepProjectGithubAccountCommand;
+use Domain\Integrations\Commands\KeepProviderIcon\KeepProviderIconCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepServiceIcon\KeepServiceIconCommand;
 use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
@@ -61,6 +62,7 @@ use Domain\Integrations\Commands\NoteImportCommit\NoteImportCommitCommand;
 use Domain\Integrations\Commands\NoteKeyEnd\NoteKeyEndCommand;
 use Domain\Integrations\Commands\NoteProviderRead\NoteProviderReadCommand;
 use Domain\Integrations\Commands\PassImportCheck\PassImportCheckCommand;
+use Domain\Integrations\Commands\RefreshServiceIcons\RefreshServiceIconsCommand;
 use Domain\Integrations\Commands\RefuseImportCheck\RefuseImportCheckCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
@@ -91,6 +93,7 @@ use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\ChatPageAddress;
+use Domain\Integrations\Http\Data\ProviderIconPropsData;
 use Domain\Integrations\Http\ImportLinesReaderExtension;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
@@ -114,6 +117,8 @@ use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Http\ProjectRepositorySource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
+use Domain\Integrations\Http\Support\BuiltInProviderSites;
+use Domain\Integrations\Http\Support\BuiltInServicePlace;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Jobs\FinishLostIntegrationChange;
@@ -184,6 +189,8 @@ use Override;
         ForgetRepositoryRefusalCommand::class,
         KeepRepositoryRefusalCommand::class,
         KeepServiceIconCommand::class,
+        KeepProviderIconCommand::class,
+        RefreshServiceIconsCommand::class,
         AddChatRepositoryCommand::class,
         AskForChatRepositoryCommand::class,
         DeleteRepositoryGrantCommand::class,
@@ -273,6 +280,7 @@ use Override;
     ],
     extensions: [
         BuiltInServicePlace::class,
+        BuiltInProviderSites::class,
         WaitingRepositorySource::class,
         WaitingChangeSource::class,
         WaitingProposalSource::class,
@@ -318,7 +326,7 @@ use Override;
         RepositoryRefusal::class,
     ],
 )]
-final readonly class IntegrationsDomain implements Domain, GithubKeySource
+final readonly class IntegrationsDomain implements Domain, GithubKeySource, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -442,8 +450,15 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 Icon::Connections,
                 section: NavigationSection::Projects,
                 position: 30,
+                words: [__('integrations.navigation.words')],
             ),
         );
+    }
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return [ProviderIconPropsData::class];
     }
 
     #[Override]

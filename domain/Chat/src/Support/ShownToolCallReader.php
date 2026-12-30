@@ -44,7 +44,7 @@ final readonly class ShownToolCallReader
             array_push($references, ...$records->getOrElse([]));
         }
 
-        $hidden = $references === [] ? [] : $this->records->hiddenFrom($viewer, $references);
+        $hidden = $this->hiddenRecords($references, $viewer);
         $hiddenTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $hidden);
         $shown = [];
 
@@ -147,5 +147,21 @@ final readonly class ShownToolCallReader
         }
 
         return true;
+    }
+
+    /**
+     * The records the viewer may not see.
+     *
+     * @param  list<RecordReference>  $references
+     * @param  Actor  $viewer
+     * @return list<RecordReference>
+     */
+    private function hiddenRecords(array $references, Actor $viewer): array
+    {
+        if ($references === []) {
+            return [];
+        }
+
+        return $this->records->hiddenFrom($viewer, $references);
     }
 }

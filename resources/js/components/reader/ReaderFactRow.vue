@@ -38,6 +38,8 @@ const place = useDetailsPlace();
 
 // ----------[ Computed ]----------
 
+const outline = computed(() => props.reader.outline);
+
 const fields = computed(() => shownFieldsOf(props.reader));
 const hasManyFields = computed(() => fields.value.length > FEW_FIELDS);
 
@@ -78,7 +80,7 @@ function iconOf(index: number): IconName | undefined {
     <template v-if="hasButtons">
         <div
             class="flex flex-wrap gap-1.5 border-b border-line bg-bg px-6"
-            :class="[SHOWN_ON_TOP[place], reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5']"
+            :class="[SHOWN_ON_TOP[place], outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5']"
             data-reader-fact-row
         >
             <template v-for="pill in reader.pills" :key="pill.title">
@@ -87,9 +89,9 @@ function iconOf(index: number): IconName | undefined {
             <template v-for="setting in reader.settings" :key="setting.title">
                 <SettingMenu :setting="setting" />
             </template>
-            <template v-if="reader.outline">
+            <template v-if="outline">
                 <Menu
-                    :label="reader.outline.title"
+                    :label="outline.title"
                     align="left"
                     :keeps-mounted="false"
                     look="bordered"
@@ -98,10 +100,10 @@ function iconOf(index: number): IconName | undefined {
                 >
                     <template #trigger>
                         <Icon name="lines" :size="13" class="text-text-3" />
-                        {{ reader.outline.title }}
+                        {{ outline.title }}
                         <Icon name="caret" :size="12" class="text-text-3" />
                     </template>
-                    <template v-for="entry in reader.outline.entries" :key="entry.anchor">
+                    <template v-for="entry in outline.entries" :key="entry.anchor">
                         <MenuItem
                             :active="entry.anchor === current"
                             :aria-current="entry.anchor === current ? 'location' : undefined"

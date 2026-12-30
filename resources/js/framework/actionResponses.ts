@@ -2,10 +2,11 @@ import { usePage } from "@inertiajs/vue3";
 import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { toRaw } from "vue";
-import { ACTION_HEADER, requestsChanges, CHANGES, newActionId } from "@shared/actionChanges";
+import { ACTION_HEADER, requestsChanges, CHANGES } from "@shared/actionChanges";
+import { newBrowserKey } from "@shared/browserKey";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import type { ChildPageData } from "@generated/types/core";
-import { keepShown, type PageRecipient, SHOWN_PAGE_HEADER } from "./childPage";
+import { keepShown, type ChildPageMiddleware, SHOWN_PAGE_HEADER } from "./childPage";
 import { shownAddress } from "./routerMiddleware";
 import type { NextVisit, RouterCall, RouterMiddleware } from "./routerMiddleware";
 
@@ -34,7 +35,7 @@ export class ActionResponseMiddleware implements RouterMiddleware {
     constructor(
         private readonly isLive: () => boolean,
         private readonly follower: ActionFollower,
-        private readonly recipient: PageRecipient,
+        private readonly recipient: Pick<ChildPageMiddleware, "takePage">,
     ) {}
 
     visit(call: RouterCall, next: NextVisit): void {
@@ -43,7 +44,7 @@ export class ActionResponseMiddleware implements RouterMiddleware {
 
         if (!this.isLive() || selection.method === "get") return next(call);
 
-        const id = newActionId();
+        const id = newBrowserKey();
         const shown = shownAddress();
         const isLimited = requestsChanges(selection);
         let response = NOTHING;
@@ -70,7 +71,11 @@ export class ActionResponseMiddleware implements RouterMiddleware {
 
         this.follower.begin(id);
 
-        next({ href, options: { ...options, ...follow, ...(isLimited ? { only: [CHANGES] } : {}), headers } });
+        const followed = { ...options, ...follow, headers };
+
+        if (isLimited) followed.only = [CHANGES];
+
+        next({ href, options: followed });
     }
 
     /**

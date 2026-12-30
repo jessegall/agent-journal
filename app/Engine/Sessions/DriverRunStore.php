@@ -65,7 +65,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore
     #[Override]
     public function toolCallOf(DriverRunFilters $runs, array $types, string $requestId): Option
     {
-        return $runs->applyTo(DriverRun::query()->withHookCall($requestId))->option()
+        $found = $runs->applyTo(DriverRun::query()->withHookCall($requestId))->option();
+
+        return $found
             ->flatMap(static fn (DriverRun $run): Option => $run->toolCallOfRequest($types, $requestId));
     }
 
@@ -251,7 +253,11 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore
     private static function toolCallsAmong(Collection $runs, array $types, int $limit): array
     {
         $newest = Option::fromValue($runs->first());
-        $calls = $newest->map(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, $limit))->getOrElse([]);
+
+        $calls = $newest->map(
+            static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, $limit),
+        )->getOrElse([]);
+
         $earlier = $runs->skip(1);
 
         if ($earlier->isEmpty() || count($calls) >= $limit) {

@@ -25,11 +25,13 @@ final readonly class WaitingRecordFilters
      * @param  Actor  $viewer
      * @param  int  $most
      * @param  Option<list<class-string<RootModel>>>  $models  none for the records of every model
+     * @param  Option<list<string>>  $askerActorIds  none for the records of every asker
      */
     private function __construct(
         public Actor $viewer,
         public int $most = self::LIMIT,
         private Option $models = new None(),
+        public Option $askerActorIds = new None(),
     ) {}
 
     /**
@@ -52,6 +54,14 @@ final readonly class WaitingRecordFilters
     }
 
     /**
+     * Keeps only the records these actors asked; without any actor none are kept.
+     */
+    public function askedBy(string ...$actorIds): self
+    {
+        return clone ($this, ['askerActorIds' => new Some(array_values($actorIds))]);
+    }
+
+    /**
      * Reads at most this many records.
      */
     public function limit(int $most): self
@@ -61,6 +71,14 @@ final readonly class WaitingRecordFilters
         }
 
         return clone ($this, ['most' => $most]);
+    }
+
+    /**
+     * Whether no record can fit, as the records asked by an empty list of actors are read.
+     */
+    public function fitsNothing(): bool
+    {
+        return $this->askerActorIds->map(static fn (array $actorIds): bool => $actorIds === [])->getOrElse(false);
     }
 
     /**

@@ -23,7 +23,7 @@ final class CommentNotice extends JournalDto implements AgentNotice
     /**
      * The most characters of the comment and of the words it is about.
      */
-    private const int SHOWN_LENGTH = 200;
+    private const int SHOWN_CHARACTER_LIMIT = 200;
 
     private function __construct(
         #[Ulid]
@@ -120,6 +120,6 @@ final class CommentNotice extends JournalDto implements AgentNotice
      */
     private static function shortened(string $text): string
     {
-        return Str::limit(Str::squish($text), self::SHOWN_LENGTH);
+        return Str::limit(Str::squish($text), self::SHOWN_CHARACTER_LIMIT);
     }
 }

@@ -7,7 +7,12 @@ import type { StartedAgentActivityData, TalkMessageData } from "@generated/types
 
 // ----------[ Setup ]----------
 
-defineProps<{ title: string; agentActivity: StartedAgentActivityData[]; agentTalk: TalkMessageData[] }>();
+defineProps<{
+    title: string;
+    agentActivity: StartedAgentActivityData[];
+    agentTalk: TalkMessageData[];
+    agentWaiting: string[];
+}>();
 
 defineOptions({ inheritAttrs: false });
 </script>
@@ -16,6 +21,9 @@ defineOptions({ inheritAttrs: false });
     <div class="flex h-full min-h-0 flex-col">
         <PageHeader :title="title" />
         <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
+            <ul>
+                <li v-for="(asked, place) in agentWaiting" :key="place">{{ asked }}</li>
+            </ul>
             <StartedAgentActivity :activity="agentActivity" />
             <AgentTalk :messages="agentTalk" :lit-id="null" />
         </div>

@@ -55,14 +55,34 @@ final readonly class CheckImage
     }
 
     /**
-     * The command with the folder of the project filled in.
+     * The command with the folder of the project and the other places filled in.
      *
      * @param  string  $projectFolder
+     * @param  array<string, string>  $places  what stands for each further placeholder
      * @return non-empty-list<string>
      */
-    public function commandFor(string $projectFolder): array
+    public function commandFor(string $projectFolder, array $places = []): array
     {
-        return str_replace(PluginToolDescription::PROJECT, $projectFolder, $this->command);
+        $filled = [
+            PluginToolDescription::PROJECT => $projectFolder,
+            ...$places,
+        ];
+
+        $words = array_values(array_filter(
+            array_slice($this->command, 1),
+            static fn (string $word): bool => isset($filled[PluginToolDescription::CHANGES])
+                || ! str_contains($word, PluginToolDescription::CHANGES),
+        ));
+
+        return array_map(static fn (string $word): string => strtr($word, $filled), [$this->command[0], ...$words]);
+    }
+
+    /**
+     * Whether its command names the placeholder.
+     */
+    public function takes(string $placeholder): bool
+    {
+        return str_contains(implode(' ', $this->command), $placeholder);
     }
 
     /**

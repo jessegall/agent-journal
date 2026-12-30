@@ -47,7 +47,10 @@ final readonly class ToolCardReader
         );
 
         // The database gives the keys of a state back in an order of its own.
-        $values = array_map(static fn (ActorFrame $frame): array => [$frame->type, self::inKeyOrder($frame->data)], $ruling);
+        $values = array_map(
+            static fn (ActorFrame $frame): array => [$frame->type, self::inKeyOrder($frame->data)],
+            $ruling,
+        );
 
         return sha1(serialize([$caller->runId, $caller->isInTerminal, array_values($values)]));
     }
@@ -64,7 +67,7 @@ final readonly class ToolCardReader
             ksort($values);
         }
 
-        return array_map(static fn (mixed $value): mixed => is_array($value) ? self::inKeyOrder($value) : $value, $values);
+        return array_map(self::orderedValue(...), $values);
     }
 
     /**
@@ -85,5 +88,17 @@ final readonly class ToolCardReader
         $stack = $states->getOrCall(fn (): array => $this->frames->statesOf($actor));
 
         return $this->walk->goOn(fn (): ToolCardData => $this->builder->cardOf($stack, $caller));
+    }
+
+    /**
+     * The value with its keys in order when it is a list of values.
+     */
+    private static function orderedValue(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        return self::inKeyOrder($value);
     }
 }

@@ -49,7 +49,7 @@ final class AgentAccountChoiceData extends JournalData
         $mark = $provider->mark();
         $models = array_values(AgentChoiceData::collect($provider->models()->all()));
         $efforts = array_values(AgentChoiceData::collect($provider->models()->efforts()));
-        $defaultEffort = $provider->models()->defaultEffort()->key();
+        $defaultEffort = $provider->models()->defaultEffortKey();
 
         return new self(
             $account->id,

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs one delivery of an event or job; a display-only one that fails is logged by its class and the failure's class,
@@ -40,6 +40,7 @@ final readonly class DisplayDelivery implements Contracts\DisplayDelivery
             $this->log->warning('Display delivery failed', [
                 'class' => $class,
                 'failure' => $failure::class,
+                'place' => $failure->getFile().':'.$failure->getLine(),
                 RecordSystemLogEntryData::COULD_NOT_WORK => true,
             ]);
         }

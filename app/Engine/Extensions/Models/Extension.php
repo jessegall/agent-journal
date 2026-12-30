@@ -17,6 +17,7 @@ use App\Engine\Extensions\Events\ExtensionRemovalRequested;
 use App\Engine\Extensions\Events\ExtensionVersionAdded;
 use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
 use App\Engine\Extensions\ExtensionRemovalCheck;
+use App\Engine\Extensions\ExtensionTableName;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionRelationApi;
 use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Options\ClearableOption;
@@ -185,13 +186,7 @@ final class Extension extends RootModel
      */
     public function handOverRemoval(CarbonImmutable $now, JournalOwners $owners): HandedOverRemoval
     {
-        if (! in_array($this->removal_approved_by_actor_id, $owners->ids(), true)) {
-            throw ExtensionYesRefused::noOpenYes();
-        }
-
-        if (! $this->hasOpenRemovalYes($now)) {
-            throw ExtensionYesRefused::noOpenYes();
-        }
+        $this->assertOwnersRemovalYes($now, $owners);
 
         $this->removal_used_at = Carbon::instance($now);
 
@@ -269,6 +264,19 @@ final class Extension extends RootModel
     }
 
     /**
+     * The tables of its installed version that stand in its own name.
+     *
+     * @return list<string>
+     */
+    public function plainTableNames(): array
+    {
+        $facts = $this->installedFacts();
+        $tables = $facts->map(static fn (ExtensionFacts $found): array => $found->tables)->getOrElse([]);
+
+        return array_values(array_filter($tables, ExtensionTableName::isPlainNameOf(?, $this->key)));
+    }
+
+    /**
      * Whether its data stayed behind when it was uninstalled: it is noted as kept, or tables still stand in its name.
      */
     public function hasKeptData(): bool
@@ -326,6 +334,20 @@ final class Extension extends RootModel
         $approved = $this->removal_approved_at;
 
         return $approved !== null && $approved->gt($now->subHour()) && $this->removal_used_at === null;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a removal without a yes of an owner that still holds.
+     */
+    private function assertOwnersRemovalYes(CarbonImmutable $now, JournalOwners $owners): void
+    {
+        $isOwnersYes = in_array($this->removal_approved_by_actor_id, $owners->ids(), true);
+
+        if (! $isOwnersYes || ! $this->hasOpenRemovalYes($now)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
     }
 
     // ----------[ Internals ]----------

@@ -12,9 +12,9 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the skills the journal and its domains ship: resources/skills/<key>/SKILL.md, with the name, the description
@@ -57,9 +57,7 @@ final readonly class ShippedSkillReader
      */
     public function of(Skill $skill): Option
     {
-        $isIts = static fn (ShippedSkillData $shipped): bool => $shipped->key === $skill->shipped_key;
-
-        return Option::fromValue(array_find($this->all(), $isIts));
+        return Option::fromValue(array_find($this->all(), self::isShippedAs(?, $skill)));
     }
 
     /**
@@ -97,5 +95,13 @@ final readonly class ShippedSkillReader
             SkillFileSource::bodyIn($text),
             $facts['required'],
         ));
+    }
+
+    /**
+     * Whether the shipped skill is the one the skill was made from.
+     */
+    private static function isShippedAs(ShippedSkillData $shipped, Skill $skill): bool
+    {
+        return $shipped->key === $skill->shipped_key;
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Jobs;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AssignmentReader;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,7 +50,7 @@ final readonly class ResumeAgents implements Job, ShouldQueue
                     continue;
                 }
 
-                $runner->deliverText($chat->agent_actor_id, $chat->inbox_id, $text);
+                $runner->deliverText(TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text));
             }
         }
     }
@@ -66,6 +67,6 @@ final readonly class ResumeAgents implements Job, ShouldQueue
             ->offlineAfter(now()->subMinutes(self::MOST_MINUTES))
             ->with('driverRun')
             ->inPartsById()
-            ->filter(static fn (TerminalChat $chat): bool => $chat->driverRun->turn()->isUnfinished());
+            ->filter(static fn (TerminalChat $chat): bool => $chat->driverRun->hasUnfinishedTurn());
     }
 }

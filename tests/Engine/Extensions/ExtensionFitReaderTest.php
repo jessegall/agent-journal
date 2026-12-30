@@ -121,6 +121,7 @@ final class ExtensionFitReaderTest extends EngineTestCase
             ]),
             LibraryPackage::files(needs: ['Loans' => ['Shelves']]),
         );
+
         $files['composer.json'] = (string) json_encode([
             'name' => 'acme/library',
             'require' => ['php' => '^8.6'],
@@ -158,7 +159,10 @@ final class ExtensionFitReaderTest extends EngineTestCase
                 'domain/Loans',
             ],
             'domains that need each other' => [
-                LibraryPackage::files(needs: ['Loans' => ['Shelves'], 'Shelves' => ['Loans']]),
+                LibraryPackage::files(needs: [
+                    'Loans' => ['Shelves'],
+                    'Shelves' => ['Loans'],
+                ]),
                 ExtensionRefusalType::CircularDomains,
                 'ShelvesDomain, LoansDomain',
             ],
@@ -172,6 +176,8 @@ final class ExtensionFitReaderTest extends EngineTestCase
 
     /**
      * @param  array<string, string>  $files
+     * @param  ExtensionRefusalType  $type
+     * @param  string  $about
      */
     #[DataProvider('brokenLayouts')]
     public function test_a_broken_layout_of_several_domains_refuses(

@@ -102,12 +102,7 @@ function flipPermission(isOn: boolean): void {
         <template v-if="access.addresses.length === 0 && requests.length === 0">
             <p class="text-small text-text-3">{{ word("profile_addresses.none") }}</p>
         </template>
-        <AddEntry
-            :label="word('profile_addresses.add')"
-            :fields="FIELDS"
-            :spread="spread"
-            @add="add"
-        />
+        <AddEntry :label="word('profile_addresses.add')" :fields="FIELDS" :spread="spread" @add="add" />
         <ProfileError :text="error" />
         <SettingLine :label="word('profile_addresses.can_open')" class="-mx-2">
             <Toggle

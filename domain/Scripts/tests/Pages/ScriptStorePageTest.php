@@ -142,15 +142,20 @@ final class ScriptStorePageTest extends EngineTestCase
         $this->assertContains($everyScript, $this->storeEventsOf($sharing));
         $this->assertNotContains($everyScript, $this->storeEventsOf($plain));
 
-        $itself = DataResolver::broadcastNamesAt([ScriptEvent::class], [RecordReference::to(Script::class, $plain->id)]);
+        $itself = DataResolver::broadcastNamesAt([ScriptEvent::class], [
+            RecordReference::to(Script::class, $plain->id),
+        ]);
+
         $ownValue = DataResolver::broadcastNameAt(
             ScriptStoreValueEvent::class,
             RecordReference::to(Script::class, $plain->id),
         );
+
         $otherValue = DataResolver::broadcastNameAt(
             ScriptStoreValueEvent::class,
             RecordReference::to(Script::class, $sharing->id),
         );
+
         $sharedValue = DataResolver::broadcastNameAt(
             ScriptStoreValueEvent::class,
             new RecordReference('sharedStore', 'reviews'),
@@ -166,8 +171,10 @@ final class ScriptStorePageTest extends EngineTestCase
     public function test_a_script_store_shows_the_newest_hundred_values_and_counts_the_rest(): void
     {
         $this->actingOwner();
+
         $source = "ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
         $script = $this->scriptOf('Counting', $source);
+
         $this->fillWithActorValues($script->id, 501);
 
         $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -179,11 +186,13 @@ final class ScriptStorePageTest extends EngineTestCase
     public function test_the_scripts_that_share_a_store_are_found_with_as_many_queries_however_many_there_are(): void
     {
         $this->actor();
+
         $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n";
         $address = route('scripts.store', ['script' => $this->scriptOf('Shared 1', $source)->id]);
         $open = fn () => $this->get($address)->assertOk();
 
         $this->scriptOf('Shared 2', $source);
+
         $few = $this->queriesOn('script_revisions', $open);
 
         foreach (range(3, 20) as $number) {
@@ -300,6 +309,7 @@ final class ScriptStorePageTest extends EngineTestCase
     /**
      * The events that load the store of the script again.
      *
+     * @param  ScriptResource  $script
      * @return list<string>
      */
     private function storeEventsOf(ScriptResource $script): array

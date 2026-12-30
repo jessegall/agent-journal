@@ -9,7 +9,7 @@ use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchComm
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\RecordReplyUnwritten;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -24,8 +24,8 @@ use Domain\Questions\Tests\Support\SeedsChatQuestions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-#[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(WriteQuestionAnswer::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class AnswersInChatTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -110,9 +110,9 @@ final class AnswersInChatTest extends EngineTestCase
         $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $notice): bool => $notice->actorId === $question->actorId
-                && str_contains($notice->text, 'Postgres'),
+            RecordReplyUnwritten::class,
+            static fn (RecordReplyUnwritten $notice): bool => $notice->actorId === $question->actorId
+                && str_contains($notice->line, 'Postgres'),
         );
     }
 

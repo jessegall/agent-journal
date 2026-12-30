@@ -30,7 +30,10 @@ final readonly class ShowLostSession
      */
     public function handle(AgentSessionLost $lost): void
     {
-        $change = new AgentChangeData(__('chat.agent_change.new_session'), AgentChangeState::Ready);
+        $change = AgentChangeData::from([
+            'text' => __('chat.agent_change.new_session'),
+            'state' => AgentChangeState::Ready,
+        ]);
 
         foreach ($this->userChat->of($this->actors->actorOf($lost->actorId)) as $chatId) {
             $command = new MarkAgentChangeCommand($chatId, $change);

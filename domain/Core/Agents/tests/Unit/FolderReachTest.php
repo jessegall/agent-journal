@@ -105,6 +105,26 @@ final class FolderReachTest extends EngineTestCase
         $this->assertSame($outside, $this->outsideOf($command));
     }
 
+    public function test_a_colon_ends_a_path_and_a_step_up_behind_it_still_counts(): void
+    {
+        $apart = $this->outsideOf('for a in b; do echo ~/a.txt:~/b.txt; done');
+        $up = self::FOLDER.'/x:/../../../../../../../.ssh/id_rsa';
+
+        $this->assertSame(['~/a.txt', '~/b.txt'], $apart);
+        $this->assertSame([$up], $this->outsideOf("for a in b; do echo {$up}; done"));
+    }
+
+    #[TestWith(['rm -rf /srv/a'])]
+    #[TestWith(['cat ~/.ſſh/id_rſa'])]
+    #[TestWith(['rm -rf /VOLUMES/Backup/a'])]
+    #[TestWith(['rm -rf /mnt/c/Users/ada/a'])]
+    #[TestWith(['rm -rf /bin/../Volumes/Backup/a'])]
+    #[TestWith(['for a in b; do cat /users/ADA/.ſſh/config; done'])]
+    public function test_another_spelling_of_a_path_outside_is_outside(string $command): void
+    {
+        $this->assertNotSame([], $this->outsideOf($command));
+    }
+
     #[DataProvider('allowedLines')]
     public function test_paths_inside_the_folder_or_in_shared_places_pass(string $command): void
     {
@@ -116,11 +136,11 @@ final class FolderReachTest extends EngineTestCase
      * @param  string|null  $workFolder
      * @param  string  $folder
      */
-    #[TestWith([self::FOLDER.'/domain/Plugins', self::FOLDER, self::FOLDER])]
     #[TestWith([self::FOLDER, null, self::FOLDER])]
+    #[TestWith(['/Users/ada/project', null, '/Users/ada/project'])]
+    #[TestWith([self::FOLDER.'/domain/Plugins', self::FOLDER, self::FOLDER])]
     #[TestWith(['/Users/ada/project/src', '/Users/ada/project', '/Users/ada/project'])]
     #[TestWith(['/Users/ada/project-two', '/Users/ada/project', '/Users/ada/project'])]
-    #[TestWith(['/Users/ada/project', null, '/Users/ada/project'])]
     public function test_a_shell_that_went_into_a_folder_of_its_own_keeps_the_whole(
         string $currentFolder,
         string|null $workFolder,
@@ -136,6 +156,7 @@ final class FolderReachTest extends EngineTestCase
     public function test_a_way_up_is_read_from_where_the_shell_stands(): void
     {
         $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', workFolder: new Some(self::FOLDER));
+
         $read = fn (string $command): array => $reach->outsideOf(
             $this->app->make(ShellLineReader::class)->read($command),
             self::readsNothing(...),
@@ -150,12 +171,12 @@ final class FolderReachTest extends EngineTestCase
      * @param  string  $command
      * @param  list<string>  $outside
      */
-    #[TestWith(['cat /Users/ada/plans/day.md', []])]
-    #[TestWith(['cat /Users/ada/plans/day.md /Users/ada/notes.md', ['/Users/ada/notes.md']])]
     #[TestWith(['cd ~/plans && cat week.md', []])]
+    #[TestWith(['cat /Users/ada/plans/day.md', []])]
     #[TestWith(['cd ~/plans && cat closed.md', ['closed.md']])]
-    #[TestWith(['cd ~/plans && grep foo --file=closed.md', ['--file=closed.md']])]
     #[TestWith(['cd ~/plans && cat ../notes.md', ['../notes.md']])]
+    #[TestWith(['cd ~/plans && grep foo --file=closed.md', ['--file=closed.md']])]
+    #[TestWith(['cat /Users/ada/plans/day.md /Users/ada/notes.md', ['/Users/ada/notes.md']])]
     public function test_what_the_child_may_read_outside_is_left_out(string $command, array $outside): void
     {
         $isReadable = static fn (string $path): bool => FolderReach::contains('/Users/ada/plans', $path)
@@ -171,17 +192,17 @@ final class FolderReachTest extends EngineTestCase
     /**
      * @param  string  $command
      */
-    #[TestWith(['cd ~ && cat .ssh/config'])]
+    #[TestWith(['cat ~ada/.ssh/config'])]
     #[TestWith(['cd ~/other && cat .env'])]
-    #[TestWith(['pushd ~ && cat .ssh/config'])]
-    #[TestWith(['git -C ~ diff --no-index /dev/null .ssh/config'])]
+    #[TestWith(['cd ~ && cat .ssh/config'])]
     #[TestWith(['cat ~/{.ssh/config,a.md}'])]
+    #[TestWith(['pushd ~ && cat .ssh/config'])]
     #[TestWith(['cat ~/.config/gh/hosts.yml'])]
-    #[TestWith(['cd ~/.config && cat gh/hosts.yml'])]
-    #[TestWith(['cat ~/.claude/.credentials.json'])]
     #[TestWith(['cat /users/ada/.ssh/config'])]
     #[TestWith(['cat /./Users/ada/.ssh/config'])]
-    #[TestWith(['cat ~ada/.ssh/config'])]
+    #[TestWith(['cat ~/.claude/.credentials.json'])]
+    #[TestWith(['cd ~/.config && cat gh/hosts.yml'])]
+    #[TestWith(['git -C ~ diff --no-index /dev/null .ssh/config'])]
     public function test_a_private_file_stays_closed_however_it_is_reached(string $command): void
     {
         $private = $this->app->make(PrivatePathRule::class);
@@ -195,14 +216,14 @@ final class FolderReachTest extends EngineTestCase
     /**
      * @param  string  $command
      */
+    #[TestWith(['rg KEY ~ -g .env'])]
     #[TestWith(['grep -r PRIVATE ~'])]
     #[TestWith(['rg --hidden KEY ~'])]
-    #[TestWith(['rg KEY ~ -g .env'])]
-    #[TestWith(["find ~ -name id_rsa -exec cat {} +"])]
-    #[TestWith(["find ~ -name '*.txt' | xargs cat"])]
     #[TestWith(['diff -r ~ /tmp/empty'])]
-    #[TestWith(['cd ~ && grep -r KEY projects'])]
     #[TestWith(['grep -r token ~/.config'])]
+    #[TestWith(['cd ~ && grep -r KEY projects'])]
+    #[TestWith(["find ~ -name '*.txt' | xargs cat"])]
+    #[TestWith(['find ~ -name id_rsa -exec cat {} +'])]
     public function test_a_whole_folder_outside_is_not_searched(string $command): void
     {
         $line = $this->app->make(ShellLineReader::class)->read($command);
@@ -213,16 +234,16 @@ final class FolderReachTest extends EngineTestCase
     /**
      * @param  string  $command
      */
-    #[TestWith(['cat ~/other/README.md'])]
-    #[TestWith(['cd ~/other && cat README.md'])]
+    #[TestWith(['cat .env'])]
     #[TestWith(['ls ~/other'])]
     #[TestWith(['rg KEY ~/other'])]
     #[TestWith(['grep -rn foo .'])]
+    #[TestWith(['git -C app log'])]
+    #[TestWith(['cat ~/other/README.md'])]
+    #[TestWith(['cat config/{app,auth}.php'])]
+    #[TestWith(['cd ~/other && cat README.md'])]
     #[TestWith(['grep -rn foo src 2>/dev/null'])]
     #[TestWith(["find . -name '*.php' -exec grep -n x {} +"])]
-    #[TestWith(['cat .env'])]
-    #[TestWith(['cat config/{app,auth}.php'])]
-    #[TestWith(['git -C app log'])]
     public function test_ordinary_reading_stays_open(string $command): void
     {
         $private = $this->app->make(PrivatePathRule::class);
@@ -239,9 +260,9 @@ final class FolderReachTest extends EngineTestCase
      */
     private function reachWithCaches(): FolderReach
     {
-        $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
+        $driverCaches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
 
-        return new FolderReach(self::FOLDER, self::FOLDER, $caches);
+        return new FolderReach(self::FOLDER, self::FOLDER, $driverCaches);
     }
 
     /**
@@ -260,9 +281,9 @@ final class FolderReachTest extends EngineTestCase
     {
         $line = $this->app->make(ShellLineReader::class)->read($command);
 
-        $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
+        $driverCaches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
 
-        return new FolderReach(self::FOLDER, self::FOLDER, $caches)
+        return new FolderReach(self::FOLDER, self::FOLDER, $driverCaches)
             ->outsideOf($line, self::readsNothing(...), self::readsNothing(...));
     }
 }

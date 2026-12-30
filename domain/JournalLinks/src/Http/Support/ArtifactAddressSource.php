@@ -49,14 +49,27 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
     public function read(): ArtifactShareData
     {
         if ($this->address->isPublic()) {
-            return new ArtifactShareData(new Some($this->address->written()), [], new None());
+            return ArtifactShareData::from([
+                'address' => $this->address->written(),
+                'tunnels' => [],
+                'restriction' => new None(),
+            ]);
         }
 
         if (! $this->owner->passes()) {
-            return new ArtifactShareData(new None(), [], new Some(__('journal-links.tunnels.ask_owner')));
+            return ArtifactShareData::from([
+                'address' => new None(),
+                'tunnels' => [],
+                'restriction' => __('journal-links.tunnels.ask_owner'),
+            ]);
         }
 
-        return new ArtifactShareData(new None(), $this->tunnels(), new None(), new Some(route(TunnelsSection::ROUTE)));
+        return ArtifactShareData::from([
+            'address' => new None(),
+            'tunnels' => $this->tunnels(),
+            'restriction' => new None(),
+            'setUpHref' => route(TunnelsSection::ROUTE),
+        ]);
     }
 
     /**
@@ -96,7 +109,7 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
      */
     private function tunnels(): array
     {
-        $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
+        $tunnels = JournalTunnel::byProvider();
         $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
         $chats = $this->chats->read();
         $shown = [];
@@ -139,14 +152,14 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
             $action = new Some(PageActionData::visit(__('journal-links.tunnels.sign_in_again'), $settings));
         }
 
-        return new ArtifactTunnelData(
-            $service->key(),
-            $service->name(),
-            $service->icon(),
-            $status->label(),
-            $action,
-            TunnelServiceReader::opensWith($chats, $status, $chosen),
-            TunnelServiceReader::cautionOf($service),
-        );
+        return ArtifactTunnelData::from([
+            'key' => $service->key(),
+            'name' => $service->name(),
+            'icon' => $service->icon(),
+            'state' => $status->label(),
+            'action' => $action,
+            'opens' => TunnelServiceReader::opensWith($chats, $status, $chosen),
+            'caution' => TunnelServiceReader::cautionOf($service),
+        ]);
     }
 }

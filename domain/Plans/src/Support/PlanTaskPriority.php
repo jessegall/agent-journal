@@ -28,7 +28,7 @@ final readonly class PlanTaskPriority implements TaskPrioritySource
             ->holdingTask(...$taskIds)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval, PlanStatus::Approved, PlanStatus::Started)
             ->with(['phaseTasks' => static fn (HasMany $tasks): HasMany => $tasks->whereIn('task_id', $taskIds)])
-            ->limit(QueryLimit::MOST_RECORDS)
+            ->limit(QueryLimit::RECORD_LIMIT)
             ->get();
 
         $decided = [];

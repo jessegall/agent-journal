@@ -37,6 +37,10 @@ final readonly class AheadApprovals
     /**
      * Uses the yes for a plan that was just written by the agent.
      *
+     * @param  ApprovedAhead  $ahead
+     * @param  string  $planId
+     * @param  string  $agentActorId
+     *
      * @throws PlanRefused when the yes does not hold for this plan
      */
     public function claim(ApprovedAhead $ahead, string $planId, string $agentActorId): void
@@ -67,6 +71,9 @@ final readonly class AheadApprovals
     /**
      * Refuses a yes that no plan, or another plan, was written with, and one about another record.
      *
+     * @param  ApprovedAhead  $ahead
+     * @param  Plan  $plan
+     *
      * @throws PlanRefused
      */
     public function assertOf(ApprovedAhead $ahead, Plan $plan): void
@@ -86,6 +93,8 @@ final readonly class AheadApprovals
      * The yes that approves the plan now: its own, not taken back, of a user who is there, about a record its agent
      * may still work on.
      *
+     * @param  string  $approvalId
+     * @param  Plan  $plan
      * @return Option<AheadApproval>
      */
     public function standing(string $approvalId, Plan $plan): Option

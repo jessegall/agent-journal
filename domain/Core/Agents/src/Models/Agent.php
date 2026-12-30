@@ -47,6 +47,8 @@ use App\Engine\Sessions\SessionSettings;
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
+use App\Http\Attributes\LeadingActionSignal;
+use App\Http\Attributes\SettingSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -92,6 +94,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\AgentNameChooser;
+use Domain\Core\Agents\Support\PageAccountRelation;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Container\Container;
@@ -194,6 +197,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds, list<string> $containerDriverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> withAncestors(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> withBusyness()
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withCopyLag()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
@@ -212,6 +216,8 @@ use Override;
 #[Table('agents')]
 #[Searchable('name')]
 #[SequenceNumber('number')]
+#[SettingSignal(AgentEvent::class)]
+#[LeadingActionSignal(AgentEvent::class)]
 #[FoundAs(Icon::Agents, 'agents.search.agent')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
 #[Mentionable(['agent', 'subagent'], [
@@ -452,8 +458,8 @@ final class Agent extends RootModel implements
 
         $this->assertNotNative();
 
-        if ($data->hearsJournalErrors === true && ! $environment->isDevelopment()) {
-            throw AgentRefused::journalErrorsOutsideDevelopment();
+        if ($data->hearsJournalErrors === true) {
+            self::assertDevelopment($environment);
         }
 
         $this->fillFromData($data);
@@ -465,6 +471,7 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+
         $this->raise(new AgentAbilitiesSwitched(
             $this->actor_id,
             $this->starts_agents,
@@ -487,8 +494,8 @@ final class Agent extends RootModel implements
         $this->setAccount($account);
 
         $this->driver = $driver;
-        $this->model = $account->provider->models()->modelOf($data->model);
-        $this->effort = $account->provider->models()->effortOf($data->effort);
+        $this->model = $account->provider->modelOf($data->model);
+        $this->effort = $account->provider->effortOf($data->effort);
 
         $this->forgetReportedModelOfAnother();
 
@@ -812,7 +819,7 @@ final class Agent extends RootModel implements
      */
     public function account(): BelongsTo
     {
-        return $this->belongsTo(Account::class);
+        return new PageAccountRelation(Account::query(), $this, 'account_id', 'id', 'account');
     }
 
     /**
@@ -920,7 +927,38 @@ final class Agent extends RootModel implements
         return (bool) $this->getAttribute('has_assignment');
     }
 
+    /**
+     * Whether it is at work, for an agent read with its busyness.
+     */
+    public function isBusy(): bool
+    {
+        return array_any(
+            ['is_in_turn', 'is_running_natively', 'is_unreported', 'is_asking'],
+            fn (string $fact): bool => (bool) $this->getAttribute($fact),
+        );
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The agents above it, the nearest first.
+     *
+     * @return list<Agent>
+     */
+    public function ancestors(): array
+    {
+        if ($this->parent_id->isEmpty()) {
+            return [];
+        }
+
+        $ancestors = [];
+
+        foreach ($this->findParent() as $parent) {
+            $ancestors = [$parent, ...$parent->ancestors()];
+        }
+
+        return $ancestors;
+    }
 
     /**
      * The agents the journal does not use for itself.
@@ -973,6 +1011,17 @@ final class Agent extends RootModel implements
     {
         return $this->firstAssignmentsForRequest($requestDigest)
             ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($inputDigest));
+    }
+
+    /**
+     * The model of its account's provider with the given name; its own model when none or an unknown name is given.
+     *
+     * @param  Option<string>  $name
+     * @return DriverModel
+     */
+    public function modelNamed(Option $name = new None()): DriverModel
+    {
+        return $name->flatMap($this->account->provider->findModel(...))->getOrElse($this->model);
     }
 
     /**
@@ -1136,6 +1185,16 @@ final class Agent extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses what only a journal in development offers.
+     */
+    private static function assertDevelopment(AppEnvironment $environment): void
+    {
+        if (! $environment->isDevelopment()) {
+            throw AgentRefused::journalErrorsOutsideDevelopment();
+        }
+    }
+
+    /**
      * Refuses to compact at a newly chosen size that its driver does not offer for the model it then has.
      */
     private function assertCompactWindowOffered(UpdateAgentData $data): void
@@ -1144,7 +1203,8 @@ final class Agent extends RootModel implements
         $model = $data->chosenModel()->map($provider->models()->modelOf(...))->getOrElse($this->model);
 
         foreach ($data->chosenCompactWindow() as $window) {
-            $isOffered = in_array($window, [$this->compact_window, ...$provider->models()->compactWindows($model)], true);
+            $offered = [$this->compact_window, ...$provider->models()->compactWindows($model)];
+            $isOffered = in_array($window, $offered, true);
 
             if (! $isOffered) {
                 throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $model->label());
@@ -1260,7 +1320,9 @@ final class Agent extends RootModel implements
         $followers = self::query()->below($this->actor_id)->undismissed()->withoutCompactWindow()->get();
 
         foreach ($followers as $follower) {
-            $follower->raise(new AgentInheritedSizeChanged($follower->id, $follower->actor_id, $follower->number, $follower->name));
+            $follower->raise(
+                new AgentInheritedSizeChanged($follower->id, $follower->actor_id, $follower->number, $follower->name),
+            );
         }
     }
 
@@ -1361,6 +1423,28 @@ final class Agent extends RootModel implements
     private static function stillRunning(Builder $occurrences): Builder
     {
         return $occurrences->running();
+    }
+
+    /**
+     * Keeps the receipts of work without a report.
+     *
+     * @param  Builder<AgentAssignment>  $work
+     * @return Builder<AgentAssignment>
+     */
+    private static function unreported(Builder $work): Builder
+    {
+        return $work->withoutReport();
+    }
+
+    /**
+     * Keeps the receipts of work in which the child asks for an answer.
+     *
+     * @param  Builder<AgentAssignment>  $work
+     * @return Builder<AgentAssignment>
+     */
+    private static function asking(Builder $work): Builder
+    {
+        return $work->askingForAnswer();
     }
 
     /**
@@ -1471,9 +1555,7 @@ final class Agent extends RootModel implements
     #[Scope]
     protected function ableToWork(Builder $query): void
     {
-        $query->undismissed()->where(static fn (Builder $agents): Builder => $agents
-            ->where(static fn (Builder $free): Builder => $free->doesntHave('nativeOccurrence')->doesntHave('assignment'))
-            ->orWhere(static fn (Builder $busy): Builder => $busy->possiblyAtWork([])));
+        $query->undismissed()->where(self::freeOrBusy(...));
     }
 
     /**
@@ -1550,7 +1632,9 @@ final class Agent extends RootModel implements
     #[Scope]
     protected function retained(Builder $query): void
     {
-        $query->where(static fn (Builder $agents): Builder => $agents->where('is_dismissed', false)->orWhere('is_kept', true));
+        $query->where(
+            static fn (Builder $agents): Builder => $agents->where('is_dismissed', false)->orWhere('is_kept', true),
+        );
     }
 
     /**
@@ -1684,13 +1768,9 @@ final class Agent extends RootModel implements
     #[Scope]
     protected function mayFitAccount(Builder $query, Account $account): void
     {
-        $drivers = array_map(static fn (string $driver): string => $driver::key(), $account->provider->drivers());
+        $query->whereIn('driver', $account->driverKeys());
 
-        $query->whereIn('driver', $drivers);
-
-        if (! $account->is_for_everyone) {
-            $ownerIds = [$account->owner_actor_id, ...$account->user_ids];
-
+        foreach ($account->limitedToOwnerIds() as $ownerIds) {
             $query->where(static fn (Builder $agents): Builder => $agents
                 ->whereIn('owner_actor_id', $ownerIds)
                 ->orWhereNull('owner_actor_id'));
@@ -1941,6 +2021,23 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Gives each agent with its id and whether a turn of it runs, its driver's run of it goes on, work it was given has
+     * no report, or it asked there for an answer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withBusyness(Builder $query): void
+    {
+        $query->select('agents.id', 'agents.actor_id')->withExists([
+            'openRuns as is_in_turn' => self::inTurn(...),
+            'nativeOccurrence as is_running_natively' => self::stillRunning(...),
+            'assignment as is_unreported' => self::unreported(...),
+            'assignment as is_asking' => self::asking(...),
+        ]);
+    }
+
+    /**
      * Gives the agents with what each does now as their status: at work in a turn, there to work, or away. One that works
      * in its container is there while it is online, any other while a run of it is open.
      *
@@ -2007,5 +2104,35 @@ final class Agent extends RootModel implements
             ->selectSub($hasAssignment, 'has_assignment')
             ->withMax('runs', 'updated_at')
             ->with('nativeOccurrence');
+    }
+
+    /**
+     * Narrows the agents to those without work and those whose work may go on.
+     *
+     * @param  Builder<self>  $agents
+     */
+    private static function freeOrBusy(Builder $agents): void
+    {
+        $agents->where(self::givenNoWork(...))->orWhere(self::stillAtWork(...));
+    }
+
+    /**
+     * Narrows the agents to those that were given no work.
+     *
+     * @param  Builder<self>  $free
+     */
+    private static function givenNoWork(Builder $free): void
+    {
+        $free->doesntHave('nativeOccurrence')->doesntHave('assignment');
+    }
+
+    /**
+     * Narrows the agents to those whose work may go on.
+     *
+     * @param  Builder<self>  $busy
+     */
+    private static function stillAtWork(Builder $busy): void
+    {
+        $busy->possiblyAtWork([]);
     }
 }

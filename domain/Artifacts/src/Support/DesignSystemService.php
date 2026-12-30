@@ -49,8 +49,11 @@ final readonly class DesignSystemService
             return;
         }
 
-        foreach (ArtifactSystemChoice::query()->inScope($scope)->get() as $choice) {
-            $choice->withdraw(Artifact::query()->findOrFail($choice->artifact_id));
+        $choices = ArtifactSystemChoice::query()->inScope($scope)->get();
+        $systems = Artifact::query()->whereKey($choices->pluck('artifact_id')->all())->get()->keyBy('id');
+
+        foreach ($choices as $choice) {
+            $choice->withdraw($systems->sole('id', $choice->artifact_id));
         }
     }
 
@@ -90,7 +93,7 @@ final readonly class DesignSystemService
     {
         $changeable = [];
 
-        foreach (array_chunk($choices, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($choices, QueryLimit::RECORD_LIMIT) as $part) {
             $keys = [];
 
             foreach ($part as $choice) {
@@ -195,7 +198,7 @@ final readonly class DesignSystemService
     private function choosable(Actor $person, string $id): Artifact
     {
         return Artifact::query()->visibleTo($person)->forType(ArtifactType::System)->where('version', '>', 0)
-            ->whereKey($id)->first() ?? throw ArtifactRefused::noSystem();
+            ->whereKey($id)->firstOr(fn (): never => throw ArtifactRefused::noSystem());
     }
 
     /**

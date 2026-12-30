@@ -7,8 +7,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::changes::{Changes, is_temporary};
 use crate::hook::Event;
-use crate::reach::Reach;
-use crate::refused_commands::{RefusedCommand, WrittenLine, written_commands};
+use crate::reach::{Reach, Unchecked};
+use crate::refused_commands::{RefusedCommand, WRITE_IT_OUT, WrittenLine, written_commands};
 use crate::shell_line::{LineAnswer, LineFault, RULES};
 use crate::tool::{ToolType, ToolUse};
 
@@ -23,6 +23,13 @@ const FOLDER: &str = "<<folder>>";
 
 /// Where the paths outside that folder come in a text.
 const PATHS: &str = "<<paths>>";
+
+/// The refusal of a tool that asks for more work than is done for one tool.
+const TOO_MUCH: &str = "This is more than the Journal checks in one call. Split it into shorter commands, or fewer \
+    files in one patch.";
+
+/// The most characters of a path in a refusal.
+const MOST_PATH_CHARACTERS: usize = 200;
 
 /// The rules for the next tool of a run, those of the top state first.
 ///
@@ -66,6 +73,9 @@ struct Rule {
     line_refusals: Option<LineRefusals>,
     #[serde(default, rename = "refusedCommands")]
     refused_commands: Vec<RefusedCommand>,
+    /// The only commands a line may run, each as its program and first words.
+    #[serde(default, rename = "allowedCommands")]
+    allowed_commands: Vec<String>,
 }
 
 /// What the agent reads for each fault of a line; a fault without a text refuses nothing.
@@ -103,6 +113,7 @@ enum Effect {
     OnlyReads,
     FolderPending,
     RefusedCommands,
+    AllowedCommands,
 }
 
 /// Which tools a rule is about. An empty list leaves its side open.
@@ -115,8 +126,14 @@ struct Condition {
     except_journal_tools: Vec<String>,
     folders: Vec<String>,
     is_tool_search_left_out: bool,
-    except_tools_given: Vec<String>,
-    given_value: Option<String>,
+    /// By each of these tools of the journal the field that leaves it out.
+    #[serde(deserialize_with = "map_or_empty_list")]
+    except_tools_given: HashMap<String, String>,
+    /// What that field has to hold, such as the inbox a message goes to.
+    given_values: Vec<String>,
+    /// It holds only for a tool of the journal that is given one of these; none on a card of before this was there.
+    #[serde(default)]
+    only_given: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -171,6 +188,8 @@ pub struct Findings<'found> {
     pub line: Option<&'found LineAnswer>,
     /// The paths outside its folder for which it is refused; none when that could not be told.
     pub refused_paths: Option<&'found [String]>,
+    /// Why it cannot be told where it goes; none when that was told.
+    pub unchecked: Option<Unchecked>,
 }
 
 /// What one state says about the tool.
@@ -201,7 +220,7 @@ impl Card {
             let mut answer = FrameAnswer::default();
 
             for rule in rules {
-                if rule.effect == Effect::RefusedCommands {
+                if matches!(rule.effect, Effect::RefusedCommands | Effect::AllowedCommands) {
                     if event == Event::ToolRequested {
                         rule.refuse_commands(tool, &commands, &mut answer);
                     }
@@ -280,7 +299,7 @@ impl Rule {
             None => tool.sort == ToolType::Shell,
         };
 
-        if !is_line || self.refused_commands.is_empty() {
+        if !is_line || (self.refused_commands.is_empty() && self.allowed_commands.is_empty()) {
             return;
         }
 
@@ -291,7 +310,13 @@ impl Rule {
                 .map_or_else(WrittenLine::default, |(rules, source)| written_commands(source, rules))
         });
 
-        for refusal in commands.refusals(&self.refused_commands) {
+        let mut refusals = commands.refusals(&self.refused_commands);
+
+        if self.effect == Effect::AllowedCommands && !commands.keeps_to(&self.allowed_commands) {
+            refusals.extend(self.text.clone());
+        }
+
+        for refusal in refusals {
             answer.decision = Decision::Deny;
             answer.refusals.push(refusal);
         }
@@ -308,7 +333,7 @@ impl Rule {
         gathered: &mut Gathered,
     ) -> Option<()> {
         match self.effect {
-            Effect::RefusedCommands => {}
+            Effect::RefusedCommands | Effect::AllowedCommands => {}
             Effect::ShellLine => {
                 let refusal = findings.line?.fault.and_then(|fault| self.line_refusals.as_ref()?.text_of(fault));
 
@@ -320,11 +345,24 @@ impl Rule {
             // Once it is done, where it went was decided before.
             Effect::StaysInFolder if event == Event::ToolFinished => {}
             Effect::StaysInFolder => {
+                if let Some(unchecked) = findings.unchecked {
+                    let why = match unchecked {
+                        Unchecked::TooMuch => TOO_MUCH,
+                        Unchecked::Unread => WRITE_IT_OUT,
+                    };
+
+                    answer.decision = Decision::Deny;
+                    answer.refusals.push(why.to_owned());
+
+                    return Some(());
+                }
+
                 let paths = findings.refused_paths?;
 
                 if !paths.is_empty() {
                     let folder = self.reach.as_ref().map(|reach| reach.folder.as_str())?;
-                    let text = self.text_for(tool)?.replace(FOLDER, folder).replace(PATHS, &paths.join(", "));
+                    let shown: Vec<_> = paths.iter().map(|path| shortened(path)).collect();
+                    let text = self.text_for(tool)?.replace(FOLDER, folder).replace(PATHS, &shown.join(", "));
 
                     answer.decision = Decision::Deny;
                     answer.refusals.push(text);
@@ -391,6 +429,7 @@ impl Condition {
             && (self.types.is_empty() || self.types.contains(&tool.sort))
             && (self.journal_tools.is_empty() || is_named_in(tool, &self.journal_tools))
             && !self.leaves_out(tool)
+            && (self.only_given.is_empty() || self.only_given.iter().any(|id| tool.is_journal_tool_with(id)))
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
     }
 
@@ -400,11 +439,15 @@ impl Condition {
     }
 
     fn leaves_out(&self, tool: &ToolUse) -> bool {
-        let is_given = || self.given_value.as_deref().is_some_and(|text| tool.is_journal_tool_with(text));
+        let is_given = |field: &String| {
+            let given = tool.input.get(field).and_then(serde_json::Value::as_str);
+
+            given.is_some_and(|given| self.given_values.iter().any(|value| value == given))
+        };
 
         (self.is_tool_search_left_out && tool.is_tool_search)
             || is_named_in(tool, &self.except_journal_tools)
-            || (is_named_in(tool, &self.except_tools_given) && is_given())
+            || tool.journal_name().and_then(|name| self.except_tools_given.get(name)).is_some_and(is_given)
     }
 
     /// The first file the tool changes that lies in none of the folders.
@@ -429,6 +472,20 @@ impl Origin {
     }
 }
 
+/// The path, a long one with its middle left out.
+fn shortened(path: &str) -> String {
+    let length = path.chars().count();
+
+    if length <= MOST_PATH_CHARACTERS {
+        return path.to_owned();
+    }
+
+    let start = path.chars().take(MOST_PATH_CHARACTERS / 2);
+    let end = path.chars().skip(length - MOST_PATH_CHARACTERS / 2 + 1);
+
+    start.chain(std::iter::once('…')).chain(end).collect()
+}
+
 /// Whether a tool that writes changes a file that stays; also when it does not say which.
 fn writes_lasting_file(tool: &ToolUse) -> bool {
     let files = tool.target_files.as_deref().unwrap_or_default();
@@ -441,19 +498,20 @@ fn is_named_in(tool: &ToolUse, names: &[String]) -> bool {
 }
 
 /// A map, which PHP writes as an empty list when nothing is in it.
-fn map_or_empty_list<'de, D>(deserializer: D) -> Result<HashMap<String, ToolType>, D::Error>
+fn map_or_empty_list<'de, D, T>(deserializer: D) -> Result<HashMap<String, T>, D::Error>
 where
     D: Deserializer<'de>,
+    T: Deserialize<'de>,
 {
     #[derive(Deserialize)]
     #[serde(untagged)]
-    enum Written {
-        Map(HashMap<String, ToolType>),
-        Empty([ToolType; 0]),
+    enum Written<T> {
+        Map(HashMap<String, T>),
+        Empty([(); 0]),
     }
 
     Ok(match Written::deserialize(deserializer)? {
-        Written::Map(types) => types,
+        Written::Map(entries) => entries,
         Written::Empty(_) => HashMap::new(),
     })
 }

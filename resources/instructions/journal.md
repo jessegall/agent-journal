@@ -13,17 +13,8 @@ which holds everything of yours, and the skills it names, which say how the part
 
 ## Looking for something
 
-Start narrow, and stop at the first yes.
-
-1. **Do you know which record it is?** Open it with its own tool, such as `messages_read`.
-2. **Do you want a list by its state**, such as which tasks are open or who is at work? Use the index tool of that
-   record, such as `messages_index` or `agents_index`.
-3. **Do you look for something that was said, asked, decided or written**, such as what your user says they asked
-   before? Use `search`: in one record, in one type of record or in the whole journal. The skill Search has the steps.
-4. **Is it in the files of your project?** Use your shell.
-
-Never look in the database, the files or the containers of the journal for it, such as with `psql` or `docker exec`: the
-tools find it sooner, and show only what you may see.
+Search the journal with its tools, as the skill Search says; the files of your project with your shell. Never look in the
+database, files or containers of the journal, such as with `psql` or `docker exec`.
 
 ## When a piece of work is done
 

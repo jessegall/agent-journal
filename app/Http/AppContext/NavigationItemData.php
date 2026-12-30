@@ -29,6 +29,7 @@ final class NavigationItemData extends JournalData
      * @param  string  $entryUrl  where a press on it leads, such as the chat opened last
      * @param  string  $group
      * @param  non-empty-list<string>  $addresses  every address its pages stand under, its own first
+     * @param  list<string>  $words  other words the page is found by
      */
     public function __construct(
         public readonly string $key,
@@ -44,5 +45,7 @@ final class NavigationItemData extends JournalData
         public readonly string $group,
         #[Hidden]
         public readonly array $addresses,
+        #[Hidden]
+        public readonly array $words,
     ) {}
 }

@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Turns;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
@@ -18,8 +17,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Agents\Support\WaitingMessageReader;
 use Throwable;
 
 /**
@@ -30,10 +28,10 @@ final readonly class CutOffTurnRunner
     public function __construct(
         private InboxTurnRunner $runner,
         private AgentRunnerResolver $runners,
-        private InboxesApi $inboxes,
         private ActorResolver $actors,
         private MessageTextWriter $writer,
         private CommandBus $commands,
+        private WaitingMessageReader $waiting,
     ) {}
 
     /**
@@ -84,7 +82,7 @@ final readonly class CutOffTurnRunner
     private function start(string $inboxId, string $actorId): void
     {
         $settings = $this->runner->settingsOf($actorId, $inboxId);
-        $waitingIds = $this->waitingIds($inboxId, $actorId);
+        $waitingIds = $this->waiting->unreadIdsIn($inboxId, $actorId);
         $written = $this->writer->textsOf($inboxId, $waitingIds, $this->actors->actorOf($actorId));
         $line = __('agents.prompts.cut_off');
 
@@ -98,7 +96,7 @@ final readonly class CutOffTurnRunner
     {
         $this->leave($run);
 
-        $waitingIds = $this->waitingIds($inboxId, $run->actorId);
+        $waitingIds = $this->waiting->unreadIdsIn($inboxId, $run->actorId);
 
         if ($waitingIds === []) {
             $this->runner->refuse($run->actorId, $inboxId, $refusal);
@@ -117,19 +115,5 @@ final readonly class CutOffTurnRunner
     private function leave(DriverRunContract $run): void
     {
         $this->commands->dispatch(new LeaveCutOffRunCommand($run->id));
-    }
-
-    /**
-     * The messages that wait for the agent in the inbox, the oldest first.
-     *
-     * @param  string  $inboxId
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    private function waitingIds(string $inboxId, string $actorId): array
-    {
-        $filters = MessageFilters::inInbox($inboxId)->unreadBy($this->actors->actorOf($actorId));
-
-        return $this->inboxes->findMessages($filters, new Ids());
     }
 }

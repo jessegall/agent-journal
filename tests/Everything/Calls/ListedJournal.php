@@ -6,6 +6,7 @@ namespace Tests\Everything\Calls;
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Foundation\Application;
+use Tests\Support\Extensions\WalkedExtension;
 
 /**
  * The application the lists of what there is to call are read from, made once for a process. Each test starts one of
@@ -22,6 +23,8 @@ final class ListedJournal
     {
         if (self::$app === null) {
             self::$app = require dirname(__DIR__, 3).'/bootstrap/app.php';
+
+            WalkedExtension::boot(self::$app);
 
             self::$app->make(Kernel::class)->bootstrap();
 

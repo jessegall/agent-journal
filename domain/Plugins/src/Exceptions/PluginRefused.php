@@ -205,6 +205,7 @@ final class PluginRefused extends DomainRefusal
      * The refusal for an address that is not plain https, or that carries a login.
      *
      * @param  Option<Throwable>|Throwable  $cause
+     * @return self
      */
     public static function notHttps(Option|Throwable $cause = new None()): self
     {
@@ -223,6 +224,7 @@ final class PluginRefused extends DomainRefusal
      * The refusal for a source that could not be reached.
      *
      * @param  Option<Throwable>|Throwable  $cause
+     * @return self
      */
     public static function unreachable(Option|Throwable $cause = new None()): self
     {
@@ -469,6 +471,22 @@ final class PluginRefused extends DomainRefusal
     public static function reviewCancelled(): self
     {
         return new self('plugin.review_cancelled', __('plugins.refused.review_cancelled'));
+    }
+
+    /**
+     * That the plugin file has a profile of a shape the journal does not take.
+     */
+    public static function invalidProfile(string $key): self
+    {
+        return new self('plugin.invalid_profile', __('plugins.refused.invalid_profile', ['key' => $key]));
+    }
+
+    /**
+     * That the tool reads the agent's copy, which is not on the server.
+     */
+    public static function copyElsewhere(): self
+    {
+        return new self('plugin.copy_elsewhere', __('plugins.refused.copy_elsewhere'));
     }
 
     /**

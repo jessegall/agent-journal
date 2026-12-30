@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions;
 
-use RuntimeException;
+use App\Engine\Extensions\Exceptions\ExtensionFilesUnreadable;
 
 /**
  * The files of an extension as they are kept with a version: packed into one text, and their digest.
@@ -35,7 +35,7 @@ final class ExtensionFiles
         $encoded = gzdecode((string) base64_decode($packed, true));
 
         if ($encoded === false) {
-            throw new RuntimeException('The files of the extension cannot be unpacked.');
+            throw ExtensionFilesUnreadable::cannotBeUnpacked();
         }
 
         return array_map(

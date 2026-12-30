@@ -17,6 +17,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\Parser;
 use PhpToken;
 use RuntimeException;
+use Tests\Support\Attributes\Story;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WalkerTest;
 
@@ -24,7 +25,7 @@ use Tests\Support\Attributes\WalkerTest;
  * Reads a test file's declaration and attributes without parsing its methods.
  *
  * @phpstan-type Subject array{kind: 'class'|'path'|'invalid', name: string}
- * @phpstan-type TestClass array{name: string, parent: string, abstract: bool, walkers: int, subjects: list<Subject>, domains: list<string>}
+ * @phpstan-type TestClass array{name: string, parent: string, abstract: bool, walkers: int, stories: int, subjects: list<Subject>, domains: list<string>}
  */
 final readonly class TestClassReader
 {
@@ -33,6 +34,7 @@ final readonly class TestClassReader
     /**
      * The concrete or abstract class declared in the file, if it has one.
      *
+     * @param  string  $path
      * @return list<TestClass>
      */
     public function in(string $path): array
@@ -125,6 +127,8 @@ final readonly class TestClassReader
     /**
      * The class's ancestry, the subject and walker marks on its declaration and the optional domains it is tested with.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return TestClass
      */
     private static function factsOf(Class_ $class, string $name): array
@@ -132,6 +136,7 @@ final readonly class TestClassReader
         $subjects = [];
         $domains = [];
         $walkers = 0;
+        $stories = 0;
 
         foreach ($class->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
@@ -141,6 +146,8 @@ final readonly class TestClassReader
                     $subjects[] = self::subjectOf($attribute);
                 } elseif (strcasecmp($attributeName, WalkerTest::class) === 0) {
                     $walkers++;
+                } elseif (strcasecmp($attributeName, Story::class) === 0) {
+                    $stories++;
                 } elseif (strcasecmp($attributeName, RequiresOptionalDomain::class) === 0) {
                     $domains[] = self::subjectOf($attribute)['name'];
                 }
@@ -154,6 +161,7 @@ final readonly class TestClassReader
             'parent' => $class->extends?->toString() ?? '',
             'abstract' => $class->isAbstract(),
             'walkers' => $walkers,
+            'stories' => $stories,
             'subjects' => $subjects,
             'domains' => $domains,
         ];
@@ -162,6 +170,7 @@ final readonly class TestClassReader
     /**
      * The name or path in the attribute, including an invalid mark the guard must report.
      *
+     * @param  Attribute  $attribute
      * @return Subject
      */
     private static function subjectOf(Attribute $attribute): array
@@ -169,11 +178,17 @@ final readonly class TestClassReader
         $value = $attribute->args[0]->value ?? null;
 
         if (count($attribute->args) !== 1) {
-            return ['kind' => 'invalid', 'name' => ''];
+            return [
+                'kind' => 'invalid',
+                'name' => '',
+            ];
         }
 
         if ($value instanceof String_) {
-            return ['kind' => 'path', 'name' => $value->value];
+            return [
+                'kind' => 'path',
+                'name' => $value->value,
+            ];
         }
 
         if (
@@ -182,9 +197,15 @@ final readonly class TestClassReader
             && $value->name instanceof Identifier
             && strtolower($value->name->toString()) === 'class'
         ) {
-            return ['kind' => 'class', 'name' => $value->class->toString()];
+            return [
+                'kind' => 'class',
+                'name' => $value->class->toString(),
+            ];
         }
 
-        return ['kind' => 'invalid', 'name' => ''];
+        return [
+            'kind' => 'invalid',
+            'name' => '',
+        ];
     }
 }

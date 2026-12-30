@@ -15,9 +15,38 @@ write_project_instructions() {
     done
 }
 
-# Prints the file with every import outside code replaced by the text of the file it names, four files deep, as Claude
-# does. An import that leads out of the project, also by a link, and one that is not there become code, so that Claude
-# does not look for them beside the file it gets.
+# Writes the instructions to the folder of the chat's session, whose path stays while the session lives, and has the
+# chat's CLAUDE.md import them from there. A changed text replaces the file in one move. Claude cannot import from a path
+# with other signs than these, so such a chat gets the text itself: place_project_instructions <project root> <chat folder>
+place_project_instructions() {
+    local root=$1 config=$2 folder file
+    folder=$(print_session_folder "$config") || return 1
+    file=$folder/CLAUDE.md
+    case $file in
+        *[!A-Za-z0-9\ ._/+-]*)
+            write_project_instructions "$root" "$config/CLAUDE.md"
+            return
+            ;;
+    esac
+    write_project_instructions "$root" "$file.$$" || { rm -f -- "$file.$$" && return 1; }
+    if [ ! -f "$file.$$" ]; then
+        rm -f -- "$file" "$config/CLAUDE.md"
+        return
+    fi
+    mv -f -- "$file.$$" "$file" || return 1
+    printf '@%s\n' "$file" | sed 's/ /\\ /g' > "$config/CLAUDE.md"
+}
+
+# Whether the chat's CLAUDE.md is there with the file it imports: has_project_instructions <chat folder>
+has_project_instructions() {
+    local first folder
+    [ -f "$1/CLAUDE.md" ] && read -r first < "$1/CLAUDE.md" || return 1
+    folder=$(print_session_folder "$1") || return 1
+    case $first in @*) [ -f "$folder/CLAUDE.md" ] ;; esac
+}
+
+# Prints the file with each import outside code replaced by the text of its file, four files deep, as Claude does. One
+# that is not there or leads out of the project becomes code, so Claude looks for none.
 #   print_expanded <project root> <file>
 print_expanded() (
     cd "$1" && root=$(pwd -P) || return 1

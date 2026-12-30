@@ -27,8 +27,12 @@ final readonly class AddressQuestionReader
      * @param  Option<JournalTunnel>  $next
      * @return Option<AddressQuestionData>
      */
-    public function switching(AddressUsage $chats, JournalTunnel $used, Tunnel $service, Option $next = new None()): Option
-    {
+    public function switching(
+        AddressUsage $chats,
+        JournalTunnel $used,
+        Tunnel $service,
+        Option $next = new None(),
+    ): Option {
         $title = __('journal-links.tunnels.question.switch', ['service' => $service->name()]);
         $newAddress = $next->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->address);
 

@@ -137,6 +137,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     /**
      * Takes the line of a tests namespace out of composer.json once every class it declared has left it.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, string>  $moves
      */
     private function forgetEmptiedTests(CodebaseTree $tree, array $moves): void
@@ -159,7 +160,10 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     /**
      * Whether a class under the namespace stays in it.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $prefix
      * @param  array<string, string>  $moves
+     * @return bool
      */
     private static function declaresBeside(CodebaseTree $tree, string $prefix, array $moves): bool
     {
@@ -174,6 +178,10 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         return false;
     }
 
+    /**
+     * @param  CodebaseTree  $tree
+     * @return void
+     */
     private function declareFolders(CodebaseTree $tree): void
     {
         if ($this->folders !== [] && ! $tree->isPackage()) {

@@ -24,7 +24,7 @@ final class TagFilterExtensionTest extends EngineTestCase
     public function test_the_list_and_picker_show_more_tags_than_one_query_can_return(): void
     {
         $this->actor();
-        $this->manyTags($this->task(), QueryLimit::MOST_RECORDS + 1);
+        $this->manyTags($this->task(), QueryLimit::RECORD_LIMIT + 1);
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page

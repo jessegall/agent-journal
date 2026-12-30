@@ -50,6 +50,7 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $source = tmpfile();
 
         fwrite($source, 'left behind');
+
         rewind($source);
 
         $disk->holdOfZip($source, 100, 'README.md');
@@ -165,6 +166,7 @@ final class SweepArtifactFilesTest extends EngineTestCase
         $alone = SentFileData::new(path: 'parts/other.html', text: '<p></p>');
 
         $staged = $this->stage($agent, $artifact, [$shared, $alone]);
+
         $this->stage($agent, $artifact, [$shared]);
 
         $this->dispatch(new RemoveArtifactFilesCommand(array_column($staged, 'fileId')));
@@ -231,6 +233,7 @@ final class SweepArtifactFilesTest extends EngineTestCase
         }
 
         $this->travel(61)->minutes();
+
         $this->app->make(UnnamedFileRemover::class)->remove([$first->digest, $second->digest]);
 
         $this->assertSame(['h1 {}'], $this->contentsOnDisk());

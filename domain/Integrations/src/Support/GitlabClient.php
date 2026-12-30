@@ -31,7 +31,7 @@ final readonly class GitlabClient
     /**
      * The most projects GitLab gives in one answer.
      */
-    private const int PROJECTS_PER_PAGE = 100;
+    private const int PAGE_PROJECT_LIMIT = 100;
 
     /**
      * The lowest role in a project that may push: Developer.
@@ -122,7 +122,7 @@ final readonly class GitlabClient
             $answered = $this->projectPage($server, $key, $page);
             $listed = [...$listed, ...$answered];
             $page++;
-        } while (count($answered) === self::PROJECTS_PER_PAGE && count($listed) < RepositoryListReader::COUNT_LIMIT);
+        } while (count($answered) === self::PAGE_PROJECT_LIMIT && count($listed) < RepositoryListReader::COUNT_LIMIT);
 
         return $listed;
     }
@@ -201,7 +201,7 @@ final readonly class GitlabClient
         $read = ServiceRequest::list('/projects', [
             'membership' => 'true',
             'order_by' => 'last_activity_at',
-            'per_page' => self::PROJECTS_PER_PAGE,
+            'per_page' => self::PAGE_PROJECT_LIMIT,
             'page' => $page,
         ]);
 

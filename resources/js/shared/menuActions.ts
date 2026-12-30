@@ -1,5 +1,6 @@
 import type {
     AppearanceMenuActionData,
+    CodeThemeMenuActionData,
     CopyTextMenuActionData,
     CreationFormData,
     FoldGroupsMenuActionData,
@@ -14,12 +15,15 @@ import type {
     PageMenuActionData,
     StoredChoiceMenuActionData,
     TextEditMenuActionData,
+    WordsMenuActionData,
 } from "@/generated/types/core";
 import { chooseAppearance, isAppearanceChosen, type Appearance } from "./useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";
+import { isCodeThemeChosen, saveCodeTheme } from "@shared/codeTheme";
 import { useCopy } from "@shared/useCopy";
+import { useDialog } from "@shared/useDialog";
 import { domainOwnerOf } from "@shared/domainOwner";
 import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
@@ -187,11 +191,14 @@ export class MenuExecutorRegistry {
     }
 }
 
-/** The executors core gives: a page action, a text to copy, an edit of a text, the search, a kept choice, the colour scheme, the groups of a list, full screen and the keyboard help. */
+/** The executors core gives: a page action, also one filled with typed words, a text to copy, an edit of a text, the search, a kept choice, the colour scheme, the groups of a list, full screen and the keyboard help. */
 export const coreExecutors = {
     page: {
         execute: (action: PageMenuActionData, context: Execution) =>
             context.pageActions.choose(action.page, context.forms),
+    },
+    words: {
+        execute: (action: WordsMenuActionData, context: Execution) => openWithWords(action, context),
     },
     "copy-text": {
         execute: (action: CopyTextMenuActionData) => useCopy().copy(action.text),
@@ -215,9 +222,16 @@ export const coreExecutors = {
         execute: (action: AppearanceMenuActionData) => chooseAppearance(action.scheme as Appearance),
         isChosen: (action: AppearanceMenuActionData) => isAppearanceChosen(action.scheme),
     },
+    "code-theme": {
+        execute: (action: CodeThemeMenuActionData) => saveCodeTheme(action.theme),
+        isChosen: (action: CodeThemeMenuActionData) => isCodeThemeChosen(action.theme),
+    },
     "fold-groups": {
-        execute: (action: FoldGroupsMenuActionData, context: Execution) =>
-            context.binding.require(foldingGroups).setAll(action.isOpen),
+        execute: (action: FoldGroupsMenuActionData, context: Execution) => {
+            const folding = context.binding.require(foldingGroups);
+
+            folding.setAll(action.isOpen);
+        },
     },
     "full-screen": {
         execute: (action: FullScreenMenuActionData) => toggleFullScreen(),
@@ -227,16 +241,37 @@ export const coreExecutors = {
     },
 } satisfies {
     page: Executor<PageMenuActionData>;
+    words: Executor<WordsMenuActionData>;
     "copy-text": Executor<CopyTextMenuActionData>;
     "text-edit": Executor<TextEditMenuActionData>;
     "open-address": Executor<OpenAddressMenuActionData>;
     "open-search": Executor<OpenSearchMenuActionData>;
     "stored-choice": Executor<StoredChoiceMenuActionData>;
     appearance: Executor<AppearanceMenuActionData>;
+    "code-theme": Executor<CodeThemeMenuActionData>;
     "fold-groups": Executor<FoldGroupsMenuActionData>;
     "full-screen": Executor<FullScreenMenuActionData>;
     "keyboard-help": Executor<KeyboardHelpMenuActionData>;
 };
+
+/** Opens the form or dialog of the page action with the words in its field; without words it opens as it is. */
+function openWithWords({ page, field }: WordsMenuActionData, context: Execution): void {
+    const words = context.selectedText;
+    const { dialog } = page;
+
+    if (words === "" || dialog === null) return context.pageActions.choose(page, context.forms);
+
+    if (context.forms.some((form) => form.dialog.key === dialog.key)) {
+        context.pageActions.choose(page, context.forms.map((form) => filledForm(form, field, words)));
+    } else {
+        useDialog().open(dialog, { title: page.label, props: () => ({ filled: { [field]: words } }) });
+    }
+}
+
+/** The form with the words as the value of its field. */
+function filledForm(form: CreationFormData, name: string, value: string): CreationFormData {
+    return { ...form, fields: form.fields.map((field) => (field.name === name ? { ...field, value } : field)) };
+}
 
 /** Turns the browser's full screen on, or off while it is on. */
 function toggleFullScreen(): void {

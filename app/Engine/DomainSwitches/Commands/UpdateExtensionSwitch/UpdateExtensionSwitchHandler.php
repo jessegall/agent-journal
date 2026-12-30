@@ -32,13 +32,11 @@ final readonly class UpdateExtensionSwitchHandler extends CommandHandler
      * Switches all domains of the extension together, creating each switch at its first change; the workers reload once,
      * after the commit.
      *
-     * @param  UpdateExtensionSwitchCommand  $command
      * @param  UpdateDomainSwitchData  $data
      * @param  Extension  $extension
      * @return Generator<int, ReloadServer, mixed, Extension>
      */
     public function handle(
-        UpdateExtensionSwitchCommand $command,
         UpdateDomainSwitchData $data,
         Extension $extension,
     ): Generator {

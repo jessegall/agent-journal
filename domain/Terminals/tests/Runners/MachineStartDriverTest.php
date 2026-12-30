@@ -6,8 +6,8 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\RelayDriver;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -26,6 +26,10 @@ use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
+use Domain\Machines\Data\ChangeMachineLimitData;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Machines\Models\Machine;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\DriverChoiceData;
@@ -39,16 +43,12 @@ use Domain\Projects\Enums\BundleSource;
 use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
-use Domain\Machines\Data\ChangeMachineLimitData;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Dto\FromSnapshot;
 use Domain\Terminals\Enums\MachineAgentState;
-use Domain\Machines\Enums\MachineStatus;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
-use Domain\Machines\Models\Machine;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\MachineStartDriver;
@@ -88,7 +88,9 @@ final class MachineStartDriverTest extends EngineTestCase
         });
 
         $record = true;
+
         $this->assertTrue($reader->allUnder($owner->actorId(), $members));
+
         $record = false;
         $first = $bindings;
 
@@ -98,7 +100,9 @@ final class MachineStartDriverTest extends EngineTestCase
 
         $bindings = [];
         $record = true;
+
         $this->assertTrue($reader->allUnder($owner->actorId(), $members));
+
         $record = false;
 
         $this->assertNotEmpty($first);
@@ -114,11 +118,18 @@ final class MachineStartDriverTest extends EngineTestCase
         $projects = $this->domain(ProjectsApi::class);
         $bundle = $projects->openBundle($chat->project_id, $parent->id, $parent->id, 'journal/source', BundleSource::Terminal);
         $commit = str_repeat('5', 40);
-        $manifest = BundleManifestData::from(['bytes' => 3, 'digest' => hash('sha256', 'git')]);
+
+        $manifest = BundleManifestData::from([
+            'bytes' => 3,
+            'digest' => hash('sha256', 'git'),
+        ]);
+
         $packed = new Some(new PackedBundle($commit, $manifest));
+
         $this->dispatch(new RecordProjectBundleCommand($chat->project_id, $bundle->id, $packed));
 
         $this->travel(3)->minutes();
+
         $machine = $this->onlineMachine('Laptop 2');
         $command = $this->startOnMachine($machine, $parent, new Some($commit));
 
@@ -142,6 +153,7 @@ final class MachineStartDriverTest extends EngineTestCase
 
         $work = MachineAgent::query()->sole();
         $run = $this->app->make(DriverRunStore::class)->findById($work->run_id)->get();
+
         $this->assertSame($machine->id, $work->machine_id);
         $this->assertSame($parent->id, $work->source_run_id);
         $this->assertSame($started->agent->actorId, $run->actorId);
@@ -195,9 +207,12 @@ final class MachineStartDriverTest extends EngineTestCase
     public function test_even_a_journal_owners_agent_cannot_start_on_somebody_elses_machine(): void
     {
         $this->actor();
+
         $machine = $this->onlineMachine();
         $parent = $this->startedChat();
+
         $this->makeOwner($this->current()->actor());
+
         $command = $this->startOnMachine($machine, $parent);
 
         $this->assertRefused('machine_missing', fn () => $this->asActor($parent->actorId, fn () => $this->dispatch($command)));
@@ -210,7 +225,9 @@ final class MachineStartDriverTest extends EngineTestCase
         $machine = $this->onlineMachine();
         $outside = $this->newActor();
         $inboxId = InboxSubject::inboxIdOf($parent->subject)->get();
+
         $this->domain(InboxesApi::class)->addMember($inboxId, $outside->actorId());
+
         $command = $this->startOnMachine($machine, $parent);
 
         $this->assertRefused('machine_shared_chat', fn () => $this->asActor($parent->actorId, fn () => $this->dispatch($command)));
@@ -221,9 +238,16 @@ final class MachineStartDriverTest extends EngineTestCase
     {
         $parent = $this->startedChat();
         $machine = $this->onlineMachine();
-        $report = [...$this->machineReading(str_repeat('a', 32)), 'drivers' => []];
+
+        $report = [
+            ...$this->machineReading(str_repeat('a', 32)),
+            'drivers' => [],
+        ];
+
         $reading = MachineReadingData::validateAndCreate($report);
+
         $this->dispatch(new ReportMachineCommand($machine->id, $this->machineKey($machine->id), $reading));
+
         $command = $this->startOnMachine($machine, $parent);
 
         $this->asActor($parent->actorId, fn () => $this->dispatch($command));
@@ -236,6 +260,7 @@ final class MachineStartDriverTest extends EngineTestCase
         $parent = $this->startedChat();
         $machine = $this->onlineMachine();
         $command = $this->startOnMachine($machine, $parent);
+
         $this->travel(2)->minutes();
 
         $this->assertRefused('machine_unavailable', fn () => $this->asActor($parent->actorId, fn () => $this->dispatch($command)));
@@ -247,7 +272,9 @@ final class MachineStartDriverTest extends EngineTestCase
         $parent = $this->startedChat();
         $machine = $this->onlineMachine();
         $data = ChangeMachineLimitData::validateAndCreate(['agentsAtOnce' => 1]);
+
         $this->dispatch(new ChangeMachineLimitCommand($machine->id, $data));
+
         $command = $this->startOnMachine($machine, $parent);
 
         $this->asActor($parent->actorId, fn () => $this->dispatch($command));
@@ -261,9 +288,13 @@ final class MachineStartDriverTest extends EngineTestCase
         $parent = $this->startedChat();
         $machine = $this->onlineMachine();
         $report = $this->machineReading(str_repeat('a', 32));
+
         $report['freeMemoryMegabytes'] = 512;
+
         $reading = MachineReadingData::validateAndCreate($report);
+
         $this->dispatch(new ReportMachineCommand($machine->id, $this->machineKey($machine->id), $reading));
+
         $command = $this->startOnMachine($machine, $parent);
 
         $this->assertRefused('machine_memory_short', fn () => $this->asActor($parent->actorId, fn () => $this->dispatch($command)));
@@ -276,6 +307,7 @@ final class MachineStartDriverTest extends EngineTestCase
         $small = $this->onlineMachine('Laptop 1');
         $large = $this->onlineMachine('Laptop 2');
         $data = ChangeMachineLimitData::validateAndCreate(['agentsAtOnce' => 1]);
+
         $this->dispatch(new ChangeMachineLimitCommand($small->id, $data));
 
         $first = $this->startAnywhere($parent);
@@ -295,6 +327,7 @@ final class MachineStartDriverTest extends EngineTestCase
     public function test_any_refuses_when_the_only_eligible_machine_is_offline(): void
     {
         $parent = $this->startedChat();
+
         $this->onlineMachine();
         $this->travel(2)->minutes();
 
@@ -352,11 +385,10 @@ final class MachineStartDriverTest extends EngineTestCase
         $user = $this->actor();
         $project = $this->readyProject()->id;
         $machine = $this->onlineMachine('Laptop 2');
-        $data = CreateChatData::new('Fixture review', 'gpt-6-luna', 'low');
 
         $command = new CreateChatCommand(
             $this->codexAccount('Work'),
-            $data,
+            CreateChatData::new('Fixture review', 'gpt-6-luna', 'low'),
             new Some($project),
             machine: new Some(OnMachine::ANY),
             requestKey: new Some('a-key-of-the-form'),
@@ -387,6 +419,7 @@ final class MachineStartDriverTest extends EngineTestCase
         Queue::fake([PackProjectBundle::class]);
 
         $this->actor();
+
         $project = $this->readyProject()->id;
         $machine = $this->onlineMachine('Laptop 2');
 
@@ -422,8 +455,10 @@ final class MachineStartDriverTest extends EngineTestCase
         Queue::fake([PackProjectBundle::class]);
 
         $this->actor();
+
         $accountId = $this->claudeAccount('Work');
         $project = $this->readyProject()->id;
+
         $this->onlineMachine('Laptop 2');
 
         $this->post('/chats', [
@@ -489,7 +524,9 @@ final class MachineStartDriverTest extends EngineTestCase
     {
         $parent = $this->startedChat();
         $accountId = $this->claudeAccount('Work');
+
         $this->claudeAccount('Renewed by its driver', ['refreshToken' => 'renews-it']);
+
         $this->onlineMachine('Laptop 2');
 
         $started = $this->asActor($parent->actorId, fn (): StartedAgent => $this->dispatch(self::claudeAt($parent)));
@@ -501,6 +538,7 @@ final class MachineStartDriverTest extends EngineTestCase
     {
         $parent = $this->startedChat();
         $renewed = $this->claudeAccount('Renewed by its driver', ['refreshToken' => 'renews-it']);
+
         $this->onlineMachine('Laptop 2');
 
         foreach ([new None(), new Some($renewed)] as $chosen) {
@@ -519,6 +557,7 @@ final class MachineStartDriverTest extends EngineTestCase
         Queue::fake([PackProjectBundle::class]);
 
         $this->actor();
+
         $this->onlineMachine('Laptop 2');
 
         $started = $this->dispatch(new CreateChatCommand(
@@ -541,6 +580,7 @@ final class MachineStartDriverTest extends EngineTestCase
         $current = TerminalChat::query()->forRun($parent->id)->firstOrFail();
         $project = $this->readyProject()->id;
         $agent = $this->app->make(ActorResolver::class)->actorOf($parent->actorId);
+
         $this->onlineMachine('Laptop 2');
 
         $create = function (string $title) use ($agent, $current, $project): TestResponse {
@@ -557,6 +597,7 @@ final class MachineStartDriverTest extends EngineTestCase
         };
 
         $create('Too early')->assertHasErrors();
+
         $this->assertDatabaseCount('machine_agents', 0);
 
         $accountId = $this->asActor($current->owner_id, fn (): string => $this->claudeAccount('Work'));
@@ -578,13 +619,24 @@ final class MachineStartDriverTest extends EngineTestCase
         $current = TerminalChat::query()->forRun($parent->id)->sole();
         $project = $this->readyProject()->id;
         $agent = $this->app->make(ActorResolver::class)->actorOf($parent->actorId);
+
         $this->onlineMachine('Laptop 2');
-        $alternative = DriverChoiceData::from(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
-        $data = CreateProfileData::new('Reviewer', new ClaudeAccountProvider(), 'haiku', 'Review.', choices: [$alternative]);
+
+        $alternative = DriverChoiceData::from([
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $data = CreateProfileData::new('Reviewer', new ClaudeAccountProvider(), 'haiku', 'Review.', choices: [
+            $alternative,
+        ]);
+
         $profile = $this->dispatch(new CreateProfileCommand($data));
 
         $this->asActor($agent, function () use ($agent, $current, $project, $profile): void {
             $this->workInRun($agent, $current->inbox_id);
+
             JournalServer::tool(StartChatTool::class, [
                 'title' => 'Review',
                 'message' => 'Check the fixtures.',
@@ -596,6 +648,7 @@ final class MachineStartDriverTest extends EngineTestCase
 
         $chat = TerminalChat::query()->whereKey(MachineAgent::query()->sole()->terminal_chat_id)->sole();
         $started = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+
         $this->assertSame(RelayDriver::class, $started->driver);
     }
 
@@ -621,6 +674,7 @@ final class MachineStartDriverTest extends EngineTestCase
     {
         try {
             $dispatch();
+
             $this->fail('The machine accepted the start.');
         } catch (MachineStartRefused $refusal) {
             $this->assertSame($code, $refusal->refusal);

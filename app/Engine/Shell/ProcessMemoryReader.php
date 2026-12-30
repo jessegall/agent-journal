@@ -8,11 +8,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\Dto\ProcessMemory;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the memory of a process: what it needs while it waits, and then the most it held.
@@ -57,11 +58,7 @@ final readonly class ProcessMemoryReader
             return $this->neededBy($process);
         }
 
-        $used = $process->status->isPending()
-            ? $this->machines->at($process->location())->usedMemory()
-            : $process->usedMemory();
-
-        return $used->map(ProcessMemory::used(...));
+        return $this->usedMemoryOf($process)->map(ProcessMemory::used(...));
     }
 
     /**
@@ -79,5 +76,20 @@ final readonly class ProcessMemoryReader
         $expected = $this->expected->memoryFor($process->expectedBytes(), $process->repeat_key);
 
         return new Some(ProcessMemory::needed($expected, $process->memory_megabytes->isDefined()));
+    }
+
+    /**
+     * The memory in use where the process waits or runs.
+     *
+     * @param  Process  $process
+     * @return Option<UsedMemoryData>
+     */
+    private function usedMemoryOf(Process $process): Option
+    {
+        if (! $process->status->isPending()) {
+            return $process->usedMemory();
+        }
+
+        return $this->machines->at($process->location())->usedMemory();
     }
 }

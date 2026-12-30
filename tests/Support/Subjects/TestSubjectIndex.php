@@ -23,12 +23,16 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final class TestSubjectIndex
 {
-    private const string CACHE = 'storage/framework/testing/scan-cache/test-subjects-v2.json';
+    private const string CACHE = 'storage/framework/testing/scan-cache/test-subjects-v3.json';
 
-    /** @var array<string, list<TestClass>> */
+    /**
+     * @var array<string, list<TestClass>>
+     */
     private array $declarations = [];
 
-    /** @var array<string, array<string, list<TestClass>>> */
+    /**
+     * @var array<string, array<string, list<TestClass>>>
+     */
     private array $folders = [];
 
     private readonly TestClassReader $reader;
@@ -40,6 +44,8 @@ final class TestSubjectIndex
 
     /**
      * The declarations of one file in this run.
+     *
+     * @param  string  $path
      * @return list<TestClass>
      */
     public function declarationsAt(string $path): array
@@ -68,18 +74,24 @@ final class TestSubjectIndex
             $stamp = "{$file->getInode()}:{$file->getSize()}:{$modified}:{$changed}";
             $known = $previous[$relative] ?? null;
             $canCache = $modified < $startedAt && $changed < $startedAt;
+
             $classes = $canCache && $known !== null && $known['stamp'] === $stamp
                 ? $known['classes']
                 : $reader->in($file->getPathname());
+
             $result[$relative] = $classes;
 
             if ($canCache) {
-                $next[$relative] = ['stamp' => $stamp, 'classes' => $classes];
+                $next[$relative] = [
+                    'stamp' => $stamp,
+                    'classes' => $classes,
+                ];
             }
         }
 
         if ($next !== $previous) {
             $files->ensureDirectoryExists(dirname($cache));
+
             $files->replace($cache, json_encode($next, JSON_THROW_ON_ERROR));
         }
 
@@ -88,6 +100,7 @@ final class TestSubjectIndex
 
     /**
      * The declarations of one extension's tests by their package-relative paths.
+     *
      * @return array<string, list<TestClass>>
      */
     public function extensionClasses(): array
@@ -99,6 +112,7 @@ final class TestSubjectIndex
 
     /**
      * The declarations in the folders where a second test of a selected subject can stand.
+     *
      * @param  list<string>  $folders
      * @return array<string, list<TestClass>>
      */
@@ -115,6 +129,8 @@ final class TestSubjectIndex
 
     /**
      * The test declarations in one folder, keyed by their project-relative paths.
+     *
+     * @param  string  $folder
      * @return array<string, list<TestClass>>
      */
     private function readFolder(string $folder): array
@@ -131,6 +147,8 @@ final class TestSubjectIndex
     /**
      * The last index, empty when there is no usable cache.
      *
+     * @param  Filesystem  $files
+     * @param  string  $path
      * @return array<string, IndexEntry>
      */
     private static function cached(Filesystem $files, string $path): array
@@ -141,7 +159,11 @@ final class TestSubjectIndex
 
         $cached = json_decode($files->get($path), true);
 
-        return is_array($cached) ? $cached : [];
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        return [];
     }
 
     /**
@@ -165,6 +187,7 @@ final class TestSubjectIndex
 
     /**
      * The PHP declarations under the named folders, each file once.
+     *
      * @param  list<string>  $folders
      * @return Generator<string, SplFileInfo>
      */

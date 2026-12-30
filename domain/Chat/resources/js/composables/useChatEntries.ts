@@ -178,7 +178,9 @@ export function useChatEntries(props: ChatEntryProps): {
     function takeMessage(shown: MessageShown): void {
         takeStep(shown);
 
-        if (shown.entry && !shown.entry.isMissed && entries.value.includes(shown.entry)) noteRead(shown.entry.id);
+        if (!shown.entry || shown.entry.isMissed) return;
+
+        if (entries.value.includes(shown.entry)) noteRead(shown.entry.id);
     }
 
     // Without a cursor the server sends the whole newest page.

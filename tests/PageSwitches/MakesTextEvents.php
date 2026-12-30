@@ -17,6 +17,7 @@ use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionComm
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Models\UserInstruction;
+use Domain\Instructions\Tests\Support\ShipsInstructions;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
@@ -33,9 +34,26 @@ use Generator;
  */
 trait MakesTextEvents
 {
+    use ShipsInstructions;
+
+    /**
+     * A shipped piece of instructions that a user writes over.
+     *
+     * @return Generator<int, string>
+     */
+    private function shippedInstructionEvents(): Generator
+    {
+        $piece = $this->access();
+
+        $this->rewrite($piece, 'Ask before you open a door.');
+
+        yield 'a shipped piece gets another text';
+    }
+
     /**
      * A skill whose every part is changed, which is read and restored, and others that are drafted and deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function skillEvents(PageEvent $event): Generator
@@ -52,9 +70,9 @@ trait MakesTextEvents
 
         yield 'a skill gets another description';
 
-        $body = UpdateSkillData::new(body: 'Third.');
+        $data = UpdateSkillData::new(body: 'Third.');
 
-        $this->dispatch(new UpdateSkillCommand($skillId, $body, isNewRevision: true));
+        $this->dispatch(new UpdateSkillCommand($skillId, $data, isNewRevision: true));
 
         yield 'a skill gets another text';
 
@@ -88,6 +106,7 @@ trait MakesTextEvents
     /**
      * A piece of instructions whose every part is changed and which is moved, beside others that are proposed by an agent.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function userInstructionEvents(PageEvent $event): Generator
@@ -103,9 +122,9 @@ trait MakesTextEvents
 
         yield 'a piece of instructions gets another name';
 
-        $body = UpdateUserInstructionData::new(body: 'Third.');
+        $bodyData = UpdateUserInstructionData::new(body: 'Third.');
 
-        $this->dispatch(new UpdateUserInstructionCommand($instructionId, $body, isNewRevision: true));
+        $this->dispatch(new UpdateUserInstructionCommand($instructionId, $bodyData, isNewRevision: true));
 
         yield 'a piece of instructions gets another text';
 
@@ -122,11 +141,11 @@ trait MakesTextEvents
 
         yield 'an earlier text of instructions is restored';
 
-        $other = $this->instruction();
+        $otherInstructionId = $this->instruction();
 
         yield 'another piece of instructions is made';
 
-        $this->dispatch(new MoveUserInstructionCommand($instructionId, new Some($other)));
+        $this->dispatch(new MoveUserInstructionCommand($instructionId, new Some($otherInstructionId)));
 
         yield 'a piece of instructions is moved';
 
@@ -137,7 +156,10 @@ trait MakesTextEvents
         $agent = $this->app->make(ActorResolver::class)
             ->actorOf($this->agentOn($this->codexAccount("Proposer {$this->made}"))->actorId);
 
-        foreach (['approved' => true, 'refused' => false] as $outcome => $isApproved) {
+        foreach ([
+            'approved' => true,
+            'refused' => false,
+        ] as $outcome => $isApproved) {
             $data = CreateUserInstructionData::new("Proposal {$outcome}", 'Say it shortly.');
             $proposal = $this->asActor($agent, fn () => $this->dispatch(new CreateUserInstructionCommand($data)));
 
@@ -152,7 +174,7 @@ trait MakesTextEvents
             yield "a proposal is {$outcome}";
         }
 
-        $this->dispatch(new DeleteUserInstructionCommand($other));
+        $this->dispatch(new DeleteUserInstructionCommand($otherInstructionId));
 
         yield 'another piece of instructions is deleted';
     }

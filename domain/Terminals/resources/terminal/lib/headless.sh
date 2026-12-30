@@ -545,4 +545,5 @@ copy_subagent_session() {
         [ ! -d "$previous/$kept" ] || link_files "$previous/$kept" "$config/$kept" || return 0
     done
     cp "$previous/session" "$config/resumed"
+    ! command -v carry_session_folder > /dev/null || carry_session_folder "$config" "$previous" || :
 }

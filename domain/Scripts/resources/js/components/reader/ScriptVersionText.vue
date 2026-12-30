@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
+import CodeLines from "@components/code/CodeLines.vue";
+import type { LineLook } from "@components/code/lineLook";
 import type { ScriptVersionData } from "@generated/types/scripts";
 import { fullDayTime } from "@shared/format";
 
@@ -30,10 +32,13 @@ const textId = useId();
 
 const savedTime = computed(() => props.version.savedAt && fullDayTime(props.version.savedAt, new Date()));
 
-const lines = computed(() => {
+const looks = computed(() => {
     const before = new Set(props.version.sourceBefore?.split("\n") ?? []);
+    const changed = props.version.source
+        .split("\n")
+        .map((text, index): [number, LineLook] | null => (before.has(text) ? null : [index + 1, { tone: "added" }]));
 
-    return props.version.source.split("\n").map((text) => ({ text, isChanged: !before.has(text) }));
+    return new Map(changed.filter((line) => line !== null));
 });
 </script>
 
@@ -58,10 +63,12 @@ const lines = computed(() => {
             <template v-else><slot /></template>
         </div>
         <template v-if="isOpen">
-            <pre
+            <CodeLines
                 :id="textId"
-                class="overflow-x-auto px-4 pb-3 font-mono text-small"
-            ><template v-for="(line, index) in lines" :key="index"><span :class="{ 'bg-tone-good/15': line.isChanged }" class="block" v-text="line.text || ' '" /></template></pre>
+                class="mx-4 mb-3 rounded-md px-3 py-2 text-small"
+                :code="version.source"
+                :looks="looks"
+            />
         </template>
     </article>
 </template>

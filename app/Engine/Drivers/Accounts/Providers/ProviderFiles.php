@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Accounts\Providers;
 
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Machine\Contracts\MachineFileSource;
+use App\Engine\Options\Option;
 
 /**
  * The files and folders a provider works with: its own, those of a project and those it keeps.
@@ -44,6 +45,16 @@ abstract readonly class ProviderFiles implements MachineFileSource
      * @return list<string>
      */
     abstract public function openRunFolders(): array;
+
+    /**
+     * How many bytes of its instruction files the provider's driver reads; none when it reads them whole.
+     *
+     * @return Option<int>
+     */
+    final public function instructionByteLimit(): Option
+    {
+        return $this->instructionFiles()->maxBytes;
+    }
 
     /**
      * The instruction files the provider's driver reads at a project's root, and how it reads them.

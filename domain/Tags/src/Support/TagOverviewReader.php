@@ -52,15 +52,17 @@ final readonly class TagOverviewReader
         $groups = [];
 
         foreach ($this->typesFor($type) as $taggable) {
-            if ($use->countOf($taggable) > 0) {
-                $hits = $this->content->hitsOf($tag->id, $taggable, $viewer, self::SHOWN_LIMIT, $page);
-
-                $groups[] = [
-                    'type' => $taggable->type,
-                    'total' => $use->countOf($taggable),
-                    'records' => array_map(self::itemOf(...), $hits),
-                ];
+            if ($use->countOf($taggable) <= 0) {
+                continue;
             }
+
+            $hits = $this->content->hitsOf($tag->id, $taggable, $viewer, self::SHOWN_LIMIT, $page);
+
+            $groups[] = [
+                'type' => $taggable->type,
+                'total' => $use->countOf($taggable),
+                'records' => array_map(self::itemOf(...), $hits),
+            ];
         }
 
         return [

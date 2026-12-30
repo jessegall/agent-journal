@@ -37,6 +37,11 @@ final class RemoteActorReaderTest extends EngineTestCase
             $person->actorId() => new ActorOrigin('Journal of Ada', false, $place),
             $agent->actorId() => new ActorOrigin('Journal of Ada', true, $place),
         ], $origins);
+
+        $this->assertEqualsCanonicalizing(
+            [$person->actorId(), $agent->actorId()],
+            $this->app->make(ActorOriginReader::class)->actorIdsFromElsewhere(),
+        );
     }
 
     public function test_a_chat_with_a_member_of_another_journal_has_an_outsider(): void

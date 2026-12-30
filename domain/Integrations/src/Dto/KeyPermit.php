@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dto;
 
-use App\Engine\Data\JournalDto;
+use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -14,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 /**
  * Lets whoever holds it open the key of one account, and send it to the servers of that account's service alone.
  */
-final class KeyPermit extends JournalDto
+final class KeyPermit extends JournalData
 {
     /**
      * @param  string  $accountId

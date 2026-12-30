@@ -48,6 +48,11 @@ final readonly class MarkNewDocument implements Job
      */
     private static function lineOf(Document $document): RecordLine
     {
-        return self::lineAbout(RecordReference::of($document), $document->title, CreateDocumentTool::class, CreatedDocumentMark::KEY);
+        return self::lineAbout(
+            RecordReference::of($document),
+            $document->title,
+            CreateDocumentTool::class,
+            CreatedDocumentMark::KEY,
+        );
     }
 }

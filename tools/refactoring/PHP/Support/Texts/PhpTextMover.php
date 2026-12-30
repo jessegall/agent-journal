@@ -157,6 +157,10 @@ final readonly class PhpTextMover
      */
     private function replaceConstants(array $constants): void
     {
+        if ($constants === []) {
+            return;
+        }
+
         $uses = [];
 
         foreach ($this->filesUsing(array_keys($constants)) as $file) {

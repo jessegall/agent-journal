@@ -72,16 +72,16 @@ final readonly class AccountRequestReader
             static fn (string $inboxId): string => Option::fromArraysValue($chatNames, $inboxId)->getOrElse(''),
         );
 
-        return new AccountGrantLineData(
-            $grant->id,
-            $grant->displayName(),
-            $chatName->getOrElse(__('integrations.account_chats.every_chat')),
-            PageActionData::ofCommand(
+        return AccountGrantLineData::from([
+            'key' => $grant->id,
+            'name' => $grant->displayName(),
+            'line' => $chatName->getOrElse(__('integrations.account_chats.every_chat')),
+            'stop' => PageActionData::ofCommand(
                 __('integrations.account_chats.stop'),
                 DeleteRepositoryGrantCommand::class,
                 $grant->id,
             ),
-        );
+        ]);
     }
 
     /**
@@ -99,13 +99,23 @@ final readonly class AccountRequestReader
             'chat' => Option::fromArraysValue($chatNames, $request->inbox_id)->getOrElse(''),
         ]);
 
-        return array_map(
-            static fn (RequestedRepositoryLineData $repository): AccountRequestLineData => new AccountRequestLineData(
-                "{$request->id} {$repository->repository}",
-                $line,
-                $repository,
-            ),
-            $this->decisions->decisionOf($request, $chatNames)->repositories,
-        );
+        $repositories = $this->decisions->decisionOf($request, $chatNames)->repositories;
+
+        return array_map(self::requestLineOf(?, $request, $line), $repositories);
+    }
+
+    /**
+     * The line of the asked repository.
+     */
+    private static function requestLineOf(
+        RequestedRepositoryLineData $repository,
+        RepositoryRequest $request,
+        string $line,
+    ): AccountRequestLineData {
+        return AccountRequestLineData::from([
+            'key' => "{$request->id} {$repository->repository}",
+            'line' => $line,
+            'repository' => $repository,
+        ]);
     }
 }

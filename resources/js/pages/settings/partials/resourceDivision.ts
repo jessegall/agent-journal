@@ -17,12 +17,10 @@ export function stopsBetween(least: number, most: number, extra: number[] = []):
     return [...stops].sort((first, second) => first - second);
 }
 
-/**
- * Whole numbers from the least to the most.
- */
 /** The chosen number at once that stands for no limit. */
 export const NO_LIMIT = 0;
 
+/** Whole numbers from the least to the most. */
 export function numbersBetween(least: number, most: number): number[] {
     return Array.from({ length: most - least + 1 }, (_, index) => least + index);
 }

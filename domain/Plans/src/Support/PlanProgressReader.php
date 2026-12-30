@@ -50,9 +50,11 @@ final readonly class PlanProgressReader
     private static function loadTasksOf(Collection $plans): void
     {
         $places = PhaseTask::queryUnder(Plan::query())
-            ->havingOneOf('plan_id', $plans->modelKeys())
+            ->havingOneOf('plan_id', array_values($plans->modelKeys()))
             ->withAggregate('phase', 'position')
-            ->inPartsById()
+            ->orderBy('plan_id')
+            ->orderBy('task_id')
+            ->inParts()
             ->collect()
             ->sortBy([['phase_position', 'asc'], ['position', 'asc']])
             ->groupBy('plan_id');

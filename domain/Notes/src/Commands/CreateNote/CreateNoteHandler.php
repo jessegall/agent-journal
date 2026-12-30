@@ -7,6 +7,7 @@ namespace Domain\Notes\Commands\CreateNote;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notes\Jobs\ShowNewNote;
@@ -29,14 +30,28 @@ final readonly class CreateNoteHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateNoteData $data): Generator
     {
-        $projectId = $data->project->isDefined()
-            ? $data->project->flatMap($this->projects->chosen(...))
-            : new Some($this->projects->ofWork($actor));
+        $projectId = $this->projectIdOf($data, $actor);
 
         $note = Note::create($actor, $projectId, $data);
 
         yield new ShowNewNote($note->id);
 
         return $note;
+    }
+
+    /**
+     * The project the note belongs to.
+     *
+     * @param  CreateNoteData  $data
+     * @param  Actor  $actor
+     * @return Option<string>
+     */
+    private function projectIdOf(CreateNoteData $data, Actor $actor): Option
+    {
+        if ($data->project->isDefined()) {
+            return $data->project->flatMap($this->projects->chosen(...));
+        }
+
+        return new Some($this->projects->ofWork($actor));
     }
 }

@@ -13,13 +13,13 @@ use App\Engine\Options\Some;
  */
 enum SentryPlace: string
 {
+    case Cloud = 'cloud';
+    case Server = 'server';
+
     /**
      * The MCP address of the Sentry of sentry.io.
      */
     private const string CLOUD_ADDRESS = 'https://mcp.sentry.dev/mcp';
-
-    case Cloud = 'cloud';
-    case Server = 'server';
 
     /**
      * The address that is filled in; none for a server, whose address only its owner knows.

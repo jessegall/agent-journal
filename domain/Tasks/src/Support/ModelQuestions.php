@@ -18,7 +18,6 @@ use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Dto\ModelAssignment;
 use Domain\Tasks\Enums\TaskComplexity;
-use Domain\Tasks\Models\Task;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -53,7 +52,7 @@ final readonly class ModelQuestions
      */
     public function aboveAmong(array $assignments): array
     {
-        return array_values(array_filter($assignments, $this->isAbove(...)));
+        return array_values(array_filter($assignments, fn (ModelAssignment $assignment): bool => $assignment->isAbove($this->settings)));
     }
 
     /**
@@ -119,20 +118,8 @@ final readonly class ModelQuestions
                 'reason' => $answer,
             ]);
 
-            $this->commands->dispatch(new CreateTaskLogCommand($assignment->task->id, new CreateTaskLogData($text)));
+            $this->commands->dispatch(new CreateTaskLogCommand($assignment->task->id, CreateTaskLogData::new($text)));
         }
-    }
-
-    /**
-     * Whether the task has a complexity below the level of the model.
-     */
-    private function isAbove(ModelAssignment $assignment): bool
-    {
-        $level = $assignment->model->level($this->settings);
-
-        return $assignment->task->complexity
-            ->filter(static fn (int $complexity): bool => $complexity < $level)
-            ->isDefined();
     }
 
     /**

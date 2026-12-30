@@ -43,7 +43,6 @@ final class ZipReportData extends JournalData
      */
     public static function ofIntake(SystemIntake $intake, string $fileName, string $size): self
     {
-        $line = static fn (SystemLine $found): ZipLineData => new ZipLineData($found->title, $found->detail, $found->note);
         $title = $intake->name->getOrElse(pathinfo($fileName, PATHINFO_FILENAME));
 
         return new self(
@@ -51,9 +50,17 @@ final class ZipReportData extends JournalData
             $intake->count,
             $size,
             $title,
-            array_map($line, $intake->faults),
-            array_map($line, $intake->leftOut),
-            array_map($line, $intake->good),
+            array_map(self::lineOf(...), $intake->faults),
+            array_map(self::lineOf(...), $intake->leftOut),
+            array_map(self::lineOf(...), $intake->good),
         );
+    }
+
+    /**
+     * The line of the report as it is shown.
+     */
+    private static function lineOf(SystemLine $found): ZipLineData
+    {
+        return new ZipLineData($found->title, $found->detail, $found->note);
     }
 }

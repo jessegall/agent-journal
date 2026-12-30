@@ -142,7 +142,7 @@ final readonly class MovedRecordReader
             'path' => $path,
             'message' => __('integrations.github_words.unresolved', [
                 'subject' => __(self::SUBJECTS[$field->name]),
-                'number' => json_encode($field->arguments['number'] ?? null),
+                'number' => json_encode($field->argument('number')),
             ]),
         ];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
@@ -84,7 +85,7 @@ final readonly class ToolkitChoiceReader
         }
 
         $shown = count($lines);
-        $total = $shown === self::IMAGES_LIMIT ? max($shown, $using->count()) : $shown;
+        $total = $this->totalImages($shown, $using);
 
         if ($total > $shown) {
             $remaining = $total - $shown;
@@ -181,5 +182,21 @@ final readonly class ToolkitChoiceReader
     private function sources(): array
     {
         return $this->journal->extensions()->implementing(ToolkitChoiceSource::class)->make();
+    }
+
+    /**
+     * How many images use the toolkit.
+     *
+     * @param  int  $shown
+     * @param  ModelQuery<ToolkitImage>  $using
+     * @return int
+     */
+    private function totalImages(int $shown, ModelQuery $using): int
+    {
+        if ($shown !== self::IMAGES_LIMIT) {
+            return $shown;
+        }
+
+        return max($shown, $using->count());
     }
 }

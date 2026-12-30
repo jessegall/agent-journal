@@ -183,6 +183,7 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->publishScreens($agent, $id, 0, ['home']);
 
         Queue::fake();
+
         $raised = [];
 
         foreach ([ArtifactScreensMade::class, ArtifactScreensRemade::class] as $event) {
@@ -218,6 +219,7 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertSame('too_deep', ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->reason->get());
 
         $screenId = ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->id;
+
         $framed = [
             'Sec-Fetch-Dest' => 'iframe',
             'Sec-Fetch-Site' => 'same-origin',

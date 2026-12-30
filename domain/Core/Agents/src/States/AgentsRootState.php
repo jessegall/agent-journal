@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
@@ -13,6 +14,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Events\RecordShared;
+use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -33,13 +37,13 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\HeldLine;
 use App\Engine\States\StartLine;
 use App\Engine\States\StartWithHook;
+use App\Engine\States\WakeLine;
 use Carbon\CarbonImmutable;
-use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
@@ -48,14 +52,21 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Data\HeldNoticeData;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
+use Domain\Core\Agents\Dto\ChatPrompt;
+use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
+use Domain\Core\Agents\Events\AgentAssigned;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Events\AgentWorkArrived;
+use Domain\Core\Agents\Events\ChildCopyFellBehind;
+use Domain\Core\Agents\Events\HealthAlertNoticed;
+use Domain\Core\Agents\Events\RecordReplyUnwritten;
+use Domain\Core\Agents\Events\SlowQueriesSummed;
 use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
@@ -69,6 +80,7 @@ use Domain\Core\Agents\Support\LongProcessNoticeReader;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
+use Domain\Core\Agents\Support\SharedRecordLine;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Support\WordsForReader;
@@ -113,6 +125,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly CurrentRun $currentRun,
         private readonly DriverRunStore $runs,
         private readonly ContextSizeReader $sizes,
+        private readonly RecordTypeRegistry $recordTypes,
+        private readonly ActorNameReader $names,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -203,7 +217,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * starts on, and notifies an agent whose copy of the project fell behind.
      *
      * @param  HookCall  $call
-     * @return list<AgentCommand<mixed>|HoldAgentNoticeCommand|ContextLine>
+     * @return list<AgentCommand<mixed>|ChildCopyFellBehind|ContextLine>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
@@ -278,7 +292,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Refuses starts or tells of errors of the journal once a user switches that.
+     * Refuses starts or notices of errors of the journal once a user switches that.
      *
      * @param  AgentAbilitiesSwitched  $event
      * @return Generator<int, ActorState>
@@ -304,7 +318,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * removed.
      *
      * @param  AgentReturned  $event
-     * @return Generator<int, HoldAgentNoticeCommand>
+     * @return Generator<int, HeldLine>
      */
     #[ForActor('parentActorId')]
     public function onAgentReturned(AgentReturned $event): Generator
@@ -315,7 +329,128 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             $text = __('agents.prompts.started_agent_copy_anew', ['name' => $event->name]);
             $source = "lost-copy:{$event->agentId}:".CarbonImmutable::now()->getTimestamp();
 
-            yield new HoldAgentNoticeCommand($this->actorId, HoldAgentNoticeData::new($source, $text));
+            yield new HeldLine($source, $text);
+        }
+    }
+
+    /**
+     * Has the agent await the brief of its new work, which notices start no turn without.
+     *
+     * @param  AgentAssigned  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onAgentAssigned(AgentAssigned $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            $values = [
+                'awaitedBriefId' => $event->briefId,
+                'awaitedInboxId' => $event->inboxId,
+            ];
+
+            yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
+        }
+    }
+
+    /**
+     * Notifies the agent of an alert on the health of the journal, and starts it when it does nothing.
+     *
+     * @param  HealthAlertNoticed  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorIds')]
+    public function onHealthAlertNoticed(HealthAlertNoticed $event): Generator
+    {
+        if (in_array($this->actorId, $event->actorIds, true)) {
+            yield new WakeLine($event->record, $event->line);
+        }
+    }
+
+    /**
+     * Notifies the agent how many kinds of slow queries were new, and starts it when it does nothing.
+     *
+     * @param  SlowQueriesSummed  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorIds')]
+    public function onSlowQueriesSummed(SlowQueriesSummed $event): Generator
+    {
+        if (in_array($this->actorId, $event->actorIds, true)) {
+            yield new WakeLine('slow-query', trans_choice('agents.prompts.slow_query_summary', $event->count));
+        }
+    }
+
+    /**
+     * Notifies the agent what came of a record, and starts it when it does nothing.
+     *
+     * @param  RecordReplyUnwritten  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onRecordReplyUnwritten(RecordReplyUnwritten $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new WakeLine($event->record, $event->line);
+        }
+    }
+
+    /**
+     * Holds work that arrived for the agent until its next step.
+     *
+     * @param  AgentWorkArrived  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('actorId')]
+    public function onAgentWorkArrived(AgentWorkArrived $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new HeldLine($event->source, $event->text, $event->inboxId, $event->version);
+        }
+    }
+
+    /**
+     * Holds the words about a child's copy that misses commits.
+     *
+     * @param  ChildCopyFellBehind  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('parentActorId')]
+    public function onChildCopyFellBehind(ChildCopyFellBehind $event): Generator
+    {
+        if ($event->parentActorId === $this->actorId) {
+            yield new HeldLine($event->source, $event->text);
+        }
+    }
+
+    /**
+     * Notifies the agent once that a record was shared with it.
+     *
+     * @param  RecordShared  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('audienceActorId')]
+    public function onRecordShared(RecordShared $event): Generator
+    {
+        if ($event->audienceActorId->isSameAs(new Some($this->actorId)) && $event->sharerId !== $this->actorId) {
+            $key = 'agents.shared_record.notice';
+
+            yield SharedRecordLine::of($this->recordTypes, $this->names, $event->sharerId, $event->record, $key);
+        }
+    }
+
+    /**
+     * Notifies the agent once that a record is its own from now on.
+     *
+     * @param  RecordTransferred  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('receiverId')]
+    public function onRecordTransferred(RecordTransferred $event): Generator
+    {
+        if ($event->receiverId === $this->actorId && $event->giverId !== $this->actorId) {
+            $key = 'agents.shared_record.given';
+
+            yield SharedRecordLine::of($this->recordTypes, $this->names, $event->giverId, $event->record, $key);
         }
     }
 
@@ -336,6 +471,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
                 'inboxId' => $event->inboxId,
                 'version' => $event->version,
                 'needsOwnTurn' => $needsTurn,
+                'startsAgent' => $event->startsAgent,
             ]);
 
             yield $this->holding($event->source, $notice);
@@ -548,7 +684,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      */
     private function askedBy(HookCall $call): Option
     {
-        if (MessageTextWriter::messageIdsIn((string) $call->promptText()) === []) {
+        if (MessageTextWriter::messageIdsIn($call->promptWords()) === []) {
             return new None();
         }
 
@@ -560,7 +696,9 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             // Made only now, as every hook makes this state and what it takes.
             $words = Container::getInstance()->make(WordsForReader::class);
 
-            return $words->askedIn((string) $call->promptText(), $this->actorId, $chatId, $at);
+            $prompt = new ChatPrompt($call->promptWords(), $this->actorId, $chatId);
+
+            return $words->askedIn($prompt, $at);
         }
 
         return new None();
@@ -755,9 +893,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             return [];
         }
 
-        $recordOf = static fn (UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand => new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
-
-        $records = [...$this->inbox->id()->map($recordOf($reported, ?))];
+        $records = [...$this->inbox->id()->map(self::recordOfChoice($agent, $reported, ?))];
 
         // A native agent has no settings of its own: it takes over what its driver reports as that is recorded.
         if ($agent->isNative()) {
@@ -771,10 +907,14 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         }
 
         // The chat shows a change only from a choice the agent used before.
-        $first = $this->inbox->id()->filter(static fn (): bool => $agent->used_choice->isEmpty());
+        $first = $agent->used_choice->isEmpty() ? $this->inbox->id() : new None();
         $data = UpdateAgentData::new(model: $merged->model, effort: $merged->effort);
 
-        return [...$first->map($recordOf($current, ?)), new UpdateAgentCommand($agent->id, $data), ...$records];
+        return [
+            ...$first->map(self::recordOfChoice($agent, $current, ?)),
+            new UpdateAgentCommand($agent->id, $data),
+            ...$records,
+        ];
     }
 
     /**
@@ -831,7 +971,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * notice for its parent once both sides changed another file.
      *
      * @param  HookCall  $call
-     * @return list<RecordCopyLagCommand|ContextLine|HoldAgentNoticeCommand>
+     * @return list<RecordCopyLagCommand|ContextLine|ChildCopyFellBehind>
      */
     private function lagChangeOf(HookCall $call): array
     {
@@ -903,5 +1043,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $values = ['heldNotices' => [$source => $notice->heldNow()->toArray()]];
 
         return $this->states->build(HeldNoticesState::class, $values, $this->actorId);
+    }
+
+    /**
+     * The command that records the choice the agent used, as shown in the chat.
+     */
+    private static function recordOfChoice(Agent $agent, UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand
+    {
+        return new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
     }
 }

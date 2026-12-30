@@ -211,6 +211,7 @@ final class NameGrammar
             $allowedFolders[$word] = [...($allowedFolders[$word] ?? []), ...$folders];
         }
 
+        $caseAllowedFolders = array_merge_recursive($allowedFolders, $ownedWordFolders);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
         $forbiddenInTypes = self::forbiddenTypeWords($forbiddenWordsFile);
         $segmentWords = self::segmentWords($forbiddenWordsFile);
@@ -234,7 +235,7 @@ final class NameGrammar
                 self::forbiddenWordFault(
                     $declared,
                     self::isTestSentence($declared) ? $forbiddenInProse : $forbidden,
-                    $allowedFolders,
+                    $declared->declarationType === 'case' ? $caseAllowedFolders : $allowedFolders,
                 ),
                 self::typeWordFault($declared, $forbiddenInTypes),
                 self::segmentWordFault($declared, $segmentWords),

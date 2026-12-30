@@ -94,6 +94,7 @@ final readonly class ExtensionShorteningValidator extends CodeValidator
     /**
      * Each name the file gives, with its line.
      *
+     * @param  ParsedFile  $file
      * @return list<array{string, int}>
      */
     private static function namesIn(ParsedFile $file): array
@@ -126,6 +127,7 @@ final readonly class ExtensionShorteningValidator extends CodeValidator
     /**
      * The words of a name in lower case.
      *
+     * @param  string  $name
      * @return list<string>
      */
     private static function wordsOf(string $name): array
@@ -176,9 +178,7 @@ final readonly class ExtensionShorteningValidator extends CodeValidator
                     new FixtureCase(
                         'a name that cuts a word of the extension short is found',
                         ['tests/Fixtures/ExtensionShortening/Bad'],
-                        [
-                            'tests/Fixtures/ExtensionShortening/Bad/OrgChart.php:7	OrgChart shortens organization to org',
-                        ],
+                        ['tests/Fixtures/ExtensionShortening/Bad/OrgChart.php:7	OrgChart shortens organization to org'],
                     ),
                 ];
             }

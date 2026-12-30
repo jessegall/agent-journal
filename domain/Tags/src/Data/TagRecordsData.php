@@ -20,9 +20,9 @@ final class TagRecordsData extends CommandData
      * @param  bool  $isNew  whether a name close to that of a tag is meant as another subject
      */
     public function __construct(
-        #[Min(1), Max(Tag::RECORDS_AT_ONCE)]
+        #[Min(1), Max(Tag::TAGGED_RECORD_LIMIT)]
         public readonly array $records,
-        #[Min(1), Max(Tag::TAGS_PER_RECORD)]
+        #[Min(1), Max(Tag::RECORD_TAG_LIMIT)]
         public readonly array $names,
         public readonly bool $isNew = false,
     ) {}

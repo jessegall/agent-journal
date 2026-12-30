@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Replies\ImportantTag;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -32,6 +33,14 @@ final class TaggedReplyBody extends JournalDto
     public function followedBy(string $piece): self
     {
         return clone ($this, ['body' => $this->body.$piece]);
+    }
+
+    /**
+     * The answer with the tag that calls it important.
+     */
+    public function calledImportant(): self
+    {
+        return clone ($this, ['body' => ImportantTag::LINE."\n".$this->body]);
     }
 
     /**

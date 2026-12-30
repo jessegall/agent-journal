@@ -87,7 +87,7 @@ final readonly class AgentUsers
         $owners = $this->agents->findMany($filters, new OwnerActorIds());
         $ownerId = $actor->actorId();
 
-        return count($owners) === count($ids) && array_all($owners, static fn (string $id): bool => $id === $ownerId);
+        return count($owners) === count($ids) && array_all($owners, self::isSameOwner(?, $ownerId));
     }
 
     /**
@@ -119,5 +119,13 @@ final readonly class AgentUsers
         $owners = $this->agents->findMany($filters, new OwnerActorIds());
 
         return array_map($this->actors->actorOf(...), $owners);
+    }
+
+    /**
+     * Whether the two ids are of one owner.
+     */
+    private static function isSameOwner(string $id, string $ownerId): bool
+    {
+        return $id === $ownerId;
     }
 }

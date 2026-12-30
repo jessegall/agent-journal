@@ -17,6 +17,7 @@ use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\Some;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\EventRecorder;
 use Tests\Support\Attributes\TestSubject;
@@ -31,6 +32,9 @@ final class RunSettingsTest extends EngineTestCase
      */
     private const array SETTINGS = [
         'model_reasoning_summary' => 'auto',
+        'agents.enabled' => false,
+        'features.plugins' => false,
+        'features.remote_plugin' => false,
         'model_reasoning_effort' => 'high',
         'model_auto_compact_token_limit' => 120_000,
         'project_doc_max_bytes' => 0,
@@ -43,7 +47,12 @@ final class RunSettingsTest extends EngineTestCase
     {
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused');
 
-        $this->assertSame(['model_reasoning_summary' => 'auto'], RunSettings::ofStart($start)->values);
+        $this->assertSame([
+            'model_reasoning_summary' => 'auto',
+            'agents.enabled' => false,
+            'features.plugins' => false,
+            'features.remote_plugin' => false,
+        ], RunSettings::ofStart($start)->values);
     }
 
     public function test_the_thread_of_the_app_server_opens_and_resumes_with_every_setting(): void
@@ -59,6 +68,9 @@ final class RunSettingsTest extends EngineTestCase
     {
         $this->assertSame(<<<'TOML'
             model_reasoning_summary = "auto"
+            agents.enabled = false
+            features.plugins = false
+            features.remote_plugin = false
             model_reasoning_effort = "high"
             model_auto_compact_token_limit = 120000
             project_doc_max_bytes = 0
@@ -69,13 +81,21 @@ final class RunSettingsTest extends EngineTestCase
             TOML, RunSettings::ofStart($this->fullStart())->toToml());
     }
 
+    public function test_a_terminal_of_the_user_starts_codex_with_the_same_parts_off(): void
+    {
+        $settings = File::get(base_path('resources/terminal-drivers/codex/codex-config.toml'));
+
+        $this->assertStringContainsString("[agents]\nenabled = false\n", $settings);
+        $this->assertStringContainsString("plugins = false\nremote_plugin = false\n", $settings);
+    }
+
     /**
      * @param  class-string<LaunchableDriver>  $class
      * @param  string  $recording
      */
-    #[TestWith([AppServerDriver::class, 'codex-app-server-effort'])]
     #[TestWith([ExecDriver::class, 'codex-exec-effort'])]
     #[TestWith([TerminalDriver::class, 'codex-terminal-effort'])]
+    #[TestWith([AppServerDriver::class, 'codex-app-server-effort'])]
     public function test_no_driver_starts_codex_with_the_option_it_drops(string $class, string $recording): void
     {
         $launcher = RecordedDriver::fromFile(base_path("tests/Recordings/Drivers/{$recording}.jsonl"));
@@ -112,6 +132,9 @@ final class RunSettingsTest extends EngineTestCase
         $this->assertSame([], preg_grep('/^(-c|--config)(=|$)/', $arguments));
     }
 
+    /**
+     * @return DriverStartOptions
+     */
     private function startOnEffort(): DriverStartOptions
     {
         return new DriverStartOptions(

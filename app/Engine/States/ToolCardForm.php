@@ -47,28 +47,32 @@ final class ToolCardForm
         }
 
         if (is_subclass_of($name, BackedEnum::class)) {
-            $found[$name] = array_column($name::cases(), 'value');
-
-            return $found;
+            return [
+                ...$found,
+                $name => array_column($name::cases(), 'value'),
+            ];
         }
 
         if (! is_subclass_of($name, Data::class)) {
             return $found;
         }
 
-        $found[$name] = [];
+        $added = [
+            ...$found,
+            $name => [],
+        ];
 
         foreach (Container::getInstance()->make(DataConfig::class)->getDataClass($name)->properties as $property) {
             $types = self::typesOf($property);
 
-            $found[$name][$property->name] = [$types, $property->type->isNullable];
+            $added[$name][$property->name] = [$types, $property->type->isNullable];
 
             foreach ($types as $type) {
-                $found = self::addClass($type, $found);
+                $added = self::addClass($type, $added);
             }
         }
 
-        return $found;
+        return $added;
     }
 
     /**

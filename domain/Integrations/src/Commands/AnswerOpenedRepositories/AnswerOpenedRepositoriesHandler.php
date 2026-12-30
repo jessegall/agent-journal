@@ -6,13 +6,13 @@ namespace Domain\Integrations\Commands\AnswerOpenedRepositories;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Some;
-use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Jobs\NotifyUserOfRepositoryAnswer;
 use Domain\Integrations\Jobs\WriteRepositoryAnswers;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\ChatAccountReader;
 use Generator;
+use Illuminate\Database\Eloquent;
 
 #[Handles(AnswerOpenedRepositoriesCommand::class)]
 final readonly class AnswerOpenedRepositoriesHandler extends CommandHandler
@@ -32,31 +32,33 @@ final readonly class AnswerOpenedRepositoriesHandler extends CommandHandler
      */
     public function handle(AnswerOpenedRepositoriesCommand $command): Generator
     {
-        $requests = RepositoryRequest::query()->forChat($command->inboxId)->waiting()->with('account')->inPartsById();
-        $answeredIds = [];
+        $waiting = RepositoryRequest::query()->forChat($command->inboxId)->waiting()->inPartsById()->collect();
 
-        foreach ($requests as $request) {
-            foreach ($request->waitingRepositories() as $repository) {
-                $address = $repository->address();
+        if ($waiting->isEmpty()) {
+            return;
+        }
 
-                if ($this->chatAccounts->opensIn([$command->inboxId], $request->account, $address)) {
-                    $request->answer(RepositoryAnswer::OneChat, new Some($address));
-                }
-            }
+        $requests = new Eloquent\Collection($waiting->all())->load('account');
+        $accounts = $requests->map(static fn (RepositoryRequest $request): IntegrationAccount => $request->account);
+        $open = $this->chatAccounts->openIn($command->inboxId, $accounts->unique('id')->values());
+        $idsByUser = [];
 
+        foreach (RepositoryRequest::allowOpened($requests->toBase(), $open) as $request) {
             if ($request->isWaiting()) {
                 continue;
             }
 
-            $answeredIds[] = $request->id;
+            $idsByUser[$request->account->owner_actor_id][] = $request->id;
 
             if ($request->is_for_others) {
                 yield new NotifyUserOfRepositoryAnswer($request->id);
             }
         }
 
-        foreach (array_chunk($answeredIds, self::REQUESTS_IN_ONE_MESSAGE) as $requestIds) {
-            yield new WriteRepositoryAnswers($requestIds);
+        foreach ($idsByUser as $userId => $answeredIds) {
+            foreach (array_chunk($answeredIds, self::REQUESTS_IN_ONE_MESSAGE) as $requestIds) {
+                yield new WriteRepositoryAnswers($command->inboxId, $userId, $requestIds);
+            }
         }
     }
 }

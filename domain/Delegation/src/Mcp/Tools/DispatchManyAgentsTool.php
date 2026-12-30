@@ -111,7 +111,11 @@ final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, Ke
     public function handle(Request $request): Response
     {
         try {
-            $outcome = $this->starter->startAll(self::jobsIn($request), self::sharedIn($request), $this->commandOf(...));
+            $outcome = $this->starter->startAll(
+                self::jobsIn($request),
+                self::sharedIn($request),
+                $this->commandOf(...),
+            );
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
         }
@@ -153,7 +157,7 @@ final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, Ke
      */
     private static function jobsIn(Request $request): array
     {
-        return array_values(array_filter(Arr::wrap($request->get('jobs')), is_array(...)));
+        return array_values(array_filter($request->array('jobs'), is_array(...)));
     }
 
     /**

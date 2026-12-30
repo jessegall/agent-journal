@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\AffectedTests;
+
+use Symfony\Component\Process\Process;
+use Tests\Everything\Calls\CommandList;
+use Tests\Everything\Calls\EndpointList;
+use Tests\Everything\Calls\ToolList;
+use Tests\PageSwitches\PageTestCase;
+use Tests\Support\Extensions\Unreached;
+use Tests\Support\Extensions\WalkedExtension;
+
+/**
+ * Everything the journal checks of an extension, part by part: all parts run, and the end names each fault once.
+ */
+final class ExtensionAcceptance
+{
+    /**
+     * The test files of the walk that each part runs, with what there has to be for them to run.
+     */
+    private const array WALKS = [
+        'Pages' => ['pages' => ['ExtensionPageTest', 'ExtensionPageInEmptyJournalTest']],
+        'Page switches and reloads' => [
+            'screens' => ['ExtensionPageSwitchTest', 'ExtensionReloadTest', 'ExtensionValuePartsTest'],
+        ],
+        'Actions, changes and tools' => [
+            'commands' => ['ExtensionActionTest', 'ExtensionActionInEmptyJournalTest'],
+            'changes' => ['ExtensionChangeTest', 'ExtensionChangeInEmptyJournalTest'],
+            'tools' => ['ExtensionToolTest', 'ExtensionToolInEmptyJournalTest'],
+            'screens' => ['ExtensionActionReloadTest'],
+        ],
+        'Components and menus' => ['screens' => ['ExtensionOpeningTest']],
+    ];
+
+    /**
+     * Each fault, with the subjects it happened to.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $faults = [];
+
+    /**
+     * @param  string  $root
+     * @param  ExtensionPackage  $package
+     * @param  ExtensionCheck  $check
+     * @param  array<string, string|false>  $testEnvironment  the invoking shell's values, before Laravel loads .env
+     */
+    public function __construct(
+        private readonly string $root,
+        private readonly ExtensionPackage $package,
+        private readonly ExtensionCheck $check,
+        private readonly array $testEnvironment,
+    ) {}
+
+    /**
+     * Runs every part, and gives a nonzero exit code when one failed.
+     */
+    public function run(): int
+    {
+        $unreached = tempnam(sys_get_temp_dir(), 'unreached');
+        $summary = [];
+
+        $rules = array_map($this->check->step(...), ['Layout', 'PHP types', 'Architecture', 'Screen types']);
+
+        $summary['Code rules and types'] = ! in_array(false, $rules, true);
+
+        $present = $this->present();
+
+        foreach (self::WALKS as $part => $groups) {
+            $files = array_merge([], ...array_values(array_intersect_key($groups, array_filter($present))));
+
+            fwrite(STDOUT, "\n== {$part}\n");
+
+            $summary[$part] = $files === [] ? null : $this->walk($part, $files, $unreached);
+        }
+
+        $screens = $this->check->step('Frontend tests');
+
+        $summary['Components and menus'] = $screens === false ? false : ($summary['Components and menus'] ?? $screens);
+        $summary['The extension\'s own tests'] = $this->check->step('PHP tests');
+
+        $this->report($summary, (array) file($unreached, FILE_IGNORE_NEW_LINES));
+
+        unlink($unreached);
+
+        if (in_array(false, $summary, true)) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    /**
+     * What the extension has to be walked.
+     *
+     * @return array<string, bool>
+     */
+    private function present(): array
+    {
+        return [
+            'pages' => iterator_count(EndpointList::reading()) > 0,
+            'screens' => PageTestCase::walkedPages() !== [],
+            'commands' => iterator_count(CommandList::all()) > 0,
+            'changes' => iterator_count(EndpointList::changing()) > 0,
+            'tools' => iterator_count(ToolList::all()) > 0,
+        ];
+    }
+
+    /**
+     * Runs the walks of a part and gathers what failed.
+     *
+     * @param  string  $part
+     * @param  list<string>  $classes
+     * @param  string  $unreached
+     * @return bool
+     */
+    private function walk(string $part, array $classes, string $unreached): bool
+    {
+        $log = tempnam(sys_get_temp_dir(), 'walk');
+        $files = array_map(static fn (string $class): string => "tests/Extension/{$class}.php", $classes);
+        $configuration = $this->configurationOf($files);
+
+        $process = new Process(
+            [PHP_BINARY, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log, "--configuration={$configuration}"],
+            $this->root,
+            [
+                ...$this->testEnvironment,
+                'APP_ENV' => 'testing',
+                WalkedExtension::PATH => $this->package->path,
+                Unreached::FILE => $unreached,
+            ],
+        );
+
+        $process->setTimeout(null);
+
+        $process->run(static function (string $stream, string $output): void {
+            fwrite($stream === Process::ERR ? STDERR : STDOUT, $output);
+        });
+
+        $this->gather($part, $log);
+
+        unlink($log);
+        unlink($configuration);
+
+        return $process->isSuccessful();
+    }
+
+    /**
+     * The journal's PHPUnit configuration with one suite of the files.
+     *
+     * @param  list<string>  $files
+     * @return string
+     */
+    private function configurationOf(array $files): string
+    {
+        require_once "{$this->root}/tests/bin/test-runs.php";
+
+        return configurationFor($this->root, $files);
+    }
+
+    /**
+     * Keeps each failure of the log with its page, action or tool.
+     */
+    private function gather(string $part, string $log): void
+    {
+        $xml = simplexml_load_file($log, options: LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+
+        foreach ($xml === false ? [] : ($xml->xpath('//testcase[error or failure]') ?: []) as $case) {
+            $name = (string) $case['name'];
+            $subject = preg_match('/with data set "(.*)"$/', $name, $found) === 1 ? $found[1] : $name;
+            $journal = str_ends_with((string) $case['class'], 'InEmptyJournalTest') ? ' in an empty journal' : '';
+
+            foreach (self::faultsIn((string) ($case->failure[0] ?? $case->error[0])) as $fault) {
+                $this->faults["{$part} · {$fault}"][] = $subject.$journal;
+            }
+        }
+    }
+
+    /**
+     * The faults a failure lists, or else its first line.
+     *
+     * @param  string  $failure
+     * @return list<string>
+     */
+    private static function faultsIn(string $failure): array
+    {
+        preg_match_all("/^\+\s+\d+ => '(.*)'$/m", $failure, $listed);
+
+        if ($listed[1] !== []) {
+            return $listed[1];
+        }
+
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $failure))));
+
+        return [$lines[1] ?? $lines[0] ?? 'failed'];
+    }
+
+    /**
+     * Prints how each part ended, each fault once, and what was not reached.
+     *
+     * @param  array<string, bool|null>  $summary
+     * @param  list<string>  $unreached
+     */
+    private function report(array $summary, array $unreached): void
+    {
+        fwrite(STDOUT, "\n");
+
+        foreach ($this->faults as $fault => $subjects) {
+            fwrite(STDOUT, "{$fault}\n      in ".implode(' | ', array_unique($subjects))."\n");
+        }
+
+        foreach (array_unique($unreached) as $line) {
+            fwrite(STDOUT, "Not reached · {$line}\n");
+        }
+
+        foreach ($summary as $part => $passed) {
+            $label = match ($passed) {
+                true => 'Passed',
+                false => 'Failed',
+                null => 'Skipped, nothing to walk',
+            };
+
+            fwrite(STDOUT, "{$part} · {$label}\n");
+        }
+    }
+}

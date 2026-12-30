@@ -8,6 +8,7 @@ use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Data\ShippedModelListData;
 use App\Drivers\Jobs\RunDriverUpdate;
+use App\Drivers\Listeners\BuildImagesAtStart;
 use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
@@ -145,6 +146,7 @@ final class DriverServiceProvider extends ServiceProvider
         );
 
         $events->listen(CommandStarting::class, SweepAtStart::class);
+        $events->listen(CommandStarting::class, BuildImagesAtStart::class);
 
         $this->callAfterResolving(Schedule::class, self::scheduleCleaning(...));
     }

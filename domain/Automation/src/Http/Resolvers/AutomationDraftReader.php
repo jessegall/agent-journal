@@ -19,12 +19,12 @@ use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
 use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
-use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\DraftAskData;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Enums\Limit;
+use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\DraftApprovalReader;
 use Domain\Automation\Http\Support\DraftEditorReader;
@@ -89,38 +89,42 @@ final readonly class AutomationDraftReader
         $places = $drafts->map(static fn (AutomationDraft $draft): string => $draft->place)->unique();
         $labels = $this->homes->openedPlaces($this->current->actor(), $places->values()->all());
         $editorMarks = $this->editors->marksOf($drafts);
-        $chatMarks = [];
+        $shown = $drafts->filter(static fn (AutomationDraft $draft): bool => array_key_exists($draft->place, $labels));
+        $chatMarks = $this->chatMarksOf($shown);
         $found = [];
 
-        foreach ($drafts as $draft) {
-            $place = $draft->place;
+        foreach ($shown as $draft) {
+            $marks = [
+                'chatMark' => Option::fromArraysValue($chatMarks, $draft->place),
+                'editorMark' => Option::fromArraysValue($editorMarks, $draft->id),
+            ];
 
-            if (array_key_exists($place, $labels)) {
-                $chatMarks[$place] ??= $this->chatMarkOf($draft->homeReference());
-
-                $marks = [
-                    'chatMark' => $chatMarks[$place],
-                    'editorMark' => Option::fromArraysValue($editorMarks, $draft->id),
-                ];
-
-                $found[$draft->id] = $this->dataIn($draft, $labels[$place], $marks);
-            }
+            $found[$draft->id] = $this->dataIn($draft, $labels[$draft->place], $marks);
         }
 
         return $found;
     }
 
     /**
-     * The mark of the agent that works in the chat; none for a chat without one.
+     * The mark of the agent that works in each chat of the drafts, keyed by the reference of the chat.
      *
-     * @param  RecordReference  $home
-     * @return Option<DriverMarkData>
+     * @param  Collection<int, AutomationDraft>  $drafts
+     * @return array<string, DriverMarkData>
      */
-    private function chatMarkOf(RecordReference $home): Option
+    private function chatMarksOf(Collection $drafts): array
     {
-        return $this->homes->forType($home->type)->flatMap(
-            static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
-        );
+        $marks = [];
+
+        $homes = $drafts->unique('place')
+            ->map(static fn (AutomationDraft $draft): RecordReference => $draft->homeReference());
+
+        foreach ($homes->groupBy('type') as $type => $places) {
+            foreach ($this->homes->forType($type) as $page) {
+                $marks += $page->agentMarksOf($places->values()->all());
+            }
+        }
+
+        return $marks;
     }
 
     /**
@@ -138,7 +142,7 @@ final readonly class AutomationDraftReader
         $home = $draft->homeReference();
         $left = $this->gaps->in($definition, $home);
         $mayRead = $this->access->mayReadDefinition($viewer, $definition);
-        $missing = $mayRead ? $this->missingFrom($definition, $home, $left) : self::missingCount($left);
+        $missing = $this->missingOf($mayRead, $definition, $home, $left);
         $lastRun = $draft->lastRun();
         $approvals = $this->approvals->approvalsOf($draft, $viewer);
 
@@ -333,7 +337,7 @@ final readonly class AutomationDraftReader
     {
         $after = $lastRun->map(static fn (AutomationRun $run): string => $run->id)->getOrElse('none');
 
-        return PageActionData::ofCommand(
+        $action = PageActionData::ofCommand(
             __('automation.run.now'),
             RunAutomationDraftCommand::class,
             $draft->id,
@@ -342,6 +346,14 @@ final readonly class AutomationDraftReader
                 'requestKey' => "draft:{$draft->version}:{$after}",
             ],
         );
+
+        $running = $lastRun->filter(static fn (AutomationRun $run): bool => $run->status->is(RunStatus::Waiting));
+
+        if ($running->isDefined()) {
+            return $action->withDisabledReason(__('automation.refused.still_running'));
+        }
+
+        return $action;
     }
 
     /**
@@ -354,5 +366,23 @@ final readonly class AutomationDraftReader
     private static function quietly(string $command, AutomationDraft $draft): string
     {
         return ReaderActionAddress::of($command, $draft->id, ReaderActionAddress::QUIET);
+    }
+
+    /**
+     * What the draft still misses.
+     *
+     * @param  bool  $mayRead
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $home
+     * @param  list<string>  $left
+     * @return string
+     */
+    private function missingOf(bool $mayRead, DraftDefinition $definition, RecordReference $home, array $left): string
+    {
+        if ($mayRead) {
+            return $this->missingFrom($definition, $home, $left);
+        }
+
+        return self::missingCount($left);
     }
 }

@@ -22,7 +22,7 @@ export type TabSource = {
 /**
  * Reads the records that show and are not here yet, all in one request and each once; from then on they are live. What
  * could not be read is read again after a moment, rarely once it keeps failing, at once when the network is back, and
- * only while somebody looks at the tab. What no longer shows is forgotten, so nothing reads it again.
+ * only while somebody looks at the tab. What stops showing is dropped.
  */
 export function useTabReads(sources: TabSource[]): void {
     const page = usePage();

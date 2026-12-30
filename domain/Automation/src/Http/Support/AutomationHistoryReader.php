@@ -55,7 +55,7 @@ final readonly class AutomationHistoryReader
         $readable = [];
         $allowedTargets = [];
 
-        $batches = $automation->runs()->lazyByIdDesc(QueryLimit::MOST_RECORDS)->chunk(QueryLimit::MOST_RECORDS);
+        $batches = $automation->runs()->lazyByIdDesc(QueryLimit::RECORD_LIMIT)->chunk(QueryLimit::RECORD_LIMIT);
 
         foreach ($batches as $batch) {
             $readable = $this->withPlacesOf($batch->values()->all(), $viewer, $readable);
@@ -76,7 +76,10 @@ final readonly class AutomationHistoryReader
 
                 if ($run->cause->is(RunCause::Check)) {
                     foreach ($run->event_subject as $subject) {
-                        $allowedTargets[$subject] ??= $this->checks->allowsTarget($viewer, RecordReference::fromText($subject));
+                        $allowedTargets[$subject] ??= $this->checks->allowsTarget(
+                            $viewer,
+                            RecordReference::fromText($subject),
+                        );
 
                         $output = $allowedTargets[$subject] ? $run->check_output : new None();
                     }
@@ -135,7 +138,10 @@ final readonly class AutomationHistoryReader
      */
     private static function isReadable(AutomationRun $run, array $readable): bool
     {
-        return array_all($run->involvedPlaces(), static fn (RecordReference $place): bool => $readable[$place->toText()]);
+        return array_all(
+            $run->involvedPlaces(),
+            static fn (RecordReference $place): bool => $readable[$place->toText()],
+        );
     }
 
     /**

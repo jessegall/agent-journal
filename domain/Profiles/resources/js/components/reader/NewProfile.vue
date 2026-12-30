@@ -24,9 +24,7 @@ import { useProfileWords } from "../../composables/profileWords";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Pick<ProfileNewPage, "newProfile"> & Partial<Pick<ProfileNewPage, "formSections">>
->();
+const props = defineProps<Pick<ProfileNewPage, "newProfile"> & Partial<Pick<ProfileNewPage, "formSections">>>();
 
 defineOptions({
     inheritAttrs: false,
@@ -108,14 +106,18 @@ async function showRefusal(): Promise<void> {
                             :label="word('profile_access.only_reads')"
                             :model-value="draft.access.onlyReads"
                             class="-mx-2 w-[calc(100%+1rem)]!"
-                            @update:model-value="(onlyReads: boolean) => (draft.access = { ...draft.access, onlyReads })"
+                            @update:model-value="
+                                (onlyReads: boolean) => (draft.access = { ...draft.access, onlyReads })
+                            "
                         />
                     </TitledSection>
                 </div>
             </div>
-            <div v-for="section in formSections" :key="section.path" class="px-6 pt-4">
-                <PageComponent :named="section" />
-            </div>
+            <template v-for="section in formSections" :key="section.path">
+                <div class="px-6 pt-4">
+                    <PageComponent :named="section" />
+                </div>
+            </template>
         </fieldset>
     </Reader>
 </template>

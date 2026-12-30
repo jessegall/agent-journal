@@ -47,7 +47,12 @@ final readonly class ProcessBroadcaster
             return;
         }
 
-        $processes = Process::query()->withoutOutput()->withMachineRuns()->whereKey($followers->keys())->get()->toBase();
+        $processes = Process::query()->withoutOutput()
+            ->withMachineRuns()
+            ->whereKey($followers->keys())
+            ->get()
+            ->toBase();
+
         $ends = $this->progress->endsOf($processes);
         $progress = ProcessProgressReader::progressIn($ends);
         $lines = ProcessProgressReader::linesIn($ends, self::openIdsAmong($followers));
@@ -62,12 +67,14 @@ final readonly class ProcessBroadcaster
         }
 
         foreach ($processes as $process) {
-            $shown = new ShownProcessData(
-                $process->id,
-                ! $process->status->isPending(),
-                Option::fromArraysValue($progress, $process->id)->map(ProcessProgressData::ofProgress(...)),
-                Option::fromArraysValue($memories, $process->id)->map(ProcessMemoryData::ofMemory(...)),
-            );
+            $shownProgress = Option::fromArraysValue($progress, $process->id);
+
+            $shown = ShownProcessData::from([
+                'processId' => $process->id,
+                'isOver' => ! $process->status->isPending(),
+                'progress' => $shownProgress->map(ProcessProgressData::ofProgress(...)),
+                'memory' => Option::fromArraysValue($memories, $process->id)->map(ProcessMemoryData::ofMemory(...)),
+            ]);
 
             $this->show($followers[$process->id], $shown, Option::fromArraysValue($lines, $process->id));
         }

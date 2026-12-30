@@ -47,6 +47,8 @@ const { isSending, send } = useQuietPost();
 
 // ----------[ Computed ]----------
 
+const restartOffer = computed(() => props.healthMeasure.restart);
+
 const measure = computed(() => props.healthMeasure.measure);
 const isLoud = computed(() => measure.value.state === "over" || measure.value.state === "near");
 const isMeasured = computed(() => measure.value.points.some((point) => point !== null));
@@ -142,7 +144,7 @@ function restart(href: string): void {
             <template v-if="furtherCauses.length > 0">
                 <HealthCauseList :label="furtherLabel" :causes="furtherCauses" />
             </template>
-            <template v-if="healthMeasure.restart">
+            <template v-if="restartOffer">
                 <SecondaryButton size="touch" data-health-restart @click="isAsking = true">
                     {{ translate("core.frontend.pages.settings.resources.restart.confirm") }}
                 </SecondaryButton>
@@ -168,12 +170,12 @@ function restart(href: string): void {
                 </SecondaryButton>
             </footer>
         </template>
-        <template v-if="healthMeasure.restart">
+        <template v-if="restartOffer">
             <ResourceRestartDialog
                 :open="isAsking"
-                :projects="healthMeasure.restart.projects"
+                :projects="restartOffer.projects"
                 @close="isAsking = false"
-                @confirm="restart(healthMeasure.restart.href)"
+                @confirm="restart(restartOffer.href)"
             />
         </template>
     </section>

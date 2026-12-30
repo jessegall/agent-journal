@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\Dialogs;
 
 use App\Authorization\Policy;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Reflection\ReflectedProperty;
@@ -22,6 +23,7 @@ use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Dialogs\ShareRecordDialog;
 use App\Http\Dialogs\Users\AddUserDialog;
 use App\Http\Middleware\OwnerGuard;
+use App\Http\Publishing\PublicationReviewDialog;
 use App\Http\Requests\DialogRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
@@ -149,6 +151,14 @@ final class OpenDialogReaderTest extends EngineTestCase
         );
     }
 
+    public function test_every_dialog_has_a_component_that_draws_it(): void
+    {
+        $dialogs = $this->app->make(DialogRegistry::class)->all();
+
+        $this->assertContains(PublicationReviewDialog::class, $dialogs);
+        $this->assertSame([], array_values(array_filter($dialogs, self::isWithoutScreen(...))));
+    }
+
     public function test_every_open_dialog_still_takes_a_record_without_a_policy(): void
     {
         $this->assertSame([], array_values(array_diff(self::openDialogs(), $this->unguardedDialogs())));
@@ -242,6 +252,42 @@ final class OpenDialogReaderTest extends EngineTestCase
     private static function isUnguarded(string $dialog): bool
     {
         return ! Reflector::of($dialog)->hasAttribute(Policy::class);
+    }
+
+    /**
+     * Whether no file draws the dialog, so nothing would open.
+     *
+     * @param  class-string<PageDialog>  $dialog
+     * @return bool
+     */
+    private static function isWithoutScreen(string $dialog): bool
+    {
+        return DialogReferenceData::to($dialog)
+            ->component
+            ->filter(self::isDrawn(...))
+            ->isEmpty();
+    }
+
+    /**
+     * Whether the file of the component exists.
+     */
+    private static function isDrawn(PageComponentData $component): bool
+    {
+        $folder = $component->owner
+            ->map(self::folderOf(...))
+            ->getOrElse(base_path());
+
+        return is_file("{$folder}/resources/js/{$component->path}.vue");
+    }
+
+    /**
+     * The folder of the domain with the name.
+     */
+    private static function folderOf(string $domain): string
+    {
+        $isCore = is_dir(base_path("domain/Core/{$domain}"));
+
+        return $isCore ? base_path("domain/Core/{$domain}") : base_path("domain/{$domain}");
     }
 
     /**

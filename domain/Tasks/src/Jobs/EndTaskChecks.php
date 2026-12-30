@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Options\Option;
 use Domain\Automation\AutomationDomain;
 use Domain\Tasks\Commands\EndTaskCheck\EndTaskCheckCommand;
 use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
@@ -33,8 +34,8 @@ final class EndTaskChecks implements BusMessage, ShouldQueue
         $reasons = $checks->endingsOf($waits);
 
         foreach ($waits as $wait) {
-            if (isset($reasons[$wait->id])) {
-                $commands->dispatch(new EndTaskCheckCommand($wait->task_id, $wait->id, $reasons[$wait->id]));
+            foreach (Option::given($reasons[$wait->id] ?? null) as $reason) {
+                $commands->dispatch(new EndTaskCheckCommand($wait->task_id, $wait->id, $reason));
             }
         }
     }

@@ -13,6 +13,10 @@ use Override;
 readonly class AgentUpdated implements AgentChangeEvent, AgentEvent, ChoosesItsGroups
 {
     /**
+     * @param  string  $agentId
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $name
      * @param  bool  $isShownInChats  false for a change the chats of the agent show nothing of
      */
     public function __construct(

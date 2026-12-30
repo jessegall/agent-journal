@@ -44,13 +44,14 @@ final class HandsTaskOverTest extends EngineTestCase
      */
     #[TestWith(['taken'])]
     #[TestWith(['given'])]
-    #[TestWith(['given to a child'])]
     #[TestWith(['returned'])]
+    #[TestWith(['given to a child'])]
     #[TestWith(['moved with its project'])]
     public function test_each_way_of_handing_over_tells_the_new_holder_of_the_comments_once(string $way): void
     {
         Queue::fake([StartWithNotice::class]);
         Bus::fake([TellWorkerOfComments::class]);
+
         $this->app->forgetInstance(CommandBus::class);
 
         $user = $this->actor();
@@ -84,16 +85,15 @@ final class HandsTaskOverTest extends EngineTestCase
     {
         Queue::fake([StartWithNotice::class]);
         Bus::fake([TellWorkersOfComments::class]);
+
         $this->app->forgetInstance(CommandBus::class);
 
         $user = $this->actor();
         $giver = $this->agentActor();
         $receiver = $this->agentOn($giver->accountId);
         $create = new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', holder: $giver->id));
-        $taskIds = $this->asActor($user, fn (): array => [
-            $this->dispatch($create)->id,
-            $this->dispatch($create)->id,
-        ]);
+
+        $taskIds = $this->asActor($user, fn (): array => [$this->dispatch($create)->id, $this->dispatch($create)->id]);
 
         $this->dispatch(new ReturnTasksCommand($giver->actorId(), $receiver->actorId()));
 

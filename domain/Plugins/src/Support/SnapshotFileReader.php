@@ -15,8 +15,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Models\PluginCheckRun;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Reads a file as a check read it, from the snapshot its run kept in the private volume, which only a container reaches.
@@ -39,7 +39,7 @@ final readonly class SnapshotFileReader
     /**
      * The megabytes Docker keeps of what the container printed: the largest file of a snapshot, packed as text.
      */
-    private const int LOG_MEGABYTES = 4;
+    private const int LOG_MEGABYTE_LIMIT = 4;
 
     public function __construct(private ShortLivedContainerRunner $containers, private Repository $cache) {}
 
@@ -124,7 +124,7 @@ final readonly class SnapshotFileReader
 
         $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
-            ->withLogOf(self::LOG_MEGABYTES);
+            ->withLogOf(self::LOG_MEGABYTE_LIMIT);
 
         $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
 

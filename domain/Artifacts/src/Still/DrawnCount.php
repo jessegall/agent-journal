@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Still;
 
+use App\Engine\Options\Option;
+
 /**
  * Counts the elements of a screen as they are drawn: a `use`, a clip and a marker count all that they repeat.
  */
@@ -43,7 +45,7 @@ final readonly class DrawnCount
             }
 
             foreach ($this->namedBy($element, $markers, $byId, $leftOut) as [$target, $times]) {
-                $id = $target->attributes['id'];
+                $id = $target->attribute('id')->get();
 
                 if (isset($marked[spl_object_id($target)])) {
                     throw new ScreenNotShown(NotShownReason::DrawsItself);
@@ -81,8 +83,8 @@ final readonly class DrawnCount
         while ($stack !== []) {
             [$element, $isUnderMarker] = array_pop($stack);
 
-            if (isset($element->attributes['id'])) {
-                $byId[$element->attributes['id']] ??= $element;
+            if ($element->has('id')) {
+                $byId[$element->attribute('id')->get()] ??= $element;
             }
 
             if ($isUnderMarker) {
@@ -114,7 +116,7 @@ final readonly class DrawnCount
      */
     private function isNaming(StillElement $element): bool
     {
-        $isUse = $element->isSvg && $element->name === 'use' && isset($element->attributes['href']);
+        $isUse = $element->isSvg && $element->name === 'use' && $element->has('href');
 
         return $isUse || $this->referencesOf($element, [...self::MARKERS, 'clip-path']) !== [];
     }
@@ -132,21 +134,13 @@ final readonly class DrawnCount
     {
         $named = [];
 
-        if ($element->isSvg && $element->name === 'use' && isset($element->attributes['href'])) {
-            $id = substr($element->attributes['href'], 1);
-
-            if (array_key_exists($id, $byId) && $byId[$id]->name === 'symbol') {
-                $named[] = [$byId[$id], 1];
-            } else {
-                unset($element->attributes['href']);
-
-                $leftOut->add(LeftOutReason::UseSymbol);
-            }
+        if ($element->isSvg && $element->name === 'use') {
+            $named = $this->usedBy($element, $byId, $leftOut);
         }
 
         foreach ($this->referencesOf($element, ['clip-path']) as [, $id]) {
-            if (isset($byId[$id]) && $byId[$id]->name === 'clipPath') {
-                $named[] = [$byId[$id], 1];
+            foreach (self::elementNamed($byId, $id, 'clipPath') as $clip) {
+                $named[] = [$clip, 1];
             }
         }
 
@@ -155,16 +149,51 @@ final readonly class DrawnCount
         }
 
         foreach ($markers as [$property, $id]) {
-            if (! isset($byId[$id]) || $byId[$id]->name !== 'marker') {
-                continue;
-            }
-
             $isOnce = $property === 'marker-start' || $property === 'marker-end';
 
-            $named[] = [$byId[$id], $isOnce ? 1 : $this->pointsOf($element)];
+            foreach (self::elementNamed($byId, $id, 'marker') as $marker) {
+                $named[] = [$marker, $this->timesDrawn($isOnce, $element)];
+            }
         }
 
         return $named;
+    }
+
+    /**
+     * The symbol a use draws; a use that names none loses its address.
+     *
+     * @param  StillElement  $element
+     * @param  array<string, StillElement>  $byId
+     * @param  LeftOut  $leftOut
+     * @return list<array{StillElement, int}>
+     */
+    private function usedBy(StillElement $element, array $byId, LeftOut $leftOut): array
+    {
+        foreach ($element->attribute('href') as $address) {
+            foreach (self::elementNamed($byId, substr($address, 1), 'symbol') as $symbol) {
+                return [[$symbol, 1]];
+            }
+
+            $element->remove('href');
+
+            $leftOut->add(LeftOutReason::UseSymbol);
+        }
+
+        return [];
+    }
+
+    /**
+     * The element with the id, when it is one of this name.
+     *
+     * @param  array<string, StillElement>  $byId
+     * @param  string  $id
+     * @param  string  $name
+     * @return Option<StillElement>
+     */
+    private static function elementNamed(array $byId, string $id, string $name): Option
+    {
+        return Option::given($byId[$id] ?? null)
+            ->filter(static fn (StillElement $found): bool => $found->name === $name);
     }
 
     /**
@@ -238,5 +267,17 @@ final readonly class DrawnCount
         ]));
 
         return max(5, (int) preg_match_all(self::NUMBER, $drawn));
+    }
+
+    /**
+     * How often the marker is drawn.
+     */
+    private function timesDrawn(bool $isOnce, StillElement $element): int
+    {
+        if ($isOnce) {
+            return 1;
+        }
+
+        return $this->pointsOf($element);
     }
 }

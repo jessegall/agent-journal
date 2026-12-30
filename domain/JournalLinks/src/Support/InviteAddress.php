@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
-use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
  * The public address of the journal that links are made with: the https domain it is set up on, else that of the
@@ -87,8 +87,22 @@ final readonly class InviteAddress
         return JournalTunnel::query()
             ->chosen()
             ->option()
-            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->servingAddress()
-                ->filter(static fn (string $address): bool => PublicAddress::hostOf($address)->isDefined())
-                ->isDefined());
+            ->filter(self::servesAHost(...));
+    }
+
+    /**
+     * Whether the tunnel serves an address with a host.
+     */
+    private static function servesAHost(JournalTunnel $tunnel): bool
+    {
+        return $tunnel->servingAddress()->filter(self::hasHost(...))->isDefined();
+    }
+
+    /**
+     * Whether the address has a host.
+     */
+    private static function hasHost(string $address): bool
+    {
+        return PublicAddress::hostOf($address)->isDefined();
     }
 }

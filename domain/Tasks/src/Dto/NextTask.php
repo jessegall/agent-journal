@@ -22,4 +22,27 @@ final class NextTask extends JournalDto
         public readonly Task $task,
         public readonly Option $source = new None(),
     ) {}
+
+    /**
+     * What an agent reads as its name, with where it comes from when that is known.
+     */
+    public function nameForAgents(): string
+    {
+        foreach ($this->source as $source) {
+            return $this->sourcedPrompt($source);
+        }
+
+        return $this->task->nameForAgents();
+    }
+
+    /**
+     * The name of the task with where it comes from.
+     */
+    private function sourcedPrompt(string $source): string
+    {
+        return __('tasks.prompts.task_from', [
+            'task' => $this->task->nameForAgents(),
+            'source' => $source,
+        ]);
+    }
 }

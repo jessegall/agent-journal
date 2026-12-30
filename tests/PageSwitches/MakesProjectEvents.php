@@ -59,6 +59,7 @@ trait MakesProjectEvents
     /**
      * What a copy of the project takes along, and a link of the project, change.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function projectCopyEvents(PageEvent $event): Generator
@@ -97,6 +98,7 @@ trait MakesProjectEvents
     /**
      * A plugin that is switched on and off for the project of the page, or for a new one with a linked folder.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function pluginChoiceEvents(PageEvent $event): Generator
@@ -170,6 +172,7 @@ trait MakesProjectEvents
     /**
      * A repository that is published and made.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function repositoryPublicationEvents(PageEvent $event): Generator
@@ -182,6 +185,7 @@ trait MakesProjectEvents
 
         // The screens of an artifact made earlier run in a container of their own, which this job is not.
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
+
         $this->app->call([$pushed ?? $this->preparationOf($projectId), 'handle']);
 
         $this->fakeGithub();
@@ -217,6 +221,7 @@ trait MakesProjectEvents
     private function repositoryImportEvents(): Generator
     {
         $this->fakeGithub();
+
         $this->agentsDisk();
 
         $account = $this->connectedAccount($this->viewer());
@@ -232,6 +237,7 @@ trait MakesProjectEvents
     /**
      * The copy of an agent that gets another size.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function agentCopyEvents(PageEvent $event): Generator
@@ -247,6 +253,7 @@ trait MakesProjectEvents
     /**
      * The files agents get, which are made again and compared.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function publicationEvents(PageEvent $event): Generator
@@ -277,6 +284,7 @@ trait MakesProjectEvents
     /**
      * A version of an extension that is found, installed and removed.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function extensionEvents(PageEvent $event): Generator
@@ -287,7 +295,11 @@ trait MakesProjectEvents
 
         // Another update may still stand, and a journal in development installs none.
         $this->endUpdate();
-        config(['app.env' => 'testing', 'journal.updates.host_updater' => true]);
+
+        config([
+            'app.env' => 'testing',
+            'journal.updates.host_updater' => true,
+        ]);
 
         $second = $this->keptVersion("second-{$this->made}");
 
@@ -307,18 +319,24 @@ trait MakesProjectEvents
         yield 'an extension is uninstalled';
 
         $this->endUpdate();
+
         config(['app.env' => 'local']);
     }
 
     /**
      * The version of the page is asked to be installed, and that install is stopped.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function extensionInstallEvents(PageEvent $event): Generator
     {
         $this->endUpdate();
-        config(['app.env' => 'testing', 'journal.updates.host_updater' => true]);
+
+        config([
+            'app.env' => 'testing',
+            'journal.updates.host_updater' => true,
+        ]);
 
         $versionId = $event->idOf('version')->getOrCall(
             fn (): string => $this->keptVersion("asked-{$this->made}")->id,
@@ -333,6 +351,7 @@ trait MakesProjectEvents
         yield 'the install of the version is stopped';
 
         $this->endUpdate();
+
         config(['app.env' => 'local']);
     }
 

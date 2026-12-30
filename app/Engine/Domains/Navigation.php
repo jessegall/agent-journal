@@ -57,9 +57,7 @@ final readonly class Navigation
      */
     public function journalIcon(): Option
     {
-        return $this->icon()->flatMap(
-            static fn (Icon|ExtensionIcon $icon): Option => $icon instanceof Icon ? new Some($icon) : new None(),
-        );
+        return $this->icon()->flatMap(self::asOwnIcon(...));
     }
 
     /**
@@ -67,10 +65,10 @@ final readonly class Navigation
      */
     public function startingWith(string ...$keys): self
     {
-        $keys = array_values($keys);
-        $first = self::pickedFrom([...$this->membersByKey(), ...$this->entriesByKey()], $keys);
+        $ordered = array_values($keys);
+        $first = self::pickedFrom([...$this->membersByKey(), ...$this->entriesByKey()], $ordered);
 
-        return new self([...$first, ...$this->entriesWithout($keys)]);
+        return new self([...$first, ...$this->entriesWithout($ordered)]);
     }
 
     /**
@@ -108,10 +106,10 @@ final readonly class Navigation
      */
     public function hiding(string ...$keys): self
     {
-        $keys = array_values($keys);
+        $hidden = array_values($keys);
 
         return new self(
-            array_map(static fn (NavigationEntry $entry): NavigationEntry => $entry->hiding($keys), $this->entries),
+            array_map(static fn (NavigationEntry $entry): NavigationEntry => $entry->hiding($hidden), $this->entries),
         );
     }
 
@@ -210,5 +208,20 @@ final readonly class Navigation
         }
 
         return $picked;
+    }
+
+    /**
+     * The icon when it is one of the journal.
+     *
+     * @param  Icon|ExtensionIcon  $icon
+     * @return Option<Icon>
+     */
+    private static function asOwnIcon(Icon|ExtensionIcon $icon): Option
+    {
+        if (! $icon instanceof Icon) {
+            return new None();
+        }
+
+        return new Some($icon);
     }
 }

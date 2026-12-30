@@ -42,9 +42,7 @@ final readonly class AddChatRepositoryHandler extends CommandHandler
 
         throw_unless($isWriter, IntegrationAccountRefused::notInChat());
 
-        $line = $data->isWholeOwner
-            ? ChatRepository::createForOwner($data->inboxId, $actor->actorId(), $server, $data->repository)
-            : ChatRepository::create($data->inboxId, $actor->actorId(), $data->addressOn($server));
+        $line = $this->createdLine($data, $actor, $server);
 
         if ($line->actor_id !== $actor->actorId()) {
             RepositoryGrant::createForLine($account, $line);
@@ -53,5 +51,17 @@ final readonly class AddChatRepositoryHandler extends CommandHandler
         yield new AnswerOpenedRepositoriesCommand($data->inboxId);
 
         return $line;
+    }
+
+    /**
+     * The line for the repository or its whole owner.
+     */
+    private function createdLine(AddChatRepositoryData $data, Actor $actor, string $server): ChatRepository
+    {
+        if ($data->isWholeOwner) {
+            return ChatRepository::createForOwner($data->inboxId, $actor->actorId(), $server, $data->repository);
+        }
+
+        return ChatRepository::create($data->inboxId, $actor->actorId(), $data->addressOn($server));
     }
 }

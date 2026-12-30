@@ -29,8 +29,8 @@ use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
-#[TestSubject(UseDesignSystemVersionCommand::class)]
 #[RequiresOptionalDomain(ProjectsDomain::class)]
+#[TestSubject(UseDesignSystemVersionCommand::class)]
 final class UseDesignSystemVersionWithProjectsTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
@@ -52,12 +52,12 @@ final class UseDesignSystemVersionWithProjectsTest extends EngineTestCase
     {
         [, $id] = $this->chosenByManyProjects();
 
-        $this->get(route('artifacts.show', $id))->assertInertia(
-            fn (AssertableInertia $page) => $page->where(
-                'system.chosenLine',
-                __('artifacts.system.of_journal').' · '.trans_choice('artifacts.system.used_by', 502, ['count' => 502]),
-            ),
-        );
+        $gone = trans_choice('artifacts.system.used_by', 1, ['count' => 1]);
+
+        $this->get(route('artifacts.show', $id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('system.uses', 504)
+            ->where('system.uses.0.label', __('artifacts.system.of_journal'))
+            ->where('system.uses.502.label', $gone));
     }
 
     public function test_every_project_that_chose_it_moves_and_gets_the_yes_with_one_read_of_projects_a_part(): void
@@ -95,7 +95,9 @@ final class UseDesignSystemVersionWithProjectsTest extends EngineTestCase
 
         $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($id)));
         $this->dispatch(new ChooseProjectDesignSystemCommand($project->id, ChooseSystemData::new($id)));
+
         $this->chooseForCopies($project->id, 500);
+
         $this->choiceWithout('project:gone', $id);
         $this->choiceWithout('project:elsewhere', $this->artifactOf($owner)->id);
 
@@ -109,8 +111,10 @@ final class UseDesignSystemVersionWithProjectsTest extends EngineTestCase
     private function chooseForCopies(string $projectId, int $count): void
     {
         $project = (array) DB::table('projects')->where('id', $projectId)->first();
+
         $choice = (array) DB::table('artifact_system_choices')
             ->where('scope', ArtifactSystemChoice::scopeOfProject($projectId))->first();
+
         $projects = [];
         $choices = [];
 

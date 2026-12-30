@@ -72,6 +72,7 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
             return;
         }
 
+        // Read before anything else, so that ending a link in between is never overlooked.
         $revision = ArtifactLinkLease::currentRevision();
 
         foreach ($this->address() as $address) {

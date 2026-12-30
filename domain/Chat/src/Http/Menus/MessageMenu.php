@@ -181,7 +181,10 @@ final readonly class MessageMenu implements LazyMenu
             ->asDangerous()
             ->removing($message->id);
 
-        return [MenuGroupData::items('own', [$edit]), MenuGroupData::items('delete', [self::delete($delete)])];
+        return [
+            MenuGroupData::items('own', [$edit]),
+            MenuGroupData::items(MenuGroupData::DELETE, [self::delete($delete)]),
+        ];
     }
 
     /**

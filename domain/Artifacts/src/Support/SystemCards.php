@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Support;
+
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Artifacts\Enums\DrawingPart;
+use Domain\Artifacts\Enums\ScreenState;
+use Domain\Artifacts\Http\Data\ScreenFrameData;
+use Domain\Artifacts\Http\Data\SystemCardData;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactScreen;
+use Illuminate\Routing\UrlGenerator;
+
+/**
+ * Makes the cards and frames of components, each drawn by the still screen of its preview.
+ */
+final readonly class SystemCards
+{
+    private const int CARD_WIDTH = 520;
+
+    private const int CARD_HEIGHT = 292;
+
+    private const int PANE_WIDTH = 560;
+
+    private const int PANE_HEIGHT_LEAST = 200;
+
+    private const int PANE_HEIGHT_MOST = 700;
+
+    public function __construct(private UrlGenerator $urls) {}
+
+    /**
+     * The screen of each preview of the newest version, by the name of its component.
+     *
+     * @param  Artifact  $system
+     * @return array<string, ArtifactScreen>
+     */
+    public function screensOf(Artifact $system): array
+    {
+        $screens = [];
+
+        foreach ($system->versionNumbered($system->version) as $version) {
+            $found = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
+
+            foreach ($found as $screen) {
+                $screens[$screen->name] = $screen;
+            }
+        }
+
+        return $screens;
+    }
+
+    /**
+     * The card of a component.
+     *
+     * @param  Artifact  $system
+     * @param  string  $name
+     * @param  array{summary: list<string>, hasPreview: bool}  $component
+     * @param  array<string, ArtifactScreen>  $screens
+     * @param  Option<string>  $theme  appended to the frame's address; the page adds it itself when left out
+     * @return SystemCardData
+     */
+    public function cardOf(
+        Artifact $system,
+        string $name,
+        array $component,
+        array $screens,
+        Option $theme = new None(),
+    ): SystemCardData {
+        $screen = Option::fromValue($screens[$name] ?? null);
+
+        return new SystemCardData(
+            $name,
+            $this->urls->route('artifacts.component', [$system->id, $name], absolute: false),
+            Option::fromValue($component['summary'][0] ?? null),
+            $this->frameOf(DrawingPart::Drawing, $screen, $theme),
+            $this->lineOf($component['hasPreview'], $screen),
+        );
+    }
+
+    /**
+     * The frame of a part of the preview; none while there is none to show.
+     *
+     * @param  DrawingPart  $part
+     * @param  Option<ArtifactScreen>  $screen
+     * @param  Option<string>  $theme
+     * @return Option<ScreenFrameData>
+     */
+    public function frameOf(DrawingPart $part, Option $screen = new None(), Option $theme = new None()): Option
+    {
+        return $screen
+            ->filter(static fn (ArtifactScreen $shown): bool => $shown->state->is(ScreenState::Shown))
+            ->map(function (ArtifactScreen $shown) use ($part, $theme): ScreenFrameData {
+                $query = ['part' => $part->value];
+
+                foreach ($theme as $name) {
+                    $query['theme'] = $name;
+                }
+
+                $address = $this->urls->route('artifacts.screens.show', $shown->id, absolute: false);
+                $made = ltrim($shown->madeQuery(), '?');
+                $full = $address.'?'.implode('&', array_filter([$made, http_build_query($query)]));
+
+                return $this->sizedFrame($full, $shown, $part);
+            });
+    }
+
+    /**
+     * Why a card has no drawing; none when it has one.
+     *
+     * @param  bool  $hasPreview
+     * @param  Option<ArtifactScreen>  $screen
+     * @return Option<string>
+     */
+    public function lineOf(bool $hasPreview, Option $screen = new None()): Option
+    {
+        if (! $hasPreview) {
+            return new Some(__('artifacts.system.no_preview'));
+        }
+
+        foreach ($screen as $shown) {
+            if ($shown->state->is(ScreenState::Shown)) {
+                return new None();
+            }
+
+            if ($shown->isWaiting()) {
+                return new Some(__('artifacts.screen.getting_ready'));
+            }
+        }
+
+        return new Some(__('artifacts.screen.not_shown'));
+    }
+
+    /**
+     * The name of a group as it is shown: a component without one stands under Other.
+     */
+    public function groupName(string $group): string
+    {
+        if ($group === '') {
+            return __('artifacts.system.other');
+        }
+
+        return $group;
+    }
+
+    /**
+     * @param  string  $address
+     * @param  ArtifactScreen  $screen
+     * @param  DrawingPart  $part
+     * @return ScreenFrameData
+     */
+    private function sizedFrame(string $address, ArtifactScreen $screen, DrawingPart $part): ScreenFrameData
+    {
+        if ($part === DrawingPart::Drawing) {
+            return new ScreenFrameData($address, $screen->title, self::CARD_WIDTH, new Some(self::CARD_HEIGHT));
+        }
+
+        $height = min(self::PANE_HEIGHT_MOST, max(self::PANE_HEIGHT_LEAST, intdiv($screen->height, 2)));
+
+        return new ScreenFrameData($address, $screen->title, self::PANE_WIDTH, new Some($height));
+    }
+}

@@ -123,8 +123,8 @@ final class QueryMemory
         $values = serialize($bindings);
 
         // An answer without rows is one too.
-        if (isset($this->answers[$query][$values])) {
-            return new Some(self::copiesOf($this->answers[$query][$values]));
+        foreach (Option::given($this->answers[$query][$values] ?? null) as $rows) {
+            return new Some(self::copiesOf($rows));
         }
 
         return self::tableOf($query, self::ROWS_BY_ID)

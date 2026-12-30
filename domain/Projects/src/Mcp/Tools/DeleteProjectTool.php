@@ -11,7 +11,6 @@ use App\Mcp\CommandTool;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\RecordedContents;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,6 +21,8 @@ use Override;
 #[Description('projects.mcp.tools.delete.description')]
 final class DeleteProjectTool extends CommandTool
 {
+    public function __construct(private readonly RecordedContents $recorded) {}
+
     protected string $command = DeleteProjectCommand::class;
 
     /**
@@ -47,11 +48,9 @@ final class DeleteProjectTool extends CommandTool
             return;
         }
 
-        $recorded = Container::getInstance()->make(RecordedContents::class);
-
         foreach (Project::findById($command->projectId) as $project) {
             foreach ($project->allVolumeStorages() as $storage) {
-                $recorded->inspectWhenDue($storage);
+                $this->recorded->inspectWhenDue($storage);
             }
         }
     }

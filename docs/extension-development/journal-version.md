@@ -124,3 +124,12 @@ git push
 ```
 
 From this push on, journals that were installed from your copy get the new pair with their next update.
+
+## What to change, by date
+
+Only what an extension of before does not work with any more. The newest stands first.
+
+| Since | What is new | What you do |
+|---|---|---|
+| 30 December 2026 | A [record that waits for a user](other-domains.md#what-waits-for-a-user) is also found by who asked | Give your class on `WaitingQuerySource` the method `askedBy`. Without it the journal does not start. |
+| 30 December 2026 | Only a [state](states.md) starts an agent or tells it something | Your code called the agents' Api to start one with a notice or a record, or to hold a text for one? Move that to a state that yields a `WakeLine` or a `HeldLine`. The old methods are gone, and PHPStan finds each call. |

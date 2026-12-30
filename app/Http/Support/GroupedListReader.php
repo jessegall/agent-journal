@@ -23,7 +23,6 @@ use App\Http\Dto\GroupedListResult;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Dto\OwnerGroupAgent;
 use App\Http\Dto\OwnerGroupTally;
-use App\Http\Enums\OwnerGroupRank;
 use App\Http\Menus\RecordShareMenuExtension;
 use App\Http\Requests\PanelListRequest;
 use Closure;
@@ -42,7 +41,7 @@ final readonly class GroupedListReader
     /**
      * The most records a list shows whole.
      */
-    private const int SHORT_LIST = 50;
+    private const int SHORT_LIST_LIMIT = 50;
 
     /**
      * How many records a group of a long list shows first.
@@ -109,11 +108,11 @@ final readonly class GroupedListReader
         $owners = $this->ownerGroups->groupsOf(array_map(OwnerGroupReader::ownerOf(...), $tallies));
         $all = self::groupsOf($tallies, self::groupOfEachOwner($owners, $chosen), $sections);
         $shown = $this->shownOf($all, $total);
-        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty() && $chosen->isEmpty();
-        $folded = $startsFolded ? self::foldedAmong($shown) : [];
+        $startsFolded = $total > self::SHORT_LIST_LIMIT && $sections->isEmpty() && $chosen->isEmpty();
+        $folded = $this->folded($startsFolded, $shown);
         $sizes = $this->sizesOf($shown, $total, $folded);
         $records = array_values($source->firstOfEach(self::sliceTableOf($columns, $shown, $sizes), $filter));
-        $hiddenGroupCount = $sections->isEmpty() ? count($all) - count($shown) : 0;
+        $hiddenGroupCount = $this->hiddenGroups($all, $shown, $sections);
 
         return new GroupedListResult($total, $records)
             ->withSections(self::sectionsOf($tallies, $all, $shown, $sections))
@@ -214,7 +213,7 @@ final readonly class GroupedListReader
      */
     private function shownOf(array $groups, int $total): array
     {
-        if ($total <= self::SHORT_LIST) {
+        if ($total <= self::SHORT_LIST_LIMIT) {
             return $groups;
         }
 
@@ -286,7 +285,7 @@ final readonly class GroupedListReader
             $pages = $this->request->pageCountOf($group->key()) - (int) in_array($position, $folded, true);
             $size = $pages === 0 ? 0 : self::FIRST_SIZE + self::NEXT_SIZE * ($pages - 1);
 
-            $sizes[] = $total <= self::SHORT_LIST ? $total : $size;
+            $sizes[] = $total <= self::SHORT_LIST_LIMIT ? $total : $size;
         }
 
         return $sizes;
@@ -312,7 +311,7 @@ final readonly class GroupedListReader
         $data = [];
 
         foreach ($groups as $position => $tally) {
-            $isChosen = $chosen->isDefined() && $tally->group->rank->isNot(OwnerGroupRank::Shared);
+            $isChosen = $chosen->isDefined() && ! $tally->group->isShared();
             $group = $this->withWayToIt($tally, $chosen);
             $handOver = self::handOverOf($tally, $records[$position]);
 
@@ -471,7 +470,7 @@ final readonly class GroupedListReader
         $chatNames = [];
 
         foreach ($groups as $position => $tally) {
-            if ($tally->group->rank->is(OwnerGroupRank::Shared)) {
+            if ($tally->group->isShared()) {
                 $chatNames += self::chatNamesOf($records[$position], $ownerColumn, $owners);
             }
         }
@@ -544,5 +543,38 @@ final readonly class GroupedListReader
         $ids = array_map(static fn (Model $record): string => $record->getKey(), $all);
 
         return $this->sharings->wordsOf($all[0]->getMorphClass(), $ids);
+    }
+
+    /**
+     * Which of the shown groups start folded.
+     *
+     * @param  bool  $startsFolded
+     * @param  list<OwnerGroupTally>  $shown
+     * @return list<int>
+     */
+    private function folded(bool $startsFolded, array $shown): array
+    {
+        if (! $startsFolded) {
+            return [];
+        }
+
+        return self::foldedAmong($shown);
+    }
+
+    /**
+     * How many groups are not shown.
+     *
+     * @param  array<array-key, mixed>  $all
+     * @param  array<array-key, mixed>  $shown
+     * @param  Option<mixed>  $sections
+     * @return int
+     */
+    private function hiddenGroups(array $all, array $shown, Option $sections = new None()): int
+    {
+        if (! $sections->isEmpty()) {
+            return 0;
+        }
+
+        return count($all) - count($shown);
     }
 }

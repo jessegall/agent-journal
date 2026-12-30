@@ -148,7 +148,7 @@ final class AutomationDraftCardData extends RecordCardData
     private static function bodyOf(bool $isWaiting): PageComponentData|Optional
     {
         if (! $isWaiting) {
-            return new Optional();
+            return Optional::create();
         }
 
         return PageComponentData::ofPage(self::class, self::BODY);

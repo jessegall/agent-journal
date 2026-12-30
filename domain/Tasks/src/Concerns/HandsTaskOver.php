@@ -55,6 +55,7 @@ trait HandsTaskOver
         $previousHolderId = $task->handTo($receiver, $giver);
 
         $followUps->withdraw(WithdrawTaskNotice::forHolder($task->id, $previousHolderId));
+
         $followUps->handed($task->id);
     }
 }

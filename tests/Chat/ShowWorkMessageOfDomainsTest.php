@@ -146,15 +146,15 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
      */
     private function sendChildQuestion(): void
     {
-        $token = DriverRun::hashOf('asking-child');
-        $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class);
+        $tokenHash = DriverRun::hashOf('asking-child');
+        $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $tokenHash, AppServerDriver::class);
         $run = $this->dispatch($open);
 
         $this->app->make(CurrentRun::class)->enter($run);
 
-        $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
+        $data = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
 
-        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
+        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($data)));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
     }

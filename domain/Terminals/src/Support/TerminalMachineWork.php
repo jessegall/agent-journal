@@ -7,8 +7,8 @@ namespace Domain\Terminals\Support;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Machines\Contracts\MachineWorkSource;
-use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Events\MachineRunEvent;
+use Domain\Terminals\Models\MachineAgent;
 use Override;
 
 /**
@@ -26,14 +26,19 @@ final readonly class TerminalMachineWork implements MachineWorkSource
     {
         $reserved = MachineAgent::query()->onMachines($machineIds)->usingRoom()->get(['machine_id', 'run_id']);
         $reservedRuns = $reserved->mapWithKeys(static fn (MachineAgent $agent): array => [$agent->run_id => true]);
-        $taken = array_count_values($reserved->map(static fn (MachineAgent $agent): string => $agent->machine_id)->all());
+
+        $taken = array_count_values(
+            $reserved->map(static fn (MachineAgent $agent): string => $agent->machine_id)->all(),
+        );
 
         foreach ($this->runs->findMany(DriverRunFilters::atExecutionHosts($machineIds)->open()) as $run) {
-            if (! $reservedRuns->has($run->id)) {
-                $host = $run->executionHost->get();
-
-                $taken[$host] = ($taken[$host] ?? 0) + 1;
+            if ($reservedRuns->has($run->id)) {
+                continue;
             }
+
+            $host = $run->executionHost->get();
+
+            $taken[$host] = ($taken[$host] ?? 0) + 1;
         }
 
         return $taken;

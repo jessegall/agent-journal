@@ -113,7 +113,10 @@ final class ProviderReadCache
      */
     public function eventsOf(array $accounts): array
     {
-        $records = array_map(static fn (IntegrationAccount $account): RecordReference => RecordReference::of($account), $accounts);
+        $records = array_map(
+            static fn (IntegrationAccount $account): RecordReference => RecordReference::of($account),
+            $accounts,
+        );
 
         return DataResolver::broadcastNamesAt([ProviderReadEvent::class], $records);
     }

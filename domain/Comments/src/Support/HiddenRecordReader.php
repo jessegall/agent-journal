@@ -36,10 +36,7 @@ final readonly class HiddenRecordReader
 
         $closed = $this->current->acting()
             ->map(fn (Actor $actor): array => $this->recordTypes->closedTo($actor, $references))
-            ->getOrCall(static fn (): array => array_values(array_filter(
-                $references,
-                static fn (RecordReference $record): bool => in_array($record->type, $types, true),
-            )));
+            ->getOrCall(self::ofTypes($references, $types, ...));
 
         $closedTexts = array_map(static fn (RecordReference $record): string => $record->toText(), $closed);
 
@@ -55,5 +52,20 @@ final readonly class HiddenRecordReader
     public function isHidden(Actor $actor, RecordReference $record): bool
     {
         return $this->recordTypes->hiddenFrom($actor, [$record]) !== [];
+    }
+
+    /**
+     * The references to records of one of the types.
+     *
+     * @param  list<RecordReference>  $references
+     * @param  list<string>  $types
+     * @return list<RecordReference>
+     */
+    private static function ofTypes(array $references, array $types): array
+    {
+        return array_values(array_filter(
+            $references,
+            static fn (RecordReference $record): bool => in_array($record->type, $types, true),
+        ));
     }
 }

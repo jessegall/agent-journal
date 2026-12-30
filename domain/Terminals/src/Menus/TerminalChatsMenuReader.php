@@ -90,7 +90,7 @@ final readonly class TerminalChatsMenuReader
             foreach (Option::fromValue($names[$chat->id] ?? null) as $name) {
                 $isShared = $uses[$name] > 1;
                 $agentName = $agents[$chat->agent_actor_id]->name;
-                $label = $isShared ? self::nameWithAgent($name, $agentName) : $name;
+                $label = $this->labelOf($isShared, $name, $agentName);
 
                 $items[] = self::itemOf($chat, $label, $timeZone);
             }
@@ -163,9 +163,8 @@ final readonly class TerminalChatsMenuReader
     private static function itemOf(TerminalChat $chat, string $name, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
-        $item = TerminalMenuItemData::of($chat->id, $name)->withDetail($line);
 
-        return $item->onSelectWithKey('continue_chat', 'chat');
+        return TerminalMenuItemData::of($chat->id, $name)->withDetail($line)->onSelectWithKey('continue_chat', 'chat');
     }
 
     /**
@@ -195,5 +194,17 @@ final readonly class TerminalChatsMenuReader
             $usedAt->greaterThan(now()->subWeek()) => "{$usedAt->format('l')}, {$clock}",
             default => "{$usedAt->format('j M')}, {$clock}",
         };
+    }
+
+    /**
+     * The label of the chat.
+     */
+    private function labelOf(bool $isShared, string $name, string $agentName): string
+    {
+        if (! $isShared) {
+            return $name;
+        }
+
+        return self::nameWithAgent($name, $agentName);
     }
 }

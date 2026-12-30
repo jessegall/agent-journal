@@ -29,11 +29,11 @@ final readonly class InstallExtensionHandler extends CommandHandler
      */
     public function handle(Actor $actor, ExtensionVersion $version): Generator
     {
-        $this->support->requireSupported();
+        $this->support->assertSupported();
 
         $version->approve($actor);
 
-        $this->support->requireUpdaterFree();
+        $this->support->assertUpdaterFree();
 
         $change = $this->support->claimUpdater(ExtensionChange::Install, $version->id);
 

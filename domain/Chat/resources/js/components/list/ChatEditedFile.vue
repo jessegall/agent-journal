@@ -119,7 +119,7 @@ function toggle(): void {
             <template v-if="details">
                 <ol class="border-t border-line [&>li:last-child]:border-b-0">
                     <template v-for="edit in details.edits" :key="edit.key">
-                        <ChatFileEdit :edit="edit" :shows-whole-file="showsWholeFile" />
+                        <ChatFileEdit :edit="edit" :path="file.path" :shows-whole-file="showsWholeFile" />
                     </template>
                 </ol>
             </template>

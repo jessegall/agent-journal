@@ -6,16 +6,20 @@ namespace Domain\Chat\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DisposableAgent;
+use App\Engine\Drivers\Exceptions\DisposableAgentRefused;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Chat\Dto\ChatNameReply;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
 
 /**
  * Names a chat in a few words of a disposable agent, which reads the chat's first message.
@@ -83,38 +87,61 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
 
     /**
      * Gives the chat the name, or the message's first words when no name comes; a name it was given meanwhile stays,
-     * and is not paid for when it came first.
+     * and is not paid for when it came first. Without an account for the chat's user its name stays.
      */
-    public function handle(InboxesApi $inboxes, DisposableAgent $disposableAgent): void
+    public function handle(InboxesApi $inboxes, DisposableAgent $disposableAgent, LoggerInterface $log): void
     {
-        if (! $this->isUnnamed($inboxes)) {
-            return;
+        foreach ($this->unnamedChat($inboxes) as $inbox) {
+            $this->nameAfterMessage($inbox, $inboxes, $disposableAgent, $log);
         }
+    }
 
+    /**
+     * Asks a name for the message, on an account of the chat's user.
+     */
+    private function nameAfterMessage(
+        InboxContract $inbox,
+        InboxesApi $inboxes,
+        DisposableAgent $disposableAgent,
+        LoggerInterface $log,
+    ): void {
         $revision = new Some($this->labelRevision);
         $requestKey = new Some("chat-name:{$this->inboxId}");
 
         foreach ($this->messageOf($inboxes) as $message) {
             $prompt = self::promptOf($message);
             $firstWords = ChatNameReply::ofFirstWords($message);
-            $reply = $disposableAgent->ask($prompt, ChatNameReply::class, $requestKey)->getOrElse($firstWords);
 
-            if ($this->isUnnamed($inboxes)) {
+            try {
+                $answer = $disposableAgent->ask($prompt, ChatNameReply::class, $requestKey, $inbox->ownerActorId);
+            } catch (DisposableAgentRefused $refused) {
+                $log->warning('A chat was not named.', [
+                    'inbox' => $this->inboxId,
+                    'reason' => $refused->getMessage(),
+                    RecordSystemLogEntryData::COULD_NOT_WORK => true,
+                ]);
+
+                return;
+            }
+
+            $reply = $answer->getOrElse($firstWords);
+
+            if ($this->unnamedChat($inboxes)->isDefined()) {
                 $inboxes->rename($this->inboxId, $reply->name, $revision);
             }
         }
     }
 
     /**
-     * Whether the chat is still there with the name it had when this was asked.
+     * The chat, while it is there with the name it had when this was asked.
+     *
+     * @param  InboxesApi  $inboxes
+     * @return Option<InboxContract>
      */
-    private function isUnnamed(InboxesApi $inboxes): bool
+    private function unnamedChat(InboxesApi $inboxes): Option
     {
-        foreach ($inboxes->findById($this->inboxId) as $inbox) {
-            return $inbox->labelRevision === $this->labelRevision;
-        }
-
-        return false;
+        return $inboxes->findById($this->inboxId)
+            ->filter(fn (InboxContract $inbox): bool => $inbox->labelRevision === $this->labelRevision);
     }
 
     /**

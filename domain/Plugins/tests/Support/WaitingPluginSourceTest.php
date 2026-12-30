@@ -27,6 +27,7 @@ final class WaitingPluginSourceTest extends PluginPageTestCase
         $this->assertSame($proposal->title(), $waiting->title);
         $this->assertSame($this->agent->actorId(), $waiting->askerActorId->get());
         $this->assertSame([], $this->waitingFor($this->newActor(), PluginProposal::class));
+        $this->assertOnlyItsAskerFinds($this->owner, PluginProposal::class);
 
         $this->dispatch(new RefusePluginProposalCommand($proposal->id));
 

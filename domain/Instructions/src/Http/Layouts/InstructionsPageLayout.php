@@ -25,6 +25,7 @@ use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
 use Domain\Instructions\Enums\InstructionStatus;
+use Domain\Instructions\Events\ShippedInstructionEvent;
 use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Support\InstructionUploadForm;
@@ -145,6 +146,15 @@ abstract class InstructionsPageLayout extends ListPageLayout
     final protected function hasMoreThanRecords(): bool
     {
         return true;
+    }
+
+    /**
+     * Its landing page shows the shipped pieces, so only a change of one of those changes it.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [ShippedInstructionEvent::class];
     }
 
     /**

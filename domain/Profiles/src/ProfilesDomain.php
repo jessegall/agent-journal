@@ -31,6 +31,7 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\KeepProfileValues\KeepProfileValuesCommand;
+use Domain\Profiles\Commands\RefreshShippedProfiles\RefreshShippedProfilesCommand;
 use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
 use Domain\Profiles\Commands\ResetProfile\ResetProfileCommand;
 use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
@@ -80,8 +81,8 @@ use Domain\Profiles\Support\FolderCommandPermission;
 use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileAgentChoiceSource;
 use Domain\Profiles\Support\ProfileDockerAccess;
-use Domain\Profiles\Support\ProfileStartLock;
 use Domain\Profiles\Support\ProfileSkills;
+use Domain\Profiles\Support\ProfileStartLock;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Support\ProfileWebAccess;
 use Domain\Profiles\Support\WaitingAddressSource;
@@ -108,6 +109,7 @@ use Override;
     ],
     commands: [
         WriteShippedProfileCommand::class,
+        RefreshShippedProfilesCommand::class,
         RemoveShippedProfileCommand::class,
         CreateProfileCommand::class,
         UpdateProfileCommand::class,
@@ -258,6 +260,7 @@ final readonly class ProfilesDomain implements Domain
                 Icon::IdCard,
                 section: NavigationSection::Main,
                 position: 40,
+                words: [__('profiles.navigation.words')],
             ),
         );
     }

@@ -37,6 +37,21 @@ final readonly class GiveBackStillScreensHandler extends CommandHandler
      */
     private function versionsOf(array $ids): iterable
     {
-        return $ids === [] ? [] : ArtifactVersion::queryUnder(Artifact::query())->whereKey($ids)->get();
+        return $this->keptVersions($ids);
+    }
+
+    /**
+     * The versions with the ids.
+     *
+     * @param  list<string>  $ids
+     * @return iterable<int, ArtifactVersion>
+     */
+    private function keptVersions(array $ids): iterable
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return ArtifactVersion::queryUnder(Artifact::query())->whereKey($ids)->get();
     }
 }

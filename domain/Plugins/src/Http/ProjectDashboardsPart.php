@@ -29,11 +29,13 @@ final readonly class ProjectDashboardsPart implements PlacedProjectPagePart
     #[Override]
     public function addTo(ProjectPageData $page, string $projectId): ProjectPageData
     {
+        $tabbed = $page;
+
         foreach (DashboardTabData::listOf($this->choices->choicesOf($projectId), $this->location) as $tab) {
-            $page = $page->withTab($tab->label, $tab->href);
+            $tabbed = $tabbed->withTab($tab->label, $tab->href);
         }
 
-        return $page;
+        return $tabbed;
     }
 
     /**

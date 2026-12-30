@@ -87,7 +87,7 @@ final class CombinedResponse
             return new None();
         }
 
-        $lines = count($reasons) === 1 ? $reasons : self::listOf($reasons);
+        $lines = $this->lines($reasons);
 
         if (array_any($this->shown, static fn (StateResponse $response): bool => $response->isAtStop)) {
             $lines[] = __('core.prompts.words_are_kept');
@@ -150,5 +150,36 @@ final class CombinedResponse
         }
 
         return $lines;
+    }
+
+    /**
+     * Whether the driver is refused what it asked.
+     */
+    public function isDenied(): bool
+    {
+        return $this->decision->is(HookDecision::Deny);
+    }
+
+    /**
+     * Whether the driver is refused, by denying it or by stopping its turn.
+     */
+    public function isRefusal(): bool
+    {
+        return $this->decision->isRefusal();
+    }
+
+    /**
+     * The reasons as they are shown, numbered when there are several.
+     *
+     * @param  list<string>  $reasons
+     * @return list<string>
+     */
+    private function lines(array $reasons): array
+    {
+        if (count($reasons) === 1) {
+            return $reasons;
+        }
+
+        return self::listOf($reasons);
     }
 }

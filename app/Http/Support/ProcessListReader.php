@@ -9,8 +9,8 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\LinePlace;
+use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\LineWaits;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessMemoryReader;
@@ -92,12 +92,21 @@ final readonly class ProcessListReader
      * @param  Option<string>  $openedId
      * @return ProcessListData
      */
-    private function listFrom(ModelQuery $processes, ModelQuery $lastEnded, Option $openedId = new None()): ProcessListData
-    {
+    private function listFrom(
+        ModelQuery $processes,
+        ModelQuery $lastEnded,
+        Option $openedId = new None(),
+    ): ProcessListData {
         $endedLimit = $this->endedLimit();
         $listed = $processes->startedByTool()->withoutOutput();
 
-        $pending = $listed->clone()->withMachineRuns()->pendingInBackground()->inTurnOrder()->limit(self::PENDING_LIMIT)->get();
+        $pending = $listed->clone()
+            ->withMachineRuns()
+            ->pendingInBackground()
+            ->inTurnOrder()
+            ->limit(self::PENDING_LIMIT)
+            ->get();
+
         $ended = $lastEnded->limit($endedLimit + 1)->get();
         $shown = $pending->concat($ended->take($endedLimit));
         $missing = $openedId->filterNot($shown->contains('id', ?));

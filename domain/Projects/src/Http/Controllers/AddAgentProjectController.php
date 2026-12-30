@@ -46,7 +46,10 @@ final readonly class AddAgentProjectController
             fn (): ProjectCheckoutResource => $this->commands->dispatch($command),
         );
 
-        $filters = InboxFilters::writableBy($this->current->actor())->alsoWith($this->actors->actorOf($agent->actor_id));
+        $filters = InboxFilters::writableBy($this->current->actor())->alsoWith(
+            $this->actors->actorOf($agent->actor_id),
+        );
+
         $chats = $this->inboxes->findMany($filters->limit(2));
 
         if (count($chats) === 1) {

@@ -106,19 +106,19 @@ final class ReplyToMessageState extends OwedReplyState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $isLeftOpen = $this->isLeftOpenBy($call);
+        if ($this->isLeftOpenBy($call)) {
+            if ($this->isNamed) {
+                yield new OnDelivery($this->giveAgain(...));
 
-        if ($isLeftOpen && $this->isNamed) {
-            yield new OnDelivery($this->giveAgain(...));
+                return;
+            }
 
-            return;
-        }
+            if (! $this->isFollowed) {
+                $refusal = $this->refusalOf('agents.prompts.reply_elsewhere_before_stop');
 
-        if ($isLeftOpen && ! $this->isFollowed) {
-            $refusal = $this->refusalOf('agents.prompts.reply_elsewhere_before_stop');
-
-            yield $refusal;
-            yield new OnDelivery($this->noteNamed(...), new Some($refusal));
+                yield $refusal;
+                yield new OnDelivery($this->noteNamed(...), new Some($refusal));
+            }
         }
 
         if (! $this->isCovered && ! $this->isReplyRequired()) {

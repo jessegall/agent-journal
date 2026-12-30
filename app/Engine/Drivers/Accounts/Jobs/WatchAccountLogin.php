@@ -98,7 +98,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
             return;
         }
 
-        foreach ($login->provider->signIn()->challengeIn($output) as $challenge) {
+        foreach ($login->signIn()->challengeIn($output) as $challenge) {
             $commands->dispatch(new ShowAccountLoginChallengeCommand($login->id, $challenge));
         }
     }
@@ -108,7 +108,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
      */
     private function isCodeRefused(AccountLogin $login, string $output): bool
     {
-        return $login->provider->signIn()->takesCode() && $login->provider->signIn()->refusesCodeIn($output);
+        return $login->signIn()->takesCode() && $login->signIn()->refusesCodeIn($output);
     }
 
     /**
@@ -136,7 +136,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $nameSource = $launcher->accountNameSourceOf($login->id, $login->provider);
         $written = $launcher->finish($login->id, $login->provider, $this->containerId, $output);
         $failure = Option::fromValue($this->failureOf($output, $isRunning));
-        $accountName = $nameSource->flatMap($login->provider->signIn()->accountNameIn(...));
+        $accountName = $nameSource->flatMap($login->signIn()->accountNameIn(...));
 
         $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), $failure, $accountName));
     }

@@ -40,25 +40,11 @@ final readonly class UsedUpProviders
                 continue;
             }
 
-            $until[$key] = $accounts->map($this->freeAt(...))->min();
+            $freeAt = $accounts->map(static fn (AccountContract $account): CarbonImmutable => $account->freeAt());
+
+            $until[$key] = $freeAt->min();
         }
 
         return $until;
-    }
-
-    /**
-     * When the last used up limit of the account starts again.
-     */
-    private function freeAt(AccountContract $account): CarbonImmutable
-    {
-        $latest = CarbonImmutable::now();
-
-        foreach ($account->usageLimits as $limit) {
-            if ($limit->isUsedUp()) {
-                $latest = $latest->max($limit->resetsAt);
-            }
-        }
-
-        return $latest;
     }
 }

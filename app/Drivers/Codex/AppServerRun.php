@@ -42,6 +42,7 @@ final class AppServerRun extends JsonLinesRun
         $this->writeJson($this->threadRequestOf($start));
 
         $thread = $this->responseTo(AppServerRequest::THREAD_ID);
+
         $this->sessionId = $thread->threadId();
 
         $thread->runningModel()->forAll($this->events->nameModel(...));

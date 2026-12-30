@@ -39,7 +39,6 @@ use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\SecretGuard;
 use Domain\Core\Agents\ShellLines\ShellLineRewriter;
-use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Generator;
@@ -71,7 +70,6 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         private readonly SecretGuard $secretGuard,
         private readonly EnvironmentGuard $environmentGuard,
         private readonly ShellLineRewriter $rewriter,
-        private readonly UnknownCommandReader $unknownCommands,
         private readonly HookTimer $timer,
         private readonly ToolIndex $tools,
     ) {}
@@ -407,7 +405,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      */
     private function unknownCommandsOf(ShellLine $line): Generator
     {
-        $unknown = $this->unknownCommands->commandsIn($line);
+        $unknown = $line->unknownCommands();
 
         if ($unknown === []) {
             return;

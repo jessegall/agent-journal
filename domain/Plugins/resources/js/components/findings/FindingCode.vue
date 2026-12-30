@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { computed, onMounted, useTemplateRef, watch } from "vue";
+import CodeLines from "@components/code/CodeLines.vue";
+import type { LineLook } from "@components/code/lineLook";
 import type { OpenFindingData } from "@generated/types/plugins";
-import { useColoredCode } from "../../composables/coloredCode";
 
 /**
  * The code of a file at the line of the open finding, which is marked, as are the lines of the others: a dot for one in
@@ -15,23 +16,15 @@ const props = defineProps<{
     text: string | null;
 }>();
 
-const LINE_HEIGHT = 20;
-
 // ----------[ State ]----------
 
-const scroller = useTemplateRef<HTMLElement>("scroller");
-
-// ----------[ Composables ]----------
-
-const lines = useColoredCode(
-    () => props.text ?? props.open.text ?? "",
-    () => props.open.path,
-);
+const lines = useTemplateRef<InstanceType<typeof CodeLines>>("lines");
 
 // ----------[ Computed ]----------
 
+const code = computed(() => props.text ?? props.open.text ?? "");
 const firstLine = computed(() => (props.text === null ? props.open.line : 1));
-const count = computed(() => (props.text === null ? 1 : lines.value.length));
+const count = computed(() => (props.text === null ? 1 : code.value.split("\n").length));
 
 const marks = computed(() => {
     const byLine = new Map<number, boolean>();
@@ -39,6 +32,16 @@ const marks = computed(() => {
     for (const mark of props.open.marks) {
         byLine.set(mark.line, mark.isListed || byLine.get(mark.line) === true);
     }
+
+    return byLine;
+});
+
+const looks = computed(() => {
+    const byLine = new Map<number, LineLook>();
+
+    for (const [line, isListed] of marks.value) byLine.set(line, { dot: isListed ? "full" : "ring" });
+
+    byLine.set(props.open.line, { ...byLine.get(props.open.line), tone: "open" });
 
     return byLine;
 });
@@ -52,7 +55,7 @@ const strip = computed(() =>
 
 // ----------[ Watchers ]----------
 
-watch(() => [props.open.id, count.value], showLine);
+watch(() => props.open.id, showLine);
 
 // ----------[ Lifecycle ]----------
 
@@ -60,37 +63,24 @@ onMounted(showLine);
 
 // ----------[ Methods ]----------
 
-async function showLine(): Promise<void> {
-    await nextTick();
-    const area = scroller.value;
-    if (area === null || props.text === null) return;
-
-    area.scrollTop = props.open.line * LINE_HEIGHT - area.clientHeight / 2;
+function showLine(): void {
+    void lines.value?.showFocus();
 }
 </script>
 
 <template>
-    <div class="relative flex min-h-0 min-w-0 flex-1 bg-code-bg" data-finding-code>
-        <pre
-            ref="scroller"
+    <div class="code-surface relative flex min-h-0 min-w-0 flex-1" data-finding-code>
+        <CodeLines
+            ref="lines"
             tabindex="0"
             :aria-label="open.path"
-            class="m-0 min-h-0 min-w-0 flex-1 overflow-auto py-2 font-mono text-small leading-5 text-text outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-        ><code class="block w-max min-w-full"><template v-for="(pieces, index) in lines" :key="index"><span
-            class="relative block h-5 pr-6 pl-10 whitespace-pre sm:pl-13"
-            :class="{ 'bg-tone-warn/20': index + firstLine === open.line }"
-            :data-line="index + firstLine"
-            :data-finding-open-line="index + firstLine === open.line || undefined"
-        ><template v-if="marks.has(index + firstLine)"><span
-                class="absolute top-1.75 left-1.25 size-1.5 rounded-full border border-tone-warn sm:left-2.25"
-                :class="{ 'bg-tone-warn': marks.get(index + firstLine) }"
-                :data-finding-dot="marks.get(index + firstLine) ? 'listed' : 'other'"
-            /></template><span
-                class="absolute top-0 left-0 w-8 text-right select-none sm:w-9.5"
-                :class="index + firstLine === open.line ? 'text-tone-warn' : 'text-text-3'"
-            >{{ index + firstLine }}</span><template v-for="(piece, position) in pieces" :key="position"><span
-                :class="piece.classes"
-            >{{ piece.text }}</span></template></span></template></code></pre>
+            class="min-h-0 min-w-0 flex-1 overflow-auto py-2 text-small leading-5 outline-none [--code-end:1.5rem] [--number-gap:0.5rem] [--number-width:2rem] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:[--number-gap:0.875rem] sm:[--number-width:2.375rem]"
+            :code="code"
+            :file-name="open.path"
+            :first-line="firstLine"
+            :looks="looks"
+            :focus-line="text === null ? null : open.line"
+        />
         <template v-if="text">
             <div
                 aria-hidden="true"

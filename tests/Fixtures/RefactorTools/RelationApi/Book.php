@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $shelf_id
  * @property string|null $lent_from_id
+ * @property string|null $lent_by_id
  */
 final class Book extends ChildModel
 {
@@ -34,6 +35,14 @@ final class Book extends ChildModel
     public function lentFrom(): BelongsTo
     {
         return $this->belongsTo(Library::class, 'lent_from_id');
+    }
+
+    /**
+     * @return BelongsTo<Library, $this>
+     */
+    public function lender(): BelongsTo
+    {
+        return new PageLibraryRelation(Library::query(), $this, 'lent_by_id', 'id', 'lender');
     }
 
     /**

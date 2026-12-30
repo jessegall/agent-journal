@@ -33,6 +33,7 @@ final class WaitingDraftSourceTest extends EngineTestCase
 
         $this->assertSame(route('automation_drafts.show', $draft->id), $waiting->address);
         $this->assertTrue($waiting->place->get()->equals($chat));
+        $this->assertOnlyItsAskerFinds($user, AutomationDraft::class);
         $this->assertSame([], $this->waitingFor($this->newActor(), AutomationDraft::class));
 
         $this->turnedOn($complete);

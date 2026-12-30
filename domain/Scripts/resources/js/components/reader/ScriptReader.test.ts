@@ -13,7 +13,9 @@ let holdUpdates = false;
 let checkedFlows: unknown[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { shell, viewer: { id: "ann", type: "user" } } }),
+    usePage: () => ({
+        props: { shell, viewer: { id: "ann", type: "user" }, installation: { codeTheme: "islands-dark" } },
+    }),
     useForm: (data: unknown) => ({
         post: (
             url: string,

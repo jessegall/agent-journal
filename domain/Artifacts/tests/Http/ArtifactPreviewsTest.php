@@ -130,7 +130,10 @@ final class ArtifactPreviewsTest extends EngineTestCase
         $this->assertSame([$name], array_keys($live));
         $this->assertStringContainsString('ArtifactVersionEvent', (string) json_encode($live));
 
-        $this->publish($agent, $id, 1, [['path' => 'screens/s1.html', 'text' => '<h1>Changed</h1>']]);
+        $this->publish($agent, $id, 1, [[
+            'path' => 'screens/s1.html',
+            'text' => '<h1>Changed</h1>',
+        ]]);
 
         $this->assertStringContainsString('/versions/2', $this->previewsOf("{$id}_1")['screens'][0]['href']);
     }
@@ -149,6 +152,7 @@ final class ArtifactPreviewsTest extends EngineTestCase
     /**
      * A design of an agent with screens named s1 and on.
      *
+     * @param  int  $count
      * @return array{Actor, string}
      */
     private function designOf(int $count): array
@@ -156,6 +160,7 @@ final class ArtifactPreviewsTest extends EngineTestCase
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent)->id;
         $names = array_map(static fn (int $number): string => "s{$number}", range(1, $count));
+
         $files = array_map(static fn (string $name): array => [
             'path' => "screens/{$name}.html",
             'text' => "<h1>{$name}</h1>",
@@ -167,6 +172,8 @@ final class ArtifactPreviewsTest extends EngineTestCase
     }
 
     /**
+     * @param  int  $first
+     * @param  int  $count
      * @return list<string>
      */
     private function titles(int $first, int $count): array
@@ -177,6 +184,7 @@ final class ArtifactPreviewsTest extends EngineTestCase
     /**
      * What a tab reads of the names, apart from any page.
      *
+     * @param  string  $names
      * @return array<string, mixed>
      */
     private function tabRead(string $names): array
@@ -187,6 +195,7 @@ final class ArtifactPreviewsTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $key
      * @return array<string, mixed>|null
      */
     private function previewsOf(string $key): array|null

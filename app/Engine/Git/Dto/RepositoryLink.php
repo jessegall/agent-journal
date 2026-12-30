@@ -61,7 +61,9 @@ final class RepositoryLink extends JournalDto
         }
 
         if (preg_match(self::REVISION_PATTERN, $link, $matches, PREG_UNMATCHED_AS_NULL) !== 1) {
-            return RepositoryAddress::typed($link)->map(static fn (RepositoryAddress $address): self => new self($address));
+            return RepositoryAddress::typed($link)->map(
+                static fn (RepositoryAddress $address): self => new self($address),
+            );
         }
 
         return self::at($matches['repository'], self::revisionIn($matches));

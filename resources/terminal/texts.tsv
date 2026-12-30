@@ -416,5 +416,6 @@ update.without_asking_now	Updating without asking about running work. Agents at 
 update.work_runs	Nothing changed: work is still running (:answer). Update again when done.
 update.work_started	Work started before the switch. The old version is back. Try again later.
 update.work_unknown	Could not check for running work: :answer. Run docker compose up -d, then update again.
+updates.development_needs_releases	The journal updates without stopping once it has a folder for its versions. Run sh .docker/dev/run-from.sh checkout once in the project folder, then ask for the update again.
 updates.no_terminal	journal: run journal updates in a terminal.
 updates.open_address	journal: :address is not a secure address, so updates are not installed automatically. Use https.

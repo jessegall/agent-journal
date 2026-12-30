@@ -16,7 +16,23 @@ sweep_chats() {
     [ -n "$done_names" ] && read_sweep_processes || return 0
     list_done_chats "$1" "$names" "$done_names" | while IFS= read -r folder; do
         ! remove_chat "$folder" "$2" || count=$((count + 1))
-        [ "$count" -lt "$CHATS_LIMIT" ] || return 0
+        [ "$count" -lt "$CHATS_LIMIT" ] || break
+    done
+    remove_unused_session_folders "$1"
+}
+
+# Removes the folders kept for sessions that no folder of a chat names any more. They are listed before the names are
+# read, as a run that starts writes the name before it makes the folder: remove_unused_session_folders <folder of the chats>
+remove_unused_session_folders() {
+    local chats=$1 file place folder named=' '
+    set -- "${chats%/*}"/session-folders/*/
+    for file in "$chats"/*/session-folder; do
+        [ ! -f "$file" ] || ! read -r place < "$file" || named="$named$place "
+    done
+    for folder in "$@"; do
+        folder=${folder%/}
+        [ -d "$folder" ] && [ ! -L "$folder" ] || continue
+        case $named in *" ${folder##*/} "*) ;; *) rm -rf -- "$folder" ;; esac
     done
 }
 

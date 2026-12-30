@@ -12,6 +12,7 @@ require __DIR__.'/../../vendor/autoload.php';
 
 use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Illuminate\Contracts\Console\Kernel;
+use Symfony\Component\Console\Output\ConsoleOutput;
 use Tools\ModelDocs\ModelDocumentsCommand;
 
 ini_set('memory_limit', '1G');
@@ -21,4 +22,10 @@ $app->bind(ModelsCommand::class, ModelDocumentsCommand::class);
 
 $kernel = $app->make(Kernel::class);
 
-exit($kernel->call('ide-helper:models', ['--write' => true, '--reset' => true, '--no-interaction' => true]));
+$arguments = [
+    '--write' => true,
+    '--reset' => true,
+    '--no-interaction' => true,
+];
+
+exit($kernel->call('ide-helper:models', $arguments, new ConsoleOutput()));

@@ -102,7 +102,10 @@ final class PrepareProjectCheckout extends StorageJob
                 $folder = $folders->gitFolderOf($storage->asResource());
                 $remote = $project->keptRemote();
 
-                $settings = Option::when($checkout->isReadOnly(), fn (): CheckoutSettings => self::settingsOfReaders($checkout));
+                $settings = Option::when(
+                    $checkout->isReadOnly(),
+                    fn (): CheckoutSettings => self::settingsOfReaders($checkout),
+                );
 
                 $start = $newest->moveToNewest(
                     $folder,

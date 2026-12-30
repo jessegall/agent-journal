@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Subagents\Contracts\NativeSubagentReader;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Dto\WorkWords;
@@ -57,8 +58,23 @@ final readonly class RecordNativeAgentTurn implements Job
             return WorkWords::job($report->title, $report->work);
         }
 
-        $result = $this->status->is(NativeStatus::Finished) ? $reports->resultOf($this->key) : new None();
+        $result = $this->resultWhenFinished($reports);
 
         return WorkWords::ending($result);
+    }
+
+    /**
+     * The result of the agent, once it finished.
+     *
+     * @param  NativeSubagentReader  $reports
+     * @return Option<string>
+     */
+    private function resultWhenFinished(NativeSubagentReader $reports): Option
+    {
+        if (! $this->status->is(NativeStatus::Finished)) {
+            return new None();
+        }
+
+        return $reports->resultOf($this->key);
     }
 }

@@ -86,11 +86,9 @@ final class PublicAddress extends TextValidationAttribute
      */
     private static function isAddress(string $address): bool
     {
-        if (preg_match(self::ADDRESS, $address, $match) !== 1) {
-            return false;
-        }
+        $isShaped = preg_match(self::ADDRESS, $address, $match) === 1;
 
-        if (filter_var($match[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+        if (! $isShaped || filter_var($match[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
             return false;
         }
 

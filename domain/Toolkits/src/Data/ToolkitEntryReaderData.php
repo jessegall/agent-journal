@@ -124,7 +124,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
     private static function withTool(self $reader, ToolkitEntry $tool): self
     {
         $programs = $tool->availablePrograms();
-        $arguments = array_map(self::quotedArgument(...), $tool->definition->value['arguments']);
+        $arguments = array_map(self::quotedArgument(...), $tool->definition->tool()->arguments);
         $holders = ToolkitEntry::query()->available()->reachingKey($tool->key)->forType(EntryType::Toolkit);
 
         $described = $reader
@@ -155,7 +155,7 @@ final class ToolkitEntryReaderData extends RecordReaderData
         $needs = implode(', ', $step->linkedKeys(EntryType::Step)) ?: __('toolkits.reader.needs_nothing');
 
         return self::withFilesOf($reader, $step)
-            ->withField(__('toolkits.reader.platforms'), implode(', ', $step->definition->value['platforms']))
+            ->withField(__('toolkits.reader.platforms'), implode(', ', $step->definition->installStep()->platforms))
             ->withField(__('toolkits.reader.needs'), $needs)
             ->withCountedSection(__('toolkits.reader.step_tools'), self::linesOf($tools));
     }

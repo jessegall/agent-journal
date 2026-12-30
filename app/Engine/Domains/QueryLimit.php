@@ -30,7 +30,7 @@ final class QueryLimit
     /**
      * The most records one query may give back.
      */
-    public const int MOST_RECORDS = 500;
+    public const int RECORD_LIMIT = 500;
 
     /**
      * What is read whole, as it holds no records: which migrations ran, and the database's own list of its columns.
@@ -70,7 +70,7 @@ final class QueryLimit
     {
         $count = count($records);
 
-        if ($count <= self::MOST_RECORDS || $this->isPaused || Str::contains($query, self::WHOLE_LISTS)) {
+        if ($count <= self::RECORD_LIMIT || $this->isPaused || Str::contains($query, self::WHOLE_LISTS)) {
             return;
         }
 

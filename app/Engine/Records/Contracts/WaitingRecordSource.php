@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Records\Contracts;
 
 use App\Engine\Records\Dto\WaitingRecord;
-use App\Engine\Records\Dto\WaitingViewer;
+use App\Engine\Records\Dto\WaitingSelection;
 
 /**
  * The records of one model that wait until a user answers them, such as questions. Its ForRecord names the model, and its
@@ -14,13 +14,13 @@ use App\Engine\Records\Dto\WaitingViewer;
 interface WaitingRecordSource
 {
     /**
-     * The records that wait for an answer this viewer may give, the one that waits longest first.
+     * The waiting records of the selection that its viewer may answer, the one that waits longest first. Askers and limit
+     * apply in the query, and records without an asker never fit named askers.
      *
-     * @param  WaitingViewer  $viewer
-     * @param  int  $most  how many at most
+     * @param  WaitingSelection  $selection
      * @return list<WaitingRecord>
      */
-    public function waitingFor(WaitingViewer $viewer, int $most): array;
+    public function waitingFor(WaitingSelection $selection): array;
 
     /**
      * The ids of those records that wait, whoever may answer them.

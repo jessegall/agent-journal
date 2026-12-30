@@ -68,6 +68,7 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
     /**
      * The id of the artifact and the number of the first screen a key names.
      *
+     * @param  string  $key
      * @return array{string, int}
      */
     private function partsOf(string $key): array
@@ -121,6 +122,12 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
         return new None();
     }
 
+    /**
+     * @param  Artifact  $artifact
+     * @param  ArtifactVersion  $version
+     * @param  int  $first
+     * @return ArtifactPreviewPageData
+     */
     private function previewsOf(Artifact $artifact, ArtifactVersion $version, int $first): ArtifactPreviewPageData
     {
         $total = ArtifactScreen::query()->forVersion($version->id)->reorder()->count();

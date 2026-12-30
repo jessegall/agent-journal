@@ -34,18 +34,18 @@ final class WalkResult
     public array $context = [];
 
     /**
-     * The line that sends an agent to its overview at the start of a session; none when no state gave it.
-     *
-     * @var list<string>
-     */
-    private array $startLines = [];
-
-    /**
      * The states each frame yielded, by the frame's place from the top.
      *
      * @var array<int, list<ActorState>>
      */
     public array $children = [];
+
+    /**
+     * The line that sends an agent to its overview at the start of a session; none when no state gave it.
+     *
+     * @var list<string>
+     */
+    private array $startLines = [];
 
     /**
      * The children a frame started with the hook call, each entered and given the call, by the frame's place from the top.
@@ -216,6 +216,32 @@ final class WalkResult
     }
 
     /**
+     * Whether the states deny the call.
+     */
+    public function isDenied(): bool
+    {
+        return $this->combined->isDenied();
+    }
+
+    /**
+     * Whether the states refuse the call, by denying it or by stopping the turn.
+     */
+    public function isRefused(): bool
+    {
+        return $this->combined->isRefusal();
+    }
+
+    /**
+     * Why the states refuse; none when they let the call through.
+     *
+     * @return Option<string>
+     */
+    public function reason(): Option
+    {
+        return $this->combined->reason();
+    }
+
+    /**
      * Whether a state yielded a child or a message, after which the stack can stand differently than it was read.
      */
     public function hasYields(): bool
@@ -245,7 +271,8 @@ final class WalkResult
 
         match ($rule->type) {
             ToolRuleType::Allow => $this->addResponse(StateResponse::allow()),
-            ToolRuleType::Deny => $this->addResponse(StateResponse::deny($text->get())),
+            // The walk leaves a rule about the only allowed commands out for a line that keeps to them.
+            ToolRuleType::Deny, ToolRuleType::AllowedCommands => $this->addResponse(StateResponse::deny($text->get())),
             ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
             // The state finds these out itself.

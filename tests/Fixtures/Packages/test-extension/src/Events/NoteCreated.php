@@ -9,5 +9,9 @@ namespace Domain\TestExtension\Events;
  */
 final readonly class NoteCreated implements NoteEvent
 {
-    public function __construct(public string $noteId) {}
+    public function __construct(
+        public string $noteId,
+        public string $actorId,
+        public bool $isQuestion = false,
+    ) {}
 }

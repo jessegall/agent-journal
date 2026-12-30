@@ -14,11 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DashboardColumnData extends JournalData
 {
-    /**
-     * @param  string  $key
-     * @param  string  $label
-     * @param  DashboardValueType  $type
-     */
     public function __construct(
         public readonly string $key,
         public readonly string $label,

@@ -7,15 +7,20 @@ namespace Domain\Artifacts\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Data\PublishArtifactData;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Data\TextEditData;
+use Domain\Artifacts\Dto\SystemSwitch;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactPublisher;
+use Domain\Artifacts\Support\SystemAnswer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -31,9 +36,26 @@ use Override;
 #[Description('artifacts.mcp.tools.publish.description')]
 final class PublishArtifactTool extends CommandTool
 {
+    /**
+     * What a call names to draw without a design system.
+     */
+    private const string NO_SYSTEM = 'none';
+
     protected string $command = PublishArtifactCommand::class;
 
-    public function __construct(private readonly ArtifactPublisher $publisher) {}
+    /**
+     * The design system the call at hand names, so its answer says which counts.
+     *
+     * @var Option<SystemSwitch>
+     */
+    private Option $switch;
+
+    public function __construct(
+        private readonly ArtifactPublisher $publisher,
+        private readonly SystemAnswer $answer,
+    ) {
+        $this->switch = new None();
+    }
 
     /**
      * The arguments the tool takes.
@@ -67,6 +89,7 @@ final class PublishArtifactTool extends CommandTool
                 ->required(),
             'removed' => $schema->array()->items($schema->string())
                 ->description(__('artifacts.mcp.tools.publish.removed.description')),
+            'system' => $schema->string()->description(__('artifacts.mcp.tools.publish.system.description')),
         ];
     }
 
@@ -80,7 +103,9 @@ final class PublishArtifactTool extends CommandTool
 
         $this->publisher->assertMayPublish($artifact);
 
-        return $this->publisher->commandFor($artifact, $this->dataOf($request));
+        $this->switch = $this->switchOf($artifact, $request);
+
+        return $this->publisher->commandFor($artifact, $this->dataOf($request), $this->switch);
     }
 
     /**
@@ -92,6 +117,25 @@ final class PublishArtifactTool extends CommandTool
         if ($command instanceof PublishArtifactCommand) {
             $this->publisher->withdraw($command);
         }
+    }
+
+    /**
+     * The design system the call draws the next version with; none when it names none.
+     *
+     * @param  Artifact  $artifact
+     * @param  Request  $request
+     * @return Option<SystemSwitch>
+     */
+    private function switchOf(Artifact $artifact, Request $request): Option
+    {
+        if (! $request->filled('system')) {
+            return new None();
+        }
+
+        $named = $request->string('system')->toString();
+        $systemId = $this->namedSystemId($named);
+
+        return new Some($this->publisher->switchFor($artifact, $systemId));
     }
 
     /**
@@ -127,7 +171,7 @@ final class PublishArtifactTool extends CommandTool
      */
     private function fileOf(array $file): SentFileData
     {
-        $edits = array_key_exists('edits', $file) ? array_map($this->editOf(...), $file['edits']) : null;
+        $edits = $this->editsOf($file);
 
         return SentFileData::new($file['path'], $file['text'] ?? null, $edits, $file['upload'] ?? null);
     }
@@ -153,13 +197,28 @@ final class PublishArtifactTool extends CommandTool
             return parent::outputOf($result);
         }
 
-        return [
+        $published = [
             'id' => $result->id,
             'number' => $result->number,
             'link' => "artifact:{$result->id}",
             'version' => $result->version,
             'screens' => $this->screensPrompt(),
         ];
+
+        foreach ($this->switch as $switch) {
+            $published['designSystem'] = $switch->system->map($this->answer->of(...))
+                ->getOrCall($this->noSystemPrompt(...));
+        }
+
+        return $published;
+    }
+
+    /**
+     * What an agent reads for a version that is drawn without a design system.
+     */
+    private function noSystemPrompt(): string
+    {
+        return __('artifacts.prompts.system.none');
     }
 
     /**
@@ -168,5 +227,35 @@ final class PublishArtifactTool extends CommandTool
     private function screensPrompt(): string
     {
         return __('artifacts.prompts.published.screens_follow');
+    }
+
+    /**
+     * The system that was named, when one is wanted.
+     *
+     * @param  string  $named
+     * @return Option<string>
+     */
+    private function namedSystemId(string $named): Option
+    {
+        if ($named === self::NO_SYSTEM) {
+            return new None();
+        }
+
+        return new Some($named);
+    }
+
+    /**
+     * The edits of the file, when it gives any.
+     *
+     * @param  array<string, mixed>  $file
+     * @return mixed
+     */
+    private function editsOf(array $file): mixed
+    {
+        if (! array_key_exists('edits', $file)) {
+            return null;
+        }
+
+        return array_map($this->editOf(...), $file['edits']);
     }
 }

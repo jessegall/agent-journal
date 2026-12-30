@@ -18,7 +18,7 @@ trait SeedsDesignSystems
     use PublishesArtifacts;
 
     /**
-     * The id of a design system the person brought in, with the files given in place of the made-up ones.
+     * The id of a design system the person brought in, with the files given in place of the made-up ones; an empty one is left out.
      *
      * @param  Actor  $person
      * @param  array<string, string>  $files
@@ -31,7 +31,8 @@ trait SeedsDesignSystems
         }
 
         return $this->asActor($person, function () use ($files): string {
-            $intake = $this->app->make(SystemZip::class)->read($this->zipOf([...$this->systemFiles(), ...$files]));
+            $kept = array_filter([...$this->systemFiles(), ...$files], static fn (string $content): bool => $content !== '');
+            $intake = $this->app->make(SystemZip::class)->read($this->zipOf($kept));
 
             return $this->app->make(DesignSystemImport::class)->import($intake, 'Spoke')->id;
         });

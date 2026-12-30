@@ -8,9 +8,9 @@ use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Models\User;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Cache\Repository;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The users as the journal stores them.
@@ -66,10 +66,8 @@ final readonly class UserReader implements Contracts\UserReader
     #[Override]
     public function ids(): array
     {
-        $read = static fn (): array => User::query()->pluck('id')->values()->all();
-
         // Kept in the shared cache alone: a program that never ends would miss a user another program adds.
-        return $this->cache->remember(self::IDS_KEY, self::KEPT_SECONDS, $read);
+        return $this->cache->remember(self::IDS_KEY, self::KEPT_SECONDS, self::storedIds(...));
     }
 
     /**
@@ -78,5 +76,15 @@ final readonly class UserReader implements Contracts\UserReader
     public function forgetIds(): void
     {
         $this->cache->forget(self::IDS_KEY);
+    }
+
+    /**
+     * The ids of the users as they are stored.
+     *
+     * @return list<string>
+     */
+    private static function storedIds(): array
+    {
+        return User::query()->pluck('id')->values()->all();
     }
 }

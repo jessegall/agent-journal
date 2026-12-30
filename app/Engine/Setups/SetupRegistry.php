@@ -13,9 +13,9 @@ use App\Engine\Setups\Dto\AddedSetup;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\Dto\SetupStage;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The setups of the journal, then those of the running extensions: the count, the way back, the way on and the skip of
@@ -85,7 +85,8 @@ final readonly class SetupRegistry
     {
         $found = array_find(
             $this->added(),
-            fn (AddedSetup $added): bool => $added->setup->key === $key && $this->isServed($this->servedStagesOf($added)),
+            fn (AddedSetup $added): bool => $added->setup->key === $key
+                && $this->isServed($this->servedStagesOf($added)),
         );
 
         return Option::fromValue($found)->map(fn (AddedSetup $added): AddedSetup => new AddedSetup(

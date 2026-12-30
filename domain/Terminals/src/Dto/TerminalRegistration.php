@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\ValuesDigest;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 
@@ -56,8 +57,6 @@ final class TerminalRegistration extends JournalDto
      */
     private static function ofValues(array $values): self
     {
-        $text = json_encode($values, JSON_THROW_ON_ERROR);
-
-        return new self(hash('sha256', $text));
+        return new self(ValuesDigest::of($values));
     }
 }

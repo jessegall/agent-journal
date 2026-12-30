@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
-import { newActionId } from "@shared/actionChanges";
+import { computed, ref, watch } from "vue";
+import { newBrowserKey } from "@shared/browserKey";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -32,6 +32,10 @@ defineOptions({
 const form = useForm({ link: "", asked: "" });
 const awaited = ref("");
 
+// ----------[ Computed ]----------
+
+const installed = computed(() => props.extensions.installed);
+
 // ----------[ Watchers ]----------
 
 watch(
@@ -45,7 +49,7 @@ function look(link: string = form.link): void {
     if (!link.trim()) return;
 
     form.link = link;
-    form.asked = newActionId();
+    form.asked = newBrowserKey();
     awaited.value = form.asked;
     form.post(props.extensionField.fetchUrl, { preserveScroll: true, preserveState: true });
 }
@@ -150,15 +154,15 @@ function openFound(): void {
 
         <h3 class="mt-8 mb-2 text-body font-semibold text-text">
             {{ extensions.installedTitle }}
-            <template v-if="extensions.installed.length">
-                <span class="ml-1.5 font-normal text-text-3 tabular-nums">{{ extensions.installed.length }}</span>
+            <template v-if="installed.length">
+                <span class="ml-1.5 font-normal text-text-3 tabular-nums">{{ installed.length }}</span>
             </template>
         </h3>
         <div class="border-t border-line">
-            <template v-for="row in extensions.installed" :key="row.href">
+            <template v-for="row in installed" :key="row.href">
                 <ExtensionRow :row="row" />
             </template>
-            <template v-if="!extensions.installed.length">
+            <template v-if="!installed.length">
                 <p class="m-0 flex min-h-15 items-center border-b border-line text-field text-text-3">
                     {{ extensions.emptyText }}
                 </p>

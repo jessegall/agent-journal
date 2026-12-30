@@ -23,9 +23,14 @@ use Psr\Log\LoggerInterface;
 final readonly class ServiceIconFinder
 {
     /**
-     * The most bytes a page or an icon may have.
+     * The most bytes an icon may have.
      */
     private const int BYTE_LIMIT = 262_144;
+
+    /**
+     * The most bytes a page may have, as the pages of large services are.
+     */
+    private const int PAGE_BYTE_LIMIT = 2_097_152;
 
     /**
      * The most seconds it takes to read one.
@@ -66,7 +71,7 @@ final readonly class ServiceIconFinder
     }
 
     /**
-     * Where the site keeps its icon: the ones its page names, and the usual address.
+     * Where the site keeps its icon: the ones its page names, the largest first, and the usual addresses.
      *
      * @param  string  $site
      * @return list<string>
@@ -75,25 +80,26 @@ final readonly class ServiceIconFinder
     {
         $root = "https://{$site}";
 
-        $named = $this->read($root)
+        $named = $this->read($root, self::PAGE_BYTE_LIMIT)
             ->map(static fn (Response $page): array => IconLinkReader::of($page->body(), $root))
             ->getOrElse([]);
 
         $tried = array_slice($named, 0, self::ICONS_OF_PAGE_LIMIT);
 
-        return array_values(array_unique([...$tried, "{$root}/favicon.ico"]));
+        return array_values(array_unique([...$tried, "{$root}/apple-touch-icon.png", "{$root}/favicon.ico"]));
     }
 
     /**
      * What stands at the public address, also when it sends on to another public one; none when nothing does.
      *
      * @param  string  $address
+     * @param  int  $bytes  the most it may have
      * @param  int  $redirects  how often it was sent on already
      * @return Option<Response>
      */
-    private function read(string $address, int $redirects = 0): Option
+    private function read(string $address, int $bytes = self::BYTE_LIMIT, int $redirects = 0): Option
     {
-        $limit = new ResponseSizeLimit(self::BYTE_LIMIT);
+        $limit = new ResponseSizeLimit($bytes);
 
         try {
             $response = $this->http->toPublicUrl($address, $limit, self::SECONDS_LIMIT)->get($address);
@@ -108,7 +114,7 @@ final readonly class ServiceIconFinder
 
         if ($response->redirect() && $redirects < self::REDIRECT_LIMIT) {
             return IconLinkReader::absolute($response->header('Location'), $address)
-                ->flatMap(fn (string $next): Option => $this->read($next, $redirects + 1));
+                ->flatMap(fn (string $next): Option => $this->read($next, $bytes, $redirects + 1));
         }
 
         return Option::when($response->ok(), $response);

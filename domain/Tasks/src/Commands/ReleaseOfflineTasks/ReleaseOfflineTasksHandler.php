@@ -52,6 +52,7 @@ final readonly class ReleaseOfflineTasksHandler extends CommandHandler
 
             // One hand-out serves every task of the same project and holder.
             $handOut = HandOutTasks::of($task);
+
             $handOuts[serialize($handOut)] = $handOut;
         }
 

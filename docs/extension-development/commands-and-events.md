@@ -296,6 +296,7 @@ final readonly class BoxLabelDeleted implements BoxLabelEvent
 `PageOutcome::List` takes the user back to the list, as the page of the record is gone.
 
 ## Send a command
+
 Ask for the bus in the constructor of your class:
 
 ```php
@@ -351,11 +352,13 @@ namespace Domain\BoxLabels\Events;
 /**
  * A label was changed.
  */
-final readonly class BoxLabelUpdated implements BoxLabelEvent
+readonly class BoxLabelUpdated implements BoxLabelEvent
 {
-    public function __construct(public string $labelId) {}
+    public function __construct(public string $labelId, public string $actorId) {}
 }
 ```
+
+It is not `final`, as an event for a part of the label extends it, and it names whose label it is, for [states](states.md).
 
 The interface is the group: everything that can happen to a label. Name the group in `#[ReloadSignal]` on the model, and
 every open page with labels on it follows all of them.
@@ -393,6 +396,9 @@ final readonly class CreateBoxLabelOfTask
 {
     public function __construct(private TasksApi $tasks, private CommandBus $commands) {}
 
+    /**
+     * Creates a label when a task is completed.
+     */
     public function handle(TaskEnded $ended): void
     {
         if ($ended->status->isNot(TaskStatus::Completed)) {
@@ -429,7 +435,7 @@ Which events are there? Look in the `Events` folder of a domain, such as `domain
 
 ## Work by the clock
 
-**`src/Jobs/SendOutPrintedLabels.php`**
+**`src/Jobs/SendOutPrintedLabel.php`**
 
 ```php
 <?php
@@ -453,20 +459,23 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Marks the labels as gone that were printed longer ago than the setting says.
  */
 #[RunEvery(30)]
-final class SendOutPrintedLabels implements BusMessage, ShouldQueue
+final class SendOutPrintedLabel implements BusMessage, ShouldQueue
 {
     /**
      * The most labels of one round; the rest follow in the next.
      */
     private const int MOST = 100;
 
+    /**
+     * Marks the old printed labels as gone.
+     */
     public function handle(CommandBus $commands, Settings $settings): void
     {
         $before = now()->subDays($settings->numberOf(BoxLabelsDomain::DAYS_UNTIL_GONE));
 
         $labels = BoxLabel::query()
             ->withStatuses(BoxLabelStatus::Printed)
-            ->where('updated_at', '<', $before)
+            ->changedBefore($before)
             ->oldest('number')
             ->limit(self::MOST)
             ->get();

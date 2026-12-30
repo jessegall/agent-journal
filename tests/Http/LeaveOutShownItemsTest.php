@@ -29,7 +29,10 @@ final class LeaveOutShownItemsTest extends EngineTestCase
         $shown = self::row('a', 'Één / twee "drie" …');
         $changed = self::row('b', 'Changed');
 
-        $props = $this->answer(['rows' => ['items' => [$shown, $changed], 'total' => 2]], 'rows', [$shown]);
+        $props = $this->answer(['rows' => [
+            'items' => [$shown, $changed],
+            'total' => 2,
+        ]], 'rows', [$shown]);
 
         $this->assertSame([[LeaveOutShownItems::LEFT_OUT => self::digest($shown)], $changed], $props['rows']['items']);
         $this->assertSame(2, $props['rows']['total']);
@@ -45,7 +48,11 @@ final class LeaveOutShownItemsTest extends EngineTestCase
     public function test_the_lists_in_an_item_that_changed_are_looked_into(): void
     {
         $tool = self::row('php', 'PHP');
-        $group = ['label' => 'Languages', 'tools' => [$tool, self::row('ruby', 'Ruby')]];
+
+        $group = [
+            'label' => 'Languages',
+            'tools' => [$tool, self::row('ruby', 'Ruby')],
+        ];
 
         $props = $this->answer(['groups' => [$group]], 'groups', [$tool]);
 
@@ -56,7 +63,12 @@ final class LeaveOutShownItemsTest extends EngineTestCase
     public function test_only_the_values_that_were_asked_for_are_shortened(): void
     {
         $row = self::row('a', 'One');
-        $given = ['rows' => [$row], 'windows' => ['one' => ['rows' => [$row]]], 'others' => [$row]];
+
+        $given = [
+            'rows' => [$row],
+            'windows' => ['one' => ['rows' => [$row]]],
+            'others' => [$row],
+        ];
 
         $props = $this->answer($given, 'windows.one.rows,missing', [$row]);
 
@@ -86,7 +98,11 @@ final class LeaveOutShownItemsTest extends EngineTestCase
     public function test_a_list_that_is_joined_with_the_one_shown_comes_whole(): void
     {
         $row = self::row('a', 'One');
-        $given = ['rows' => ['items' => [$row]], 'others' => [$row]];
+
+        $given = [
+            'rows' => ['items' => [$row]],
+            'others' => [$row],
+        ];
 
         $props = $this->answerTo($given, 'rows,others', self::digest($row), ['mergeProps' => ['rows.items']]);
 
@@ -105,6 +121,7 @@ final class LeaveOutShownItemsTest extends EngineTestCase
         $shop = $this->project();
 
         $this->fillWithNotes($shop->id, 55);
+
         $this->note($this->project('Stock')->id, 'A staging database');
 
         $page = $this->get('/notes', [Header::INERTIA => 'true'])->json();
@@ -113,13 +130,16 @@ final class LeaveOutShownItemsTest extends EngineTestCase
         $held = array_combine(array_map(self::digest(...), $items), $items);
 
         $this->withHeader(LeaveOutShownItems::SHOWN_ITEMS_HEADER, $digests);
+
         $again = $this->reload($page, 'results', '/notes')->json('props.results.items');
 
         $this->assertSame(array_keys($held), array_column($again, LeaveOutShownItems::LEFT_OUT));
 
         foreach (['/notes', '/notes?search=Note+1', "/notes?project={$shop->id}", '/notes?page=2'] as $address) {
             $whole = $this->reload($page, 'results', $address)->json('props.results');
+
             $this->withHeader(LeaveOutShownItems::SHOWN_ITEMS_HEADER, $digests);
+
             $short = $this->reload($page, 'results', $address)->json('props.results');
 
             $restored = array_map(
@@ -128,7 +148,11 @@ final class LeaveOutShownItemsTest extends EngineTestCase
             );
 
             $this->assertNotSame([], $whole['items'], $address);
-            $this->assertSame($whole, [...$short, 'items' => $restored], $address);
+
+            $this->assertSame($whole, [
+                ...$short,
+                'items' => $restored,
+            ], $address);
         }
     }
 
@@ -182,10 +206,16 @@ final class LeaveOutShownItemsTest extends EngineTestCase
     private function answerTo(array $props, string $asked, string $digests, array $beside = []): array
     {
         $request = Request::create('/rows');
+
         $request->headers->set(Header::PARTIAL_ONLY, $asked);
         $request->headers->set(LeaveOutShownItems::SHOWN_ITEMS_HEADER, $digests);
 
-        $page = ['component' => 'Rows', 'props' => $props, ...$beside];
+        $page = [
+            'component' => 'Rows',
+            'props' => $props,
+            ...$beside,
+        ];
+
         $answer = new JsonResponse($page, headers: [Header::INERTIA => 'true']);
         $response = new LeaveOutShownItems()->handle($request, static fn (): JsonResponse => $answer);
 
@@ -214,6 +244,10 @@ final class LeaveOutShownItemsTest extends EngineTestCase
      */
     private static function row(string $id, string $name): array
     {
-        return ['id' => $id, 'name' => $name, 'text' => str_repeat('x', 60)];
+        return [
+            'id' => $id,
+            'name' => $name,
+            'text' => str_repeat('x', 60),
+        ];
     }
 }

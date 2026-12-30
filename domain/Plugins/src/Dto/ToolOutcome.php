@@ -20,11 +20,16 @@ final class ToolOutcome extends JournalDto
     public function __construct(public readonly string $text, public readonly bool $hasFailed = false) {}
 
     /**
+     * The exit codes of a command whose output goes to the agent: a whole answer, and one it could not finish.
+     */
+    private const array ANSWER_EXIT_CODES = [0, 3];
+
+    /**
      * What the container of the tool gave.
      */
     public static function ofResult(ContainerResult $result): self
     {
-        if ($result->hasExitedWith(0)) {
+        if (array_any(self::ANSWER_EXIT_CODES, $result->hasExitedWith(...))) {
             return new self(self::shortened($result->output));
         }
 

@@ -40,10 +40,13 @@ final class WithdrawApprovalTest extends EngineTestCase
         $take = static fn () => $plans->withdrawApproval($yes->approvalId);
 
         $this->current()->actAs($this->agent);
+
         $this->assertRefused('only_users_take_back', $take);
 
         $this->app['auth']->forgetGuards();
+
         $this->current()->actAs($this->user);
+
         $this->assertRefused('only_users_take_back', $take);
 
         $this->assertFalse(AheadApproval::query()->sole()->isWithdrawn());
@@ -54,6 +57,7 @@ final class WithdrawApprovalTest extends EngineTestCase
         $yes = $this->yesTo($this->record());
         $plan = $this->startedPlan($yes);
         [$running, $next] = $plan->taskIds();
+
         $this->assertSame(PlanStatus::Started, $plan->status);
 
         $this->signedIn($this->user);
@@ -64,6 +68,7 @@ final class WithdrawApprovalTest extends EngineTestCase
 
         try {
             $this->startTask($next);
+
             $this->fail('The next task started.');
         } catch (DomainRefusal) {
         }
@@ -83,6 +88,7 @@ final class WithdrawApprovalTest extends EngineTestCase
         $plan = $this->startedPlan($yes);
 
         $this->signedIn($this->user);
+
         $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
 
         foreach ($plan->taskIds() as $taskId) {
@@ -97,11 +103,13 @@ final class WithdrawApprovalTest extends EngineTestCase
     public function test_a_job_may_take_a_yes_back_as_that_only_removes_power(): void
     {
         $yes = $this->yesTo($this->record());
+
         $job = static function () use ($yes): void {
             app(PlansApi::class)->withdrawApproval($yes->approvalId);
         };
 
         $this->app['auth']->forgetGuards();
+
         dispatch($job);
 
         $this->assertTrue(AheadApproval::query()->sole()->isWithdrawn());

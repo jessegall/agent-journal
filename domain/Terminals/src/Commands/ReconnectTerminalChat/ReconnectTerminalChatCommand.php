@@ -22,12 +22,6 @@ use Domain\Terminals\Models\TerminalChat;
 #[Atomic]
 final readonly class ReconnectTerminalChatCommand extends TerminalCommand
 {
-    /**
-     * @param  string  $terminalChatId
-     * @param  string  $projectId
-     * @param  string  $tokenHash
-     * @param  ContinuationProofData  $proof
-     */
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,

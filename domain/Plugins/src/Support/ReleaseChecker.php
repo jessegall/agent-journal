@@ -46,12 +46,16 @@ final readonly class ReleaseChecker
         }
 
         foreach ($manifest->checker as $description) {
+            $data = PluginDataVolume::of($run->project_id, $run->root->key);
+
             foreach ($description->checkImage as $checkImage) {
-                return $this->images->reportOn($checkImage, $snapshot, $files, $advance)->on($snapshot, $files);
+                $report = $this->images->reportOn($run->project_id, $data, $checkImage, $snapshot, $files, $advance);
+
+                return $report->on($snapshot, $files);
             }
 
             foreach ($this->checkersOf($description) as $checker) {
-                return $checker->reportOn($run->project_id, $description, $snapshot, $files, $advance)
+                return $checker->reportOn($run->project_id, $data, $description, $snapshot, $files, $advance)
                     ->on($snapshot, $files);
             }
         }
@@ -102,6 +106,9 @@ final readonly class ReleaseChecker
     {
         $checkers = $this->journal->extensions()->implementing(PluginChecker::class)->make();
 
-        return array_filter($checkers, static fn (PluginChecker $checker): bool => $checker->key() === $description->key);
+        return array_filter(
+            $checkers,
+            static fn (PluginChecker $checker): bool => $checker->key() === $description->key,
+        );
     }
 }

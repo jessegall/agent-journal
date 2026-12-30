@@ -53,6 +53,7 @@ final class MessageWaitSourceTest extends EngineTestCase
     public function test_an_answered_message_is_refused(): void
     {
         $asked = $this->messageOf($this->writer);
+
         $this->messageOf($this->other, repliesTo: new Some($asked));
 
         $this->assertRefused('task.already_over', $asked);
@@ -65,6 +66,7 @@ final class MessageWaitSourceTest extends EngineTestCase
     {
         try {
             $this->blockOn($messageId);
+
             $this->fail('It was not refused.');
         } catch (DomainRefusal $refused) {
             $this->assertSame($refusal, $refused->refusal);

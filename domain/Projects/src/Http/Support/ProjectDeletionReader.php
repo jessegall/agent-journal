@@ -94,7 +94,9 @@ final readonly class ProjectDeletionReader
         foreach ($storages as $storage) {
             $this->recorded->inspectWhenDue($storage);
 
-            $found = $this->recorded->find($storage)->flatMap(static fn (ContentsRecord $record): Option => $record->contents);
+            $found = $this->recorded->find($storage)->flatMap(
+                static fn (ContentsRecord $record): Option => $record->contents,
+            );
 
             foreach ($found as $read) {
                 $contents[$storage->id] = $read;

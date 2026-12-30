@@ -32,11 +32,9 @@ final class GraphqlTokenizer
      */
     public static function tokensOf(string $text): Option
     {
-        if (str_contains($text, self::LONG_TEXT)) {
-            return new None();
-        }
+        $isUnread = str_contains($text, self::LONG_TEXT) || ! preg_match_all(self::TOKEN, $text, $found);
 
-        if (! preg_match_all(self::TOKEN, $text, $found) || implode($found[0]) !== $text) {
+        if ($isUnread || implode($found[0]) !== $text) {
             return new None();
         }
 

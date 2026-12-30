@@ -93,13 +93,7 @@ function search(searched: string): void {
             <FilterMenu :filters="systemLog.filters" :only="SEARCHED_PROPS" />
         </div>
         <template v-if="logEntries.length > 0">
-            <DataTable
-                :columns="columns"
-                :items="logEntries"
-                :item-key="keyOf"
-                :item-href="hrefOf"
-                :is-open="isOpen"
-            >
+            <DataTable :columns="columns" :items="logEntries" :item-key="keyOf" :item-href="hrefOf" :is-open="isOpen">
                 <template #cell="{ column, item }">
                     <SystemLogCell :column="column.key" :item="item" />
                 </template>

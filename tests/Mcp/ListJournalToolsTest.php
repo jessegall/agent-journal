@@ -52,20 +52,15 @@ final class ListJournalToolsTest extends EngineTestCase
         $this->assertSame(['tools' => ['listChanged' => true]], $server['capabilities']);
     }
 
-    public function test_an_agent_reads_at_its_start_what_the_tools_are_about(): void
+    public function test_the_line_of_the_server_is_one_short_sentence(): void
     {
         $this->startRun();
 
         $text = $this->ask('server/discover')['instructions'];
-        $firstLine = strtok($text, "\n");
 
-        // Codex shows no more of it, and Claude Code cuts a text of over four thousand off.
-        $this->assertLessThanOrEqual(250, strlen($firstLine));
-        $this->assertLessThanOrEqual(1500, strlen($text));
-
-        foreach (['tasks', 'documents', 'messages', 'processes'] as $subject) {
-            $this->assertStringContainsString($subject, $firstLine);
-        }
+        // Codex repeats it at every tool it prints.
+        $this->assertLessThanOrEqual(100, strlen($text));
+        $this->assertStringNotContainsString("\n", $text);
     }
 
     public function test_a_second_agent_that_starts_has_no_tool_built_again(): void
@@ -100,12 +95,18 @@ final class ListJournalToolsTest extends EngineTestCase
     /**
      * What the server answers the run.
      *
+     * @param  string  $method
      * @return array<string, mixed>
      */
     private function ask(string $method): array
     {
         return $this->withToken(self::TOKEN)
-            ->postJson('/agent/mcp/v1', ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => []])
+            ->postJson('/agent/mcp/v1', [
+                'jsonrpc' => '2.0',
+                'id' => 1,
+                'method' => $method,
+                'params' => [],
+            ])
             ->assertOk()
             ->json('result');
     }

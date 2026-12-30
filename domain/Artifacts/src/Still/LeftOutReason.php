@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Still;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Why something of a screen is not shown; the journal words each one for the agent.
  */
 enum LeftOutReason: string
 {
+    use ComparesSelf;
+
     case FromOutside = 'from_outside';
     case Address = 'address';
     case Picture = 'picture';
@@ -28,4 +32,19 @@ enum LeftOutReason: string
     case StyleAddress = 'style_address';
     case ShapeFunction = 'shape_function';
     case ShapeInSheet = 'shape_in_sheet';
+
+    /**
+     * Whether the name that was left out for this reason comes out of CSS.
+     */
+    public function isNamedByCss(): bool
+    {
+        return $this->isOneOf(
+            self::Address,
+            self::FromOutside,
+            self::ShapeFunction,
+            self::ShapeInSheet,
+            self::StyleFunction,
+            self::StyleProperty,
+        );
+    }
 }

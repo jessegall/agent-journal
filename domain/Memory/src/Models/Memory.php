@@ -85,11 +85,11 @@ use Override;
  */
 #[TakesComments]
 #[Table('memories')]
-#[FoundAs(Icon::Bulb, 'memory.search.memory')]
 #[Searchable('text')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
 #[ReloadSignal(MemoryEvent::class)]
-#[LeadingActionSignal]
+#[FoundAs(Icon::Bulb, 'memory.search.memory')]
 #[Mentionable(['memory'], ['number' => ColumnMatch::Number])]
 final class Memory extends RootModel implements
     ActionableRecord,

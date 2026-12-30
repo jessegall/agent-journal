@@ -30,4 +30,21 @@ trait ReadsWaitingRecords
 
         return $this->app->make(WaitingRecordReader::class)->findMany($filters);
     }
+
+    /**
+     * The one record of the model that waits for the viewer is read for its asker and for no other actor.
+     *
+     * @param  Actor  $viewer
+     * @param  class-string<RootModel>  $model
+     * @return void
+     */
+    protected function assertOnlyItsAskerFinds(Actor $viewer, string $model): void
+    {
+        [$waiting] = $this->waitingFor($viewer, $model);
+        $reader = $this->app->make(WaitingRecordReader::class);
+        $filters = WaitingRecordFilters::for($viewer)->ofTypes($model);
+
+        $this->assertCount(1, $reader->findMany($filters->askedBy($waiting->askerActorId->get())));
+        $this->assertSame([], $reader->findMany($filters->askedBy($viewer->actorId())));
+    }
 }

@@ -7,7 +7,6 @@ namespace Domain\Integrations\Support;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -19,9 +18,9 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\IntegrationRegistry;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads from GitHub's API, through the checked client, which repositories a token reads, and which branches a
@@ -38,7 +37,7 @@ final readonly class GithubClient
     /**
      * The most repositories GitHub gives in one answer.
      */
-    private const int REPOSITORIES_PER_PAGE = 100;
+    private const int PAGE_REPOSITORY_LIMIT = 100;
 
     /**
      * The most characters of a branch's name.
@@ -88,9 +87,10 @@ final readonly class GithubClient
      */
     public function isPublic(string $repository): bool
     {
-        $github = $this->github();
-
-        return $this->client->responseWithoutToken($github, ServiceRequest::record("repos/{$repository}"))->successful();
+        return $this->client->responseWithoutToken(
+            $this->github(),
+            ServiceRequest::record("repos/{$repository}"),
+        )->successful();
     }
 
     /**
@@ -98,10 +98,9 @@ final readonly class GithubClient
      */
     public function canReadPrivate(#[SensitiveParameter] string $token, string $repository): bool
     {
-        $github = $this->github();
-        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
-
-        return $response->successful() && data_get($this->client->objectOf($github, $response), 'private') === true;
+        return $this->shownRepository($token, $repository)
+            ->filter(static fn (array $found): bool => data_get($found, 'private') === true)
+            ->isDefined();
     }
 
     /**
@@ -113,17 +112,7 @@ final readonly class GithubClient
      */
     public function rightsOf(#[SensitiveParameter] string $token, string $repository): Option
     {
-        $github = $this->github();
-        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
-
-        if (! $response->successful()) {
-            return new None();
-        }
-
-        $canPush = self::canPushTo($this->client->objectOf($github, $response));
-        $rights = $canPush ? RepositoryRights::Write : RepositoryRights::Read;
-
-        return new Some($rights);
+        return $this->shownRepository($token, $repository)->map(self::rightsIn(...));
     }
 
     /**
@@ -150,17 +139,7 @@ final readonly class GithubClient
      */
     public function originsOf(#[SensitiveParameter] string $token, string $repository): array
     {
-        $github = $this->github();
-        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
-
-        if (! $response->successful()) {
-            return [];
-        }
-
-        $found = $this->client->objectOf($github, $response);
-        $names = [$found['parent']['full_name'] ?? null, $found['source']['full_name'] ?? null];
-
-        return array_values(array_filter($names, is_string(...)));
+        return $this->shownRepository($token, $repository)->map(self::originNamesOf(...))->getOrElse([]);
     }
 
     /**
@@ -292,7 +271,8 @@ final readonly class GithubClient
             $answered = array_values($this->repositoryPage($token, $page));
             $listed = [...$listed, ...$answered];
             $page++;
-        } while (count($answered) === self::REPOSITORIES_PER_PAGE && count($listed) < RepositoryListReader::COUNT_LIMIT);
+        } while (count($answered) === self::PAGE_REPOSITORY_LIMIT
+            && count($listed) < RepositoryListReader::COUNT_LIMIT);
 
         return $listed;
     }
@@ -307,7 +287,7 @@ final readonly class GithubClient
     private function repositoryPage(#[SensitiveParameter] string $token, int $page): array
     {
         $query = [
-            'per_page' => self::REPOSITORIES_PER_PAGE,
+            'per_page' => self::PAGE_REPOSITORY_LIMIT,
             'sort' => 'updated',
             'page' => $page,
         ];
@@ -369,6 +349,49 @@ final readonly class GithubClient
         $response = $this->client->get($this->github(), $read, $token);
 
         return Option::when(! $response->conflict(), fn (): array => $this->objectIn($response, $refusal));
+    }
+
+    /**
+     * The repository as GitHub shows it to the token; none when it does not.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return Option<array<array-key, mixed>>
+     */
+    private function shownRepository(#[SensitiveParameter] string $token, string $repository): Option
+    {
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        return Option::when($response->successful(), fn (): array => $this->client->objectOf($github, $response));
+    }
+
+    /**
+     * What a repository GitHub shows may be used for.
+     *
+     * @param  array<array-key, mixed>  $found
+     * @return RepositoryRights
+     */
+    private static function rightsIn(array $found): RepositoryRights
+    {
+        if (self::canPushTo($found)) {
+            return RepositoryRights::Write;
+        }
+
+        return RepositoryRights::Read;
+    }
+
+    /**
+     * The owner/name of what a repository was forked from, as GitHub shows it.
+     *
+     * @param  array<array-key, mixed>  $found
+     * @return list<string>
+     */
+    private static function originNamesOf(array $found): array
+    {
+        $names = [$found['parent']['full_name'] ?? null, $found['source']['full_name'] ?? null];
+
+        return array_values(array_filter($names, is_string(...)));
     }
 
     /**

@@ -26,7 +26,7 @@ final readonly class RecordChangeBroadcaster
     /**
      * The most channels one request to the socket server may name.
      */
-    private const int MOST_CHANNELS = 100;
+    private const int CHANNEL_LIMIT = 100;
 
     /**
      * The record a group names at its end.
@@ -77,9 +77,10 @@ final readonly class RecordChangeBroadcaster
         foreach ($groups as $group) {
             // One change names several groups of the same record, whose readers are worked out once.
             $record = Str::match(self::NAMED_RECORD, $group);
+
             $told[$record] ??= $this->readersOf($group, $userIds);
 
-            foreach (array_chunk($told[$record], self::MOST_CHANNELS) as $readers) {
+            foreach (array_chunk($told[$record], self::CHANNEL_LIMIT) as $readers) {
                 $this->events->dispatch(new RecordsChanged($readers, $group, $this->raised->actionId));
             }
         }
@@ -100,18 +101,13 @@ final readonly class RecordChangeBroadcaster
 
         $record = new RecordReference($named[2], $named[3]);
 
-        if (! in_array($record->type, $this->records->viewerOnlyTypes(), true)) {
-            return $userIds;
-        }
+        $isForAll = ! in_array($record->type, $this->records->viewerOnlyTypes(), true);
 
         // A record that is gone opens nothing, and its pages still need the news that it went.
-        if ($this->records->findRecord($record)->isEmpty()) {
+        if ($isForAll || $this->records->findRecord($record)->isEmpty()) {
             return $userIds;
         }
 
-        return array_values(array_filter(
-            $userIds,
-            fn (string $userId): bool => $this->records->closedTo($this->actors->actorOf($userId), [$record]) === [],
-        ));
+        return $this->records->viewersOf($record, array_map($this->actors->actorOf(...), $userIds));
     }
 }

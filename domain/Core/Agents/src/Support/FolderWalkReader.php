@@ -76,6 +76,7 @@ final class FolderWalkReader
     /**
      * The word of the argument, when it is written out.
      *
+     * @param  Argument  $argument
      * @return list<string>
      */
     private static function literalOf(Argument $argument): array
@@ -105,6 +106,7 @@ final class FolderWalkReader
     {
         $isUntracked = self::runs($words, ['git'])
             && array_intersect($words, ['--no-index', '--untracked']) !== [];
+
         $place = array_search('-d', $words, true);
         $recurses = $place !== false && ($words[$place + 1] ?? '') === 'recurse';
 

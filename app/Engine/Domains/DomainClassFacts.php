@@ -12,23 +12,35 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Filesystem\Filesystem;
 
-/** Keeps class declarations and autoload results without keeping any running domain. */
+/**
+ * Keeps class declarations and autoload results without keeping any running domain.
+ */
 final class DomainClassFacts
 {
-    /** @var array<string, Option<string>> */
+    /**
+     * @var array<string, Option<string>>
+     */
     private array $missing = [];
 
-    /** @var array<class-string, list<class-string<Domain>>> */
+    /**
+     * @var array<class-string, list<class-string<Domain>>>
+     */
     private array $optional = [];
 
-    /** @var array<class-string, Registers> */
+    /**
+     * @var array<class-string, Registers>
+     */
     private array $registrations = [];
 
-    /** @var array<string, list<string>> */
+    /**
+     * @var array<string, list<string>>
+     */
     private array $core = [];
 
     /**
      * The type preventing the declaration from loading, if there is one.
+     *
+     * @param  string  $class
      * @return Option<string>
      */
     public function missingFrom(string $class): Option
@@ -38,6 +50,7 @@ final class DomainClassFacts
 
     /**
      * The optional domains named by the declaration.
+     *
      * @param  class-string  $class
      * @param  ReflectorFactory  $reflectors
      * @return list<class-string<Domain>>
@@ -59,6 +72,7 @@ final class DomainClassFacts
 
     /**
      * The classes a declaration registers with the journal.
+     *
      * @param  class-string  $class
      * @param  ReflectorFactory  $reflectors
      * @return Registers
@@ -70,6 +84,7 @@ final class DomainClassFacts
 
     /**
      * The class names of the core domains in the given folder.
+     *
      * @param  string  $folder
      * @param  Filesystem  $files
      * @return list<string>
@@ -78,6 +93,7 @@ final class DomainClassFacts
     {
         if (! isset($this->core[$folder])) {
             $names = array_map(basename(...), $files->directories($folder));
+
             $this->core[$folder] = array_values(
                 array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names),
             );

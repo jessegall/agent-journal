@@ -84,4 +84,12 @@ final class ActionData extends JournalData
 
         return $this->key === $other->key && $this->recipientId === $other->recipientId && $input === $otherInput;
     }
+
+    /**
+     * The value of the input field; an empty text when none was given.
+     */
+    public function inputOf(string $field): string
+    {
+        return $this->input[$field] ?? '';
+    }
 }

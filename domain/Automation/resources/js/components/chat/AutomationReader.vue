@@ -60,12 +60,7 @@ function flip(): void {
 <template>
     <Reader>
         <template #header>
-            <RecordHeader
-                :title="automation.title"
-                :meta="automationHome.readerLabel"
-                icon="bolt"
-                title-on-page="seen"
-            >
+            <RecordHeader :title="automation.title" :meta="automationHome.readerLabel" icon="bolt" title-on-page="seen">
                 <template #menu>
                     <AutomationMenu :automation-reader="automationReader" :automation-home="automationHome" />
                 </template>

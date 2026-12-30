@@ -52,7 +52,7 @@ final readonly class AddressFingerprint
      *
      * @throws JournalLinkRefused
      */
-    public function requireStill(Option $seen = new None()): void
+    public function assertStill(Option $seen = new None()): void
     {
         foreach ($seen as $mark) {
             if ($mark !== $this->current()) {

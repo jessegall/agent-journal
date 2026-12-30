@@ -41,9 +41,9 @@ final readonly class UnusedAgentContainerCleaner
             }
 
             foreach ($container->actorId()->filter($this->idleAgents->isIdle(...)) as $actorId) {
-                $stop = fn () => $this->launcher->stopAgentContainer($actorId);
+                $stop = $this->launcher->stopAgentContainer($actorId, ...);
 
-                rescue(fn () => $this->idleAgents->run($actorId, $stop));
+                rescue($this->idleAgents->run($actorId, $stop, ...));
             }
         }
     }

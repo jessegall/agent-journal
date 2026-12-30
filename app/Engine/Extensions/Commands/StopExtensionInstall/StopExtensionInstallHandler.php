@@ -37,9 +37,7 @@ final readonly class StopExtensionInstallHandler extends CommandHandler
 
         $target = Str::lower($change->target_id);
 
-        $isPast = $this->folder->status()->extension->filter(static fn (ExtensionRun $run): bool => $run->id === $target
-            && $run->step->filter(static fn (ExtensionStep $found): bool => ! $found->canStop($run->change))
-                ->isDefined());
+        $isPast = $this->folder->extensionRun()->filter(self::isPastStopping(?, $target));
 
         if ($isPast->isDefined()) {
             return null;
@@ -50,5 +48,14 @@ final readonly class StopExtensionInstallHandler extends CommandHandler
         yield new RequestExtensionStop($change->id);
 
         return null;
+    }
+
+    /**
+     * Whether the run is that of the target and past the step it can be stopped at.
+     */
+    private static function isPastStopping(ExtensionRun $run, string $target): bool
+    {
+        return $run->id === $target
+            && $run->step->filter(static fn (ExtensionStep $found): bool => ! $found->canStop($run->change))->isDefined();
     }
 }

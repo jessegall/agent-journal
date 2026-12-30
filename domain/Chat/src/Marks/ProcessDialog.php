@@ -103,11 +103,7 @@ final readonly class ProcessDialog implements MarkDialog
     {
         $record = RecordReference::to(Process::class, $processId);
 
-        if (! $this->policy->write($mark->inboxId)) {
-            return None::create();
-        }
-
-        if (DockItem::query()->openIn($mark->inboxId)->openOfRecord($record)->exists()) {
+        if (! $this->policy->write($mark->inboxId) || self::isDocked($mark->inboxId, $record)) {
             return None::create();
         }
 
@@ -115,5 +111,13 @@ final readonly class ProcessDialog implements MarkDialog
         $values = ['record' => $record->toText()];
 
         return new Some(PageActionData::ofCommand($label, CreateDockItemCommand::class, $mark->inboxId, $values));
+    }
+
+    /**
+     * Whether the record is docked in the chat.
+     */
+    private static function isDocked(string $inboxId, RecordReference $record): bool
+    {
+        return DockItem::query()->openIn($inboxId)->openOfRecord($record)->exists();
     }
 }

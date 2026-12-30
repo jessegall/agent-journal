@@ -52,7 +52,9 @@ final readonly class ProfileSecretGrant implements ProfileGrant, SecretShare
         $leftOutIds = array_values(array_diff($chosen, $secrets->modelKeys()));
 
         if ($leftOutIds !== []) {
-            $secrets->push(...Secret::query()->forActor($actor)->whereKey($leftOutIds)->byName()->get());
+            $leftOut = Secret::query()->forActor($actor)->whereKey($leftOutIds)->byName()->get();
+
+            $secrets->push(...$leftOut);
         }
 
         return $secrets->map(self::optionOf(...))->values()->all();

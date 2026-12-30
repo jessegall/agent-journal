@@ -88,9 +88,8 @@ final class AutomationShowPageTest extends EngineTestCase
         ]);
 
         $page = $this->get($url)->assertOk();
-        $update = $page->inertiaProps('automationReader.automation.updateHref');
 
-        $this->from($url)->post($update, [
+        $this->from($url)->post($page->inertiaProps('automationReader.automation.updateHref'), [
             'title' => 'Shipping watch',
             'trigger' => [
                 'type' => 'said',

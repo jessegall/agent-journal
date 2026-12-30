@@ -24,13 +24,16 @@ final class ShowReleaseScreenRequest extends FormRequest
     }
 
     /**
-     * @return string
+     * The id of the release in the address.
      */
     public function releaseId(): string
     {
         return (string) $this->route('release');
     }
 
+    /**
+     * @return int
+     */
     public function position(): int
     {
         return (int) $this->route('position');

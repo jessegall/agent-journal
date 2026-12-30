@@ -139,7 +139,9 @@ final readonly class TerminalProcessReports implements Contracts\TerminalProcess
      */
     public function memoryOf(string $processId): Option
     {
-        return Option::fromValue($this->cache->get($this->memoryKey($processId)))->flatMap(UsedMemoryData::fromReport(...));
+        return Option::fromValue(
+            $this->cache->get($this->memoryKey($processId)),
+        )->flatMap(UsedMemoryData::fromReport(...));
     }
 
     /**

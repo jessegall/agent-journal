@@ -43,8 +43,10 @@ final readonly class ValuePart
             return implode('; ', $this->happenings).$wish;
         }
 
-        return $this->isSameForAll
-            ? 'the same for two records, and nothing made here changes it: send it once'
-            : 'nothing made here changes it: send it with the page, or make what does happen';
+        if ($this->isSameForAll) {
+            return 'the same for two records, and nothing made here changes it: send it once';
+        }
+
+        return 'nothing made here changes it: send it with the page, or make what does happen';
     }
 }

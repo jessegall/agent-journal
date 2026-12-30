@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace Domain\Machines\Support;
 
 use App\Engine\Domains\Exceptions\RelationNotSelected;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
-use App\Http\Support\SizeWords;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
+use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
-use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Data\MachineAllowedData;
 use Domain\Machines\Data\MachineNameData;
 use Domain\Machines\Data\MachineRightData;
@@ -56,13 +53,17 @@ final readonly class MachineRows
     {
         $name = $machine->name->getOrElse('');
         $isPlace = strtolower($name) === 'here';
+
         $rename = Option::when($isPlace, static fn (): PageActionData => PageActionData::ofCommand(
             __('machines.rename'),
             RenameMachineCommand::class,
             $machine->id,
         ));
 
-        return MachineNameData::from(['name' => $name, 'rename' => $rename]);
+        return MachineNameData::from([
+            'name' => $name,
+            'rename' => $rename,
+        ]);
     }
 
     /**
@@ -72,10 +73,12 @@ final readonly class MachineRows
     {
         $hasAgents = $machine->key_digest->isDefined();
         $hasProcesses = $machine->process_key_digest->isDefined();
+
         $connectAgents = PageActionData::post(
             __('machines.connect'),
             route('machines.offer', ['machineId' => $machine->id], false),
         );
+
         $connectProcesses = PageActionData::ofCommand(
             __('machines.connect'),
             OfferProcessLineCommand::class,
@@ -95,6 +98,7 @@ final readonly class MachineRows
     public function roomOf(Machine $machine): MachineRoomLineData
     {
         $room = $machine->loadedRoom()->getOrThrow(RelationNotSelected::named('room'));
+
         $changeLimit = Option::when(
             $this->visible->isOwn($machine),
             static fn (): PageActionData => PageActionData::ofCommand(
@@ -121,28 +125,12 @@ final readonly class MachineRows
             return MachineAllowedData::from([]);
         }
 
-        $allowed = $machine->allowed_places->map(static fn (int $places): string => __('machines.allowed', [
-            'places' => $places,
-            'memory' => SizeWords::of($machine->allowed_memory_bytes->getOrElse(0)),
-            'disk' => SizeWords::of($machine->allowed_disk_bytes->getOrElse(0)),
-        ]));
+        $allowed = $machine->allowedLine();
 
         return MachineAllowedData::from([
             'allowed' => $allowed,
-            'walls' => $this->wallsOf($machine),
+            'walls' => $machine->wallsNotice(),
         ]);
-    }
-
-    /**
-     * What stands between a run and the machine, by the system its program was built for.
-     *
-     * @return Option<string>
-     */
-    private function wallsOf(Machine $machine): Option
-    {
-        return $machine->system->map(static fn (string $system): string => str_starts_with($system, 'mac')
-            ? __('machines.walls_virtual')
-            : __('machines.walls_administrator'));
     }
 
     /**
@@ -155,19 +143,12 @@ final readonly class MachineRows
         PageActionData $connect,
     ): MachineRightData {
         $isOwn = $this->visible->isOwn($machine);
-        $stop = $isOwn && $isOn
-            ? new Some(PageActionData::ofCommand(
-                __('machines.stop'),
-                StopMachineRightCommand::class,
-                $machine->id,
-                ['right' => $right],
-            )->withConfirm(__('machines.confirm_stop'))->asDangerous())
-            : new None();
+        $connectWhenOff = Option::when($isOwn && ! $isOn, $connect);
 
         return MachineRightData::from([
             'isOn' => $isOn,
-            'connect' => $isOwn && ! $isOn ? new Some($connect) : new None(),
-            'stop' => $stop,
+            'connect' => $connectWhenOff,
+            'stop' => Option::when($isOwn && $isOn, $this->stopOf($machine, $right, ...)),
         ]);
     }
 
@@ -183,5 +164,18 @@ final readonly class MachineRows
         return PageActionData::ofCommand(__('machines.remove'), RemoveMachineCommand::class, $machine->id)
             ->withConfirm($confirm)
             ->asDangerous();
+    }
+
+    /**
+     * The button that stops the right.
+     */
+    private function stopOf(Machine $machine, MachineRight $right): PageActionData
+    {
+        return PageActionData::ofCommand(
+            __('machines.stop'),
+            StopMachineRightCommand::class,
+            $machine->id,
+            ['right' => $right],
+        )->withConfirm(__('machines.confirm_stop'))->asDangerous();
     }
 }

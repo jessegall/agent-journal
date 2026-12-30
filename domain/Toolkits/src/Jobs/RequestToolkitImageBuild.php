@@ -15,10 +15,6 @@ use Domain\Toolkits\Data\ToolkitManifestData;
  */
 final readonly class RequestToolkitImageBuild implements Job
 {
-    /**
-     * @param  ToolkitManifestData  $manifest
-     * @param  string  $providerKey
-     */
     public function __construct(
         public ToolkitManifestData $manifest,
         public string $providerKey,

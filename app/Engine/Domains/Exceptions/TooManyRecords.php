@@ -33,7 +33,7 @@ final class TooManyRecords extends RuntimeException
      */
     public static function from(int $count, string $query, Option $place = new None()): self
     {
-        $most = QueryLimit::MOST_RECORDS;
+        $most = QueryLimit::RECORD_LIMIT;
         $asker = $place->getOrElse('vendor');
 
         return new self("{$asker} read {$count} records with one query, where {$most} is the most: {$query}", $asker);

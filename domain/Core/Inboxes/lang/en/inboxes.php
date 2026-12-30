@@ -57,6 +57,7 @@ return [
 
     'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
     'inbox_refused.journal_is_no_member' => 'The journal cannot be a member of an inbox. Name a user or an agent.',
+    'inbox_refused.mark_without_words' => 'A mark needs words with it. Write them below ![[Important]].',
     'inbox_refused.message_to_oneself' => 'You cannot send a message to yourself. Name somebody else, or an inbox.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
     'inbox_refused.outsider_elsewhere' => ':name is from another journal and can only be in the chat shared with it.',

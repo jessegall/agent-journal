@@ -15,10 +15,14 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Domain\Automation\Data\AutomationDraftData;
+use Domain\Automation\Data\AutomationRunItemData;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Events\AutomationDraftsEvent;
+use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Http\Requests\AutomationDraftRequest;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
+use Domain\Automation\Http\Support\AutomationHistoryReader;
+use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
 use Inertia\LiveProp;
 use Override;
@@ -42,12 +46,25 @@ final class AutomationDraftPage extends PageObject implements Screen
     #[Hidden, FromContainer(AutomationDraftReader::class)]
     public AutomationDraftReader $reader;
 
+    #[Hidden, FromContainer(AutomationHistoryReader::class)]
+    public AutomationHistoryReader $history;
+
     /**
      * The draft, read again as anybody changes it and as an agent starts or stops writing in it.
      */
     #[Computed]
     public LiveProp|AutomationDraftData $draft {
         get => DataResolver::liveReadWithLateEvents($this->readDraft(...), $this->draftEvents(...));
+    }
+
+    /**
+     * The times the draft was tried, the newest first; none before Run now was pressed.
+     *
+     * @var LiveProp|list<AutomationRunItemData>
+     */
+    #[Computed]
+    public LiveProp|array $draftRuns {
+        get => DataResolver::liveReadWithLateEvents($this->readRuns(...), $this->runEvents(...));
     }
 
     /**
@@ -65,7 +82,9 @@ final class AutomationDraftPage extends PageObject implements Screen
     #[Override]
     public function title(): string
     {
-        return $this->reader->shownName($this->request->record()->definition());
+        $draft = $this->request->record();
+
+        return $this->reader->shownName($draft->definition());
     }
 
     /**
@@ -95,6 +114,20 @@ final class AutomationDraftPage extends PageObject implements Screen
     }
 
     /**
+     * Reads the runs of the automation the draft was tried with.
+     *
+     * @return list<AutomationRunItemData>
+     */
+    private function readRuns(): array
+    {
+        foreach ($this->request->record()->trial() as $trial) {
+            return $this->history->historyOf($trial)->runs;
+        }
+
+        return [];
+    }
+
+    /**
      * The changes of this draft, and the turns in the chat it stands in, as an agent may write in it there.
      *
      * @return list<string>
@@ -104,9 +137,29 @@ final class AutomationDraftPage extends PageObject implements Screen
         $draft = $this->request->record();
 
         return [
-            DataResolver::broadcastNameAt(AutomationDraftEvent::class, RecordReference::of($draft)),
+            ...$this->runEvents(),
             DataResolver::broadcastNameAt(AutomationDraftsEvent::class, RecordReference::of($draft)),
             DataResolver::broadcastNameAt(DriverRunShownEvent::class, $draft->homeReference()),
+        ];
+    }
+
+    /**
+     * What starts, ends or changes a run of this draft: the draft itself, and the automation it was tried with.
+     *
+     * @return list<string>
+     */
+    private function runEvents(): array
+    {
+        $draft = $this->request->record();
+
+        $trials = array_map(
+            static fn (string $id): RecordReference => RecordReference::to(Automation::class, $id),
+            iterator_to_array($draft->automation_id, false),
+        );
+
+        return [
+            ...DataResolver::broadcastNamesAt([AutomationEvent::class], $trials),
+            DataResolver::broadcastNameAt(AutomationDraftEvent::class, RecordReference::of($draft)),
         ];
     }
 }

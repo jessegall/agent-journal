@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
+use App\Engine\Records\Exceptions\RecordOfAnotherType;
 use App\Engine\Sessions\Events\ToolRefused;
 use App\Mcp\CommandTool;
 use App\Mcp\JournalServer;
@@ -68,6 +69,7 @@ final class CommandToolTest extends EngineTestCase
         $inbox = $this->openInbox('Garden', $agent);
 
         $this->workInRun($agent, $inbox->id);
+
         $this->recordEvents();
 
         $title = str_repeat('a', 201);
@@ -101,6 +103,26 @@ final class CommandToolTest extends EngineTestCase
         JournalServer::tool(IndexTasksTool::class, ['number' => $task->number])
             ->assertSee(["\"id\":\"{$task->id}\"", "\"number\":{$task->number}", '"total":1'])
             ->assertDontSee($other->id);
+    }
+
+    public function test_an_id_written_with_its_type_is_taken_and_one_of_another_type_is_refused(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
+
+        JournalServer::tool(UpdateTaskTool::class, [
+            'task' => "task:{$task->id}",
+            'status' => TaskStatus::Testing->value,
+        ])->assertHasNoErrors();
+
+        JournalServer::tool(DeleteTaskTool::class, ['task' => "note:{$task->id}"])
+            ->assertHasErrors([RecordOfAnotherType::for('task', "note:{$task->id}")->getMessage()]);
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'status' => TaskStatus::Testing,
+        ]);
     }
 
     public function test_a_number_no_record_has_is_refused_by_its_type_and_number(): void

@@ -54,12 +54,16 @@ final class PausedTransfer
         $request = new Fiber(static fn (): Response => $send($waiting));
         $pieces = [];
 
-        for ($next = $request->start(); ! $request->isTerminated(); $next = $request->resume()) {
+        $next = $request->start();
+
+        while (! $request->isTerminated()) {
             if ($next instanceof ResponseInterface) {
                 return new self($request, $next, $pieces);
             }
 
             $pieces[] = $next;
+
+            $next = $request->resume();
         }
 
         return new self($request, $request->getReturn()->toPsrResponse(), $pieces);

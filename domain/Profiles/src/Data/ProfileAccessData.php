@@ -52,6 +52,7 @@ final class ProfileAccessData extends JournalData
      * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web
      * @param  bool  $canOpenAddresses  whether its agents may open addresses for profiles, which only a user turns on
      * @param  bool  $onlyReads  whether its agents change no file but temporary ones, so they need no copy of a project
+     * @param  bool  $onlyCommits  whether the only commands its agents run in the shell are git add and git commit
      */
     public function __construct(
         public readonly array $tools = [],
@@ -67,6 +68,7 @@ final class ProfileAccessData extends JournalData
         public readonly array $addresses = [],
         public readonly bool $canOpenAddresses = false,
         public readonly bool $onlyReads = false,
+        public readonly bool $onlyCommits = false,
     ) {}
 
     /**
@@ -208,6 +210,7 @@ final class ProfileAccessData extends JournalData
             ...$this->journalToolRules($starters),
             ...$this->typeRules(),
             ...$this->readingRules(),
+            ...$this->committingRules(),
             ...$this->folderRules(),
         ];
     }
@@ -234,6 +237,20 @@ final class ProfileAccessData extends JournalData
         }
 
         return $rules;
+    }
+
+    /**
+     * The rule that keeps the shell to committing; none for a profile that runs any command.
+     *
+     * @return list<ToolRuleData>
+     */
+    private function committingRules(): array
+    {
+        if (! $this->onlyCommits) {
+            return [];
+        }
+
+        return [ToolRuleData::allowedCommands(['git add', 'git commit'], __('profiles.prompts.only_commits'))];
     }
 
     /**

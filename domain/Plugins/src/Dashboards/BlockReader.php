@@ -123,8 +123,8 @@ final readonly class BlockReader
     private static function assertFacts(array $facts, DashboardPosition $position): void
     {
         foreach ($facts as $number => $fact) {
-            if (isset($fact['type'])) {
-                BlockField::valueOf(DashboardValueType::from($fact['type']))
+            foreach (Option::given($fact['type'] ?? null) as $type) {
+                BlockField::valueOf(DashboardValueType::from($type))
                     ->assertFits($fact['value'], $position->at($number)->at('value'));
             }
         }

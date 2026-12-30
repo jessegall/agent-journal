@@ -37,6 +37,10 @@ final class ReadAgentTool extends JournalTool
      */
     public function handle(Request $request, AgentWorkReader $work): Response
     {
+        $request->validate([
+            'agent' => ['exists:agents,id'],
+        ]);
+
         $lines = array_map(
             static fn (StartedAgentActivityData $line): string => $line->words,
             $work->activityOf($request->string('agent')->toString()),

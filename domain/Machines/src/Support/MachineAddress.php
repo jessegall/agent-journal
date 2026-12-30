@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\NetworkAddress;
@@ -13,11 +14,12 @@ use Domain\Machines\Contracts\MachineAddressSource;
 use Domain\Machines\Dto\MachineSite;
 use Domain\Machines\Http\Settings\MachinesSection;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
-use Illuminate\Container\Attributes\Scoped;
+use Throwable;
 
 /**
  * The trusted installation address used for a machine's connection line.
@@ -82,7 +84,7 @@ final readonly class MachineAddress
     public function settings(): Option
     {
         $isSecure = parse_url($this->address, PHP_URL_SCHEME) === 'https';
-        $pages = $isSecure ? new Some(rtrim($this->address, '/')) : $this->pages->opened();
+        $pages = $this->pagesAddress($isSecure);
         $path = route(MachinesSection::ROUTE, absolute: false);
 
         return $pages->map(static fn (string $origin): string => $origin.$path);
@@ -97,8 +99,8 @@ final readonly class MachineAddress
 
         try {
             $contents = $this->files->get($path);
-        } catch (FileNotFoundException) {
-            throw $this->starting();
+        } catch (FileNotFoundException $missing) {
+            throw $this->starting(new Some($missing));
         }
 
         $report = json_decode($contents, true);
@@ -143,9 +145,27 @@ final readonly class MachineAddress
 
     /**
      * The network address is offered only after the host has opened the port.
+     *
+     * @param  Option<Throwable>  $cause
+     * @return ServiceUnavailableHttpException
      */
-    private function starting(): ServiceUnavailableHttpException
+    private function starting(Option $cause = new None()): ServiceUnavailableHttpException
     {
-        return new ServiceUnavailableHttpException(0, __('machines.network_starting'));
+        return new ServiceUnavailableHttpException(0, __('machines.network_starting'), $cause->getOrElse(null));
+    }
+
+    /**
+     * Where the pages are opened.
+     *
+     * @param  bool  $isSecure
+     * @return Option<string>
+     */
+    private function pagesAddress(bool $isSecure): Option
+    {
+        if (! $isSecure) {
+            return $this->pages->opened();
+        }
+
+        return new Some(rtrim($this->address, '/'));
     }
 }

@@ -144,6 +144,7 @@ final class FolderReachPathsTest extends EngineTestCase
             static fn (string $case): array => json_decode($case, true, flags: JSON_THROW_ON_ERROR),
             file(base_path(self::COMMANDS), FILE_IGNORE_NEW_LINES),
         );
+
         $sources = array_column($cases, 'source', 'id');
         $size = (int) ceil(count($sources) / self::BATCH_COUNT);
 

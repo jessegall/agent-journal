@@ -35,6 +35,7 @@ use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
 use Domain\Machines\Commands\SendProgram\SendProgramCommand;
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
+use Domain\Machines\Http\Extensions\ConnectMachineSpotlight;
 use Domain\Machines\Http\Pages\MachinePage;
 use Domain\Machines\Http\Pages\MachinesPage;
 use Domain\Machines\Http\Settings\MachinesSection;
@@ -92,6 +93,7 @@ use Override;
     tools: [IndexMachinesTool::class],
     pages: [MachinesPage::class, MachinePage::class],
     extensions: [
+        ConnectMachineSpotlight::class,
         MachinesSection::class,
         MachineInstaller::class,
         MachineProviderSource::class,
@@ -102,6 +104,11 @@ use Override;
 )]
 final readonly class MachinesDomain implements Domain
 {
+    /**
+     * The folder under resources with what the journal ships for connected machines.
+     */
+    public const string RESOURCES = 'machines';
+
     #[Override]
     public function title(): string
     {

@@ -32,9 +32,7 @@ final readonly class ReturnToShareController
         $record = new RecordReference($type, $id);
         $text = $record->toText();
 
-        $this->records->referenceTo($text);
-
-        $this->records->assertSharable($text);
+        $this->records->sharableReferenceTo($text);
 
         foreach ($this->journal->extensions()->implementing(ShareSectionSource::class)->make() as $source) {
             foreach ($source->pageOf($record, $request->integer('version')) as $page) {

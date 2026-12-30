@@ -63,6 +63,8 @@ yours. What you leave out follows the profile, not this ladder.
 
 ## When it answers
 
+- While you wait, what you write reaches nobody. Something the agent above you needs now? Send it with
+  `messages_create`.
 - Its answer comes in your shared inbox: a message, or for a long one a line that names its hand-in. Read that one with
   `documents_read`, and check the answer before you pass it on.
 - Is its work merged? The journal cleans it up by itself a while after you read its hand-in, with its copy and its

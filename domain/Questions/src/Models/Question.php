@@ -467,6 +467,7 @@ final class Question extends RootModel implements
      * Keeps the questions of the agents the actor started.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function askedBelow(Builder $query, string $actorId): void
@@ -501,11 +502,7 @@ final class Question extends RootModel implements
     {
         $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::writableBy($actor), new Ids());
 
-        $query->where(static function (Builder $questions) use ($inboxIds, $actorIds): void {
-            $questions->whereIn('actor_id', $actorIds)
-                ->orWhereIn('inbox_id', $inboxIds)
-                ->orWhereIn('shown_inbox_id', $inboxIds);
-        });
+        self::keepAskedByOrIn($query, $actorIds, $inboxIds);
     }
 
     /**
@@ -525,11 +522,7 @@ final class Question extends RootModel implements
         $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::visibleTo($actor), new Ids());
         $actorIds = app(ActorUserReader::class)->idsBeside($actor);
 
-        $query->where(static function (Builder $questions) use ($inboxIds, $actorIds): void {
-            $questions->whereIn('actor_id', $actorIds)
-                ->orWhereIn('inbox_id', $inboxIds)
-                ->orWhereIn('shown_inbox_id', $inboxIds);
-        });
+        self::keepAskedByOrIn($query, $actorIds, $inboxIds);
     }
 
     /**
@@ -555,5 +548,21 @@ final class Question extends RootModel implements
         $query->select(
             ['id', 'number', 'title', 'context', 'status', 'created_at', 'updated_at'],
         )->latest('updated_at');
+    }
+
+    /**
+     * Keeps the questions those actors asked, and those in or shown in those chats.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $inboxIds
+     */
+    private static function keepAskedByOrIn(Builder $query, array $actorIds, array $inboxIds): void
+    {
+        $query->where(static function (Builder $questions) use ($actorIds, $inboxIds): void {
+            $questions->whereIn('actor_id', $actorIds)
+                ->orWhereIn('inbox_id', $inboxIds)
+                ->orWhereIn('shown_inbox_id', $inboxIds);
+        });
     }
 }

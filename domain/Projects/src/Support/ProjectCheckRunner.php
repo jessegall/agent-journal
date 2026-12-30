@@ -357,11 +357,9 @@ final readonly class ProjectCheckRunner implements RunsReadOnly
         $start = self::isolated($name, ['sh', '-c', $command], $mounts);
         $printed = new Stringable();
 
-        $receive = static function (string $chunk) use (&$printed): void {
-            $printed = $printed->append($chunk)->substr(-16000);
-        };
-
-        $code = $this->containers->probeImage($start, BoundedCheck::SECONDS + 5, $receive);
+        $code = $this->containers->probeImage($start, BoundedCheck::SECONDS + 5, function (string $chunk) use (&$printed): void {
+            self::keepEnd($printed, $chunk);
+        });
 
         $output = $printed->toString();
 
@@ -410,7 +408,7 @@ final readonly class ProjectCheckRunner implements RunsReadOnly
      */
     private static function waiting(): CheckResultData
     {
-        return CheckResultData::fromCheckStatus(CheckStatus::Waiting);
+        return CheckResultData::waiting();
     }
 
     /**
@@ -422,5 +420,13 @@ final readonly class ProjectCheckRunner implements RunsReadOnly
             'status' => CheckStatus::CouldNotRun,
             'reason' => __('automation.check.reason.folder_missing'),
         ]);
+    }
+
+    /**
+     * Adds the chunk to what was printed and keeps only its end.
+     */
+    private static function keepEnd(Stringable &$printed, string $chunk): void
+    {
+        $printed = $printed->append($chunk)->substr(-16000);
     }
 }

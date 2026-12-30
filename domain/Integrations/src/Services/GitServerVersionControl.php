@@ -6,6 +6,7 @@ namespace Domain\Integrations\Services;
 
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SignIns\Contracts\OutsideService;
@@ -27,6 +28,7 @@ use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\ServiceSwitchReader;
 use Override;
 use SensitiveParameter;
+use Throwable;
 
 /**
  * Any Git server on the internet that takes a user name and a key over HTTPS.
@@ -78,18 +80,21 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     public function signInFields(): array
     {
         return [
-            new SignInFieldData(
-                self::REPOSITORY,
-                __('integrations.git_server.repository'),
-                note: new Some(__('integrations.git_server.repository_note')),
-            ),
-            new SignInFieldData(self::USERNAME, __('integrations.git_server.username')),
-            new SignInFieldData(
-                self::PASSWORD,
-                __('integrations.git_server.key'),
-                SignInFieldType::Key,
-                new Some(__('integrations.git_server.key_note')),
-            ),
+            SignInFieldData::from([
+                'name' => self::REPOSITORY,
+                'label' => __('integrations.git_server.repository'),
+                'note' => __('integrations.git_server.repository_note'),
+            ]),
+            SignInFieldData::from([
+                'name' => self::USERNAME,
+                'label' => __('integrations.git_server.username'),
+            ]),
+            SignInFieldData::from([
+                'name' => self::PASSWORD,
+                'label' => __('integrations.git_server.key'),
+                'type' => SignInFieldType::Key,
+                'note' => __('integrations.git_server.key_note'),
+            ]),
         ];
     }
 
@@ -141,10 +146,10 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     {
         try {
             return $this->server->replyFor($address, GitService::UploadPack, $login);
-        } catch (PublicAddressRefused) {
-            throw self::refusedAt(self::REPOSITORY, 'home_network');
+        } catch (PublicAddressRefused $private) {
+            throw self::refusedAt(self::REPOSITORY, 'home_network', new Some($private));
         } catch (IntegrationAccountRefused $refused) {
-            throw SignInRefused::at(self::REPOSITORY, $refused->getMessage());
+            throw SignInRefused::at(self::REPOSITORY, $refused->getMessage(), new Some($refused));
         }
     }
 
@@ -164,9 +169,14 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
 
     /**
      * What is wrong at the field.
+     *
+     * @param  string  $field
+     * @param  string  $reason
+     * @param  Option<Throwable>  $cause
+     * @return SignInRefused
      */
-    private static function refusedAt(string $field, string $reason): SignInRefused
+    private static function refusedAt(string $field, string $reason, Option $cause = new None()): SignInRefused
     {
-        return SignInRefused::at($field, __("integrations.git_server.refused.{$reason}"));
+        return SignInRefused::at($field, __("integrations.git_server.refused.{$reason}"), $cause);
     }
 }

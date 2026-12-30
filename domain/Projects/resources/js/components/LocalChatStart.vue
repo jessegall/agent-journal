@@ -97,5 +97,5 @@ function readAgain(): void {
             </template>
         </div>
     </template>
-    <slot v-else name="notice" />
+    <template v-else><slot name="notice" /></template>
 </template>

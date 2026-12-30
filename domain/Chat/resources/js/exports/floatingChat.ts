@@ -8,8 +8,8 @@ const { windows, open, minimise } = useOpenChats();
 export const hasFloatingChat = computed(() => windows.value.some(({ isMinimised }) => !isMinimised));
 
 /** Opens the chat in a window over the page, or brings the window it has to the front, with the words in its box. */
-export function openFloatingChat(inboxId: string, words = ""): void {
-    if (words !== "") offerDraft(inboxId, words);
+export function openFloatingChat(inboxId: string, words?: string): void {
+    if (words) offerDraft(inboxId, words);
 
     open(inboxId);
 }

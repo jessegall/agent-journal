@@ -42,6 +42,7 @@ final class ModelQuestionsTest extends EngineTestCase
         [$parent, $child] = $this->familyOn('gpt-6.2-sol');
         $task = $this->taskOf($parent, 'Read the routes', 2);
         $id = (string) Str::freezeUlids();
+
         $arguments = [
             'task' => $task->id,
             'holder' => $child->id,
@@ -68,7 +69,10 @@ final class ModelQuestionsTest extends EngineTestCase
             'holder_actor_id' => $child->actorId,
         ]);
 
-        $line = __('tasks.model_log.line', ['model' => 'Sol 6.2', 'reason' => self::REASON]);
+        $line = __('tasks.model_log.line', [
+            'model' => 'Sol 6.2',
+            'reason' => self::REASON,
+        ]);
 
         $this->assertDatabaseHas('task_logs', ['text' => $line]);
     }
@@ -78,6 +82,7 @@ final class ModelQuestionsTest extends EngineTestCase
         [$parent, $child] = $this->familyOn('gpt-6.2-sol');
         $task = $this->taskOf($parent, 'Read the routes', 2);
         $id = (string) Str::freezeUlids();
+
         $arguments = [
             'task' => "task:{$task->id}",
             'holder' => $child->id,
@@ -104,6 +109,7 @@ final class ModelQuestionsTest extends EngineTestCase
     {
         [$parent, $child] = $this->familyOn('gpt-6-luna', $this->claudeAgentOn('opus'));
         $task = $this->taskOf($parent, 'Read the routes', 1);
+
         $arguments = [
             'task' => $task->id,
             'holder' => $child->id,
@@ -123,7 +129,12 @@ final class ModelQuestionsTest extends EngineTestCase
         $this->assertNotAsked($parent, $hard, $child);
         $this->assertNotAsked($child, $this->taskOf($child, 'Check the routes', 2), $child);
 
-        $profile = $this->profile(['driver' => 'codex', 'model' => 'gpt-6.2-sol', 'effort' => 'low']);
+        $profile = $this->profile([
+            'driver' => 'codex',
+            'model' => 'gpt-6.2-sol',
+            'effort' => 'low',
+        ]);
+
         $this->dispatch(new AddProfileAgentCommand($profile->id, $child->actorId));
 
         $this->assertNotAsked($parent, $simple, $child);
@@ -142,6 +153,7 @@ final class ModelQuestionsTest extends EngineTestCase
     {
         [$parent, $child] = $this->familyOn('gpt-6.2-sol');
         $task = $this->dispatchAsTask($parent, CreateTaskData::new(title: 'Read', brief: 'All of it.'));
+
         $arguments = [
             'task' => $task->id,
             'holder' => $child->id,
@@ -159,6 +171,7 @@ final class ModelQuestionsTest extends EngineTestCase
         $first = $this->taskOf($parent, 'Read the routes', 2);
         $second = $this->taskOf($parent, 'Count the routes', 1);
         $third = $this->taskOf($parent, 'Design the routes', 5);
+
         $arguments = [
             'tasks' => [$first->id, $second->id, $third->id],
             'holder' => $child->id,
@@ -174,6 +187,8 @@ final class ModelQuestionsTest extends EngineTestCase
     /**
      * A parent on Codex and its child agent on the model.
      *
+     * @param  string  $model
+     * @param  AgentResource|null  $child
      * @return array{AgentResource, AgentResource}
      */
     private function familyOn(string $model, AgentResource|null $child = null): array

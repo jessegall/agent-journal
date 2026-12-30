@@ -80,6 +80,15 @@ copy_resumed_session() {
     [ -n "$2" ] || return 0
     copy_driver_session "$1" "$JOURNAL_PROJECT_ROOT" "$2" || stop_session_missing
     printf '%s\n' "$2" > "$1/resumed"
+    keep_resumed_folder "$1" "$2"
+}
+
+# A session an earlier chat ran in keeps the folder it had there: keep_resumed_folder <config> <session id>
+keep_resumed_folder() {
+    local run
+    command -v find_session_run > /dev/null || return 0
+    run=$(find_session_run "$JOURNAL_PROJECT_ROOT" "$2") || return 0
+    ! command -v carry_session_folder > /dev/null || carry_session_folder "$1" "$(print_chats_folder)/$run" || :
 }
 
 # A chat that goes on carries on the conversation of its last run, when that ran on this machine with a driver that
@@ -90,6 +99,7 @@ copy_previous_session() {
     command -v copy_run_session > /dev/null || return 0
     session=$(copy_run_session "$1" "$(print_chats_folder)/$2" "$JOURNAL_PROJECT_ROOT") || return 0
     printf '%s\n' "$session" > "$1/resumed"
+    ! command -v carry_session_folder > /dev/null || carry_session_folder "$1" "$(print_chats_folder)/$2" || :
 }
 
 # What the user chose in the driver itself, in the last run of the chat, stays chosen: copy_previous_choices <config> <run>

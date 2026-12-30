@@ -34,6 +34,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | let users choose a value | [Settings](settings.md) |
 | ask an owner a few things after the install | [A setup of its own](setup.md) |
 | give agents something to use or to know | [Tools and instructions for agents](agents.md) |
+| steer what an agent does | [Drive an agent with states](states.md) |
 | explain it to users and agents | [Help pages](help.md) |
 | give agents tools without code in the journal | [Tools of a plugin](plugin-tools.md) |
 | show numbers and tables on the page of a project | [Dashboard of a plugin](plugin-dashboards.md) |

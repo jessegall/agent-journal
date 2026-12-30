@@ -37,8 +37,10 @@ final readonly class AgentRunWork implements RunWorkSource
      */
     private static function isStillToCome(ActorState $state): bool
     {
-        $isAwaited = $state instanceof WaitingState || $state instanceof HeldNoticesState;
+        if ($state instanceof HeldNoticesState) {
+            return $state->holdsNotices();
+        }
 
-        return $isAwaited && ! $state->isFinished();
+        return $state instanceof WaitingState && ! $state->isFinished();
     }
 }

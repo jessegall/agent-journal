@@ -62,7 +62,7 @@ final readonly class ChatUsersDialog implements PageDialog
         }
 
         $mayChange = $this->policy->update($chatId);
-        $users = $mayChange ? $this->settingsOfOthers($chat, $viewerId) : [];
+        $users = $this->changeableUsers($mayChange, $chat, $viewerId);
 
         return ChatUsersData::from([
             'line' => self::lineFor($users, $mayChange),
@@ -181,5 +181,22 @@ final readonly class ChatUsersDialog implements PageDialog
         bool $isCurrent,
     ): ReaderChoiceData {
         return ReaderChoiceData::ofAction(PageActionData::ofCommand($label, $command, $chatId, $values), $isCurrent);
+    }
+
+    /**
+     * The users whose settings may be changed.
+     *
+     * @param  bool  $mayChange
+     * @param  InboxContract  $chat
+     * @param  string  $viewerId
+     * @return list<ReaderSettingData>
+     */
+    private function changeableUsers(bool $mayChange, InboxContract $chat, string $viewerId): array
+    {
+        if (! $mayChange) {
+            return [];
+        }
+
+        return $this->settingsOfOthers($chat, $viewerId);
     }
 }

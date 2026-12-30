@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactReleaseScreen;
@@ -25,6 +26,10 @@ final readonly class ReleaseIntegrity
         }
     }
 
+    /**
+     * @param  ArtifactRelease  $release
+     * @return bool
+     */
     public function isIntact(ArtifactRelease $release): bool
     {
         $screens = ArtifactReleaseScreen::screensOf($release->id);
@@ -33,12 +38,24 @@ final readonly class ReleaseIntegrity
             return false;
         }
 
-        return array_all(
-            $screens,
-            fn ($screen): bool => $this->disk->read($release->id, $screen->position)
-                ->filter(static fn (string $bytes): bool => strlen($bytes) === $screen->length
-                    && hash_equals($screen->digest, hash('sha256', $bytes)))
-                ->isDefined(),
-        );
+        return array_all($screens, $this->isKept($release->id, ?));
+    }
+
+    /**
+     * Whether the bytes of the screen are still the ones the release was made with.
+     */
+    private function isKept(string $releaseId, ReleaseScreen $screen): bool
+    {
+        return $this->disk->read($releaseId, $screen->position)
+            ->filter(self::isTheFileOf(?, $screen))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the bytes have the length and digest of the screen.
+     */
+    private static function isTheFileOf(string $bytes, ReleaseScreen $screen): bool
+    {
+        return strlen($bytes) === $screen->length && hash_equals($screen->digest, hash('sha256', $bytes));
     }
 }

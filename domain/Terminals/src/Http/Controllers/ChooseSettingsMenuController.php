@@ -100,7 +100,6 @@ final readonly class ChooseSettingsMenuController
 
         $menu = $this->settings->settingsMenuOf(
             $run,
-            $run->isInTurn,
             $request->switchKey(),
             $request->canType(),
         );

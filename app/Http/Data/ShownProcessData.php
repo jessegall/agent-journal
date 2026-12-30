@@ -38,6 +38,6 @@ final class ShownProcessData extends JournalData
      */
     public function withAddition(Option $addition): self
     {
-        return new self($this->processId, $this->isOver, $this->progress, $this->memory, $addition);
+        return clone ($this, ['addition' => $addition]);
     }
 }

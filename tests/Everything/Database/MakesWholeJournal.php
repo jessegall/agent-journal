@@ -44,7 +44,12 @@ trait MakesWholeJournal
     /**
      * How many copies come together in one record, for the tables in which that is another number.
      */
-    private const array TOGETHER = ['actors' => 0, 'inbox_members' => 58, 'messages' => 3000, 'projects' => 0];
+    private const array TOGETHER = [
+        'actors' => 0,
+        'inbox_members' => 58,
+        'messages' => 3000,
+        'projects' => 0,
+    ];
 
     /**
      * What the owner of the journal who opens every page is noted under, beside the records of the addresses.
@@ -109,6 +114,13 @@ trait MakesWholeJournal
             'basedOn' => $shapes->catchUpArtifacts($artifactId),
         ]);
 
+        $systemId = json_decode($this->recordIds['input:ApproveDesignSystemRulesCommand'], true)['target'];
+
+        $this->noteInput('UseDesignSystemVersionCommand', [
+            'target' => $systemId,
+            'version' => $shapes->catchUpArtifacts($systemId),
+        ]);
+
         $this->noteScript(json_decode($this->recordIds['input:ApproveScriptCommand'], true)['target']);
 
         event(new MigrationsEnded('up'));
@@ -149,6 +161,7 @@ trait MakesWholeJournal
     private function makeWholeJournal(): void
     {
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
         $this->openJournal('');
 
         $this->recordIds[self::VIEWER] = $this->viewer()->actorId();
@@ -174,6 +187,7 @@ trait MakesWholeJournal
         }
 
         $this->asActor($this->chatAgent(), $this->makeRecordsOfCaller(...));
+
         $this->makeOutsideCallers();
     }
 
@@ -209,10 +223,12 @@ trait MakesWholeJournal
     private function pageAddresses(): array
     {
         $routes = $this->app->make(Router::class)->getRoutes()->getRoutes();
+
         $pages = array_filter(
             $routes,
             static fn (Route $route): bool => isset($route->defaults[RenderPageController::PAGE]),
         );
+
         $addresses = array_map(static fn (Route $route): string => $route->uri(), $pages);
 
         sort($addresses);

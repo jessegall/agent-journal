@@ -50,11 +50,13 @@ final readonly class CommentTalkExtension implements ReaderExtension
         $href = $commented->flatMap(self::addressIn(?, $comment));
         $talk = CommentTalkData::ofPanel($this->panels->talkPanelOf($comment), $href);
 
+        $shownWith = $added;
+
         foreach ($commented as $shown) {
-            $added = self::withRecord($added, $shown, $href);
+            $shownWith = self::withRecord($shownWith, $shown, $href);
         }
 
-        return $added->withSectionPart($talk);
+        return $shownWith->withSectionPart($talk);
     }
 
     /**

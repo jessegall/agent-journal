@@ -23,7 +23,7 @@ final class ProjectBundleFilesCleanup implements BusMessage, ShouldQueue
      */
     public function handle(BundleFiles $files): void
     {
-        foreach (array_chunk($files->projectIds(), QueryLimit::MOST_RECORDS) as $projectIds) {
+        foreach (array_chunk($files->projectIds(), QueryLimit::RECORD_LIMIT) as $projectIds) {
             $bundleIds = array_combine($projectIds, array_map($files->bundleIds(...), $projectIds));
             $present = Project::query()->whereKey($projectIds)->pluck('id')->all();
 
@@ -46,7 +46,7 @@ final class ProjectBundleFilesCleanup implements BusMessage, ShouldQueue
      */
     private function forgetReadBundles(BundleFiles $files, string $projectId, array $bundleIds): void
     {
-        foreach (array_chunk($bundleIds, QueryLimit::MOST_RECORDS) as $ids) {
+        foreach (array_chunk($bundleIds, QueryLimit::RECORD_LIMIT) as $ids) {
             $project = Project::query()->whereKey($projectId);
             $unread = ProjectBundle::queryUnder($project)->whereKey($ids)->withFilesToRead()->pluck('id')->all();
 

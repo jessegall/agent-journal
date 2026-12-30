@@ -33,11 +33,14 @@ final class IndexSystemLogTool extends IndexTool
     /**
      * The most characters of a message the list gives.
      */
-    private const int MESSAGE_LENGTH = 300;
+    private const int MESSAGE_CHARACTER_LIMIT = 300;
 
     protected bool $isNumbered = false;
 
-    public function __construct(private readonly CurrentActor $current, private readonly SystemLogEntryPolicy $policy) {}
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly SystemLogEntryPolicy $policy,
+    ) {}
 
     /**
      * What the journal logged, for its owners and the agents that work for them alone.
@@ -74,7 +77,7 @@ final class IndexSystemLogTool extends IndexTool
         return [
             'id' => $entry->id,
             'severity' => $entry->severity->value,
-            'message' => Str::limit($entry->message, self::MESSAGE_LENGTH),
+            'message' => Str::limit($entry->message, self::MESSAGE_CHARACTER_LIMIT),
             'timesLogged' => $entry->timesLogged,
             'lastLoggedAt' => $entry->lastLoggedAt->toIso8601String(),
             ...$entry->source->map(static fn (string $source): array => ['source' => $source])->getOrElse([]),

@@ -6,6 +6,7 @@ namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Mcp\Attributes\AlwaysAvailable;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
@@ -19,6 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[AlwaysAvailable]
+#[RequiresSkill('pins')]
 #[Name('chat_pins_delete')]
 #[UseWords('chat.mcp.tools.delete_pin.done')]
 #[Description('chat.mcp.tools.delete_pin.description')]

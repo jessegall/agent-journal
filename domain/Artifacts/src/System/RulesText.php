@@ -147,9 +147,7 @@ final readonly class RulesText
 
         for ($i = count($before) - 1; $i >= 0; $i--) {
             for ($j = count($after) - 1; $j >= 0; $j--) {
-                $shared[$i][$j] = $before[$i] === $after[$j]
-                    ? $shared[$i + 1][$j + 1] + 1
-                    : max($shared[$i + 1][$j], $shared[$i][$j + 1]);
+                $shared[$i][$j] = $this->sharedFrom($before, $i, $after, $j, $shared);
             }
         }
 
@@ -171,5 +169,24 @@ final readonly class RulesText
         }
 
         return $lines;
+    }
+
+    /**
+     * The length of the shared lines from this place.
+     *
+     * @param  list<string>  $before
+     * @param  int  $i
+     * @param  list<string>  $after
+     * @param  int  $j
+     * @param  array<int, array<int, int>>  $shared
+     * @return int
+     */
+    private function sharedFrom(array $before, int $i, array $after, int $j, array $shared): int
+    {
+        if ($before[$i] === $after[$j]) {
+            return $shared[$i + 1][$j + 1] + 1;
+        }
+
+        return max($shared[$i + 1][$j], $shared[$i][$j + 1]);
     }
 }

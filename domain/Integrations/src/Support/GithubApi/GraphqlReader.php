@@ -139,7 +139,11 @@ final class GraphqlReader
     private function skipDefinition(): void
     {
         while ($this->token() !== '{') {
-            array_key_exists($this->token(), self::CLOSING_MARKS) ? $this->skipGroup() : $this->nextToken();
+            if (array_key_exists($this->token(), self::CLOSING_MARKS)) {
+                $this->skipGroup();
+            } else {
+                $this->nextToken();
+            }
         }
 
         $this->skipGroup();

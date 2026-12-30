@@ -94,10 +94,8 @@ final readonly class ExtensionFetchNotes
         $isBrokenOff = $stored['state'] === ExtensionFetchState::Looking->value
             && $stored['at'] < now()->getTimestamp() - self::SECONDS_LOOKING;
 
-        $state = $isBrokenOff ? ExtensionFetchState::Missing : ExtensionFetchState::from($stored['state']);
-
         return new Some(new ExtensionFetchNote(
-            $state,
+            $this->fetchState($isBrokenOff, $stored),
             $stored['repository'],
             $stored['host'],
             $stored['accounts'],
@@ -168,7 +166,7 @@ final readonly class ExtensionFetchNotes
     }
 
     /**
-     * @return string
+     * The cache key of the user's latest fetch.
      */
     private static function latestKeyOf(string $actorId): string
     {
@@ -183,5 +181,21 @@ final readonly class ExtensionFetchNotes
     private static function keyOf(string $actorId, Option $asked = new None()): string
     {
         return self::latestKeyOf($actorId).'.'.$asked->getOrElse('unnamed');
+    }
+
+    /**
+     * The state of the fetch, missing when it was broken off.
+     *
+     * @param  bool  $isBrokenOff
+     * @param  array<string, mixed>  $stored
+     * @return ExtensionFetchState
+     */
+    private function fetchState(bool $isBrokenOff, array $stored): ExtensionFetchState
+    {
+        if ($isBrokenOff) {
+            return ExtensionFetchState::Missing;
+        }
+
+        return ExtensionFetchState::from($stored['state']);
     }
 }

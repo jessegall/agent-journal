@@ -58,6 +58,7 @@ final readonly class RouteInputs
             ->filter(static fn (string $class): bool => method_exists($class, 'rules'))
             ->map(function (string $class) use ($route, $request): array {
                 $form = $class::createFrom($request, $this->container->build($class))->setContainer($this->container);
+
                 $form->setRouteResolver(static fn (): Route => $route);
 
                 return $this->container->call([$form, 'rules']);

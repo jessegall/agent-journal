@@ -16,6 +16,7 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
      * @param  string  $actorId
      * @param  string  $source
      * @param  string  $text
+     * @param  bool  $startsAgent  whether the agent is to be started for it
      * @param  Option<string>  $inboxId  the inbox of the message the notice is about; none for other work
      * @param  Option<int>  $version  the version of that message the text holds; none for other work
      */
@@ -23,6 +24,7 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
         public string $actorId,
         public string $source,
         public string $text,
+        public bool $startsAgent = false,
         public Option $inboxId = new None(),
         public Option $version = new None(),
     ) {}

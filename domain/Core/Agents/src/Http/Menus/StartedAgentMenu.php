@@ -141,7 +141,7 @@ final readonly class StartedAgentMenu implements LazyMenu
         }
 
         $reasons = implode(' ', $status->texts());
-        $asked = $status->awaitsOnlyALook() ? $cleanUp : $cleanUp->withDisabledReason($reasons);
+        $asked = $this->askedAction($status, $cleanUp, $reasons);
 
         return [self::keepOf($agent), $asked, self::forceOf($agent, $reasons)];
     }
@@ -206,5 +206,17 @@ final readonly class StartedAgentMenu implements LazyMenu
 
         return Option::fromArraysValue($progress, $agent->id)
             ->map($this->actionsOf($agent, ?, $viewer));
+    }
+
+    /**
+     * The action, switched off with its reasons when needed.
+     */
+    private function askedAction(CleanUpStatus $status, PageActionData $cleanUp, string $reasons): PageActionData
+    {
+        if ($status->awaitsOnlyALook()) {
+            return $cleanUp;
+        }
+
+        return $cleanUp->withDisabledReason($reasons);
     }
 }

@@ -5,7 +5,7 @@ import GroupLabel from "@components/list/GroupLabel.vue";
 import { dayTime } from "@shared/format";
 import { wordsOfLinked } from "@shared/linkedText";
 import { translate } from "@shared/translate";
-import { talksOf, type CommentTalk } from "../../commentTalks";
+import { talksByPlace, talksOf, type CommentTalk } from "../../commentTalks";
 import { openedKey, placedKeys } from "../../openComment";
 import CommentAnswers from "../comment/CommentAnswers.vue";
 import CommentField from "../comment/CommentField.vue";
@@ -31,19 +31,21 @@ const emit = defineEmits<{
 
 const talks = computed(() => talksOf(props.part.comments.comments));
 
+const byPlace = computed(() => talksByPlace(talks.value, placedKeys.value));
+
 const groups = computed(() =>
     [
         {
             label: translate("comments.frontend.text.list_text"),
-            talks: placedKeys.value.flatMap((key) => talks.value.filter((talk) => talk.key === key)),
+            talks: byPlace.value.onWords,
         },
         {
             label: translate("comments.frontend.text.list_gone"),
-            talks: talks.value.filter((talk) => talk.start.quote !== null && !placedKeys.value.includes(talk.key)),
+            talks: byPlace.value.onGoneWords,
         },
         {
             label: translate("comments.frontend.text.list_whole"),
-            talks: talks.value.filter((talk) => talk.start.quote === null),
+            talks: byPlace.value.onWhole,
         },
     ].filter((group) => group.talks.length > 0),
 );

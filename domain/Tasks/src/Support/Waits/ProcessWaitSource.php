@@ -96,11 +96,13 @@ final readonly class ProcessWaitSource implements TaskWaitSource
      */
     private static function targetOf(ProcessObservation $seen): TaskWaitTarget
     {
+        $process = $seen->process;
+
         return new TaskWaitTarget(
-            $seen->process->id,
-            __('tasks.waits.process.line', ['number' => $seen->process->number->getOrElse(0)]),
-            __('tasks.waits.process.over', ['number' => $seen->process->number->getOrElse(0)]),
-            ! $seen->process->status->isPending(),
+            $process->id,
+            __('tasks.waits.process.line', ['number' => $process->number->getOrElse(0)]),
+            __('tasks.waits.process.over', ['number' => $process->number->getOrElse(0)]),
+            ! $process->status->isPending(),
         );
     }
 }

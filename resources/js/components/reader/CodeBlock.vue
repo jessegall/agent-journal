@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed } from "vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import CopyButton from "@components/button/CopyButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import ColoredCode from "@components/text/ColoredCode.vue";
 import type { CodeBlockData } from "@/generated/types/core";
-import { useCodeColoring, useCodeScheme } from "@shared/useCodeColors";
 import { useMenuTarget } from "@shared/useContextMenu";
 
 /**
@@ -19,10 +18,6 @@ const props = defineProps<{
     isWrapped?: boolean;
 }>();
 
-// ----------[ State ]----------
-
-const element = useTemplateRef<HTMLElement>("element");
-
 // ----------[ Composables ]----------
 
 const blockTarget = useMenuTarget(() => ({
@@ -34,20 +29,10 @@ const blockTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const hasMoreActions = computed(() => props.block.menu.groups.flatMap((group) => group.items).length > 1);
-
-// ----------[ Lifecycle ]----------
-
-useCodeScheme(() => element.value);
-
-useCodeColoring(
-    () => element.value,
-    () => props.block.code,
-);
 </script>
 
 <template>
     <div
-        ref="element"
         class="my-2 rounded-md bg-(--scheme-code-bg,var(--color-bg-2)) text-(--scheme-code-text,inherit)"
         :data-context-menu="blockTarget.mark"
         data-code-block
@@ -65,9 +50,9 @@ useCodeColoring(
                 </template>
             </span>
         </div>
-        <ColoredCode
-            class="px-3 py-2 text-[12px] leading-[1.6]"
-            :class="{ 'wrap-anywhere whitespace-pre-wrap': isWrapped }"
+        <CodeLines
+            class="rounded-b-md bg-transparent! px-3 py-2 text-[12px] leading-[1.6]"
+            :is-wrapped="isWrapped"
             :code="block.code"
             :language="block.language"
         />

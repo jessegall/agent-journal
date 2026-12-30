@@ -118,7 +118,11 @@ final readonly class RecordFinder
         foreach (array_diff($names, [$first], self::ACTORS, self::WORDS) as $name) {
             foreach ($this->tablesFor($name, $table, $classes) as $other) {
                 foreach ($this->joined($table, $found[$first], $other, count($found) === 1) as [$firstId, $otherId]) {
-                    $found = [...$found, $first => $firstId, $name => $otherId];
+                    $found = [
+                        ...$found,
+                        $first => $firstId,
+                        $name => $otherId,
+                    ];
 
                     continue 3;
                 }
@@ -199,6 +203,7 @@ final readonly class RecordFinder
                 ->whereNotNull($firstColumn)
                 ->whereNotNull($otherColumn)
                 ->orderByDesc($otherColumn);
+
             $row = $rows->clone()->where($firstColumn, $id)->offset($this->turn)->first()
                 ?? $rows->clone()->where($firstColumn, $id)->first()
                 ?? ($mayMove ? $rows->clone()->offset($this->turn)->first() : null);
@@ -235,6 +240,7 @@ final readonly class RecordFinder
         }
 
         $otherColumn = Str::singular($other).'_id';
+
         $between = $this->connection->table('information_schema.columns')
             ->where('table_schema', 'public')
             ->whereIn('column_name', [$firstColumn, $otherColumn])
@@ -264,14 +270,20 @@ final readonly class RecordFinder
 
         $part = strrchr($address, '{');
         $type = trim($part, '{?}');
+
         $ofPart = array_filter(
             $this->recordIds,
             static fn (string $made): bool => strrchr($made, '{') === $part,
             ARRAY_FILTER_USE_KEY,
         );
+
         $id = $this->recordIds[$own] ?? $this->recordIds[$address] ?? array_first($ofPart);
 
-        return $id === null ? $this->idOfType($type) : new Some($this->turned($type, $id));
+        if ($id === null) {
+            return $this->idOfType($type);
+        }
+
+        return new Some($this->turned($type, $id));
     }
 
     /**
@@ -476,6 +488,7 @@ final readonly class RecordFinder
     public function storedValuesFor(string $field): array
     {
         $column = Str::snake($field);
+
         $tables = $this->turn === 0 ? [] : $this->connection->table('information_schema.columns')
             ->where('table_schema', 'public')
             ->where('column_name', $column)

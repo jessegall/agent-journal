@@ -33,7 +33,7 @@ return [
 
     // ----------[ Left To Choice ]----------
 
-    'left_to_choice' => '{1} One open task left a plan that was not approved: ask your user before you start it, see tasks_index.|[2,*] :count open tasks left a plan that was not approved: ask your user before you start one, see tasks_index.',
+    'left_to_choice' => '{1} One open task starts only when you choose, see tasks_index. Is it of a plan your user did not approve? Then ask them first.|[2,*] :count open tasks start only when you choose, see tasks_index. Is one of a plan your user did not approve? Then ask them first.',
 
     // ----------[ Log Before Edit ]----------
 

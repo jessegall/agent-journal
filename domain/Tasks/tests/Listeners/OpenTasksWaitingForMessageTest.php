@@ -39,6 +39,7 @@ final class OpenTasksWaitingForMessageTest extends EngineTestCase
     public function test_the_answer_of_another_opens_the_task(): void
     {
         $asked = $this->messageOf($this->writer);
+
         $this->blockOn($asked);
 
         $this->messageOf($this->other, repliesTo: new Some($asked));
@@ -51,11 +52,13 @@ final class OpenTasksWaitingForMessageTest extends EngineTestCase
     {
         $asked = $this->messageOf($this->writer);
         $another = $this->messageOf($this->writer);
+
         $this->blockOn($asked);
 
         $this->messageOf($this->other);
         $this->messageOf($this->other, repliesTo: new Some($another));
         $this->messageOf($this->writer, repliesTo: new Some($asked));
+
         $this->domain(InboxesApi::class)->deleteMessage($this->inboxId, $another);
 
         $this->assertSame(TaskStatus::Blocked, $this->blockedTask()->status);
@@ -64,6 +67,7 @@ final class OpenTasksWaitingForMessageTest extends EngineTestCase
     public function test_taking_the_message_back_opens_the_task(): void
     {
         $asked = $this->messageOf($this->writer);
+
         $this->blockOn($asked);
 
         $this->domain(InboxesApi::class)->deleteMessage($this->inboxId, $asked);
@@ -74,6 +78,7 @@ final class OpenTasksWaitingForMessageTest extends EngineTestCase
     public function test_putting_the_chat_in_the_archive_opens_the_task(): void
     {
         $asked = $this->messageOf($this->writer);
+
         $this->blockOn($asked);
 
         $this->dispatch(new ArchiveInboxCommand($this->inboxId));
@@ -84,6 +89,7 @@ final class OpenTasksWaitingForMessageTest extends EngineTestCase
     public function test_deleting_the_chat_opens_the_task(): void
     {
         $asked = $this->messageOf($this->writer);
+
         $this->blockOn($asked);
 
         $this->dispatch(new DeleteInboxCommand($this->inboxId));

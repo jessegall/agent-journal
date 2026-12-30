@@ -154,6 +154,16 @@ final class ClassSelection
     }
 
     /**
+     * Makes the first of the classes; none when nothing is left.
+     *
+     * @return Option<T>
+     */
+    public function makeFirst(): Option
+    {
+        return $this->first()->map(static fn (JournalClass $class): object => $class->make());
+    }
+
+    /**
      * The name of each class.
      *
      * @return list<class-string<T>>

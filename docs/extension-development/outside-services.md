@@ -1,7 +1,7 @@
 # Bring an outside service
 
 Some work in the journal is done by a service outside it. A tunnel gives this journal an address on the internet, and a
-Git server keeps the repositories of a project. The journal ships a few of each. Your extension can bring another one:
+Git server keeps the repositories of a project. The journal has a few of each built in. Your extension can bring another one:
 it then stands in the same list, with the same form to sign in.
 
 Each kind of work has one interface. You write a class for your service, and name it in `extensions:` of your domain
@@ -124,7 +124,8 @@ What the journal does with it:
 The program must be executable, stay on as long as the tunnel is open, and print each line at once. It gets no setting of
 the journal in its environment, only what `environment` gives.
 
-Name the class in your [domain class](domain-class.md), and the domain it belongs to among the optional ones:
+Name the class in your [domain class](domain-class.md), and the domain it belongs to among the optional ones. The parts
+that matter:
 
 ```php
 #[Registers(

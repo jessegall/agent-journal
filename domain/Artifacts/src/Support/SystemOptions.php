@@ -26,10 +26,19 @@ final readonly class SystemOptions
             ->orderBy('title')->valuesByKey('title');
 
         $options = $titles->map(
-            static fn (string $title, string $id): SystemOptionData => new SystemOptionData($id, $title),
+            static fn (string $title, string $id): SystemOptionData => SystemOptionData::from([
+                'value' => $id,
+                'label' => $title,
+            ]),
         );
 
-        return [new SystemOptionData('', $none), ...$options->values()->all()];
+        return [
+            SystemOptionData::from([
+                'value' => '',
+                'label' => $none,
+            ]),
+            ...$options->values()->all(),
+        ];
     }
 
     /**

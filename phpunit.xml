@@ -108,6 +108,7 @@
             <directory>tests/Plans</directory>
             <directory>tests/Profiles</directory>
             <directory>tests/Projects</directory>
+            <directory>tests/Stories</directory>
             <directory>tests/Scripts</directory>
             <directory>tests/Skills</directory>
             <directory>tests/Tasks</directory>

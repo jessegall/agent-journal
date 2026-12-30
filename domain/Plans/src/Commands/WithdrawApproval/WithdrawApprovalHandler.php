@@ -28,6 +28,7 @@ final readonly class WithdrawApprovalHandler extends CommandHandler
         $approval = $found->getOrThrow(PlanRefused::approvalUnknown());
 
         $approval->withdraw();
+
         $this->ahead->holdPlanOf($approval);
     }
 }

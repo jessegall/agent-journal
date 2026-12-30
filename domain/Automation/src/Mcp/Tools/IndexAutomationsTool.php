@@ -29,7 +29,10 @@ use Override;
 #[Description('automation.mcp.tools.index.description')]
 final class IndexAutomationsTool extends IndexTool
 {
-    public function __construct(private readonly AutomationToolAccess $access, private readonly ActionRegistry $actions) {}
+    public function __construct(
+        private readonly AutomationToolAccess $access,
+        private readonly ActionRegistry $actions,
+    ) {}
 
     #[Override]
     protected function arguments(JsonSchema $schema): array

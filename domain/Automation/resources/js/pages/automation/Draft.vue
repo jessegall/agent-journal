@@ -9,6 +9,7 @@ import DraftBar from "../../components/draft/DraftBar.vue";
 import DraftFieldsForm from "../../components/draft/DraftFieldsForm.vue";
 import DraftHeading from "../../components/draft/DraftHeading.vue";
 import DraftMenu from "../../components/draft/DraftMenu.vue";
+import AutomationRuns from "../../components/page/AutomationRuns.vue";
 import WithChoices from "../../components/page/WithChoices.vue";
 import { useDraftChanges } from "../../composables/useDraftChanges";
 
@@ -18,7 +19,7 @@ import { useDraftChanges } from "../../composables/useDraftChanges";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<AutomationDraftPage, "draft" | "breadcrumbs">>();
+const props = defineProps<Pick<AutomationDraftPage, "draft" | "draftRuns" | "breadcrumbs">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -53,6 +54,9 @@ const changes = useDraftChanges(() => props.draft);
                         <DraftFieldsForm :draft="draft" :choices="choices" :changes="changes" />
                     </template>
                 </WithChoices>
+                <template v-if="draftRuns.length > 0">
+                    <AutomationRuns :key="draft.id" :runs="draftRuns" class="mt-6" />
+                </template>
             </article>
         </div>
     </div>

@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\UserPermissions;
 use App\Engine\Data\PageComponentData;
-use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Contracts\DriverRegistry;
@@ -28,12 +27,10 @@ use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
 use Override;
@@ -49,7 +46,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     /**
      * The most chats offered for a new automation.
      */
-    private const int OFFERED = 100;
+    private const int OFFERED_CHAT_LIMIT = 100;
 
     public function __construct(
         private InboxesApi $inboxes,
@@ -62,6 +59,9 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         private UserPermissions $permissions,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function visiblePlaces(Actor $viewer, array $ids): array
     {
@@ -87,7 +87,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     #[Override]
     public function startPlaces(Actor $viewer): array
     {
-        $filters = InboxFilters::shownTo($viewer)->withMembers()->limit(self::OFFERED);
+        $filters = InboxFilters::shownTo($viewer)->withMembers()->limit(self::OFFERED_CHAT_LIMIT);
         $chats = $this->inboxes->findMany($filters);
         $ids = $chats->map(static fn (InboxContract $chat): string => $chat->id)->values()->all();
         $writable = $this->inboxes->findMany(InboxFilters::writableBy($viewer)->only($ids))->keyBy('id');
@@ -128,12 +128,18 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         return $marks;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function readerComponent(): PageComponentData
     {
         return PageComponentData::ofPage(self::class, 'components/chat/AutomationReader');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function readerData(RecordReference $place, AutomationContract $automation): ChatAutomationReaderData
     {
@@ -146,6 +152,9 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function homeData(RecordReference $place, AutomationContract $automation): ChatAutomationHomeData
     {
@@ -158,7 +167,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         return ChatAutomationHomeData::from([
             'place' => $place->toText(),
             'chat' => $inbox->label,
-            'chatMark' => $this->agentMarkOf($place),
+            'chatMark' => Option::fromArraysValue($this->agentMarksOf([$place]), $place->toText()),
             'readerLabel' => __('automation.page.record', ['number' => $automation->number]),
             'menuLabel' => __('core.page_action.menu_label'),
             'openChat' => PageActionData::visit(__('automation.page.open_chat'), $chat),
@@ -173,12 +182,23 @@ final readonly class ChatAutomationPage implements AutomationHomePage
      * {@inheritDoc}
      */
     #[Override]
-    public function agentMarkOf(RecordReference $place): Option
+    public function agentMarksOf(array $places): array
     {
-        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
+        $chatIds = array_map(static fn (RecordReference $place): string => $place->id, $places);
+        $found = [];
 
-        return $this->agents->findFirst(AgentFilters::forActors($members))
-            ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));
+        foreach (array_chunk($chatIds, QueryLimit::RECORD_LIMIT) as $part) {
+            $chats = $this->inboxes->findMany(InboxFilters::all()->only($part)->withMembers());
+            $marks = $this->marksIn($chats);
+
+            foreach ($chats as $chat) {
+                foreach (array_intersect_key($marks, array_flip($chat->memberActorIds())) as $mark) {
+                    $found[RecordReference::to(Inbox::class, $chat->id)->toText()] ??= $mark;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -192,7 +212,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     {
         $places = [];
 
-        foreach (array_chunk($ids, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($ids, QueryLimit::RECORD_LIMIT) as $part) {
             foreach ($this->inboxes->findMany($filters->only($part)) as $inbox) {
                 $reference = RecordReference::to(Inbox::class, $inbox->id);
 

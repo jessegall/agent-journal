@@ -136,9 +136,7 @@ final class ExtensionVersion extends RootModel implements Prunable
      */
     public function handOver(CarbonImmutable $now, JournalOwners $owners): HandedOverExtension
     {
-        if (! in_array($this->approved_by_actor_id, $owners->ids(), true)) {
-            throw ExtensionYesRefused::noOpenYes();
-        }
+        $this->assertOwnersYes($owners);
 
         $this->assertYesHolds($now);
 
@@ -275,6 +273,16 @@ final class ExtensionVersion extends RootModel implements Prunable
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a yes that no owner gave.
+     */
+    private function assertOwnersYes(JournalOwners $owners): void
+    {
+        if (! in_array($this->approved_by_actor_id, $owners->ids(), true)) {
+            throw ExtensionYesRefused::noOpenYes();
+        }
+    }
+
+    /**
      * Only a version that fits the journal, and is not older than the data already made, is installed.
      *
      * @throws ExtensionInstallRefused
@@ -324,14 +332,7 @@ final class ExtensionVersion extends RootModel implements Prunable
             ->notNeeded()
             ->whereNotNull('used_at');
 
-        $query->notNeeded()->where(static fn (Builder $expired): Builder => $expired
-            ->where(static fn (Builder $look): Builder => $look
-                ->whereNull('used_at')
-                ->where('created_at', '<', now()->subDay()))
-            ->orWhereIn('id', static fn ($ids) => $ids
-                ->select('id')
-                ->fromSub($older, 'used')
-                ->where('place', '>', self::USED_KEPT)));
+        $query->notNeeded()->where(self::unusedOrOld(?, $older));
     }
 
     /**
@@ -348,5 +349,39 @@ final class ExtensionVersion extends RootModel implements Prunable
             ->where(static fn (Builder $yes): Builder => $yes
                 ->whereNull('approved_at')
                 ->orWhere('approved_at', '<', now()->subDay()));
+    }
+
+    /**
+     * Narrows the looks to those never used for a day and those used before the newest ones.
+     *
+     * @param  Builder<self>  $expired
+     * @param  Builder<self>  $older
+     */
+    private static function unusedOrOld(Builder $expired, Builder $older): void
+    {
+        $expired
+            ->where(self::neverUsed(...))
+            ->orWhereIn('id', self::beyondKept(?, $older));
+    }
+
+    /**
+     * Narrows the looks to those nobody used since a day before now.
+     *
+     * @param  Builder<self>  $look
+     */
+    private static function neverUsed(Builder $look): void
+    {
+        $look->whereNull('used_at')->where('created_at', '<', now()->subDay());
+    }
+
+    /**
+     * Selects the used looks past the number that is kept.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $ids
+     * @param  Builder<self>  $older
+     */
+    private static function beyondKept(\Illuminate\Database\Query\Builder $ids, Builder $older): void
+    {
+        $ids->select('id')->fromSub($older, 'used')->where('place', '>', self::USED_KEPT);
     }
 }

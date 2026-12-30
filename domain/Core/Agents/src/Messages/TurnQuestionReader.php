@@ -13,6 +13,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Contracts;
+use Domain\Core\Agents\Dto\ChatPrompt;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\OutsiderReader;
@@ -80,21 +81,22 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
         return $this->runs->newestPromptOf($origin)
             ->map(static fn (DriverRunHookCallResource $call): string => $call->promptText())
             ->filterNot(fn (string $prompt): bool => $this->prompts->isTyped($prompt, $origin->actorId))
-            ->flatMap($this->questionStartedBy(?, $origin->actorId, $chatInboxId));
+            ->map(static fn (string $prompt): ChatPrompt => new ChatPrompt($prompt, $origin->actorId, $chatInboxId))
+            ->flatMap($this->questionStartedBy(...));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option
+    public function questionStartedBy(ChatPrompt $prompt): Option
     {
-        $givenMessageIds = MessageTextWriter::messageIdsIn($prompt);
-        $filters = $this->startingMessages($actorId, $givenMessageIds);
+        $givenMessageIds = MessageTextWriter::messageIdsIn($prompt->prompt);
+        $filters = $this->startingMessages($prompt->actorId, $givenMessageIds);
 
         $questions = $this->inboxes->findMessages($filters)->values()->filter(
-            static fn (MessageContract $message): bool => $message->actorId !== $actorId
-                && $message->inboxId !== $chatInboxId
+            static fn (MessageContract $message): bool => $message->actorId !== $prompt->actorId
+                && $message->inboxId !== $prompt->chatInboxId
                 && $message->quotedMessage()->isEmpty(),
         );
 
@@ -102,7 +104,7 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
 
         return Option::fromValue($questions->last())
             ->filter(fn (MessageContract $question): bool => $isGiven || ! $this->outsiders->isIn($question->inboxId))
-            ->filterNot($this->isWorkLine(?, $actorId));
+            ->filterNot($this->isWorkLine(?, $prompt->actorId));
     }
 
     /**

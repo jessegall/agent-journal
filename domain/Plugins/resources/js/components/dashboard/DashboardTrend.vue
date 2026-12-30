@@ -27,12 +27,11 @@ const change = computed(() => {
     if (first.value === null || last.value === null || props.block.points.length < 2) return null;
 
     const difference = last.value.value - first.value.value;
-    const isBetter = props.block.isLessBetter ? difference < 0 : difference > 0;
     const sign = difference > 0 ? "+" : "−";
 
     return {
         text: difference === 0 ? "0" : `${sign}${numberText(Math.abs(difference))}`,
-        color: difference === 0 ? "text-text-3" : isBetter ? "text-tone-good" : "text-danger-text",
+        color: colorOf(difference),
         since: translate("plugins.frontend.dashboard.since", { day: dayText(first.value.day) }),
     };
 });
@@ -48,6 +47,16 @@ const onlyNumber = computed(
         open: null,
     }),
 );
+
+// ----------[ Methods ]----------
+
+function colorOf(difference: number): string {
+    if (difference === 0) return "text-text-3";
+
+    const isBetter = props.block.isLessBetter ? difference < 0 : difference > 0;
+
+    return isBetter ? "text-tone-good" : "text-danger-text";
+}
 </script>
 
 <template>

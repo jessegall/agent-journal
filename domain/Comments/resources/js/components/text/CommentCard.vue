@@ -45,6 +45,8 @@ const HEADER =
 
 // ----------[ Computed ]----------
 
+const start = computed(() => props.talk?.start);
+
 const shownCase = computed(() => {
     if (props.talk === null) return NEW_TALK;
 
@@ -109,7 +111,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
                 <template v-if="isGone">
                     <div class="grid gap-1.5 text-small text-text-3" data-comment-gone>
                         <p>{{ translate("comments.frontend.text.gone") }}</p>
-                        <p class="line-clamp-2 border-l-2 border-border-3 pl-2">{{ talk?.start.quote }}</p>
+                        <p class="line-clamp-2 border-l-2 border-border-3 pl-2">{{ start?.quote }}</p>
                     </div>
                 </template>
                 <template v-for="comment in comments" :key="comment.key">
@@ -119,7 +121,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
             <CommentField
                 v-model="draft"
                 class="px-3 pt-2.5 pb-3 pointer-coarse:px-4"
-                :href="talk?.start.replyHref ?? sendHref"
+                :href="start?.replyHref ?? sendHref"
                 :placeholder="translate('comments.frontend.text.write_answer')"
                 :submit="translate('comments.frontend.text.answer')"
             />

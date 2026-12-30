@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use Illuminate\Filesystem\Filesystem;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -19,8 +20,10 @@ final class NameRenamerPackageTest extends EngineTestCase
     public function test_an_ignored_package_is_named_with_its_reason(): void
     {
         $root = storage_path('framework/testing/rename-package');
-        $files = new \Illuminate\Filesystem\Filesystem();
+        $files = new Filesystem();
+
         $files->makeDirectory($root.'/packages/omitted', 0755, true, true);
+
         $files->put($root.'/.gitignore', "packages/omitted/\n");
 
         try {
@@ -28,9 +31,13 @@ final class NameRenamerPackageTest extends EngineTestCase
                 '--root='.$root,
                 '--path=tests/Fixtures/RefactorTools/RenameSelectedPackage/before/src/PackageShelf.php',
             ]);
+
             $tree = new CodebaseTree([], $root);
+
             ob_start();
+
             $tool->run($tree, new Committer(false), app());
+
             $output = ob_get_clean();
 
             self::assertStringContainsString('omitted', $output);

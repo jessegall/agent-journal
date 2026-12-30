@@ -74,10 +74,15 @@ final class CreateProfileControllerTest extends EngineTestCase
     public function test_a_post_without_a_name_goes_back_to_the_page_with_the_words_of_its_field(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $this->from(route('profiles.new'))
-            ->post(route('profiles.store'), ['name' => '', 'driver' => 'claude', 'model' => 'sonnet'])
+            ->post(route('profiles.store'), [
+                'name' => '',
+                'driver' => 'claude',
+                'model' => 'sonnet',
+            ])
             ->assertRedirect(route('profiles.new'))
             ->assertSessionHasErrors(['name' => __('profiles.frontend.new_profile.name_needed')]);
 

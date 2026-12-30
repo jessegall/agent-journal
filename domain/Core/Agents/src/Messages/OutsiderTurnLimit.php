@@ -20,12 +20,12 @@ final readonly class OutsiderTurnLimit
     /**
      * The setting with the most turns in an hour.
      */
-    public const string TURNS_PER_HOUR = 'agents.outsider_turns_per_hour';
+    public const string TURNS_PER_HOUR_LIMIT = 'agents.outsider_turns_per_hour';
 
     /**
      * The most turns in an hour until somebody changes the setting.
      */
-    public const int DEFAULT_TURNS = 20;
+    public const int DEFAULT_TURN_LIMIT = 20;
 
     public function __construct(
         private InboxesApi $inboxes,
@@ -46,6 +46,6 @@ final readonly class OutsiderTurnLimit
         $writerIds = $earlier->pluck('actorId')->unique()->values()->all();
         $outsiderIds = array_keys($this->origins->originsOf($writerIds));
 
-        return $earlier->whereIn('actorId', $outsiderIds)->count() >= $this->settings->numberOf(self::TURNS_PER_HOUR);
+        return $earlier->whereIn('actorId', $outsiderIds)->count() >= $this->settings->numberOf(self::TURNS_PER_HOUR_LIMIT);
     }
 }

@@ -17,7 +17,7 @@ final readonly class DeleteExtensionDataHandler extends CommandHandler
     /**
      * Deletes the data once a yes to deleting it was handed over.
      */
-    public function handle(DeleteExtensionDataCommand $command, Extension $extension): Extension
+    public function handle(Extension $extension): Extension
     {
         $types = $this->deleter->delete($extension);
 

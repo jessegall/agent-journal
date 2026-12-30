@@ -103,7 +103,11 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
     public function agentChoice(): AgentChoice
     {
         $providers = app(AccountProviderRegistry::class);
-        $others = array_filter($this->choices, fn (DriverChoiceData $one): bool => $one->driver !== $this->driver->key());
+
+        $others = array_filter(
+            $this->choices,
+            fn (DriverChoiceData $one): bool => $one->driver !== $this->driver->key(),
+        );
 
         return new AgentChoice($this->driver, $this->model, $this->effort, array_values(array_map(
             static fn (DriverChoiceData $one): AgentChoice => new AgentChoice(

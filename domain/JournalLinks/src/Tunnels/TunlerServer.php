@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tunnels;
 
 use App\Engine\Http\Contracts\PrivateHttpClient;
+use App\Engine\Http\Exceptions\TransportFailure;
+use App\Engine\Options\Some;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\JournalLinks\Dto\TunlerLogin;
 use Illuminate\Http\Client\ConnectionException;
@@ -153,8 +155,10 @@ final readonly class TunlerServer
 
         try {
             return $call($request);
-        } catch (ConnectionException) {
-            throw SignInRefused::at(Tunler::SERVER, __('journal-links.tunler.refused.not_reached'));
+        } catch (ConnectionException $lost) {
+            $cause = new Some(TransportFailure::of($lost));
+
+            throw SignInRefused::at(Tunler::SERVER, __('journal-links.tunler.refused.not_reached'), $cause);
         }
     }
 

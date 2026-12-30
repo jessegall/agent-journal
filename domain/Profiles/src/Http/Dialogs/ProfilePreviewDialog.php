@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Dialogs\Contracts\PageDialog;
+use App\Http\Dialogs\PreviewDialog;
 use App\Http\Instructions\Contracts\InstructionPreviewReader;
 use App\Http\Requests\DialogRequest;
 use Domain\Profiles\Instructions\ProfileBriefSource;
@@ -18,7 +18,7 @@ use Override;
 /**
  * What an agent of the profile reads, or what its first agent would read.
  */
-final readonly class ProfilePreviewDialog implements PageDialog
+final readonly class ProfilePreviewDialog extends PreviewDialog
 {
     public function __construct(
         private DialogRequest $request,

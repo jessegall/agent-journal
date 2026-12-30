@@ -117,17 +117,11 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
      */
     private function goneNoticeOf(ProjectGithubAccount $chosen): ProjectNoticeData
     {
-        $choose = PageActionData::dialog(
+        return $this->warningOf(
+            __('integrations.project_account.gone_title'),
+            __('integrations.project_account.gone_text', ['repository' => $chosen->repository]),
             __('integrations.project_account.choose'),
-            DialogReferenceData::to(ChooseProjectGithubAccountCommand::class),
         );
-
-        return ProjectNoticeData::from([
-            'tone' => StateTone::Warn,
-            'title' => __('integrations.project_account.gone_title'),
-            'text' => __('integrations.project_account.gone_text', ['repository' => $chosen->repository]),
-            'actions' => $this->hasAccounts() ? [$choose] : [],
-        ]);
     }
 
     /**
@@ -135,16 +129,25 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
      */
     private function refusedNoticeOf(ProjectGithubAccount $chosen, CheckRefusal $reason): ProjectNoticeData
     {
-        $again = PageActionData::dialog(
+        return $this->warningOf(
+            __('integrations.project_account.refused_title'),
+            $reason->words($chosen->repository),
             __('integrations.project_account.try_again'),
-            DialogReferenceData::to(ChooseProjectGithubAccountCommand::class),
         );
+    }
+
+    /**
+     * A warning about the chosen account, with the button that chooses one while there is an account to choose.
+     */
+    private function warningOf(string $title, string $text, string $button): ProjectNoticeData
+    {
+        $choose = PageActionData::dialog($button, DialogReferenceData::to(ChooseProjectGithubAccountCommand::class));
 
         return ProjectNoticeData::from([
             'tone' => StateTone::Warn,
-            'title' => __('integrations.project_account.refused_title'),
-            'text' => $reason->words($chosen->repository),
-            'actions' => $this->hasAccounts() ? [$again] : [],
+            'title' => $title,
+            'text' => $text,
+            'actions' => $this->hasAccounts() ? [$choose] : [],
         ]);
     }
 

@@ -50,10 +50,7 @@ final class ExtensionCopyComparer extends Command
     }
 
     /**
-     * @param  CopySnapshot  $before
-     * @param  CopySnapshot  $after
-     * @param  string  $key
-     * @return int
+     * Prints why the change between the two copies is refused; fails when anything is.
      */
     private function compare(CopySnapshot $before, CopySnapshot $after, string $key): int
     {
@@ -84,8 +81,7 @@ final class ExtensionCopyComparer extends Command
     }
 
     /**
-     * @param  InputInterface  $input
-     * @return string
+     * Everything the command was given on its input.
      */
     private function read(InputInterface $input): string
     {

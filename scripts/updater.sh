@@ -33,6 +33,8 @@ main() {
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     reports=$folder/storage/installation/reports
     mkdir -p "$reports"
+    # A start of the journal tries the Docker of agents anew, also when the watch had given up on it.
+    rm -f -- "$folder/.update/services/agent-docker"
     if [ "${1:-${UPDATER_ROUND:-}}" = once ]; then
         run_round "$folder" "$reports"
         return

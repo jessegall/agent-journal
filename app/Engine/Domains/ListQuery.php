@@ -98,7 +98,7 @@ final readonly class ListQuery implements ListSource
             $counted->orderBy($column);
         }
 
-        $tallies = $counted->lazy(QueryLimit::MOST_RECORDS)
+        $tallies = $counted->lazy(QueryLimit::RECORD_LIMIT)
             ->map(static fn (object $counted): RecordTally => self::tallyOf($columns, get_object_vars($counted)));
 
         return $tallies->collect()->values()->all();
@@ -113,7 +113,7 @@ final readonly class ListQuery implements ListSource
         $groupById = $slices->groupNumbersIn($this->narrowedBy($filter));
         $first = $slices->emptyGroups();
 
-        foreach ((clone $this->query)->whereKey(array_keys($groupById))->lazy(QueryLimit::MOST_RECORDS) as $record) {
+        foreach ((clone $this->query)->whereKey(array_keys($groupById))->lazy(QueryLimit::RECORD_LIMIT) as $record) {
             $first[$groupById[$record->getKey()]][] = $record;
         }
 

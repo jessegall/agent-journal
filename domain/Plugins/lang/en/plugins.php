@@ -25,7 +25,7 @@ return [
 
     // ----------[ Dashboard ]----------
 
-    'dashboard.button.checking' => 'Checking',
+    'dashboard.button.checking' => 'Scanning',
     'dashboard.button.running' => 'Running',
     'dashboard.panel' => 'Dashboard',
     'dashboard.project_tab' => 'Project',
@@ -71,6 +71,7 @@ return [
     'facts.source' => 'Source',
     'facts.started_by' => 'Started by',
     'facts.started_from' => 'Started from',
+    'facts.work' => 'Work',
 
     // ----------[ Filters ]----------
 
@@ -139,7 +140,7 @@ return [
     'frontend.findings.all' => 'All',
     'frontend.findings.also' => 'Also in this file',
     'frontend.findings.check_again' => 'Check again',
-    'frontend.findings.checking' => 'Checking',
+    'frontend.findings.checking' => 'Scanning',
     'frontend.findings.clear' => 'Clear',
     'frontend.findings.copied' => 'Copied',
     'frontend.findings.copy_path' => 'Copy path',
@@ -336,6 +337,7 @@ return [
 
     'mcp.declared_tool.busy' => 'Too many tools like this one run now. Try the same again in a few seconds.',
     'mcp.declared_tool.out_of_time' => 'The tool did not end in time. Give it less, or try again.',
+    'mcp.declared_tool.sending' => 'Your copy is being sent. The answer comes to you when the tool ran.',
     'mcp.declared_tool.started' => 'The check :run is started. Read it with plugin_checks_read; you hear when it ends.',
     'mcp.declared_tool.unavailable' => 'The tools of plugins cannot start now. Try again later.',
     'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. Owners only.',
@@ -423,6 +425,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Plugins',
+    'navigation.words' => 'add-ons, scans',
 
     // ----------[ Notices ]----------
 
@@ -549,7 +552,9 @@ return [
     'refused.invalid_list' => 'This list is not a list of plugins.',
     'refused.invalid_manifest' => 'The plugin file needs a key and a version.',
     'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
+    'refused.invalid_profile' => 'The plugin file has an invalid profile: :key.',
     'refused.invalid_setting' => 'The plugin file has an invalid setting: :key.',
+    'refused.copy_elsewhere' => 'This tool reads your copy, which is not on the server.',
     'refused.invalid_tool' => 'The plugin file has an invalid tool: :id.',
     'refused.missing_file' => 'The plugin names :path, but that file is missing.',
     'refused.named_file' => ':path cannot be read: it is not in the copy the last check read, is too large, or may hold keys.',
@@ -618,6 +623,8 @@ return [
     'rights.dashboard' => 'Show a dashboard',
     'rights.dashboard_line' => 'On the page of the project',
     'rights.own_image' => 'Run its own program',
+    'rights.profiles' => 'Add profiles',
+    'rights.profiles_line' => 'For agents that do its work',
     'rights.read' => 'Read files',
     'rights.read_line' => 'Projects where it is on',
     'rights.read_named' => 'Read files the agent names',
@@ -636,6 +643,12 @@ return [
     'runs.after_edits' => 'After edits',
     'runs.by_hand' => 'Manual',
     'runs.on_schedule' => 'On schedule',
+
+    // ----------[ Scan Stage ]----------
+
+    'scan_stage.judging' => 'Judging',
+    'scan_stage.reading' => 'Reading',
+    'scan_stage.reading_share' => 'Reading · :percentage%',
 
     // ----------[ Settings ]----------
 

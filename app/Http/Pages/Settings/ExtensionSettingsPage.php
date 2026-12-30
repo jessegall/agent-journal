@@ -96,7 +96,9 @@ final class ExtensionSettingsPage extends ExtensionsPageLayout
             $domains,
         );
 
-        return array_values(array_filter($groups, static fn (SettingGroupData $group): bool => $group->settings !== []));
+        return array_values(
+            array_filter($groups, static fn (SettingGroupData $group): bool => $group->settings !== []),
+        );
     }
 
     /**

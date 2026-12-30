@@ -47,7 +47,12 @@ final readonly class ShowReleaseScreenController
         $release = ArtifactRelease::query()->whereKey($releaseId)
             ->where('reviewer_actor_id', $viewer->actorId())->first();
 
-        return $release !== null
-            && $this->gate->forUser($viewer)->allows('use', Artifact::query()->findOrFail($release->artifact_id));
+        if ($release === null) {
+            return false;
+        }
+
+        $artifact = Artifact::query()->findOrFail($release->artifact_id);
+
+        return $this->gate->forUser($viewer)->allows('use', $artifact);
     }
 }

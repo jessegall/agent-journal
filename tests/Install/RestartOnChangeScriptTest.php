@@ -7,6 +7,7 @@ namespace Tests\Install;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -48,6 +49,34 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
     }
 
+    public function test_the_web_server_of_a_checkout_of_its_own_starts_again_for_changed_code_and_not_for_an_update(): void
+    {
+        $events = $this->eventsOfAnUpdateAndAnEdit('serve.sh', ['JOURNAL_SOURCE_FOLDER' => '/srv/checkout'], 1);
+
+        $this->assertSame(['started', 'updated', 'ended', 'started', 'ended'], $events);
+    }
+
+    public function test_a_worker_of_a_checkout_of_its_own_starts_again_for_an_update_and_for_changed_code(): void
+    {
+        $events = $this->eventsOfAnUpdateAndAnEdit('worker.sh', ['JOURNAL_SOURCE_FOLDER' => '/srv/checkout'], 2);
+
+        $this->assertSame(['started', 'ended', 'started', 'updated', 'ended', 'started', 'ended'], $events);
+    }
+
+    public function test_the_web_server_of_the_projects_own_files_starts_again_for_an_update(): void
+    {
+        $events = $this->eventsOfAnUpdateAndAnEdit('serve.sh', ['JOURNAL_SOURCE_FOLDER' => ''], 2);
+
+        $this->assertSame(['started', 'ended', 'started', 'updated', 'ended', 'started', 'ended'], $events);
+    }
+
+    public function test_the_web_server_is_told_whether_it_runs_a_checkout_of_its_own(): void
+    {
+        $compose = Yaml::parseFile(base_path('compose.override.yaml'), Yaml::PARSE_CUSTOM_TAGS);
+
+        $this->assertArrayHasKey('JOURNAL_SOURCE_FOLDER', $compose['services']['app']['environment']);
+    }
+
     public function test_a_look_that_finds_nothing_starts_no_program_but_the_pause(): void
     {
         $folder = $this->makeCheckout();
@@ -66,7 +95,15 @@ final class RestartOnChangeScriptTest extends EngineTestCase
 
         Process::path($folder)
             ->env(['PATH' => "{$folder}/bin:".getenv('PATH')])
-            ->run(['timeout', '1', 'sh', base_path('.docker/dev/restart-on-change.sh'), 'php', '-r', 'usleep(3000000);']);
+            ->run([
+                'timeout',
+                '1',
+                'sh',
+                base_path('.docker/dev/restart-on-change.sh'),
+                'php',
+                '-r',
+                'usleep(3000000);',
+            ]);
 
         $started = file("{$folder}/programs", FILE_IGNORE_NEW_LINES);
 
@@ -74,6 +111,46 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         $this->assertSame(['sleep'], array_values(array_unique(array_slice($started, 3))));
 
         File::deleteDirectory($folder);
+    }
+
+    /**
+     * What a command of that file name did while the journal was updated and then a PHP file changed, with hot reload on.
+     *
+     * @param  string  $command
+     * @param  array<string, string>  $environment
+     * @param  int  $startsAfterUpdate  how often the command has started once the update is seen
+     * @return list<string>
+     */
+    private function eventsOfAnUpdateAndAnEdit(string $command, array $environment, int $startsAfterUpdate): array
+    {
+        $folder = $this->makeCheckout();
+
+        File::put("{$folder}/.env", "JOURNAL_HOT_RELOAD=yes\n");
+
+        File::copy(base_path('tests/Fixtures/Development/slow-command.sh'), "{$folder}/{$command}");
+
+        $result = Process::path($folder)
+            ->env([
+                'POLL_SECONDS' => '0.1',
+                'QUIET_SECONDS' => '0.1',
+                ...$environment,
+            ])
+            ->timeout(20)
+            ->run([
+                'sh',
+                base_path('tests/Fixtures/Development/edit-after-an-update.sh'),
+                base_path('.docker/dev/restart-on-change.sh'),
+                $command,
+                (string) $startsAfterUpdate,
+            ]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $events = File::lines("{$folder}/events")->filter()->values()->all();
+
+        File::deleteDirectory($folder);
+
+        return $events;
     }
 
     /**

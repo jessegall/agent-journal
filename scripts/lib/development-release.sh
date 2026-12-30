@@ -293,6 +293,8 @@ start_development_workers() {
         candidate_compose "$target" up -d --no-deps reverb || return 1
     fi
     start_added_services "$target" "$installed" || return 1
+    # The journal needs the Docker of agents also when it was never started or was stopped; a running one is left.
+    candidate_compose "$target" up -d --no-deps --no-recreate --no-build agent-docker || :
     # The new server answers already, so an image that does not build leaves the update standing.
     renew_built_services "$target" "$source" || :
 }

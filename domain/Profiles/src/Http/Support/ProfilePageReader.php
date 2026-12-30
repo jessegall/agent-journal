@@ -43,6 +43,7 @@ use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Data\ProfileTopData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Profiles\Support\AddressRequestReader;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Domain\Profiles\Support\ProfileRunsOn;
@@ -71,6 +72,7 @@ final readonly class ProfilePageReader
         private AddressRequestReader $addressRequests,
         private CurrentActor $current,
         private AgentsApi $agents,
+        private ShippedProfiles $shipped,
         private Journal $journal,
     ) {}
 
@@ -107,6 +109,7 @@ final readonly class ProfilePageReader
     /**
      * The addresses agents requested for the profile that wait for a user.
      *
+     * @param  Profile  $profile
      * @return list<AddressRequestData>
      */
     public function addressRequestsOf(Profile $profile): array
@@ -162,7 +165,8 @@ final readonly class ProfilePageReader
         ];
 
         foreach ($startsFrom as $profileId) {
-            $values = [...$values, ...$this->valuesOf(Profile::query()->offered()->findOrFail($profileId))];
+            $profile = Profile::query()->offered()->findOrFail($profileId);
+            $values = [...$values, ...$this->valuesOf($profile)];
         }
 
         return NewProfileData::from($values);
@@ -255,6 +259,9 @@ final readonly class ProfilePageReader
             'brief' => $profile->brief,
             'briefHtml' => SafeMarkdown::htmlOf($profile->brief),
             'agentsLabel' => $this->agentsLabelOf($profile),
+            'broughtBy' => $this->shipped->broughtByOf($profile)->map(
+                static fn (string $name): string => __('profiles.profile_page.brought_by', ['name' => $name]),
+            ),
         ]);
     }
 
@@ -266,7 +273,7 @@ final readonly class ProfilePageReader
         $total = 0;
         $main = 0;
 
-        foreach (array_chunk($profile->agentActorIds(), QueryLimit::MOST_RECORDS) as $actorIds) {
+        foreach (array_chunk($profile->agentActorIds(), QueryLimit::RECORD_LIMIT) as $actorIds) {
             $filters = AgentFilters::forActors($actorIds)->listed()->ableToWork();
 
             $total += $this->agents->findMany($filters, new Counted())->sum();
@@ -355,7 +362,7 @@ final readonly class ProfilePageReader
             $models,
             self::choicesOf($provider->models()->efforts()),
             $models[0]->value,
-            $provider->models()->defaultEffort()->key(),
+            $provider->models()->defaultEffortKey(),
         );
     }
 
@@ -400,7 +407,7 @@ final readonly class ProfilePageReader
             'mark' => $provider->mark(),
             'models' => $models,
             'efforts' => $efforts,
-            'defaultEffort' => $provider->models()->defaultEffort()->key(),
+            'defaultEffort' => $provider->models()->defaultEffortKey(),
             'model' => $model,
             'effort' => $effort,
         ]);

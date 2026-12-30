@@ -227,7 +227,7 @@ final class GraphqlWalker
     private function walkChanges(array $changes): void
     {
         foreach ($changes as $change) {
-            $input = $change->arguments['input'] ?? null;
+            $input = $change->argument('input');
 
             $isKnown = is_array($input) && count($change->arguments) === 1;
 
@@ -341,12 +341,14 @@ final class GraphqlWalker
      */
     private function readArguments(GraphqlSelection $field, string $type): void
     {
-        if ($type === GraphqlTypeRegistry::QUERY && $field->name === 'repository') {
-            $this->keepRepository($field->arguments['owner'] ?? null, $field->arguments['name'] ?? null);
-        }
+        if ($type === GraphqlTypeRegistry::QUERY) {
+            if ($field->name === 'repository') {
+                $this->keepRepository($field->argument('owner'), $field->argument('name'));
+            }
 
-        if ($type === GraphqlTypeRegistry::QUERY && $field->name === 'search') {
-            $this->readSearch($field->arguments);
+            if ($field->name === 'search') {
+                $this->readSearch($field->arguments);
+            }
         }
 
         foreach ($field->arguments as $name => $value) {

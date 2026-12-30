@@ -35,12 +35,12 @@ final readonly class RemoveLinesOfClosedRecord
             static fn (RecordReference $record): bool => in_array($record->type, $closedTypes, true),
         ));
 
-        foreach (array_chunk($closed, QueryLimit::MOST_RECORDS) as $records) {
+        foreach (array_chunk($closed, QueryLimit::RECORD_LIMIT) as $records) {
             $texts = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
             $commentIds = Comment::query()->onRecords($texts)->textsOf('id');
             $references = array_map(RecordReference::to(Comment::class, ?), $commentIds);
 
-            foreach (array_chunk([...$records, ...$references], QueryLimit::MOST_RECORDS) as $gone) {
+            foreach (array_chunk([...$records, ...$references], QueryLimit::RECORD_LIMIT) as $gone) {
                 $this->chats->removeDeletedRecordMarks($gone);
             }
         }

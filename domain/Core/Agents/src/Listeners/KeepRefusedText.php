@@ -22,7 +22,7 @@ final readonly class KeepRefusedText
      */
     public function handle(HookCalled $called): void
     {
-        if (! $called->isStop() || ! $called->decision->isRefusal()) {
+        if (! $called->isRefusedStop()) {
             return;
         }
 

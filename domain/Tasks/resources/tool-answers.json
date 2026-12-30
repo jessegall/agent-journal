@@ -664,21 +664,68 @@
                 },
                 "waitingSince": {
                     "type": "string"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "next": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "holder": {
+                    "type": "string"
+                },
+                "project": [],
+                "projectName": {
+                    "type": "string"
+                },
+                "complexity": [],
+                "brief": {
+                    "type": "string"
+                },
+                "outcome": [],
+                "messages": {
+                    "type": "array"
+                },
+                "logs": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": {
+                                "type": "integer"
+                            },
+                            "from": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "isImportant": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "from",
+                            "at",
+                            "text",
+                            "isImportant"
+                        ]
+                    }
                 }
             },
             "required": [
-                "id",
-                "actorId",
-                "holderActorId",
-                "giverActorId",
                 "number",
-                "status",
-                "priority",
-                "projectChanges",
-                "holderRevision",
-                "holding",
-                "place",
-                "opensWhen"
+                "status"
             ]
         }
     }

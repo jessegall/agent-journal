@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\ValuesDigest;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\FirstMessageData;
@@ -45,7 +46,7 @@ final class ChatStartRequest extends JournalDto
             $input[] = $workspace->isWorktree();
         }
 
-        return new self(ChatStartAction::ByUser, self::digestOf([$key]), self::digestOf($input));
+        return new self(ChatStartAction::ByUser, ValuesDigest::of([$key]), ValuesDigest::of($input));
     }
 
     /**
@@ -55,7 +56,7 @@ final class ChatStartRequest extends JournalDto
     {
         $input = [$command->inboxId, $command->data->toArray()];
 
-        return new self(ChatStartAction::ByAgent, self::digestOf([$key]), self::digestOf($input));
+        return new self(ChatStartAction::ByAgent, ValuesDigest::of([$key]), ValuesDigest::of($input));
     }
 
     /**
@@ -72,18 +73,5 @@ final class ChatStartRequest extends JournalDto
         );
 
         return [$message->body, $files];
-    }
-
-    /**
-     * The digest of the values.
-     *
-     * @param  list<mixed>  $values
-     * @return string
-     */
-    private static function digestOf(array $values): string
-    {
-        $text = json_encode($values, JSON_THROW_ON_ERROR);
-
-        return hash('sha256', $text);
     }
 }

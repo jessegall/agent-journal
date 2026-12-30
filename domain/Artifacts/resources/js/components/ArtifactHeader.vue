@@ -46,18 +46,23 @@ const tabs = computed(() => {
         <Breadcrumbs :steps="line.steps" :title="line.here">
             <h1 class="m-0 truncate text-body font-medium" data-artifact-title>{{ line.here }}</h1>
         </Breadcrumbs>
-        <ItemMenuButton v-if="head.contextMenu !== null" :mark="head.contextMenu.mark" :subject="head.title" />
+        <template v-if="head.contextMenu !== null">
+            <ItemMenuButton :mark="head.contextMenu.mark" :subject="head.title" />
+        </template>
         <span class="flex-1" />
-        <PageTabs v-if="tabs.length > 0" :tabs="tabs" :label="translate('artifacts.frontend.views')" />
-        <IconButton
-            v-if="head.commentsHref !== null"
-            icon="speech"
-            size="lg"
-            round
-            :label="translate('artifacts.frontend.comments')"
-            :href="head.commentsHref"
-            :pressed="open === 'comments'"
-        />
+        <template v-if="tabs.length > 0">
+            <PageTabs :tabs="tabs" :label="translate('artifacts.frontend.views')" />
+        </template>
+        <template v-if="head.commentsHref !== null">
+            <IconButton
+                icon="speech"
+                size="lg"
+                round
+                :label="translate('artifacts.frontend.comments')"
+                :href="head.commentsHref"
+                :pressed="open === 'comments'"
+            />
+        </template>
         <IconButton
             icon="clock"
             size="lg"

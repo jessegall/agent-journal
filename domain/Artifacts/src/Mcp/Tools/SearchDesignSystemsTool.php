@@ -1,0 +1,270 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Mcp\Tools;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
+use App\Mcp\Attributes\WholeOutput;
+use App\Mcp\JournalTool;
+use Domain\Artifacts\Dto\SystemInForce;
+use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Support\DesignSystemsInForce;
+use Domain\Artifacts\Support\SystemPartIndex;
+use Domain\Artifacts\Support\SystemSearch;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Str;
+use JsonException;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/**
+ * Finds the components, rules and values of a design system an agent may read, or lists every component.
+ *
+ * @phpstan-import-type SystemPart from SystemPartIndex
+ * @phpstan-import-type SystemEntries from SystemPartIndex
+ */
+#[WholeOutput]
+#[Name('design_systems_search')]
+#[Description('artifacts.mcp.tools.design_systems_search.description')]
+final class SearchDesignSystemsTool extends JournalTool
+{
+    /**
+     * How long the line of a component is in the list of all.
+     */
+    private const int LINE_WIDTH = 90;
+
+    public function __construct(
+        private readonly DesignSystemsInForce $systems,
+        private readonly SystemPartIndex $index,
+        private readonly SystemSearch $search,
+        private readonly CurrentActor $current,
+        private readonly WorkingFolderReader $folders,
+        private readonly Gate $gate,
+    ) {}
+
+    /**
+     * Gives what the words find, in the version the agent may read.
+     *
+     * @param  Request  $request
+     * @return Response
+     *
+     * @throws JsonException when the answer cannot be written as JSON
+     */
+    public function handle(Request $request): Response
+    {
+        $named = $request->string('system')->toString();
+        $project = $this->folders->projectKeyOf($this->current->actor());
+        $systemId = $this->systemIdOf($named, $project);
+
+        foreach ($systemId as $id) {
+            try {
+                return $this->answerFor($id, $request->string('words')->trim()->toString(), $project);
+            } catch (DomainRefusal $refusal) {
+                return Response::error($refusal->messageForAgent());
+            }
+        }
+
+        return Response::text($this->noSystemPrompt());
+    }
+
+    /**
+     * The arguments of the tool.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'words' => $schema->string()
+                ->description(__('artifacts.mcp.tools.design_systems_search.words.description')),
+            'system' => $schema->string()
+                ->description(__('artifacts.mcp.tools.design_systems_search.system.description')),
+        ];
+    }
+
+    /**
+     * @param  string  $systemId
+     * @param  string  $words
+     * @param  Option<string>  $project
+     * @return Response
+     *
+     * @throws JsonException
+     */
+    private function answerFor(string $systemId, string $words, Option $project = new None()): Response
+    {
+        $system = Artifact::query()->forType(ArtifactType::System)->whereKey($systemId)->first();
+
+        if ($system === null) {
+            return Response::error(__('core.policy.unavailable'));
+        }
+
+        foreach ($this->versionFor($system, $project) as $version) {
+            $held = $this->index->of($system, $version);
+
+            return self::textResponseOf([
+                'designSystem' => [
+                    'id' => $system->id,
+                    'title' => $system->title,
+                    'version' => $version,
+                ],
+                'from' => $this->fromOutsidePrompt(),
+                ...($this->partsFor($words, $held)),
+            ]);
+        }
+
+        if ($this->systems->named($system->id)->isDefined()) {
+            throw ArtifactRefused::systemClosed();
+        }
+
+        return Response::error(__('core.policy.unavailable'));
+    }
+
+    /**
+     * The version the agent may read: the one opened to it, else the newest of one it may read anyway.
+     *
+     * @param  Artifact  $system
+     * @param  Option<string>  $project
+     * @return Option<int>
+     */
+    private function versionFor(Artifact $system, Option $project = new None()): Option
+    {
+        $actor = $this->current->actor();
+        $opened = $this->systems->openedTo($actor, $system->id, $project);
+
+        if ($opened->isDefined() || ! $this->gate->forUser($actor)->allows('view', $system)) {
+            return $opened;
+        }
+
+        return new Some($system->version);
+    }
+
+    /**
+     * Every component in its group, one line each.
+     *
+     * @param  list<SystemPart>  $parts
+     * @return array<string, mixed>
+     */
+    private function everyPart(array $parts): array
+    {
+        $groups = [];
+
+        foreach ($parts as $part) {
+            $line = Str::limit($part['summary'], self::LINE_WIDTH);
+            $group = $part['group'] === '' ? $this->noGroupLabel() : $part['group'];
+
+            $groups[$group][] = $line === '' ? $part['name'] : "{$part['name']}: {$line}";
+        }
+
+        ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return [
+            'components' => count($parts),
+            'groups' => $groups,
+        ];
+    }
+
+    /**
+     * The best components, rules and values for the words, each list with how many more there are.
+     *
+     * @param  SystemEntries  $held
+     * @param  string  $words
+     * @return array<string, mixed>
+     */
+    private function found(array $held, string $words): array
+    {
+        $parts = $this->search->parts($held['parts'], $words);
+        $rules = $this->search->rules($held['rules'], $words);
+        $values = $this->search->values($held['values'], $words);
+        $limit = SystemSearch::RESULT_LIMIT;
+
+        return [
+            'components' => array_map($this->shownPart(...), array_slice($parts, 0, $limit)),
+            'moreComponents' => max(0, count($parts) - $limit),
+            'rules' => array_slice($rules, 0, $limit),
+            'moreRules' => max(0, count($rules) - $limit),
+            'values' => array_column(array_slice($values, 0, $limit), 1, 0),
+            'moreValues' => max(0, count($values) - $limit),
+        ];
+    }
+
+    /**
+     * @param  SystemPart  $part
+     * @return array<string, mixed>
+     */
+    private function shownPart(array $part): array
+    {
+        return [
+            'name' => $part['name'],
+            'use' => $part['summary'],
+            'classes' => $part['classes'],
+            'files' => $part['files'],
+        ];
+    }
+
+    /**
+     * The group of components that name none.
+     */
+    private function noGroupLabel(): string
+    {
+        return __('artifacts.systems.no_group');
+    }
+
+    /**
+     * @return string
+     */
+    private function noSystemPrompt(): string
+    {
+        return __('artifacts.prompts.system.none');
+    }
+
+    /**
+     * @return string
+     */
+    private function fromOutsidePrompt(): string
+    {
+        return __('artifacts.prompts.system.found_from_outside');
+    }
+
+    /**
+     * The system that was named, or that of the project.
+     *
+     * @param  string  $named
+     * @param  Option<string>  $project
+     * @return Option<string>
+     */
+    private function systemIdOf(string $named, Option $project = new None()): Option
+    {
+        if ($named === '') {
+            return $this->systems->forProject($project)->map(static fn (SystemInForce $found): string => $found->system->id);
+        }
+
+        return new Some($named);
+    }
+
+    /**
+     * The parts that match the words.
+     *
+     * @param  string  $words
+     * @param  SystemEntries  $held
+     * @return array<string, mixed>
+     */
+    private function partsFor(string $words, array $held): array
+    {
+        if ($words === '') {
+            return $this->everyPart($held['parts']);
+        }
+
+        return $this->found($held, $words);
+    }
+}

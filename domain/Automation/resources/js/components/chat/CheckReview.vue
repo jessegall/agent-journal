@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { ChatAutomationTriggerData } from "@generated/types/automation";
@@ -63,11 +64,13 @@ const facts = computed(() => {
             {{ translate("automation.frontend.check.command") }}
         </BaseButton>
         <template v-if="isCommandShown">
-            <pre
-                class="m-0 max-h-72 overflow-y-auto rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text"
+            <CodeLines
+                class="max-h-72 overflow-y-auto rounded-md p-3 text-meta"
+                is-wrapped
+                language="sh"
+                :code="commandLines(trigger.shownCommand)"
                 data-saved-check-command
-                >{{ commandLines(trigger.shownCommand) }}</pre
-            >
+            />
         </template>
         <p class="m-0 text-text-3" data-check-scripts>{{ translate("automation.frontend.check.scripts_change") }}</p>
     </div>

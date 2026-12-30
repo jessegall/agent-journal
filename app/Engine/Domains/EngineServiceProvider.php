@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Actors\ActorNameReader;
-use App\Engine\Actors\RunningJobs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\RunningJobs;
 use App\Engine\Actors\UserPermissions;
 use App\Engine\Actors\UserReader;
 use App\Engine\Background\Console\BackgroundRunner;
@@ -100,6 +100,7 @@ use App\Engine\Shell\Listeners\StopProcessesOfStoppedAgent;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
+use App\Engine\States\Listeners\MarkCardsStaleAfterUpdate;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackMemory;
 use App\Engine\States\StateEventListener;
@@ -116,9 +117,6 @@ use App\Events\ActorLeft;
 use App\Events\ActorRetired;
 use App\Models\User;
 use Closure;
-use Illuminate\Queue\Events\JobExceptionOccurred;
-use Illuminate\Queue\Events\JobProcessed;
-use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -133,6 +131,9 @@ use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -208,8 +209,8 @@ final class EngineServiceProvider extends ServiceProvider
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
         UpdateChanged::class => [AnnounceEndedInstall::class],
-        MigrationsEnded::class => [RenewHookDatabaseUser::class],
-        NoPendingMigrations::class => [RenewHookDatabaseUser::class],
+        MigrationsEnded::class => [RenewHookDatabaseUser::class, MarkCardsStaleAfterUpdate::class],
+        NoPendingMigrations::class => [RenewHookDatabaseUser::class, MarkCardsStaleAfterUpdate::class],
     ];
 
     /**
@@ -259,7 +260,11 @@ final class EngineServiceProvider extends ServiceProvider
             return null;
         }
 
-        return $this->app->make(UserPermissions::class)->skipsPolicyOf($actor, $arguments[0]) ? true : null;
+        if ($this->app->make(UserPermissions::class)->skipsPolicyOf($actor, $arguments[0])) {
+            return true;
+        }
+
+        return null;
     }
 
     /**
@@ -396,10 +401,8 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private static function countRunningJobs(Dispatcher $events): void
     {
-        $jobs = static fn (): RunningJobs => Container::getInstance()->make(RunningJobs::class);
-
-        $events->listen(JobProcessing::class, static fn () => $jobs()->begin());
-        $events->listen([JobProcessed::class, JobExceptionOccurred::class], static fn () => $jobs()->end());
+        $events->listen(JobProcessing::class, static fn () => self::runningJobs()->begin());
+        $events->listen([JobProcessed::class, JobExceptionOccurred::class], static fn () => self::runningJobs()->end());
     }
 
     /**
@@ -407,32 +410,14 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private static function renewStackMemory(Dispatcher $events): void
     {
-        $memory = static fn (): StackMemory => Container::getInstance()->make(StackMemory::class);
-
         $events->listen(
             [TransactionBeginning::class, TransactionCommitted::class, TransactionRolledBack::class],
-            static fn () => $memory()->clear(),
+            static fn () => self::stackMemory()->clear(),
         );
 
-        ActorFrame::created(static function (ActorFrame $frame) use ($memory): void {
-            // The frame of a cleared stack stands in the place of all others.
-            if ($frame->isCleared()) {
-                $memory()->forget($frame->actor_id);
+        ActorFrame::created(self::keepFrame(...));
 
-                return;
-            }
-
-            $memory()->change($frame->actor_id, static fn (array $frames): array => [...$frames, $frame]);
-        });
-
-        ActorFrame::deleted(static function (ActorFrame $frame) use ($memory): void {
-            $isOther = static fn (ActorFrame $kept): bool => $kept->id !== $frame->id;
-
-            $memory()->change(
-                $frame->actor_id,
-                static fn (array $frames): array => array_values(array_filter($frames, $isOther)),
-            );
-        });
+        ActorFrame::deleted(self::dropFrame(...));
     }
 
     /**
@@ -440,12 +425,9 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private static function renewUserIds(): void
     {
-        $forget = static fn () => Container::getInstance()->make(UserReader::class)->forgetIds();
-        $renew = static fn (User $user) => $user->getConnection()->afterCommit($forget);
+        User::created(self::forgetUserIdsAfterCommit(...));
 
-        User::created($renew);
-
-        User::deleted($renew);
+        User::deleted(self::forgetUserIdsAfterCommit(...));
     }
 
     /**
@@ -453,11 +435,9 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private static function renewOwners(): void
     {
-        $forget = static fn () => Container::getInstance()->make(JournalOwners::class)->forget();
+        User::updated(self::forgetOwners(...));
 
-        User::updated($forget);
-
-        User::deleted($forget);
+        User::deleted(self::forgetOwners(...));
     }
 
     /**
@@ -707,5 +687,92 @@ final class EngineServiceProvider extends ServiceProvider
         $appPages = substr(resource_path('js/pages'), strlen(base_path()));
 
         return DomainFolder::pathOf($domain).$appPages;
+    }
+
+    /**
+     * The count of the queued jobs that run.
+     */
+    private static function runningJobs(): RunningJobs
+    {
+        return Container::getInstance()->make(RunningJobs::class);
+    }
+
+    /**
+     * The stacks kept in memory.
+     */
+    private static function stackMemory(): StackMemory
+    {
+        return Container::getInstance()->make(StackMemory::class);
+    }
+
+    /**
+     * Adds a new frame to the stack kept in memory.
+     */
+    private static function keepFrame(ActorFrame $frame): void
+    {
+        // The frame of a cleared stack stands in the place of all others.
+        if ($frame->isCleared()) {
+            self::stackMemory()->forget($frame->actor_id);
+
+            return;
+        }
+
+        self::stackMemory()->change($frame->actor_id, self::framesWith(?, $frame));
+    }
+
+    /**
+     * Takes a deleted frame out of the stack kept in memory.
+     */
+    private static function dropFrame(ActorFrame $frame): void
+    {
+        self::stackMemory()->change($frame->actor_id, self::framesWithout(?, $frame));
+    }
+
+    /**
+     * The frames with one more at the end.
+     *
+     * @param  list<ActorFrame>  $frames
+     * @param  ActorFrame  $frame
+     * @return list<ActorFrame>
+     */
+    private static function framesWith(array $frames, ActorFrame $frame): array
+    {
+        return [...$frames, $frame];
+    }
+
+    /**
+     * The frames without the given one.
+     *
+     * @param  list<ActorFrame>  $frames
+     * @param  ActorFrame  $gone
+     * @return list<ActorFrame>
+     */
+    private static function framesWithout(array $frames, ActorFrame $gone): array
+    {
+        return array_values(array_filter($frames, static fn (ActorFrame $kept): bool => $kept->id !== $gone->id));
+    }
+
+    /**
+     * Has the ids of the users read again once the change of the user is committed.
+     */
+    private static function forgetUserIdsAfterCommit(User $user): void
+    {
+        $user->getConnection()->afterCommit(self::forgetUserIds(...));
+    }
+
+    /**
+     * Has the ids of the users read again.
+     */
+    private static function forgetUserIds(): void
+    {
+        Container::getInstance()->make(UserReader::class)->forgetIds();
+    }
+
+    /**
+     * Has it looked up again who owns the journal.
+     */
+    private static function forgetOwners(): void
+    {
+        Container::getInstance()->make(JournalOwners::class)->forget();
     }
 }

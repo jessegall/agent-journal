@@ -12,7 +12,7 @@ use App\Engine\Sessions\Models\AgentSession;
 #[Handles(MoveAgentSessionCommand::class)]
 final readonly class MoveAgentSessionHandler extends CommandHandler
 {
-    public function handle(MoveAgentSessionCommand $command, AgentSession $session, Account $account): AgentSession
+    public function handle(AgentSession $session, Account $account): AgentSession
     {
         $session->moveTo($account);
 

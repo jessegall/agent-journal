@@ -153,12 +153,12 @@ final class ScriptRevision extends ChildModel
      * Whether the revision waits for a user, as it would run for others than its writer: one of its blocks does, or the
      * script belongs to somebody else.
      */
-    public function needsApprovalFor(string $scriptOwnerId): bool
+    public function needsApprovalFor(string $ownerId): bool
     {
         $compiled = $this->compiled;
         $reachesOthers = $compiled->filter(static fn (CompiledScriptData $found): bool => $found->reachesOthers());
 
-        return ! $this->isApproved() && ($reachesOthers->isDefined() || $this->actor_id !== $scriptOwnerId);
+        return ! $this->isApproved() && ($reachesOthers->isDefined() || $this->actor_id !== $ownerId);
     }
 
     // ----------[ Getters ]----------

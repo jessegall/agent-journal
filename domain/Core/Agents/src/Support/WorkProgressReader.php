@@ -65,7 +65,9 @@ final readonly class WorkProgressReader
     {
         $agentIds = $agents->pluck('id')->values()->all();
 
-        return $this->page->rememberEach(self::class, $agentIds, function (array $unreadIds) use ($agents, $waiting): array {
+        return $this->page->rememberEach(self::class, $agentIds, function (
+            array $unreadIds,
+        ) use ($agents, $waiting): array {
             $unread = $agents->whereIn('id', $unreadIds)->values();
 
             return [...$this->nativeProgressOf($unread), ...$this->journalProgressOf($unread, $waiting)];
@@ -308,7 +310,9 @@ final readonly class WorkProgressReader
 
         $assignments->loadMissing('message');
 
-        $quoted = $assignments->filter(static fn (AgentAssignment $assignment): bool => $assignment->needsQuotedReport())
+        $quoted = $assignments->filter(
+            static fn (AgentAssignment $assignment): bool => $assignment->needsQuotedReport(),
+        )
             ->pluck('newestMessage')->all();
 
         new Collection($quoted)->load('repliesToMessage');
@@ -375,7 +379,9 @@ final readonly class WorkProgressReader
         $run = $newestRuns[$assignment->child_actor_id][InboxSubject::of($assignment->inbox_id)] ?? null;
 
         return Option::fromValue($run)->filter(
-            static fn (DriverRunContract $run): bool => $run->isActive() || $run->updatedAt->greaterThanOrEqualTo($messageAt),
+            static fn (
+                DriverRunContract $run,
+            ): bool => $run->isActive() || $run->updatedAt->greaterThanOrEqualTo($messageAt),
         );
     }
 
@@ -485,11 +491,7 @@ final readonly class WorkProgressReader
         $inboxIds = $unstarted->pluck('inbox_id')->values()->all();
         $failed = $this->starts->failedAmong($actorIds, $inboxIds);
 
-        $tried = $unstarted->reject(
-            static fn (AgentAssignment $work): bool => Option::fromArraysValue($failed, $work->child_actor_id)
-                ->filter(static fn (array $inboxIds): bool => in_array($work->inbox_id, $inboxIds, true))
-                ->isDefined(),
-        );
+        $tried = $unstarted->reject(self::hasFailedStart(?, $failed));
 
         return $this->assignments->openAmong($tried);
     }
@@ -711,5 +713,19 @@ final readonly class WorkProgressReader
     private static function nativeKeyOf(Agent $child): string
     {
         return $child->native_key->get();
+    }
+
+    /**
+     * Whether the start of the work failed for its inbox.
+     *
+     * @param  AgentAssignment  $work
+     * @param  array<string, array<array-key, string>>  $failed
+     * @return bool
+     */
+    private static function hasFailedStart(AgentAssignment $work, array $failed): bool
+    {
+        return Option::fromArraysValue($failed, $work->child_actor_id)
+            ->filter(static fn (array $inboxIds): bool => in_array($work->inbox_id, $inboxIds, true))
+            ->isDefined();
     }
 }

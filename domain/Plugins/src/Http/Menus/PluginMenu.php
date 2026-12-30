@@ -57,7 +57,7 @@ final readonly class PluginMenu implements LazyMenu
         $action = PluginActions::deletionOf($plugin);
         $delete = MenuItemData::fromPageActionData($action);
 
-        $groups[] = MenuGroupData::items('delete', [$delete]);
+        $groups[] = MenuGroupData::items(MenuGroupData::DELETE, [$delete]);
 
         return MenuData::forSubject(self::KEY, $plugin->id, $groups);
     }

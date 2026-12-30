@@ -27,7 +27,11 @@ trait AsksCaddy
      */
     private function answerOf(string $file, int $port, string $method, string $path, array $headers = []): string
     {
-        $request = ['method' => $method, 'path' => $path, 'headers' => $headers];
+        $request = [
+            'method' => $method,
+            'path' => $path,
+            'headers' => $headers,
+        ];
 
         return $this->walk($this->routesOf($file, $port), $request) ?? '404';
     }
@@ -43,7 +47,12 @@ trait AsksCaddy
      */
     private function failedAnswerOf(string $file, int $port, string $path, int $status): string
     {
-        $request = ['method' => 'GET', 'path' => $path, 'headers' => [], 'failed' => (string) $status];
+        $request = [
+            'method' => 'GET',
+            'path' => $path,
+            'headers' => [],
+            'failed' => (string) $status,
+        ];
 
         foreach ($this->serversOf($file) as $server) {
             if (array_any($server['listen'], static fn (string $address): bool => str_ends_with($address, ":{$port}"))) {
@@ -111,6 +120,8 @@ trait AsksCaddy
     }
 
     /**
+     * @param  string  $file
+     * @param  int  $port
      * @return list<array<string, mixed>>
      */
     private function routesOf(string $file, int $port): array
@@ -125,6 +136,7 @@ trait AsksCaddy
     }
 
     /**
+     * @param  string  $file
      * @return array<string, array<string, mixed>>
      */
     private function serversOf(string $file): array
@@ -135,6 +147,7 @@ trait AsksCaddy
             'JOURNAL_REDIRECTED_SCHEME' => 'http',
             'JOURNAL_ARTIFACT_VIEWER_RULES' => base_path('.docker/web/ArtifactViewCaddyfile'),
         ];
+
         $adapted = Process::env($settings)
             ->run(['frankenphp', 'adapt', '--config', base_path($file), '--adapter', 'caddyfile']);
 
@@ -195,7 +208,10 @@ trait AsksCaddy
     }
 
     /**
+     * @param  string  $matcher
+     * @param  mixed  $value
      * @param  array{method: string, path: string, headers: array<string, string>, failed?: string}  $request
+     * @return bool
      */
     private function isTakenBy(string $matcher, mixed $value, array $request): bool
     {

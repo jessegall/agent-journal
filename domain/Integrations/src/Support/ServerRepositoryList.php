@@ -32,7 +32,7 @@ final readonly class ServerRepositoryList implements RepositoryListSource
     public function repositoriesFor(Actor $user): RepositoryChoicesData
     {
         $accounts = $this->accountsOf($user);
-        $found = new RepositoryChoicesData();
+        $found = RepositoryChoicesData::from();
 
         foreach ($accounts as $account) {
             $found = $found->joinedWith($this->repositoriesOf($user, $account));
@@ -76,7 +76,7 @@ final readonly class ServerRepositoryList implements RepositoryListSource
         }
 
         foreach ($listed as $repositories) {
-            return new RepositoryChoicesData(array_map(self::choiceOf(...), $repositories));
+            return RepositoryChoicesData::from(['choices' => array_map(self::choiceOf(...), $repositories)]);
         }
 
         return RepositoryChoicesData::pending(__('integrations.provider_read.pending'));
@@ -89,6 +89,10 @@ final readonly class ServerRepositoryList implements RepositoryListSource
     {
         $address = "https://{$repository->fullName}.git";
 
-        return new RepositoryChoiceData($address, $repository->fullName, $repository->line);
+        return RepositoryChoiceData::from([
+            'value' => $address,
+            'label' => $repository->fullName,
+            'note' => $repository->line,
+        ]);
     }
 }

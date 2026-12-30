@@ -9,6 +9,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\ComesShipped;
@@ -37,6 +38,7 @@ use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -69,6 +71,7 @@ use Domain\Profiles\Events\ProfileShippedPartsChanged;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Events\ProfileValuesKept;
 use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Exceptions\UnknownProfilePart;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -84,7 +87,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use LogicException;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -163,11 +165,12 @@ use Spatie\LaravelData\Optional;
  */
 #[TakesComments]
 #[Table('profiles')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
-#[FoundAs(Icon::IdCard, 'profiles.search.profile')]
 #[Searchable('name', 'brief')]
 #[ReloadSignal(ProfileEvent::class)]
 #[Dialog(ProfilePreviewDialog::class)]
+#[FoundAs(Icon::IdCard, 'profiles.search.profile')]
 #[Mentionable(['profile'], [
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
@@ -226,6 +229,7 @@ final class Profile extends RootModel implements
      *
      * @var array<string, mixed>
      */
+    #[RawData('the columns as the database holds them')]
     protected $attributes = [
         'is_main_agent' => false,
         'access' => '{}',
@@ -472,11 +476,7 @@ final class Profile extends RootModel implements
      */
     public function removeShipped(): void
     {
-        if ($this->staysWhenUnshipped()) {
-            return;
-        }
-
-        if ($this->hasAgents()) {
+        if ($this->staysWhenUnshipped() || $this->hasAgents()) {
             return;
         }
 
@@ -779,7 +779,7 @@ final class Profile extends RootModel implements
             'image' => $this->setImage($value),
             'instructions' => $this->excluded_instructions = json_decode($value, true),
             'main_agent' => $this->is_main_agent = $value === ShippedText::of(true),
-            default => throw new LogicException("A profile has no part {$given->part}."),
+            default => throw UnknownProfilePart::named($given->part),
         };
     }
 
@@ -799,7 +799,7 @@ final class Profile extends RootModel implements
             $this->brief,
             $this->effort,
             choices: $this->choices,
-            description: $this->description->getOrElse(new Optional()),
+            description: $this->description->getOrElse(Optional::create()),
             access: $this->access,
             requirements: $this->asResource()->requirements,
             excludedInstructions: $this->excluded_instructions,
@@ -1020,9 +1020,8 @@ final class Profile extends RootModel implements
     private function setDriver(string $key): void
     {
         $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
-        $isChosen = static fn (AccountProvider $provider): bool => $provider->key() === $key;
 
-        $this->driver = array_find($providers, $isChosen);
+        $this->driver = array_find($providers, self::isKeyedAs(?, $key));
     }
 
     /**
@@ -1160,7 +1159,7 @@ final class Profile extends RootModel implements
             return [];
         }
 
-        return array_values(array_map(DriverChoiceData::from(...), json_decode($saved, true)));
+        return array_values(DriverChoiceData::collect(json_decode($saved, true), 'array'));
     }
 
     /**
@@ -1182,7 +1181,7 @@ final class Profile extends RootModel implements
         $key = $preferred->key();
 
         $model = $byDriver[$key]['model'] ?? $this->startingModel();
-        $effort = $byDriver[$key]['effort'] ?? $preferred->models()->defaultEffort()->key();
+        $effort = $byDriver[$key]['effort'] ?? $preferred->models()->defaultEffortKey();
 
         if (! $data->model instanceof Optional) {
             $model = $preferred->models()->currentNameOf($data->model);
@@ -1386,5 +1385,13 @@ final class Profile extends RootModel implements
     protected function forAgents(Builder $query, array $actorIds): void
     {
         $query->whereHas('agents', static fn (Builder $agents) => $agents->whereIn('actor_id', $actorIds));
+    }
+
+    /**
+     * Whether the provider goes by the key.
+     */
+    private static function isKeyedAs(AccountProvider $provider, string $key): bool
+    {
+        return $provider->key() === $key;
     }
 }

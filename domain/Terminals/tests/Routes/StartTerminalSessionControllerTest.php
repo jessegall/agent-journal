@@ -11,6 +11,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Models\Project;
@@ -24,6 +25,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StartTerminalSessionController::class)]
 final class StartTerminalSessionControllerTest extends EngineTestCase
 {
+    use ConnectsMachines;
     use LinksFolders;
     use SeedsAccounts;
 
@@ -35,8 +37,8 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         'method' => 'tools/list',
     ];
 
-    #[TestWith(['here', false])]
     #[TestWith(['copy', true])]
+    #[TestWith(['here', false])]
     public function test_the_chat_keeps_whether_its_agent_works_in_a_copy(string $folder, bool $isInCopy): void
     {
         $key = $this->linkedFolderKey($this->actor());
@@ -54,13 +56,14 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $this->assertSame($isInCopy, TerminalChat::query()->sole()->is_in_copy);
     }
 
-    #[TestWith(['here', false])]
     #[TestWith(['copy', true])]
+    #[TestWith(['here', false])]
     public function test_extra_files_are_given_only_for_a_chosen_copy(string $folder, bool $hasFiles): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $project = Project::query()->sole();
         $data = ChangeProjectCopyData::validateAndCreate(['alsoSend' => ['.env']]);
+
         $this->dispatch(new ChangeProjectCopyCommand($project->id, $data));
 
         $response = $this->withToken($key)->postJson('/terminal/sessions', [
@@ -78,6 +81,25 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         } else {
             $response->assertJsonMissingPath('extraFiles');
         }
+    }
+
+    public function test_a_start_with_the_key_of_a_connected_machine_runs_on_that_machine(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $machine = $this->onlineMachine();
+
+        $this->withToken($key)->postJson('/terminal/sessions', [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ], ['Journal-Machine' => $this->machineKey($machine->id)])->assertOk();
+
+        $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
+
+        $this->assertSame($machine->id, $run->execution_host->getOrElse(''));
     }
 
     public function test_a_new_chat_gets_an_agent_and_a_run_its_token_opens(): void
@@ -150,6 +172,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         ];
 
         $this->withToken($key)->postJson('/terminal/sessions', $changed)->assertConflict();
+
         $this->assertFalse(DriverRun::query()->withToken('another-token')->exists());
         $this->assertDatabaseCount('driver_runs', 1);
     }

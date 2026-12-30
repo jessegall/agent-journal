@@ -159,7 +159,9 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     {
         $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
 
-        return $this->isInTurn && $this->hasCalled() && $this->newestCallAt->filter($silentSince->isBefore(...))->isDefined();
+        return $this->isInTurn
+            && $this->hasCalled()
+            && $this->newestCallAt->filter($silentSince->isBefore(...))->isDefined();
     }
 
     /**

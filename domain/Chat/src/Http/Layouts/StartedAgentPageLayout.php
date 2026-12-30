@@ -155,10 +155,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
     {
         $actor = RecordReference::toActor($this->childRequest->record()->actorId);
 
-        return [
-            ...$this->childEvents(),
-            ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals),
-        ];
+        return [...$this->childEvents(), ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals)];
     }
 
     /**

@@ -22,6 +22,7 @@ final class ProfileNewPageTest extends EngineTestCase
     public function test_the_page_offers_the_drivers_the_user_has_and_starts_on_the_first(): void
     {
         $this->actor();
+
         $this->codexAccount('Work');
 
         $codex = new CodexAccountProvider();

@@ -79,7 +79,7 @@ final readonly class ProposedServiceReader
         }
 
         $text = $data->openapi->getOrThrow(IntegrationProposalRefused::withoutService());
-        $reading = $this->specs->read(self::sized($text), address: $data->address->map(rtrim(?, '/')));
+        $reading = $this->specs->read(self::sized($text), address: $data->addressWithoutEndSlash());
 
         self::assertNamesActionsOf($reading, $data->actions);
 
@@ -133,7 +133,7 @@ final readonly class ProposedServiceReader
 
         $reading = $this->specs->read(
             self::sized($text),
-            address: $data->address->map(rtrim(?, '/')),
+            address: $data->addressWithoutEndSlash(),
             fallback: new Some($current->destination),
         );
 
@@ -149,7 +149,7 @@ final readonly class ProposedServiceReader
         ServiceReadingData $current,
         CreateIntegrationProposalData $data,
     ): ProposedService {
-        $address = $data->address->map(rtrim(?, '/'))->getOrElse($current->destination);
+        $address = $data->addressWithoutEndSlash()->getOrElse($current->destination);
 
         return new ProposedService($current->withoutActionsAt($address), []);
     }

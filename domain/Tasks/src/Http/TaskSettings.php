@@ -47,11 +47,7 @@ final class TaskSettings
             );
         }
 
-        return ReaderSettingData::from([
-            'title' => __('tasks.reader.priority'),
-            'choices' => $choices,
-            'mark' => ReaderMark::Priority,
-        ]);
+        return self::prioritySettingOf($choices);
     }
 
     /**
@@ -94,9 +90,20 @@ final class TaskSettings
         $action = PageActionData::visit($priority->label(), $decided->address);
         $choice = ReaderChoiceData::ofAction($action, true)->atLevel($priority->value, new Some($decided->line));
 
+        return self::prioritySettingOf([$choice]);
+    }
+
+    /**
+     * The priority setting with the choices.
+     *
+     * @param  list<ReaderChoiceData>  $choices
+     * @return ReaderSettingData
+     */
+    private static function prioritySettingOf(array $choices): ReaderSettingData
+    {
         return ReaderSettingData::from([
             'title' => __('tasks.reader.priority'),
-            'choices' => [$choice],
+            'choices' => $choices,
             'mark' => ReaderMark::Priority,
         ]);
     }

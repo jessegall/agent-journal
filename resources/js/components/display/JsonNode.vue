@@ -34,9 +34,12 @@ const closing = computed(() => (isList.value ? "]" : "}"));
 const leafText = computed(() => (typeof props.value === "string" ? `"${props.value}"` : JSON.stringify(props.value)));
 
 const leafColour = computed(() => {
-    const colours: Record<string, string> = { string: "text-sx-str", number: "text-sx-num" };
+    const colours: Record<string, string> = {
+        string: "text-(--script-string,var(--color-sx-str))",
+        number: "text-(--script-number,var(--color-sx-num))",
+    };
 
-    return colours[typeof props.value] ?? "text-sx-lit";
+    return colours[typeof props.value] ?? "text-(--script-keyword,var(--color-sx-lit))";
 });
 
 // ----------[ Methods ]----------
@@ -57,15 +60,17 @@ function toggle(): void {
                 <Icon
                     name="chevron"
                     :size="12"
-                    class="mt-[3px] flex-none text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
+                    class="mt-[3px] flex-none opacity-60 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
                     :class="isOpen && 'rotate-90'"
                 />
                 <span>
                     <JsonKey :name="name" />
-                    <span class="text-sx-punct">{{ opening }}</span>
+                    <span class="text-(--scheme-code-quiet,var(--color-sx-punct))">{{ opening }}</span>
                     <template v-if="!isOpen">
-                        <span class="px-1 text-text-3" data-json-count>{{ entries.length }}</span>
-                        <span class="text-sx-punct">{{ closing }}{{ hasComma ? "," : "" }}</span>
+                        <span class="px-1 opacity-60" data-json-count>{{ entries.length }}</span>
+                        <span class="text-(--scheme-code-quiet,var(--color-sx-punct))">
+                            {{ closing }}{{ hasComma ? "," : "" }}
+                        </span>
                     </template>
                 </span>
             </BaseButton>
@@ -80,7 +85,9 @@ function toggle(): void {
                         />
                     </template>
                 </div>
-                <div class="text-sx-punct">{{ closing }}{{ hasComma ? "," : "" }}</div>
+                <div class="text-(--scheme-code-quiet,var(--color-sx-punct))">
+                    {{ closing }}{{ hasComma ? "," : "" }}
+                </div>
             </template>
         </div>
     </template>
@@ -88,7 +95,7 @@ function toggle(): void {
         <div class="wrap-anywhere whitespace-pre-wrap" data-json-leaf>
             <JsonKey :name="name" />
             <span :class="leafColour">{{ leafText }}</span>
-            <span class="text-sx-punct">{{ hasComma ? "," : "" }}</span>
+            <span class="text-(--scheme-code-quiet,var(--color-sx-punct))">{{ hasComma ? "," : "" }}</span>
         </div>
     </template>
 </template>

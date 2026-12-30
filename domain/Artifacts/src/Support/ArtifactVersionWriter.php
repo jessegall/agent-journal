@@ -30,7 +30,7 @@ final readonly class ArtifactVersionWriter
     public function trim(Artifact $artifact): void
     {
         $count = $this->settings->numberOf(ArtifactVersion::KEPT_EACH);
-        $kept = new KeptVersionsData(max(1, $count));
+        $kept = KeptVersionsData::from(['count' => max(1, $count)]);
 
         $artifact->keepNewestVersions($kept);
     }
@@ -107,13 +107,20 @@ final readonly class ArtifactVersionWriter
      */
     private static function changedBetween(array $from, array $to): array
     {
-        $digestOf = static fn (ArtifactFile $file): string => $file->digest;
-        $before = array_map($digestOf, $from);
-        $after = array_map($digestOf, $to);
+        $before = array_map(self::digestOf(...), $from);
+        $after = array_map(self::digestOf(...), $to);
         $changed = array_keys(array_diff_assoc($after, $before) + array_diff_assoc($before, $after));
 
         sort($changed);
 
         return $changed;
+    }
+
+    /**
+     * The digest of the file.
+     */
+    private static function digestOf(ArtifactFile $file): string
+    {
+        return $file->digest;
     }
 }

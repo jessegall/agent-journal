@@ -12,7 +12,9 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Terminals\Data\CopyWishData;
 use Domain\Terminals\Dto\MachineRunNotice;
+use Domain\Terminals\Events\CopyKeptReported;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
 
 /**
@@ -30,6 +32,7 @@ final readonly class CopyWishFulfiller
         private AgentsApi $agents,
         private NotificationsApi $notifications,
         private ActorNameReader $names,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -73,7 +76,9 @@ final readonly class CopyWishFulfiller
         $key = "copy-kept:{$chat->id}:{$wish->askedAt}";
 
         if ($this->agents->exists(AgentFilters::forActors([$wish->askerActorId]))) {
-            $this->agents->startWith(new MachineRunNotice($wish->askerActorId, $key, $message));
+            $notice = new MachineRunNotice($wish->askerActorId, $key, $message);
+
+            $this->events->dispatch(CopyKeptReported::ofNotice($notice));
 
             return;
         }

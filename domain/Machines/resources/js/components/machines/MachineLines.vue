@@ -23,36 +23,43 @@ const props = defineProps<{
 
 const isWaiting = computed(() => (props.actions ?? []).some((action) => isAsked(action)));
 const commands = computed(() => [props.lines.hostsAgents, props.lines.runsProcesses].filter((line) => line !== null));
+const hasLines = computed(() => isWaiting.value || commands.value.length > 0 || Boolean(props.lines.request));
 </script>
 
 <template>
-    <div
-        v-if="isWaiting || commands.length > 0 || lines.request"
-        class="mt-3 mb-2 flex flex-col gap-2"
-        data-machine-line
-    >
-        <template v-if="isWaiting">
-            <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
-            <TerminalCommand pending />
-        </template>
-        <template v-else>
-            <template v-for="(line, index) in commands" :key="index">
-                <template v-if="line.command">
-                    <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
-                    <TerminalCommand :command="line.command" />
-                </template>
-                <p v-else class="text-text-3">{{ line.notice }}</p>
+    <template v-if="hasLines">
+        <div class="mt-3 mb-2 flex flex-col gap-2" data-machine-line>
+            <template v-if="isWaiting">
+                <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
+                <TerminalCommand pending />
             </template>
-        </template>
-        <div v-if="lines.request" class="flex flex-col items-start gap-2 border border-line rounded-lg p-3">
-            <p v-if="lines.request.name" class="font-medium">{{ lines.request.name }}</p>
-            <p class="text-text-3">{{ lines.request.allowed }}</p>
-            <p v-if="lines.request.from" class="text-text-3">
-                {{ translate("machines.frontend.from", { address: lines.request.from }) }}
-            </p>
-            <p>{{ translate("machines.frontend.compare") }}</p>
-            <CodeGrid :codes="lines.request.words" />
-            <PageActionButton :action="lines.request.approve" is-primary />
+            <template v-else>
+                <template v-for="(line, index) in commands" :key="index">
+                    <template v-if="line.command">
+                        <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
+                        <TerminalCommand :command="line.command" />
+                    </template>
+                    <template v-else>
+                        <p class="text-text-3">{{ line.notice }}</p>
+                    </template>
+                </template>
+            </template>
+            <template v-if="lines.request">
+                <div class="flex flex-col items-start gap-2 border border-line rounded-lg p-3">
+                    <template v-if="lines.request.name">
+                        <p class="font-medium">{{ lines.request.name }}</p>
+                    </template>
+                    <p class="text-text-3">{{ lines.request.allowed }}</p>
+                    <template v-if="lines.request.from">
+                        <p class="text-text-3">
+                            {{ translate("machines.frontend.from", { address: lines.request.from }) }}
+                        </p>
+                    </template>
+                    <p>{{ translate("machines.frontend.compare") }}</p>
+                    <CodeGrid :codes="lines.request.words" />
+                    <PageActionButton :action="lines.request.approve" is-primary />
+                </div>
+            </template>
         </div>
-    </div>
+    </template>
 </template>

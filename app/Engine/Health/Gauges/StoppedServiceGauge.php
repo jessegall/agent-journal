@@ -39,7 +39,10 @@ final readonly class StoppedServiceGauge implements HealthGauge
      */
     private function reading(): HealthReading
     {
-        $down = array_filter($this->folder->stoppedServices(), static fn (StoppedService $service): bool => $service->isDown());
+        $down = array_filter(
+            $this->folder->stoppedServices(),
+            static fn (StoppedService $service): bool => $service->isDown(),
+        );
 
         $causes = array_values(array_map(self::causeOf(...), $down));
 

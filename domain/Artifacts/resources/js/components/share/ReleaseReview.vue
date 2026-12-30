@@ -80,19 +80,17 @@ function showWords(): void {
         <ul class="m-0 flex list-disc flex-col gap-0.5 pl-5 text-field text-text-2">
             <li>{{ translate("artifacts.frontend.review.saved_copies") }}</li>
             <li>{{ translate("artifacts.frontend.review.hidden") }}</li>
-            <li v-if="copy.holdsSystem" data-release-system>{{ translate("artifacts.frontend.review.system") }}</li>
+            <template v-if="copy.holdsSystem">
+                <li data-release-system>{{ translate("artifacts.frontend.review.system") }}</li>
+            </template>
         </ul>
         <label class="flex flex-col gap-1">
             <span class="text-small text-text-3">{{ translate("artifacts.frontend.review.title") }}</span>
             <Input v-model="title" maxlength="80" data-release-title />
         </label>
-        <ReleaseFile
-            v-for="(file, at) in copy.files"
-            :key="`${copy.manifest}-${file.position}`"
-            v-model:caption="captions[at]"
-            :file="file"
-            @open="open(file.position)"
-        />
+        <template v-for="(file, at) in copy.files" :key="`${copy.manifest}-${file.position}`">
+            <ReleaseFile v-model:caption="captions[at]" :file="file" @open="open(file.position)" />
+        </template>
         <div class="flex flex-wrap items-center gap-2.5">
             <SecondaryButton :disabled="!isChanged" data-release-save @click="save">
                 {{ translate("artifacts.frontend.review.save") }}
@@ -111,6 +109,6 @@ function showWords(): void {
                 }}
             </span>
         </div>
-        <ReleaseWords v-if="isAsking && words" :files="words" />
+        <template v-if="isAsking && words"><ReleaseWords :files="words" /></template>
     </div>
 </template>

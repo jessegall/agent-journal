@@ -12,6 +12,7 @@ use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\RefreshShippedProfiles\RefreshShippedProfilesCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Contracts\NewProfile;
@@ -20,8 +21,8 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The reads and writes of the profiles for other domains.
@@ -90,6 +91,15 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
         $data = self::dataOf($profile, $driver, $model, $effort);
 
         $this->commands->dispatch(new AddHiddenProfileAgentCommand($profile->key(), $actorId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function refreshShipped(): void
+    {
+        $this->commands->dispatch(new RefreshShippedProfilesCommand());
     }
 
     /**

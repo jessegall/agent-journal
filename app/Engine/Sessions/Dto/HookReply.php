@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ScriptReply;
 use App\Engine\Options\Option;
 
 /**
@@ -17,9 +18,9 @@ final readonly class HookReply
     /**
      * @param  HookCall  $call
      * @param  HookResponse  $response
-     * @param  array{stdout?: string, stderr?: string, exitCode: int}  $reply
+     * @param  ScriptReply  $reply
      */
-    public function __construct(public HookCall $call, public HookResponse $response, public array $reply) {}
+    public function __construct(public HookCall $call, public HookResponse $response, public ScriptReply $reply) {}
 
     /**
      * The response in the words of the provider.
@@ -36,7 +37,7 @@ final readonly class HookReply
      */
     public function text(): Option
     {
-        return Option::fromValue($this->reply['stdout'] ?? null);
+        return $this->reply->stdout;
     }
 
     /**

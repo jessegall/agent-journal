@@ -39,7 +39,9 @@ final class BookChapterResource extends JournalResource
      * @param  Option<BookResource>  $root
      */
     public function __construct(
-        public readonly string $id, public readonly string $bookId, public readonly Option $deleterId, public readonly string $title, public readonly int $position, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $deletedAt, #[RelatedResourceOf(BookPage::class)]
+        public readonly string $id, public readonly string $bookId, public readonly Option $deleterId, public readonly string $title, public readonly int $position, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $deletedAt, #[RelatedResourceOf(
+            BookPage::class,
+        )]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $pages, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]

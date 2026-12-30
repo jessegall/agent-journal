@@ -11,8 +11,5 @@ use App\Engine\Data\JournalData;
  */
 final class ReleaseManifestData extends JournalData
 {
-    /**
-     * @param  string  $manifestHash
-     */
     public function __construct(public readonly string $manifestHash) {}
 }

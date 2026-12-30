@@ -28,11 +28,7 @@ final readonly class FetchWantedProgram implements BusMessage, ShouldQueue
     {
         $version = $download->version();
 
-        if (MachineProgram::query()->where('version', $version)->exists()) {
-            return;
-        }
-
-        if (! $this->hasProgramUsers()) {
+        if (MachineProgram::query()->where('version', $version)->exists() || ! $this->hasProgramUsers()) {
             return;
         }
 

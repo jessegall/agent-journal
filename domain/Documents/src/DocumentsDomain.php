@@ -26,6 +26,7 @@ use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\ChatDocumentSource;
 use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Http\DocumentPanelItemSource;
+use Domain\Documents\Http\Extensions\NewDocumentSpotlight;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Http\Pages\ChatReportsPage;
@@ -81,6 +82,7 @@ use Override;
         ChatDocumentPage::class,
     ],
     extensions: [
+        NewDocumentSpotlight::class,
         DocumentCard::class,
         CreatedDocumentMark::class,
         ChatDocumentSource::class,
@@ -144,6 +146,7 @@ final readonly class DocumentsDomain implements Domain
                 Icon::Documents,
                 section: NavigationSection::Knowledge,
                 position: 20,
+                words: [__('documents.navigation.words')],
             ),
         );
     }

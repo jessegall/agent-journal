@@ -52,11 +52,13 @@ final readonly class PluginRecordReader
         $firstUpdate = Option::fromValue(array_find($updates, static fn (Option $href): bool => $href->isDefined()))
             ->flatMap(static fn (Option $href): Option => $href);
 
-        $waiting = $standing->waiting()->map(static fn (PluginRelease $release): PluginLineData => PluginLineData::from([
-            'name' => $release->version,
-            'line' => StateLabelData::fromPluginReleaseStatus($release->status())->label,
-            'href' => $firstUpdate->getOrElse(route('plugins.releases.show', [$plugin->id, $release->id])),
-        ]));
+        $waiting = $standing->waiting()->map(
+            static fn (PluginRelease $release): PluginLineData => PluginLineData::from([
+                'name' => $release->version,
+                'line' => StateLabelData::fromPluginReleaseStatus($release->status())->label,
+                'href' => $firstUpdate->getOrElse(route('plugins.releases.show', [$plugin->id, $release->id])),
+            ]),
+        );
 
         return PluginRecordData::from([
             'name' => PluginManifest::nameIn($current->manifest),

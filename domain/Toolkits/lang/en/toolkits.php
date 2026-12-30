@@ -240,6 +240,10 @@ return [
     'mcp.tools.update.toolkit' => 'The key of the toolkit.',
     'mcp.tools.update.version' => 'The version you read it at.',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.words' => 'images, programs',
+
     // ----------[ Reader ]----------
 
     'reader.about_base' => 'In every image',

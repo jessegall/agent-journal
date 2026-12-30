@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions\Reading;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\EventGroup;
 use App\Engine\Domains\NavigationSection;
@@ -73,8 +74,10 @@ final class ReadingPass
     /**
      * @param  array<string, string>  $files
      */
-    public function __construct(private readonly array $files)
-    {
+    public function __construct(
+        #[RawData('the files of an extension by path, as read from it')]
+        private readonly array $files,
+    ) {
         foreach ($files as $path => $code) {
             if (str_ends_with($path, '.php')) {
                 foreach (SyntaxFile::parse($code) as $tree) {
@@ -96,7 +99,10 @@ final class ReadingPass
         $name = Arr::get($composer, 'name');
 
         $namespaces = array_map(strval(...), array_keys((array) Arr::get($composer, 'autoload.psr-4')));
-        $package = self::nameOf($name)->map(static fn (ExtensionName $found): ExtensionName => $found->declaring($namespaces));
+
+        $package = self::nameOf($name)->map(
+            static fn (ExtensionName $found): ExtensionName => $found->declaring($namespaces),
+        );
 
         $extension = $package->flatMap(fn (ExtensionName $found): Option => $this->classOf(
             $found->extensionClass(),
@@ -111,6 +117,7 @@ final class ReadingPass
 
         $refusals = $package->map($this->layoutRefusals(?, $domains, $extension))
             ->getOrElse([]);
+
         $refusals = [...$refusals, ...$this->signalRefusals()];
 
         return new ExtensionReading(
@@ -182,6 +189,7 @@ final class ReadingPass
     /**
      * Whether a declared interface extends BusMessage, if its parents are known.
      *
+     * @param  string  $name
      * @param  array<string, Class_|Interface_>  $declarations
      * @param  list<string>  $seen
      * @return Option<bool>
@@ -218,7 +226,7 @@ final class ReadingPass
             }
         }
 
-        return $unknown ? new None() : new Some(false);
+        return $this->answerOf($unknown);
     }
 
     /**
@@ -405,7 +413,9 @@ final class ReadingPass
      */
     private static function pathBackTo(string $class, string $start, array $required, array $seen): array
     {
-        foreach ($required[$class] ?? [] as $next) {
+        $needed = $required[$class] ?? [];
+
+        foreach ($needed as $next) {
             if ($next === $start) {
                 return [...$seen, $class];
             }
@@ -424,6 +434,11 @@ final class ReadingPass
         return [];
     }
 
+    /**
+     * @param  ExtensionRefusalType  $type
+     * @param  string  $about
+     * @return ExtensionRefusal
+     */
     private static function refusal(ExtensionRefusalType $type, string $about): ExtensionRefusal
     {
         return new ExtensionRefusal($type, new Some($about));
@@ -497,8 +512,8 @@ final class ReadingPass
         $isWorkedOut = false;
 
         foreach ($domains as $domain) {
-            foreach ($this->registeredIn($domain->declaration) as $kind => $values) {
-                $registered[$kind] = [...$registered[$kind] ?? [], ...$values];
+            foreach ($this->registeredIn($domain->declaration) as $type => $values) {
+                $registered[$type] = [...$registered[$type] ?? [], ...$values];
             }
 
             [$needed, $extra] = $this->dependenciesOf($domain->declaration);
@@ -516,13 +531,15 @@ final class ReadingPass
             static fn (ReadDomain $domain): Class_ => $domain->declaration,
         ));
 
-        $folders = $domains === [] ? [ReadDomain::PACKAGE_ROOT] : array_map(static fn (ReadDomain $domain): string => $domain->folder, $domains);
+        $folders = $this->foldersOf($domains);
 
         $extensions = (array) Arr::get($registered, 'extensions');
         $arrangesMenu = array_any($extensions, $this->arrangesMenu(...));
 
         $migrations = $this->filesUnderAll($folders, 'database/migrations/', '.php');
+
         usort($migrations, static fn (string $first, string $second): int => basename($first) <=> basename($second));
+
         $pages = array_values(array_filter(self::textsOf($registered, 'pages'), $this->isWholePage(...)));
 
         return new ExtensionFacts(
@@ -612,12 +629,12 @@ final class ReadingPass
      * The texts of one list of #[Registers].
      *
      * @param  array<string, array<array-key, mixed>>  $registered
-     * @param  string  $kind
+     * @param  string  $type
      * @return list<string>
      */
-    private static function textsOf(array $registered, string $kind): array
+    private static function textsOf(array $registered, string $type): array
     {
-        return array_values(array_filter((array) Arr::get($registered, $kind), is_string(...)));
+        return array_values(array_filter((array) Arr::get($registered, $type), is_string(...)));
     }
 
     /**
@@ -653,13 +670,13 @@ final class ReadingPass
 
         foreach (self::attributesOf($domain, self::REGISTERS_ATTRIBUTE) as $attribute) {
             foreach ($attribute->args as $argument) {
-                $kind = (string) $argument->name?->toString();
+                $type = (string) $argument->name?->toString();
                 $value = SyntaxFile::literal($argument->value);
 
                 if ($value->isDefined() && is_array($value->get())) {
-                    $registered[$kind] = $value->get();
+                    $registered[$type] = $value->get();
                 } else {
-                    $this->unread[] = $kind;
+                    $this->unread[] = $type;
                 }
             }
         }
@@ -685,7 +702,11 @@ final class ReadingPass
             }
 
             foreach ($expression->getArgs() as $index => $argument) {
-                $which = $argument->name?->toString() === 'optional' || ($argument->name === null && $index === 1) ? 1 : 0;
+                $which = $argument->name?->toString() === 'optional'
+                    || ($argument->name === null && $index === 1)
+                    ? 1
+                    : 0;
+
                 $value = SyntaxFile::literal($argument->value);
 
                 if ($value->isDefined()) {
@@ -748,16 +769,7 @@ final class ReadingPass
         $section = self::sectionOf($expression);
         $position = self::positionOf($expression);
 
-        return $this->textOf($label->value)->flatMap(
-            static fn (string $text): Option => $path->map(
-                static fn (mixed $name): ExtensionMenuRowData => new ExtensionMenuRowData(
-                    (string) $name,
-                    $text,
-                    $section,
-                    $position,
-                ),
-            ),
-        );
+        return $this->textOf($label->value)->flatMap(self::menuRowOf(?, $section, $position, $path));
     }
 
     /**
@@ -878,7 +890,9 @@ final class ReadingPass
             foreach ($expression->items as $item) {
                 $isDeclaration = $item->value instanceof Expr\New_ || $item->value instanceof Expr\StaticCall;
                 $arguments = $isDeclaration ? $item->value->getArgs() : [];
-                $key = isset($arguments[0]) ? SyntaxFile::literal($arguments[0]->value) : new None();
+
+                $key = Option::given($arguments[0] ?? null)
+                    ->flatMap(static fn (Arg $argument): Option => SyntaxFile::literal($argument->value));
 
                 if ($key->isEmpty()) {
                     $this->unread[] = 'settings';
@@ -919,10 +933,10 @@ final class ReadingPass
      * @param  array<array-key, mixed>  $classes
      * @param  string  $attribute
      * @param  int  $place
-     * @param  string  $kind
+     * @param  string  $type
      * @return list<string>
      */
-    private function namedBy(array $classes, string $attribute, int $place, string $kind): array
+    private function namedBy(array $classes, string $attribute, int $place, string $type): array
     {
         $names = [];
 
@@ -930,7 +944,7 @@ final class ReadingPass
             $name = $this->attributeValueOf((string) $class, $attribute, $place);
 
             if ($name->isEmpty()) {
-                $this->unread[] = $kind;
+                $this->unread[] = $type;
             }
 
             foreach ($name as $found) {
@@ -989,14 +1003,7 @@ final class ReadingPass
     private function arrangesMenu(mixed $class): bool
     {
         return $this->declarationOf((string) $class)
-            ->filter(static fn (Class_ $declared): bool => array_any(
-                $declared->implements,
-                static fn (Name $name): bool => in_array(
-                    $name->toString(),
-                    [self::NAVIGATION_EXTENSION, self::NAVIGATION_ROW_ADDITION, self::PAGE_VISIBILITY],
-                    true,
-                ),
-            ))
+            ->filter(self::implementsMenuContract(...))
             ->isDefined();
     }
 
@@ -1171,5 +1178,72 @@ final class ReadingPass
         }
 
         return array_keys($classes);
+    }
+
+    /**
+     * False when the answer is known, nothing otherwise.
+     *
+     * @param  bool  $unknown
+     * @return Option<bool>
+     */
+    private function answerOf(bool $unknown): Option
+    {
+        if ($unknown) {
+            return new None();
+        }
+
+        return new Some(false);
+    }
+
+    /**
+     * The folders that are read, the package root when it has no domains.
+     *
+     * @param  list<ReadDomain>  $domains
+     * @return list<string>
+     */
+    private function foldersOf(array $domains): array
+    {
+        if ($domains === []) {
+            return [ReadDomain::PACKAGE_ROOT];
+        }
+
+        return array_map(static fn (ReadDomain $domain): string => $domain->folder, $domains);
+    }
+
+    /**
+     * Whether the declared class implements a contract that arranges the menu.
+     */
+    private static function implementsMenuContract(Class_ $declared): bool
+    {
+        return array_any($declared->implements, self::isMenuContract(...));
+    }
+
+    /**
+     * Whether the name is that of a contract that arranges the menu.
+     */
+    private static function isMenuContract(Name $name): bool
+    {
+        $contracts = [self::NAVIGATION_EXTENSION, self::NAVIGATION_ROW_ADDITION, self::PAGE_VISIBILITY];
+
+        return in_array($name->toString(), $contracts, true);
+    }
+
+    /**
+     * The row of the menu with the text, when its path is written out.
+     *
+     * @param  string  $text
+     * @param  NavigationSection  $section
+     * @param  int  $position
+     * @param  Option<mixed>  $path
+     * @return Option<ExtensionMenuRowData>
+     */
+    private static function menuRowOf(string $text, NavigationSection $section, int $position, Option $path = new None()): Option
+    {
+        return $path->map(static fn (mixed $name): ExtensionMenuRowData => new ExtensionMenuRowData(
+            (string) $name,
+            $text,
+            $section,
+            $position,
+        ));
     }
 }

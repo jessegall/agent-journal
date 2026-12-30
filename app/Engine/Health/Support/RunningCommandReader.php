@@ -25,7 +25,7 @@ final readonly class RunningCommandReader
     /**
      * The most characters of a command that are shown.
      */
-    private const int NAME_LENGTH = 60;
+    private const int NAME_CHARACTER_LIMIT = 60;
 
     public function __construct(private ActorNameReader $names) {}
 
@@ -90,6 +90,6 @@ final readonly class RunningCommandReader
      */
     private static function nameOf(Process $process): string
     {
-        return Str::limit($process->shownName(), self::NAME_LENGTH);
+        return Str::limit($process->shownName(), self::NAME_CHARACTER_LIMIT);
     }
 }

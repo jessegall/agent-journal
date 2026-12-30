@@ -16,7 +16,7 @@ final readonly class MachineStartCheck
     /**
      * Requires an uncontested lease and a free place on a machine of the user.
      */
-    public function check(MachineContract $machine, string $ownerId): void
+    public function assertMayStart(MachineContract $machine, string $ownerId): void
     {
         if ($machine->actorId !== $ownerId) {
             throw MachineStartRefused::unknown();

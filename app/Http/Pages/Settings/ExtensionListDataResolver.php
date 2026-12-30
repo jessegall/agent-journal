@@ -18,6 +18,7 @@ use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\DomainSwitchData;
 use App\Http\Data\ExtensionActionsData;
 use App\Http\Data\ExtensionListData;
 use App\Http\Data\ExtensionRowData;
@@ -220,7 +221,7 @@ final readonly class ExtensionListDataResolver implements PageResolver
         $isRemoving = $status->is(ExtensionStatus::Uninstalling);
 
         $line = $hasFailed ? __('core.pages.settings.extensions.status.couldnt_uninstall') : $line;
-        $switch = $isRemoving ? new None() : $this->switches->of($extension, $entry);
+        $switch = $this->switchUnlessRemoving($isRemoving, $extension, $entry);
 
         $name = $extension->title->getOrElse($extension->package);
         $isKept = $status->is(ExtensionStatus::KeptData);
@@ -230,22 +231,20 @@ final readonly class ExtensionListDataResolver implements PageResolver
             static fn (ExtensionVersion $found): bool => $found->id === $extension->installed_version_id,
         ));
 
-        $actions = $isKept
-            ? $this->actions->of($extension, $counts, false, $again)
-            : new ExtensionActionsData();
+        $actions = $this->actionsOf($isKept, $extension, $counts, $again);
 
         $hasMenu = ! $isKept && ! $isRemoving;
         $menu = Option::when($hasMenu, MenuReferenceData::to(ExtensionMenu::class, $extension->id));
 
-        return new ExtensionRowData(
-            $name,
-            $line,
-            $href,
-            $isOff,
-            $switch,
-            $actions,
-            $menu,
-        );
+        return ExtensionRowData::from([
+            'name' => $name,
+            'line' => $line,
+            'href' => $href,
+            'isOff' => $isOff,
+            'switch' => $switch,
+            'actions' => $actions,
+            'menu' => $menu,
+        ]);
     }
 
     /**
@@ -268,12 +267,47 @@ final readonly class ExtensionListDataResolver implements PageResolver
         );
 
         return array_values(array_map(
-            static fn (Domain $domain): ExtensionRowData => new ExtensionRowData(
-                $domain->title(),
-                __('core.pages.settings.extensions.comes_with_copy'),
-                DomainSettingsAddress::of($domain),
-            ),
+            static fn (Domain $domain): ExtensionRowData => ExtensionRowData::from([
+                'name' => $domain->title(),
+                'line' => __('core.pages.settings.extensions.comes_with_copy'),
+                'href' => DomainSettingsAddress::of($domain),
+            ]),
             $copied,
         ));
+    }
+
+    /**
+     * The switch of the extension, unless it is being removed.
+     *
+     * @param  bool  $isRemoving
+     * @param  Extension  $extension
+     * @param  Option<InstalledExtension>  $entry
+     * @return Option<DomainSwitchData>
+     */
+    private function switchUnlessRemoving(bool $isRemoving, Extension $extension, Option $entry = new None()): Option
+    {
+        if ($isRemoving) {
+            return new None();
+        }
+
+        return $this->switches->of($extension, $entry);
+    }
+
+    /**
+     * The actions of the row, none when it is not kept.
+     *
+     * @param  bool  $isKept
+     * @param  Extension  $extension
+     * @param  array<string, mixed>  $counts
+     * @param  Option<mixed>  $again
+     * @return ExtensionActionsData
+     */
+    private function actionsOf(bool $isKept, Extension $extension, array $counts, Option $again = new None()): ExtensionActionsData
+    {
+        if (! $isKept) {
+            return ExtensionActionsData::from();
+        }
+
+        return $this->actions->of($extension, $counts, false, $again);
     }
 }

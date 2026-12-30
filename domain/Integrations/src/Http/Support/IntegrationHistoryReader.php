@@ -45,7 +45,7 @@ final readonly class IntegrationHistoryReader
                 'number' => $version->number,
                 'title' => __('integrations.history.version', ['number' => $version->number]),
                 'change' => self::changeOf($version, $previous),
-                'credit' => self::creditOf($version, $names),
+                'credit' => $version->credit($names),
                 'at' => $version->created_at->toIso8601String(),
                 'undo' => $previous
                     ->filter(fn (): bool => $version->number === $service->version && $this->isOwner($service))
@@ -80,25 +80,6 @@ final readonly class IntegrationHistoryReader
             ->unique()
             ->values()
             ->all();
-    }
-
-    /**
-     * Who made the version: the agent that proposed it with who approved it, or its owner alone.
-     *
-     * @param  IntegrationVersion  $version
-     * @param  array<string, string>  $names
-     * @return string
-     */
-    private static function creditOf(IntegrationVersion $version, array $names): string
-    {
-        $approver = $names[$version->approver_actor_id];
-
-        return $version->proposer_actor_id
-            ->map(static fn (string $proposer): string => __('integrations.history.proposed', [
-                'agent' => $names[$proposer],
-                'name' => $approver,
-            ]))
-            ->getOrElse(__('integrations.history.by', ['name' => $approver]));
     }
 
     /**

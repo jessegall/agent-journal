@@ -31,6 +31,8 @@ final readonly class ApproverReader
     /**
      * The signed-in user who acts by their own action.
      *
+     * @return Actor
+     *
      * @throws PlanRefused when anyone or anything else acts
      */
     public function user(): Actor

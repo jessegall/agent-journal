@@ -83,6 +83,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver, Placed
 
         $calls = $this->visibleCallsOf($account);
         $shown = $calls->clone()->limit(self::SHOWN_CALLS)->get()->toBase();
+        $callCount = $calls->count();
 
         return new IntegrationOverviewData(
             state: $account->readiness()->label(),
@@ -97,7 +98,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver, Placed
             versions: $this->history->linesOf($service),
             versionCount: $service->countVersions(),
             calls: $this->calls->linesOf($shown),
-            callCount: $calls->count(),
+            callCount: $callCount,
             callsHref: route('integrations.calls', $account->id),
         );
     }

@@ -11,11 +11,13 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
+use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Resources\MemoryResource;
 
 /**
@@ -69,6 +71,28 @@ trait SeedsMemories
                 new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent)),
             ),
         );
+    }
+
+    /**
+     * Saves so many permanent memories of the signed-in actor through memories_create, each answered as the agent sees it.
+     */
+    private function savePermanentThroughTool(int $count): void
+    {
+        for ($number = 1; $number <= $count; $number++) {
+            JournalServer::tool(CreateMemoryTool::class, [
+                'text' => "Permanent memory {$number}.",
+                'weight' => 9,
+                'permanent' => true,
+            ])->assertHasNoErrors();
+        }
+    }
+
+    /**
+     * The line an agent is asked with once it keeps this many permanent memories.
+     */
+    private function reviewLine(int $count): string
+    {
+        return __('memory.prompts.review_permanent', ['count' => $count]);
     }
 
     /**

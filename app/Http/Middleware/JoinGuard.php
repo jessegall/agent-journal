@@ -22,7 +22,9 @@ final readonly class JoinGuard
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = User::query()->find((string) $request->route()?->originalParameter('user'));
+        $route = $request->route();
+        $userId = (string) $route?->originalParameter('user');
+        $user = User::query()->find($userId);
 
         if ($user?->hasJoined() === false) {
             return $next($request);

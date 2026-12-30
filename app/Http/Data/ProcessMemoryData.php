@@ -16,10 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProcessMemoryData extends JournalData
 {
-    /**
-     * @param  string  $words
-     * @param  string  $source
-     */
     public function __construct(public readonly string $words, public readonly string $source) {}
 
     /**

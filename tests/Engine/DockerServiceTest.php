@@ -74,8 +74,8 @@ final class DockerServiceTest extends EngineTestCase
     }
 
     #[TestWith(['fetch-missing.json', 404])]
-    #[TestWith(['build-failed-inside.jsonl', 200])]
     #[TestWith(['fetch-succeeded.jsonl', 200])]
+    #[TestWith(['build-failed-inside.jsonl', 200])]
     public function test_a_fetch_that_leaves_no_image_is_refused(string $recording, int $status): void
     {
         Http::fake([
@@ -137,7 +137,10 @@ final class DockerServiceTest extends EngineTestCase
 
     public function test_a_container_docker_does_not_make_or_start_in_time_is_asked_for_three_times(): void
     {
-        $asked = ['create' => 0, 'start' => 0];
+        $asked = [
+            'create' => 0,
+            'start' => 0,
+        ];
 
         Http::fake([
             'docker/containers/create*' => static function () use (&$asked): PromiseInterface {
@@ -162,7 +165,10 @@ final class DockerServiceTest extends EngineTestCase
 
         $client->startContainer('made');
 
-        $this->assertSame(['create' => 3, 'start' => 3], $asked);
+        $this->assertSame([
+            'create' => 3,
+            'start' => 3,
+        ], $asked);
     }
 
     /**
@@ -184,7 +190,12 @@ final class DockerServiceTest extends EngineTestCase
                 'StartedAt' => $never,
                 'FinishedAt' => $never,
             ],
-            'Config' => ['Image' => 'journal', 'Cmd' => null, 'WorkingDir' => '/', 'Labels' => $labels],
+            'Config' => [
+                'Image' => 'journal',
+                'Cmd' => null,
+                'WorkingDir' => '/',
+                'Labels' => $labels,
+            ],
             'Mounts' => [],
         ];
     }
@@ -272,6 +283,7 @@ final class DockerServiceTest extends EngineTestCase
         $storage = sys_get_temp_dir().'/docker-builds-'.Str::random(8);
 
         $this->app->useStoragePath($storage);
+
         $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($storage));
 
         $this->assertThrows($build, RuntimeException::class, $stopped->getMessage());
@@ -355,23 +367,27 @@ final class DockerServiceTest extends EngineTestCase
         $held = $this->inspectionNamed('sha256:built', ['journal-record-ok:1']);
 
         File::ensureDirectoryExists($folder);
+
         File::put($image->dockerfile(), "FROM alpine:3.21\n");
 
         $this->fakeBuildReplacing($held);
 
         $this->docker()->buildImage($image);
         $this->docker()->buildImage($image);
+
         $this->assertSame(1, $this->countBuilds());
 
         File::put("{$folder}/start.sh", "echo one\n");
 
         $this->docker()->buildImage($image);
         $this->docker()->buildImage($image);
+
         $this->assertSame(2, $this->countBuilds());
 
         $this->app->make(Repository::class)->forever('docker.image-build:journal-record-ok:1', 'sha256:another@older');
 
         $this->docker()->buildImage($image);
+
         $this->assertSame(3, $this->countBuilds());
 
         File::deleteDirectory($folder);
@@ -402,7 +418,10 @@ final class DockerServiceTest extends EngineTestCase
     {
         Http::fake(['docker/system/df*' => Http::response($this->recording('volume-sizes.json'))]);
 
-        $this->assertSame(['journal-one' => 1393551, 'journal-two' => 0], $this->docker()->volumeSizes());
+        $this->assertSame([
+            'journal-one' => 1393551,
+            'journal-two' => 0,
+        ], $this->docker()->volumeSizes());
 
         Http::assertSent(static fn (Request $request): bool => $request['type'] === 'volume');
     }

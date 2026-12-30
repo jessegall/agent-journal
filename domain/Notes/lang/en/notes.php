@@ -77,6 +77,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Notes',
+    'navigation.words' => 'facts',
 
     // ----------[ Overview ]----------
 

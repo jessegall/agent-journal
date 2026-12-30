@@ -19,6 +19,7 @@ use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\System\SystemDrawing;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Str;
@@ -35,6 +36,7 @@ final readonly class ShowStillScreenController
         private ArtifactDisk $disk,
         private CommandBus $commands,
         private UrlGenerator $urls,
+        private SystemDrawing $drawing,
     ) {}
 
     /**
@@ -55,7 +57,7 @@ final readonly class ShowStillScreenController
                 return new ScreenRedirect($this->urls->route('artifacts.show', $artifactId));
             }
 
-            return $this->contentOf($screen);
+            return $this->contentOf($screen, $request);
         }
 
         return ScreenLine::Refused->answer();
@@ -85,18 +87,13 @@ final readonly class ShowStillScreenController
     {
         $gate = $this->gate->forUser($viewer);
 
-        return ArtifactScreen::findById($id)->flatMap(
-            static fn (ArtifactScreen $screen): Option => ArtifactVersion::queryUnder(Artifact::query())
-                ->whereKey($screen->version_id)->option()
-                ->filter(static fn (ArtifactVersion $version): bool => $gate->allows('view', $version->root))
-                ->map(static fn (ArtifactVersion $version): array => [$screen, $version->artifact_id]),
-        );
+        return ArtifactScreen::findById($id)->flatMap(self::withReadArtifact(?, $gate));
     }
 
     /**
      * The finished file of the screen, only when the writer of now made it; else why it is not there.
      */
-    private function contentOf(ArtifactScreen $screen): ScreenAnswer
+    private function contentOf(ArtifactScreen $screen, ShowStillScreenRequest $request): ScreenAnswer
     {
         $rules = $this->rules->number();
 
@@ -111,9 +108,56 @@ final readonly class ShowStillScreenController
         }
 
         foreach ($screen->file_digest as $digest) {
-            return new ScreenAnswer($this->disk->read($digest));
+            return new ScreenAnswer($this->shownOf($this->disk->read($digest), $request));
         }
 
         return ScreenLine::NotShown->answer();
+    }
+
+    /**
+     * The finished file, cut to the part of the preview the frame asks for.
+     */
+    private function shownOf(string $html, ShowStillScreenRequest $request): string
+    {
+        foreach ($request->part() as $part) {
+            return $this->drawing->cut($html, $part, $request->theme());
+        }
+
+        return $html;
+    }
+
+    /**
+     * The screen with the id of its artifact, when the viewer may see the version it belongs to.
+     *
+     * @param  ArtifactScreen  $screen
+     * @param  Gate  $gate
+     * @return Option<array{ArtifactScreen, string}>
+     */
+    private static function withReadArtifact(ArtifactScreen $screen, Gate $gate): Option
+    {
+        return ArtifactVersion::queryUnder(Artifact::query())
+            ->whereKey($screen->version_id)->option()
+            ->filter(self::isViewable(?, $gate))
+            ->map(self::screenOf($screen, ?));
+    }
+
+    /**
+     * Whether the viewer may see the artifact of the version.
+     */
+    private static function isViewable(ArtifactVersion $version, Gate $gate): bool
+    {
+        return $gate->allows('view', $version->root);
+    }
+
+    /**
+     * The screen with the id of the artifact of the version.
+     *
+     * @param  ArtifactScreen  $screen
+     * @param  ArtifactVersion  $version
+     * @return array{ArtifactScreen, string}
+     */
+    private static function screenOf(ArtifactScreen $screen, ArtifactVersion $version): array
+    {
+        return [$screen, $version->artifact_id];
     }
 }

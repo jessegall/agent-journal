@@ -184,6 +184,7 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
             ->where('startSection.option.value', 'local-start'));
 
         $this->openHomeNetworkAt('https://journal.local');
+
         $this->app->make(UrlGenerator::class)->useOrigin('https://journal.local');
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page

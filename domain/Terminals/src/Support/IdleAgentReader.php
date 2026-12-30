@@ -8,8 +8,8 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads which agents rest: their turn ended a while ago, and nothing of them or of their child agents runs or waits in
@@ -52,15 +52,19 @@ final readonly class IdleAgentReader
      */
     public function isIdle(TerminalChat $chat, int $minutes): bool
     {
-        if ($this->isAtWork($chat) || $chat->driverRun->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
-            return false;
-        }
-
-        if ($this->processes->runningInBackgroundOf($chat->agent_actor_id) !== []) {
+        if ($this->isActive($chat, $minutes) || $this->processes->runningInBackgroundOf($chat->agent_actor_id) !== []) {
             return false;
         }
 
         return $this->connectedChildrenOf($chat)->every($this->isIdle(?, $minutes));
+    }
+
+    /**
+     * Whether the agent of the chat works or did so in the last minutes.
+     */
+    private function isActive(TerminalChat $chat, int $minutes): bool
+    {
+        return $this->isAtWork($chat) || $chat->driverRun->lastActiveAt()->isAfter(now()->subMinutes($minutes));
     }
 
     /**
@@ -70,7 +74,7 @@ final readonly class IdleAgentReader
      */
     public function isBetweenTurns(TerminalChat $chat): bool
     {
-        return ! $this->isInTurn($chat) && ! $chat->driverRun->turn()->hasTaskLostWithDriver();
+        return ! $this->isInTurn($chat) && ! $chat->driverRun->hasTaskLostWithDriver();
     }
 
     /**
@@ -88,7 +92,7 @@ final readonly class IdleAgentReader
      */
     private function isAtWork(TerminalChat $chat): bool
     {
-        return $this->isInTurn($chat) || $chat->driverRun->turn()->hasTaskAtWork();
+        return $this->isInTurn($chat) || $chat->driverRun->hasTaskAtWork();
     }
 
     /**

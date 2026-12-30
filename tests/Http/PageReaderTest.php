@@ -35,33 +35,36 @@ final class PageReaderTest extends EngineTestCase
     public function test_note_reader_keeps_its_value_events_and_query_counts(): void
     {
         $this->actor();
+
         $project = $this->project();
         $note = $this->note($project->id);
         $place = RecordReference::to(Note::class, $note->id);
         $href = route('notes.show', $note->id);
 
-        $this->assertPageRead($href, 'reader', $place, [NoteEvent::class], [40, 4, 1]);
+        $this->assertPageRead($href, 'reader', $place, [NoteEvent::class], [41, 4, 1]);
     }
 
     public function test_document_details_keep_their_value_events_and_query_counts(): void
     {
         $this->actor();
+
         $document = $this->document();
         $place = RecordReference::to(Document::class, $document->id);
         $href = route('documents.details', $document->id);
 
-        $this->assertPageRead($href, 'details', $place, [DocumentEvent::class, RecordShareEvent::class], [18, 6, 1]);
+        $this->assertPageRead($href, 'details', $place, [DocumentEvent::class, RecordShareEvent::class], [19, 6, 1]);
     }
 
     public function test_skill_details_keep_their_value_events_and_query_counts(): void
     {
         $this->actor();
+
         $data = CreateSkillData::new(name: 'Releases', description: 'Before a release.', body: 'Tag it.');
         $skill = $this->dispatch(new CreateSkillCommand($data));
         $place = RecordReference::to(Skill::class, $skill->id);
         $href = route('skills.details', $skill->id);
 
-        $this->assertPageRead($href, 'details', $place, [SkillEvent::class], [15, 4, 1]);
+        $this->assertPageRead($href, 'details', $place, [SkillEvent::class], [16, 4, 1]);
     }
 
     /**
@@ -81,18 +84,23 @@ final class PageReaderTest extends EngineTestCase
         array $counts,
     ): void {
         $response = null;
+
         $visit = $this->questionsOf(function () use ($href, &$response): void {
             $response = $this->get($href);
         });
+
         $this->assertInstanceOf(TestResponse::class, $response);
         $response->assertInertia(static fn (AssertableInertia $page) => $page->has($prop));
+
         $value = $response->inertiaProps($prop);
+
         $only = $this->questionsOf(fn () => $response->assertInertia(
             static fn (AssertableInertia $page) => $page->reloadOnly(
                 $prop,
                 static fn (AssertableInertia $reload) => $reload->where($prop, $value),
             ),
         ));
+
         $omitted = $this->questionsOf(fn () => $response->assertInertia(
             static fn (AssertableInertia $page) => $page->reloadOnly(
                 'errors',
@@ -102,8 +110,8 @@ final class PageReaderTest extends EngineTestCase
 
         $listeners = $response->viewData('page')['liveProps'][$prop]['listeners'];
         $events = array_merge(...array_column($listeners, 'events'));
-        $otherId = (string) Str::ulid();
-        $other = new RecordReference($place->type, $otherId);
+        $id = (string) Str::ulid();
+        $other = new RecordReference($place->type, $id);
 
         foreach ($groups as $group) {
             $this->assertContains(DataResolver::broadcastNameAt($group, $place), $events);

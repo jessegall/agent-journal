@@ -42,7 +42,7 @@ final class KnownProjectFoldersTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->fillProjects(QueryLimit::MOST_RECORDS);
+        $this->fillProjects(QueryLimit::RECORD_LIMIT);
 
         $folders = $this->app->make(KnownProjectFolders::class)->folders();
 

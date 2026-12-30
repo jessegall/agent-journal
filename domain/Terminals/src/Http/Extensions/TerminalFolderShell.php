@@ -8,6 +8,7 @@ use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Contracts\TerminalProcessReports;
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
@@ -41,23 +42,16 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
     {
         $chats = TerminalChat::query()->forProject($projectId)->withTerminalWindow()->connected()->signedAfter(now());
 
-        foreach ($chats->latest('connected_until')->limit(1)->get() as $chat) {
-            $start = TerminalProcessStartData::from([
-                'process' => $script->processId,
-                'command' => $script->text,
-                'key' => $script->key,
-            ]);
+        return $this->runIn($chats, $script);
+    }
 
-            $withoutKey = str_replace($script->key, '***', $script->text);
-
-            $this->segments->registerProcess($chat->agent_actor_id, $start->process, $withoutKey, $start->key);
-
-            $this->processes->addStart($chat->driver_run_id, $start);
-
-            return true;
-        }
-
-        return false;
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function runFor(string $actorId, LinkedFolderScript $script): bool
+    {
+        return $this->runIn(TerminalChat::query()->forAgent($actorId)->connected()->signedAfter(now()), $script);
     }
 
     /**
@@ -79,6 +73,15 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
      * {@inheritDoc}
      */
     #[Override]
+    public function printedBy(string $processId): Option
+    {
+        return $this->reports->outputOf($processId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stop(string $processId): void
     {
         if ($this->hasEnded($processId)) {
@@ -88,6 +91,34 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
         foreach ($this->runIdOf($processId) as $runId) {
             $this->processes->addStop($runId, $processId);
         }
+    }
+
+    /**
+     * Has the terminal of the chat that connected last run the script; whether there is one.
+     *
+     * @param  ModelQuery<TerminalChat>  $chats
+     * @param  LinkedFolderScript  $script
+     * @return bool
+     */
+    private function runIn(ModelQuery $chats, LinkedFolderScript $script): bool
+    {
+        foreach ($chats->latest('connected_until')->limit(1)->get() as $chat) {
+            $start = TerminalProcessStartData::from([
+                'process' => $script->processId,
+                'command' => $script->text,
+                'key' => $script->key,
+            ]);
+
+            $withoutKey = str_replace($script->key, '***', $script->text);
+
+            $this->segments->registerProcess($chat->agent_actor_id, $start->process, $withoutKey, $start->key);
+
+            $this->processes->addStart($chat->driver_run_id, $start);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**

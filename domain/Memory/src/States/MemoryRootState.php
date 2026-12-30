@@ -28,6 +28,8 @@ final class MemoryRootState extends ActorState
 
     public const string TOKENS_BETWEEN_MARKS = 'memory.mark_gap_tokens';
 
+    public const string PERMANENT_REVIEW_FROM = 'memory.permanent_review_from';
+
     /**
      * The topic of the reminders an agent gets when it wants to stop.
      */

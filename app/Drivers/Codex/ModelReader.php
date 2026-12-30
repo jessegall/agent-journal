@@ -63,7 +63,9 @@ final class ModelReader
     private function findListed(string $name): Option
     {
         return ListedModel::named($name)
-            ->flatMap(fn (ListedModel $model): Option => Option::fromArraysValue($this->newestByFamily(), $model->family));
+            ->flatMap(
+                fn (ListedModel $model): Option => Option::fromArraysValue($this->newestByFamily(), $model->family),
+            );
     }
 
     /**

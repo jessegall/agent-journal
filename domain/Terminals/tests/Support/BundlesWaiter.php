@@ -24,6 +24,7 @@ trait BundlesWaiter
         'lib/project-instructions.sh',
         'lib/project-skills.sh',
         'lib/project-tools-commands.sh',
+        'lib/session-folder.sh',
     ];
 
     /**
@@ -34,6 +35,7 @@ trait BundlesWaiter
         $bundle = "{$folder}/bundle";
 
         File::ensureDirectoryExists("{$bundle}/lib/wake");
+
         $this->bundleTerminalPrograms($bundle);
 
         File::copy(base_path('domain/Terminals/resources/terminal/wait-for-work.sh'), "{$bundle}/wait-for-work.sh");
@@ -51,6 +53,7 @@ trait BundlesWaiter
         File::copy(base_path('resources/terminal/lib/signed-request.sh'), "{$bundle}/lib/signed-request.sh");
         File::copy(base_path('resources/terminal/lib/left-ends.sh'), "{$bundle}/lib/left-ends.sh");
         File::copy(base_path('resources/terminal/end-commands.sh'), "{$bundle}/end-commands.sh");
+
         File::copy(
             base_path('domain/Terminals/resources/terminal/lib/processor-times.sh'),
             "{$bundle}/lib/processor-times.sh",
@@ -102,6 +105,7 @@ trait BundlesWaiter
 
             if ($isStartFile && ! File::exists("{$bundle}/{$path}")) {
                 File::ensureDirectoryExists(dirname("{$bundle}/{$path}"));
+
                 File::put("{$bundle}/{$path}", $contents);
             }
         }

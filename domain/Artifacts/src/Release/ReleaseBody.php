@@ -56,24 +56,42 @@ final readonly class ReleaseBody
      */
     public function trim(StillElement $element): void
     {
-        if (isset($element->attributes['id']) && ! $this->named->isId($element->attributes['id'])) {
-            unset($element->attributes['id']);
+        foreach ($element->attribute('id') as $id) {
+            $this->trimId($element, $id);
         }
 
-        if (isset($element->attributes['class'])) {
-            $kept = array_filter($this->listOf($element->attributes['class']), $this->named->isClass(...));
-
-            if ($kept === []) {
-                unset($element->attributes['class']);
-            } else {
-                $element->attributes['class'] = implode(' ', $kept);
-            }
+        foreach ($element->attribute('class') as $classes) {
+            $this->trimClasses($element, $classes);
         }
 
         foreach ($element->children as $child) {
             if ($child instanceof StillElement) {
                 $this->trim($child);
             }
+        }
+    }
+
+    /**
+     * Takes out the element's id when nothing names it.
+     */
+    private function trimId(StillElement $element, string $id): void
+    {
+        if (! $this->named->isId($id)) {
+            $element->remove('id');
+        }
+    }
+
+    /**
+     * Leaves the element only the classes something names.
+     */
+    private function trimClasses(StillElement $element, string $classes): void
+    {
+        $kept = array_filter($this->listOf($classes), $this->named->isClass(...));
+
+        if ($kept === []) {
+            $element->remove('class');
+        } else {
+            $element->set('class', implode(' ', $kept));
         }
     }
 
@@ -88,7 +106,7 @@ final readonly class ReleaseBody
 
         $copy = new StillElement('div');
 
-        $copy->attributes['class'] = ReleaseCss::PLAIN_BLOCKS[$element->name];
+        $copy->set('class', ReleaseCss::PLAIN_BLOCKS[$element->name]);
 
         return $copy;
     }
@@ -119,8 +137,9 @@ final readonly class ReleaseBody
         }
 
         if ($name === 'class') {
-            $classes = isset($copy->attributes[$name]) ? "{$copy->attributes[$name]} {$value}" : $value;
-            $copy->attributes[$name] = trim($classes);
+            $classes = [...(array) ($copy->attributes[$name] ?? []), $value];
+
+            $copy->attributes[$name] = trim(implode(' ', $classes));
 
             return;
         }
@@ -141,8 +160,8 @@ final readonly class ReleaseBody
      */
     private function isHidden(StillElement $element): bool
     {
-        return isset($element->attributes['hidden'])
-            || (isset($element->attributes['style']) && $this->css->hidesItself($element->attributes['style']));
+        return $element->has('hidden')
+            || ($element->has('style') && $this->css->hidesItself($element->attribute('style')->get()));
     }
 
     /**

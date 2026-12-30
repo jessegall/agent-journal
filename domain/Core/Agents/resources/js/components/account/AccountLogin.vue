@@ -6,6 +6,7 @@ import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/ag
 import { translate } from "@shared/translate";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import AccountLoginSteps from "./AccountLoginSteps.vue";
+import { loginWaitText } from "./loginWaitText";
 
 /**
  * A sign-in at the provider: starting, failed, or waiting with its link and the code to give or to enter.
@@ -34,12 +35,14 @@ const stage = computed(() => {
 
     return isCodeSent.value && props.login.status === "waiting" ? "connecting" : "signingIn";
 });
+
+const startingText = computed(() => loginWaitText(props.login, props.dialog, props.dialog.startingText));
 </script>
 
 <template>
     <SwitchCase :value="stage">
         <template #starting>
-            <WaitingState :text="dialog.startingText" />
+            <WaitingState :text="startingText" />
         </template>
         <template #connecting>
             <WaitingState :text="dialog.connectingText" data-connecting />

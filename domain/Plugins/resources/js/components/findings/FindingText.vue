@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useColoredCode } from "../../composables/coloredCode";
+import CodeLines from "@components/code/CodeLines.vue";
 
 /**
  * A few lines of code in the colours of their file.
@@ -7,21 +7,12 @@ import { useColoredCode } from "../../composables/coloredCode";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     code: string;
     fileName: string;
 }>();
-
-// ----------[ Composables ]----------
-
-const lines = useColoredCode(
-    () => props.code,
-    () => props.fileName,
-);
 </script>
 
 <template>
-    <pre
-        class="m-0 overflow-x-auto font-mono text-small leading-5 text-text"
-    ><code><template v-for="(pieces, index) in lines" :key="index"><span class="block min-h-5"><template v-for="(piece, position) in pieces" :key="position"><span :class="piece.classes">{{ piece.text }}</span></template></span></template></code></pre>
+    <CodeLines class="rounded-control px-2 py-1.5 text-small leading-5" :code="code" :file-name="fileName" />
 </template>

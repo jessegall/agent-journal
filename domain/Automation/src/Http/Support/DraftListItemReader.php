@@ -76,7 +76,7 @@ final readonly class DraftListItemReader
         return AutomationDraft::query()
             ->inAnyOf($visible)
             ->lastChangedFirst()
-            ->limit(QueryLimit::MOST_RECORDS)
+            ->limit(QueryLimit::RECORD_LIMIT)
             ->get();
     }
 
@@ -111,15 +111,15 @@ final readonly class DraftListItemReader
             $what = $this->actionLabelOf($definition);
         }
 
-        $item = new AutomationListItemData(
-            $draft->id,
-            $name,
-            $when,
-            $what,
-            $this->iconOf($definition),
-            route('automation_drafts.show', $draft->id),
-            self::SECTION,
-        );
+        $item = AutomationListItemData::from([
+            'key' => $draft->id,
+            'label' => $name,
+            'when' => $when,
+            'what' => $what,
+            'icon' => $this->iconOf($definition),
+            'href' => route('automation_drafts.show', $draft->id),
+            'section' => self::SECTION,
+        ]);
 
         if ($left === 0) {
             return $item;

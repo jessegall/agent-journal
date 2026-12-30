@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
@@ -25,8 +26,8 @@ use Override;
  */
 #[Name('uploads_read')]
 #[Policy(Inbox::class, Authorize::Read)]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[UseWords('inboxes.mcp.tools.read_upload.done')]
+#[SafeWithOutsiders(chatField: new Some('inbox'))]
 #[Description('inboxes.mcp.tools.read_upload.description')]
 final class ReadUploadTool extends JournalTool
 {

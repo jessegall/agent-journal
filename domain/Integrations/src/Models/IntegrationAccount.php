@@ -76,6 +76,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Support\ConnectedGitServer;
 use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\ShippedService;
@@ -203,6 +204,11 @@ final class IntegrationAccount extends RootModel implements
      * What the key of a described service starts with; the id of its account follows.
      */
     private const string DESCRIBED = 'i:';
+
+    /**
+     * The word in the address of a Sentry, which is drawn with its own mark.
+     */
+    private const string SENTRY_WORD = 'sentry';
 
     /**
      * The values a new row starts with.
@@ -525,6 +531,14 @@ final class IntegrationAccount extends RootModel implements
         $this->icon_sought_at->clear();
 
         $this->save();
+    }
+
+    /**
+     * Has the icon of every account's service looked up again.
+     */
+    public static function seekEveryIconAgain(): void
+    {
+        self::query()->whereNotNull('icon_sought_at')->toBase()->update(['icon_sought_at' => null]);
     }
 
     /**
@@ -1085,7 +1099,7 @@ final class IntegrationAccount extends RootModel implements
      */
     public function actionAddress(): string
     {
-        return $this->findDescribedService()
+        return Option::fromValue($this->describedService)
             ->map(static fn (DescribedService $service): string => $service->address())
             ->orElse($this->approvedService()->map(
                 static fn (IntegrationManifestData $service): string => "https://{$service->host}",
@@ -1165,7 +1179,15 @@ final class IntegrationAccount extends RootModel implements
     public function icon(): Icon
     {
         if ($this->server->isDefined()) {
+            if ($this->provider === GitlabVersionControl::KEY) {
+                return Icon::Gitlab;
+            }
+
             return Icon::Branch;
+        }
+
+        if ($this->isAtAddressWith(self::SENTRY_WORD)) {
+            return Icon::Sentry;
         }
 
         return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
@@ -1173,14 +1195,14 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The address of the icon of its service, which the journal keeps itself; none for a service the
-     * journal has a mark for, or whose site shows none.
+     * The address of the icon of its service, which the journal keeps itself; none for a service that is drawn with
+     * the mark of its provider, or whose site shows none.
      *
      * @return Option<string>
      */
     public function image(): Option
     {
-        if ($this->icon()->isNot(Icon::Connections)) {
+        if (! $this->icon()->isOneOf(Icon::Connections, Icon::Branch)) {
             return new None();
         }
 
@@ -1194,6 +1216,10 @@ final class IntegrationAccount extends RootModel implements
      */
     public function actionHost(): Option
     {
+        if ($this->server->isDefined()) {
+            return Option::fromOption($this->server);
+        }
+
         return $this->findDescribedService()
             ->map(static fn (DescribedService $service): Uri => Uri::of($service->address()))
             ->flatMap(static fn (Uri $address): Option => Option::fromValue($address->host()));
@@ -1683,11 +1709,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Reads each account with the service its owner described with it, when it is of one.
-     *
-     * @param  Builder<self>  $query
-     */
-    /**
      * The accounts that sign in with the reference while no caller renews it.
      *
      * @param  Builder<IntegrationAccount>  $query
@@ -1781,16 +1802,15 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts of described services whose icon was not looked up in the last month.
+     * Limits the query to the accounts of described services and Git servers whose icon was not looked up in the last
+     * month, or was not found more than a day ago.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function awaitingIcon(Builder $query): void
     {
-        $query->whereHas('describedService')->where(static fn (Builder $either) => $either
-            ->whereNull('icon_sought_at')
-            ->orWhere('icon_sought_at', '<', now()->subMonth()));
+        $query->where(self::describedOrServer(...))->where(self::iconDue(...));
     }
 
     /**
@@ -1884,5 +1904,47 @@ final class IntegrationAccount extends RootModel implements
         $query->where('status', IntegrationAccountStatus::Waiting->value)
             ->where('code_digest', self::digestOf($code))
             ->where('code_expires_at', '>', now());
+    }
+
+    /**
+     * Narrows the accounts to those of described services and of Git servers.
+     *
+     * @param  Builder<self>  $either
+     */
+    private static function describedOrServer(Builder $either): void
+    {
+        $either->whereHas('describedService')->orWhere(self::ownServer(...));
+    }
+
+    /**
+     * Narrows the accounts to those of a server that is not GitLab itself.
+     *
+     * @param  Builder<self>  $server
+     */
+    private static function ownServer(Builder $server): void
+    {
+        $server->whereNotNull('server')->where('provider', '!=', GitlabVersionControl::KEY);
+    }
+
+    /**
+     * Narrows the accounts to those whose icon is to be looked up.
+     *
+     * @param  Builder<self>  $either
+     */
+    private static function iconDue(Builder $either): void
+    {
+        $either->whereNull('icon_sought_at')
+            ->orWhere('icon_sought_at', '<', now()->subMonth())
+            ->orWhere(self::iconMissed(...));
+    }
+
+    /**
+     * Narrows the accounts to those whose icon was not found more than a day ago.
+     *
+     * @param  Builder<self>  $missed
+     */
+    private static function iconMissed(Builder $missed): void
+    {
+        $missed->whereNull('service_icon_id')->where('icon_sought_at', '<', now()->subDay());
     }
 }

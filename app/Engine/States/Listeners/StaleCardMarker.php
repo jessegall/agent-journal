@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\SelectiveListener;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\RenewToolCard\RenewToolCardCommand;
@@ -40,7 +41,7 @@ final readonly class StaleCardMarker implements SelectiveListener
             return;
         }
 
-        $actorId = $event instanceof OneActorChange ? new Some($event->actorId) : new None();
+        $actorId = $this->actorId($event);
 
         $marked = $this->commands->dispatch(new MarkToolCardsStaleCommand($actorId));
 
@@ -62,5 +63,20 @@ final readonly class StaleCardMarker implements SelectiveListener
     public function actsOn(string $event): bool
     {
         return $this->types->makesCardsStale($event);
+    }
+
+    /**
+     * The one actor the change is about, when it is about one.
+     *
+     * @param  BusMessage  $event
+     * @return Option<string>
+     */
+    private function actorId(BusMessage $event): Option
+    {
+        if (! $event instanceof OneActorChange) {
+            return new None();
+        }
+
+        return new Some($event->actorId);
     }
 }

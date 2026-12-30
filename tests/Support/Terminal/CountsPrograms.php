@@ -17,8 +17,26 @@ trait CountsPrograms
      * The programs that are counted.
      */
     private const array COUNTED = [
-        'cat', 'cut', 'date', 'getconf', 'grep', 'head', 'id', 'jq', 'mkdir', 'mv', 'paste', 'ps', 'rm', 'sed', 'sleep',
-        'sort', 'stat', 'tail', 'tr', 'wc',
+        'cat',
+        'cut',
+        'date',
+        'getconf',
+        'grep',
+        'head',
+        'id',
+        'jq',
+        'mkdir',
+        'mv',
+        'paste',
+        'ps',
+        'rm',
+        'sed',
+        'sleep',
+        'sort',
+        'stat',
+        'tail',
+        'tr',
+        'wc',
     ];
 
     /**
@@ -32,6 +50,7 @@ trait CountsPrograms
     private function countingPathIn(string $folder, array $moments = []): string
     {
         $finder = new ExecutableFinder();
+
         $appear = collect($moments)
             ->map(static fn (int $second, string $file): string => sprintf(
                 '[ "$now" -lt %d ] || : > \'%s/%s\'',
@@ -42,6 +61,7 @@ trait CountsPrograms
             ->implode("\n");
 
         File::ensureDirectoryExists("{$folder}/counting");
+
         File::put("{$folder}/clock", "0\n");
         File::put("{$folder}/started", '');
 
@@ -65,6 +85,7 @@ trait CountsPrograms
             $note = "read -r now < '{$folder}/clock'\necho \"{$name} \$now \${1:-}\" >> '{$folder}/started'";
 
             File::put("{$folder}/counting/{$name}", "#!/bin/sh\n{$note}\n{$wait}\n");
+
             File::chmod("{$folder}/counting/{$name}", 0755);
         }
 
@@ -74,6 +95,7 @@ trait CountsPrograms
     /**
      * Every program started, with the second of the clock and its first word.
      *
+     * @param  string  $folder
      * @return Collection<int, array{name: string, second: int, word: string}>
      */
     private function startedIn(string $folder): Collection
@@ -83,7 +105,11 @@ trait CountsPrograms
             ->map(static function (string $line): array {
                 [$name, $second, $word] = explode(' ', $line, 3) + ['', '0', ''];
 
-                return ['name' => $name, 'second' => (int) $second, 'word' => $word];
+                return [
+                    'name' => $name,
+                    'second' => (int) $second,
+                    'word' => $word,
+                ];
             })
             ->values();
     }

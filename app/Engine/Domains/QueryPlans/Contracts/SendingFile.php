@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\QueryPlans\Contracts;
 
-use App\Engine\Domains\QueryPlans\SendingFileReader;
+use App\Engine\Domains\QueryPlans;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
 
 /**
  * Names the file of the journal's own code that sent the query that runs now.
  */
-#[Bind(SendingFileReader::class)]
+#[Bind(QueryPlans\SendingFile::class)]
 interface SendingFile
 {
     /**

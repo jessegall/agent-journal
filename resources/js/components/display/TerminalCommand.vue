@@ -21,18 +21,17 @@ defineProps<{
 <template>
     <TerminalWindow :title="translate('core.frontend.display.terminal_command.title')" data-terminal-command>
         <template #actions>
-            <CopyButton v-if="command" :text="command" data-command-copy />
+            <template v-if="command"><CopyButton :text="command" data-command-copy /></template>
         </template>
         <TerminalScreen :content="command">
-            <p v-if="pending" class="flex items-center gap-2 px-3 py-2" data-command-pending>
-                <Spinner />
-            </p>
-            <code
-                v-else-if="command"
-                class="block px-3 py-2 break-all whitespace-pre-wrap"
-                data-command-text
-                v-text="command"
-            />
+            <template v-if="pending">
+                <p class="flex items-center gap-2 px-3 py-2" data-command-pending>
+                    <Spinner />
+                </p>
+            </template>
+            <template v-else-if="command">
+                <code class="block px-3 py-2 break-all whitespace-pre-wrap" data-command-text v-text="command" />
+            </template>
         </TerminalScreen>
     </TerminalWindow>
 </template>

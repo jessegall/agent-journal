@@ -21,13 +21,14 @@ final readonly class ChooseTaskStartHandler extends CommandHandler
     {
         $handOuts = [];
 
-        foreach (array_chunk($command->taskIds, QueryLimit::MOST_RECORDS) as $taskIds) {
+        foreach (array_chunk($command->taskIds, QueryLimit::RECORD_LIMIT) as $taskIds) {
             $tasks = Task::query()->findMany($taskIds);
 
             Task::chooseStartOf($tasks, $command->start);
 
             foreach ($tasks as $task) {
                 $handOut = HandOutTasks::of($task);
+
                 $handOuts[$handOut->key()] = $handOut;
             }
         }

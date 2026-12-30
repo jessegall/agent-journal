@@ -4,7 +4,9 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
 import type { AgentSwitchesData } from "@generated/types/agents";
-import type { AgentMenuHeadingData, ChatAgentData, ChatAgentUsageData } from "@generated/types/chat";
+import type { AgentMenuHeadingData, ChatAgentData } from "@generated/types/chat";
+import { computed } from "vue";
+import { useAgentUsage } from "../../composables/agentUsage";
 import AgentSwitches from "../menu/AgentSwitches.vue";
 import ChatAgentHeading from "./ChatAgentHeading.vue";
 import ChatAgentUsage from "./ChatAgentUsage.vue";
@@ -19,9 +21,16 @@ import ChatAgentUsage from "./ChatAgentUsage.vue";
 defineProps<{
     agent: ChatAgentData;
     headings: AgentMenuHeadingData[];
-    usage: ChatAgentUsageData | null;
     switches: AgentSwitchesData | null;
 }>();
+
+// ----------[ Composables ]----------
+
+const givenUsage = useAgentUsage();
+
+// ----------[ Computed ]----------
+
+const usage = computed(givenUsage);
 </script>
 
 <template>

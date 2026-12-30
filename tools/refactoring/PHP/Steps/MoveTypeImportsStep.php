@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Steps;
 
+use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionRoot;
 use Illuminate\Support\Str;
 use Override;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -25,8 +27,9 @@ final readonly class MoveTypeImportsStep implements RefactorStep
 
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
+     * @param  array<string, string>  $namespaces
      */
-    public function __construct(private array $moves) {}
+    public function __construct(private array $moves, private array $namespaces = []) {}
 
     /**
      * {@inheritDoc}
@@ -60,8 +63,8 @@ final readonly class MoveTypeImportsStep implements RefactorStep
         $targets = [];
 
         foreach ($this->moves as $old => $new) {
-            $from = self::moduleOf($old);
-            $to = self::moduleOf($new);
+            $from = $this->moduleOf($old, array_keys($this->namespaces));
+            $to = $this->moduleOf($new, array_values($this->namespaces));
 
             if ($from === $to) {
                 continue;
@@ -88,16 +91,27 @@ final readonly class MoveTypeImportsStep implements RefactorStep
     /**
      * The generated module of the class: core for the app's, the domain's name for a domain's, and both names for a
      * domain of an extension of several.
+     *
+     * @param  string  $class
+     * @param  list<string>  $namespaces
+     * @return string
      */
-    private static function moduleOf(string $class): string
+    private function moduleOf(string $class, array $namespaces): string
     {
         [$first, $second, $third] = [...explode('\\', $class), '', ''];
 
-        return strtolower(match ($first) {
-            'App' => 'core',
-            'Domain', 'Extension' => $second === 'Core' ? $third : $second,
-            default => $first.$second,
-        });
+        if ($first === 'App') {
+            return 'core';
+        }
+
+        if ($first === 'Domain' || $first === 'Extension') {
+            return strtolower($second === 'Core' ? $third : $second);
+        }
+
+        $namespace = array_find($namespaces, static fn (string $prefix): bool => str_starts_with($class, $prefix));
+        $root = ExtensionRoot::of($namespace ?? $first);
+
+        return strtolower(DomainFolder::nameIn($root, $class));
     }
 
     /**

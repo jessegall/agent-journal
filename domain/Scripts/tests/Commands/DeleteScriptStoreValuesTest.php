@@ -100,7 +100,11 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
         $this->dispatch(new DeleteScriptStoreValuesCommand($scriptId));
 
         $this->assertDatabaseCount('script_store_values', 1);
-        $this->assertDatabaseHas('script_store_values', ['script_id' => $scriptId, 'actor_id' => $other->actorId()]);
+
+        $this->assertDatabaseHas('script_store_values', [
+            'script_id' => $scriptId,
+            'actor_id' => $other->actorId(),
+        ]);
     }
 
     /**

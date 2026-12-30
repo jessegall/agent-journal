@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\Option;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\TriggerType;
@@ -29,7 +30,10 @@ final readonly class DraftDefinition
     /**
      * @param  array<string, mixed>  $fields
      */
-    public function __construct(public array $fields = []) {}
+    public function __construct(
+        #[RawData('a draft as it was filled in, not yet checked')]
+        public array $fields = [],
+    ) {}
 
     /**
      * The definition with only the given fields changed. One given as null is no longer known, and a list takes the

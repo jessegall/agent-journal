@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Engine\Options\Option;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalogue\ToolkitDrafter;
@@ -49,8 +50,8 @@ final class SaveCustomToolTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        if ($request->filled('toolkit')) {
-            $toolkit = $this->drafter->entryNamed($request->string('toolkit')->toString());
+        foreach (Option::fromValue($request->string('toolkit')->toString())->filter(filled(...)) as $name) {
+            $toolkit = $this->drafter->entryNamed($name);
 
             $this->gate()->authorize(Authorize::Update, $toolkit);
         }

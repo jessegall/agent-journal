@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
@@ -86,7 +85,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      */
     private function terminalNoticeOf(string $agentActorId, string $inboxId): Option
     {
-        $filters = DriverRunFilters::byActors($agentActorId)->forSubjects(InboxSubject::of($inboxId));
+        $filters = InboxSubject::runsOf($agentActorId, $inboxId);
 
         if (! $this->runs->exists($filters->open())) {
             return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));

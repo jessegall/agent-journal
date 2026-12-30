@@ -207,7 +207,31 @@ final class PluginProposal extends RootModel
         return $this->status->is(PluginProposalStatus::Waiting);
     }
 
+    /**
+     * Whether it was approved without a project.
+     */
+    private function isOnNowhere(): bool
+    {
+        return $this->status->is(PluginProposalStatus::Approved) && $this->project_id->isEmpty();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * What its agent reads once the proposal is decided.
+     */
+    public function decisionLine(): string
+    {
+        $line = $this->isOnNowhere() ? 'approved_without_project' : $this->status->value;
+
+        $values = ['plugin' => $this->title()];
+
+        foreach ($this->failure as $reason) {
+            $values['reason'] = $reason;
+        }
+
+        return __("plugins.prompts.proposal.{$line}", $values);
+    }
 
     /**
      * Where the plugin comes from.

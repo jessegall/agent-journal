@@ -120,6 +120,8 @@ final class BuildInK3sScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  int  $processors
+     * @param  int  $swap
      * @return string
      */
     private function build(int $processors, int $swap): string

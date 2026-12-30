@@ -45,10 +45,7 @@ function stateOf(update: UpdateBarData | null): string {
 <template>
     <SlidingBar :is-shown="unsaved || isUpdateShown">
         <template v-if="unsaved">
-            <NoticeBar
-                :text="translate('core.frontend.shell.app_update_bar.reload_notice')"
-                data-reload-notice
-            >
+            <NoticeBar :text="translate('core.frontend.shell.app_update_bar.reload_notice')" data-reload-notice>
                 <SecondaryButton size="small" @click="versionReloader.reload()">
                     {{ translate("core.frontend.shell.app_update_bar.reload") }}
                 </SecondaryButton>

@@ -85,6 +85,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Notifications',
+    'navigation.words' => 'alerts, news',
 
     // ----------[ Resource ]----------
 

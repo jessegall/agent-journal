@@ -48,6 +48,43 @@ final class TaggedReplyTest extends EngineTestCase
         $this->assertSame(self::BODY, $words->body);
     }
 
+    public function test_an_answer_to_the_same_message_joins_the_words_outside_the_blocks(): void
+    {
+        $messageId = '01jaaaaaaaaaaaaaaaaaaaaaa7';
+        $command = '![reply:inbox='.self::INBOX.",message={$messageId}]";
+
+        $text = new TaggedReply()->textOf("Read.\n{$command} Done.")->inOneReplyTo($messageId);
+
+        $this->assertSame([], $text->replies);
+        $this->assertSame('Read.Done.', str_replace("\n", '', $text->lead));
+        $this->assertTrue($text->after->isEmpty());
+    }
+
+    public function test_a_tag_above_the_command_calls_the_answer_below_it_important(): void
+    {
+        $command = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA7]';
+
+        $text = new TaggedReply()->textOf("![[Important]]\n{$command} Done.");
+
+        $this->assertSame([], array_filter([$text->lead]));
+        $this->assertSame("![[Important]]\nDone.", $text->replies[0]->body);
+    }
+
+    public function test_a_tag_between_two_blocks_calls_the_second_one_important(): void
+    {
+        $inbox = self::INBOX;
+        $first = "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA7]";
+        $second = "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA8]";
+
+        foreach (["\n![end]\n", "\n"] as $between) {
+            $text = new TaggedReply()->textOf("{$first}\nOne.{$between}![[Important]]\n{$second}\nTwo.");
+
+            $this->assertSame('One.', trim($text->replies[0]->body));
+            $this->assertSame("![[Important]]\nTwo.", $text->replies[1]->body);
+            $this->assertSame('', trim($text->lead.$text->after->getOrElse('')));
+        }
+    }
+
     public function test_the_words_after_a_command_that_names_no_message_come_without_it(): void
     {
         $inbox = self::INBOX;
@@ -155,7 +192,7 @@ final class TaggedReplyTest extends EngineTestCase
         $text = new TaggedReply()->textOf($words);
 
         $this->assertSame("Before.\n", $text->lead);
-        $this->assertSame("Between.\nAfter.", $text->after);
+        $this->assertSame("Between.\nAfter.", $text->after->get());
         $this->assertSame(['For the first.', 'For the second.'], array_column($text->replies, 'body'));
     }
 

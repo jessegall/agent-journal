@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dashboards;
 
+use App\Engine\Options\Option;
 use Domain\Plugins\Enums\DashboardBarOrder;
 use Domain\Plugins\Enums\DashboardBlockType;
 use Domain\Plugins\Enums\DashboardTone;
@@ -177,9 +178,13 @@ final readonly class BlockShape
         }
 
         foreach ($this->fields as $name => $field) {
-            if (isset($value[$name])) {
-                $field->assertFits($value[$name], $position->at($name));
-            } elseif ($field->isRequired) {
+            $given = Option::given($value[$name] ?? null);
+
+            foreach ($given as $part) {
+                $field->assertFits($part, $position->at($name));
+            }
+
+            if ($given->isEmpty() && $field->isRequired) {
                 throw DashboardRefused::wrongAt($position->at($name));
             }
         }

@@ -59,7 +59,7 @@ final class CreateBoxLabelTest extends EngineTestCase
 
         $this->assertSame('Winter coats', $label->title);
         $this->assertSame($actor->actorId(), $label->actorId);
-        $this->assertRaised(BoxLabelCreated::class, fn (BoxLabelCreated $event) => $event->labelId === $label->id);
+        $this->journal->assertRaised(BoxLabelCreated::class, fn (BoxLabelCreated $event) => $event->labelId === $label->id);
     }
 
     public function test_a_label_without_a_title_is_refused(): void
@@ -75,6 +75,70 @@ final class CreateBoxLabelTest extends EngineTestCase
     }
 }
 ```
+
+## Test that one thing leads to another
+
+Give the journal the steps in order and say what holds at the end. Each step runs for real, with all it sets off, before
+the next one. Queued work runs at once in a test. An agent a step makes exists and says nothing.
+
+```php
+$this->journal->dispatched([
+    'made' => new CreateBoxLabelCommand(CreateBoxLabelData::new('Winter coats')),
+    'renamed' => fn (array $steps) => new RenameBoxLabelCommand($steps['made']->id, 'Coats'),
+], function (BoxLabelAssertableJournal $journal): void {
+    $journal->assertBoxWasLabelled('Coats')->assertRaised(BoxLabelRenamed::class, times: 1);
+});
+```
+
+A step is a command, an event or a closure. The closure gets what the steps before it gave, by their names.
+
+| Step | What happens |
+|---|---|
+| `new RenameBoxLabelCommand(…)` | the command runs, as a request would run it |
+| `new BoxLabelRenamed(…)` | the event is sent as the journal sends its own |
+| `new ActingAs($agent, $step)` | somebody else takes the step |
+| `new Refused($step, SomeException::class)` | the step must be refused, and raise nothing |
+| `Passes::minutes(5)` | time passes |
+| `TurnEnds::of($agent)` | the agent ends its turn |
+
+Let a record of the journal really change, by its command or Api. Give a bare event only for your own subjects, or for
+what only listens: a bare event about a task does not change the task.
+
+`always()` holds after every step, and sees only what that step raised:
+
+```php
+$this->journal
+    ->always(fn (AssertableJournal $journal) => $journal->assertRaised(TaskDeleted::class, times: 0))
+    ->dispatched([…], function (BoxLabelAssertableJournal $journal): void { … });
+```
+
+The type of a closure's parameter chooses the class. `AssertableJournal` asks what was raised, in which order and whether
+anything else was. A class of your own extends it and adds what is true for your subject. Keep it in your `tests` folder,
+and name that folder under `autoload` in your `composer.json`, as `"Domain\\BoxLabels\\Tests\\": "tests/"`.
+
+```php
+use Tests\Support\Journal\AssertableJournal;
+
+final class BoxLabelAssertableJournal extends AssertableJournal
+{
+    public function assertBoxWasLabelled(string $title): self
+    {
+        Assert::assertSame($title, BoxLabel::query()->sole()->title);
+
+        return $this;
+    }
+}
+```
+
+The journal's own rules for this stand under “Testing events” in the
+[development guide](../../.ai/guidelines/developing-the-journal.md).
+
+A test is named after the one class it tests. A story that plays a whole ticket has none: put it in a `Stories` folder of your tests
+and mark it with `#[Story('what it plays, in a few words')]` in place of `#[TestSubject]`. Made-up turns reach no
+container.
+
+The journal has `TaskAssertableJournal`, `PlanAssertableJournal`, `QuestionAssertableJournal`, `AgentAssertableJournal` and
+`InboxAssertableJournal`, each in the `tests/Support` folder of its domain.
 
 ## Test a page
 
@@ -193,9 +257,9 @@ Queue::fake([
 | `$this->newActor()` | makes a user who is not signed in, such as a stranger |
 | `$this->asActor($actor, fn () => …)` | does the work as another actor, such as an agent |
 | `$this->dispatch($command)` | runs a command and gives back its answer |
-| `$this->recordEvents()` | keeps the events from now on; call it before what raises them |
-| `$this->assertRaised(Event::class, fn ($event) => …)` | the event was raised, and it matches |
-| `$this->assertNotRaised(Event::class)` | it was not |
+| `$this->recordEvents()` | keeps the events from now on, without their listeners; call it before what raises them |
+| `$this->journal->assertRaised(Event::class, fn ($event) => …)` | the event was raised, and it matches |
+| `$this->journal->assertRaised(Event::class, times: 0)` | it was not |
 | `$this->domain(SomeApi::class)` | the front door of another domain, to make a record there |
 | `$this->restartDomains()` | reads the list of domains again, after you switched one |
 
@@ -208,6 +272,72 @@ $this->get('/box-labels/unknown')->assertNotFound();
 
 `#[TestSubject(…::class)]` in `Tests\Support\Attributes` names the one class a test class tests. A subject has one test
 class, so a second one with the same subject stops the tests before they start. A script goes by its path.
+
+## Test the whole extension
+
+One command checks all of your extension. You write nothing for it. Give it the folder of your package, from the
+folder of your development journal:
+
+```sh
+docker compose exec app composer test:extension -- packages/box-labels
+```
+
+With the script in your `composer.json` of [your first extension](first-extension.md), `composer test:extension` in
+your package's folder does the same, wherever PHP and the journal are.
+
+`test:extension` takes the **folder** of the package. `extension:check` and `extension:generate` below take its **name**,
+`acme/box-labels`.
+
+Its code rules ask two things of you that the short files on these pages leave out:
+
+- **A test for each command, page, listener, state and tool**, named with `#[TestSubject]`.
+- **The journal's layout**: sections, doc comments, arrays. Let the writers do it, after `composer extension:generate`, a
+  few at a time: `php tools/refactor model-sections state-sections --package=acme/box-labels --apply`. The writers are
+  `compare-enums`, `value-from`, `parameter-tags`, `doc-blocks`, `model-sections`, `state-sections`, `section-dividers`,
+  `component-sections`, `statement-spacing`, `attribute-order`, `array-lines` and `returned-calls`. Then
+  `docker compose exec app vendor/bin/pint packages/box-labels` orders your imports.
+
+It runs these parts, all of them also after one fails, and ends with each fault once and where it happened:
+
+| Part | What it does |
+|---|---|
+| Code rules and types | what `extension:check` does, the journal's architecture rules included |
+| Pages | opens each of your pages as the owner, a second user and an agent, in an empty and a full journal |
+| Page switches and reloads | switches between your pages and makes each event they listen for happen |
+| Actions, changes and tools | runs each of your commands, addresses and tools with every input their rules give |
+| Components and menus | opens your dialogs, cards and menus, and runs your frontend tests |
+| The extension's own tests | your PHPUnit files |
+
+Only what is yours is walked. The full journal holds what your own commands make from their rules, and 600 copies of
+your records, so a list without a limit fails. What it could not reach, such as a record no command makes by itself,
+is listed as `Not reached`. Make such a record in a class in your `tests` folder; it is found by itself:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Tests;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\BoxLabels\Commands\ArchiveBoxLabel\ArchiveBoxLabelCommand;
+use Illuminate\Contracts\Foundation\Application;
+use Tests\Support\Extensions\SeedsExtensionRecords;
+
+final class SeedsArchivedLabel implements SeedsExtensionRecords
+{
+    public function seed(Application $app): array
+    {
+        // Runs while the owner of the journal acts.
+        $app->make(CommandBus::class)->dispatch(new ArchiveBoxLabelCommand(/* … */));
+
+        // A value for each part of an address the walk cannot fill by itself.
+        return [];
+    }
+}
+```
+
+`extension:check` below is the quick first part of it.
 
 ## Check one extension
 

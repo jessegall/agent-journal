@@ -45,7 +45,7 @@ final readonly class ExtensionInstallSupport
     /**
      * Refuses a journal that cannot install extensions.
      */
-    public function requireSupported(): void
+    public function assertSupported(): void
     {
         foreach ($this->unsupportedReason() as $reason) {
             throw ExtensionInstallRefused::unsupported($reason);
@@ -65,7 +65,7 @@ final readonly class ExtensionInstallSupport
     /**
      * Refuses while an update runs.
      */
-    public function requireUpdaterFree(): void
+    public function assertUpdaterFree(): void
     {
         if ($this->folder->status()->isUpdating(CarbonImmutable::now())) {
             throw UpdateRefused::alreadyRunning();

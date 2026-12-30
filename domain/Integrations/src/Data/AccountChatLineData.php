@@ -19,7 +19,7 @@ final class AccountChatLineData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $name
-     * @param  string  $line  the repositories it reaches; empty when that says nothing
+     * @param  Option<string>  $line  the repositories it reaches; none when that says nothing
      * @param  string  $access  what its agents may do with the account
      * @param  Option<string>  $href  opens the chat; none for a line that stands for several
      * @param  Option<PageActionData>  $limit  what can be done with several at once
@@ -27,7 +27,7 @@ final class AccountChatLineData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $name,
-        public readonly string $line,
+        public readonly Option $line,
         public readonly string $access,
         public readonly Option $href,
         public readonly Option $limit = new None(),

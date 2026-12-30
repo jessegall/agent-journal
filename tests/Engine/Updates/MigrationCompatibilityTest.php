@@ -37,9 +37,13 @@ final class MigrationCompatibilityTest extends EngineTestCase
     {
         return [
             'new table with indexed columns' => ['2026_12_31_570004_create_bus_outbox_table.php', true],
-            'new columns with constant defaults' => ['2026_12_13_110000_add_first_and_last_name_to_users_table.php', true],
+            'new columns with constant defaults' => [
+                '2026_12_13_110000_add_first_and_last_name_to_users_table.php',
+                true,
+            ],
             'index that blocks writes during the build' => [
-                '2027_02_13_101670_index_the_latest_update_of_an_agents_runs.php', false,
+                '2027_02_13_101670_index_the_latest_update_of_an_agents_runs.php',
+                false,
             ],
             'drop an existing table' => ['2027_01_04_150000_drop_reminders_table.php', false],
             'rewrite existing data' => ['2026_12_31_181500_sign_everyone_out.php', false],
@@ -59,6 +63,7 @@ final class MigrationCompatibilityTest extends EngineTestCase
                 }
             };
             PHP;
+
         $marked = sprintf($source, "#[RunsBesideOldVersion('Only the new version reads it.')]");
         $unmarked = sprintf($source, '');
         $compatibility = app(MigrationCompatibility::class);
@@ -74,6 +79,7 @@ final class MigrationCompatibilityTest extends EngineTestCase
         bool $allowsOldVersion,
     ): void {
         $transaction = $inTransaction ? 'true' : 'false';
+
         $template = <<<'PHP'
             <?php
             use Illuminate\Database\Migrations\Migration;
@@ -91,6 +97,7 @@ final class MigrationCompatibilityTest extends EngineTestCase
                 }
             };
             PHP;
+
         $source = sprintf($template, $transaction, $change);
         $compatibility = app(MigrationCompatibility::class);
 

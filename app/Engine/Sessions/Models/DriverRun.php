@@ -21,6 +21,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentMessage;
 use App\Engine\Drivers\Subagents\NativeSubagentSighting;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -51,6 +52,7 @@ use App\Engine\Sessions\RunFiles;
 use App\Engine\Sessions\RunTurn;
 use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\Sessions\ToolCallMatcher;
+use App\Engine\Shell\Models\Process;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -63,7 +65,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -260,9 +261,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
         $run->setActor($actor);
 
-        $run->work_scope_id = new Some($scope->id);
-
         $run->fillFromData($data);
+
+        $run->work_scope_id = new Some($scope->id);
 
         $run->working_folder = $run->working_folder->orElse($run->folderBefore($actor));
 
@@ -393,18 +394,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeKey->isEmpty()) {
-                $this->context_percent = $this->contextPercentAfter($call);
-                $this->context_window = $this->contextWindowAfter($call);
-
-                foreach ($call->runningModel() as $model) {
-                    $this->takeModel($model);
-                }
-
-                foreach ($this->foundFolderIn($call) as $folder) {
-                    $this->working_folder = new Some($folder);
-
-                    $this->raise(new DriverRunFolderFound($this->id, $this->actor_id));
-                }
+                $this->takeContextOf($call);
             }
 
             $this->save();
@@ -837,7 +827,50 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         return $this->driver::lifetime()->is(RunLifetime::Work);
     }
 
+    /**
+     * Whether the path lies in the worktree of a native agent.
+     */
+    public function isNativeWorktree(string $path): bool
+    {
+        return $this->hooks()->nativeOfWorktree($path)->isDefined();
+    }
+
+    /**
+     * Whether its turn has not finished.
+     */
+    public function hasUnfinishedTurn(): bool
+    {
+        return $this->turn()->isUnfinished();
+    }
+
+    /**
+     * Whether a task of its turn is at work.
+     */
+    public function hasTaskAtWork(): bool
+    {
+        return $this->turn()->hasTaskAtWork();
+    }
+
+    /**
+     * Whether a task of its turn was lost with the driver.
+     */
+    public function hasTaskLostWithDriver(): bool
+    {
+        return $this->turn()->hasTaskLostWithDriver();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The ids among these that a hook call of the run already has.
+     *
+     * @param  list<string>  $callIds
+     * @return list<string>
+     */
+    public function recordedCallIds(array $callIds): array
+    {
+        return $this->hookCalls()->whereKey($callIds)->pluck('id')->map(strval(...))->values()->all();
+    }
 
     /**
      * The name of the file whose change has the waiter of the run look for work. It cannot sign a request in.
@@ -1153,6 +1186,28 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * The message the finished tool of the payload brought to a native agent, or from one; none for any other payload.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<NativeSubagentMessage>
+     */
+    public function nativeMessageOf(array $payload): Option
+    {
+        return $this->hooks()->nativeMessageOf($payload);
+    }
+
+    /**
+     * The work the tool call of the payload hands to another agent; none for any other call.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return Option<string>
+     */
+    public function handedWorkIn(array $payload): Option
+    {
+        return $this->toolUseOf($payload)->handedWork;
+    }
+
+    /**
      * The id the run's driver gave the tool call a request to a journal tool belongs to; none when it sent none.
      *
      * @param  array<string, mixed>  $meta  what the driver sent beside the request
@@ -1166,12 +1221,12 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     /**
      * The key of the native child that made the tool call; none for a call of the agent itself.
      *
-     * @param  string  $driverCallId
+     * @param  string  $callId
      * @return Option<string>
      */
-    public function callingNativeKeyOf(string $driverCallId): Option
+    public function callingNativeKeyOf(string $callId): Option
     {
-        $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
+        $call = $this->toolCallsWithDriverIds([$callId])->option();
 
         return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_key);
     }
@@ -1199,7 +1254,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function isAfterTool(): bool
     {
-        return $this->newestCallMade()->filter(static fn (DriverRunHookCall $call): bool => $call->isAboutTool())->isDefined();
+        return $this->newestCallMade()
+            ->filter(static fn (DriverRunHookCall $call): bool => $call->isAboutTool())
+            ->isDefined();
     }
 
     /**
@@ -1284,11 +1341,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function foundFolderIn(HookCall $call): Option
     {
-        return $this->reportedFolderOf($call)->filter(
-            fn (string $folder): bool => $this->working_folder
-                ->filter(static fn (string $own): bool => str_starts_with("{$folder}/", "{$own}/"))
-                ->isEmpty(),
-        );
+        return $this->reportedFolderOf($call)->filter($this->isOutsideWorkingFolder(...));
     }
 
     /**
@@ -1388,6 +1441,27 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Takes what a call of the agent itself says about its context, model and working folder; the caller saves.
+     *
+     * @param  HookCall  $call
+     */
+    private function takeContextOf(HookCall $call): void
+    {
+        $this->context_percent = $this->contextPercentAfter($call);
+        $this->context_window = $this->contextWindowAfter($call);
+
+        foreach ($call->runningModel() as $model) {
+            $this->takeModel($model);
+        }
+
+        foreach ($this->foundFolderIn($call) as $folder) {
+            $this->working_folder = new Some($folder);
+
+            $this->raise(new DriverRunFolderFound($this->id, $this->actor_id));
+        }
+    }
+
+    /**
      * Takes the model as the one the run works on, and raises it when it is another one; the caller saves.
      */
     private function takeModel(string $model): void
@@ -1442,7 +1516,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     {
         $stopped = $this->nativeOf($observed->call->payload)
             ->filter(static fn (NativeSubagentSighting $seen): bool => ! $seen->isStarted)
-            ->filterNot(static fn (): bool => $observed->response->decision->isRefusal());
+            ->filterNot(static fn (): bool => $observed->response->isRefusal());
 
         foreach ($stopped as $seen) {
             foreach (self::query()->openOfNative($this->nativeKeyOf($seen->identity()))->option() as $run) {
@@ -1507,7 +1581,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function isPromptOfUser(HookCall $call): bool
     {
-        return $this->isNewTerminalTurn($call) && ! JournalPrompt::isGiven((string) $call->promptText());
+        return $this->isNewTerminalTurn($call) && ! JournalPrompt::isGiven($call->promptWords());
     }
 
     /**
@@ -1720,13 +1794,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function usingTool(Builder $query): void
     {
-        $query->whereHas('hookCalls', static fn (Builder $calls): Builder => $calls
-            ->whereColumn('driver_run_hook_calls.turn_id', 'driver_runs.current_turn_id')
-            ->where('event', HookType::ToolRequested->value)
-            ->where(static fn (Builder $own): Builder => $own
-                ->whereNull('driver_run_hook_calls.native_key')
-                ->orWhereNotNull('driver_runs.host_run_id'))
-            ->stillRunning());
+        $query->whereHas('hookCalls', self::runningOwnCalls(...));
     }
 
     /**
@@ -1775,8 +1843,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function forShellCall(Builder $query, string $callId): void
     {
-        $ofProcess = DB::table('processes')->where('id', $callId)->select('run_id');
-        $runIds = DB::table('driver_run_hook_calls')->where('id', $callId)->select('driver_run_id')->unionAll($ofProcess);
+        $ofProcess = Process::query()->whereKey($callId)->select('run_id')->toBase();
+        $ofRequest = DriverRunHookCall::queryUnder(self::query())->whereKey($callId)->select('driver_run_id')->toBase();
+        $runIds = $ofRequest->unionAll($ofProcess);
 
         $query->whereIn('id', $runIds);
     }
@@ -1956,7 +2025,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
                 ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id')
                 ->orderByDesc('driver_run_hook_calls.number')
                 ->limit(1),
-            'newest_call_number' => static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls')
+            'newest_call_number' => static fn (
+                Query\Builder $calls,
+            ): Query\Builder => $calls->from('driver_run_hook_calls')
                 ->selectRaw('max(driver_run_hook_calls.number)')
                 ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id'),
         ])->withCasts([
@@ -2057,5 +2128,44 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected function onImages(Builder $query, array $digests): void
     {
         $query->whereIn('driver_image->imageDigest', $digests);
+    }
+
+    /**
+     * Whether the folder stands outside the working folder of the run.
+     */
+    private function isOutsideWorkingFolder(string $folder): bool
+    {
+        return $this->working_folder->filter(self::isWithin($folder, ?))->isEmpty();
+    }
+
+    /**
+     * Whether the folder is the other one or stands inside it.
+     */
+    private static function isWithin(string $folder, string $own): bool
+    {
+        return str_starts_with("{$folder}/", "{$own}/");
+    }
+
+    /**
+     * Narrows the calls to tools of the own agent still running in the current turn.
+     *
+     * @param  Builder<DriverRunHookCall>  $calls
+     */
+    private static function runningOwnCalls(Builder $calls): void
+    {
+        $calls->whereColumn('driver_run_hook_calls.turn_id', 'driver_runs.current_turn_id')
+            ->where('event', HookType::ToolRequested->value)
+            ->where(self::ofOwnAgent(...))
+            ->stillRunning();
+    }
+
+    /**
+     * Narrows the calls to those of the run's own agent.
+     *
+     * @param  Builder<DriverRunHookCall>  $own
+     */
+    private static function ofOwnAgent(Builder $own): void
+    {
+        $own->whereNull('driver_run_hook_calls.native_key')->orWhereNotNull('driver_runs.host_run_id');
     }
 }

@@ -12,6 +12,7 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Data\RequestedRepositoryData;
@@ -21,11 +22,13 @@ use Domain\Integrations\Events\RepositoryRequested;
 use Domain\Integrations\Events\RepositoryRequestEvent;
 use Domain\Integrations\Models\Concerns\Api\RepositoryRequestRelationApi;
 use Domain\Integrations\Resources\RepositoryRequestResource;
+use Domain\Integrations\Support\OpenRepositories;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -133,30 +136,34 @@ final class RepositoryRequest extends RootModel
      */
     public function answer(RepositoryAnswer $answer, Option $only = new None()): array
     {
-        $addresses = [];
-        $repositories = [];
-
-        foreach ($this->repositories as $repository) {
-            $isMeant = $repository->isWaiting() && $only->map($repository->isAt(...))->getOrElse(true);
-
-            if ($isMeant) {
-                $addresses[] = $repository->address();
-            }
-
-            $repositories[] = $isMeant ? $repository->answered($answer) : $repository;
-        }
-
-        $this->repositories = DataCollection::of(RequestedRepositoryData::class, $repositories);
-
-        if ($this->waitingRepositories() === []) {
-            $this->ended_at = now();
-        }
+        $addresses = $this->noteAnswer($answer, $only);
 
         $this->save();
 
         $this->raise(new RepositoryRequestAnswered($this->id, $this->inbox_id, $this->account_id));
 
         return $addresses;
+    }
+
+    /**
+     * Allows in each of the requests the repositories its chat opens by now, and gives back those that changed.
+     *
+     * @param  Collection<int, self>  $requests
+     * @param  OpenRepositories  $open
+     * @return Collection<int, self>
+     */
+    public static function allowOpened(Collection $requests, OpenRepositories $open): Collection
+    {
+        $changed = $requests->filter(static fn (self $request): bool => $request->noteOpened($open))->values();
+        $rows = $changed->map(static fn (self $request): array => $request->getAttributes())->all();
+
+        self::query()->upsert($rows, ['id'], ['repositories', 'ended_at']);
+
+        foreach ($changed as $request) {
+            $request->raise(new RepositoryRequestAnswered($request->id, $request->inbox_id, $request->account_id));
+        }
+
+        return $changed;
     }
 
     // ----------[ Relations ]----------
@@ -206,7 +213,9 @@ final class RepositoryRequest extends RootModel
     {
         return array_any(
             $this->decidedRepositories(),
-            static fn (RequestedRepositoryData $repository): bool => $repository->answer->isNot(RepositoryAnswer::Denied),
+            static fn (
+                RequestedRepositoryData $repository,
+            ): bool => $repository->answer->isNot(RepositoryAnswer::Denied),
         );
     }
 
@@ -306,6 +315,55 @@ final class RepositoryRequest extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Notes that each waiting repository the chat opens is allowed there, and says whether there was one.
+     */
+    private function noteOpened(OpenRepositories $open): bool
+    {
+        $allowed = [];
+
+        foreach ($this->waitingRepositories() as $repository) {
+            $address = $repository->address();
+
+            if ($open->includes($this->account, $address)) {
+                array_push($allowed, ...$this->noteAnswer(RepositoryAnswer::OneChat, new Some($address)));
+            }
+        }
+
+        return $allowed !== [];
+    }
+
+    /**
+     * Notes the answer on the repository at the address, or on each that waits when there is none, and gives those back.
+     *
+     * @param  RepositoryAnswer  $answer
+     * @param  Option<RepositoryAddress>  $only
+     * @return list<RepositoryAddress>
+     */
+    private function noteAnswer(RepositoryAnswer $answer, Option $only = new None()): array
+    {
+        $addresses = [];
+        $repositories = [];
+
+        foreach ($this->repositories as $repository) {
+            $isMeant = $repository->isWaiting() && $only->map($repository->isAt(...))->getOrElse(true);
+
+            if ($isMeant) {
+                $addresses[] = $repository->address();
+            }
+
+            $repositories[] = $this->answeredWhenMeant($isMeant, $repository, $answer);
+        }
+
+        $this->repositories = DataCollection::of(RequestedRepositoryData::class, $repositories);
+
+        if ($this->waitingRepositories() === []) {
+            $this->ended_at = now();
+        }
+
+        return $addresses;
+    }
+
+    /**
      * The line that names the repositories with one answer; none without any.
      *
      * @param  string  $answer
@@ -370,5 +428,17 @@ final class RepositoryRequest extends RootModel
     protected function waiting(Builder $query): void
     {
         $query->whereNull('ended_at');
+    }
+
+    /**
+     * The repository with the answer, when it is meant.
+     */
+    private function answeredWhenMeant(bool $isMeant, RequestedRepositoryData $repository, RepositoryAnswer $answer): RequestedRepositoryData
+    {
+        if (! $isMeant) {
+            return $repository;
+        }
+
+        return $repository->answered($answer);
     }
 }

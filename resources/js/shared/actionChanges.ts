@@ -16,10 +16,3 @@ export const ACTION_HEADER = "Journal-Action";
 export function requestsChanges(visit: VisitSelection): boolean {
     return visit.method !== "get" && !namesProps(visit, CHANGES);
 }
-
-/**
- * The id of a next action, unlike that of any other in this browser.
- */
-export function newActionId(): string {
-    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}

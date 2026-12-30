@@ -116,9 +116,9 @@ final readonly class RepositoryFetcher
         EnvironmentVariableBag $environment,
     ): string {
         $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId);
-        $environment = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
+        $given = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
 
-        $start = ContainerStart::shortLived(self::IMAGE, $environment, [])
+        $start = ContainerStart::shortLived(self::IMAGE, $given, [])
             ->withScratch(self::WORK_FOLDER, self::WORK_MEGABYTES_LIMIT);
 
         if ($settings->has('GIT_CONFIG_COUNT')) {

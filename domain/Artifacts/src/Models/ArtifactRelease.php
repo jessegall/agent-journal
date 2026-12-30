@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Data\ReleaseLabelsData;
 use Domain\Artifacts\Data\ReleaseManifestData;
 use Domain\Artifacts\Dto\LinkAddress;
@@ -143,7 +144,11 @@ final class ArtifactRelease extends RootModel
         $release->reviewer_actor_id = $reviewer->actorId();
         $release->review_deadline = now()->addMinutes(self::REVIEW_MINUTES);
         $release->private_rules = $privateRules;
-        $release->holds_system = $artifact->systemTie()->isDefined();
+
+        $release->holds_system = $artifact->versionNumbered($version)
+            ->flatMap(static fn (ArtifactVersion $drawn): Option => $drawn->systemTie())
+            ->isDefined();
+
         $release->pending_artifact_id = $artifact->id;
         $release->bytes = self::BYTE_LIMIT;
 
@@ -161,9 +166,10 @@ final class ArtifactRelease extends RootModel
      */
     public function finish(Artifact $artifact, ReleaseManifestData $manifest, int $bytes): void
     {
+        $this->fillFromData($manifest);
+
         $this->state = ReleaseState::Ready;
         $this->bytes = $bytes;
-        $this->manifest_hash = $manifest->manifestHash;
 
         $this->save();
 
@@ -205,7 +211,7 @@ final class ArtifactRelease extends RootModel
      */
     public function seal(Artifact $artifact, ReleaseManifestData $manifest): void
     {
-        $this->manifest_hash = $manifest->manifestHash;
+        $this->fillFromData($manifest);
 
         $this->save();
 

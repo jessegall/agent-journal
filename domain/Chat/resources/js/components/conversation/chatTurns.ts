@@ -1,3 +1,4 @@
+import { sharedLength } from "@shared/sharedLength";
 import { isMessage, isOthersMessage, type ChatEntry } from "../../chatEntries";
 import { timeLineOf } from "./chatTimes";
 import { turnToJoin, type EntryGroup } from "./turnEntries";
@@ -25,7 +26,8 @@ export function turnsOf(entries: readonly ChatEntry[], now: Date): ChatTurnGroup
 export function continueTurns(before: MadeTurns | undefined, entries: readonly ChatEntry[], now: Date): MadeTurns {
     const day = now.toDateString();
     const made = before?.day === day ? before : undefined;
-    const start = made === undefined ? 0 : firstChangeIn(entries, made.entries);
+    // Where the entries are others than before; at their end when they only go on.
+    const start = made === undefined ? 0 : sharedLength(made.entries, entries);
     const gone = made?.entries.slice(start) ?? [];
 
     if (made === undefined || start === 0 || [...gone, ...entries.slice(start)].some(isMessage)) {
@@ -33,13 +35,6 @@ export function continueTurns(before: MadeTurns | undefined, entries: readonly C
     }
 
     return { entries, day, turns: addTurns(turnsWithout(made.turns, new Set(gone)), entries, start, now) };
-}
-
-/** Where the entries are others than before; at their end when they only go on. */
-function firstChangeIn(entries: readonly ChatEntry[], before: readonly ChatEntry[]): number {
-    const place = before.findIndex((entry, index) => entry !== entries[index]);
-
-    return place === -1 ? before.length : place;
 }
 
 /** The turns without the entries that are gone, which are the newest ones. */

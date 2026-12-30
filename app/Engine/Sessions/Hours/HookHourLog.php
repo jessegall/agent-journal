@@ -162,9 +162,7 @@ final readonly class HookHourLog
     {
         foreach ($before as $earlier) {
             foreach (array_diff(array_keys($values), ['id', ...self::KEY_COLUMNS]) as $column) {
-                $values[$column] = in_array($column, self::LARGEST, true)
-                    ? max($values[$column], $earlier[$column])
-                    : $values[$column] + $earlier[$column];
+                $values[$column] = self::combined($column, $values, $earlier);
             }
         }
 
@@ -236,5 +234,22 @@ final readonly class HookHourLog
         }
 
         return $counts;
+    }
+
+    /**
+     * The two values of the column as one.
+     *
+     * @param  string  $column
+     * @param  array<string, mixed>  $values
+     * @param  array<string, mixed>  $earlier
+     * @return int
+     */
+    private static function combined(string $column, array $values, array $earlier): int
+    {
+        if (! in_array($column, self::LARGEST, true)) {
+            return $values[$column] + $earlier[$column];
+        }
+
+        return max($values[$column], $earlier[$column]);
     }
 }

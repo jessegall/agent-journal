@@ -16,23 +16,20 @@ use Domain\Integrations\Support\OutcomeWriter;
 final readonly class WriteRepositoryAnswers implements Job
 {
     /**
-     * @param  list<string>  $requestIds  all of one chat
+     * @param  string  $inboxId  the chat they were asked in
+     * @param  string  $userId  the user whose accounts were asked for
+     * @param  list<string>  $requestIds
      */
-    public function __construct(public array $requestIds) {}
+    public function __construct(public string $inboxId, public string $userId, public array $requestIds) {}
 
     /**
-     * Writes one message for each user whose accounts were asked for, as that user.
+     * Writes one message for all of them, as the user who answered.
      */
     public function handle(OutcomeWriter $outcomes): void
     {
-        $requests = RepositoryRequest::query()->whereKey($this->requestIds)->with('account')->orderBy('id')->get();
-        $ofUsers = $requests->groupBy(static fn (RepositoryRequest $request): string => $request->account->owner_actor_id);
+        $requests = RepositoryRequest::query()->whereKey($this->requestIds)->orderBy('id')->get();
 
-        foreach ($ofUsers as $userId => $answered) {
-            $notices = $answered->map(self::noticeOf(...))->values()->all();
-
-            $outcomes->writeTogether($answered->firstOrFail()->inbox_id, $userId, $notices);
-        }
+        $outcomes->writeTogether($this->inboxId, $this->userId, $requests->map(self::noticeOf(...))->values()->all());
     }
 
     /**

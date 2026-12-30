@@ -27,7 +27,7 @@ final readonly class UndockDeletedRecord
      */
     public function handle(RecordDeletedEvent|RecordsDeletedEvent $event): void
     {
-        foreach (array_chunk(DeletedRecords::of($event), QueryLimit::MOST_RECORDS) as $records) {
+        foreach (array_chunk(DeletedRecords::of($event), QueryLimit::RECORD_LIMIT) as $records) {
             foreach (DockItem::query()->openOfAny($records)->distinct()->textsOf('record') as $record) {
                 $this->commands->dispatch(new UndockRecordCommand($record, UndockItemsData::now()));
             }

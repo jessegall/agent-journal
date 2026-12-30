@@ -22,7 +22,7 @@ final readonly class MachineSizeCache
     private const string KEY = 'terminals:machine-sizes:';
 
     /**
-     * The seconds a report counts, so a folder that is gone no longer does after a day.
+     * The seconds a report counts, so a gone folder drops out after a day.
      */
     private const int KEPT_SECONDS = 86400;
 

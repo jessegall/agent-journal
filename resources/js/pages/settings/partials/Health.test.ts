@@ -7,6 +7,7 @@ import type { HealthMeasureData, HealthMeasurePanelData, HealthData } from "@/ge
 const router = { post: vi.fn() };
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router,
     Link: defineComponent({
         props: { href: { type: String, required: true } },

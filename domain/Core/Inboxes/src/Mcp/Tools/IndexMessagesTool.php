@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\IndexTool;
@@ -31,7 +32,7 @@ use Override;
  */
 #[Name('messages_index')]
 #[Policy(Inbox::class, Authorize::Read)]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[SafeWithOutsiders(chatField: new Some('inbox'))]
 #[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
@@ -108,7 +109,9 @@ final class IndexMessagesTool extends IndexTool
             $messages = $messages->concat($shownOthers);
         }
 
-        return new LengthAwarePaginator($messages, $query->count(), $size, $page);
+        $total = $query->count();
+
+        return new LengthAwarePaginator($messages, $total, $size, $page);
     }
 
     /**
@@ -125,7 +128,7 @@ final class IndexMessagesTool extends IndexTool
         $data = [];
 
         foreach ($records as $record) {
-            $data[$record->id] = isset($labels[$record->actor_id]) ? ['outside' => $labels[$record->actor_id]] : [];
+            $data[$record->id] = array_filter(['outside' => $labels[$record->actor_id] ?? null], is_string(...));
         }
 
         return $data;

@@ -25,13 +25,13 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Dto\HeadlessStart;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Exceptions\UnsupportedStart;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\LocalAgentLauncher;
 use Generator;
 use Illuminate\Support\Str;
-use LogicException;
 use Override;
 
 /**
@@ -109,7 +109,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             return self::prepareAgain($request, $place);
         }
 
-        throw new LogicException('Beside a terminal starts a new agent, and one whose program ended there.');
+        throw UnsupportedStart::besideTerminal();
     }
 
     /**
@@ -118,9 +118,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
     #[Override]
     public function start(PreparedAgentStart $plan, StartedAgent $subject): Generator
     {
-        $runId = $subject->opened->isDefined()
-            ? $this->startNew($plan->detailsFor(HeadlessStart::class), $subject)
-            : $this->startAgain($plan->detailsFor(AtPreviousHost::class));
+        $runId = $this->runId($subject, $plan);
 
         yield new PublishAgentFilesCommand([$subject->agent->actorId]);
 
@@ -141,9 +139,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $provider = $this->providers->of($data->provider);
 
-        $accountId = $data->accountId->getOrCall(fn (): string => $host->worksOnMachine()
-            ? $this->accounts->idOnMachine($host->owner_id, $provider)
-            : $this->accounts->idFor($host->owner_id, $provider));
+        $accountId = $data->accountId->getOrCall($this->accountIdBeside($host, $provider, ...));
 
         $details = new HeadlessStart(
             $host->asResource(),
@@ -180,9 +176,11 @@ final readonly class HeadlessStartDriver implements HostStartDriver
      */
     private function startNew(HeadlessStart $start, StartedAgent $subject): string
     {
+        $conversation = $subject->conversation();
+
         $opened = $this->launcher->openRun(
             $subject->agent->actorId,
-            $subject->conversation()->inbox->id,
+            $conversation->inbox->id,
             $start->project,
             $start->provider,
             $start->isInCopy(),
@@ -202,7 +200,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
      */
     private function createChat(HeadlessStart $start, StartedAgent $subject, DriverRunContract $run): TerminalChat
     {
-        $branch = $start->isWriter ? LocalAgentLauncher::branchFor($start->role, $subject->agent->actorId) : null;
+        $branch = $this->branchOfWriter($start, $subject);
         $startCode = strtolower((string) Str::ulid());
 
         $data = CreateTerminalChatData::new(
@@ -250,5 +248,41 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         $this->launcher->launch($chat, $opened, $provider, $project, new Some($place->lastRunId));
 
         return $opened->run->id;
+    }
+
+    /**
+     * The run the agent goes on in: a new one, or again the previous one.
+     */
+    private function runId(StartedAgent $subject, PreparedAgentStart $plan): string
+    {
+        if ($subject->opened->isDefined()) {
+            return $this->startNew($plan->detailsFor(HeadlessStart::class), $subject);
+        }
+
+        return $this->startAgain($plan->detailsFor(AtPreviousHost::class));
+    }
+
+    /**
+     * The branch of an agent that writes.
+     */
+    private function branchOfWriter(HeadlessStart $start, StartedAgent $subject): mixed
+    {
+        if (! $start->isWriter) {
+            return null;
+        }
+
+        return LocalAgentLauncher::branchFor($start->role, $subject->agent->actorId);
+    }
+
+    /**
+     * The account an agent beside the chat starts on.
+     */
+    private function accountIdBeside(TerminalChat $host, AccountProvider $provider): string
+    {
+        if ($host->worksOnMachine()) {
+            return $this->accounts->idOnMachine($host->owner_id, $provider);
+        }
+
+        return $this->accounts->idFor($host->owner_id, $provider);
     }
 }

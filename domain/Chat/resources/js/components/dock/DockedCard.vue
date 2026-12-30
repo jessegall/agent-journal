@@ -82,13 +82,14 @@ function tellOpened(isOpened: boolean): void {
                     square
                     data-dock-card-menu
                 />
-                <PageActionIconButton
-                    v-if="item.close"
-                    class="@max-[480px]:hidden"
-                    :action="item.close"
-                    icon="close"
-                    data-dock-close
-                />
+                <template v-if="item.close">
+                    <PageActionIconButton
+                        class="@max-[480px]:hidden"
+                        :action="item.close"
+                        icon="close"
+                        data-dock-close
+                    />
+                </template>
             </template>
         </CollapsibleRecordCard>
     </div>

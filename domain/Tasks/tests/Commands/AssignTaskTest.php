@@ -95,9 +95,11 @@ final class AssignTaskTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $task = $this->taskOf($user);
+
         $this->give($user, $task, $agent->id);
 
         $withdrawn = [];
+
         Event::listen(
             AgentNoticeWithdrawn::class,
             static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
@@ -163,6 +165,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertTrue($task->fresh()?->isHeldBy($child));
 
         $fromAbove = $this->taskOf($parent);
+
         $this->give($parent, $fromAbove, $child->id);
 
         $this->assertRefused($child, $fromAbove, $parent->id, TaskRefused::givenFromAbove($fromAbove->number));
@@ -214,6 +217,7 @@ final class AssignTaskTest extends EngineTestCase
         $free = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read it', holder: 'anyone')));
 
         $this->assertSame($agent->actorId, $given->holderActorId->get());
+
         $found = Task::query()->findOrFail($given->id);
         $line = TaskNews::Given->promptFor('Tester', $found->projectName(), $found->nameForAgents());
 
@@ -233,6 +237,9 @@ final class AssignTaskTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $actor
+     * @param  Task  $task
+     * @param  TaskStatus  $status
      * @return void
      */
     private function moveTo(Actor $actor, Task $task, TaskStatus $status): void

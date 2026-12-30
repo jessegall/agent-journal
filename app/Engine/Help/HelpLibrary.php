@@ -8,8 +8,8 @@ use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
-use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Help\Contracts\HelpSource;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
@@ -164,7 +164,8 @@ final class HelpLibrary
         $named = Reflector::of($domain);
         $isNamed = $named->hasAttribute(HelpIcon::class);
         $ownIcon = Option::when($isNamed, static fn (): Icon => $named->attribute(HelpIcon::class)->icon);
-        $icon = $domain->navigation()->journalIcon()->orElse($ownIcon);
+        $navigation = $domain->navigation();
+        $icon = $navigation->journalIcon()->orElse($ownIcon);
 
         $heading = self::headingOf($domain);
 

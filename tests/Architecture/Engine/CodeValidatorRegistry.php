@@ -13,6 +13,7 @@ use PHPUnit\TextUI\Configuration\Registry;
 use RuntimeException;
 use Tests\Architecture\Support\ExtensionNameWords;
 use Tests\Architecture\Support\ShippedMigrationList;
+use Tests\Architecture\Validators\Architecture\AgentNoticeValidator;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Architecture\ClosedHookPointScan;
@@ -139,6 +140,7 @@ use Tests\Architecture\Validators\Data\InstanceComparisonValidator;
 use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\KeyedDtoValidator;
+use Tests\Architecture\Validators\Data\KeyedReadValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\NullableTypeValidator;
 use Tests\Architecture\Validators\Data\OmittedValueValidator;
@@ -223,6 +225,7 @@ use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\BareReloadValidator;
 use Tests\Architecture\Validators\Frontend\BrowserEventValidator;
 use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
+use Tests\Architecture\Validators\Frontend\CodeColouringValidator;
 use Tests\Architecture\Validators\Frontend\ComponentSectionValidator;
 use Tests\Architecture\Validators\Frontend\ConditionChainValidator;
 use Tests\Architecture\Validators\Frontend\ConstantNameValidator;
@@ -368,6 +371,7 @@ use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
 use Tests\Architecture\Validators\Rebuild\MethodDescriptionValidator;
 use Tests\Architecture\Validators\Rebuild\PropertyAttributeValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
+use Tests\Architecture\Validators\Tests\AssertableJournalDomainValidator;
 use Tests\Architecture\Validators\Tests\ClockJobCallValidator;
 use Tests\Architecture\Validators\Tests\CommandTestRequestScan;
 use Tests\Architecture\Validators\Tests\DomainTestSuiteValidator;
@@ -470,6 +474,28 @@ final class CodeValidatorRegistry
         PageComponentScan::class => 'PageComponentFileScan judges the same of a package.',
         SingleUseIfConditionScan::class => 'The journal judges none of its own files by it either.',
         StringLiteralScan::class => 'Its verdict reads the screen files itself, which a package check does not do yet.',
+        PureValidatorValidator::class => 'It judges the journal’s own tooling under tools and tests, which no package holds.',
+        RefactorToolValidator::class => 'It judges the journal’s own tooling under tools and tests, which no package holds.',
+        WholeCodebaseReadValidator::class => 'It judges the journal’s own tooling under tools and tests, which no package holds.',
+        WireTestsValidator::class => 'It judges where the journal keeps its own tests of what crosses the wire.',
+        FluentChainValidator::class => 'It judges the engine and the support of the journal’s tests.',
+        AppLayerValidator::class => 'It judges the folder app, which no package has.',
+        CoreNamesDomainValidator::class => 'It judges the code of the engine and the core domains, which no package holds.',
+        DockerImportValidator::class => 'It judges named folders of the journal alone.',
+        DockerfileCacheValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        GatewayDriversImageValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeAgentDaemonIdRangeValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeAgentDaemonSubnetValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeCredentialValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeDevelopmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeEnvironmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeRestartPolicyValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        TerminalMenuComponentValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
+        ScreenWriteValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
+        ScriptChoiceValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
+        ScriptKeyValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
+        ScriptTextValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
+        RawNavigationScan::class => 'It reads the journal’s own screen files; a package’s screens are not read by it yet.',
     ];
 
     /**
@@ -574,6 +600,7 @@ final class CodeValidatorRegistry
         BlankStringValidator::class,
         InstanceComparisonValidator::class,
         KeyedDtoValidator::class,
+        KeyedReadValidator::class,
         CommandDataValidator::class,
         ApiMethodValidator::class,
         AppLayerValidator::class,
@@ -649,6 +676,7 @@ final class CodeValidatorRegistry
         SharedMarkupValidator::class,
         PreservedTextValidator::class,
         ButtonElementValidator::class,
+        CodeColouringValidator::class,
         LibraryLookValidator::class,
         CopiedFunctionValidator::class,
         ComponentSectionValidator::class,
@@ -688,6 +716,7 @@ final class CodeValidatorRegistry
         ValueRulesValidator::class,
         WireArrayScan::class,
         TestBaseValidator::class,
+        AssertableJournalDomainValidator::class,
         ClockJobCallValidator::class,
         TestRecordWriteValidator::class,
         WaitingTestValidator::class,
@@ -838,6 +867,7 @@ final class CodeValidatorRegistry
         SingleKeySpreadValidator::class,
         SingleUseIfConditionScan::class,
         StatePushValidator::class,
+        AgentNoticeValidator::class,
         ToolRuleStateValidator::class,
         StateEffectScan::class,
         StaticCacheScan::class,
@@ -1164,6 +1194,7 @@ final class CodeValidatorRegistry
 
             $context = self::journalFactsFor($rule);
             $facts = $packageFacts + $context;
+
             $reported = $rule instanceof SharedCodeValidator
                 ? $rule->findingsNear($packageFacts, $context)
                 : ExtensionVerdicts::of($rule, $facts, $folder, $namespace, $ownedWords, $nameWords);
@@ -1183,6 +1214,22 @@ final class CodeValidatorRegistry
             'findings' => $findings,
             'excluded' => self::EXTENSION_EXCLUSIONS,
         ];
+    }
+
+    /**
+     * The rules that are not put off for an extension and still get none of these files of one.
+     *
+     * @param  string  $folder
+     * @param  string  $namespace
+     * @param  list<string>  $files
+     * @return list<class-string<CodeValidator<mixed>>>
+     */
+    public static function rulesJudgingNothingOf(string $folder, string $namespace, array $files): array
+    {
+        [$rules] = DomainFileReader::inExtension($folder, self::extensionRules($files, [], []), $namespace);
+        $judging = array_map(static fn (CodeValidator $rule): string => $rule::class, $rules);
+
+        return array_values(array_diff(self::validators(), $judging, array_keys(self::EXTENSION_EXCLUSIONS)));
     }
 
     /**
@@ -1349,6 +1396,7 @@ final class CodeValidatorRegistry
     private static function judgedAmong(CodeValidator $rule, array $files): array
     {
         $patterns = $rule->fileNames();
+
         $judged = array_filter(
             self::coveredAmong($rule, $files),
             static fn (string $file): bool => self::judgedFilesAt([$file], $patterns) !== [],

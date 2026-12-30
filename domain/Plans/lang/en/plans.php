@@ -111,9 +111,11 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Plans',
+    'navigation.words' => 'roadmap, phases',
 
     // ----------[ Overview ]----------
 
+    'overview.ended_tasks' => '{1} 1 ended task, listed by plan_overview|[2,*] :count ended tasks, listed by plan_overview',
     'overview.heading' => 'Your other plans',
     'overview.left_out' => '{1} - One more plan: find it with plans_index.|[2,*] - :count more plans: find them with plans_index.',
     'overview.plan' => '- Plan :number (plan::id), :status: :title',

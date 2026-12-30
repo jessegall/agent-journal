@@ -99,6 +99,7 @@ final class UserStorePageTest extends EngineTestCase
         $agent = $this->agentOn($this->codexAccount('Store'));
         $script = $this->scriptOf('Visible');
         $otherScript = $this->scriptOf('Agent value');
+
         $this->storeValueOf($script->id, $you->actorId());
         $this->storeValueOf($otherScript->id, $agent->actorId);
 

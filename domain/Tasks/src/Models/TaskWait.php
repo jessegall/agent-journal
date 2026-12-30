@@ -84,8 +84,13 @@ final class TaskWait extends ChildModel
      * @param  Option<string>  $value  the time or command of a wait that names no record
      * @return self
      */
-    public static function create(Task $task, Actor $actor, string $type, string $subjectId, Option $value = new None()): self
-    {
+    public static function create(
+        Task $task,
+        Actor $actor,
+        string $type,
+        string $subjectId,
+        Option $value = new None(),
+    ): self {
         $wait = new self();
 
         $wait->setActor($actor);

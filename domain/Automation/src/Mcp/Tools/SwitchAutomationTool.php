@@ -6,9 +6,11 @@ namespace Domain\Automation\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Command;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Mcp\AutomationCommandTool;
 use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
@@ -28,6 +30,20 @@ use Override;
 final class SwitchAutomationTool extends AutomationCommandTool
 {
     protected string $command = SwitchAutomationCommand::class;
+
+    #[Override]
+    protected function assertMayChange(Automation $automation, Command&ChangesAutomation $command): void
+    {
+        if (! $command instanceof SwitchAutomationCommand) {
+            return;
+        }
+
+        $automation->assertVersion($command->data->version);
+
+        if ($command->data->isOn) {
+            $this->access->assertMayStart($automation);
+        }
+    }
 
     #[Override]
     public function schema(JsonSchema $schema): array

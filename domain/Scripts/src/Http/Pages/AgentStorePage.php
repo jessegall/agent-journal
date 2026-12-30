@@ -28,10 +28,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An agent with what scripts keep for it beside it.
  */
 #[TypeScript]
-#[PanelComponent('components/reader/ScriptStorePanel')]
-#[ChildScreen('store', 'agents.store', 'scripts.pages.store.label', Icon::Records, 10)]
 #[PageRequest(AgentStoreRequest::class)]
 #[Policy(Agent::class, Authorize::Read)]
+#[PanelComponent('components/reader/ScriptStorePanel')]
+#[ChildScreen('store', 'agents.store', 'scripts.pages.store.label', Icon::Records, 10)]
 final class AgentStorePage extends AgentPanelPageLayout
 {
     #[Hidden, FromContainer(AgentStorePanelDataResolver::class)]

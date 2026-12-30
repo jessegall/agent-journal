@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -26,6 +27,7 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Events\ScriptTextSent;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
@@ -33,6 +35,7 @@ use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PDOException;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
@@ -86,6 +89,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $writer = $this->actor();
         $reader = $this->agentActor();
+
         $source = <<<'SCRIPT'
             USE Journal.Inboxes.Commands
             USE Journal.Inboxes.Events
@@ -187,10 +191,10 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
 
-        $changed = UpdateScriptData::new(source: str_replace('Tasks go', 'All tasks go', $source));
+        $data = UpdateScriptData::new(source: str_replace('Tasks go', 'All tasks go', $source));
 
         $this->asActor($agent, fn () => $this->dispatch(
-            new UpdateScriptCommand($script->id, None::create(), $changed),
+            new UpdateScriptCommand($script->id, None::create(), $data),
         ));
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::TASK_TITLE);
@@ -295,9 +299,11 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->openInbox('Team', [$writer]);
+
         $this->createStoreGuard();
 
         $reads = 0;
+
         DB::listen(static function (QueryExecuted $query) use (&$reads): void {
             if (str_contains($query->sql, 'script_store_values') && ++$reads === 1) {
                 throw new PDOException('Serialization failure', 40001);
@@ -307,6 +313,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertThrows(fn () => $inboxes->send($inbox->id, self::TASK_TITLE), PDOException::class);
+
         $inboxes->send($inbox->id, self::TASK_TITLE);
 
         $this->assertSame(2, $reads);
@@ -317,6 +324,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->openInbox('Team', [$writer]);
+
         $this->createStoreGuard();
 
         DB::listen(static function (QueryExecuted $query): void {
@@ -720,6 +728,21 @@ final class ScriptsRootStateTest extends EngineTestCase
         $states = ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->count();
 
         $this->assertSame(2, $states);
+    }
+
+    public function test_the_text_a_script_sends_waits_for_the_next_step_of_the_agent(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $held = [];
+
+        Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {
+            $held[] = [$event->actorId, $event->text];
+        });
+
+        event(new ScriptTextSent($actorId, 'script_notice:1', 'The line.'));
+
+        $this->assertContains([$actorId, 'The line.'], $held);
     }
 
     /**

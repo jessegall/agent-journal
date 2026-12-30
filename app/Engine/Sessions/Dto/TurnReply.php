@@ -23,7 +23,11 @@ final readonly class TurnReply
      * @param  non-empty-list<string>  $texts  all it wrote that stands in no message yet, its closing words last
      * @param  Option<string>  $closingWords
      */
-    public function __construct(public RunOrigin $origin, public array $texts, public Option $closingWords = new None()) {}
+    public function __construct(
+        public RunOrigin $origin,
+        public array $texts,
+        public Option $closingWords = new None(),
+    ) {}
 
     /**
      * All the texts as one.

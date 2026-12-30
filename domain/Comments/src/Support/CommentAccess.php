@@ -47,11 +47,7 @@ final readonly class CommentAccess
     {
         $reference = RecordReference::fromText($record);
 
-        if ($this->hidden->isHidden($actor, $reference)) {
-            throw CommentRefused::recordClosed();
-        }
-
-        if ($this->recordTypes->findShownRecord($reference)->isEmpty()) {
+        if ($this->hidden->isHidden($actor, $reference) || $this->recordTypes->findShownRecord($reference)->isEmpty()) {
             throw CommentRefused::recordClosed();
         }
     }

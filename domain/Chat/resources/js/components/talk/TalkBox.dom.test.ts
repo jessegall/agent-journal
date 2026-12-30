@@ -4,7 +4,10 @@ import { expect, it, vi } from "vitest";
 import type { StartedAgentStateData, TalkEntryData } from "@generated/types/chat";
 import { mayWriteInChat, quoteInChat } from "../../chatWriting";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { props: ["href"], template: '<a :href="href"><slot /></a>' } }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
+    Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+}));
 
 const { default: StartedAgentBox } = await import("./TalkBox.vue");
 

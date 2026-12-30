@@ -52,6 +52,8 @@ const { close } = useDialog();
 
 // ----------[ Computed ]----------
 
+const givenClient = computed(() => props.signInForm.givenClient);
+
 const ways = computed(() =>
     props.signInForm.ways.map((offered) => ({
         value: offered.key,
@@ -120,16 +122,16 @@ function openPage(): void {
         <template v-if="signInForm.address">
             <ReplacedText :label="signInForm.addressLabel" :replaced="signInForm.address" />
         </template>
-        <template v-if="signInForm.givenClient">
-            <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
-                <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />
+        <template v-if="givenClient">
+            <Field v-slot="{ id }" :label="givenClient.returnLabel">
+                <CopyableText :id="id" :text="givenClient.returnAddress" />
             </Field>
-            <Field v-model="page.client" :label="signInForm.givenClient.clientLabel" data-given-client />
-            <Field v-model="page.secret" :label="signInForm.givenClient.secretLabel" secret />
+            <Field v-model="page.client" :label="givenClient.clientLabel" data-given-client />
+            <Field v-model="page.secret" :label="givenClient.secretLabel" secret />
             <Field
                 v-model="page.scopes"
-                :label="signInForm.givenClient.scopesLabel"
-                :hint="signInForm.givenClient.scopesHint"
+                :label="givenClient.scopesLabel"
+                :hint="givenClient.scopesHint"
             />
         </template>
         <template v-if="signInForm.pageLabel">

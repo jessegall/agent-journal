@@ -7,10 +7,9 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\CopyLagRule;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Events\ChildCopyFellBehind;
 use Domain\Core\Agents\Models\Agent;
 
 /**
@@ -41,7 +40,10 @@ final readonly class CopyLagPrompt
      */
     public function forAgent(string $actorId, CopyLagData $lag): Option
     {
-        return Option::when($lag->isBehind() && $this->isWantedBy($actorId), static fn (): string => self::wordsOf($lag));
+        return Option::when(
+            $lag->isBehind() && $this->isWantedBy($actorId),
+            static fn (): string => self::wordsOf($lag),
+        );
     }
 
     /**
@@ -61,7 +63,7 @@ final readonly class CopyLagPrompt
      *
      * @param  AgentContract  $agent
      * @param  CopyLagData  $lag
-     * @return list<HoldAgentNoticeCommand>
+     * @return list<ChildCopyFellBehind>
      */
     public function noticesForParent(AgentContract $agent, CopyLagData $lag): array
     {
@@ -70,12 +72,7 @@ final readonly class CopyLagPrompt
         }
 
         return Agent::query()->parentOf($agent->actorId)->get()
-            ->map(
-                fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand(
-                    $parent->actor_id,
-                    $this->parentNoticeOf($parent, $agent, $lag),
-                ),
-            )
+            ->map(fn (Agent $parent): ChildCopyFellBehind => $this->parentNoticeOf($parent, $agent, $lag))
             ->values()
             ->all();
     }
@@ -84,7 +81,7 @@ final readonly class CopyLagPrompt
      * The notice the parent holds for its children: the copy of the agent asking takes the lag given here, and every
      * other child of the parent the lag it last reported.
      */
-    private function parentNoticeOf(Agent $parent, AgentContract $agent, CopyLagData $lag): HoldAgentNoticeData
+    private function parentNoticeOf(Agent $parent, AgentContract $agent, CopyLagData $lag): ChildCopyFellBehind
     {
         $names = [$agent->name];
         $files = $lag->files;
@@ -115,7 +112,7 @@ final readonly class CopyLagPrompt
 
         $text = self::copiesWordsOf($names, $lag, array_values(array_unique($files)));
 
-        return HoldAgentNoticeData::new("copy-lag:{$parent->id}:{$lag->commit}", $text);
+        return new ChildCopyFellBehind($parent->actor_id, "copy-lag:{$parent->id}:{$lag->commit}", $text);
     }
 
     /**

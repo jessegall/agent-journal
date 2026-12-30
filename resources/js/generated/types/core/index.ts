@@ -12,8 +12,10 @@ readonly challengeCode: string | null,
 readonly failure: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly waitsFor: AccountLoginWait | null,
 };
 export type AccountLoginStatus = 'starting' | 'waiting' | 'connected' | 'failed' | 'cancelled';
+export type AccountLoginWait = 'docker' | 'image';
 export type AccountResource = {
 readonly id: string,
 readonly actorId: string | null,
@@ -156,6 +158,7 @@ system: SystemData,
 updateBar: UpdateBarData | null,
 health: HealthSummaryData | null,
 searchResults?: SearchResultData[],
+spotlight?: SpotlightItemData[],
 menuReply?: MenuReplyData,
 };
 export type AppearanceMenuActionData = {
@@ -314,6 +317,11 @@ header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type CodeTheme = 'islands-dark' | 'islands-light' | 'darcula' | 'journal';
+export type CodeThemeMenuActionData = {
+readonly theme: string,
+type: string,
 };
 export type CodexIdentity = {
 readonly email: string | null,
@@ -1939,7 +1947,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'sentry' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash' | 'flask' | 'hammer' | 'server' | 'eye';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'gitlab' | 'sentry' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash' | 'flask' | 'hammer' | 'server' | 'eye';
 export type IconStatus = 'open' | 'working' | 'testing' | 'checking' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1991,6 +1999,7 @@ readonly versionLabel: string,
 readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
+readonly codeTheme: CodeTheme,
 };
 export type InstalledExtension = {
 readonly package: string,
@@ -2334,6 +2343,9 @@ wrongNote: string,
 throttledNote: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type LoginWaitData = {
+readonly waitsFor: AccountLoginWait | null,
 };
 export type MachineCapacityData = {
 readonly cores: number,
@@ -3745,6 +3757,11 @@ export type ScreenRead = {
 readonly isOpen: boolean,
 readonly painted: string | null,
 };
+export type ScriptReply = {
+readonly exitCode: number,
+readonly stdout: string | null,
+readonly stderr: string | null,
+};
 export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
@@ -4273,6 +4290,15 @@ readonly reference: string,
 readonly folder: string,
 readonly digest: string,
 };
+export type SpotlightItemData = {
+readonly type: SpotlightType,
+readonly place: string,
+readonly item: MenuItemData,
+readonly words: string[],
+readonly takesWords: boolean,
+readonly form: CreationFormData | null,
+};
+export type SpotlightType = 'page' | 'setting' | 'action';
 export type StartAccountLoginData = {
 readonly provider: string,
 };
@@ -4523,8 +4549,9 @@ readonly journalTools: string[],
 readonly exceptJournalTools: string[],
 readonly folders: string[],
 readonly isToolSearchLeftOut: boolean,
-readonly exceptToolsGiven: string[],
-readonly givenValue: string | null,
+readonly exceptToolsGiven: Record<string, string>,
+readonly givenValues: string[],
+readonly onlyGiven: string[],
 };
 export type ToolDescriptionData = {
 readonly purpose: string,
@@ -4569,8 +4596,9 @@ readonly key: string | null,
 readonly reach: FolderReachData | null,
 readonly lineRefusals: LineRefusalsData | null,
 readonly refusedCommands: RefusedCommandData[],
+readonly allowedCommands: string[],
 };
-export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'only_reads' | 'folder_pending' | 'refused_commands';
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'stays_in_folder' | 'only_reads' | 'folder_pending' | 'refused_commands' | 'allowed_commands';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,
@@ -4736,6 +4764,11 @@ readonly since: string,
 readonly place: undefined | null,
 readonly askerActorId: string | null,
 };
+export type WaitingSelection = {
+readonly viewer: WaitingViewer,
+readonly most: number,
+readonly askerActorIds: string[] | null,
+};
 export type WaitingTextsData = {
 readonly reported: Record<string, string>,
 readonly staying: string[],
@@ -4769,6 +4802,11 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type WireType = 0 | 1 | 2 | 5;
+export type WordsMenuActionData = {
+readonly field: string,
+readonly page: PageActionData,
+type: string,
+};
 export type WorkScopeResource = {
 readonly id: string,
 readonly actorId: string,

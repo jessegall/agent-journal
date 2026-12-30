@@ -37,12 +37,7 @@ const endedNotice = computed(() => {
 <template>
     <LoadedList v-slot="{ items: loaded }" :items="shownItems" :empty="panel.emptyNotice">
         <template v-if="endedNotice">
-            <EmptyState
-                density="panel"
-                :icon="endedNotice.icon"
-                :title="endedNotice.title"
-                :text="endedNotice.text"
-            />
+            <EmptyState density="panel" :icon="endedNotice.icon" :title="endedNotice.title" :text="endedNotice.text" />
         </template>
         <PanelList :items="loaded" :older-counts="items.olderCounts" />
     </LoadedList>

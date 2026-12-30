@@ -42,9 +42,7 @@ final readonly class AgentMessageGate
      */
     public function assertMayWrite(string $writerId, string $inboxId, string $body, bool $isAnswered = false): void
     {
-        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalOf($writerId, $inboxId);
-
-        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+        foreach ($this->refusalFrom($writerId, self::refusalToWrite(?, $writerId, $inboxId)) as $reason) {
             $this->refuse(new AgentMessageRefused(
                 $writerId,
                 $reason,
@@ -64,9 +62,7 @@ final readonly class AgentMessageGate
      */
     public function assertMayOpen(string $writerId, array $memberIds, bool $isAnswered = false): void
     {
-        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalToOpen($writerId, $memberIds);
-
-        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+        foreach ($this->refusalFrom($writerId, self::refusalToOpen(?, $writerId, $memberIds)) as $reason) {
             $this->refuse(new AgentMessageRefused($writerId, $reason, $isAnswered));
         }
     }
@@ -76,11 +72,19 @@ final readonly class AgentMessageGate
      */
     public function assertMayAdd(string $writerId, string $inboxId, string $memberId): void
     {
-        $ask = static fn (AgentMessageGuard $guard): Option => $guard->refusalToAdd($writerId, $inboxId, $memberId);
-
-        foreach ($this->refusalFrom($writerId, $ask) as $reason) {
+        foreach ($this->refusalFrom($writerId, self::refusalToAdd(?, $writerId, $inboxId, $memberId)) as $reason) {
             $this->refuse(new AgentMessageRefused($writerId, $reason, true, new Some($inboxId)));
         }
+    }
+
+    /**
+     * Whether the writer is an agent of this journal.
+     */
+    public function isAgent(string $writerId): bool
+    {
+        return ! JournalActor::hasId($writerId)
+            && ! in_array($writerId, $this->users->ids(), true)
+            && ! $this->places->isOutsider($writerId);
     }
 
     /**
@@ -108,16 +112,6 @@ final readonly class AgentMessageGate
     }
 
     /**
-     * Whether the writer is an agent of this journal.
-     */
-    private function isAgent(string $writerId): bool
-    {
-        return ! JournalActor::hasId($writerId)
-            && ! in_array($writerId, $this->users->ids(), true)
-            && ! $this->places->isOutsider($writerId);
-    }
-
-    /**
      * Raises the refusal, which the running command sends also when it fails, and refuses.
      */
     private function refuse(AgentMessageRefused $refused): never
@@ -129,5 +123,49 @@ final readonly class AgentMessageGate
         }
 
         throw InboxRefused::heldBack($refused->reason);
+    }
+
+    /**
+     * The guard's words against the message, when it refuses it.
+     *
+     * @param  AgentMessageGuard  $guard
+     * @param  string  $writerId
+     * @param  string  $inboxId
+     * @return Option<string>
+     */
+    private static function refusalToWrite(AgentMessageGuard $guard, string $writerId, string $inboxId): Option
+    {
+        return $guard->refusalOf($writerId, $inboxId);
+    }
+
+    /**
+     * The guard's words against the new inbox, when it refuses it.
+     *
+     * @param  AgentMessageGuard  $guard
+     * @param  string  $writerId
+     * @param  list<string>  $memberIds
+     * @return Option<string>
+     */
+    private static function refusalToOpen(AgentMessageGuard $guard, string $writerId, array $memberIds): Option
+    {
+        return $guard->refusalToOpen($writerId, $memberIds);
+    }
+
+    /**
+     * The guard's words against the new member, when it refuses it.
+     *
+     * @param  AgentMessageGuard  $guard
+     * @param  string  $writerId
+     * @param  string  $inboxId
+     * @param  string  $memberId
+     * @return Option<string>
+     */
+    private static function refusalToAdd(
+        AgentMessageGuard $guard,
+        string $writerId,
+        string $inboxId,
+        string $memberId,
+    ): Option {
+        return $guard->refusalToAdd($writerId, $inboxId, $memberId);
     }
 }

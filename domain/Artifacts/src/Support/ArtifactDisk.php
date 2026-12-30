@@ -105,7 +105,9 @@ final readonly class ArtifactDisk
             return 0;
         }
 
-        return array_sum(array_map(static fn (SplFileInfo $file): int => $file->getSize(), $this->files->files($folder)));
+        $zips = $this->files->files($folder);
+
+        return array_sum(array_map(static fn (SplFileInfo $file): int => $file->getSize(), $zips));
     }
 
     /**

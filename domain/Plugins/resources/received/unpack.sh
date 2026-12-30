@@ -18,8 +18,27 @@ main() {
         refuse 'other files than its report names'
         return 0
     fi
+    [ -z "${BASE:-}" ] || lay_base "$BASE" "$target" "$WORK/sent/report"
     cp -R "$WORK/sent/files/." "$target"
     cat "$WORK/sent/report"
+}
+
+# Puts the copy the files are laid over in the folder, by links, without what was removed or comes anew. A file that comes
+# anew is unlinked first, so writing it never changes the copy it was linked to.
+lay_base() {
+    local type first second third path
+    cp -al "$1/." "$2"
+    while IFS='	' read -r type first second third; do
+        case $type in
+            removed) path=$first ;;
+            file) path=$third ;;
+            *) continue ;;
+        esac
+        case /$path/ in
+            */../*) continue ;;
+        esac
+        rm -f "$2/$path"
+    done < "$3"
 }
 
 # Says why nothing was unpacked.

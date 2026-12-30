@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { filePreview } from "../../testing/filePreview";
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -23,8 +24,8 @@ describe("FilePreview", () => {
             props: { preview: filePreview({ type: "code", text: "<?php\necho 1;", language: "PHP" }) },
         });
 
-        expect(view.get("[data-code-numbers]").text()).toBe("1\n2");
-        expect(view.get("[data-code-text]").text()).toBe("<?php\necho 1;");
+        expect(view.findAll("[data-code-line]")).toHaveLength(2);
+        expect(view.get("code").element.textContent).toBe("<?php\necho 1;");
         expect(view.get("[data-caption]").text()).toContain("PHP");
     });
 

@@ -24,20 +24,24 @@ final class ArtifactVersionResource extends JournalResource
      * @param  string  $id
      * @param  string  $artifactId
      * @param  string  $actorId
+     * @param  Option<string>  $systemArtifactId
      * @param  int  $number
      * @param  string  $change
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<int>  $systemVersion
      * @param  Option<ArtifactResource>  $root
      */
     public function __construct(
         public readonly string $id,
         public readonly string $artifactId,
         public readonly string $actorId,
+        public readonly Option $systemArtifactId,
         public readonly int $number,
         public readonly string $change,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $systemVersion,
         #[RelatedResourceOf(Artifact::class)]
         public readonly Option $root,
     ) {}

@@ -22,7 +22,7 @@ final class AcceptResponseData extends CommandData
     /**
      * The most letters of the name of a chat.
      */
-    private const int LABEL_LENGTH = 120;
+    private const int LABEL_CHARACTER_LIMIT = 120;
 
     /**
      * @param  string  $link
@@ -70,7 +70,7 @@ final class AcceptResponseData extends CommandData
      */
     public function safeLabel(): string
     {
-        return OutsideName::of($this->label, self::LABEL_LENGTH);
+        return OutsideName::of($this->label, self::LABEL_CHARACTER_LIMIT);
     }
 
     /**

@@ -105,7 +105,7 @@ final readonly class HookEventLog
         $actorIds = $this->waiting()
             ->groupBy('actor_id')
             ->orderByRaw('min(id)')
-            ->limit(QueryLimit::MOST_RECORDS)
+            ->limit(QueryLimit::RECORD_LIMIT)
             ->pluck('actor_id');
 
         return $actorIds->filter($share->has(...))->values()->all();
@@ -228,8 +228,8 @@ final readonly class HookEventLog
         $payload = $this->encrypter->decryptString($record->payload);
         $values = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
 
-        if (isset($values['report'])) {
-            $runs = RecordShellSegmentRunsData::validateAndCreate($values['report']);
+        foreach (Option::given($values['report'] ?? null) as $report) {
+            $runs = RecordShellSegmentRunsData::validateAndCreate($report);
 
             return HookEvent::ofLineReport($record->hook_id, $record->run_id, $runs);
         }

@@ -16,6 +16,7 @@ use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
+use App\Engine\Drivers\Exceptions\DisposableAgentRefused;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -137,9 +138,70 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
     }
 
-    public function test_without_an_account_there_is_no_reply_and_nothing_starts(): void
+    public function test_without_an_account_the_question_is_refused_and_nothing_starts(): void
     {
-        $this->assertTrue($this->ask()->isEmpty());
+        $this->assertRefused();
+
+        $this->assertSame([], $this->docker->startedContainers);
+    }
+
+    public function test_a_user_is_answered_on_their_own_account_before_one_of_everyone_and_never_on_another_users(): void
+    {
+        $userId = $this->actor()->actorId();
+        $own = $this->ownAccount(new ClaudeAccountProvider(), 'Own');
+
+        $this->actor();
+        $this->heldAccount(new ClaudeAccountProvider(), 'Everyone');
+        $this->ownAccount(new ClaudeAccountProvider(), 'Other');
+
+        $this->docker->output = $this->recorded('claude-disposable.json');
+
+        $this->ask(userId: $userId);
+
+        $this->assertStringContainsString($own, $this->loginSourceOf($this->docker->startedContainers[0]));
+    }
+
+    public function test_the_account_of_the_setting_is_left_alone_for_a_user_who_may_not_use_it(): void
+    {
+        $others = $this->ownAccount(new ClaudeAccountProvider(), 'Other');
+
+        $this->dispatch(new UpdateSettingCommand('disposable-agents.account', $others));
+
+        $userId = $this->actor()->actorId();
+        $everyone = $this->heldAccount(new ClaudeAccountProvider(), 'Everyone');
+
+        $this->docker->output = $this->recorded('claude-disposable.json');
+
+        $this->ask(userId: $userId);
+
+        $this->assertStringContainsString($everyone, $this->loginSourceOf($this->docker->startedContainers[0]));
+    }
+
+    public function test_the_account_of_the_setting_leads_the_users_own(): void
+    {
+        $preferred = $this->heldAccount(new ClaudeAccountProvider(), 'Preferred');
+        $userId = $this->actor()->actorId();
+
+        $this->ownAccount(new ClaudeAccountProvider(), 'Own');
+
+        $this->dispatch(new UpdateSettingCommand('disposable-agents.account', $preferred));
+
+        $this->docker->output = $this->recorded('claude-disposable.json');
+
+        $this->ask(userId: $userId);
+
+        $this->assertStringContainsString($preferred, $this->loginSourceOf($this->docker->startedContainers[0]));
+    }
+
+    public function test_another_users_own_account_answers_neither_a_user_nor_work_without_one(): void
+    {
+        $userId = $this->actor()->actorId();
+
+        $this->actor();
+        $this->ownAccount(new ClaudeAccountProvider(), 'Other');
+
+        $this->assertRefused($userId);
+        $this->assertRefused();
         $this->assertSame([], $this->docker->startedContainers);
     }
 
@@ -178,8 +240,8 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertCount(2, $this->docker->startedContainers);
     }
 
-    #[TestWith(['claude-disposable.json', 0, "\n{\"type\":\"resu"], 'an answer that is cut off')]
     #[TestWith(['claude-disposable.json', 1, ''], 'an exit code that is not 0')]
+    #[TestWith(['claude-disposable.json', 0, "\n{\"type\":\"resu"], 'an answer that is cut off')]
     public function test_an_answer_of_a_driver_that_did_not_end_well_is_not_used_but_counted(
         string $recording,
         int $exitCode,
@@ -214,7 +276,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->docker->output = $this->recorded('claude-disposable.json');
 
-        $this->assertTrue($this->ask()->isEmpty());
+        $this->assertRefused();
         $this->assertSame([], $this->docker->startedContainers);
 
         $this->travel(2)->hours();
@@ -226,13 +288,38 @@ final class DisposableAgentTest extends AgentContainerTestCase
      * The reply of a disposable agent to the prompt of the tests, asked under the key when one is given.
      *
      * @param  string  $requestKey
+     * @param  string  $userId
      * @return Option<NamedReply>
      */
-    private function ask(string $requestKey = ''): Option
+    private function ask(string $requestKey = '', string $userId = ''): Option
     {
         $agent = $this->app->make(Contracts\DisposableAgent::class);
 
-        return $agent->ask(self::PROMPT, NamedReply::class, Option::fromValue($requestKey, ''));
+        $key = Option::fromValue($requestKey, '');
+
+        return $agent->ask(self::PROMPT, NamedReply::class, $key, Option::fromValue($userId, ''));
+    }
+
+    /**
+     * Asserts that no account may be used to answer the user.
+     */
+    private function assertRefused(string $userId = ''): void
+    {
+        try {
+            $this->ask(userId: $userId);
+
+            $this->fail('The question was not refused.');
+        } catch (DisposableAgentRefused $refused) {
+            $this->assertSame('disposable_agent.no_account', $refused->refusal);
+        }
+    }
+
+    /**
+     * Where the login the container was given comes from.
+     */
+    private function loginSourceOf(ContainerStart $start): string
+    {
+        return $start->mounts[2]->source->get();
     }
 
     /**

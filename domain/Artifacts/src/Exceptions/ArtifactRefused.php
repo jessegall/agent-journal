@@ -134,6 +134,22 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a design system that is to be drawn with a design system.
+     */
+    public static function systemTakesNone(): self
+    {
+        return new self('artifact.system_takes_none', __('artifacts.refused.system_takes_none'));
+    }
+
+    /**
+     * The refusal for the parts of a design system that no yes, or no work of the actor, opens.
+     */
+    public static function systemClosed(): self
+    {
+        return new self('artifact.system_closed', __('artifacts.refused.system_closed'));
+    }
+
+    /**
      * The refusal for another version of a design system than the one in use.
      */
     public static function onlyVersion(int $version): self

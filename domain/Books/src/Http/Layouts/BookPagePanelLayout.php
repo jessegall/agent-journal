@@ -8,7 +8,6 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Requests\WrittenTextRequest;
 use App\Http\Screens\Attributes\ParentPage;
 use Domain\Books\Events\BookPageEvent;
-use Domain\Books\Events\BookPagesEvent;
 use Domain\Books\Http\Pages\BookPageShowPage;
 
 /**
@@ -32,9 +31,7 @@ abstract class BookPagePanelLayout extends BookPageLayout
      */
     final protected function textEvents(): array
     {
-        $events = [BookPageEvent::class, BookPagesEvent::class];
-
-        return DataResolver::broadcastNamesAt($events, [$this->shownPage()]);
+        return DataResolver::broadcastNamesAt([BookPageEvent::class], [$this->shownPage()]);
     }
 
     /**

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import ActionForms from "@components/dialog/ActionForms.vue";
 import { showToast } from "@shared/toasts";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -27,6 +27,11 @@ defineOptions({
 // ----------[ State ]----------
 
 const isShown = ref(false);
+
+// ----------[ Computed ]----------
+
+const setup = computed(() => props.detail.setup);
+const actions = computed(() => props.detail.actions);
 
 // ----------[ Watchers ]----------
 
@@ -63,7 +68,7 @@ function leaveWhenGone(): void {
 <template>
     <div class="max-w-225 px-settings pt-6 pb-8" data-extension-detail>
         <template v-if="detail.run">
-            <ActionForms :forms="detail.actions.forms">
+            <ActionForms :forms="actions.forms">
                 <ExtensionRun :run="detail.run" :close-href="detail.listHref" :copy-label="detail.copyLabel" />
             </ActionForms>
         </template>
@@ -71,14 +76,14 @@ function leaveWhenGone(): void {
             <template v-if="detail.notice">
                 <p class="m-0 mb-4 text-field text-text-2" role="status">{{ detail.notice }}</p>
             </template>
-            <template v-if="detail.setup">
-                <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ detail.setup.heading }}</h3>
+            <template v-if="setup">
+                <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ setup.heading }}</h3>
                 <div class="mb-8 flex min-h-15 items-center gap-3 border-y border-line" data-extension-setup-row>
                     <span class="min-w-0 flex-1">
-                        <b class="block text-body font-medium text-text">{{ detail.setup.name }}</b>
-                        <span class="block text-field text-text-3">{{ detail.setup.line }}</span>
+                        <b class="block text-body font-medium text-text">{{ setup.name }}</b>
+                        <span class="block text-field text-text-3">{{ setup.line }}</span>
                     </span>
-                    <SecondaryButton :href="detail.setup.href">{{ detail.setup.buttonLabel }}</SecondaryButton>
+                    <SecondaryButton :href="setup.href">{{ setup.buttonLabel }}</SecondaryButton>
                 </div>
             </template>
             <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ detail.versionTitle }}</h3>
@@ -110,16 +115,16 @@ function leaveWhenGone(): void {
                         <span class="block text-field text-text-3">{{ detail.sizeLine }}</span>
                     </span>
                     <template v-if="!detail.isInstalled">
-                        <ExtensionButtons :actions="detail.actions" reloads="detail" />
+                        <ExtensionButtons :actions="actions" reloads="detail" />
                     </template>
                 </div>
-                <template v-if="detail.isInstalled && detail.actions.buttons.length">
+                <template v-if="detail.isInstalled && actions.buttons.length">
                     <div class="flex min-h-15 items-center gap-3 border-b border-line">
                         <span class="min-w-0 flex-1">
                             <b class="block text-body font-medium text-text">{{ detail.uninstallName }}</b>
                             <span class="block text-field text-text-3">{{ detail.uninstallLine }}</span>
                         </span>
-                        <ExtensionButtons :actions="detail.actions" reloads="detail" />
+                        <ExtensionButtons :actions="actions" reloads="detail" />
                     </div>
                 </template>
             </div>

@@ -142,7 +142,11 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     {
         $written = self::namesIn($arguments);
 
-        return self::isOfRoots($written) ? '' : $written[0];
+        if (self::isOfRoots($written)) {
+            return '';
+        }
+
+        return $written[0];
     }
 
     /**
@@ -179,6 +183,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         if (self::isOfRoots($this->written)) {
             [$old, $new] = array_map(ExtensionRoot::of(...), $this->written);
             $package = self::nameOf($composer['name'] ?? '');
+
             $this->old = $package->declaring($namespaces);
             $this->new = $package->declaring([$new->namespace]);
 
@@ -208,6 +213,10 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         $this->moveNamespaces($tree, ["Extension\\{$root}" => $root], $forms);
     }
 
+    /**
+     * @param  CodebaseTree  $tree
+     * @return void
+     */
     private function readFacts(CodebaseTree $tree): void
     {
         $files = [];
@@ -268,7 +277,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
 
         $moves = array_filter($moves, static fn (string $new, string $old): bool => $new !== $old, ARRAY_FILTER_USE_BOTH);
 
-        new MoveClassesStep($moves, $tree->root())($tree);
+        new MoveClassesStep($moves, $tree->root(), $namespaces)($tree);
 
         foreach ($declared as $prefix => $renamed) {
             if ($prefix !== $renamed) {
@@ -298,6 +307,13 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
     }
 
+    /**
+     * @param  TreeFile  $file
+     * @param  Node  $node
+     * @param  ExtensionNameForms  $forms
+     * @param  bool  $isTest
+     * @return void
+     */
     private function renameNode(TreeFile $file, Node $node, ExtensionNameForms $forms, bool $isTest): void
     {
         if ($node instanceof String_) {
@@ -315,6 +331,13 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         $this->renameComments($file, $node, $forms, $isTest);
     }
 
+    /**
+     * @param  TreeFile  $file
+     * @param  String_  $string
+     * @param  ExtensionNameForms  $forms
+     * @param  bool  $isTest
+     * @return void
+     */
     private function renameString(TreeFile $file, String_ $string, ExtensionNameForms $forms, bool $isTest): void
     {
         $this->noteLeft($file->path, $string->getStartLine(), $forms->left($string->value, $isTest));
@@ -349,6 +372,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
 
             $renamed = $forms->renamed($part->value, $isTest);
             $isRenamed = $isRenamed || $renamed !== $part->value;
+
             $parts[] = new InterpolatedStringPart($renamed);
         }
 
@@ -357,6 +381,13 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
     }
 
+    /**
+     * @param  TreeFile  $file
+     * @param  Node  $node
+     * @param  ExtensionNameForms  $forms
+     * @param  bool  $isTest
+     * @return void
+     */
     private function renameComments(TreeFile $file, Node $node, ExtensionNameForms $forms, bool $isTest): void
     {
         $comments = $node->getComments();
@@ -366,6 +397,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             $this->noteLeft($file->path, $comment->getStartLine(), $forms->left($comment->getText(), $isTest));
 
             $text = $forms->renamed($comment->getText(), $isTest);
+
             $renamed[] = $text === $comment->getText() ? $comment : self::commentLike($comment, $text);
         }
 
@@ -376,6 +408,11 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
     }
 
+    /**
+     * @param  Comment  $comment
+     * @param  string  $text
+     * @return Comment
+     */
     private static function commentLike(Comment $comment, string $text): Comment
     {
         $location = [$comment->getStartLine(), $comment->getStartFilePos(), $comment->getStartTokenPos()];
@@ -393,6 +430,8 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
     private function renameTexts(CodebaseTree $tree): void
     {
         $forms = ExtensionNameForms::between($this->old, $this->new);
+        $oldRoot = str_replace('\\', '\\\\', $this->old->bundleNamespace());
+        $newRoot = str_replace('\\', '\\\\', $this->new->bundleNamespace());
 
         foreach ($tree->packageTextFiles() as $file) {
             if ($file->isDeleted()) {
@@ -404,7 +443,10 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             $code = $file->committedCode();
 
             $this->noteLeft($file->path, 1, $forms->left($code, $isTest));
-            $file->rewriteText($forms->renamed($code, $isTest));
+
+            $renamed = $forms->renamed($code, $isTest);
+
+            $file->rewriteText(str_replace('"'.$oldRoot, '"'.$newRoot, $renamed));
         }
     }
 
@@ -486,10 +528,12 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
 
         $newest = substr((string) max($this->facts->migrations), 0, self::MIGRATION_TIME_LENGTH);
+
         $time = Option::fromValue(DateTimeImmutable::createFromFormat('Y_m_d_His', $newest) ?: null)
             ->getOrThrow(ExtensionRenameRefused::migrationUndated($newest))
             ->modify('+1 second')
             ->format('Y_m_d_His');
+
         $name = Str::snake($this->new->studly());
         $code = str_replace('{tables}', implode("\n", $tables), self::tableMigration());
 
@@ -575,9 +619,14 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
             PHP;
     }
 
+    /**
+     * @param  CodebaseTree  $tree
+     * @return void
+     */
     private function report(CodebaseTree $tree): void
     {
         $forms = ExtensionNameForms::between($this->old, $this->new);
+
         $stored = [
             'record type' => $this->facts->recordTypes,
             'setting' => $this->facts->settings,
@@ -592,6 +641,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
 
         $found = [...$this->left, ...array_values($this->names)];
+
         $this->left = array_values(array_unique(array_map(static fn (string $line): string => Str::remove("{$tree->root()}/", $line), $found)));
 
         $count = count($this->left);
@@ -635,6 +685,11 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
         }
     }
 
+    /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $path
+     * @return string
+     */
     private function relative(CodebaseTree $tree, string $path): string
     {
         return substr($path, strlen($tree->root()) + 1);
@@ -659,12 +714,17 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
      * Whether the two words are namespace roots: a package name has a slash, a root none.
      *
      * @param  array{string, string}  $written
+     * @return bool
      */
     private static function isOfRoots(array $written): bool
     {
         return ! str_contains($written[0], '/') && ! str_contains($written[1], '/');
     }
 
+    /**
+     * @param  string  $package
+     * @return ExtensionName
+     */
     private static function nameOf(string $package): ExtensionName
     {
         return ExtensionName::of($package)->getOrThrow(ExtensionRenameRefused::noPackageName($package));
@@ -724,9 +784,15 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
 
             public function test_the_example_extension_renamed_whole_reads_with_the_same_facts_under_the_new_name(): void
             {
-                $tool = RenameExtension::fromArguments(['journal/test-extension', 'journal/test-notebook', '--never-installed']);
+                $tool = RenameExtension::fromArguments([
+                    'journal/test-extension',
+                    'journal/test-notebook',
+                    '--never-installed',
+                ]);
+
                 $before = PackageFixtureRun::contentsOf(base_path(self::EXAMPLE));
                 $after = PackageFixtureRun::of($tool, base_path(self::EXAMPLE), app());
+
                 $forms = ExtensionNameForms::between(
                     ExtensionName::of('journal/test-extension')->getOrThrow(new RuntimeException()),
                     ExtensionName::of('journal/test-notebook')->getOrThrow(new RuntimeException()),
@@ -762,6 +828,7 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
                     $this->assertTrue(Schema::hasIndex('box_organization_teams', 'box_organization_teams_name_index'));
                 } finally {
                     unlink($file);
+
                     Schema::dropIfExists('box_organization_teams');
                     Schema::dropIfExists('box_org_teams');
                 }

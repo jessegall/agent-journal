@@ -11,7 +11,6 @@ use App\Mcp\Contracts\KeepsAnswer;
 use Domain\Tasks\Commands\AssignManyTasks\AssignManyTasksCommand;
 use Domain\Tasks\Mcp\Concerns\AsksAboutModels;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Arr;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -46,7 +45,7 @@ final class AssignManyTasksTool extends CommandTool implements AddsRemark, Keeps
      */
     private function taskNamesIn(Request $request): array
     {
-        $names = Arr::wrap($request->get('tasks'));
+        $names = $request->array('tasks');
 
         return array_values(array_filter($names, is_string(...)));
     }

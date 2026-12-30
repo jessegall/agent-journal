@@ -164,25 +164,8 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
             ->map(self::classOf(...))
             ->getOrThrow(TargetUnresolved::unboundParameter($call->handler, $name));
 
-        if ($call->command instanceof $class) {
-            return $call->command;
-        }
-
-        foreach ($properties as $property) {
-            $value = $property->readFrom($call->command);
-
-            if ($value instanceof $class) {
-                return $value;
-            }
-        }
-
-        foreach ($call->staged as $staged) {
-            if ($staged instanceof $class) {
-                return $staged;
-            }
-        }
-
-        throw TargetUnresolved::unboundParameter($call->handler, $name);
+        return $call->firstOfClass($class, $properties)
+            ->getOrThrow(TargetUnresolved::unboundParameter($call->handler, $name));
     }
 
     /**
@@ -256,6 +239,9 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
     /**
      * The class the type names.
+     *
+     * @param  DeclaredType  $type
+     * @return class-string
      */
     private static function classOf(DeclaredType $type): string
     {

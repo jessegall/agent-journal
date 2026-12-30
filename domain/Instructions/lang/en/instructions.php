@@ -23,13 +23,14 @@ return [
     'mcp.tools.delete.description' => 'Deletes an instruction no agent follows yet; only a user deletes an active one.',
     'mcp.tools.delete.instruction' => 'The id of the piece.',
 
+    // ----------[ Navigation ]----------
+
+    'navigation.words' => 'rules',
+    'navigation.label' => 'Instructions',
+
     // ----------[ Title ]----------
 
     'title' => 'Instructions',
-
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Instructions',
 
     // ----------[ Empty Notice ]----------
 

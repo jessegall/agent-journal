@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
@@ -15,7 +16,10 @@ final class ClaudeLogin extends JournalDto
     /**
      * @param  array<string, mixed>  $claudeAiOauth
      */
-    public function __construct(public readonly array $claudeAiOauth = []) {}
+    public function __construct(
+        #[RawData('the sign-in as Claude Code writes it')]
+        public readonly array $claudeAiOauth = [],
+    ) {}
 
     /**
      * The token that signs in; none when the file holds none.

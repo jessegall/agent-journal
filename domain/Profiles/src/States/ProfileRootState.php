@@ -7,6 +7,7 @@ namespace Domain\Profiles\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\ShellLineReader;
@@ -22,11 +23,11 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Profiles\Enums\AddressRequestStatus;
 use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Events\ProfileEvent;
-use Domain\Profiles\Jobs\HandAddressDecision;
 use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Support\AgentAccessReader;
 use Generator;
@@ -114,7 +115,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
      * Gives an agent that requested addresses what a user decided about them.
      *
      * @param  AddressRequestDecided  $event
-     * @return Generator<mixed, HandAddressDecision>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('recipientActorIds')]
     public function onAddressRequestDecided(AddressRequestDecided $event): Generator
@@ -124,7 +125,9 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
         }
 
         foreach (AddressRequest::findById($event->requestId) as $request) {
-            yield new HandAddressDecision($this->actorId, $request->id, self::decisionLineOf($request));
+            $record = RecordReference::to(AddressRequest::class, $request->id);
+
+            yield WakeLine::about($record, self::decisionLineOf($request));
         }
     }
 

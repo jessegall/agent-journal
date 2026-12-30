@@ -36,7 +36,6 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
-use Illuminate\Support\Carbon;
 
 /**
  * Reads what the page of an image shows, the catalogue of toolkits to add to it, and where its changes are sent.
@@ -64,7 +63,7 @@ final readonly class ImagePageReader
         return ImagePageData::builder()
             ->name($image->name)
             ->state($state)
-            ->facts(self::factsOf($image))
+            ->facts($image->builtLine())
             ->usedBy($this->choices->usersOfImage($image->id))
             ->toolkitKeys(array_keys(array_intersect_key($names, array_flip($image->toolkits))))
             ->changes(self::changesOf($image, $names))
@@ -128,9 +127,7 @@ final readonly class ImagePageReader
      */
     private static function offeredToolkits(): array
     {
-        $entries = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
-
-        return $entries->values()->all();
+        return ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get()->values()->all();
     }
 
     /**
@@ -191,18 +188,6 @@ final readonly class ImagePageReader
         }
 
         return __('toolkits.images_page.from_journal');
-    }
-
-    /**
-     * When the image was last built well, or that it never was.
-     */
-    private static function factsOf(ToolkitImage $image): string
-    {
-        return $image->built_at
-            ->map(static fn (string $at): string => __('toolkits.images_page.built', [
-                'when' => Carbon::parse($at)->diffForHumans(),
-            ]))
-            ->getOrElse(__('toolkits.images_page.not_built'));
     }
 
     /**

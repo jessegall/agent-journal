@@ -48,6 +48,9 @@ final readonly class CreateBoxLabelOfTask
 {
     public function __construct(private TasksApi $tasks, private CommandBus $commands) {}
 
+    /**
+     * Creates a label when a task is completed.
+     */
     public function handle(TaskEnded $ended): void
     {
         if ($ended->status->isNot(TaskStatus::Completed)) {
@@ -71,7 +74,7 @@ Most Apis have the same four methods:
 | `findMany($filters)` | the records that fit, such as `TaskFilters::all()->limit(20)` |
 
 You get a record to read, such as a `TaskContract`, and never the model. Some Apis can do something too:
-`InboxesApi::send()` writes a message in a chat, and `ChatApi::dock()` keeps a record in sight above its message field.
+`InboxesApi::send()` writes a message in a chat, and `ChatApi::createDockItem()` keeps a record in sight above its message field.
 
 **An `Option`** is what the journal uses in place of `null`. A `foreach` over it runs once, or not at all, as above.
 Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
@@ -263,6 +266,11 @@ $chat = $this->chats->createChat(
   give those of this one.
 - **`message:` is the first message.** The agent starts to work on it at once. Without one the chat waits for its user.
 - **`project:` is the project the agent works in.** Leave it out for a chat without one.
+- **`workspace: new Some(WorkspaceMode::Worktree)`** gives an agent on the server a Git worktree of its own, and needs a
+  project. `WorkspaceMode` is in `Domain\Projects\Enums`. Read the copy with
+  `ProjectsApi::findCheckouts(ProjectCheckoutFilters::forActor($chat->agentActorId))`: each checkout has a `branch` and a
+  `status`. End it with `ProjectsApi::endCheckout($projectId, $checkoutId)`. A worktree with unmerged commits or new
+  files is kept.
 - **`profile:` is the id of the [profile](#make-a-profile-for-agents) the agent works by**, with its brief, access,
   skills and image. The model and effort you give stay the choice. A profile that is not there, or one the journal keeps
   to itself, is refused, and so is any profile while profiles are switched off. Then no chat is made.
@@ -341,6 +349,16 @@ $this->delegation->dispatchAgent(
 [`StartNotesReader`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartNotesReader/StartNotesReaderHandler.php)
 of the small extension does it, with
 [its tool](../../tests/Fixtures/Packages/test-extension/src/Mcp/Tools/StartNotesReaderTool.php).
+
+From a job or a listener no agent works, so name the one the subagent works for:
+`DelegationApi::dispatchFor($parentActorId, $profileId, $role, $work, $requestKey)`. That agent must be allowed to start
+others. The subagent works in the place of its last run, and the same `requestKey` gives the same subagent again.
+
+### Change a task
+
+`TasksApi::change($taskId, title: new Some('…'), priority: new Some(30))` changes the words and the priority you give, and
+leaves the rest. `TasksApi::cancel($taskId, $reason)` cancels a task. The event `TaskUpdated` says `isReopened` when the
+change opened a task that had ended.
 
 ## Add to another domain
 
@@ -442,6 +460,9 @@ You get the record that waits longest first. Each has:
 
 - **A user gets only what they may answer.** An agent gets nothing.
 - **Only some of them:** `->ofTypes(Plan::class, Question::class)`.
+- **Only what some agents asked:** `->askedBy(...$actorIds)`, applied before the limit, as
+  [`NotesAgentPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesAgentPage.php) does. Without any
+  actor you get nothing.
 - **Without a limit** you get the first 50.
 - **On a page that keeps up**, give the value a `PageReader` and let its `reloadSignals()` return
   `$this->waiting->reloadSignals()`. The page then reads the value again after the events of every domain.
@@ -452,6 +473,20 @@ You get the record that waits longest first. Each has:
 user. Write a class on `WaitingQuerySource`, and name it in `extensions:`:
 
 ```php
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Attributes\ForRecord;
+use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Dto\WaitingRecord;
+use App\Engine\Records\Dto\WaitingViewer;
+use App\Engine\Records\RecordReference;
+use App\Engine\Records\WaitingQuerySource;
+use App\Enums\Icon;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Domain\BoxLabels\Events\BoxLabelEvent;
+use Domain\BoxLabels\Models\BoxLabel;
+use Override;
+
 /**
  * The labels an agent made, which wait until a user prints them.
  *
@@ -471,6 +506,12 @@ final readonly class WaitingLabelSource extends WaitingQuerySource
     protected function answerableBy(WaitingViewer $viewer, ModelQuery $waiting): ModelQuery
     {
         return $waiting->forActorIds($viewer->actorIds);
+    }
+
+    #[Override]
+    protected function askedBy(ModelQuery $waiting, array $actorIds): ModelQuery
+    {
+        return $waiting->forActorIds($actorIds);
     }
 
     #[Override]
@@ -495,7 +536,7 @@ the list in order and keeps to the limit. Does it take more than a query to know
 
 You need this only when another extension wants to use yours. Offer little: what you offer, you have to keep.
 
-The front door is an interface, with the class behind it:
+The front door is an interface, with the class behind it. Each method is a general find, or does one command:
 
 **`src/Contracts/BoxLabelsApi.php`**
 
@@ -520,11 +561,6 @@ use Illuminate\Container\Attributes\Scoped;
 interface BoxLabelsApi extends DomainApi
 {
     /**
-     * How many labels still have to be printed.
-     */
-    public function openCount(): int;
-
-    /**
      * Makes a label for what is in the box.
      */
     public function create(string $title): BoxLabelResource;
@@ -543,23 +579,15 @@ namespace Domain\BoxLabels;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
-use Domain\BoxLabels\Enums\BoxLabelStatus;
-use Domain\BoxLabels\Models\BoxLabel;
 use Domain\BoxLabels\Resources\BoxLabelResource;
 use Override;
 
 /**
- * Reads and makes labels for other domains.
+ * Makes labels for other domains.
  */
 final readonly class BoxLabelsApi implements Contracts\BoxLabelsApi
 {
     public function __construct(private CommandBus $commands) {}
-
-    #[Override]
-    public function openCount(): int
-    {
-        return BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->count();
-    }
 
     #[Override]
     public function create(string $title): BoxLabelResource
@@ -599,9 +627,46 @@ interface BoxLabelGuard
     /**
      * Why no label can be made for this now; none when it can.
      *
+     * @param  string  $title
      * @return Option<string>
      */
     public function refusalOf(string $title): Option;
+}
+```
+
+A handler refuses nothing itself, so a class of its own reads the guards:
+
+**`src/Support/BoxLabelGuardValidator.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Support;
+
+use App\Engine\Domains\Contracts\Journal;
+use Domain\BoxLabels\Contracts\BoxLabelGuard;
+use Domain\BoxLabels\Exceptions\BoxLabelRefused;
+
+/**
+ * Asks what other domains hold a new label back for.
+ */
+final readonly class BoxLabelGuardValidator
+{
+    public function __construct(private Journal $journal) {}
+
+    /**
+     * Refuses a label that another domain holds back.
+     */
+    public function validate(string $title): void
+    {
+        foreach ($this->journal->extensions()->implementing(BoxLabelGuard::class)->make() as $guard) {
+            foreach ($guard->refusalOf($title) as $reason) {
+                throw BoxLabelRefused::heldBack($reason);
+            }
+        }
+    }
 }
 ```
 
@@ -617,27 +682,21 @@ namespace Domain\BoxLabels\Commands\CreateBoxLabel;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Domains\Contracts\Journal;
-use Domain\BoxLabels\Contracts\BoxLabelGuard;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
-use Domain\BoxLabels\Exceptions\BoxLabelRefused;
 use Domain\BoxLabels\Models\BoxLabel;
+use Domain\BoxLabels\Support\BoxLabelGuardValidator;
 
 #[Handles(CreateBoxLabelCommand::class)]
 final readonly class CreateBoxLabelHandler extends CommandHandler
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private BoxLabelGuardValidator $guards) {}
 
     /**
      * Creates the label, unless another domain holds it back.
      */
     public function handle(Actor $actor, CreateBoxLabelData $data): BoxLabel
     {
-        foreach ($this->journal->extensions()->implementing(BoxLabelGuard::class)->make() as $guard) {
-            foreach ($guard->refusalOf($data->title) as $reason) {
-                throw BoxLabelRefused::heldBack($reason);
-            }
-        }
+        $this->guards->validate($data->title);
 
         return BoxLabel::create($actor, $data);
     }

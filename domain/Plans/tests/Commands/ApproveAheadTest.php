@@ -42,6 +42,7 @@ final class ApproveAheadTest extends EngineTestCase
     public function test_an_agent_cannot_say_yes(): void
     {
         $record = $this->record();
+
         $this->current()->actAs($this->agent);
 
         $this->assertRefusedToSayYes($record);
@@ -50,6 +51,7 @@ final class ApproveAheadTest extends EngineTestCase
     public function test_nobody_signed_in_cannot_say_yes(): void
     {
         $record = $this->record();
+
         $this->app['auth']->forgetGuards();
 
         $this->assertRefusedToSayYes($record);
@@ -58,6 +60,7 @@ final class ApproveAheadTest extends EngineTestCase
     public function test_a_job_cannot_say_yes_although_its_user_is_signed_in(): void
     {
         $record = $this->record();
+
         $job = static function () use ($record): void {
             app(PlansApi::class)->approveAhead($record);
         };
@@ -65,6 +68,7 @@ final class ApproveAheadTest extends EngineTestCase
         $this->assertRefused('only_users_decide', static function () use ($job): void {
             dispatch($job);
         });
+
         $this->assertSame(0, AheadApproval::query()->count());
     }
 
@@ -103,6 +107,7 @@ final class ApproveAheadTest extends EngineTestCase
     public function test_an_automation_cannot_say_yes(): void
     {
         $record = $this->record();
+
         $this->app->make(CauseChain::class)->follow(ChainData::startedBy('run', 'automation:one'));
 
         $this->assertRefusedToSayYes($record);

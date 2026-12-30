@@ -36,7 +36,7 @@ final readonly class DockInChatDialog extends ReceiversDialog
     /**
      * The most chats offered at once.
      */
-    private const int MOST_CHATS = 20;
+    private const int CHAT_LIMIT = 20;
 
     public function __construct(
         private DialogRequest $request,
@@ -90,7 +90,7 @@ final readonly class DockInChatDialog extends ReceiversDialog
         $filters = InboxFilters::writableBy($this->current->actor())
             ->matching(ArchiveFilter::Active)
             ->labelContains($this->request->searchWords())
-            ->limit(self::MOST_CHATS);
+            ->limit(self::CHAT_LIMIT);
 
         $choices = $this->inboxes->findMany($filters)->map(self::choiceOf(...))->values()->all();
 

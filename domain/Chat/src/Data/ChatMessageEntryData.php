@@ -57,7 +57,8 @@ final class ChatMessageEntryData extends ChatEntryData
      * @param  list<ChatMessageRecordData>  $records  what was made of it, such as a task
      * @param  bool  $isEdited  whether the writer changed its text
      * @param  bool  $requestsAnswer
-     * @param  bool  $isMissed  whether it answers one of the viewer, who has not seen it yet
+     * @param  bool  $isImportant  whether its writer said that the user has to see it
+     * @param  bool  $isMissed  whether it answers the viewer or is important, and was not on their screen yet
      * @param  Option<ChatAuthorData>  $writtenFor  the agent whose message started the turn these words open
      */
     public function __construct(
@@ -81,6 +82,7 @@ final class ChatMessageEntryData extends ChatEntryData
         public readonly array $records,
         public readonly bool $isEdited,
         public readonly bool $requestsAnswer,
+        public readonly bool $isImportant,
         public readonly bool $isMissed,
         public readonly Option $writtenFor,
     ) {

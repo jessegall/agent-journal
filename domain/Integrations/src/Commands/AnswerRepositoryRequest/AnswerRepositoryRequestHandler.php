@@ -42,7 +42,7 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
         }
 
         if (! $request->isWaiting()) {
-            yield new WriteRepositoryAnswers([$request->id]);
+            yield new WriteRepositoryAnswers($request->inbox_id, $request->account->owner_actor_id, [$request->id]);
         }
 
         if (! $request->isWaiting() && $request->is_for_others) {

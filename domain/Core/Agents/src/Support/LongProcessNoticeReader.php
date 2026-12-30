@@ -31,14 +31,30 @@ final readonly class LongProcessNoticeReader
 
         $works = AgentAssignment::query()->forUndismissedChildren()->forChildActor($event->actorId);
 
-        return $works->with('child')->option()->flatMap(
-            static fn (AgentAssignment $work): Option => InboxSubject::inboxIdOf($work->subject)->map(
-                static fn (string $inboxId): DeliverNotice => new DeliverNotice(
-                    $work->parent_actor_id,
-                    $inboxId,
-                    ProcessReviewPrompt::promptToParentOf($event, $work->child->name),
-                ),
-            ),
+        return $works->with('child')->option()->flatMap(self::noticeTo(?, $event));
+    }
+
+    /**
+     * The notice to the parent of the work, when its subject stands in an inbox.
+     *
+     * @param  AgentAssignment  $work
+     * @param  ProcessReviewRequested  $event
+     * @return Option<DeliverNotice>
+     */
+    private static function noticeTo(AgentAssignment $work, ProcessReviewRequested $event): Option
+    {
+        return InboxSubject::inboxIdOf($work->subject)->map(self::noticeIn(?, $work, $event));
+    }
+
+    /**
+     * The notice in the inbox that asks the parent to look at the process.
+     */
+    private static function noticeIn(string $inboxId, AgentAssignment $work, ProcessReviewRequested $event): DeliverNotice
+    {
+        return new DeliverNotice(
+            $work->parent_actor_id,
+            $inboxId,
+            ProcessReviewPrompt::promptToParentOf($event, $work->child->name),
         );
     }
 }

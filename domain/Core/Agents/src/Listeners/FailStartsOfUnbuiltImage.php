@@ -33,7 +33,7 @@ final readonly class FailStartsOfUnbuiltImage
         $running = AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById();
         $building = $running->filter(self::isBuildingImage(...));
 
-        foreach ($building->chunk(QueryLimit::MOST_RECORDS) as $starts) {
+        foreach ($building->chunk(QueryLimit::RECORD_LIMIT) as $starts) {
             $agents = Agent::query()->forActorIds($starts->pluck('actor_id')->values()->all())->get();
             $actorIds = $agents->filter($this->isOfProvider(?, $failed->providerKey))->pluck('actor_id')->all();
 

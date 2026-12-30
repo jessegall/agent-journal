@@ -30,6 +30,9 @@ final class TunnelKeeperTest extends EngineTestCase
 
     private const string UP = '06:01:00 tunnel up: '.self::ADDRESS.' -> tunnel-door:54707';
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,6 +54,7 @@ final class TunnelKeeperTest extends EngineTestCase
     public function test_the_front_door_gets_the_switch_when_the_keeper_starts(): void
     {
         $this->reportFolder();
+
         $folder = (string) config('journal.updates.folder');
         $keeper = $this->keeperOf(Process::describe()->runsFor(20));
 
@@ -69,7 +73,9 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
 
         $this->travel(60)->seconds();
+
         $keeper->run();
+
         $this->travel(60)->seconds();
 
         $this->assertSame(self::ADDRESS, JournalTunnel::of('tunler')->servingAddress()->get());
@@ -123,7 +129,10 @@ final class TunnelKeeperTest extends EngineTestCase
             return $process->command === [PHP_BINARY, base_path('.docker/app/tunnel-client.php')]
                 && $launch['command'][0] === '/opt/sharing/bin/tunler'
                 && in_array('tunnel-door:54707', $launch['command'], true)
-                && $launch['environment'] === ['TUNLER_HOST' => 'tunler.example', 'TUNLER_SECRET' => 'the-key']
+                && $launch['environment'] === [
+                    'TUNLER_HOST' => 'tunler.example',
+                    'TUNLER_SECRET' => 'the-key',
+                ]
                 && $process->environment['APP_KEY'] === false
                 && $process->quietly;
         });
@@ -200,15 +209,19 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper = $this->keeperOf($provider);
         $tunnel = $this->chosenTunnel('tunler');
         $name = $tunnel->name;
+
         $keeper->run();
         $keeper->run();
 
         $keeper->stop();
+
         $replacement = $this->keeperOf($provider);
+
         $replacement->run();
         $replacement->run();
 
         $tunnel->refresh();
+
         $this->assertSame($name, $tunnel->name);
         $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
     }

@@ -246,9 +246,7 @@ final readonly class SystemZip
     private function refuseSize(ZipEntry $entry, int $limit, ZipReading $reading): void
     {
         if ($limit < ArtifactLimits::FILE_BYTE_LIMIT) {
-            $reading->isFull = true;
-
-            $reading->refuse(SystemLine::of('too_large_unpacked', Number::fileSize(ArtifactLimits::VERSION_BYTE_LIMIT)));
+            $reading->refuseAsFull();
 
             return;
         }
@@ -291,7 +289,7 @@ final readonly class SystemZip
      */
     private function isBundleRefused(ZipReading $reading): bool
     {
-        return isset($reading->oversized['bundle.css']) || isset($reading->oversized['components/bundle.css']);
+        return $reading->isOversized('bundle.css') || $reading->isOversized('components/bundle.css');
     }
 
     /**
@@ -301,18 +299,18 @@ final readonly class SystemZip
     {
         $good = [];
         $name = new None();
-        $rules = $reading->files['README.md'] ?? null;
-        $tokens = $reading->files['tokens.json'] ?? null;
+        $rules = $reading->fileNamed('README.md');
+        $tokens = $reading->fileNamed('tokens.json');
 
         $sheets = array_values(array_filter(
             $reading->files,
             static fn (HeldUpload $file): bool => $file->type->is(ArtifactFileType::Bundle),
         ));
 
-        if ($rules === null) {
+        if ($rules->isEmpty()) {
             $reading->refuse(SystemLine::of('no_rules', __('artifacts.zip.at_the_top')));
         } else {
-            $text = $this->disk->readHeld($rules->held);
+            $text = $this->disk->readHeld($rules->get()->held);
 
             foreach ($this->rules->faultIn($text) as $fault) {
                 $detail = __("artifacts.zip.rules_{$fault->value}_detail", [
@@ -348,10 +346,10 @@ final readonly class SystemZip
             }
         }
 
-        if ($tokens === null && ! isset($reading->oversized['tokens.json'])) {
+        if ($tokens->isEmpty() && ! $reading->isOversized('tokens.json')) {
             $reading->refuse(SystemLine::of('no_tokens', __('artifacts.zip.beside_rules')));
-        } elseif ($tokens !== null) {
-            $json = $this->disk->readHeld($tokens->held);
+        } elseif ($tokens->isDefined()) {
+            $json = $this->disk->readHeld($tokens->get()->held);
 
             foreach (SystemTokens::faultIn($json) as $fault) {
                 $detail = __("artifacts.zip.tokens_{$fault->value}_detail", [

@@ -86,7 +86,7 @@ function showInPlace(): void {
         >
             <template #value><CardValue class="pointer-events-none" :value="value" /></template>
             <template #facts="{ toggle }">
-                <span class="hidden @max-[480px]:inline">{{ item.type }} · </span>
+                <span class="hidden @max-[480px]:inline">{{ item.type }} ·</span>
                 <template v-if="item.lane">
                     <span data-process-lane>{{ item.lane }}</span>
                     ·

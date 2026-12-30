@@ -147,11 +147,9 @@ final class StartChildState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onRequestChildStart(RequestChildStart $event): Generator
     {
-        if ($event->requestId !== $this->requestId || $event->version < $this->version) {
-            return;
-        }
+        $filters = AutomationFilters::waitingOnRun($event->requestId, $event->version);
 
-        if (! $this->automations->exists(AutomationFilters::waitingOnRun($event->requestId, $event->version))) {
+        if ($this->isOfAnother($event) || ! $this->automations->exists($filters)) {
             return;
         }
 
@@ -178,7 +176,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onChildStartDeadline(ChildStartDeadline $event): Generator
     {
-        if ($event->requestId === $this->requestId && $event->version === $this->version && $this->hasExpired()) {
+        if ($this->isDeadlineOfThis($event) && $this->hasExpired()) {
             yield $this->expire();
         }
     }
@@ -226,6 +224,17 @@ final class StartChildState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
+     * Whether the event asks for another request or an older version of this one.
+     *
+     * @param  RequestChildStart  $event
+     * @return bool
+     */
+    private function isOfAnother(RequestChildStart $event): bool
+    {
+        return $event->requestId !== $this->requestId || $event->version < $this->version;
+    }
+
+    /**
      * Whether the parent needs no notice for the version: it is an older one, or it was signalled a moment ago.
      */
     private function isSignalledFor(int $version): bool
@@ -257,6 +266,14 @@ final class StartChildState extends ActorState implements ToolRuleSource
         $this->expiresAt = new Some($at->toIso8601String());
 
         return new ChildStartDeadline($this->actorId, $this->requestId, $this->version, $at);
+    }
+
+    /**
+     * Whether the deadline is that of this attempt at this request.
+     */
+    private function isDeadlineOfThis(ChildStartDeadline $event): bool
+    {
+        return $event->requestId === $this->requestId && $event->version === $this->version;
     }
 
     /**

@@ -29,8 +29,6 @@ use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
-use Tests\Architecture\Validators\Wording\CommentValidator;
-use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
@@ -50,9 +48,11 @@ use Tests\Architecture\Validators\Pages\PageClassRoleScan;
 use Tests\Architecture\Validators\Pages\PageComponentFileScan;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
+use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\PromptTextValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
+use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Support\CodeGenerator;
@@ -113,6 +113,7 @@ final class ExtensionVerdicts
      * Whether the rule's journal test judges other folders of a domain than the rule's paths.
      *
      * @param  class-string<CodeValidator<mixed>>  $rule
+     * @return bool
      */
     public static function judgesFolders(string $rule): bool
     {
@@ -123,6 +124,7 @@ final class ExtensionVerdicts
      * Whether the rule's verdict needs the journal's facts beside the extension's.
      *
      * @param  class-string<CodeValidator<mixed>>  $rule
+     * @return bool
      */
     public static function compares(string $rule): bool
     {
@@ -152,6 +154,8 @@ final class ExtensionVerdicts
      *
      * @param  CodeValidator<mixed>  $rule
      * @param  array<string, list<mixed>>  $facts
+     * @param  string  $folder
+     * @param  string  $namespace
      * @param  array<string, non-empty-string>  $ownedWords
      * @param  list<string>  $nameWords  the words in the names of the package's domains, models and tables
      * @return list<mixed>
@@ -262,7 +266,11 @@ final class ExtensionVerdicts
                 return $fact;
             }
 
-            return ctype_digit((string) strtok($fact, "\t :")) ? "{$file}:{$fact}" : "{$file} {$fact}";
+            if (ctype_digit((string) strtok($fact, "\t :"))) {
+                return "{$file}:{$fact}";
+            }
+
+            return "{$file} {$fact}";
         }
 
         $line = is_array($fact) && isset($fact['line']) ? ":{$fact['line']}" : '';
@@ -272,7 +280,9 @@ final class ExtensionVerdicts
     }
 
     /**
+     * @param  string  $file
      * @param  list<string>  $folders
+     * @return bool
      */
     private static function liesInFolder(string $file, array $folders): bool
     {
@@ -289,7 +299,9 @@ final class ExtensionVerdicts
     }
 
     /**
+     * @param  string  $file
      * @param  list<string>  $patterns
+     * @return bool
      */
     private static function isNamedLike(string $file, array $patterns): bool
     {
@@ -301,6 +313,7 @@ final class ExtensionVerdicts
      *
      * @param  NameGrammarValidator  $rule
      * @param  array<string, list<mixed>>  $facts
+     * @param  string  $folder
      * @param  array<string, non-empty-string>  $ownedWords
      * @param  list<string>  $nameWords
      * @return list<string>
@@ -324,6 +337,7 @@ final class ExtensionVerdicts
      * The binding violations for the package's registered ownership.
      *
      * @param  list<array{namespace: string, definitions: list<BindingDefinition>}>  $facts
+     * @param  string  $namespace
      * @return list<string>
      */
     private static function bindingFaults(array $facts, string $namespace): array
@@ -340,6 +354,8 @@ final class ExtensionVerdicts
      * The imports that cross a border, with the package's own Vue folder as one more owner.
      *
      * @param  array<string, list<mixed>>  $facts
+     * @param  string  $folder
+     * @param  string  $namespace
      * @return list<mixed>
      */
     private static function frontendFaults(array $facts, string $folder, string $namespace): array
@@ -352,7 +368,9 @@ final class ExtensionVerdicts
         }
 
         $path = str_starts_with($folder, $root) ? substr($folder, strlen($root)) : $folder;
+
         $owners[Str::kebab(self::nameIn($namespace))] = $path.'/resources/js';
+
         $rule = new FrontendImportValidator(base_path(), $owners);
         $findings = FrontendImportValidator::ofType($rule->validate($facts), FrontendImportValidator::BOUNDARY);
 
@@ -483,7 +501,10 @@ final class ExtensionVerdicts
 
         foreach ($facts as $path => $entries) {
             foreach ($entries as $entry) {
-                $declarations[] = [...$entry, 'file' => $path];
+                $declarations[] = [
+                    ...$entry,
+                    'file' => $path,
+                ];
             }
         }
 

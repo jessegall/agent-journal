@@ -90,7 +90,9 @@ function remove(id: string): void {
             <ul class="flex flex-col">
                 <template v-for="skill in skills.chosen" :key="skill.value">
                     <li class="flex min-h-9 items-center gap-2" data-profile-skill>
-                        <span class="flex min-w-0 flex-1 items-baseline gap-2.5 @max-xl/page:flex-col @max-xl/page:gap-0">
+                        <span
+                            class="flex min-w-0 flex-1 items-baseline gap-2.5 @max-xl/page:flex-col @max-xl/page:gap-0"
+                        >
                             <span class="flex-none text-body">{{ skill.label }}</span>
                             <span class="truncate text-small text-text-3">{{ skill.line }}</span>
                         </span>
@@ -114,9 +116,11 @@ function remove(id: string): void {
             </BaseButton>
             <template v-if="isOpen">
                 <ul class="pl-5 text-body text-text-2">
-                    <li v-for="skill in skills.everyAgent" :key="skill.value" class="flex min-h-7.5 items-center">
-                        {{ skill.label }}
-                    </li>
+                    <template v-for="skill in skills.everyAgent" :key="skill.value">
+                        <li class="flex min-h-7.5 items-center">
+                            {{ skill.label }}
+                        </li>
+                    </template>
                 </ul>
             </template>
             <ProfileError :text="error" />

@@ -5,7 +5,11 @@ import SetupStepPageLayout from "./SetupStepPageLayout.vue";
 
 const visit = vi.hoisted(() => vi.fn());
 
-vi.mock("@inertiajs/vue3", () => ({ router: { visit }, Link: { template: "<a><slot /></a>" } }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
+    router: { visit },
+    Link: { template: "<a><slot /></a>" },
+}));
 
 const header = { title: "Journal setup", stage: 2, stageCount: 6 };
 const layout = {

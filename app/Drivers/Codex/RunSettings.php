@@ -21,6 +21,16 @@ final readonly class RunSettings
     public const array PROFILE_ARGUMENTS = ['--profile', 'journal'];
 
     /**
+     * What leaves out Codex's own native agents and plugins, which the journal gives an agent itself. Switching off
+     * features.multi_agent alone leaves the native agents of a model that brings its own.
+     */
+    private const array WITHOUT_OWN_PARTS = [
+        'agents.enabled' => false,
+        'features.plugins' => false,
+        'features.remote_plugin' => false,
+    ];
+
+    /**
      * What leaves out every text and tool of Codex's own for one reply.
      */
     private const array ONLY_REPLY = [
@@ -46,6 +56,7 @@ final readonly class RunSettings
     {
         return new self([
             'model_reasoning_summary' => 'auto',
+            ...self::WITHOUT_OWN_PARTS,
             ...self::effortOf($start),
             ...self::compactionOf($start),
             ...self::instructionsOf($start),
@@ -102,7 +113,11 @@ final readonly class RunSettings
      */
     private static function compactionOf(DriverStartOptions $start): array
     {
-        return $start->compactWindow === 0 ? [] : ['model_auto_compact_token_limit' => $start->compactWindow];
+        if ($start->compactWindow === 0) {
+            return [];
+        }
+
+        return ['model_auto_compact_token_limit' => $start->compactWindow];
     }
 
     /**
@@ -114,7 +129,11 @@ final readonly class RunSettings
      */
     private static function instructionsOf(DriverStartOptions $start): array
     {
-        return $start->instructionsFolder->isDefined() ? ['project_doc_max_bytes' => 0] : [];
+        if ($start->instructionsFolder->isDefined()) {
+            return ['project_doc_max_bytes' => 0];
+        }
+
+        return [];
     }
 
     /**
@@ -143,6 +162,10 @@ final readonly class RunSettings
      */
     private static function webOf(DriverStartOptions $start): array
     {
-        return $start->hasWebTools ? [] : ['web_search' => 'disabled'];
+        if ($start->hasWebTools) {
+            return [];
+        }
+
+        return ['web_search' => 'disabled'];
     }
 }

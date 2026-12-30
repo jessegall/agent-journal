@@ -114,9 +114,9 @@ use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunC
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Generator;
-use Tests\Support\Attributes\WritesRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Makes what happens to the records of the journal happen, such as a task, a document or a comment.
@@ -131,6 +131,7 @@ trait MakesRecordEvents
     /**
      * A task of the actor of the event that is changed, started and finished.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function taskEvents(PageEvent $event): Generator
@@ -209,6 +210,7 @@ trait MakesRecordEvents
     /**
      * A document that gets another title and another text.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function documentEvents(PageEvent $event): Generator
@@ -269,6 +271,7 @@ trait MakesRecordEvents
     /**
      * A report the agent hands in.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function reportEvents(PageEvent $event): Generator
@@ -284,6 +287,7 @@ trait MakesRecordEvents
     /**
      * A comment on the record of the page, which is resolved.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function commentEvents(PageEvent $event): Generator
@@ -320,6 +324,7 @@ trait MakesRecordEvents
     /**
      * A reply to the comment of the page, and the comment resolved.
      *
+     * @param  string  $commentId
      * @return Generator<int, string>
      */
     private function replyEvents(string $commentId): Generator
@@ -339,6 +344,7 @@ trait MakesRecordEvents
     /**
      * A tag on the record of the page, given and taken away.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function tagEvents(PageEvent $event): Generator
@@ -367,6 +373,7 @@ trait MakesRecordEvents
     /**
      * The record of the page, shared with an agent.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function recordShareEvents(PageEvent $event): Generator
@@ -432,6 +439,7 @@ trait MakesRecordEvents
     /**
      * A record linked to the chat of the page.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function linkEvents(PageEvent $event): Generator
@@ -452,6 +460,7 @@ trait MakesRecordEvents
     /**
      * A memory that gets another text.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function memoryEvents(PageEvent $event): Generator
@@ -491,6 +500,7 @@ trait MakesRecordEvents
     /**
      * A note that gets another title.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function noteEvents(PageEvent $event): Generator
@@ -525,6 +535,7 @@ trait MakesRecordEvents
     /**
      * A plan that gets another title and a phase.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function planEvents(PageEvent $event): Generator
@@ -603,6 +614,7 @@ trait MakesRecordEvents
     /**
      * A question that gets another title and an answer.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function questionEvents(PageEvent $event): Generator
@@ -643,6 +655,7 @@ trait MakesRecordEvents
     /**
      * A project that gets another name.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function projectEvents(PageEvent $event): Generator
@@ -673,6 +686,7 @@ trait MakesRecordEvents
     /**
      * Work on the files of a project, which begins and is given up.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function storageWorkEvents(PageEvent $event): Generator
@@ -701,6 +715,7 @@ trait MakesRecordEvents
     /**
      * Files of a project that another agent takes to write in.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function storageLockEvents(PageEvent $event): Generator
@@ -739,6 +754,7 @@ trait MakesRecordEvents
         yield 'the connection service is heard';
 
         $this->travel(4)->minutes();
+
         $this->dispatch(new NoteSilentServiceCommand());
 
         yield 'the connection service goes silent';
@@ -751,6 +767,7 @@ trait MakesRecordEvents
     /**
      * An agent starts on the machine of the page, or on a new one, and ends.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function machineRunEvents(PageEvent $event): Generator
@@ -826,6 +843,7 @@ trait MakesRecordEvents
     /**
      * The project of the task; none for a task without one.
      *
+     * @param  string  $taskId
      * @return Option<string>
      */
     private static function projectIdOf(string $taskId): Option
@@ -836,6 +854,7 @@ trait MakesRecordEvents
     /**
      * A notification for whoever looks at the page.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function notificationEvents(PageEvent $event): Generator

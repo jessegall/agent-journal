@@ -7,10 +7,10 @@ namespace Domain\Chat\Http\Requests;
 use App\Engine\Files\FileSizeLimit;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Domain\Chat\Http\Requests\Concerns\RefusesLargeFiles;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Override;
 
 /**
  * A message written in a chat.
@@ -19,6 +19,7 @@ use Override;
 final class WriteChatMessageRequest extends ChatRequest
 {
     use ParsesOptionalInput;
+    use RefusesLargeFiles;
 
     /**
      * The rules of the message: a body, which may be left out when files come with it, and the files.
@@ -34,23 +35,6 @@ final class WriteChatMessageRequest extends ChatRequest
             'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],
             'files.*' => ['file', FileSizeLimit::RULE],
-        ];
-    }
-
-    /**
-     * What a file that is too large is refused with, also when it did not come in at all.
-     *
-     * @return array<string, string>
-     */
-    #[Override]
-    public function messages(): array
-    {
-        $tooLarge = __('chat.message_request.file_too_large', ['megabytes' => FileSizeLimit::MEGABYTES]);
-
-        return [
-            'files.*.max' => $tooLarge,
-            'files.*.uploaded' => $tooLarge,
-            'files.max' => __('chat.message_request.too_many_files'),
         ];
     }
 

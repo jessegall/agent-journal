@@ -89,7 +89,9 @@ final readonly class ChatAccess
             static fn (IntegrationAccount $found): bool => $found->id === $accountId,
         );
 
-        return KeyPermit::of($allowed ?? throw IntegrationAccountRefused::unavailable());
+        $account = $allowed ?? throw IntegrationAccountRefused::unavailable();
+
+        return KeyPermit::of($account);
     }
 
     /**
@@ -126,8 +128,8 @@ final readonly class ChatAccess
 
                 $this->assertRepositoryOpen($change->actor_id, $chats, $account, $change->request);
             }
-        } catch (IntegrationAccountRefused) {
-            throw ActionRefused::unavailable();
+        } catch (IntegrationAccountRefused $refused) {
+            throw ActionRefused::unavailable($refused);
         }
 
         return self::permitOf($offer);
@@ -236,16 +238,16 @@ final readonly class ChatAccess
         IntegrationAccount $account,
         string $repository,
     ): void {
-        $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
+        $inboxIds = [...$chats->offeringIds, ...$chats->limitingIds];
 
         $address = RepositoryAddress::on($account->repositoryHost(), $repository);
-        $isOpen = $address->filter($this->onInChats->opensIn($chatIds, $account, ?))->isDefined();
+        $isOpen = $address->filter($this->onInChats->opensIn($inboxIds, $account, ?))->isDefined();
 
         if (! $isOpen) {
             $name = $address->map(static fn (RepositoryAddress $found): string => $found->displayName())
                 ->getOrElse($repository);
 
-            $this->jobs->dispatch(new RequestRefusedRepository($agentId, $chatIds, $name));
+            $this->jobs->dispatch(new RequestRefusedRepository($agentId, $inboxIds, $name));
 
             throw IntegrationAccountRefused::notListed($name);
         }

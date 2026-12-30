@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -127,12 +128,48 @@ final class TasksApiTest extends EngineTestCase
         $open = $this->taskOf($agent);
 
         $this->dispatch(new BlockTaskCommand($forUserTaskId, BlockTaskData::new('Waits for the key.')));
-        $this->dispatch(new BlockTaskCommand($forTaskTaskId, BlockTaskData::new('Follows.', waitsFor: ["task:{$open}"])));
+
+        $this->dispatch(new BlockTaskCommand($forTaskTaskId, BlockTaskData::new('Follows.', waitsFor: [
+            "task:{$open}",
+        ])));
 
         $filters = TaskFilters::all()->only($forUserTaskId, $forTaskTaskId, $open)->needingUser();
         $found = $this->domain(Contracts\TasksApi::class)->findMany($filters);
 
         $this->assertSame([$forUserTaskId], $found->pluck('id')->values()->all());
+    }
+
+    public function test_another_domain_changes_only_the_words_it_gives(): void
+    {
+        $agent = $this->agentActor();
+        $taskId = $this->taskOf($agent, TaskPriority::High);
+        $tasks = $this->domain(Contracts\TasksApi::class);
+        $brief = new Some('Both departments agree first.');
+
+        $this->asActor($agent, fn () => $tasks->change($taskId, brief: $brief));
+
+        $task = $tasks->findOrFailById($taskId);
+
+        $this->assertSame(
+            ['Fix it', $brief->get(), TaskPriority::High->value],
+            [$task->title, $task->brief->get(), $task->priority],
+        );
+    }
+
+    public function test_another_domain_cancels_a_task_with_its_reason(): void
+    {
+        Queue::fake([HandOutTasks::class]);
+
+        $agent = $this->agentActor();
+        $taskId = $this->taskOf($agent);
+        $tasks = $this->domain(Contracts\TasksApi::class);
+        $reason = 'Finance was taken off the ticket.';
+
+        $this->asActor($agent, fn () => $tasks->cancel($taskId, $reason));
+
+        $task = Task::query()->findOrFail($taskId);
+
+        $this->assertSame([TaskStatus::Cancelled, $reason], [$task->status, $task->outcome->get()]);
     }
 
     /**
@@ -175,6 +212,8 @@ final class TasksApiTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  TaskPriority  $priority
      * @return string
      */
     private function taskOf(Actor $agent, TaskPriority $priority = TaskPriority::Normal): string

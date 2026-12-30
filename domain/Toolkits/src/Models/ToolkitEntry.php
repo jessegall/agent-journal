@@ -18,6 +18,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -99,6 +100,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[LeadingActionSignal]
 #[Table('toolkit_entries')]
 #[Searchable('name', 'key', 'words')]
 #[ReloadSignal(ToolkitEntryEvent::class)]

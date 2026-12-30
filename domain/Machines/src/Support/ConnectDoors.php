@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Data\SettingChoiceData;
@@ -70,8 +71,7 @@ final readonly class ConnectDoors
 
         return Option::fromValue($parts['host'] ?? null)
             ->filter(fn (): bool => $this->isOpenTo($parts))
-            ->map(static fn (string $host): string => $port->map(static fn (int $at): string => "{$host}:{$at}")
-                ->getOrElse($host));
+            ->map(self::withPort(?, $port));
     }
 
     /**
@@ -124,5 +124,17 @@ final readonly class ConnectDoors
     private function isOpenTo(array $parts): bool
     {
         return data_get($parts, 'scheme') === 'https' && $this->settings->textOf(self::INTERNET) === self::ON;
+    }
+
+    /**
+     * The host with its port, when it has one.
+     *
+     * @param  string  $host
+     * @param  Option<int>  $port
+     * @return string
+     */
+    private static function withPort(string $host, Option $port = new None()): string
+    {
+        return $port->map(static fn (int $at): string => "{$host}:{$at}")->getOrElse($host);
     }
 }

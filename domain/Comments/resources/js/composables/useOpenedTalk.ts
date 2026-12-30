@@ -2,7 +2,7 @@ import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import type { TextCommentsData } from "@generated/types/comments";
 import { addressedWordsKey, type QuotedWords } from "@shared/quotedWords";
-import { talksOf, type CommentTalk } from "../commentTalks";
+import { talksByPlace, talksOf, type CommentTalk } from "../commentTalks";
 import { NEW_TALK, openedKey, placedKeys } from "../openComment";
 
 type Comment = TextCommentsData["comments"]["comments"][number];
@@ -18,11 +18,11 @@ export function useOpenedTalk(comments: () => Comment[], written: Ref<QuotedWord
 
     const talks = computed(() => talksOf(comments()).filter((talk) => talk.key !== resolved.value?.key));
 
-    const orderedTalks = computed(() => [
-        ...placedKeys.value.flatMap((key) => talks.value.filter((talk) => talk.key === key)),
-        ...talks.value.filter((talk) => talk.start.quote !== null && !placedKeys.value.includes(talk.key)),
-        ...talks.value.filter((talk) => talk.start.quote === null),
-    ]);
+    const orderedTalks = computed(() => {
+        const { onWords, onGoneWords, onWhole } = talksByPlace(talks.value, placedKeys.value);
+
+        return [...onWords, ...onGoneWords, ...onWhole];
+    });
 
     const talk = computed(() => resolved.value ?? talks.value.find(({ key }) => key === openedKey.value) ?? null);
     const key = computed(() => (written.value === null ? (talk.value?.key ?? null) : NEW_TALK));

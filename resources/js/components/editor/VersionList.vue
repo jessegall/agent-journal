@@ -34,9 +34,11 @@ defineOptions({
                 <span class="min-w-0 flex-1">
                     <span class="flex items-baseline gap-2">
                         <span class="truncate text-text">{{ version.name }}</span>
-                        <span v-if="version.change" class="shrink-0 text-small text-text-3" data-version-time>
-                            {{ dayTime(version.time, new Date()) }}
-                        </span>
+                        <template v-if="version.change">
+                            <span class="shrink-0 text-small text-text-3" data-version-time>
+                                {{ dayTime(version.time, new Date()) }}
+                            </span>
+                        </template>
                     </span>
                     <span class="block truncate text-small text-text-3" :title="version.change ?? undefined">
                         {{ version.change ?? dayTime(version.time, new Date()) }}

@@ -7,14 +7,14 @@ namespace Domain\Terminals\Support;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Terminals\Data\MoveMachineAgentData;
-use Domain\Machines\Enums\MachineStatus;
-use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Enums\MachineStatus;
+use Domain\Terminals\Data\MoveMachineAgentData;
+use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
@@ -31,9 +31,14 @@ final readonly class MachineMoveAccess
     /**
      * Refuses a move without permission from the machine's owner.
      */
-    public function authorize(Actor $actor, TerminalChatResource $chat, MachineContract $source, MoveMachineAgentData $data): void
-    {
+    public function authorize(
+        Actor $actor,
+        TerminalChatResource $chat,
+        MachineContract $source,
+        MoveMachineAgentData $data,
+    ): void {
         $filters = InboxFilters::all()->only($chat->inboxId)->withMembers();
+
         $private = $this->inboxes->findFirst($filters)->filter(
             fn (InboxContract $inbox): bool => $this->owners->allUnder($chat->ownerId, $inbox->memberActorIds()),
         );
@@ -43,7 +48,7 @@ final readonly class MachineMoveAccess
         }
 
         if ($this->users->includes($actor) && $actor->actorId() === $chat->ownerId) {
-            $this->requireSavedConfirmation($source, $data);
+            $this->assertSavedConfirmation($source, $data);
 
             return;
         }
@@ -55,7 +60,7 @@ final readonly class MachineMoveAccess
             throw MachineStartRefused::moveNeedsUser();
         }
 
-        $this->requireSavedConfirmation($source, $data);
+        $this->assertSavedConfirmation($source, $data);
     }
 
     /**
@@ -92,7 +97,7 @@ final readonly class MachineMoveAccess
     /**
      * Refuses an offline move unless the owner chose the last saved work.
      */
-    private function requireSavedConfirmation(MachineContract $source, MoveMachineAgentData $data): void
+    private function assertSavedConfirmation(MachineContract $source, MoveMachineAgentData $data): void
     {
         if ($source->status->isNot(MachineStatus::Online) && ! $data->useSavedSnapshot) {
             throw MachineStartRefused::sourceOffline();

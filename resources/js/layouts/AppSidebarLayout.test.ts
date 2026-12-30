@@ -59,8 +59,8 @@ vi.mock("@components/shell/KeyboardHelp.vue", () => ({
 vi.mock("@components/shell/AppSidebar.vue", () => ({
     default: stub("AppSidebar"),
 }));
-vi.mock("@components/shell/SearchPalette.vue", () => ({
-    default: stub("SearchPalette"),
+vi.mock("@components/shell/Spotlight.vue", () => ({
+    default: stub("Spotlight"),
 }));
 vi.mock("@components/shell/AppTopbar.vue", () => ({
     default: stub("AppTopbar"),
@@ -79,12 +79,12 @@ describe("the shell layout", () => {
         view.unmount();
     });
 
-    it("mounts the search palette beside the page and shows no alert lines", () => {
+    it("mounts the Spotlight beside the page and shows no alert lines", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" } });
 
         const view = mount(AppSidebarLayout);
 
-        expect(view.find('[data-stub="SearchPalette"]').exists()).toBe(true);
+        expect(view.find('[data-stub="Spotlight"]').exists()).toBe(true);
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 

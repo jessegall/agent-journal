@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 #[AlwaysAvailable]
 #[Name('message_reactions_add')]
 #[Policy(Inbox::class, Authorize::Read)]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[SafeWithOutsiders(chatField: new Some('inbox'))]
 #[UseWords('inboxes.mcp.tools.add_message_reaction.done')]
 #[Description('inboxes.mcp.tools.add_message_reaction.description')]
 final class AddMessageReactionTool extends MessageReactionTool

@@ -48,7 +48,8 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
             return $added;
         }
 
-        $imports = IntegrationAccount::query()->findOrFail($record->id)->getRecentImports(self::SHOWN_IMPORTS)->all();
+        $account = IntegrationAccount::query()->findOrFail($record->id);
+        $imports = $account->getRecentImports(self::SHOWN_IMPORTS)->all();
 
         return $added->withSectionWhenSet(__('integrations.account.imports'), $this->linesOf(array_values($imports)));
     }
@@ -84,7 +85,10 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
 
         $statuses = $this->statuses->statusesOf($projectIds);
 
-        return array_map(static fn (RepositoryImport $import): ReaderLineData => self::lineOf($import, $statuses), $imports);
+        return array_map(
+            static fn (RepositoryImport $import): ReaderLineData => self::lineOf($import, $statuses),
+            $imports,
+        );
     }
 
     /**
@@ -97,7 +101,10 @@ final readonly class ImportLinesReaderExtension implements ReaderExtension
     private static function lineOf(RepositoryImport $import, array $statuses): ReaderLineData
     {
         return match ($import->check_status) {
-            ImportCheck::Checking => ReaderLineData::withNote($import->repository, __('integrations.import_line.checking')),
+            ImportCheck::Checking => ReaderLineData::withNote(
+                $import->repository,
+                __('integrations.import_line.checking'),
+            ),
             ImportCheck::Refused => self::refusedLineOf($import),
             ImportCheck::Passed => ReaderLineData::from([
                 'text' => $import->repository,

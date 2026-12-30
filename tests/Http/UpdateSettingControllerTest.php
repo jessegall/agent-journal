@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Settings\Enums\CodeTheme;
 use App\Engine\Settings\Settings;
 use App\Http\Controllers\Settings\UpdateSettingController;
 use Tests\Engine\TestDomainTestCase;
@@ -20,6 +21,15 @@ final class UpdateSettingControllerTest extends TestDomainTestCase
 
         $response->assertRedirect('/settings');
         $this->assertSame('Rack', $this->app->make(Settings::class)->textOf('boxes.label_prefix'));
+    }
+
+    public function test_a_member_chooses_the_theme_of_code(): void
+    {
+        $this->actor();
+
+        $this->post('/settings/'.CodeTheme::SETTING, ['value' => CodeTheme::Darcula->value])->assertRedirect();
+
+        $this->assertSame(CodeTheme::Darcula->value, $this->app->make(Settings::class)->textOf(CodeTheme::SETTING));
     }
 
     public function test_a_member_changes_no_setting_and_starts_no_update(): void

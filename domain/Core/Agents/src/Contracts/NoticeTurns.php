@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Turns\NoticeTurnStarter;
 use Illuminate\Container\Attributes\Bind;
 
@@ -16,5 +17,5 @@ interface NoticeTurns
     /**
      * Queues the notice for the agent in the named inbox.
      */
-    public function start(string $actorId, string $inboxId, string $text): void;
+    public function start(TextNotice $notice): void;
 }

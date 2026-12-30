@@ -1,15 +1,27 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 import type { IntegrationChangeCardData } from "@generated/types/integrations";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const visit = vi.fn();
+const post = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
+    useForm: (values: { reason: string }) => {
+        const form = reactive({
+            ...values,
+            errors: {},
+            processing: false,
+            post: (href: string) => post(href, form.reason),
+        });
+
+        return form;
+    },
     usePage: () => ({ props: { shell } }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
 }));
@@ -51,6 +63,15 @@ describe("ChangeCardBody", () => {
         await flushPromises();
 
         expect(visit.mock.calls[0][0]).toBe("/actions/allow");
+    });
+
+    it("sends the reason typed for a refusal with it", async () => {
+        const shown = mount(hosted(ChangeCardBody), { props: { card: cardWith({}) } });
+
+        await shown.get("textarea").setValue("Not yet");
+        await shown.get("[data-change-refuse]").trigger("click");
+
+        expect(post).toHaveBeenCalledWith("/actions/refuse", "Not yet");
     });
 
     it("shows what the service gave back once it was sent, without buttons", () => {

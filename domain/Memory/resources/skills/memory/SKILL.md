@@ -80,8 +80,8 @@ what you decide to keep yourself, make it permanent only when the answer to ever
 
 ## Go through them
 
-From ten permanent memories on, the request to weigh asks once after each compaction to go through them, and names how
-many you hold. For each, ask:
+From the number set for Memory in the settings (Review permanent memories from) on, the request to weigh asks once after
+each compaction to go through them, and names how many you hold. For each, ask:
 
 1. Is it still true?
 2. Does a guideline, a skill or an instruction say it by now?

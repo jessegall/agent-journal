@@ -82,6 +82,7 @@ final class ChatSettings extends RootModel
         }
 
         $settings = new self();
+
         $settings->inbox_id = $inboxId;
 
         return $settings;
@@ -95,6 +96,7 @@ final class ChatSettings extends RootModel
     public function letChildrenReadOutside(bool $isAllowed): void
     {
         $this->lets_read_outside = $isAllowed;
+
         $this->saveChange();
     }
 
@@ -104,6 +106,7 @@ final class ChatSettings extends RootModel
     public function notifyWhenBehind(bool $isNotified): void
     {
         $this->notifies_when_behind = $isNotified;
+
         $this->saveChange();
     }
 

@@ -73,6 +73,7 @@ final class CommandMemoryScriptTest extends EngineTestCase
             PHP);
 
         File::put("{$this->folder}/client", "#!/bin/sh\n: > \"\${0%/*}/ready.\$\$\"\nexec sleep 60\n");
+
         File::chmod("{$this->folder}/client", 0755);
 
         $this->beforeApplicationDestroyed(function (): void {
@@ -105,10 +106,10 @@ final class CommandMemoryScriptTest extends EngineTestCase
         $this->assertSame('no', $state);
     }
 
-    #[TestWith(['gradlew', 'org.gradle.launcher.daemon.bootstrap.GradleDaemon'])]
-    #[TestWith(['mvnd', 'org.mvndaemon.mvnd.daemon.Server'])]
-    #[TestWith(['dotnet', 'MSBuild.dll /nodemode:1'])]
     #[TestWith(['dotnet', 'VBCSCompiler.dll'])]
+    #[TestWith(['dotnet', 'MSBuild.dll /nodemode:1'])]
+    #[TestWith(['mvnd', 'org.mvndaemon.mvnd.daemon.Server'])]
+    #[TestWith(['gradlew', 'org.gradle.launcher.daemon.bootstrap.GradleDaemon'])]
     public function test_a_program_that_ran_already_and_works_for_the_command_counts(string $client, string $worker): void
     {
         // The tests may themselves run for a command of the journal, whose mark is not that of the worker.
@@ -120,6 +121,7 @@ final class CommandMemoryScriptTest extends EngineTestCase
         $this->commandId = (string) Str::ulid();
 
         $this->start($this->commandId, "{$this->clientNamed($client)} test");
+
         $this->assertGreaterThan(self::HELD, $this->memory()[0]);
     }
 
@@ -132,11 +134,11 @@ final class CommandMemoryScriptTest extends EngineTestCase
     }
 
     #[TestWith(['docker build .', 'built'])]
+    #[TestWith(['docker compose up', 'no'])]
+    #[TestWith(['docker-compose build', 'built'])]
+    #[TestWith(['docker exec app npm run build', 'no'])]
     #[TestWith(['docker buildx build --push .', 'built'])]
     #[TestWith(['docker compose -f one.yml up -d --build', 'built'])]
-    #[TestWith(['docker-compose build', 'built'])]
-    #[TestWith(['docker compose up', 'no'])]
-    #[TestWith(['docker exec app npm run build', 'no'])]
     public function test_an_image_that_docker_makes_is_a_part_that_is_not_measured(string $words, string $expected): void
     {
         $this->start($this->commandId, "sh -c '{$this->folder}/client; {$words}'");
@@ -150,7 +152,9 @@ final class CommandMemoryScriptTest extends EngineTestCase
 
         foreach (range(1, 14) as $number) {
             $this->commandId = (string) Str::ulid();
+
             $this->start($this->commandId, "{$this->folder}/client");
+
             $commands[] = "{$this->commandId}:{$this->firstPid}";
         }
 
@@ -181,16 +185,20 @@ final class CommandMemoryScriptTest extends EngineTestCase
     /**
      * Runs the script with the library of the measure read, while the programs it starts are counted.
      *
+     * @param  string  $script
      * @param  list<string>  $commands  each the id of a command and of its first program
+     * @return ProcessResult
      */
     private function sample(string $script, array $commands): ProcessResult
     {
         File::ensureDirectoryExists("{$this->folder}/looked");
+
         File::put("{$this->folder}/started", '');
 
         $libraries = 'cd "$JOURNAL_BUNDLE/lib"; . ./end-programs.sh; . ./container-programs.sh; . ./command-times.sh
             . ./command-memory.sh; MEMORY_USER=$(id -u)
             ';
+
         $environment = [
             ...$this->environment,
             'PATH' => $this->countingPathIn($this->folder).':'.$this->environment['PATH'],

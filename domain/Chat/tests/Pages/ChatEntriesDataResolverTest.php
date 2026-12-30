@@ -331,6 +331,29 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame([$reply->id], array_values(array_column($missed, 'id')));
     }
 
+    public function test_an_important_message_stays_missed_without_its_tag_when_the_chat_opens(): void
+    {
+        $writer = $this->agentActor();
+        $viewer = $this->actor();
+        $chatId = $this->chatWith($viewer, $writer);
+
+        $important = $this->asActor($writer, function () use ($chatId): MessageHeader {
+            $inboxes = $this->domain(InboxesApi::class);
+
+            $inboxes->send($chatId, 'Working on it');
+
+            return $inboxes->send($chatId, "![[Important]]\nThe disk is full");
+        });
+
+        $entries = $this->entriesOf($chatId);
+        $missed = $this->get(route('chats.show', $chatId))->inertiaProps('missedReplies');
+
+        $this->assertSame([false, true], array_column($entries['items'], 'isImportant'));
+        $this->assertSame('The disk is full', $entries['items'][1]['text']);
+        $this->assertSame([$important->id], $this->unreadIdsOf($chatId, $viewer));
+        $this->assertSame([$important->id], array_column($missed, 'id'));
+    }
+
     public function test_an_open_page_that_reads_its_entries_again_gets_the_newest_also_with_a_missed_reply_above(): void
     {
         $writer = $this->newActor();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\ValuesDigest;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -37,7 +38,7 @@ final class DispatchRequest extends JournalDto
         $inputDigest = self::inputsOf($profileId, $data);
         $token = self::tokenOf($data->key(), $inputDigest);
 
-        return new self(self::digestOf([$origin->subject, $token]), $inputDigest);
+        return new self(ValuesDigest::of([$origin->subject, $token]), $inputDigest);
     }
 
     /**
@@ -48,7 +49,7 @@ final class DispatchRequest extends JournalDto
         $key = $data->key()->get();
         $inputDigest = self::inputsOf($profileId, $data);
 
-        return new self(self::digestOf(['named-parent', $key]), $inputDigest);
+        return new self(ValuesDigest::of(['named-parent', $key]), $inputDigest);
     }
 
     /**
@@ -56,7 +57,7 @@ final class DispatchRequest extends JournalDto
      */
     private static function inputsOf(string $profileId, DispatchAgentData $data): string
     {
-        return self::digestOf([
+        return ValuesDigest::of([
             $profileId,
             $data->role,
             $data->work,
@@ -86,18 +87,5 @@ final class DispatchRequest extends JournalDto
         }
 
         return ['inputs', $inputDigest];
-    }
-
-    /**
-     * The digest of the values.
-     *
-     * @param  list<mixed>  $values
-     * @return string
-     */
-    private static function digestOf(array $values): string
-    {
-        $text = json_encode($values, JSON_THROW_ON_ERROR);
-
-        return hash('sha256', $text);
     }
 }

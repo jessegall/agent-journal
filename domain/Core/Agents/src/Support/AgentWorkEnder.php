@@ -42,15 +42,14 @@ final readonly class AgentWorkEnder
      * The same for an agent that only leaves the lists: its programs end right after, so nobody waits for that.
      *
      * @param  string  $actorId
-     * @param  StopReason  $reason
      * @return list<StopProcessCommand|EndProgramsOfAgent|MarkActorOfflineCommand>
      */
-    public function messagesFor(string $actorId, StopReason $reason): array
+    public function messagesFor(string $actorId): array
     {
         $runIds = $this->openRunIdsOf($actorId);
-        $ends = $runIds === [] ? [] : [new EndProgramsOfAgent($runIds)];
+        $ends = $this->ends($runIds);
 
-        return [...$this->stopsFor($actorId, $reason), new MarkActorOfflineCommand($actorId), ...$ends];
+        return [...$this->stopsFor($actorId, StopReason::CleanedUp), new MarkActorOfflineCommand($actorId), ...$ends];
     }
 
     /**
@@ -79,6 +78,21 @@ final readonly class AgentWorkEnder
      */
     private function openRunIdsOf(string $actorId): array
     {
-        return array_values($this->runs->findMany(DriverRunFilters::byActors($actorId)->open(), new Ids()));
+        return $this->runs->findMany(DriverRunFilters::byActors($actorId)->open(), new Ids());
+    }
+
+    /**
+     * What ends the programs of the runs, when there are any.
+     *
+     * @param  list<string>  $runIds
+     * @return list<EndProgramsOfAgent>
+     */
+    private function ends(array $runIds): array
+    {
+        if ($runIds === []) {
+            return [];
+        }
+
+        return [new EndProgramsOfAgent($runIds)];
     }
 }

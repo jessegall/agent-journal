@@ -23,4 +23,11 @@ interface ActorOriginReader
      * @return array<string, ActorOrigin>
      */
     public function originsOf(array $actorIds): array;
+
+    /**
+     * The ids of every actor that comes from elsewhere.
+     *
+     * @return list<string>
+     */
+    public function actorIdsFromElsewhere(): array;
 }

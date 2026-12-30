@@ -21,8 +21,8 @@ use Override;
  * The card of a book, read for all given books at once.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ReloadSignal(BookEvent::class, BookPageEvent::class, BookPagesEvent::class)]
 #[CardOf(Book::class, BookCardData::class, isOfferedForDock: true)]
+#[ReloadSignal(BookEvent::class, BookPageEvent::class, BookPagesEvent::class)]
 final readonly class BookCard extends RecordCard
 {
     public function __construct(private BookNewsReader $news) {}

@@ -12,6 +12,10 @@ vi.mock("./extensionIcons", async (original) => {
     return { ...actual, extensionIcons: new Map() };
 });
 
+const shared = vi.hoisted(() => ({ providerIcons: undefined as Record<string, string> | undefined }));
+
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props: shared }) }));
+
 describe("Icon", () => {
     it.each(["ram", "journal"] as const)("draws the %s symbol at the requested size", (name) => {
         const icon = mount(Icon, { props: { name, size: 13 } });
@@ -25,6 +29,15 @@ describe("Icon", () => {
         const icon = mount(Icon, { props: { name, size: 13 } });
         expect(icon.find("svg").element.children.length).toBeGreaterThan(0);
         expect(icon.attributes("aria-hidden")).toBe("true");
+    });
+});
+
+describe("a brand icon", () => {
+    it("is drawn by the picture the journal keeps of its provider, and as a drawing without one", async () => {
+        shared.providerIcons = { github: "/integrations/icons/1" };
+
+        expect(mount(Icon, { props: { name: "github" } }).find("img").attributes("src")).toBe("/integrations/icons/1");
+        expect(mount(Icon, { props: { name: "sentry" } }).find("svg").exists()).toBe(true);
     });
 });
 

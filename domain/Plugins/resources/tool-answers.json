@@ -71,7 +71,8 @@
                         "reason": [],
                         "languages": {
                             "type": "array"
-                        }
+                        },
+                        "work": []
                     },
                     "required": [
                         "checked",

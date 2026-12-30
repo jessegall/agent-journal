@@ -16,6 +16,8 @@ final readonly class RemoveShippedInstructionHandler extends CommandHandler
      */
     public function handle(RemoveShippedInstructionCommand $command): void
     {
-        ShippedInstruction::query()->findOrFail($command->shippedInstructionId)->removeShipped();
+        $instruction = ShippedInstruction::query()->findOrFail($command->shippedInstructionId);
+
+        $instruction->removeShipped();
     }
 }

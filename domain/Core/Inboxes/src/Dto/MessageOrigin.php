@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Dto;
 
-use Domain\Core\Inboxes\Enums\MessageGuarding;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
+use Domain\Core\Inboxes\Enums\MessageGuarding;
 
 /**
  * Where a new message comes from: what led to it, what its writer worked for, and when and under which key it was sent.
@@ -53,8 +53,14 @@ final class MessageOrigin extends JournalDto
      */
     public function at(int $position): self
     {
-        $numbered = static fn (string $key): string => hash('sha256', "{$key}:{$position}");
+        return clone ($this, ['sendKey' => $this->sendKey->map(self::numberedKey(?, $position))]);
+    }
 
-        return clone ($this, ['sendKey' => $this->sendKey->map($numbered)]);
+    /**
+     * The send key of the message at the position.
+     */
+    private static function numberedKey(string $key, int $position): string
+    {
+        return hash('sha256', "{$key}:{$position}");
     }
 }

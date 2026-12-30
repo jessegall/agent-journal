@@ -42,14 +42,15 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame($threads, $recording->callersOfRequests(new HookProtocol()));
     }
 
-    #[TestWith(['siblings and nested children'])]
     #[TestWith(['app server'])]
+    #[TestWith(['siblings and nested children'])]
     public function test_a_child_names_the_thread_of_its_giver_and_a_nested_one_names_the_child_above_it(string $run): void
     {
         $givers = [];
 
         foreach (RecordedDelegation::named('codex', $run)->requestMetas() as $meta) {
             $turn = $meta[self::TURN_META];
+
             $givers[$turn['thread_id']] = $turn['parent_thread_id'] ?? '';
         }
 
@@ -166,7 +167,7 @@ final class HookProtocolTest extends EngineTestCase
                 'tool_name' => 'Bash',
             ], None::create()),
             $stop,
-        );
+        )->toArray();
 
         $this->assertSame([
             'stderr' => 'Stop working now.',
@@ -194,7 +195,7 @@ final class HookProtocolTest extends EngineTestCase
         $reply = $hooks->replyOf(
             $call,
             new HookResponse(HookDecision::Neutral, context: new Some(self::CLASSIFY_REQUEST)),
-        );
+        )->toArray();
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 

@@ -5,339 +5,768 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Actions\ReaderActionAddress;
-use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
-use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
-use Domain\Artifacts\Enums\ScreenState;
-use Domain\Artifacts\Http\Data\RuleLineData;
-use Domain\Artifacts\Http\Data\ScreenFrameData;
-use Domain\Artifacts\Http\Data\SwatchData;
-use Domain\Artifacts\Http\Data\SystemActionData;
-use Domain\Artifacts\Http\Data\SystemGetData;
-use Domain\Artifacts\Http\Data\SystemPageData;
-use Domain\Artifacts\Http\Data\SystemPartData;
+use Domain\Artifacts\Contracts\ArtifactProjectSource;
+use Domain\Artifacts\Dto\SystemStanding;
+use Domain\Artifacts\Http\Data\SystemColourData;
+use Domain\Artifacts\Http\Data\SystemColourGroupData;
+use Domain\Artifacts\Http\Data\SystemFactData;
+use Domain\Artifacts\Http\Data\SystemFontData;
+use Domain\Artifacts\Http\Data\SystemHeadData;
+use Domain\Artifacts\Http\Data\SystemLookData;
+use Domain\Artifacts\Http\Data\SystemMeasureData;
+use Domain\Artifacts\Http\Data\SystemOverviewData;
+use Domain\Artifacts\Http\Data\SystemShapeData;
+use Domain\Artifacts\Http\Data\SystemStepData;
+use Domain\Artifacts\Http\Data\SystemStylesData;
+use Domain\Artifacts\Http\Data\SystemTabData;
+use Domain\Artifacts\Http\Data\SystemThemeData;
+use Domain\Artifacts\Http\Data\SystemTileData;
+use Domain\Artifacts\Http\Data\SystemTypeData;
 use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
-use Domain\Artifacts\Support\ArtifactDisk;
-use Domain\Artifacts\Support\ArtifactLimits;
-use Domain\Artifacts\Support\DesignSystemService;
-use Domain\Artifacts\System\RulesText;
-use Domain\Artifacts\System\SystemContent;
-use Domain\Artifacts\System\SystemToken;
-use Domain\Artifacts\System\SystemTokens;
+use Domain\Artifacts\Support\SystemCards;
+use Domain\Artifacts\Support\SystemCatalog;
+use Domain\Artifacts\Support\SystemStandings;
+use Domain\Artifacts\System\SystemColourReading;
 use Illuminate\Routing\UrlGenerator;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
- * Reads what the page of a design system shows: where it is chosen, its rules, values and components.
+ * Reads the tabs of a design system, how it looks and its colours, type and shape.
+ *
+ * @phpstan-import-type SystemSheet from SystemCatalog
  */
 final readonly class SystemReader
 {
+    private const int DRAWINGS_LIMIT = 4;
+
+    private const int STRIP_LIMIT = 12;
+
+    private const int TILES_LIMIT = 8;
+
+    private const int STEPS_SHOWN = 5;
+
     public function __construct(
-        private ArtifactDisk $disk,
-        private DesignSystemService $choosing,
-        private RulesText $rulesText,
+        private SystemCatalog $catalog,
+        private SystemCards $cards,
+        private SystemStandings $standings,
+        private SystemColourReading $colourReading,
         private UrlGenerator $urls,
+        private Journal $journal,
     ) {}
 
     /**
-     * The page of the newest version, for the person who looks.
+     * The tabs the system has, with a mark on the rules while the person has something to decide.
+     *
+     * @param  Artifact  $system
+     * @param  Actor  $person
+     * @param  string  $open  the key of the open tab
+     * @return SystemHeadData
      */
-    public function pageOf(Artifact $system, Actor $person): SystemPageData
+    public function headOf(Artifact $system, Actor $person, string $open): SystemHeadData
     {
-        $files = $system->filesAt($system->version);
-        $choices = $this->choosing->allOf($system->id);
-        $mine = $this->choosing->changeableAmong($person, $choices);
-        $shown = $mine === [] ? $choices : $mine;
+        $sheet = $this->catalog->of($system, $system->version);
 
-        return new SystemPageData(
-            $this->chosenLine($system),
-            __('artifacts.system.version_line', [
+        $hasStyles = $sheet['colours'] !== [] || $sheet['families'] !== [] || $sheet['styles'] !== []
+            || $sheet['radius'] !== [] || $sheet['shadows'] !== [];
+
+        $tabs = [$this->tabOf($system, 'overview', 'artifacts.show', $open)];
+
+        if ($hasStyles) {
+            $tabs[] = $this->tabOf($system, 'styles', 'artifacts.styles', $open);
+        }
+
+        if ($sheet['components'] !== []) {
+            $tabs[] = $this->tabOf($system, 'components', 'artifacts.components', $open);
+        }
+
+        if ($sheet['rulesTaken']) {
+            $asks = $this->standings->of($system, $person)->asks();
+
+            $tabs[] = $this->tabOf($system, 'rules', 'artifacts.rules', $open, $asks);
+        }
+
+        return SystemHeadData::from([
+            'tabs' => $tabs,
+            'versionLine' => __('artifacts.system.version_line', [
                 'version' => $system->version,
                 'when' => $system->updated_at?->diffForHumans() ?? '',
             ]),
-            $this->newerOf($system, $mine),
-            $this->rulesOf($system, $files, $shown),
-            $this->approveOf($system, $files, $mine),
-            $this->getsOf($shown),
-            $this->coloursOf($files),
-            $this->fontsOf($files),
-            $this->partsOf($system),
-        );
+        ]);
     }
 
     /**
-     * Where it is chosen: for the journal, and by how many projects.
+     * How the newest version looks, and where it is used.
      */
-    private function chosenLine(Artifact $system): string
+    public function overviewOf(Artifact $system, Actor $person): SystemOverviewData
     {
-        $isJournal = ArtifactSystemChoice::query()->forSystem($system->id)->inScope(ArtifactSystemChoice::JOURNAL)
-            ->exists();
+        $sheet = $this->catalog->of($system, $system->version);
+        $standing = $this->standings->of($system, $person);
+        $looks = $this->looksOf($system, $sheet);
+        $hasComponents = $sheet['components'] !== [];
 
-        $projects = ArtifactSystemChoice::query()->forSystem($system->id)->forProjects()->count();
-        $words = $isJournal ? [__('artifacts.system.of_journal')] : [];
-
-        if ($projects > 0) {
-            $words[] = trans_choice('artifacts.system.used_by', $projects, ['count' => $projects]);
-        }
-
-        if ($words === []) {
-            return __('artifacts.system.not_chosen');
-        }
-
-        return implode(' · ', $words);
+        return SystemOverviewData::from([
+            'name' => $system->title,
+            'tagline' => $sheet['tagline'][0] ?? null,
+            'looks' => $looks,
+            'tiles' => $this->tilesWithoutComponents($hasComponents, $sheet),
+            'samples' => $this->samplesWithoutComponents($hasComponents, $sheet),
+            'type' => $this->typeOf($sheet, self::STEPS_SHOWN),
+            'shape' => $this->shapeOf($sheet),
+            'uses' => $this->usesOf($system, $standing),
+            'contents' => $this->contentsWithoutComponents($hasComponents, $sheet),
+        ]);
     }
 
     /**
-     * That a newer version is there than the one the person uses somewhere.
+     * The colours, type and shape of the newest version.
+     */
+    public function stylesOf(Artifact $system): SystemStylesData
+    {
+        $sheet = $this->catalog->of($system, $system->version);
+
+        return SystemStylesData::from([
+            'themes' => $this->themesOf($sheet),
+            'groups' => $this->colourGroupsOf($sheet),
+            'type' => $this->typeOf($sheet, PHP_INT_MAX),
+            'shape' => $this->shapeOf($sheet),
+        ]);
+    }
+
+    /**
+     * Each theme of the files with the name it is shown by and the colours it stands on.
      *
-     * @param  Artifact  $system
-     * @param  list<ArtifactSystemChoice>  $mine
-     * @return Option<SystemActionData>
+     * @param  SystemSheet  $sheet
+     * @return list<SystemThemeData>
      */
-    private function newerOf(Artifact $system, array $mine): Option
+    public function themesOf(array $sheet): array
     {
-        $behind = array_filter($mine, static fn (ArtifactSystemChoice $choice): bool => $choice->version < $system->version);
+        return array_map(function (string $theme) use ($sheet): SystemThemeData {
+            $colours = $this->valuesIn($sheet, $theme);
 
-        if ($behind === []) {
-            return new None();
-        }
-
-        $used = array_map(static fn (ArtifactSystemChoice $choice): int => $choice->version, $behind);
-
-        return new Some(new SystemActionData(
-            __('artifacts.system.use_version', ['version' => $system->version]),
-            ReaderActionAddress::of(UseDesignSystemVersionCommand::class, $system->id),
-            $system->version,
-            new Some(__('artifacts.system.newer', [
-                'version' => $system->version,
-                'used' => min($used),
-            ])),
-        ));
+            return SystemThemeData::from([
+                'id' => $theme,
+                'label' => Str::headline($theme),
+                'ground' => $this->colourReading->groundOf($colours, $theme),
+                'ink' => $this->colourReading->inkOf($colours, $theme),
+            ]);
+        }, $sheet['themes']);
     }
 
     /**
-     * The rules, with what changed since those a person last approved.
-     *
      * @param  Artifact  $system
-     * @param  Collection<string, ArtifactFile>  $files
-     * @param  array<array-key, ArtifactSystemChoice>  $choices
-     * @return list<RuleLineData>
+     * @param  string  $key
+     * @param  string  $route
+     * @param  string  $open
+     * @param  bool  $asks
+     * @return SystemTabData
      */
-    private function rulesOf(Artifact $system, Collection $files, array $choices): array
+    private function tabOf(Artifact $system, string $key, string $route, string $open, bool $asks = false): SystemTabData
     {
-        $rules = $this->textOf($files, SystemContent::RULES_FILE);
-        $approved = 0;
-
-        foreach ($choices as $choice) {
-            $approved = max($approved, $choice->rules_version->getOrElse(0));
-        }
-
-        $earlier = new None();
-
-        if ($approved > 0 && $approved < $system->version) {
-            $before = $system->filesAt($approved);
-
-            $earlier = Option::when(
-                $before->has(SystemContent::RULES_FILE),
-                fn (): string => implode([...$this->textOf($before, SystemContent::RULES_FILE)]),
-            );
-        }
-
-        return array_map(
-            static fn (array $line): RuleLineData => new RuleLineData($line['text'], $line['type'], $line['change']),
-            $this->rulesText->lines($rules, $earlier),
-        );
+        return SystemTabData::from([
+            'key' => $key,
+            'label' => __("artifacts.system.tabs.{$key}"),
+            'href' => $this->urls->route($route, $system->id, absolute: false),
+            'isOpen' => $key === $open,
+            'asks' => $asks,
+        ]);
     }
 
     /**
-     * The approval of the newest version's rules, where the person uses it and has not approved them.
-     *
      * @param  Artifact  $system
-     * @param  Collection<string, ArtifactFile>  $files
-     * @param  list<ArtifactSystemChoice>  $mine
-     * @return Option<SystemActionData>
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemLookData>
      */
-    private function approveOf(Artifact $system, Collection $files, array $mine): Option
+    private function looksOf(Artifact $system, array $sheet): array
     {
-        $waiting = array_filter($mine, static fn (ArtifactSystemChoice $choice): bool => $choice->version === $system->version
-            && ! $choice->hasApprovedRules());
+        $themes = array_slice($sheet['themes'] === [] ? [''] : $sheet['themes'], 0, 2);
+        $screens = $this->screensOfComponents($sheet, $system);
+        $drawn = $this->drawnNames($sheet['components'], $screens);
+        $looks = [];
 
-        $isTaken = $this->rawTextOf($files, SystemContent::RULES_FILE)->flatMap($this->rulesText->faultIn(...))->isEmpty();
+        foreach ($themes as $theme) {
+            $colours = $this->valuesIn($sheet, $theme);
+            $drawings = [];
 
-        return Option::when($waiting !== [] && $isTaken, function () use ($system, $files, $mine): SystemActionData {
-            $lines = $this->rulesOf($system, $files, $mine);
+            foreach ($drawn as $name) {
+                $asked = Option::when($theme !== '', static fn (): string => $theme);
 
-            $changed = count(array_filter(
-                $lines,
-                static fn (RuleLineData $line): bool => $line->change->select('added')->isDefined(),
-            ));
-
-            $count = count(array_filter(
-                $lines,
-                static fn (RuleLineData $line): bool => $line->change->select('removed')->isEmpty(),
-            ));
-
-            $words = [trans_choice('artifacts.system.lines', $count, ['count' => $count])];
-
-            if ($changed > 0) {
-                $words[] = trans_choice('artifacts.system.changed', $changed, ['count' => $changed]);
+                $drawings[] = $this->cards->cardOf($system, $name, $sheet['components'][$name], $screens, $asked);
             }
 
-            $note = new Some(implode(' · ', $words));
+            $looks[] = SystemLookData::from([
+                'id' => $theme,
+                'ground' => $this->colourReading->groundOf($colours, $theme),
+                'ink' => $this->colourReading->inkOf($colours, $theme),
+                'drawings' => $drawings,
+                'strip' => array_slice(array_values($colours), 0, self::STRIP_LIMIT),
+            ]);
+        }
 
-            return new SystemActionData(
-                __('artifacts.system.use_rules'),
-                ReaderActionAddress::of(ApproveDesignSystemRulesCommand::class, $system->id),
-                $system->version,
-                $note,
-            );
-        });
+        return $looks;
     }
 
     /**
-     * What agents get of it now; nothing while it is chosen nowhere.
+     * A few components with a drawing, from different groups, the largest drawings first.
      *
-     * @param  array<array-key, ArtifactSystemChoice>  $choices
-     * @return list<SystemGetData>
+     * @param  array<string, array{group: string, hasPreview: bool}>  $components
+     * @param  array<string, ArtifactScreen>  $screens
+     * @return list<string>
      */
-    private function getsOf(array $choices): array
+    private function drawnNames(array $components, array $screens): array
     {
-        if ($choices === []) {
+        $largest = [];
+
+        foreach ($components as $name => $component) {
+            if (! $component['hasPreview']) {
+                continue;
+            }
+
+            $height = isset($screens[$name]) ? $screens[$name]->height : 0;
+            $group = $component['group'];
+
+            if (! isset($largest[$group]) || $height > $largest[$group][1]) {
+                $largest[$group] = [(string) $name, $height];
+            }
+        }
+
+        usort($largest, static fn (array $first, array $second): int => $second[1] <=> $first[1]);
+
+        return array_column(array_slice($largest, 0, self::DRAWINGS_LIMIT), 0);
+    }
+
+    /**
+     * @param  array<string, mixed>  $sheet
+     * @param  string  $theme
+     * @return array<string, string>
+     */
+    private function valuesIn(array $sheet, string $theme): array
+    {
+        $values = [];
+
+        foreach ($sheet['colours'] as $colour) {
+            $values[$colour['name']] = $colour['values'][$theme] ?? (string) array_first($colour['values']);
+        }
+
+        return $values;
+    }
+
+    /**
+     * The first colours as blocks, each with words that read on it.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemTileData>
+     */
+    private function tilesOf(array $sheet): array
+    {
+        $colours = $this->valuesIn($sheet, $sheet['themes'][0] ?? '');
+        $tiles = [];
+
+        foreach (array_slice($colours, 0, self::TILES_LIMIT, true) as $name => $value) {
+            $tiles[] = SystemTileData::from([
+                'name' => (string) $name,
+                'ground' => $value,
+                'ink' => $this->colourReading->readableOn($value),
+            ]);
+        }
+
+        return $tiles;
+    }
+
+    /**
+     * Pairs of colours that are read together: ink on ground, ground on ink.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemTileData>
+     */
+    private function samplesOf(array $sheet): array
+    {
+        if ($sheet['colours'] === []) {
             return [];
         }
 
-        $version = min(array_map(static fn (ArtifactSystemChoice $choice): int => $choice->version, $choices));
-        $isGiven = array_all($choices, static fn (ArtifactSystemChoice $choice): bool => $choice->hasApprovedRules());
-        $given = __('artifacts.system.not_yet');
-
-        if ($isGiven) {
-            $given = __('artifacts.page.version', ['version' => $version]);
-        }
+        $theme = $sheet['themes'][0] ?? '';
+        $colours = $this->valuesIn($sheet, $theme);
+        $ground = $this->colourReading->groundOf($colours, $theme);
+        $ink = $this->colourReading->inkOf($colours, $theme);
+        $groundName = $this->nameOf($colours, $ground);
+        $inkName = $this->nameOf($colours, $ink);
 
         return [
-            new SystemGetData(
-                __('artifacts.system.gets_values'),
-                __('artifacts.system.gets_values_detail'),
-                $given,
-                $isGiven,
-            ),
-            new SystemGetData(__('artifacts.system.gets_rules'), __('artifacts.system.gets_rules_detail'), $given, $isGiven),
+            SystemTileData::from([
+                'name' => $this->onWords($inkName, $groundName),
+                'ground' => $ground,
+                'ink' => $ink,
+            ]),
+            SystemTileData::from([
+                'name' => $this->onWords($groundName, $inkName),
+                'ground' => $ink,
+                'ink' => $ground,
+            ]),
         ];
     }
 
     /**
-     * @param  Collection<string, ArtifactFile>  $files
-     * @return list<SwatchData>
+     * @param  string  $ink
+     * @param  string  $ground
+     * @return string
      */
-    private function coloursOf(Collection $files): array
+    private function onWords(string $ink, string $ground): string
     {
-        $swatches = [];
-
-        foreach ($this->textOf($files, 'tokens.json')->flatMap(SystemTokens::read(...)) as $tokens) {
-            $theme = $tokens->themes()[0] ?? '';
-
-            $swatches = array_map(
-                static fn (SystemToken $token): SwatchData => new SwatchData($token->name, $token->valueIn($theme)),
-                $tokens->colours(),
-            );
-        }
-
-        return $swatches;
+        return __('artifacts.system.on', [
+            'ink' => $ink,
+            'ground' => $ground,
+        ]);
     }
 
     /**
-     * @param  Collection<string, ArtifactFile>  $files
-     * @return list<string>
+     * The name of the colour with this value, or the value itself.
+     *
+     * @param  array<string, string>  $colours
+     * @param  string  $value
+     * @return string
      */
-    private function fontsOf(Collection $files): array
+    private function nameOf(array $colours, string $value): string
     {
+        $name = array_search($value, $colours, true);
+
+        if ($name === false) {
+            return $value;
+        }
+
+        return (string) $name;
+    }
+
+    /**
+     * What a system without components holds.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemFactData>
+     */
+    private function contentsOf(array $sheet): array
+    {
+        $none = __('artifacts.system.none');
+
+        $rules = $this->shownRules($sheet, $none);
+
+        $hasNoType = $sheet['families'] === [] && $sheet['styles'] === [];
+        $type = $this->shownType($hasNoType, $none, $sheet);
+
+        return [
+            SystemFactData::from([
+                'label' => __('artifacts.system.colours'),
+                'value' => $this->shownColours($sheet, $none),
+                'isGood' => $sheet['colours'] !== [],
+            ]),
+            SystemFactData::from([
+                'label' => __('artifacts.system.rules'),
+                'value' => $rules,
+                'isGood' => $sheet['rulesLines'] > 0,
+            ]),
+            SystemFactData::from([
+                'label' => __('artifacts.system.type'),
+                'value' => $type,
+                'isGood' => $sheet['families'] !== [],
+            ]),
+            SystemFactData::from([
+                'label' => __('artifacts.system.components'),
+                'value' => $none,
+                'isGood' => false,
+            ]),
+        ];
+    }
+
+    /**
+     * Where the system is chosen, with the projects the person manages by their names.
+     *
+     * @param  Artifact  $system
+     * @param  SystemStanding  $standing
+     * @return list<SystemFactData>
+     */
+    private function usesOf(Artifact $system, SystemStanding $standing): array
+    {
+        if ($standing->choices === []) {
+            return [SystemFactData::from([
+                'label' => __('artifacts.system.not_chosen'),
+                'value' => '',
+                'isGood' => false,
+            ])];
+        }
+
+        $names = [];
+
+        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
+            $names = $source->names();
+        }
+
+        $mine = array_column($standing->mine, 'id');
+        $uses = [];
+        $others = 0;
+
+        foreach ($standing->choices as $choice) {
+            $version = $this->givenAt($choice);
+            $key = $choice->projectKey();
+
+            if ($key->isEmpty()) {
+                $uses[] = SystemFactData::from([
+                    'label' => __('artifacts.system.of_journal'),
+                    'value' => $version,
+                    'isGood' => false,
+                ]);
+
+                continue;
+            }
+
+            if (! in_array($choice->id, $mine, true)) {
+                $others++;
+
+                continue;
+            }
+
+            $uses[] = SystemFactData::from([
+                'label' => $names[$key->get()] ?? $key->get(),
+                'value' => $version,
+                'isGood' => false,
+            ]);
+        }
+
+        if ($others > 0) {
+            $label = trans_choice('artifacts.system.used_by', $others, ['count' => $others]);
+
+            $uses[] = SystemFactData::from([
+                'label' => $label,
+                'value' => '',
+                'isGood' => false,
+            ]);
+        }
+
+        if ($this->catalog->of($system, $system->version)['rulesTaken']) {
+            $uses[] = $this->rulesFactOf($standing);
+        }
+
+        return $uses;
+    }
+
+    /**
+     * The version chosen there, and that agents get nothing of it while its rules wait for their yes.
+     */
+    private function givenAt(ArtifactSystemChoice $choice): string
+    {
+        $version = __('artifacts.page.version', ['version' => $choice->version]);
+
+        if ($choice->hasApprovedRules()) {
+            return $version;
+        }
+
+        return $version.' · '.__('artifacts.system.needs_approval');
+    }
+
+    /**
+     * @param  SystemStanding  $standing
+     * @return SystemFactData
+     */
+    private function rulesFactOf(SystemStanding $standing): SystemFactData
+    {
+        $label = __('artifacts.system.rules');
+        $approved = array_all($standing->shown(), static fn ($choice): bool => $choice->hasApprovedRules());
+
+        if ($standing->versionBehind() > 0) {
+            return SystemFactData::from([
+                'label' => $label,
+                'value' => __('artifacts.system.waits', ['version' => $standing->version]),
+                'isGood' => false,
+            ]);
+        }
+
+        if (! $approved) {
+            return SystemFactData::from([
+                'label' => $label,
+                'value' => __('artifacts.system.needs_approval'),
+                'isGood' => false,
+            ]);
+        }
+
+        return SystemFactData::from([
+            'label' => $label,
+            'value' => __('artifacts.system.follows'),
+            'isGood' => true,
+        ]);
+    }
+
+    /**
+     * The fonts and sizes of text; none when the files name neither.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @param  int  $limit  the most sizes, the first ones
+     * @return Option<SystemTypeData>
+     */
+    private function typeOf(array $sheet, int $limit): Option
+    {
+        if ($sheet['families'] === [] && $sheet['styles'] === []) {
+            return new None();
+        }
+
         $fonts = [];
 
-        foreach ($this->textOf($files, 'tokens.json')->flatMap(SystemTokens::read(...)) as $tokens) {
-            $fonts = array_values(array_filter($tokens->values()['fonts'] ?? [], is_string(...)));
+        foreach ($sheet['families'] as $name => $stack) {
+            $first = trim((string) explode(',', $stack)[0], " \"'");
+
+            $fonts[] = SystemFontData::from([
+                'name' => (string) $name,
+                'family' => $first,
+                'stack' => $stack,
+                'hasFile' => $sheet['hasFontFile'],
+            ]);
         }
 
-        return $fonts;
+        $steps = array_map(
+            static fn (array $style): SystemStepData => SystemStepData::from([
+                'name' => $style['name'],
+                'size' => $style['size'],
+                'weight' => $style['weight'],
+                'isMono' => $style['isMono'],
+                'sample' => $style['sample'][0] ?? null,
+            ]),
+            array_slice($sheet['styles'], 0, $limit),
+        );
+
+        $weights = array_values(array_unique(array_column($sheet['styles'], 'weight')));
+
+        sort($weights);
+
+        return new Some(SystemTypeData::from([
+            'fonts' => $fonts,
+            'weights' => $weights,
+            'steps' => $steps,
+        ]));
     }
 
     /**
-     * Each page and component of the newest version with its screen.
+     * @param  array<string, mixed>  $sheet
+     * @return Option<SystemShapeData>
+     */
+    private function shapeOf(array $sheet): Option
+    {
+        if ($sheet['radius'] === [] && $sheet['spacing'] === [] && $sheet['shadows'] === []) {
+            return new None();
+        }
+
+        $theme = $sheet['themes'][0] ?? '';
+
+        $shadows = array_map(
+            static fn (array $shadow): SystemMeasureData => SystemMeasureData::from([
+                'name' => $shadow['name'],
+                'value' => $shadow['values'][$theme] ?? (string) array_first($shadow['values']),
+            ]),
+            $sheet['shadows'],
+        );
+
+        return new Some(SystemShapeData::from([
+            'corners' => $this->measuresOf($sheet['radius']),
+            'spaces' => $this->measuresOf($sheet['spacing']),
+            'shadows' => $shadows,
+            'sizes' => $this->measuresOf($sheet['sizes']),
+        ]));
+    }
+
+    /**
+     * @param  list<array{name: string, value: string}>  $measures
+     * @return list<SystemMeasureData>
+     */
+    private function measuresOf(array $measures): array
+    {
+        return array_map(
+            static fn (array $measure): SystemMeasureData => SystemMeasureData::from([
+                'name' => $measure['name'],
+                'value' => $measure['value'],
+            ]),
+            $measures,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemColourGroupData>
+     */
+    private function colourGroupsOf(array $sheet): array
+    {
+        $byName = array_column($sheet['colours'], null, 'name');
+        $themes = $sheet['themes'] === [] ? [''] : $sheet['themes'];
+        $groups = [];
+
+        foreach ($this->colourReading->grouped(array_keys($byName)) as $start => $names) {
+            $colours = array_map($this->colourOf(?, $byName, $themes), $names);
+
+            $title = $this->titleOfGroup($start);
+
+            $groups[] = SystemColourGroupData::from([
+                'name' => $title,
+                'colours' => $colours,
+            ]);
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The tiles, for a system without components.
      *
-     * @param  Artifact  $system
-     * @return list<SystemPartData>
+     * @param  bool  $hasComponents
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemTileData>
      */
-    private function partsOf(Artifact $system): array
+    private function tilesWithoutComponents(bool $hasComponents, array $sheet): array
     {
-        $parts = [];
-
-        foreach ($system->versionNumbered($system->version) as $version) {
-            $screens = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
-
-            foreach ($screens->values() as $at => $screen) {
-                $parts[] = $this->partOf($system, $screen, $at + 1);
-            }
+        if ($hasComponents) {
+            return [];
         }
 
-        return $parts;
+        return $this->tilesOf($sheet);
     }
 
     /**
-     * @param  Artifact  $system
-     * @param  ArtifactScreen  $screen
-     * @param  int  $number
-     * @return SystemPartData
+     * The samples, for a system without components.
+     *
+     * @param  bool  $hasComponents
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemTileData>
      */
-    private function partOf(Artifact $system, ArtifactScreen $screen, int $number): SystemPartData
+    private function samplesWithoutComponents(bool $hasComponents, array $sheet): array
     {
-        $isShown = $screen->state->is(ScreenState::Shown);
+        if ($hasComponents) {
+            return [];
+        }
 
-        $frame = Option::when($isShown, fn (): ScreenFrameData => new ScreenFrameData(
-            $this->urls->route('artifacts.screens.show', $screen->id, absolute: false).$screen->madeQuery(),
-            $screen->title,
-            $screen->width,
-            Option::when($screen->height > 0, static fn (): int => $screen->height),
-        ));
+        return $this->samplesOf($sheet);
+    }
 
-        $href = $this->urls->route('artifacts.version', [
-            $system->id,
-            $system->version,
-            'screen' => $number,
+    /**
+     * The contents, for a system without components.
+     *
+     * @param  bool  $hasComponents
+     * @param  array<string, mixed>  $sheet
+     * @return list<SystemFactData>
+     */
+    private function contentsWithoutComponents(bool $hasComponents, array $sheet): array
+    {
+        if ($hasComponents) {
+            return [];
+        }
+
+        return $this->contentsOf($sheet);
+    }
+
+    /**
+     * The screens of a system with components.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @param  Artifact  $system
+     * @return array<string, ArtifactScreen>
+     */
+    private function screensOfComponents(array $sheet, Artifact $system): array
+    {
+        if ($sheet['components'] === []) {
+            return [];
+        }
+
+        return $this->cards->screensOf($system);
+    }
+
+    /**
+     * How many lines the rules have, in words.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @param  string  $none
+     * @return string
+     */
+    private function shownRules(array $sheet, string $none): string
+    {
+        if ($sheet['rulesLines'] <= 0) {
+            return $none;
+        }
+
+        return trans_choice('artifacts.system.lines', $sheet['rulesLines'], ['count' => $sheet['rulesLines']]);
+    }
+
+    /**
+     * How many type families there are.
+     *
+     * @param  bool  $hasNoType
+     * @param  string  $none
+     * @param  array<string, mixed>  $sheet
+     * @return string
+     */
+    private function shownType(bool $hasNoType, string $none, array $sheet): string
+    {
+        if ($hasNoType) {
+            return $none;
+        }
+
+        return (string) count($sheet['families']);
+    }
+
+    /**
+     * How many colours there are.
+     *
+     * @param  array<string, mixed>  $sheet
+     * @param  string  $none
+     * @return string
+     */
+    private function shownColours(array $sheet, string $none): string
+    {
+        if ($sheet['colours'] === []) {
+            return $none;
+        }
+
+        return (string) count($sheet['colours']);
+    }
+
+    /**
+     * The title of the group.
+     */
+    private function titleOfGroup(string $start): string
+    {
+        if ($start === '') {
+            return __('artifacts.system.other');
+        }
+
+        return Str::ucfirst($start);
+    }
+
+    /**
+     * The colour of the name with its value in each theme.
+     *
+     * @param  string  $name
+     * @param  array<string, array<string, mixed>>  $byName
+     * @param  list<string>  $themes
+     * @return SystemColourData
+     */
+    private function colourOf(string $name, array $byName, array $themes): SystemColourData
+    {
+        $colour = $byName[$name];
+
+        return SystemColourData::from([
+            'name' => $name,
+            'look' => $this->colourReading->lookOf($name),
+            'usage' => $colour['usage'][0] ?? null,
+            'values' => array_map(self::valueIn(?, $colour), $themes),
         ]);
-
-        $line = Option::when(! $isShown, static fn (): string => $screen->isWaiting()
-            ? __('artifacts.screen.getting_ready')
-            : __('artifacts.screen.not_shown'));
-
-        return new SystemPartData($screen->title, $href, $frame, $line);
     }
 
     /**
-     * The text of the file of the version; none when it has none of the name or it is no text.
+     * The value of the colour in the theme, empty when it has none.
      *
-     * @param  Collection<string, ArtifactFile>  $files
-     * @param  string  $name
-     * @return Option<string>
+     * @param  string  $theme
+     * @param  array<string, mixed>  $colour
+     * @return string
      */
-    private function textOf(Collection $files, string $name): Option
+    private static function valueIn(string $theme, array $colour): string
     {
-        return $this->rawTextOf($files, $name)->filter(static fn (string $text): bool => mb_check_encoding($text, 'UTF-8'));
-    }
-
-    /**
-     * What the file of the version holds; none when it has none of the name.
-     *
-     * @param  Collection<string, ArtifactFile>  $files
-     * @param  string  $name
-     * @return Option<string>
-     */
-    private function rawTextOf(Collection $files, string $name): Option
-    {
-        return Option::fromValue($files->get($name))->map(fn (ArtifactFile $file): string => $this->disk->read($file->digest));
+        return $colour['values'][$theme] ?? '';
     }
 }

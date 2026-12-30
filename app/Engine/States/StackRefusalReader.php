@@ -43,16 +43,21 @@ final readonly class StackRefusalReader
             'tool_input' => $arguments,
         ];
 
-        $call = new HookCall(HookType::ToolRequested->value, $payload, ToolType::Journal, toolName: new Some($hookName));
+        $call = new HookCall(
+            HookType::ToolRequested->value,
+            $payload,
+            ToolType::Journal,
+            toolName: new Some($hookName),
+        );
 
         $states = $this->frames->statesOf($this->current->actor());
 
         $result = $this->walk->requestStates($states, HookType::ToolRequested, $this->toolUses->withToolUse($call));
 
-        if (! $result->combined->decision()->isRefusal()) {
+        if (! $result->isRefused()) {
             return new None();
         }
 
-        return $result->combined->reason()->orElse(new Some(__('core.prompts.refused_call')));
+        return $result->reason()->orElse(new Some(__('core.prompts.refused_call')));
     }
 }

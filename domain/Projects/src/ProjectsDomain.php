@@ -90,6 +90,7 @@ use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationComman
 use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Files\ProjectMachineFileSource;
 use Domain\Projects\Http\AgentProjectSetting;
+use Domain\Projects\Http\Extensions\NewProjectSpotlight;
 use Domain\Projects\Http\FolderCommandMark;
 use Domain\Projects\Http\FolderFileMark;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
@@ -272,6 +273,7 @@ use Override;
         ProjectShowPage::class,
     ],
     extensions: [
+        NewProjectSpotlight::class,
         ProjectOverviewSection::class,
         RunningStorageWork::class,
         KnownProjectFolders::class,
@@ -416,6 +418,7 @@ final readonly class ProjectsDomain implements Domain
                 Icon::Project,
                 section: NavigationSection::Projects,
                 position: 10,
+                words: [__('projects.navigation.words')],
             ),
         );
     }

@@ -64,6 +64,7 @@ final readonly class AheadPlanSteps
 
         foreach ($kept as $yes) {
             $this->commands->dispatch(new ApplyApprovalCommand($plan->id, $yes->approvalId));
+
             $plan->refresh();
         }
     }

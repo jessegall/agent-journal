@@ -40,10 +40,14 @@ final readonly class ExtensionActionsReader
      * @param  Option<ExtensionVersion>  $again  the version installed last
      * @return ExtensionActionsData
      */
-    public function of(Extension $extension, array $counts, bool $isInstalled, Option $again = new None()): ExtensionActionsData
-    {
+    public function of(
+        Extension $extension,
+        array $counts,
+        bool $isInstalled,
+        Option $again = new None(),
+    ): ExtensionActionsData {
         if ($this->support->unsupportedReason()->isDefined()) {
-            return new ExtensionActionsData();
+            return ExtensionActionsData::from();
         }
 
         if ($isInstalled) {
@@ -51,7 +55,7 @@ final readonly class ExtensionActionsReader
         }
 
         if (! $extension->hasKeptData()) {
-            return new ExtensionActionsData();
+            return ExtensionActionsData::from();
         }
 
         return self::actionsOf([...$this->installAgainOf($extension, $again), $this->deleteOf($extension, $counts)]);
@@ -91,7 +95,10 @@ final readonly class ExtensionActionsReader
     {
         $buttons = array_map(self::buttonOf(...), $found);
 
-        return new ExtensionActionsData($buttons, array_column($found, 1));
+        return ExtensionActionsData::from([
+            'buttons' => $buttons,
+            'forms' => array_column($found, 1),
+        ]);
     }
 
     /**
@@ -238,7 +245,7 @@ final readonly class ExtensionActionsReader
     }
 
     /**
-     * @return CreationFieldData
+     * The switch that asks for a backup first.
      */
     private function backupField(): CreationFieldData
     {
@@ -246,7 +253,7 @@ final readonly class ExtensionActionsReader
     }
 
     /**
-     * @return CreationFieldData
+     * The field that asks for the password.
      */
     private function passwordField(): CreationFieldData
     {

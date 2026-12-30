@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Carbon\CarbonImmutable;
 use Closure;
 use Error;
@@ -233,7 +233,9 @@ final readonly class BusOutbox
 
         try {
             return [$this->encrypter->encryptString(serialize(KeptMessage::of($message, $this->context)))];
-        } catch (Throwable) {
+        } catch (Throwable $failure) {
+            report($failure);
+
             return [];
         }
     }

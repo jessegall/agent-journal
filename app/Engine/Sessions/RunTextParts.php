@@ -39,7 +39,7 @@ final class RunTextParts
      */
     public function part(RunOrigin $origin, string $part, mixed $default): mixed
     {
-        $parts = $this->open[$origin->runId] ?? $this->values->read(self::keyOf($origin));
+        $parts = $this->open[$origin->runId] ?? $this->keptFor($origin);
 
         return $parts[$part] ?? $default;
     }
@@ -79,15 +79,9 @@ final class RunTextParts
             return;
         }
 
-        $this->values->change(self::keyOf($origin), self::KEPT_SECONDS_LIMIT, fn (array $parts): array => $this->during(
-            $origin,
-            $parts,
-            function () use ($origin, $change): array {
-                $change();
+        $changed = $this->changedParts(?, $origin, $change);
 
-                return $this->open[$origin->runId];
-            },
-        ));
+        $this->values->change(self::keyOf($origin), self::KEPT_SECONDS_LIMIT, $changed);
     }
 
     /**
@@ -105,7 +99,7 @@ final class RunTextParts
             return $look();
         }
 
-        return $this->during($origin, $this->values->read(self::keyOf($origin)), $look);
+        return $this->during($origin, $this->keptFor($origin), $look);
     }
 
     /**
@@ -130,10 +124,48 @@ final class RunTextParts
     }
 
     /**
+     * The parts kept for the run as the shared values hold them.
+     *
+     * @param  RunOrigin  $origin
+     * @return array<array-key, mixed>
+     */
+    private function keptFor(RunOrigin $origin): array
+    {
+        return $this->values->read(self::keyOf($origin));
+    }
+
+    /**
      * The key everything of the run is kept under.
      */
     private static function keyOf(RunOrigin $origin): string
     {
         return "run-texts:{$origin->runId}";
+    }
+
+    /**
+     * The parts of the run after the change.
+     *
+     * @param  array<array-key, mixed>  $parts
+     * @param  RunOrigin  $origin
+     * @param  Closure(): void  $change
+     * @return array<array-key, mixed>
+     */
+    private function changedParts(array $parts, RunOrigin $origin, Closure $change): array
+    {
+        return $this->during($origin, $parts, $this->partsAfter($origin, $change, ...));
+    }
+
+    /**
+     * Makes the change and gives the parts of the run that are at hand after it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  Closure(): void  $change
+     * @return array<array-key, mixed>
+     */
+    private function partsAfter(RunOrigin $origin, Closure $change): array
+    {
+        $change();
+
+        return $this->open[$origin->runId];
     }
 }

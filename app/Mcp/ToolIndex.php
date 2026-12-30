@@ -51,7 +51,9 @@ final class ToolIndex implements Contracts\ToolIndex
     #[Override]
     public function added(): array
     {
-        return array_values(array_diff_key(Container::getInstance()->make(AddedTools::class)->byName(), $this->named()));
+        return array_values(
+            array_diff_key(Container::getInstance()->make(AddedTools::class)->byName(), $this->named()),
+        );
     }
 
     /**

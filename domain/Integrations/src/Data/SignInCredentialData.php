@@ -85,8 +85,15 @@ final class SignInCredentialData extends JournalData
             $password = __('integrations.sign_in_fields.password');
 
             return [
-                new SignInFieldData($this->name.self::USER, $user),
-                new SignInFieldData($this->name.self::PASSWORD, $password, SignInFieldType::Key),
+                SignInFieldData::from([
+                    'name' => $this->name.self::USER,
+                    'label' => $user,
+                ]),
+                SignInFieldData::from([
+                    'name' => $this->name.self::PASSWORD,
+                    'label' => $password,
+                    'type' => SignInFieldType::Key,
+                ]),
             ];
         }
 
@@ -94,7 +101,11 @@ final class SignInCredentialData extends JournalData
             'name' => $this->field->getOrElse($this->name),
         ]);
 
-        return [new SignInFieldData($this->name, $label, SignInFieldType::Key)];
+        return [SignInFieldData::from([
+            'name' => $this->name,
+            'label' => $label,
+            'type' => SignInFieldType::Key,
+        ])];
     }
 
     /**

@@ -164,7 +164,7 @@ final readonly class RecordOwnerFilter
         $actorAudience = Audience::ofActor($actorId);
         $startedIds = $this->startedAgents->idsBelow($actorId);
         $includesAbove = $isPassedDown && $group->isNot(OwnerGroup::StartedAgents);
-        $aboveIds = $includesAbove ? $this->startedAgents->idsAbove($actorId) : [];
+        $aboveIds = $this->idsAboveActor($includesAbove, $actorId);
 
         if ($group->isNot(OwnerGroup::Mine)) {
             return new OwnerFacts($actorId, $startedIds, $aboveIds, [$actorAudience], []);
@@ -184,7 +184,7 @@ final readonly class RecordOwnerFilter
     {
         $class = $this->types->classOf($record->type);
 
-        if ($this->reflectors->make($class)->findAttribute(ListedWithin::class)->isDefined()) {
+        if ($this->reflectors->make($class)->hasAttribute(ListedWithin::class)) {
             throw ShareRefused::insideAnother($record->toText());
         }
 
@@ -196,7 +196,9 @@ final readonly class RecordOwnerFilter
             return;
         }
 
-        $listed = $this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class)
+        $reflector = $this->reflectors->make($query->getModel()::class);
+
+        $listed = $reflector->findAttribute(ListedByOwner::class)
             ->getOrThrow(ShareRefused::foundByAll($record->toText()));
 
         if (User::query()->whereKey($actor->actorId())->exists()) {
@@ -262,7 +264,8 @@ final readonly class RecordOwnerFilter
         $owned = [];
 
         foreach ($this->reflectors->make($class)->findAttribute(ListedByOwner::class) as $listed) {
-            foreach ($class::query()->where($listed->column, $actorId)->orderBy('id')->pluck('id') as $id) {
+            // A draft stays with who writes it, and is not found by its id before it is published.
+            foreach ($class::offeredQuery()->where($listed->column, $actorId)->orderBy('id')->textsOf('id') as $id) {
                 $owned[] = new RecordReference($type, $id);
             }
         }
@@ -283,5 +286,21 @@ final readonly class RecordOwnerFilter
         $query->where(static fn (Builder $found): Builder => $found
             ->whereNotIn($column, $actorIds)
             ->orWhereNull($column));
+    }
+
+    /**
+     * The ids of the agents above the actor, when they are included.
+     *
+     * @param  bool  $includesAbove
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function idsAboveActor(bool $includesAbove, string $actorId): array
+    {
+        if (! $includesAbove) {
+            return [];
+        }
+
+        return $this->startedAgents->idsAbove($actorId);
     }
 }

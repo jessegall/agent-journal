@@ -26,6 +26,7 @@ final class RenameMembersStepTest extends TestCase
         $step = new RenameMembersStep([['method', 'Fixture\\PackageShelf', 'open', 'unlock']], [], '/project');
 
         $step($tree);
+
         new Committer(false)->commit($tree, 'rename');
 
         self::assertSame(file_get_contents($root.'/after/src/PackageShelf.php'), $tree->codeOf($path)->get());
@@ -36,6 +37,7 @@ final class RenameMembersStepTest extends TestCase
         $root = dirname(__DIR__, 2).'/Fixtures/RefactorTools/RenameRefused';
         $path = $root.'/app/Shelf.php';
         $tree = new CodebaseTree([$path]);
+
         $step = new RenameMembersStep([
             ['method', 'Fixture\\Shelf', 'open', 'unlock'],
             ['method', 'Fixture\\Shelf', 'missing', 'rename'],
@@ -43,6 +45,7 @@ final class RenameMembersStepTest extends TestCase
 
         try {
             $step($tree);
+
             self::fail('The missing method must be refused.');
         } catch (RuntimeException $refusal) {
             self::assertStringContainsString('method Fixture\\Shelf missing rename', $refusal->getMessage());

@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -114,9 +115,7 @@ final class Plugin extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'update_check' => ClearableOption::asCast(PluginUpdateCheck::class),
-        ];
+        return ['update_check' => ClearableOption::asCast(PluginUpdateCheck::class)];
     }
 
     // ----------[ Constructors ]----------
@@ -150,7 +149,9 @@ final class Plugin extends RootModel
     {
         OwnerOnly::assert($actor);
 
-        if ($this->updateSource()->isEmpty() || $this->updateStatus()->isSameAs(new Some(PluginUpdateStatus::Checking))) {
+        $checking = new Some(PluginUpdateStatus::Checking);
+
+        if ($this->updateSource()->isEmpty() || $this->updateStatus()->isSameAs($checking)) {
             return new None();
         }
 
@@ -388,6 +389,18 @@ final class Plugin extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Its key and version for each of its releases that can be used.
+     *
+     * @return Support\Collection<int, non-falsy-string>
+     */
+    public function usableReleaseKeys(): Support\Collection
+    {
+        return $this->releases->toBase()
+            ->filter(static fn (PluginRelease $release): bool => $release->isUsable())
+            ->map(fn (PluginRelease $release): string => "{$this->key} {$release->version}");
+    }
 
     /**
      * The loaded project choices that use the plugin.

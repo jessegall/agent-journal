@@ -67,6 +67,7 @@ trait VisitsLists
     public function test_a_visit_to_narrow_or_page_a_list_brings_what_it_changes(string $address, int $test): void
     {
         $this->openJournal($address);
+
         $this->makeListedRecords($address);
 
         $records = [];
@@ -113,6 +114,7 @@ trait VisitsLists
         foreach (array_keys(self::pagesByAddress()) as $other) {
             if (str_starts_with($other, "{$address}/{") && substr_count($other, '/') === substr_count($address, '/') + 1) {
                 $records = [];
+
                 $this->addressWith($other, $records);
             }
         }
@@ -165,6 +167,7 @@ trait VisitsLists
 
         if ($search !== null) {
             $separator = str_contains($search['href'], '?') ? '&' : '?';
+
             $hrefs[] = "{$search['href']}{$separator}{$search['parameter']}=".self::NOTHING_FOUND;
         }
 
@@ -174,6 +177,7 @@ trait VisitsLists
     /**
      * The filters that stand anywhere in the value.
      *
+     * @param  mixed  $value
      * @return list<array<string, mixed>>
      */
     private static function filtersIn(mixed $value): array
@@ -184,6 +188,7 @@ trait VisitsLists
     /**
      * The pagers that stand anywhere in the value.
      *
+     * @param  mixed  $value
      * @return list<array<string, mixed>>
      */
     private static function pagersIn(mixed $value): array
@@ -219,7 +224,11 @@ trait VisitsLists
      */
     private static function resolved(string $href, string $path): string
     {
-        return str_starts_with($href, '?') ? "{$path}{$href}" : $href;
+        if (str_starts_with($href, '?')) {
+            return "{$path}{$href}";
+        }
+
+        return $href;
     }
 
     /**
@@ -227,6 +236,7 @@ trait VisitsLists
      *
      * @param  array<string, mixed>  $page
      * @param  list<string>  $names
+     * @param  string  $address
      * @return array<string, mixed>
      */
     private function valuesAt(array $page, array $names, string $address): array
@@ -241,11 +251,16 @@ trait VisitsLists
      */
     private function keepChange(string $value, ValueChange $change): void
     {
-        self::$values[$value] ??= ['changed' => [], 'unchanged' => []];
+        self::$values[$value] ??= [
+            'changed' => [],
+            'unchanged' => [],
+        ];
+
         self::$values[$value]['changed'] += array_fill_keys(array_keys($change->changed), true);
 
         foreach ($change->unchanged as $part => $bytes) {
             $kept = self::$values[$value]['unchanged'][$part] ?? 0;
+
             self::$values[$value]['unchanged'][$part] = max($kept, $bytes);
         }
     }

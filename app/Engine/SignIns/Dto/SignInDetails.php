@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\SignIns\Dto;
 
-use App\Engine\Data\JournalDto;
+use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
  * What a sign-in may show: whose it is, the server it is on, and the address it always has.
  */
-final class SignInDetails extends JournalDto
+final class SignInDetails extends JournalData
 {
     /**
      * @param  Option<string>  $username

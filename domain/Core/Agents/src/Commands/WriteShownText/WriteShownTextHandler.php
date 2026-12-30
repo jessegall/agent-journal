@@ -57,7 +57,7 @@ final readonly class WriteShownTextHandler extends CommandHandler
             writtenForActorId: $command->writtenForActorId,
         );
 
-        $send = fn () => $this->inboxes->send($command->inboxId, $command->text, copy: new Some($copy));
+        $send = $this->inboxes->send($command->inboxId, $command->text, copy: new Some($copy), ...);
 
         HeldBackMessages::unlessHeldBack($send);
     }

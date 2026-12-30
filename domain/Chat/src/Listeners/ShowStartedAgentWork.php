@@ -71,11 +71,7 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
             // The agents it had started lose their parent, so the chats they came from show them no more.
             $children = $this->agents->findMany(AgentFilters::forActors($event->childActorIds), new OriginSubjects());
 
-            $subjects = [
-                ...$event->originSubject,
-                ...$this->subjectsAbove($event->parentActorId),
-                ...$children,
-            ];
+            $subjects = [...$event->originSubject, ...$this->subjectsAbove($event->parentActorId), ...$children];
 
             $this->signal($subjects, static fn (string $inboxId): StartedAgentGone => new StartedAgentGone($inboxId));
 
@@ -90,9 +86,7 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
             $isNew = $event instanceof AgentCreated
                 || ($event instanceof NativeOccurrenceChanged && $event->isFirst);
 
-            $this->signal($subjects, static fn (string $inboxId): StartedAgentWorkEvent => $isNew
-                ? new StartedAgentAdded($inboxId)
-                : new StartedAgentWorkChanged($inboxId));
+            $this->signal($subjects, self::workSignalOf(?, $isNew));
 
             $progresses = $this->agents->findMany(AgentFilters::all()->only([$child->id]), $this->progress)->all();
 
@@ -133,7 +127,9 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
                 ->map(static fn (string $inboxId): string => "{$event->actorId} {$inboxId}");
         }
 
-        if ($event instanceof AgentEvent || $event instanceof AgentStartEvent || $event instanceof AgentWaitChangeEvent) {
+        if ($event instanceof AgentEvent
+            || $event instanceof AgentStartEvent
+            || $event instanceof AgentWaitChangeEvent) {
             return new Some($event->actorId);
         }
 
@@ -229,5 +225,17 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
         foreach ($this->states->statesFrom(new Collection([$child]), $progresses) as $state) {
             $this->events->dispatch(new ChildStateShown(array_values(array_unique($viewerIds)), $state));
         }
+    }
+
+    /**
+     * The signal to the chat of work that is new or changed.
+     */
+    private static function workSignalOf(string $inboxId, bool $isNew): StartedAgentWorkEvent
+    {
+        if ($isNew) {
+            return new StartedAgentAdded($inboxId);
+        }
+
+        return new StartedAgentWorkChanged($inboxId);
     }
 }

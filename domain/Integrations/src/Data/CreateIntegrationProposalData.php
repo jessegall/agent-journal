@@ -120,4 +120,14 @@ final class CreateIntegrationProposalData extends CommandData
             ...$this->removeActions,
         ];
     }
+
+    /**
+     * The address without a slash at its end; none when none is given.
+     *
+     * @return Option<string>
+     */
+    public function addressWithoutEndSlash(): Option
+    {
+        return $this->address->map(rtrim(?, '/'));
+    }
 }

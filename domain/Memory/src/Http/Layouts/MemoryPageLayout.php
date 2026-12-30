@@ -40,9 +40,6 @@ abstract class MemoryPageLayout extends ListPageLayout
         return new ListQuery(Memory::query()->visibleTo($this->current->actor())->newestNumberFirst());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     final protected function statusType(): Option
     {
@@ -59,5 +56,11 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function listHref(): string
     {
         return route('memories.index');
+    }
+
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
     }
 }

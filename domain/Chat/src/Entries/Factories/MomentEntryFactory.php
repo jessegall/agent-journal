@@ -39,7 +39,9 @@ final readonly class MomentEntryFactory implements MarkEntryFactory
     public function entryOf(ChatMark $mark): Option
     {
         return $mark->record()
-            ->flatMap(fn (RecordReference $record): Option => Option::fromArraysValue($this->moments, $record->toText()))
+            ->flatMap(
+                fn (RecordReference $record): Option => Option::fromArraysValue($this->moments, $record->toText()),
+            )
             ->map($this->entryWith($mark, ?));
     }
 

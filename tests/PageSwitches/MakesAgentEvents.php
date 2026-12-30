@@ -115,6 +115,7 @@ trait MakesAgentEvents
     /**
      * An agent that gets another name, another model and another branch.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function agentEvents(PageEvent $event): Generator
@@ -188,6 +189,7 @@ trait MakesAgentEvents
     /**
      * An agent that starts, fails to and then does.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function agentStartEvents(PageEvent $event): Generator
@@ -216,6 +218,7 @@ trait MakesAgentEvents
     /**
      * An agent that waits for a command.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function agentWaitEvents(PageEvent $event): Generator
@@ -234,6 +237,7 @@ trait MakesAgentEvents
     /**
      * A run of an agent: it starts, takes a prompt, uses a tool, ends its turn, and is asked to stop before it ends.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function runEvents(PageEvent $event): Generator
@@ -281,6 +285,7 @@ trait MakesAgentEvents
     /**
      * A model that is typed in the terminal of the chat.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function terminalSettingsEvents(PageEvent $event): Generator
@@ -295,6 +300,7 @@ trait MakesAgentEvents
     /**
      * A terminal that requests to go on with a closed chat, and is allowed.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function terminalWaitEvents(PageEvent $event): Generator
@@ -329,6 +335,8 @@ trait MakesAgentEvents
     /**
      * The runs of the agent for the chat that have not ended.
      *
+     * @param  string  $chatId
+     * @param  Actor  $agent
      * @return Collection<int, DriverRun>
      */
     private function openRunsIn(string $chatId, Actor $agent): Collection
@@ -339,12 +347,21 @@ trait MakesAgentEvents
     /**
      * The agent the one of the chat started, which changes a file and runs a command.
      *
+     * @param  string  $runId
      * @return Generator<int, string>
      */
     private function workOfStartedAgent(string $runId): Generator
     {
-        $file = ['file_path' => self::RUN_FOLDER.'/notes.md', 'content' => 'one'];
-        $request = ['tool_name' => 'Write', 'tool_use_id' => 'toolu-of-started', 'tool_input' => $file];
+        $file = [
+            'file_path' => self::RUN_FOLDER.'/notes.md',
+            'content' => 'one',
+        ];
+
+        $request = [
+            'tool_name' => 'Write',
+            'tool_use_id' => 'toolu-of-started',
+            'tool_input' => $file,
+        ];
 
         $this->play($runId, 'claude', 'subagent tool call', $this->childKey, $request);
 
@@ -371,6 +388,7 @@ trait MakesAgentEvents
     /**
      * An agent that changes a file.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function fileChangeEvents(PageEvent $event): Generator
@@ -395,6 +413,7 @@ trait MakesAgentEvents
     /**
      * An actor that comes online and goes away.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function presenceEvents(PageEvent $event): Generator
@@ -428,6 +447,7 @@ trait MakesAgentEvents
     /**
      * An agent another one started, which is deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function goneAgentEvents(PageEvent $event): Generator
@@ -436,6 +456,7 @@ trait MakesAgentEvents
 
         if (! $this->hasStartedAgent($chatId)) {
             $this->childKey = Str::random();
+
             $agent = $this->agentIn($chatId);
             $runId = $this->openRunsIn($chatId, $agent)->pluck('id')->first() ?? $this->runIn($chatId, $agent, Str::random());
 
@@ -458,6 +479,7 @@ trait MakesAgentEvents
     /**
      * The agent the event is about is deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function deletedAgentEvents(PageEvent $event): Generator
@@ -474,6 +496,7 @@ trait MakesAgentEvents
     /**
      * An agent the one of the chat starts, beside those that work already: another run of its own would end them.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function addedAgentEvents(PageEvent $event): Generator
@@ -491,6 +514,7 @@ trait MakesAgentEvents
     /**
      * An agent another one started, which goes to work.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function startedAgentEvents(PageEvent $event): Generator
@@ -541,6 +565,7 @@ trait MakesAgentEvents
     /**
      * A command an agent runs in the background, which starts and is stopped.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function processEvents(PageEvent $event): Generator
@@ -572,7 +597,11 @@ trait MakesAgentEvents
      */
     private static function otherModelOf(Agent $agent): string
     {
-        return str_contains($agent->driver, 'Codex') ? 'gpt-6-luna' : 'opus';
+        if (str_contains($agent->driver, 'Codex')) {
+            return 'gpt-6-luna';
+        }
+
+        return 'opus';
     }
 
     /**
@@ -654,6 +683,7 @@ trait MakesAgentEvents
     /**
      * An account that gets another name and is used.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function accountEvents(PageEvent $event): Generator

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests\Concerns;
 
+use App\Http\Requests\OptionalInput;
+
 /**
  * Reads the keys of what the viewer opened from a partial visit.
  */
@@ -37,12 +39,8 @@ trait ReadsOpenedKeys
      */
     private function keysIn(string $field): array
     {
-        $keys = $this->query($field);
-
-        if (is_string($keys)) {
-            return explode(',', $keys);
-        }
-
-        return [];
+        return OptionalInput::addressStringOf($this, $field)
+            ->map(static fn (string $keys): array => explode(',', $keys))
+            ->getOrElse([]);
     }
 }

@@ -19,7 +19,7 @@ final readonly class RepeatedWords
     /**
      * The fewest words that count a text needs to be judged.
      */
-    private const int FEWEST_WORDS = 12;
+    private const int WORD_MINIMUM = 12;
 
     /**
      * The shortest word that counts; a shorter one counts only with a digit in it.
@@ -37,7 +37,7 @@ final readonly class RepeatedWords
     {
         $words = self::wordsOf($text);
 
-        if (count($words) < self::FEWEST_WORDS) {
+        if (count($words) < self::WORD_MINIMUM) {
             return false;
         }
 

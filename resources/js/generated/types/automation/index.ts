@@ -93,6 +93,7 @@ readonly approvals: AutomationApprovalData[],
 };
 export type AutomationDraftPage = {
 draft: AutomationDraftData,
+draftRuns: AutomationRunItemData[],
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
@@ -176,10 +177,10 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly href: string,
+readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
-readonly section: string,
+readonly section: string | null,
 readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 readonly image: string | null,
@@ -614,6 +615,10 @@ readonly until: string | null,
 };
 export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
 export type RunCause = 'time' | 'run_now' | 'said' | 'event' | 'check';
+export type RunContinuation = {
+readonly origin: undefined,
+readonly version: number,
+};
 export type RunNowData = {
 readonly requestKey: string,
 };
@@ -633,7 +638,7 @@ readonly version: number,
 readonly allowedBy: string,
 };
 export type ServiceStanding = {
-readonly reference: string,
+readonly reference: string | null,
 readonly name: string,
 readonly icon: Icon,
 readonly state: ServiceState,

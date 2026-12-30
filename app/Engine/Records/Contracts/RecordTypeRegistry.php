@@ -130,6 +130,15 @@ interface RecordTypeRegistry
     public function closedTo(Actor $viewer, array $references): array;
 
     /**
+     * The ids of the viewers who may see the record, asked for many of them at once.
+     *
+     * @param  RecordReference  $record
+     * @param  list<Actor>  $viewers
+     * @return list<string>
+     */
+    public function viewersOf(RecordReference $record, array $viewers): array;
+
+    /**
      * The types of the records only their viewers may see.
      *
      * @return list<string>

@@ -56,14 +56,43 @@ final class ToolConditionDataTest extends EngineTestCase
         $condition = ToolConditionData::everyTool()
             ->exceptToolSearch()
             ->exceptJournalTools(['messages_read'])
-            ->exceptGiven(['messages_create'], 'inbox-1');
+            ->exceptGiven(['messages_create' => 'to'], ['inbox-1', 'inbox:inbox-1']);
 
         $this->assertFalse($condition->holdsFor(self::callOf(ToolType::Other, 'ToolSearch')->asToolSearch()));
         $this->assertFalse($condition->holdsFor(self::journalCallOf('messages_read')));
         $this->assertFalse($condition->holdsFor(self::journalCallOf('messages_create', ['to' => 'inbox-1'])));
+
+        $this->assertFalse($condition->holdsFor(self::journalCallOf('messages_create', [
+            'to' => 'inbox:inbox-1',
+            'body' => 'See inbox:inbox-2.',
+        ])));
+
         $this->assertTrue($condition->holdsFor(self::journalCallOf('messages_create', ['to' => 'inbox-2'])));
+
+        $elsewhere = [
+            'to' => 'agent-2',
+            'body' => 'Passed on from inbox:inbox-1',
+            'repliesToMessage' => 'inbox-1',
+        ];
+
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('messages_create', $elsewhere)));
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('messages_create', ['to' => ['inbox-1']])));
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('messages_create', ['to' => 'agent:inbox-1'])));
         $this->assertTrue($condition->holdsFor(self::journalCallOf('tasks_create', ['task' => 'inbox-1'])));
         $this->assertTrue($condition->holdsFor(self::callOf(ToolType::Shell, 'Bash')));
+    }
+
+    public function test_a_condition_for_one_record_leaves_the_same_tool_free_for_another(): void
+    {
+        $condition = ToolConditionData::ofJournalTools(['roles_assign'])->onlyGiven(['task-1', 'task-2']);
+
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('roles_assign', ['task' => 'task-1'])));
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('roles_assign', ['task' => 'task:task-2'])));
+        $this->assertTrue($condition->holdsFor(self::journalCallOf('roles_assign', ['tasks' => ['task-3', 'task-2']])));
+        $this->assertFalse($condition->holdsFor(self::journalCallOf('roles_assign', ['task' => 'task-3'])));
+        $this->assertFalse($condition->holdsFor(self::journalCallOf('roles_assign', ['task' => 'another-task-1'])));
+        $this->assertFalse($condition->holdsFor(self::journalCallOf('roles_assign')));
+        $this->assertFalse($condition->holdsFor(self::journalCallOf('tasks_read', ['task' => 'task-1'])));
     }
 
     public function test_a_condition_with_folders_holds_only_for_a_change_outside_them(): void
@@ -81,7 +110,8 @@ final class ToolConditionDataTest extends EngineTestCase
         $condition = ToolConditionData::ofTypes(ToolType::Write, ToolType::Journal)
             ->exceptToolSearch()
             ->exceptJournalTools(['messages_read'])
-            ->exceptGiven(['messages_create'], 'inbox-1')
+            ->exceptGiven(['messages_create' => 'to'], ['inbox-1'])
+            ->onlyGiven(['task-1'])
             ->changingOutside(['src']);
 
         $stored = json_decode($condition->toJson(), true, flags: JSON_THROW_ON_ERROR);
@@ -101,7 +131,7 @@ final class ToolConditionDataTest extends EngineTestCase
      * A request for the tool of the journal with the input.
      *
      * @param  string  $name
-     * @param  array<string, string>  $input
+     * @param  array<string, list<string>|string>  $input
      * @return HookCall
      */
     private static function journalCallOf(string $name, array $input = []): HookCall

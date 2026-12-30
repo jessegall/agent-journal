@@ -7,6 +7,7 @@ const post = vi.fn();
 const read = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router: { post },
     useHttp: () => {
         const request = { cancel: vi.fn(), transform: (values: () => unknown) => ({ post: () => read(values()) }) };

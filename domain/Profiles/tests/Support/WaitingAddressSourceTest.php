@@ -29,6 +29,7 @@ final class WaitingAddressSourceTest extends EngineTestCase
         $this->assertSame('203.0.113.7:22', $waiting->title);
         $this->assertSame(route('profiles.show', $this->profileId), $waiting->address);
         $this->assertSame([], $this->waitingFor($this->newActor(), AddressRequest::class));
+        $this->assertOnlyItsAskerFinds($this->owner, AddressRequest::class);
 
         $this->dispatch(new DenyAddressRequestCommand($request->id));
 

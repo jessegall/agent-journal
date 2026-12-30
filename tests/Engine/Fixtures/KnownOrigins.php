@@ -25,4 +25,10 @@ final class KnownOrigins implements ActorOriginSource
     {
         return array_intersect_key(self::$origins, array_flip($actorIds));
     }
+
+    #[Override]
+    public function actorIdsFromElsewhere(): array
+    {
+        return array_keys(self::$origins);
+    }
 }

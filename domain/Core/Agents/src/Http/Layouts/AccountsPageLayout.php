@@ -34,7 +34,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     /**
      * The least time between two reloads of the cards: every use of tokens changes them while agents work.
      */
-    private const int RELOAD_PAUSE_MILLISECONDS = 10_000;
+    private const int RELOAD_PAUSE_MILLISECOND_MINIMUM = 10_000;
 
     /**
      * @var list<AccountCardData>
@@ -44,7 +44,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
         AccountEvent::class,
         AgentEvent::class,
         DriverRunStateEvent::class,
-    ], reloadPauseMilliseconds: new Some(self::RELOAD_PAUSE_MILLISECONDS))]
+    ], reloadPauseMilliseconds: new Some(self::RELOAD_PAUSE_MILLISECOND_MINIMUM))]
     public LiveProp|array $accounts;
 
     #[Computed]

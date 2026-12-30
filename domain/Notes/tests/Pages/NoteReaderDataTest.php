@@ -20,8 +20,8 @@ use Tests\Support\EngineTestCase;
 /**
  * Proves which chat and people appear alongside a note.
  */
-#[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(NoteReaderData::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class NoteReaderDataTest extends EngineTestCase
 {
     use SeedsAccounts;

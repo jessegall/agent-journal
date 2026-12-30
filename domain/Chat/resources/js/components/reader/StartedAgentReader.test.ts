@@ -284,7 +284,7 @@ it("applies the child's saved file view options", async () => {
 
     const files = view.get("[data-started-agent-files]");
     expect(files.find("[data-view-menu]").exists()).toBe(true);
-    expect(files.findAll("[data-chat-diff-row]")).toHaveLength(2);
+    expect(files.findAll("[data-chat-file-edit] [data-code-line]")).toHaveLength(2);
     expect(files.text()).toContain("const defaults = {};");
 });
 

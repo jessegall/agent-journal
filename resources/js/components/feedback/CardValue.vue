@@ -102,7 +102,9 @@ function elapsedMs(): number {
 <template>
     <span class="shrink-0 text-small tabular-nums" :class="COLOURS[value.tone] ?? 'text-text-3'" data-record-card-value>
         <template v-if="progress">
-            <ProcessProgressBar :progress="progress" :note="progressNote" :is-whole="isWhole"><slot /></ProcessProgressBar>
+            <ProcessProgressBar :progress="progress" :note="progressNote" :is-whole="isWhole">
+                <slot />
+            </ProcessProgressBar>
         </template>
         <template v-else-if="isWhole || shown === shownNarrow">{{ shown }}</template>
         <template v-else>

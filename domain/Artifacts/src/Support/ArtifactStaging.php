@@ -14,7 +14,6 @@ use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Data\SentFileData;
-use Domain\Artifacts\Data\TextEditData;
 use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Dto\StagedFile;
@@ -309,7 +308,7 @@ final readonly class ArtifactStaging
 
             $named[$file->path] = true;
 
-            $bytes += self::textBytesOf($file);
+            $bytes += $file->textBytes();
         }
 
         if ($bytes > ArtifactLimits::CALL_BYTE_LIMIT) {
@@ -340,18 +339,5 @@ final readonly class ArtifactStaging
     private static function isGiven(Option $content = new None()): bool
     {
         return $content instanceof Some;
-    }
-
-    /**
-     * How many bytes of text the call itself carries for the file.
-     */
-    private static function textBytesOf(SentFileData $file): int
-    {
-        $edits = array_map(
-            static fn (TextEditData $edit): int => strlen($edit->old) + strlen($edit->new),
-            $file->edits->getOrElse([]),
-        );
-
-        return $file->text->map(strlen(...))->getOrElse(0) + array_sum($edits);
     }
 }

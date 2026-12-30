@@ -30,10 +30,10 @@ interface KnownFrameReader
      * The states on the actor's stack that are of one of these kinds, top first; none of the others is read.
      *
      * @param  Actor  $actor
-     * @param  class-string  ...$kinds  state classes, or contracts they fill in
+     * @param  class-string  ...$classes  state classes, or contracts they fill in
      * @return list<ActorState>
      */
-    public function statesLike(Actor $actor, string ...$kinds): array;
+    public function statesLike(Actor $actor, string ...$classes): array;
 
     /**
      * Which of the actors have the state on their stack, by their ids.
@@ -56,10 +56,10 @@ interface KnownFrameReader
      * The states of the kinds on the stack of each of the actors, top first, by the id of the actor, read at once.
      *
      * @param  list<string>  $actorIds
-     * @param  class-string  ...$kinds
+     * @param  class-string  ...$classes
      * @return array<string, list<ActorState>>
      */
-    public function statesLikeEach(array $actorIds, string ...$kinds): array;
+    public function statesLikeEach(array $actorIds, string ...$classes): array;
 
     /**
      * The state of the class on the stack of each of the actors that has one, by the id of its actor.

@@ -19,9 +19,9 @@ final readonly class DashboardDescription
     /**
      * The shortest and the longest time between two dashboards made by themselves, in minutes.
      */
-    private const int SHORTEST_MINUTES = 15;
+    private const int SHORTEST_MINUTE_LIMIT = 15;
 
-    private const int LONGEST_MINUTES = 7 * 24 * 60;
+    private const int LONGEST_MINUTE_LIMIT = 7 * 24 * 60;
 
     private const array KNOWN_FIELDS = ['title', 'command', 'everyMinutes'];
 
@@ -76,6 +76,6 @@ final readonly class DashboardDescription
      */
     private static function isInterval(mixed $minutes): bool
     {
-        return is_int($minutes) && $minutes >= self::SHORTEST_MINUTES && $minutes <= self::LONGEST_MINUTES;
+        return is_int($minutes) && $minutes >= self::SHORTEST_MINUTE_LIMIT && $minutes <= self::LONGEST_MINUTE_LIMIT;
     }
 }

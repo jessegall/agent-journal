@@ -19,4 +19,12 @@ final class ShippedVersion extends JournalDto
         public readonly string $key,
         public readonly array $parts,
     ) {}
+
+    /**
+     * The text of the part.
+     */
+    public function textOf(string $part): string
+    {
+        return $this->parts[$part];
+    }
 }

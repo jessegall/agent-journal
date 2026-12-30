@@ -10,8 +10,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ServiceSource;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ServiceState;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * The integrations the automations of a record can use, as the domains that connect them say.
@@ -59,10 +59,7 @@ final readonly class ServiceRegistry
 
         $offered = $this->offeredByName($home);
 
-        return array_map(
-            static fn (string $name): string => $offered[mb_strtolower($name)]->reference ?? self::NAMED.$name,
-            $names,
-        );
+        return array_map(self::referenceOfName(?, $offered), $names);
     }
 
     /**
@@ -74,7 +71,10 @@ final readonly class ServiceRegistry
         $settled = [];
 
         foreach ($uses->uses as $reference => $use) {
-            $settled[$standings[$reference]->reference ?? $reference] = $use;
+            $connected = Option::fromArraysValue($standings, $reference)
+                ->flatMap(static fn (ServiceStanding $standing): Option => $standing->reference);
+
+            $settled[$connected->getOrElse($reference)] = $use;
         }
 
         return new ServiceUseBag($settled);
@@ -221,5 +221,19 @@ final readonly class ServiceRegistry
     private function sources(): array
     {
         return $this->journal->extensions()->implementing(ServiceSource::class)->make();
+    }
+
+    /**
+     * The reference of the integration offered under the name, or the name itself until it is connected.
+     *
+     * @param  string  $name
+     * @param  array<string, ServiceStanding>  $offered
+     * @return string
+     */
+    private static function referenceOfName(string $name, array $offered): string
+    {
+        return Option::fromArraysValue($offered, mb_strtolower($name))
+            ->flatMap(static fn (ServiceStanding $standing): Option => $standing->reference)
+            ->getOrElse(self::NAMED.$name);
     }
 }

@@ -217,6 +217,237 @@ version.head = (args: { artifact: string | number, version: string | number } | 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/styles'
+*/
+export const styles = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: styles.url(args, options),
+    method: 'get',
+})
+
+styles.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/styles',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/styles'
+*/
+styles.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return styles.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/styles'
+*/
+styles.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: styles.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/styles'
+*/
+styles.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: styles.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components'
+*/
+export const components = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: components.url(args, options),
+    method: 'get',
+})
+
+components.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/components',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components'
+*/
+components.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return components.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components'
+*/
+components.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: components.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components'
+*/
+components.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: components.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components/{component}'
+*/
+export const component = (args: { artifact: string | number, component: string | number } | [artifact: string | number, component: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: component.url(args, options),
+    method: 'get',
+})
+
+component.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/components/{component}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components/{component}'
+*/
+component.url = (args: { artifact: string | number, component: string | number } | [artifact: string | number, component: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            component: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        component: args.component,
+    }
+
+    return component.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{component}', parsedArgs.component.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components/{component}'
+*/
+component.get = (args: { artifact: string | number, component: string | number } | [artifact: string | number, component: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: component.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/components/{component}'
+*/
+component.head = (args: { artifact: string | number, component: string | number } | [artifact: string | number, component: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: component.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/rules'
+*/
+export const rules = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rules.url(args, options),
+    method: 'get',
+})
+
+rules.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/rules',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/rules'
+*/
+rules.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return rules.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/rules'
+*/
+rules.get = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rules.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/artifacts/{artifact}/rules'
+*/
+rules.head = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: rules.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/artifacts/{artifact}/versions/{version}/source'
 */
 export const source = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -454,6 +685,10 @@ const artifacts = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     version: Object.assign(version, version),
+    styles: Object.assign(styles, styles),
+    components: Object.assign(components, components),
+    component: Object.assign(component, component),
+    rules: Object.assign(rules, rules),
     source: Object.assign(source, source),
     versions: Object.assign(versions, versions),
     comments: Object.assign(comments, comments),

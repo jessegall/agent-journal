@@ -14,11 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MachineRightsData extends JournalData
 {
-    /**
-     * @param  MachineRightData  $hostsAgents
-     * @param  MachineRightData  $runsProcesses
-     * @param  PageActionData  $remove
-     */
     public function __construct(
         public readonly MachineRightData $hostsAgents,
         public readonly MachineRightData $runsProcesses,

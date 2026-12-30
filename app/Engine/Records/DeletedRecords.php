@@ -20,7 +20,11 @@ final readonly class DeletedRecords
      */
     public static function of(RecordDeletedEvent|RecordsDeletedEvent $event): array
     {
-        return $event instanceof RecordDeletedEvent ? [$event->deletedRecord()] : $event->deletedRecords();
+        if ($event instanceof RecordDeletedEvent) {
+            return [$event->deletedRecord()];
+        }
+
+        return $event->deletedRecords();
     }
 
     /**

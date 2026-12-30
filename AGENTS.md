@@ -24,7 +24,7 @@ Every rule in this guide is there to prevent one of those three.
 - **Everything has one home.** Each part of the Journal is a domain, and it decides about its own things. Inboxes decides who may write to an inbox. Chat decides how that looks on the screen. You always know where to look, and a change stays where you made it.
 - **A part asks, it does not reach in.** One domain asks another through a small front door, its Api. What happens behind that door can change without anyone noticing.
 - **The base stands on its own.** The engine works without any domain. It knows actors, because a person and an agent can both do something, and it does not need to know which of the two it was. When you doubt where something belongs, ask: what must still work when this part is switched off?
-- **States drive the agent.** An agent has no loose rules spread over the code. What it must do, wait for or may not do now is a state on its stack. Read its stack, and you know why it behaves as it does.
+- **States drive the agent, and nothing else does.** What an agent must do, wait for or may not do now is a state on its stack, and what it is told comes from one. Read its stack, and you know why it behaves as it does. A class that is no state has no say over an agent.
 - **Say what is missing.** Something that may not be there says so, with an `Option`. Then nobody forgets to think about it, and nothing breaks later in a place that has nothing to do with it.
 - **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
 - **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
@@ -46,9 +46,11 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Start any change or cross a domain boundary | 1. Look first · 2. Ownership |
 | Change an Api, a filter or access to a record | 3. Api · 4. Access |
 | Build or change an extension, or what one can do with the journal | 19. An extension |
+| Give a plugin something to use, or change how one is run | 20. A plugin |
 | Add or name a class, listener or agent tool | 5. Classes · 6. Tools |
 | Change a record or table | 7. Writes · 8. Migrations |
 | Start an agent, or add a way in, a place or a program for one | 9. Agents, “How an agent starts” |
+| Tell an agent something, hold it back, make it wait or wake it | 9. Agents, “States drive an agent's behaviour”: always a state |
 | Change an agent, its state or where it runs | 9. Agents |
 | Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
 | Change a setting, menu or text | 12. Screens · 13. Words |
@@ -211,6 +213,9 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 | Dto | Use `new` with readonly properties. Compare values with `equals()`. |
 | A fixed set of choices | Use the same enum in code, columns and events. Use `ComparesSelf` for comparisons. |
 
+Fields that belong together are a typed class: never read a property of ours by a key written in the code. Data from
+outside stays in the class that takes it in, marked `#[RawData('…')]`, and only that class reads it by key.
+
 ## 8. Change a table
 
 **Do all of these**
@@ -306,11 +311,29 @@ what it needs. So the agent gets one fixed line that sends it to its overview, a
 1. Never yield a `ContextLine` at `SessionStarted` or `SessionResumed`, and never write there in another way. Only `AgentsRootState` gives the `StartLine`; any other line is left out and logged. What has to reach the agent goes in the overview, or waits for its first tool.
 2. Never put in the overview how something works. That is a skill.
 3. The task in focus is the one the agent started last. `TasksRootState` keeps it, and `PlansRootState` keeps the plan the same way: read them with `TaskFocusReader` and `WorkedPlanReader`, and never work them out again from what changed last or has the lowest number.
-4. Never shorten what an agent has. A memory, the task in focus and the running plan come whole. Every other list can grow without end: give its first lines, twenty at most, and a last line that counts the others and names the tool that reads them.
+4. Never shorten what an agent has. A memory, the task in focus and the running plan come whole, but for the ended tasks of that plan: each phase only counts them. Every other list can grow without end: give its first lines, twenty at most, and a last line that counts the others and names the tool that reads them.
 5. Mark a tool with a long answer that has to arrive whole with `#[WholeOutput]`. Claude Code reads that mark. Codex has one limit for all tools, `tool_output_token_limit` in the settings the journal gives it.
 6. Keep reading, searching and messages free of any skill.
 
 ### States drive an agent's behaviour
+
+**An agent is driven from a state, and from nowhere else.** To drive is to tell an agent something, to hold it back, to let it go on, to make it wait, or to wake it for that. No other class does any of these, however small, however quick and however rare: no listener, job, controller, handler, model, tool, support class, script or scheduled round, in the journal and in every extension. When a class of yours wants to reach an agent, it raises an event, and the state answers that event.
+
+| You want… | It goes in | Refused |
+|---|---|---|
+| to tell an agent something with its next step | the root state of your domain: a method with `#[ForActor]` that yields a `HeldLine`, or a `ContextLine` in answer to its hook | any class but a state |
+| to tell it to an agent that does nothing, so it starts | the same method, which yields a `WakeLine`, as `CommentsRootState` does | a job, listener or handler that keeps a line or starts the agent with it |
+| it to do something first, such as reading | a state of its own that refuses until it did, as `ReadSkillsState` | a sentence in a brief, a card or a message that asks for it |
+| it to wait, such as while work is paused | a state of its own that leaves when the wait is over | a check in a tool or a command that only this agent meets |
+| a tool refused | the `ToolRuleSource` of a state | an exception, or an answer of the tool that says no |
+
+**A sentence is not a state.** An agent may skip what a text asks, and a cheap model does. When it matters that it happens, a state holds the agent to it.
+
+**What is not driving**, and stays out of a state: starting an agent, giving it a task, ending its turn or its copy, a line that waits for a free place, and a rule of a record that holds for everybody, such as a task nobody may complete yet. That is work of your domain: a handler, a listener or a policy does it.
+
+A line is for the agent of the state that yields it. To reach an agent, a class raises an event that names it, such as `HealthAlertNoticed`, and the root state takes it with `#[ForActor]`. The engine alone takes a `WakeLine` or `HeldLine`, and no Api gives a line. The example extension does this in `NotesRootState`.
+
+`AgentNoticeValidator` refuses the commands that keep a line, and the event that says one is kept, anywhere but where the lines of states are kept, also in an extension. `StatePushValidator` finds each class that puts a state on a stack.
 
 Everything the Journal makes an agent do, wait for or leave alone is a state. Each agent has a stack of them. At the bottom stands one root state per domain, which stays. On top come the states for what counts now: a message to answer, a skill to read, a check that must pass.
 
@@ -361,7 +384,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 
 **Do all of these when you write or change a state**
 
-1. Steer an agent only from a state. A listener, controller, job or hook handler never tells an agent what to do or refuses its tools by itself. Only a state pushes another state.
+1. Check the table above first: everything that drives the agent stands in a state, and only a state pushes another state.
 2. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. A finished child leaves before its parent.
 3. Keep progress in the public properties of the state. They are saved with it. Never keep it in a side table, a flag or a static property.
 4. Mark a state that can exist only once per subject with `uniqueBy`. It counts under one parent: the same key under another parent is a second state. Merge another push in `combine()`.
@@ -473,8 +496,8 @@ A screen piece is one component that draws something the reader looks at or uses
 
 | Job | The piece | Path | Status |
 |---|---|---|---|
-| Code as it is written, coloured by its language | `ColoredCode` | `resources/js/components/text/ColoredCode.vue` | One piece |
-| A code block of a text, with its language, colours and Copy | `CodeBlock` | `resources/js/components/reader/CodeBlock.vue` | One piece, built on `ColoredCode` |
+| Code to read, in the chosen theme: numbered, marked, added and removed lines | `CodeLines` | `resources/js/components/code/CodeLines.vue` | One piece; only it and `RichText` colour code |
+| A code block of a text, with its language, colours and Copy | `CodeBlock` | `resources/js/components/reader/CodeBlock.vue` | One piece, built on `CodeLines` |
 | Codes to keep, two to a row | `CodeGrid` | `resources/js/components/display/CodeGrid.vue` | One piece |
 | A card that folds to one line, with slots for what a place adds to it | `FoldingCard` | `resources/js/components/display/FoldingCard.vue` | One piece; `CollapsibleRecordCard` in `domain/Chat` and `ProcessPanelCard` wrap it |
 | A command and what it printed, in a terminal | `PrintedCommand` | `resources/js/components/terminal/PrintedCommand.vue` | One piece, but for `domain/Chat/resources/js/components/display/CommandOutput.vue` and `domain/Automation/resources/js/components/history/CheckOutput.vue`, which draw their own `<pre>` |
@@ -601,6 +624,34 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. `composer test:affected` checks the types. Recheck affected behaviour after fixes.
 7. Read the diff and search for remaining callers. Remove dead code, replaced paths and obsolete tests. Keep lines within 120 characters. Follow section 17 for calls, spacing, imports, comments and Laravel conventions.
 8. Say what now holds in the commit message. Report the evidence and any gaps. For example, “The Files tab loads edit details only when opened.”
+
+**Testing events**
+
+Every test in which one thing leads to another gives the journal the steps in order and says what holds at the end. Each
+step runs for real, with all it sets off, before the next one.
+
+```php
+$this->journal->dispatched([new EventX(…), new EventY(…), new EventZ(…)], function (AssertableJournal $journal): void {
+    $journal->assertRaised(EventZ::class, times: 1);
+});
+
+$this->journal
+    ->always(fn (AssertableJournal $journal) => $journal->assertRaised(TaskDeleted::class, times: 0))
+    ->dispatched([
+        'done' => new UpdateTaskCommand($task->id, $completed),
+    ], function (PlanAssertableJournal $journal) use ($plan): void {
+        $journal->assertPlanHasStatus($plan->id, PlanStatus::Completed);
+    });
+```
+
+- A step is a command, an event, or a closure that gets what the steps before it gave, by their names. `ActingAs`,
+  `Refused`, `Passes` and `TurnEnds` say who takes it, that it is refused, that time passes and that an agent stops.
+- A record of the journal really changes, by its command or its Api. A bare event is for what comes from outside, the
+  subjects of an extension and what only listens.
+- `always()` holds after every step, and sees only what that step raised.
+- What is asserted about a domain stands in its own `…AssertableJournal`, in its tests folder, never in the base class.
+  The type of a closure's parameter chooses it. An architecture rule keeps the base free of domains.
+- Ask raised events of the journal (`assertRaised`, `times: 0` for none). Never write a helper of your own for it.
 
 **Which tests to run**
 
@@ -765,6 +816,26 @@ An extension is a Composer package with domains of its own. The guide for its ma
    never stand in one journal.
 
 `composer extension:check` judges a package by these rules, and the example packages are checked by `tests/Install/ExtensionCheckTest.php`. Move code between domains with `move-classes` and `rename-extension` (section 14).
+
+## 20. A plugin
+
+A plugin brings knowledge of its own: tools, skills, profiles, scans, dashboards. The journal gives it the ways to do so, and knows nothing of what it brings.
+
+**Choice for each thing a plugin needs.** The first yes counts.
+
+1. **Is it knowledge, a word, a list, a rule, a step or a text of the plugin's own subject?** It stands in the plugin: in its manifest, its tools or its files. The journal never holds a copy.
+2. **Can the plugin do it with what a manifest offers today?** Use that. Write down in the guide for plugins what was hard to find.
+3. **Would a plugin about something else want the same?** Build it in the journal, under a word that fits both, and prove it with a made-up plugin of another subject.
+4. **Does only this one plugin want it?** Then it is knowledge of the plugin after all. Go back to 1, and find the smaller, general thing underneath: “its tools may keep a folder for each project”, never “its list of findings”.
+
+**Do all of these**
+
+1. No key, name, program, file, version or word of a plugin stands in the code, the screens, the images or the texts of the journal, also not of one we make ourselves. The manifest names what runs, with which image, command and settings.
+2. A new release of a plugin never needs an update of the journal.
+3. A plugin registers its own tools. The journal runs them, tells them who calls, for which project and in which copy, and passes on their answer as it stands.
+4. What a plugin may do is asked in its manifest and approved by a person. A new ability is a new permission, never a way around one.
+5. Another plugin may work in a wholly different way. A shape that fits one alone, such as a screen for its kind of result, is a block the plugin fills in.
+6. A test of the journal uses a made-up plugin, never a real one.
 
 === laravel-octane/core rules ===
 

@@ -25,6 +25,18 @@ final readonly class OptionalInput
     }
 
     /**
+     * The text the address names behind the key, never one sent in a body; none for an empty one.
+     *
+     * @param  Request  $request
+     * @param  string  $key
+     * @return Option<string>
+     */
+    public static function addressStringOf(Request $request, string $key): Option
+    {
+        return Option::fromValue($request->query($key))->filter(is_scalar(...))->flatMap(self::textOf(...));
+    }
+
+    /**
      * The value as text; none for an empty one.
      *
      * @param  string|int|float|bool  $value

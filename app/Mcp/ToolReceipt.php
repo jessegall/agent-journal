@@ -124,15 +124,19 @@ final readonly class ToolReceipt
             return true;
         }
 
-        if (in_array($name, self::MOMENTS, true) || self::isLongText($value)) {
-            return false;
-        }
-
-        if (in_array($name, $this->argumentNames, true) && self::isText($record->{$name})) {
+        if (in_array($name, self::MOMENTS, true) || self::isLongText($value) || $this->isSentBack($record, $name)) {
             return false;
         }
 
         return $value !== ($this->sent[$name] ?? null);
+    }
+
+    /**
+     * Whether the record gives back a text that the caller sent.
+     */
+    private function isSentBack(JournalResource $record, string $name): bool
+    {
+        return in_array($name, $this->argumentNames, true) && self::isText($record->{$name});
     }
 
     /**

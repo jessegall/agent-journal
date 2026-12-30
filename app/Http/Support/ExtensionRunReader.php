@@ -92,7 +92,8 @@ final readonly class ExtensionRunReader
         }
 
         $run = $status->extension->filter(
-            static fn (ExtensionRun $found): bool => $found->id === $id && ! $found->change->is(ExtensionChange::Install),
+            static fn (ExtensionRun $found): bool => $found->id === $id
+                && ! $found->change->is(ExtensionChange::Install),
         );
 
         foreach ($run as $found) {
@@ -126,7 +127,7 @@ final readonly class ExtensionRunReader
             return new None();
         }
 
-        return $this->folder->status()->extension
+        return $this->folder->extensionRun()
             ->filter(static fn (ExtensionRun $found): bool => $found->id === $id && $found->wasStoppedWithAllBack())
             ->map(static fn (): string => __('core.pages.settings.extensions.run.stopped'));
     }
@@ -152,11 +153,13 @@ final readonly class ExtensionRunReader
                     default => ExtensionStepState::Waiting,
                 };
 
-                $took = $state === ExtensionStepState::Done
-                    ? $run->flatMap(self::tookOf(?, $each->value))
-                    : new None();
+                $took = self::tookOfDoneStep($state, $each, $run);
 
-                return new ExtensionStepData($each->label(), $state, took: $took);
+                return ExtensionStepData::from([
+                    'name' => $each->label(),
+                    'state' => $state,
+                    'took' => $took,
+                ]);
             },
             ExtensionStep::cases(),
         );
@@ -173,20 +176,20 @@ final readonly class ExtensionRunReader
             ->map(static fn (ExtensionStep $found): bool => $found->canStop(ExtensionChange::Install))
             ->getOrElse(true);
 
-        $stop = $canStop ? self::stopActionOf($version->id) : new None();
+        $stop = $this->stopAction($canStop, $version->id);
 
-        return new ExtensionRunData(
-            __('core.pages.settings.extensions.run.title', ['name' => self::nameOf($version)]),
-            $line,
-            false,
-            $position->map(static fn (int $at): float => ($at + 0.4) / 6)->getOrElse(0.0),
-            $steps,
-            new Some(__('core.pages.settings.extensions.run.foot')),
-            $stop,
-            new None(),
-            new None(),
-            __('core.pages.settings.extensions.run.close'),
-        );
+        return ExtensionRunData::from([
+            'title' => __('core.pages.settings.extensions.run.title', ['name' => self::nameOf($version)]),
+            'line' => $line,
+            'isFailed' => false,
+            'progress' => $position->map(static fn (int $at): float => ($at + 0.4) / 6)->getOrElse(0.0),
+            'steps' => $steps,
+            'footText' => __('core.pages.settings.extensions.run.foot'),
+            'stop' => $stop,
+            'retry' => new None(),
+            'report' => new None(),
+            'closeLabel' => __('core.pages.settings.extensions.run.close'),
+        ]);
     }
 
     /**
@@ -219,11 +222,13 @@ final readonly class ExtensionRunReader
                     default => ExtensionStepState::Waiting,
                 };
 
-                $took = $state === ExtensionStepState::Done
-                    ? $run->flatMap(self::tookOf(?, $each->value))
-                    : new None();
+                $took = self::tookOfDoneStep($state, $each, $run);
 
-                return new ExtensionStepData(self::removalLabelOf($each), $state, took: $took);
+                return ExtensionStepData::from([
+                    'name' => self::removalLabelOf($each),
+                    'state' => $state,
+                    'took' => $took,
+                ]);
             },
             $parts,
             array_keys($parts),
@@ -236,23 +241,23 @@ final readonly class ExtensionRunReader
             ->getOrElse(__('core.pages.settings.extensions.removal.waiting'));
 
         $canStop = $step->map(static fn (ExtensionStep $found): bool => $found->canStop($change))->getOrElse(true);
-        $stop = $canStop ? self::stopActionOf($extension->id) : new None();
+        $stop = $this->stopAction($canStop, $extension->id);
         $title = $takesOut ? 'title' : 'data_title';
         $count = count($parts);
         $footText = Option::when($takesOut, static fn (): string => __('core.pages.settings.extensions.run.foot'));
 
-        return new ExtensionRunData(
-            __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
-            $line,
-            false,
-            $at->map(static fn (int $place): float => ($place + 0.4) / $count)->getOrElse(0.0),
-            $steps,
-            $footText,
-            $stop,
-            new None(),
-            new None(),
-            __('core.pages.settings.extensions.run.close'),
-        );
+        return ExtensionRunData::from([
+            'title' => __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
+            'line' => $line,
+            'isFailed' => false,
+            'progress' => $at->map(static fn (int $place): float => ($place + 0.4) / $count)->getOrElse(0.0),
+            'steps' => $steps,
+            'footText' => $footText,
+            'stop' => $stop,
+            'retry' => new None(),
+            'report' => new None(),
+            'closeLabel' => __('core.pages.settings.extensions.run.close'),
+        ]);
     }
 
     /**
@@ -263,8 +268,11 @@ final readonly class ExtensionRunReader
      * @param  Option<PageActionData>  $retry
      * @return ExtensionRunData
      */
-    private function failedRemoval(Extension $extension, ExtensionRun $run, Option $retry = new None()): ExtensionRunData
-    {
+    private function failedRemoval(
+        Extension $extension,
+        ExtensionRun $run,
+        Option $retry = new None(),
+    ): ExtensionRunData {
         $takesOut = $this->takesOut($extension, new Some($run));
         $parts = self::removalStepsOf($extension, $run->change, $takesOut);
 
@@ -275,23 +283,17 @@ final readonly class ExtensionRunReader
         $note = $run->failure->map(static fn ($failure): string => $failure->words());
 
         $steps = array_map(
-            static fn (ExtensionStep $each, int $place): ExtensionStepData => $place < $failedAt
-                ? new ExtensionStepData(
-                    self::removalLabelOf($each),
-                    ExtensionStepState::Done,
-                    took: self::tookOf($run, $each->value),
-                )
-                : new ExtensionStepData(self::removalLabelOf($each), ExtensionStepState::Failed, $note),
+            self::removalStepOf(?, ?, $failedAt, $run, $note),
             array_slice($parts, 0, $failedAt + 1),
             range(0, $failedAt),
         );
 
         if ($run->isBack) {
-            $steps[] = new ExtensionStepData(
-                __('core.pages.settings.extensions.run.put_back'),
-                ExtensionStepState::Done,
-                took: self::tookOf($run, 'back'),
-            );
+            $steps[] = ExtensionStepData::from([
+                'name' => __('core.pages.settings.extensions.run.put_back'),
+                'state' => ExtensionStepState::Done,
+                'took' => self::tookOf($run, 'back'),
+            ]);
         }
 
         $isGone = ! $this->list->holds($extension->package);
@@ -305,18 +307,18 @@ final readonly class ExtensionRunReader
 
         $title = $isGone ? 'data_failed_title' : 'failed_title';
 
-        return new ExtensionRunData(
-            __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
-            $line,
-            true,
-            0.0,
-            $steps,
-            new None(),
-            new None(),
-            $retry,
-            $run->detail->orElse($note),
-            __('core.pages.settings.extensions.run.close'),
-        );
+        return ExtensionRunData::from([
+            'title' => __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
+            'line' => $line,
+            'isFailed' => true,
+            'progress' => 0.0,
+            'steps' => $steps,
+            'footText' => new None(),
+            'stop' => new None(),
+            'retry' => $retry,
+            'report' => $run->detail->orElse($note),
+            'closeLabel' => __('core.pages.settings.extensions.run.close'),
+        ]);
     }
 
     /**
@@ -328,7 +330,7 @@ final readonly class ExtensionRunReader
      */
     private function takesOut(Extension $extension, Option $run = new None()): bool
     {
-        $hasBuilt = $run->filter(static fn (ExtensionRun $found): bool => isset($found->times['build']))->isDefined();
+        $hasBuilt = $run->filter(static fn (ExtensionRun $found): bool => $found->hasReached('build'))->isDefined();
 
         return $hasBuilt || $this->list->holds($extension->package);
     }
@@ -355,8 +357,7 @@ final readonly class ExtensionRunReader
     }
 
     /**
-     * @param  ExtensionStep  $step
-     * @return string
+     * The words for a step of a removal.
      */
     private static function removalLabelOf(ExtensionStep $step): string
     {
@@ -384,8 +385,7 @@ final readonly class ExtensionRunReader
     }
 
     /**
-     * @param  Extension  $extension
-     * @return string
+     * The title of the extension, or its package name when it has none.
      */
     private static function titleOf(Extension $extension): string
     {
@@ -407,23 +407,14 @@ final readonly class ExtensionRunReader
 
         $reached = array_slice(ExtensionStep::cases(), 0, $at + 1);
 
-        $steps = array_map(
-            static fn (ExtensionStep $each): ExtensionStepData => $each->position() < $at
-                ? new ExtensionStepData(
-                    $each->label(),
-                    ExtensionStepState::Done,
-                    took: self::tookOf($run, $each->value),
-                )
-                : new ExtensionStepData($each->label(), ExtensionStepState::Failed, $note),
-            $reached,
-        );
+        $steps = array_map(self::runStepOf(?, $at, $run, $note), $reached);
 
         if ($run->isBack) {
-            $steps[] = new ExtensionStepData(
-                __('core.pages.settings.extensions.run.put_back'),
-                ExtensionStepState::Done,
-                took: self::tookOf($run, 'back'),
-            );
+            $steps[] = ExtensionStepData::from([
+                'name' => __('core.pages.settings.extensions.run.put_back'),
+                'state' => ExtensionStepState::Done,
+                'took' => self::tookOf($run, 'back'),
+            ]);
         }
 
         $line = match (true) {
@@ -450,18 +441,18 @@ final readonly class ExtensionRunReader
             static fn (): string => __('core.pages.settings.extensions.run.send', ['maker' => $maker]),
         );
 
-        return new ExtensionRunData(
-            __('core.pages.settings.extensions.run.failed_title', ['name' => self::nameOf($version)]),
-            $line,
-            true,
-            0.0,
-            $steps,
-            $footText,
-            new None(),
-            $retry,
-            new Some($report),
-            __('core.pages.settings.extensions.run.close'),
-        );
+        return ExtensionRunData::from([
+            'title' => __('core.pages.settings.extensions.run.failed_title', ['name' => self::nameOf($version)]),
+            'line' => $line,
+            'isFailed' => true,
+            'progress' => 0.0,
+            'steps' => $steps,
+            'footText' => $footText,
+            'stop' => new None(),
+            'retry' => $retry,
+            'report' => $report,
+            'closeLabel' => __('core.pages.settings.extensions.run.close'),
+        ]);
     }
 
     /**
@@ -482,11 +473,107 @@ final readonly class ExtensionRunReader
     }
 
     /**
-     * @param  ExtensionVersion  $version
-     * @return string
+     * The title of the version's extension.
      */
     private static function nameOf(ExtensionVersion $version): string
     {
         return self::titleOf($version->extension);
+    }
+
+    /**
+     * How long the step took, when it is done.
+     *
+     * @param  ExtensionStepState  $state
+     * @param  ExtensionStep  $each
+     * @param  Option<ExtensionRun>  $run
+     * @return Option<string>
+     */
+    private static function tookOfDoneStep(ExtensionStepState $state, ExtensionStep $each, Option $run = new None()): Option
+    {
+        if ($state !== ExtensionStepState::Done) {
+            return new None();
+        }
+
+        return $run->flatMap(self::tookOf(?, $each->value));
+    }
+
+    /**
+     * The action that stops the run of the target, when it can stop.
+     *
+     * @param  bool  $canStop
+     * @param  string  $targetId
+     * @return Option<PageActionData>
+     */
+    private function stopAction(bool $canStop, string $targetId): Option
+    {
+        if (! $canStop) {
+            return new None();
+        }
+
+        return self::stopActionOf($targetId);
+    }
+
+    /**
+     * The step of a removal that stopped: done before the step it failed at, failed at it.
+     *
+     * @param  ExtensionStep  $each
+     * @param  int  $place
+     * @param  int  $failedAt
+     * @param  ExtensionRun  $run
+     * @param  Option<string>  $note
+     * @return ExtensionStepData
+     */
+    private static function removalStepOf(
+        ExtensionStep $each,
+        int $place,
+        int $failedAt,
+        ExtensionRun $run,
+        Option $note = new None(),
+    ): ExtensionStepData {
+        $name = self::removalLabelOf($each);
+
+        if ($place < $failedAt) {
+            return self::doneStepOf($name, $run, $each);
+        }
+
+        return ExtensionStepData::from([
+            'name' => $name,
+            'state' => ExtensionStepState::Failed,
+            'note' => $note,
+        ]);
+    }
+
+    /**
+     * The step of a run that stopped: done before the step it failed at, failed at it.
+     *
+     * @param  ExtensionStep  $each
+     * @param  int  $at
+     * @param  ExtensionRun  $run
+     * @param  Option<string>  $note
+     * @return ExtensionStepData
+     */
+    private static function runStepOf(ExtensionStep $each, int $at, ExtensionRun $run, Option $note = new None()): ExtensionStepData
+    {
+        if ($each->position() < $at) {
+            return self::doneStepOf($each->label(), $run, $each);
+        }
+
+        return ExtensionStepData::from([
+            'name' => $each->label(),
+            'state' => ExtensionStepState::Failed,
+            'note' => $note,
+        ]);
+    }
+
+    /**
+     * The step that is done, with how long it took.
+     */
+    private static function doneStepOf(string $name, ExtensionRun $run, ExtensionStep $step): ExtensionStepData
+    {
+        return ExtensionStepData::from([
+            'name' => $name,
+            'state' => ExtensionStepState::Done,
+            'took' => self::tookOf($run, $step->value),
+        ]);
     }
 }

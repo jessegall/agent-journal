@@ -51,13 +51,13 @@ final readonly class EntryAuthorReader
     {
         // The journal shows as itself, which takes no read.
         $authors = in_array(JournalActor::ID, $actorIds, true) ? [JournalActor::ID => ChatAuthorData::journal()] : [];
-        $actorIds = array_values(array_diff($actorIds, array_keys($authors)));
+        $unnamed = array_values(array_diff($actorIds, array_keys($authors)));
 
-        foreach ($this->agents->among($actorIds) as $agent) {
+        foreach ($this->agents->among($unnamed) as $agent) {
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 
-        $otherIds = array_values(array_diff($actorIds, array_keys($authors)));
+        $otherIds = array_values(array_diff($unnamed, array_keys($authors)));
 
         if ($otherIds !== []) {
             $authors = [...$authors, ...$this->authorsWhoAreNoAgents($otherIds)];

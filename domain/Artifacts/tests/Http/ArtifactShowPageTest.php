@@ -8,7 +8,7 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\ShareRecordDialog;
-use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\PageRouteReader;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
@@ -31,8 +31,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ArtifactShowPage::class)]
 final class ArtifactShowPageTest extends EngineTestCase
 {
-    use ReadsListenedEvents;
     use CountsDatabaseQueries;
+    use ReadsListenedEvents;
     use SeedsAccounts;
     use ShowsScreens;
 
@@ -172,10 +172,10 @@ final class ArtifactShowPageTest extends EngineTestCase
             ArtifactPageLayout::class,
         ));
 
-        $this->assertCount(6, $pages);
+        $this->assertCount(10, $pages);
 
         foreach ($pages as $page) {
-            $route = new ReflectionClass($page)->getAttributes(Route::class)[0]->newInstance();
+            $route = $this->app->make(PageRouteReader::class)->routeOf($page);
 
             $this->assertContains(KeepScreenPageApart::class, $route->middleware, $page);
         }

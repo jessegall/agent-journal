@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Dto;
 
 use App\Drivers\Exceptions\DriverLockRefused;
+use App\Engine\Attributes\RawData;
 
 /**
  * One version of an npm package as the registry describes it: its file with the digest, where it runs, and the packages
@@ -27,7 +28,12 @@ final readonly class NpmPackage
      * @param  string  $version
      * @param  array<string, mixed>  $fields
      */
-    private function __construct(public string $name, public string $version, private array $fields) {}
+    private function __construct(
+        public string $name,
+        public string $version,
+        #[RawData('the package as the npm registry answers it')]
+        private array $fields,
+    ) {}
 
     /**
      * The package the registry describes with the fields, whose file lies in the registry under a digest.
@@ -87,13 +93,17 @@ final readonly class NpmPackage
     {
         $scripts = array_intersect_key($this->fields['scripts'] ?? [], array_flip(self::INSTALL_SCRIPTS));
 
-        return [
+        $fields = [
             'version' => $this->version,
             'resolved' => $this->file(),
             'integrity' => $this->digest(),
-            ...($scripts === [] ? [] : ['hasInstallScript' => true]),
-            ...array_intersect_key($this->fields, array_flip(self::LOCKED_FIELDS)),
         ];
+
+        if ($scripts !== []) {
+            $fields['hasInstallScript'] = true;
+        }
+
+        return [...$fields, ...array_intersect_key($this->fields, array_flip(self::LOCKED_FIELDS))];
     }
 
     /**

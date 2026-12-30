@@ -27,7 +27,7 @@ final readonly class WaitingChatReader
         $docked = DockItem::query()
             ->openInAny($inboxIds)
             ->select(['id', 'inbox_id', 'record'])
-            ->lazyById(QueryLimit::MOST_RECORDS)
+            ->lazyById(QueryLimit::RECORD_LIMIT)
             ->collect();
 
         $records = $docked->pluck('record')->unique()->map(RecordReference::fromText(...))->values()->all();

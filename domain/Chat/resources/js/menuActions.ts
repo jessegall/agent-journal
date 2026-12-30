@@ -5,6 +5,7 @@ import type {
     CopyMessageMenuActionData,
     DeleteMessageMenuActionData,
     EditMessageMenuActionData,
+    NewChatMenuActionData,
     OpenChatMenuActionData,
     OpenConversationData,
     OpenPinMenuActionData,
@@ -16,6 +17,7 @@ import type {
     SetChatTabPinActionData,
 } from "@generated/types/chat";
 import { expandable, menuCapability, type Execution } from "@shared/menuActions";
+import { offerNewChatDraft } from "./composables/useNewChat";
 import { useOpenChats } from "./composables/useOpenChats";
 
 /** What a message lends to its menu: writing a reply to it, quoting it, changing it and giving it a reaction, in its own chat. */
@@ -60,6 +62,13 @@ function deleteMessage({ page }: DeleteMessageMenuActionData, context: Execution
     context.pageActions.choose({ ...page, only }, context.forms);
 }
 
+/** Opens a new chat with the typed words in its box, not sent yet. */
+function newChat({ href }: NewChatMenuActionData, context: Execution): void {
+    if (context.selectedText !== "") offerNewChatDraft(context.selectedText);
+
+    router.visit(href);
+}
+
 /** Opens the chat over the page, or the list to choose one from. */
 function openChat(action: OpenChatMenuActionData): void {
     const { undock, isChooserOpen } = useOpenChats();
@@ -101,6 +110,7 @@ function compareChatTabOrder(one: ChatTabData, other: ChatTabData): number {
 }
 
 export default {
+    "chat.new-chat": { execute: newChat },
     "chat.set-tab-pin": { execute: setChatTabPin },
     "chat.open-chat": { execute: (action: OpenChatMenuActionData) => openChat(action) },
     "chat.reply": {

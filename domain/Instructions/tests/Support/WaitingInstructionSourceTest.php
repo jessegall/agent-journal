@@ -20,11 +20,14 @@ final class WaitingInstructionSourceTest extends EngineTestCase
     public function test_an_instruction_of_an_agent_waits_for_every_user_until_one_decides(): void
     {
         $user = $this->actor();
-        $proposal = $this->proposedBy($this->agentActor());
+        $agent = $this->agentActor();
+        $proposal = $this->proposedBy($agent);
         [$waiting] = $this->waitingFor($user, UserInstruction::class);
 
         $this->assertSame(route('instructions.show', $proposal->id), $waiting->address);
+        $this->assertSame($agent->actorId(), $waiting->askerActorId->get());
         $this->assertCount(1, $this->waitingFor($this->newActor(), UserInstruction::class));
+        $this->assertOnlyItsAskerFinds($user, UserInstruction::class);
 
         $this->dispatch(new RefuseUserInstructionCommand($proposal->id));
 

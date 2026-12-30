@@ -104,7 +104,8 @@ and starts the new version. When something fails before that start, the old vers
 
 Two moments for you:
 
-- **You changed your extension.** Push it, run `composer update acme/box-labels` in your copy, commit, push.
+- **You changed your extension.** Push it, run `docker compose exec app composer update acme/box-labels` in your copy,
+  commit, push.
 - **The journal changed.** [Move to a newer commit](journal-version.md#move-to-a-newer-commit).
 
 A migration that has run somewhere never changes again. Write a new one.

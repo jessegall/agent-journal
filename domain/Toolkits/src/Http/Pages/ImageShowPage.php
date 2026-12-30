@@ -34,8 +34,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One image beside the list of images, edited in place, with the catalogue of toolkits to add to it.
  */
 #[TypeScript]
-#[Route('/images/{image}', 'toolkits.images.show')]
 #[PageRequest(ToolkitImageShowRequest::class)]
+#[Route('/images/{image}', 'toolkits.images.show')]
 final class ImageShowPage extends ImagesPageLayout
 {
     #[Hidden, FromContainer(ToolkitImageRequest::class)]

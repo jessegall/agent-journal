@@ -163,9 +163,6 @@ final readonly class FreeAgentActorIds implements ResultFormat
      */
     private static function hasNoUsage(AccountContract $account): bool
     {
-        return array_any(
-            $account->usageLimits,
-            static fn (UsageLimitData $limit): bool => $limit->isUsedUp() && ! $limit->isOver(),
-        );
+        return array_any($account->usageLimits, static fn (UsageLimitData $limit): bool => $limit->stillBlocks());
     }
 }

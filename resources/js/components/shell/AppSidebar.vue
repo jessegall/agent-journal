@@ -7,7 +7,6 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import type { ShellData } from "@/generated/types/all";
 import { sectionsFor } from "@layouts/domainSections";
-import { keyLabel } from "@shared/keyLabel";
 import { translate } from "@shared/translate";
 import ConnectionIndicator from "./ConnectionIndicator.vue";
 import JournalMenu from "./JournalMenu.vue";
@@ -25,8 +24,6 @@ const props = defineProps<{
     shell: ShellData;
 }>();
 
-const SEARCH_SHORTCUT = translate("core.frontend.shell.app_sidebar.search_shortcut");
-
 // ----------[ State ]----------
 
 const isMenuOpen = ref(false);
@@ -42,7 +39,6 @@ const { isSearchOpen } = useShellOverlays();
 
 const sections = computed(() => sectionsFor("shell", props.shell.menuOwners));
 const footerSections = computed(() => sectionsFor("shell-footer", props.shell.menuOwners));
-const searchHint = computed(() => `${props.shell.searchLabel}  ${keyLabel(SEARCH_SHORTCUT)}`);
 
 // ----------[ Watchers ]----------
 
@@ -82,7 +78,6 @@ function openSearch(): void {
                         size="lg"
                         icon="search"
                         :label="shell.searchLabel"
-                        :shortcut="SEARCH_SHORTCUT"
                         haspopup="dialog"
                         data-search-button
                         @click="openSearch"
@@ -95,7 +90,7 @@ function openSearch(): void {
                 <SidebarRow
                     is-mini
                     icon="search"
-                    :label="searchHint"
+                    :label="shell.searchLabel"
                     aria-haspopup="dialog"
                     data-search-button
                     @click="openSearch"

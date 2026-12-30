@@ -44,8 +44,7 @@ final readonly class StyleReader
     }
 
     /**
-     * @param  string  $css
-     * @return string
+     * The stylesheet with only what a still screen may hold.
      */
     public function stylesheet(string $css): string
     {
@@ -72,7 +71,7 @@ final readonly class StyleReader
     {
         $written = [];
 
-        foreach ($this->split($this->tokenizer->pieces($css)) as $part) {
+        foreach (CssPiece::split($this->tokenizer->pieces($css), CssType::Semicolon) as $part) {
             array_push($written, ...$this->declaration($part, isAttribute: true));
         }
 
@@ -102,29 +101,6 @@ final readonly class StyleReader
     }
 
     /**
-     * The pieces cut at each semicolon.
-     *
-     * @param  list<CssPiece>  $pieces
-     * @return list<list<CssPiece>>
-     */
-    private function split(array $pieces): array
-    {
-        $parts = [[]];
-
-        foreach ($pieces as $piece) {
-            if ($piece->type === CssType::Semicolon) {
-                $parts[] = [];
-
-                continue;
-            }
-
-            $parts[count($parts) - 1][] = $piece;
-        }
-
-        return $parts;
-    }
-
-    /**
      * The rules and declarations of a stylesheet or a block.
      *
      * @param  list<CssPiece>  $pieces
@@ -141,13 +117,13 @@ final readonly class StyleReader
         foreach ($pieces as $piece) {
             $first = $item[0] ?? $piece;
 
-            if ($item === [] && ($piece->isSpace() || $piece->type === CssType::Semicolon)) {
+            if ($item === [] && $piece->isBetweenStatements()) {
                 continue;
             }
 
             $isAtRule = $first->type === CssType::AtKeyword;
 
-            if ($piece->type === CssType::Semicolon && ($isAtRule || ! $isTopLevel)) {
+            if ($piece->endsStatement($isAtRule, $isTopLevel)) {
                 if ($isAtRule) {
                     array_push($written, ...$this->atRule($item));
                 } else {
@@ -160,7 +136,7 @@ final readonly class StyleReader
             }
 
             if ($piece->type === CssType::Curly && ($isAtRule || $isTopLevel || ! $this->isCustom($item))) {
-                $rule = $isAtRule ? $this->atRule($item, $piece) : $this->styleRule($item, $piece);
+                $rule = $this->readRule($isAtRule, $item, $piece);
 
                 array_push($written, ...$this->joined($declarations), ...$rule);
 
@@ -173,7 +149,7 @@ final readonly class StyleReader
             $item[] = $piece;
         }
 
-        if ($item !== [] && $item[0]->type === CssType::AtKeyword) {
+        if (CssPiece::startsAtRule($item)) {
             array_push($written, ...$this->atRule($item));
         } elseif ($item !== [] && ! $isTopLevel) {
             array_push($declarations, ...$this->declaration($item, isFontFace: $isFontFace));
@@ -287,7 +263,7 @@ final readonly class StyleReader
             return;
         }
 
-        foreach ($this->split($block->inside) as $part) {
+        foreach (CssPiece::split($block->inside, CssType::Semicolon) as $part) {
             $declaration = $this->trimmed($part);
 
             if ($declaration === [] || strtolower($declaration[0]->value) !== 'initial-value') {
@@ -310,7 +286,7 @@ final readonly class StyleReader
         foreach ($prelude as $piece) {
             $address = $piece->inside[0] ?? $piece;
 
-            if ($piece->type === CssType::Url || $piece->type === CssType::Text) {
+            if ($piece->type->isOneOf(CssType::Url, CssType::Text)) {
                 $this->leftOut->address($piece->value);
             } elseif ($piece->type === CssType::Function && $address->type === CssType::Text) {
                 $this->leftOut->address($address->value);
@@ -405,15 +381,7 @@ final readonly class StyleReader
             $piece = array_pop($stack);
             $function = strtolower($piece->value);
 
-            if ($piece->type === CssType::Function && $function === 'url') {
-                if (! $this->keepsAddress($piece, $isFontSource, $isRepeating && ! $isAttribute, $property)) {
-                    return false;
-                }
-
-                continue;
-            }
-
-            if ($piece->type === CssType::Url) {
+            if ($piece->type === CssType::Url || $piece->type === CssType::Function && $function === 'url') {
                 if (! $this->keepsAddress($piece, $isFontSource, $isRepeating && ! $isAttribute, $property)) {
                     return false;
                 }
@@ -515,11 +483,11 @@ final readonly class StyleReader
     {
         foreach ($pieces as $piece) {
             if ($piece->type === CssType::Paren) {
-                $piece->inside = $this->flippedRange($piece->inside);
+                $piece->changeInside($this->flippedRange(...));
             }
 
             if ($piece->inside !== [] && $piece->type !== CssType::Paren) {
-                $piece->inside = $this->flipped($piece->inside);
+                $piece->changeInside($this->flipped(...));
             }
         }
 
@@ -539,8 +507,8 @@ final readonly class StyleReader
         for ($at = 0; $at < count($pieces); $at++) {
             $piece = $pieces[$at];
 
-            if ($piece->type === CssType::Paren || $piece->type === CssType::Function) {
-                $piece->inside = $this->flippedRange($piece->inside);
+            if ($piece->type->isOneOf(CssType::Paren, CssType::Function)) {
+                $piece->changeInside($this->flippedRange(...));
             }
 
             if (! $piece->isDelim('<') && ! $piece->isDelim('>')) {
@@ -608,5 +576,22 @@ final readonly class StyleReader
         }
 
         return array_slice($pieces, $first, $end - $first);
+    }
+
+    /**
+     * The rule as it is kept.
+     *
+     * @param  bool  $isAtRule
+     * @param  list<CssPiece>  $item
+     * @param  CssPiece  $piece
+     * @return list<string>
+     */
+    private function readRule(bool $isAtRule, array $item, CssPiece $piece): array
+    {
+        if ($isAtRule) {
+            return $this->atRule($item, $piece);
+        }
+
+        return $this->styleRule($item, $piece);
     }
 }

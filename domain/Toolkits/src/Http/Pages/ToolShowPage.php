@@ -23,8 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One tool beside the list of tools.
  */
 #[TypeScript]
-#[Route('/toolkits/tools/{entry}', 'toolkits.tools.show')]
 #[PageRequest(ToolkitToolShowRequest::class)]
+#[Route('/toolkits/tools/{entry}', 'toolkits.tools.show')]
 final class ToolShowPage extends ToolsPageLayout
 {
     use SelectsRecord;

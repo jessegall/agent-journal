@@ -133,8 +133,7 @@ final class ArtifactIndexData extends JournalData
     }
 
     /**
-     * @param  mixed  $screen
-     * @return ArtifactScreenData
+     * One screen of the index; refuses one without a name.
      */
     private static function screenOf(mixed $screen): ArtifactScreenData
     {
@@ -146,7 +145,12 @@ final class ArtifactIndexData extends JournalData
         $title = is_string($screen['title'] ?? null) ? $screen['title'] : $name;
         [$width, $height] = self::sizeOf($screen['size'] ?? 'laptop', $name);
 
-        return new ArtifactScreenData($name, mb_substr($title, 0, 200), $width, $height);
+        return ArtifactScreenData::from([
+            'name' => $name,
+            'title' => mb_substr($title, 0, 200),
+            'width' => $width,
+            'height' => $height,
+        ]);
     }
 
     /**
@@ -162,13 +166,35 @@ final class ArtifactIndexData extends JournalData
             return self::SIZES[$size];
         }
 
-        $sides = is_array($size) ? array_values($size) : [];
-        $isSide = static fn (mixed $side): bool => is_int($side) && $side > 0 && $side <= self::SIDE_LIMIT;
+        $sides = self::sidesOf($size);
 
-        if (count($sides) !== 2 || ! $isSide($sides[0]) || ! $isSide($sides[1])) {
+        if (count($sides) !== 2 || ! self::isSide($sides[0]) || ! self::isSide($sides[1])) {
             throw ArtifactRefused::screenSize($screen);
         }
 
         return [$sides[0], $sides[1]];
+    }
+
+    /**
+     * The sides of the size.
+     *
+     * @param  mixed  $size
+     * @return list<mixed>
+     */
+    private static function sidesOf(mixed $size): array
+    {
+        if (! is_array($size)) {
+            return [];
+        }
+
+        return array_values($size);
+    }
+
+    /**
+     * Whether the value is a side a screen can have.
+     */
+    private static function isSide(mixed $side): bool
+    {
+        return is_int($side) && $side > 0 && $side <= self::SIDE_LIMIT;
     }
 }

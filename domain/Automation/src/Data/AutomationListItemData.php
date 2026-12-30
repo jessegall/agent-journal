@@ -24,8 +24,8 @@ final class AutomationListItemData extends ListPageItemData
      * @param  Option<string>  $when
      * @param  Option<string>  $what
      * @param  Icon  $icon
-     * @param  string  $href
-     * @param  string  $section
+     * @param  Option<string>  $href
+     * @param  Option<string>  $section
      * @param  Option<string>  $at
      * @param  bool  $isPaused
      */
@@ -35,12 +35,12 @@ final class AutomationListItemData extends ListPageItemData
         public readonly Option $when,
         public readonly Option $what,
         Icon $icon,
-        string $href,
-        string $section,
+        Option $href,
+        Option $section,
         public readonly Option $at = new None(),
         public readonly bool $isPaused = false,
     ) {
-        parent::__construct($key, $label, new None(), $icon, href: new Some($href), section: new Some($section));
+        parent::__construct($key, $label, new None(), $icon, href: $href, section: $section);
     }
 
     /**

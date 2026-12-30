@@ -19,17 +19,26 @@ final class TestSubjectGuardTest extends TestCase
 
     private string $root;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->files = new Filesystem();
+
         $suffix = bin2hex(random_bytes(6));
+
         $this->root = sys_get_temp_dir()."/test-subjects-{$suffix}";
+
         $this->files->ensureDirectoryExists($this->root.'/tests');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -78,6 +87,21 @@ final class TestSubjectGuardTest extends TestCase
         $this->write('domain/Lamps/tests/LitInChatTest.php', $this->classOf('LitInChatTest', $withChat, $mark));
 
         $this->expectExceptionMessageMatches('/(?=.*LampInChatTest\.php)(?=.*LitInChatTest\.php)/s');
+
+        new TestSubjectGuard($this->root)->verify();
+    }
+
+    public function test_a_story_needs_no_subject_in_its_own_folder_and_is_refused_elsewhere(): void
+    {
+        $story = "#[\\Tests\\Support\\Attributes\\Story('a ticket from start to end')]";
+
+        $this->write('tests/Stories/TicketTest.php', $this->classOf('TicketTest', $story));
+        $this->write('tests/Stories/RefundTest.php', $this->classOf('RefundTest', $story));
+
+        $this->assertSame(0, new TestSubjectGuard($this->root)->verify());
+
+        $this->write('tests/StrayTest.php', $this->classOf('StrayTest', $story));
+        $this->expectExceptionMessage('tests/StrayTest.php (StrayTest): a #[Story] stands in tests/Stories.');
 
         new TestSubjectGuard($this->root)->verify();
     }
@@ -147,6 +171,7 @@ final class TestSubjectGuardTest extends TestCase
                 #[\Tests\Support\Attributes\TestSubject('resources/run.sh')]
                 final class {$name} extends \Tests\Support\EngineTestCase {}
                 PHP;
+
             $this->write("tests/{$name}.php", $source);
         }
 
@@ -159,8 +184,10 @@ final class TestSubjectGuardTest extends TestCase
     {
         $path = 'domain/Lamps/tests/SelectedLampTest.php';
         $mark = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Lamps\\Lamp::class)]';
+
         $this->write($path, $this->classOf('SelectedLampTest', $mark));
         $this->write('domain/Lamps/tests/OtherLampTest.php', $this->classOf('OtherLampTest', $mark));
+
         require $this->root.'/'.$path;
 
         $this->expectExceptionMessageMatches('/(?=.*SelectedLampTest\.php)(?=.*OtherLampTest\.php)/s');
@@ -173,13 +200,17 @@ final class TestSubjectGuardTest extends TestCase
         $path = 'domain/Lamps/tests/OnlyLampTest.php';
         $lamp = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Lamps\\Lamp::class)]';
         $chair = '#[\\Tests\\Support\\Attributes\\TestSubject(\\Domain\\Chairs\\Chair::class)]';
+
         $this->write($path, $this->classOf('OnlyLampTest', $lamp));
         $this->write('domain/Chairs/tests/FirstChairTest.php', $this->classOf('FirstChairTest', $chair));
         $this->write('domain/Chairs/tests/SecondChairTest.php', $this->classOf('SecondChairTest', $chair));
+
         require $this->root.'/'.$path;
 
         $guard = new TestSubjectGuard($this->root);
+
         $this->assertSame(0, $guard->verifySelected([\OnlyLampTest::class => $this->root.'/'.$path]));
+
         $this->expectExceptionMessageMatches('/(?=.*FirstChairTest\.php)(?=.*SecondChairTest\.php)/s');
 
         $guard->verify();
@@ -201,7 +232,9 @@ final class TestSubjectGuardTest extends TestCase
     private function write(string $relative, string $contents): void
     {
         $path = $this->root.'/'.$relative;
+
         $this->files->ensureDirectoryExists(dirname($path));
+
         $this->files->put($path, $contents);
     }
 }

@@ -40,6 +40,7 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->assertSame([], $reader->doneAmong($runIds, []));
 
         $this->dismissAgentOf($chat);
+
         $this->assertSame([], $reader->doneAmong($runIds, [$branch]));
         $this->assertSame([$chat->driver_run_id], $reader->doneAmong($runIds, []));
 
@@ -47,7 +48,9 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->assertSame([], $reader->doneAmong($runIds, []));
 
         $this->dispatch(new UpdateAgentCommand($this->agentIdOf($chat), UpdateAgentData::new(isKept: false)));
+
         TerminalChat::query()->whereKey($chat->id)->update(['is_connected' => true]);
+
         $this->assertSame([], $reader->doneAmong($runIds, []));
     }
 
@@ -70,10 +73,11 @@ final class FinishedChatReaderTest extends EngineTestCase
     {
         $chat = $this->startedParent();
         $reader = $this->app->make(FinishedChatReader::class);
-        $names = array_map(static fn (int $number): string => "folder-{$number}", range(1, QueryLimit::MOST_RECORDS));
+        $names = array_map(static fn (int $number): string => "folder-{$number}", range(1, QueryLimit::RECORD_LIMIT));
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new DeleteInboxCommand($chat->inbox_id));
+
         $this->travel(6)->minutes();
 
         $done = [];

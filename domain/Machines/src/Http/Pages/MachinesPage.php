@@ -154,11 +154,22 @@ final class MachinesPage extends SettingsPageLayout
     #[Override]
     protected function openSection(): SettingGroupData
     {
+        return self::sectionWith($this->networkSettings());
+    }
+
+    /**
+     * The section of the settings both pages of machines stand in, with the settings it shows.
+     *
+     * @param  list<SettingData>  $settings
+     * @return SettingGroupData
+     */
+    public static function sectionWith(array $settings): SettingGroupData
+    {
         return SettingGroupData::from([
             'key' => 'machines',
             'title' => __('machines.title'),
             'line' => __('machines.line'),
-            'settings' => $this->networkSettings(),
+            'settings' => $settings,
         ]);
     }
 

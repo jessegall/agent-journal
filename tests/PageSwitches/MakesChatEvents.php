@@ -425,6 +425,7 @@ trait MakesChatEvents
         yield 'an automation is switched off';
 
         $version = Automation::query()->findOrFail($automationId)->version;
+
         $data = UpdateAutomationData::new(
             'Another watch',
             SaidTriggerData::word('Done'),

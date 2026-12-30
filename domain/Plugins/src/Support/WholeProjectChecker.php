@@ -11,11 +11,14 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\ShortLivedContainer;
-use App\Engine\Shell\Dto\ProcessProgress;
-use App\Engine\Shell\Progress\ProcessProgressReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\ScanStep;
+use Domain\Plugins\Enums\ScanStage;
 
 /**
  * Checks a whole project at once with Code Commandments, in every language and with every rule that is on: the checker
@@ -44,7 +47,21 @@ final readonly class WholeProjectChecker
      */
     private const int LOG_MEGABYTES = 64;
 
-    public function __construct(private ShortLivedContainerRunner $containers, private ProcessProgressReader $progress) {}
+    /**
+     * Where the snapshot of every run stands in the container, as the checker keeps its memory by the path of a project.
+     */
+    private const string PROJECT_FOLDER = '/snapshots/project';
+
+    /**
+     * What the line starts with that the checker prints as it starts to judge.
+     */
+    private const string JUDGING_LINE = 'Judging by ';
+
+    public function __construct(
+        private ShortLivedContainerRunner $containers,
+        private ScanCounter $counter,
+        private ScanCores $cores,
+    ) {}
 
     /**
      * The volume with what the checker remembers of the project.
@@ -63,7 +80,9 @@ final readonly class WholeProjectChecker
      * @param  CheckoutSnapshot  $snapshot
      * @param  FilesToCheck  $files
      * @param  list<array{path: string, lines?: list<array{int, int}>}>  $changes  empty for the whole project
-     * @param  Closure(int, int): bool  $advance
+     * @param  Closure(int, int, Option<ScanStep>=): bool  $advance
+     * @param  Option<MountSource>  $data  the plugin's folder in the project, where the report of a check of the whole
+     *                                     project stays for its tools
      * @return ContainerResult
      */
     public function resultOf(
@@ -72,9 +91,11 @@ final readonly class WholeProjectChecker
         FilesToCheck $files,
         array $changes,
         Closure $advance,
+        Option $data = new None(),
     ): ContainerResult {
         $environment = new EnvironmentVariableBag()
-            ->with('FOLDER', "/snapshots/{$snapshot->folder}")
+            ->with('FOLDER', self::PROJECT_FOLDER)
+            ->with('PROJECT', strtolower($projectId))
             ->with('XDG_CACHE_HOME', '/cache');
 
         if ($changes !== []) {
@@ -84,30 +105,59 @@ final readonly class WholeProjectChecker
         }
 
         $mounts = [
-            MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots'),
+            MountSource::of(CheckoutSnapshotter::VOLUME)->folder($snapshot->folder)->readOnlyAt(self::PROJECT_FOLDER),
             self::memoryOf($projectId)->mountAt('/cache', false),
         ];
 
+        foreach ($data as $folder) {
+            $mounts[] = $folder->mountAt(PluginToolContainer::DATA_FOLDER, false);
+
+            $environment = $environment->with('REPORT', PluginToolContainer::DATA_FOLDER.'/report.json');
+        }
+
         $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts)
-            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: self::MEMORY_GIGABYTES))
+            ->isolatedWithin(ContainerLimit::of(cores: $this->cores->now(), memory: self::MEMORY_GIGABYTES))
             ->withLogOf(self::LOG_MEGABYTES);
 
         $total = count(array_filter(array_keys($snapshot->files), $files->holds(...)));
 
         $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
             ->builtFrom(CodeCommandmentsChecker::DOCKERFILE)
-            ->followedBy(fn (string $printed): bool => $advance($this->readOf($printed, $total), $total));
+            ->followedBy(fn (string $printed): bool => $this->advanced($printed, $total, $advance));
 
         return $this->containers->run($container);
     }
 
     /**
-     * How many of the files the checker is through, by how far it says it is.
+     * Gives the closure the stage the checker is on and how far it is; whether the scan goes on. Reading fills the first
+     * half of the percentage the checker prints, and judging the second.
+     *
+     * @param  string  $printed
+     * @param  int  $total
+     * @param  Closure(int, int, Option<ScanStep>): bool  $advance
+     * @return bool
      */
-    private function readOf(string $printed, int $total): int
+    private function advanced(string $printed, int $total, Closure $advance): bool
     {
-        return $this->progress->progressIn($printed)
-            ->map(static fn (ProcessProgress $progress): int => intdiv($total * $progress->percentage, 100))
-            ->getOrElse(0);
+        $percentage = $this->counter->percentageIn($printed)->getOrElse(0);
+        $step = self::stepOf($printed, $percentage);
+        $isJudging = $step->stage === ScanStage::Judging;
+
+        $readPercentage = $isJudging ? 100 : $step->percentage;
+        $files = intdiv($total * $readPercentage, 100);
+
+        return $advance($files, $total, new Some($step));
+    }
+
+    /**
+     * The stage the checker is on, by the line it prints as it starts to judge.
+     */
+    private static function stepOf(string $printed, int $percentage): ScanStep
+    {
+        if (str_contains($printed, self::JUDGING_LINE)) {
+            return new ScanStep(ScanStage::Judging, 0);
+        }
+
+        return new ScanStep(ScanStage::Reading, min(100, $percentage * 2));
     }
 }

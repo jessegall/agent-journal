@@ -724,8 +724,10 @@ final class RelationApiWriter
      */
     private function foreignKeyOf(ClassMethod $method): string
     {
-        $call = $this->relationCallOf($method);
-        $key = $call === null || $call->isPartialFunctionApplication() ? null : ($call->getArgs()[1] ?? null);
+        $own = $this->ownRelationOf($method);
+        $call = $own ?? $this->relationCallOf($method);
+        $keyAt = $own === null ? 1 : 2;
+        $key = $call === null || $call->isPartialFunctionApplication() ? null : ($call->getArgs()[$keyAt] ?? null);
 
         if ($key !== null && $key->value instanceof String_) {
             return $key->value->value;
@@ -1088,6 +1090,12 @@ final class RelationApiWriter
      */
     private function relatedOf(Class_ $model, ClassMethod $method, int $depth): string|null
     {
+        $own = $this->ownRelationOf($method);
+
+        if ($own !== null) {
+            return $this->queriedClassOf($own);
+        }
+
         $call = $this->relationCallOf($method);
 
         if ($call === null || $depth > self::MOST_RELATION_DEPTH) {
@@ -1111,6 +1119,43 @@ final class RelationApiWriter
         }
 
         return $this->relatedOf($model, $base, $depth + 1);
+    }
+
+    /**
+     * The relation class a method declared as BelongsTo returns, made with a query, $this, the key, the owner's key and
+     * the name; null for any other method.
+     */
+    private function ownRelationOf(ClassMethod $method): New_|null
+    {
+        $statements = $method->stmts ?? [];
+        $returned = count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
+        $isLink = self::isTypeIn([self::LINK_TYPE], $this->relationTypeOf($method));
+
+        if (! $isLink || ! $returned instanceof New_ || $returned->isPartialFunctionApplication()) {
+            return null;
+        }
+
+        $child = ($returned->getArgs()[1] ?? null)?->value;
+
+        if ($child instanceof Variable && $child->name === 'this') {
+            return $returned;
+        }
+
+        return null;
+    }
+
+    /**
+     * The full name of the model whose query() a relation class is made with.
+     */
+    private function queriedClassOf(New_ $relation): string|null
+    {
+        $query = ($relation->getArgs()[0] ?? null)?->value;
+
+        if ($query instanceof StaticCall && $query->class instanceof Name) {
+            return CodebaseTree::resolvedNameOf($query->class);
+        }
+
+        return null;
     }
 
     /**

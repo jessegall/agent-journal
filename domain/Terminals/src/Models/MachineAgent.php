@@ -184,9 +184,7 @@ final class MachineAgent extends RootModel
      */
     public function requestMove(MachineMoveData $move): void
     {
-        if ($this->ended_at->isDefined() || $this->move->isDefined() || $this->state->is(MachineAgentState::Stopping)) {
-            throw MachineStartRefused::cannotMove();
-        }
+        $this->assertMovable();
 
         $this->move = $move->startingFrom($this->state);
 
@@ -352,6 +350,18 @@ final class MachineAgent extends RootModel
     public function startData(): TerminalAgentStartData
     {
         return TerminalAgentStartData::from($this->start);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a move of an agent that ended, stops or already moves.
+     */
+    private function assertMovable(): void
+    {
+        if ($this->ended_at->isDefined() || $this->move->isDefined() || $this->state->is(MachineAgentState::Stopping)) {
+            throw MachineStartRefused::cannotMove();
+        }
     }
 
     // ----------[ Internals ]----------

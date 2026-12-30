@@ -39,14 +39,8 @@ final readonly class AgentChangeWriter
     {
         $usedUp = $this->accounts->findById($previous->accountId)->flatMap(self::usedUpUntil(...));
 
-        return $this->accounts->findById($choice->accountId)->map(
-            static fn (AccountContract $account): AgentChangeData => new AgentChangeData(
-                self::textOf($previous, $choice, $account, $usedUp),
-                $state,
-                Option::when(self::isOnOtherProgram($previous, $choice), $account->provider->mark(...)),
-                usedUpUntil: $usedUp->filter(static fn (): bool => self::isOnOtherProgram($previous, $choice)),
-            ),
-        );
+        return $this->accounts->findById($choice->accountId)
+            ->map(self::changeTo(?, $previous, $choice, $state, $usedUp));
     }
 
     /**
@@ -77,11 +71,11 @@ final readonly class AgentChangeWriter
             static fn (UsageLimitData $limit): CarbonImmutable => $limit->resetsAt,
             array_filter(
                 $account->usageLimits,
-                static fn (UsageLimitData $limit): bool => $limit->isUsedUp() && ! $limit->isOver(),
+                static fn (UsageLimitData $limit): bool => $limit->stillBlocks(),
             ),
         );
 
-        $latest = $resets === [] ? null : max($resets);
+        $latest = self::latestOf($resets);
 
         return Option::fromValue($latest);
     }
@@ -102,8 +96,8 @@ final readonly class AgentChangeWriter
         Option $usedUp = new None(),
     ): string {
         $provider = $account->provider;
-        $model = $provider->models()->modelOf($choice->model)->label();
-        $effort = $provider->models()->effortOf($choice->effort)->label();
+        $model = $provider->models()->labelOf($choice->model);
+        $effort = $provider->models()->effortLabelOf($choice->effort);
 
         if (self::isOnOtherProgram($previous, $choice)) {
             if ($usedUp->isDefined()) {
@@ -140,5 +134,49 @@ final readonly class AgentChangeWriter
         }
 
         return implode(self::SEPARATOR, $words);
+    }
+
+    /**
+     * The latest of the resets, when there is one.
+     *
+     * @param  array<array-key, CarbonImmutable>  $resets
+     * @return mixed
+     */
+    private static function latestOf(array $resets): mixed
+    {
+        if ($resets === []) {
+            return null;
+        }
+
+        return max($resets);
+    }
+
+    /**
+     * The change to the account of the choice.
+     *
+     * @param  AccountContract  $account
+     * @param  UsedChoiceData  $previous
+     * @param  UsedChoiceData  $choice
+     * @param  AgentChangeState  $state
+     * @param  Option<CarbonImmutable>  $usedUp
+     * @return AgentChangeData
+     */
+    private static function changeTo(
+        AccountContract $account,
+        UsedChoiceData $previous,
+        UsedChoiceData $choice,
+        AgentChangeState $state,
+        Option $usedUp = new None(),
+    ): AgentChangeData {
+        $isOnOtherProgram = self::isOnOtherProgram($previous, $choice);
+
+        $usedUpUntil = $isOnOtherProgram ? $usedUp : new None();
+
+        return new AgentChangeData(
+            self::textOf($previous, $choice, $account, $usedUp),
+            $state,
+            Option::when($isOnOtherProgram, $account->provider->mark(...)),
+            usedUpUntil: $usedUpUntil,
+        );
     }
 }

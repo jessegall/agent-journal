@@ -20,6 +20,8 @@ final class ChatLastRequest extends ChatRequest
     {
         $shownPath = (string) parse_url((string) $this->header(LoadChildPage::SHOWN_PAGE_HEADER), PHP_URL_PATH);
 
-        return str_starts_with($shownPath, '/chats/');
+        $chats = route('chats.index', absolute: false);
+
+        return str_starts_with($shownPath, "{$chats}/");
     }
 }

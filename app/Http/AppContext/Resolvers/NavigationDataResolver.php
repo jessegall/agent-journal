@@ -161,7 +161,9 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
     {
         return [
             ...$this->navigation->read()->entries,
-            new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true),
+            new NavigationItem('help', __('core.http.help.title'), Icon::Help, isAtBottom: true, words: [
+                __('core.http.help.words'),
+            ]),
             ...$this->pages->all(),
         ];
     }
@@ -208,6 +210,7 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
             'entryUrl' => $page->entryRoute->map($this->addressOf(...))->getOrElse($url),
             'group' => $group,
             'addresses' => $addresses,
+            'words' => $page->words,
         ]);
     }
 
@@ -250,7 +253,7 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
                 continue;
             }
 
-            if ($this->isUnroutedPage($entry)) {
+            if (! $entry instanceof NavigationItem || $this->isUnroutedPage($entry)) {
                 continue;
             }
 

@@ -15,14 +15,17 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginWait;
 use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Jobs\WatchAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use Illuminate\Contracts;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
@@ -178,6 +181,70 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame(1800, new RunAccountLogin('login')->timeout);
     }
 
+    public function test_a_login_says_docker_for_agents_is_away_and_goes_on_once_it_answers(): void
+    {
+        $this->accountsRoot();
+
+        $docker = $this->dockerPlaying('claude-setup-token.txt');
+        $login = $this->startedLogin(new ClaudeAccountProvider());
+
+        $docker->isAway = true;
+
+        $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
+
+        $this->assertSame(AccountLoginWait::Docker, $login->refresh()->waits_for->get());
+        $this->assertSame(AccountLoginStatus::Starting, $login->status);
+        Queue::assertPushed(RunAccountLogin::class, 2);
+        Queue::assertNotPushed(WatchAccountLogin::class);
+
+        $docker->isAway = false;
+
+        $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
+
+        $this->assertTrue($login->refresh()->waits_for->isEmpty());
+        Queue::assertPushed(WatchAccountLogin::class);
+    }
+
+    public function test_a_login_ends_with_a_reason_when_docker_for_agents_stays_away(): void
+    {
+        $this->accountsRoot();
+
+        $docker = $this->dockerPlaying('claude-setup-token.txt');
+        $login = $this->startedLogin(new ClaudeAccountProvider());
+
+        $docker->isAway = true;
+
+        $this->travel(16)->minutes();
+
+        $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
+
+        $this->assertSame(AccountLoginStatus::Failed, $login->refresh()->status);
+        $this->assertSame(__('core.engine.drivers.accounts.jobs.run_login.docker_away'), $login->failure->get());
+        Queue::assertPushed(RunAccountLogin::class, 1);
+    }
+
+    public function test_a_login_whose_image_is_not_built_says_it_is_being_prepared(): void
+    {
+        $this->accountsRoot();
+
+        $seen = [];
+        $login = null;
+
+        $docker = new SeenDocker(new Some(function () use (&$seen, &$login): void {
+            $seen[] = $login->refresh()->waits_for->getOrElse(null);
+        }));
+
+        $this->app->instance(DockerService::class, $docker);
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
+
+        $login = $this->startedLogin(new ClaudeAccountProvider());
+
+        $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
+
+        $this->assertSame([AccountLoginWait::Image], $seen);
+        $this->assertTrue($login->refresh()->waits_for->isEmpty());
+    }
+
     /**
      * A fake Codex login file whose identity token names the email.
      */
@@ -233,7 +300,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $queue = $this->app->make(Contracts\Queue\Queue::class);
         $launcher = $this->app->make(LoginLauncher::class);
 
-        new RunAccountLogin($login->id)->handle($launcher, $queue);
+        $this->app->call([new RunAccountLogin($login->id), 'handle']);
 
         Queue::assertPushed(WatchAccountLogin::class, function (
             WatchAccountLogin $watch,

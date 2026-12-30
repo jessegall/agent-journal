@@ -26,7 +26,7 @@ function sheet(position: number) {
 function mounted(shownSheet: object) {
     return mount(Show, {
         attachTo: document.body,
-        props: { head: {}, line: { version: 1 }, titleExtensions: [], sheet: shownSheet, system: null } as never,
+        props: { head: {}, line: { version: 1 }, titleExtensions: [], sheet: shownSheet, system: null, systemHead: null } as never,
         global: {
             stubs: {
                 ArtifactHeader: { template: "<header><slot /></header>" },

@@ -378,6 +378,7 @@ return [
     'frontend.list.mark_group.steps' => ':count steps',
     'frontend.list.message.answer_requested' => 'Reply requested',
     'frontend.list.message.edited' => 'Edited',
+    'frontend.list.message.important' => 'Important',
     'frontend.list.message.written_for' => 'For :name',
     'frontend.list.pending_message.sending' => 'Sending · :percentage%',
     'frontend.list.started_agent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
@@ -594,8 +595,10 @@ return [
 
     // ----------[ Navigation ]----------
 
+    'navigation.files_words' => 'folders',
     'navigation.label.chats' => 'Chats',
     'navigation.label.files' => 'Files',
+    'navigation.words' => 'messages, conversations',
 
     // ----------[ Owner Groups ]----------
 

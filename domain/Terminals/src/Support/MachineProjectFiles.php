@@ -7,6 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\BundleSource;
@@ -16,7 +17,6 @@ use Domain\Terminals\Data\MachinePrivateFilesData;
 use Domain\Terminals\Data\MachineProjectData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Models\MachineAgent;
-use Domain\Machines\Contracts\MachineContract;
 use Illuminate\Support\Collection;
 
 /**
@@ -73,7 +73,9 @@ final readonly class MachineProjectFiles
         }
 
         foreach ($bundle->extrasBundleId as $id) {
-            $extras = $this->bundleFor($run, $id)->map(static fn (ProjectBundleContract $extra): BundleStatus => $extra->status)
+            $extras = $this->bundleFor($run, $id)->map(
+                static fn (ProjectBundleContract $extra): BundleStatus => $extra->status,
+            )
                 ->getOrElse(BundleStatus::Refused);
 
             if ($extras->isNot(BundleStatus::Ready) && $extras->isNot(BundleStatus::Published)) {
@@ -187,11 +189,11 @@ final readonly class MachineProjectFiles
      */
     private function privateData(ProjectBundleContract $bundle): Option
     {
-        return $bundle->manifest->map(static fn ($manifest): MachinePrivateFilesData => new MachinePrivateFilesData(
-            $bundle->id,
-            $manifest->bytes,
-            $manifest->digest,
-            $bundle->privatePaths,
-        ));
+        return $bundle->manifest->map(static fn ($manifest): MachinePrivateFilesData => MachinePrivateFilesData::from([
+            'bundleId' => $bundle->id,
+            'bytes' => $manifest->bytes,
+            'digest' => $manifest->digest,
+            'paths' => $bundle->privatePaths,
+        ]));
     }
 }

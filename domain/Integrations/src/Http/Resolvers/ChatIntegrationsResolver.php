@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -19,6 +20,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Data\ChatIntegrationsData;
+use Domain\Integrations\Data\ChatRepositoryLineData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Support\ChatAccountLineReader;
@@ -73,9 +75,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
 
         $lines = $this->lines->linesOfAll($whole, count($withRepositories) > 1);
 
-        $listed = $limited === []
-            ? $this->lines->linesOfLenders($chatId, $viewer)
-            : $this->lines->linesOfList($chatId, $viewer);
+        $listed = $this->listedLines($limited, $chatId, $viewer);
 
         $lines = [...$lines, ...$listed];
 
@@ -142,5 +142,22 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
 
         return $this->agents->findMany(AgentFilters::forActors($memberIds))
             ->contains(static fn (AgentContract $agent): bool => ! $agent->worksInAgentContainer);
+    }
+
+    /**
+     * The lines the chat lists.
+     *
+     * @param  array<array-key, mixed>  $limited
+     * @param  string  $chatId
+     * @param  Actor  $viewer
+     * @return list<ChatRepositoryLineData>
+     */
+    private function listedLines(array $limited, string $chatId, Actor $viewer): array
+    {
+        if ($limited === []) {
+            return $this->lines->linesOfLenders($chatId, $viewer);
+        }
+
+        return $this->lines->linesOfList($chatId, $viewer);
     }
 }

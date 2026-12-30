@@ -90,7 +90,7 @@ final class BookNewsReader
             ->started()
             ->withBodyStart()
             ->withReadingsOf($this->current->actor())
-            ->lazyById(QueryLimit::MOST_RECORDS)
+            ->lazyById(QueryLimit::RECORD_LIMIT)
             ->collect();
 
         $readings = $this->readingsOf($pages);
@@ -102,7 +102,9 @@ final class BookNewsReader
             $reading = $readings->get($page->id);
 
             if ($reading !== null) {
-                $changed = [...$changed, ...$reading->isBehind($page) ? [$page->id] : []];
+                if ($reading->isBehind($page)) {
+                    $changed[] = $page->id;
+                }
 
                 continue;
             }

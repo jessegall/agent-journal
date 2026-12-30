@@ -128,9 +128,9 @@ final class CommandCardTest extends EngineTestCase
         $this->assertTrue($card->value->runningSince->isEmpty());
     }
 
+    #[TestWith([StopReason::Driver, 'core.engine.shell.stop_reason.driver'])]
     #[TestWith([StopReason::Requested, 'core.engine.shell.stop_reason.requested'])]
     #[TestWith([StopReason::AgentStopped, 'core.engine.shell.stop_reason.agent_stopped'])]
-    #[TestWith([StopReason::Driver, 'core.engine.shell.stop_reason.driver'])]
     public function test_a_stopped_command_has_the_words_of_the_panel_processes(StopReason $reason, string $key): void
     {
         $seen = $this->process(ProcessStatus::Stopped, new Some('server'), stopReason: new Some($reason));

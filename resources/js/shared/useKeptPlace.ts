@@ -1,3 +1,5 @@
+import { partsBelow } from "./partsBelow";
+import { observeWithChildren } from "./observeWithChildren";
 import { onBeforeUnmount, watch, type Ref } from "vue";
 
 type KeptPlaceOptions = { rows: string; content: () => unknown; isFollowing: Ref<boolean> };
@@ -60,14 +62,8 @@ export function useKeptPlace(list: Ref<HTMLElement | null>, { rows, content, isF
     function holdNewContent(): void {
         if (list.value === null) return;
 
-        observeContent(list.value);
+        observeWithChildren(observer, list.value);
         holdPlace();
-    }
-
-    function observeContent(element: HTMLElement): void {
-        observer.observe(element);
-
-        for (const child of element.children) observer.observe(child);
     }
 
     function observeList(element: HTMLElement | null, before?: HTMLElement | null): void {
@@ -77,7 +73,7 @@ export function useKeptPlace(list: Ref<HTMLElement | null>, { rows, content, isF
 
         if (element === null) return;
 
-        observeContent(element);
+        observeWithChildren(observer, element);
         element.addEventListener("scroll", noteScroll, { passive: true });
     }
 
@@ -97,12 +93,9 @@ function placeOf(element: HTMLElement, list: HTMLElement): number {
 
 function shiftOf(element: HTMLElement, list: HTMLElement): number {
     let shift = 0;
-    let part: HTMLElement | null = element;
 
-    while (part !== null && part !== list) {
+    for (const part of partsBelow(element, list)) {
         if ((part.getAnimations?.() ?? []).length > 0) shift += new DOMMatrix(getComputedStyle(part).transform).m42;
-
-        part = part.parentElement;
     }
 
     return shift;
@@ -151,7 +144,9 @@ function partStartingIn(part: HTMLElement, view: DOMRect): HTMLElement | null {
         const box = child.getBoundingClientRect();
         const hasSize = box.height > 0;
 
-        if ((hasSize && box.bottom <= view.top) || !isInFlow(child, hasSize)) continue;
+        const isAbove = hasSize && box.bottom <= view.top;
+
+        if (isAbove || !isInFlow(child, hasSize)) continue;
         if (hasSize && box.top >= view.top) return box.top < view.bottom ? child : null;
 
         const start = partStartingIn(child, view);

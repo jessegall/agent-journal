@@ -14,7 +14,7 @@ final readonly class DeleteDocumentHandler extends CommandHandler
     /**
      * Deletes the document.
      */
-    public function handle(DeleteDocumentCommand $command, Document $document): void
+    public function handle(Document $document): void
     {
         $document->delete();
     }

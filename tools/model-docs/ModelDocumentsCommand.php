@@ -17,6 +17,45 @@ use UnitEnum;
 final class ModelDocumentsCommand extends ModelsCommand
 {
     /**
+     * Whether an error was reported during the run.
+     */
+    private bool $hasFailed = false;
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return int
+     */
+    #[Override]
+    public function handle()
+    {
+        $this->hasFailed = false;
+
+        parent::handle();
+
+        if ($this->hasFailed) {
+            return self::FAILURE;
+        }
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  string  $string
+     * @param  int|string|null  $verbosity
+     * @return void
+     */
+    #[Override]
+    public function error($string, $verbosity = null)
+    {
+        $this->hasFailed = true;
+
+        parent::error($string, $verbosity);
+    }
+
+    /**
      * {@inheritDoc}
      *
      * @param  ReflectionMethod  $method

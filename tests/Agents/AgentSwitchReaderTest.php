@@ -27,6 +27,7 @@ final class AgentSwitchReaderTest extends EngineTestCase
     public function test_both_switches_are_on_and_the_row_below_is_about_questions(): void
     {
         $this->actor();
+
         $this->agent = $this->agentActor();
 
         $switches = $this->switches();
@@ -39,7 +40,9 @@ final class AgentSwitchReaderTest extends EngineTestCase
     public function test_the_switch_is_off_once_a_user_turned_it_off(): void
     {
         $this->actor();
+
         $this->agent = $this->agentActor();
+
         $data = SwitchAgentAbilitiesData::new(startsAgents: false);
 
         $this->dispatch(new SwitchAgentAbilitiesCommand($this->found()->id, $data));
@@ -51,7 +54,9 @@ final class AgentSwitchReaderTest extends EngineTestCase
     public function test_a_profile_that_forbids_agents_holds_it_off_and_says_so(): void
     {
         $this->actor();
+
         $this->agent = $this->agentActor();
+
         $this->limitTo(['canStartAgents' => false]);
 
         $switches = $this->switches();
@@ -63,11 +68,13 @@ final class AgentSwitchReaderTest extends EngineTestCase
     public function test_journal_errors_stands_apart_only_while_the_journal_is_developed(): void
     {
         $this->actor();
+
         $this->agent = $this->agentActor();
 
         $this->assertSame([], $this->switches()->apart);
 
         config(['app.env' => 'local']);
+
         $this->app->forgetInstance(AppEnvironment::class);
 
         $apart = $this->switches()->apart;

@@ -93,7 +93,10 @@ trait ComesShipped
             }
 
             if ($own !== $offered[$part]) {
-                $this->setShippedPart(new ShippedPartValueData($part, $ours));
+                $this->setShippedPart(ShippedPartValueData::from([
+                    'part' => $part,
+                    'value' => $ours,
+                ]));
 
                 $hasNewText = true;
             }
@@ -144,7 +147,10 @@ trait ComesShipped
 
             $replaced[$part] = $current[$part];
 
-            $this->setShippedPart(new ShippedPartValueData($part, $ours));
+            $this->setShippedPart(ShippedPartValueData::from([
+                'part' => $part,
+                'value' => $ours,
+            ]));
         }
 
         $this->shipped_digests = $kept;
@@ -157,7 +163,10 @@ trait ComesShipped
     public function takeBackReplaced(): void
     {
         foreach ($this->replaced_parts as $part => $value) {
-            $this->setShippedPart(new ShippedPartValueData($part, $value));
+            $this->setShippedPart(ShippedPartValueData::from([
+                'part' => $part,
+                'value' => $value,
+            ]));
         }
 
         $this->replaced_parts = [];
@@ -314,10 +323,7 @@ trait ComesShipped
      */
     public function partsWithNewVersion(): array
     {
-        $isNewer = fn (string $part): bool => ($this->offered_digests[$part] ?? $this->shipped_digests[$part])
-            !== $this->shipped_digests[$part];
-
-        return array_values(array_filter($this->changedParts(), $isNewer));
+        return array_values(array_filter($this->changedParts(), $this->hasNewerText(...)));
     }
 
     /**
@@ -448,5 +454,13 @@ trait ComesShipped
     protected function removed(Builder $query): void
     {
         $query->withoutGlobalScope(self::NOT_REMOVED)->whereNotNull('removed_at');
+    }
+
+    /**
+     * Whether the journal now ships another text of the part.
+     */
+    private function hasNewerText(string $part): bool
+    {
+        return ($this->offered_digests[$part] ?? $this->shipped_digests[$part]) !== $this->shipped_digests[$part];
     }
 }

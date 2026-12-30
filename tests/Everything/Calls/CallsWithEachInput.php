@@ -61,6 +61,7 @@ trait CallsWithEachInput
             array_push($faults, ...array_map(static fn (string $fault): string => "[{$input->name}] {$fault}", $found));
 
             FaultSummary::note("{$name} [{$input->name}]", $found);
+
             FaultSummary::count($kind.($input->isValid ? ', valid' : ', wrong'));
 
             $hasRun = $hasRun || ($input->isValid && $reason === '');
@@ -72,27 +73,105 @@ trait CallsWithEachInput
             }
 
             DB::statement('ROLLBACK TO SAVEPOINT one_call');
+
             Cache::flush();
             $this->flushSession();
+
+            if ($input->isValid) {
+                array_push($faults, ...$this->faultsAsOthers($kind, $name, $call, $input, $guard));
+            }
         }
 
         $isUncallable = UncallableRegistry::includes($name);
 
         if (! $hasRun && ! $hasFailed && ! $isUncallable) {
-            $fault = FaultSummary::NEVER_RAN.Str::limit($refusals[0] ?? '', self::MOST_WORDS);
-            $faults[] = $fault;
-
-            FaultSummary::note($name, [$fault]);
+            array_push($faults, ...$this->faultsOfNeverRun($name, Str::limit($refusals[0] ?? '', self::MOST_WORDS)));
         }
 
         if ($hasRun && $isUncallable) {
             $fault = 'this can be called: take it out of UncallableRegistry';
+
             $faults[] = $fault;
 
             FaultSummary::note($name, [$fault]);
         }
 
         $this->assertSame([], $faults);
+    }
+
+    /**
+     * The actors who make the same calls beside the first caller, and must get no more than a refusal; none here.
+     *
+     * @param  string  $kind
+     * @return list<string>
+     */
+    private function otherViewers(string $kind): array
+    {
+        return [];
+    }
+
+    /**
+     * What goes wrong when others make the call with the input.
+     *
+     * @param  string  $kind
+     * @param  string  $name
+     * @param  Closure(CallInput): TestResponse  $call
+     * @param  CallInput  $input
+     * @param  CallGuard  $guard
+     * @return list<string>
+     */
+    private function faultsAsOthers(string $kind, string $name, Closure $call, CallInput $input, CallGuard $guard): array
+    {
+        $faults = [];
+
+        foreach ($this->otherViewers($kind) as $actorId) {
+            DB::statement('SAVEPOINT one_call');
+
+            $this->viewAs($actorId);
+
+            $response = $guard->during(static fn (): TestResponse => $call($input));
+            $found = $guard->takeFaults();
+
+            if ($response->status() >= 500 && $found === []) {
+                $found[] = "answers {$response->status()} ".self::failureIn($response);
+            }
+
+            $label = "[{$input->name}, as a second user]";
+
+            array_push($faults, ...array_map(static fn (string $fault): string => "{$label} {$fault}", $found));
+
+            FaultSummary::note("{$name} {$label}", $found);
+
+            DB::statement('ROLLBACK TO SAVEPOINT one_call');
+
+            Cache::flush();
+            $this->flushSession();
+
+            $this->viewAs($this->recordIds[self::VIEWER]);
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Signs in the actor for the calls that follow.
+     */
+    private function viewAs(string $actorId): void {}
+
+    /**
+     * The faults of a call that no valid input runs.
+     *
+     * @param  string  $name
+     * @param  string  $refusal
+     * @return list<string>
+     */
+    private function faultsOfNeverRun(string $name, string $refusal): array
+    {
+        $fault = FaultSummary::NEVER_RAN.$refusal;
+
+        FaultSummary::note($name, [$fault]);
+
+        return [$fault];
     }
 
     /**
@@ -161,6 +240,7 @@ trait CallsWithEachInput
         $isTaken = $refusal($response) === '' || $response->status() >= 500;
 
         DB::statement('ROLLBACK TO SAVEPOINT one_try');
+
         Cache::flush();
         $this->flushSession();
 
@@ -183,11 +263,23 @@ trait CallsWithEachInput
             return 'sent to the page to sign in';
         }
 
-        return $response->status() < 400 ? '' : "{$response->status()} ".self::failureIn($response);
+        if ($response->status() < 400) {
+            return '';
+        }
+
+        return "{$response->status()} ".self::failureIn($response);
     }
 
+    /**
+     * @param  TestResponse  $response
+     * @return string
+     */
     private static function failureIn(TestResponse $response): string
     {
-        return $response->exception === null ? '' : CallGuard::lineOf($response->exception);
+        if ($response->exception === null) {
+            return '';
+        }
+
+        return CallGuard::lineOf($response->exception);
     }
 }

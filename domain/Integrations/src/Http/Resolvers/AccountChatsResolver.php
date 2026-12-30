@@ -184,7 +184,7 @@ final readonly class AccountChatsResolver implements PageResolver, PlacedResolve
         return new AccountChatLineData(
             key: $chat->id,
             name: $chat->label,
-            line: implode(', ', $names),
+            line: Option::when($names !== [], static fn (): string => implode(', ', $names)),
             access: $set->access->label(),
             href: $this->hrefOf($chat->id),
         );
@@ -265,7 +265,7 @@ final readonly class AccountChatsResolver implements PageResolver, PlacedResolve
         return new AccountChatLineData(
             key: $key,
             name: trans_choice("integrations.account_chats.{$words}", $count),
-            line: '',
+            line: new None(),
             access: $access->label(),
             href: new None(),
             limit: $limit,

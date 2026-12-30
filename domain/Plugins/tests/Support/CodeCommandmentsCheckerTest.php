@@ -5,7 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
+use App\Engine\Health\Dto\HealthReading;
+use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
@@ -14,16 +22,21 @@ use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Domain\Plugins\Support\PluginDataVolume;
 use Domain\Plugins\Support\WholeProjectChecker;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesMachineFiles;
 
 #[TestSubject(CodeCommandmentsChecker::class)]
 final class CodeCommandmentsCheckerTest extends EngineTestCase
 {
+    use WritesMachineFiles;
+
     /**
      * The most bytes Linux takes for one variable of a program, with its name.
      */
@@ -41,8 +54,17 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         'checker' => '8.20.4',
         'revision' => 'abc',
         'complete' => true,
-        'rules' => ['checked' => ['line-width'], 'skipped' => [['rule' => 'x', 'reason' => 'reads-beyond-one-file']]],
-        'files' => ['checked' => ['src/Order.php'], 'unchecked' => []],
+        'rules' => [
+            'checked' => ['line-width'],
+            'skipped' => [[
+                'rule' => 'x',
+                'reason' => 'reads-beyond-one-file',
+            ]],
+        ],
+        'files' => [
+            'checked' => ['src/Order.php'],
+            'unchecked' => [],
+        ],
         'findings' => [],
     ];
 
@@ -52,6 +74,13 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
      * @var list<array{int, int}>
      */
     private array $progress = [];
+
+    /**
+     * The stage the check was on and how much of it was done, each time it named one.
+     *
+     * @var list<array{string, int}>
+     */
+    private array $steps = [];
 
     /**
      * The seconds that pass before each batch begins.
@@ -78,7 +107,10 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertTrue($start->mounts[0]->isReadOnly);
 
         $this->assertSame([
-            ['path' => 'src/Order.php', 'lines' => [[3, 9], [20, 20]]],
+            [
+                'path' => 'src/Order.php',
+                'lines' => [[3, 9], [20, 20]],
+            ],
             ['path' => 'src/New.php'],
         ], self::filesHandedTo($start->environmentEntries()));
     }
@@ -90,16 +122,36 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
             'complete' => false,
             'files' => null,
             'languages' => [
-                ['language' => 'PHP', 'files' => 2, 'unread' => 0],
-                ['language' => 'C#', 'files' => 0, 'unread' => 1, 'reason' => 'language-unavailable'],
+                [
+                    'language' => 'PHP',
+                    'files' => 2,
+                    'unread' => 0,
+                ],
+                [
+                    'language' => 'C#',
+                    'files' => 0,
+                    'unread' => 1,
+                    'reason' => 'language-unavailable',
+                ],
             ],
             'findings' => [
-                ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3, 'text' => 'Too wide'],
-                ['rule' => 'line-width', 'path' => 'b.vue', 'line' => 3, 'text' => 'Too wide'],
+                [
+                    'rule' => 'line-width',
+                    'path' => 'a.php',
+                    'line' => 3,
+                    'text' => 'Too wide',
+                ],
+                [
+                    'rule' => 'line-width',
+                    'path' => 'b.vue',
+                    'line' => 3,
+                    'text' => 'Too wide',
+                ],
             ],
         ]);
 
         $docker->errors = "Reading 2 files\n\e]9;4;1;50\x07";
+
         $printed = "head\tabc\nfile\tf00\t3\ta.php\nfile\tf00\t3\tc.php\nfile\tf01\t3\tb.vue\nresult\tcaptured\n";
         $report = $this->reportOn($printed);
         $start = $docker->startedContainers[0];
@@ -107,10 +159,72 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertCount(1, $docker->startedContainers);
         $this->assertTrue($start->isIsolated && $start->isOffline && $start->mounts[0]->isReadOnly);
         $this->assertEquals(WholeProjectChecker::memoryOf(self::PROJECT)->mountAt('/cache', false), $start->mounts[1]);
+        $this->assertEquals(self::dataFolder()->mountAt('/data', false), $start->mounts[2]);
+        $this->assertContains('REPORT=/data/report.json', $start->environmentEntries());
         $this->assertNotContains('READS=files', $start->environmentEntries());
         $this->assertSame(['a.php'], array_column($report->findings, 'path'));
         $this->assertSame(2, $report->coverage->readFileCount());
         $this->assertSame('language-unavailable', $report->coverage->languages[1]->reason->get());
+    }
+
+    public function test_a_scan_keeps_what_the_checker_said_of_its_work_and_of_a_rule_that_stopped(): void
+    {
+        $skipped = ['rules' => [
+            'checked' => [],
+            'skipped' => [[
+                'rule' => 'line-width',
+                'reason' => 'rule-failed',
+            ]],
+        ]];
+
+        $docker = $this->dockerPrints(3, [
+            ...self::REPORT,
+            ...$skipped,
+            'complete' => false,
+        ]);
+
+        $docker->errors = "⚠ line-width failed and was skipped — everything else still ran: index out of range in a.php\n"
+            ."· read 2 files in 0.1s (2 from the cache, 0 by the bridges), judged in 0.2s (4 rule answers from memory, 0 asked): 0 sins\n";
+
+        $report = $this->reportOn("head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
+
+        $this->assertContains('PROJECT='.strtolower(self::PROJECT), $docker->startedContainers[0]->environmentEntries());
+        $this->assertStringStartsWith('read 2 files', $report->coverage->work->get());
+        $this->assertSame('index out of range in a.php', $report->coverage->skipped[0]->detail->get());
+    }
+
+    public function test_a_scan_takes_two_processors_only_when_the_machine_has_them_to_spare(): void
+    {
+        $this->writeMachine(16, 16, 8);
+
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $printed = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+
+        $this->reportOn($printed);
+        $this->dispatch(new RecordHealthCommand([new HealthReading(HealthMeasure::Processor, 99, 90)]));
+        $this->reportOn($printed);
+
+        [$spare, $full] = $docker->startedContainers;
+
+        $this->assertEquals(new Some(ContainerLimit::of(cores: 2, memory: 2)), $spare->limit);
+        $this->assertEquals(new Some(ContainerLimit::of(cores: 1, memory: 2)), $full->limit);
+    }
+
+    public function test_every_scan_of_a_project_stands_at_one_path_with_the_memory_of_the_project(): void
+    {
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $printed = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+
+        $this->reportOn($printed);
+        $this->reportOn($printed);
+
+        [$first, $second] = $docker->startedContainers;
+
+        $this->assertContains('FOLDER=/snapshots/project', $first->environmentEntries());
+        $this->assertSame($first->environmentEntries(), $second->environmentEntries());
+        $this->assertSame('/snapshots/project', $first->mounts[0]->target);
+        $this->assertSame('/snapshots/project', $second->mounts[0]->target);
+        $this->assertEquals($first->mounts[1], $second->mounts[1]);
     }
 
     public function test_a_check_of_a_whole_project_says_how_far_it_is_and_ends_when_it_may_not_go_on(): void
@@ -119,12 +233,39 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
         $docker->isStillRunning = true;
         $docker->errors = "\e]9;4;1;50\x07";
+
         $this->goesOn = false;
 
         $report = $this->reportOn("head\tabc\nfile\tf00\t3\ta.php\nfile\tf01\t3\tb.php\nresult\tcaptured\n");
 
-        $this->assertSame([[1, 2]], $this->progress);
+        $this->assertSame([[2, 2]], $this->progress);
+        $this->assertSame([['reading', 100]], $this->steps);
         $this->assertSame('checker-timeout', $report->reason()->get());
+    }
+
+    #[TestWith(["Reading 2 files\n\e]9;4;3;0\x07\n", [['reading', 0]], [[0, 2]]])]
+    #[TestWith(["Reading 2 files\n\e]9;4;1;20\x07\n", [['reading', 40]], [[0, 2]]])]
+    #[TestWith([
+        "Reading 2 files\n\e]9;4;1;50\x07\nJudging by 150 rules\n\e]9;4;1;70\x07\n",
+        [['judging', 0]],
+        [[2, 2]],
+    ])]
+    public function test_a_scan_says_whether_it_reads_or_judges_and_how_far_it_read(
+        string $printed,
+        array $steps,
+        array $progress,
+    ): void {
+        $docker = $this->dockerPrints(0, self::REPORT);
+
+        $docker->isStillRunning = true;
+        $docker->errors = $printed;
+
+        $this->goesOn = false;
+
+        $this->reportOn("head\tabc\nfile\tf00\t3\ta.php\nfile\tf01\t3\tb.php\nresult\tcaptured\n");
+
+        $this->assertSame($steps, $this->steps);
+        $this->assertSame($progress, $this->progress);
     }
 
     public function test_a_changed_file_that_is_no_php_is_judged_with_the_project_around_it(): void
@@ -158,17 +299,33 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
     public function test_the_projects_own_settings_leave_out_files_and_rules(): void
     {
-        $finding = ['path' => 'src/Order.php', 'line' => 3, 'text' => ''];
+        $finding = [
+            'path' => 'src/Order.php',
+            'line' => 3,
+            'text' => '',
+        ];
 
-        $docker = $this->dockerPrints(0, [...self::REPORT, 'findings' => [
-            ['rule' => 'inline-argument', ...$finding],
-            ['rule' => 'ternary-work', ...$finding],
-        ]]);
+        $docker = $this->dockerPrints(0, [
+            ...self::REPORT,
+            'findings' => [
+                [
+                    'rule' => 'inline-argument',
+                    ...$finding,
+                ],
+                [
+                    'rule' => 'ternary-work',
+                    ...$finding,
+                ],
+            ],
+        ]);
 
         $config = json_encode([
             'paths' => ['app', 'domain'],
             'exclude' => ['**/tests', 'app/generated', '**/Models/Concerns/Api'],
-            'disable' => ['sins' => ['InlineArgument'], 'detectors' => ['php/LineWidthDetector']],
+            'disable' => [
+                'sins' => ['InlineArgument'],
+                'detectors' => ['php/LineWidthDetector'],
+            ],
         ]);
 
         $paths = [
@@ -181,7 +338,15 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ];
 
         $files = array_map(static fn (string $path): string => "change\t M\t{$path}\nfile\tf00\t3\t{$path}", $paths);
-        $printed = ["head\tabc", "reach\tchanges", 'config'."\t".base64_encode((string) $config), ...$files, "result\tcaptured\n"];
+
+        $printed = [
+            "head\tabc",
+            "reach\tchanges",
+            'config'."\t".base64_encode((string) $config),
+            ...$files,
+            "result\tcaptured\n",
+        ];
+
         $report = $this->reportOn(implode("\n", $printed));
 
         $this->assertSame([
@@ -205,19 +370,38 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
     public function test_only_a_complete_report_without_findings_has_passed(): void
     {
-        $finding = ['rule' => 'line-width', 'path' => 'src/Order.php', 'line' => 3, 'text' => 'Too wide'];
-        $unchecked = ['checked' => [], 'unchecked' => [['path' => 'src/New.php', 'reason' => 'file-missing']]];
+        $rule = [
+            'rule' => 'line-width',
+            'path' => 'src/Order.php',
+            'line' => 3,
+            'text' => 'Too wide',
+        ];
 
-        $this->dockerPrints(0, [...self::REPORT, 'findings' => [$finding]]);
+        $unchecked = [
+            'checked' => [],
+            'unchecked' => [[
+                'path' => 'src/New.php',
+                'reason' => 'file-missing',
+            ]],
+        ];
+
+        $this->dockerPrints(0, [
+            ...self::REPORT,
+            'findings' => [$rule],
+        ]);
 
         $found = $this->reportOn(self::SNAPSHOT);
 
-        $this->dockerPrints(3, [...self::REPORT, 'complete' => false, 'files' => $unchecked]);
+        $this->dockerPrints(3, [
+            ...self::REPORT,
+            'complete' => false,
+            'files' => $unchecked,
+        ]);
 
         $incomplete = $this->reportOn(self::SNAPSHOT);
 
         $this->assertSame(CheckRunState::Findings, $found->state);
-        $this->assertEquals([new ReportedFinding(...$finding)], $found->findings);
+        $this->assertEquals([new ReportedFinding(...$rule)], $found->findings);
         $this->assertSame(CheckRunState::Incomplete, $incomplete->state);
         $this->assertSame(SkippedRuleData::EVERY_RULE, $incomplete->coverage->skipped[0]->rule->get());
         $this->assertSame('file-missing', $incomplete->coverage->skipped[0]->reason->get());
@@ -241,8 +425,18 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     public function test_a_large_project_is_checked_in_batches_and_a_batch_without_a_report_leaves_the_others(): void
     {
         $findings = [
-            ['rule' => 'line-width', 'path' => 'file0.php', 'line' => 3, 'text' => 'Too wide'],
-            ['rule' => 'line-width', 'path' => 'file1000.php', 'line' => 9, 'text' => 'Too wide'],
+            [
+                'rule' => 'line-width',
+                'path' => 'file0.php',
+                'line' => 3,
+                'text' => 'Too wide',
+            ],
+            [
+                'rule' => 'line-width',
+                'path' => 'file1000.php',
+                'line' => 9,
+                'text' => 'Too wide',
+            ],
         ];
 
         $docker = $this->dockerPrints(0, self::REPORT);
@@ -252,7 +446,10 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $docker->errors = "one\ntwo";
 
         $docker->containerOutputs = array_map(
-            static fn (array $found): string => (string) json_encode([...self::REPORT, 'findings' => $found]),
+            static fn (array $found): string => (string) json_encode([
+                ...self::REPORT,
+                'findings' => $found,
+            ]),
             [[$findings[0]], [], [$findings[1]]],
         );
 
@@ -341,14 +538,26 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $files = FilesToCheck::every()->narrowedTo($description->files);
 
         return $this->app->make(CodeCommandmentsChecker::class)
-            ->reportOn(self::PROJECT, $description, $snapshot, $files, $this->advance(...));
+            ->reportOn(self::PROJECT, self::dataFolder(), $description, $snapshot, $files, $this->advance(...));
+    }
+
+    /**
+     * The folder the plugin keeps in the project.
+     */
+    private static function dataFolder(): MountSource
+    {
+        return PluginDataVolume::of(self::PROJECT, 'code-commandments');
     }
 
     /**
      * Keeps how far the check came, and lets it go on while it may.
      */
-    private function advance(int $checked, int $total): bool
+    private function advance(int $checked, int $total, Option $step = new None()): bool
     {
+        foreach ($step as $named) {
+            $this->steps[] = [$named->stage->value, $named->percentage];
+        }
+
         $this->progress[] = [$checked, $total];
 
         $this->travel($this->secondsPerBatch)->seconds();
@@ -370,13 +579,16 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     }
 
     /**
+     * @param  int  $exitCode
      * @param  array<string, mixed>  $report
+     * @return SeenDocker
      */
     private function dockerPrints(int $exitCode, array $report): SeenDocker
     {
         $docker = new SeenDocker();
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->forgetSharedServices();
 
         $docker->exitCode = $exitCode;

@@ -134,6 +134,14 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     }
 
     /**
+     * Whether the turn wanted to stop and was told to go on.
+     */
+    public function isRefusedStop(): bool
+    {
+        return $this->isStop() && $this->decision->isRefusal();
+    }
+
+    /**
      * Whether the call reports that the driver's session ended, and with it everything that ran in its foreground.
      */
     public function isSessionEnd(): bool

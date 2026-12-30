@@ -1,5 +1,5 @@
 import { http } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, shallowRef, watch, type ComputedRef } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch, type ComputedRef, type ShallowRef } from "vue";
 import { progress as progressRoute } from "@generated/routes/processes";
 import type {
     ProcessAdditionData,
@@ -51,9 +51,7 @@ export function useProcessProgress(
     processId: () => string | null,
     given: () => ProcessProgressData | null,
 ): ComputedRef<ProcessProgressData | null> {
-    useFollowed(processId, places);
-
-    return computed(() => progressById.value[processId() ?? ""] ?? given());
+    return followedValue(progressById, processId, given);
 }
 
 /**
@@ -63,9 +61,18 @@ export function useProcessMemory(
     processId: () => string | null,
     given: () => ProcessMemoryData | null,
 ): ComputedRef<ProcessMemoryData | null> {
+    return followedValue(memoryById, processId, given);
+}
+
+/** What the server last sent of the process, or else what the page came with; followed while it stands on the page. */
+function followedValue<Value>(
+    sent: ShallowRef<Record<string, Value>>,
+    processId: () => string | null,
+    given: () => Value | null,
+): ComputedRef<Value | null> {
     useFollowed(processId, places);
 
-    return computed(() => memoryById.value[processId() ?? ""] ?? given());
+    return computed(() => sent.value[processId() ?? ""] ?? given());
 }
 
 /**

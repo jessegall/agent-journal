@@ -57,7 +57,7 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
 
         $commented = [];
 
-        foreach (array_chunk($records, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($records, QueryLimit::RECORD_LIMIT) as $part) {
             $found = Comment::query()->onRecords($part)->distinct()->textsOf('record');
             $commented = [...$commented, ...$found];
         }

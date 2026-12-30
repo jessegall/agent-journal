@@ -1,3 +1,4 @@
+import { observeWithChildren } from "./observeWithChildren";
 import { nextTick, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { useTurnedWay } from "./useTurnedWay";
 
@@ -121,7 +122,7 @@ export function useFollowBottom(
         const behavior = scrollBehaviourTo(element);
 
         isGliding = behavior === "smooth" && !isAtBottom(element);
-        observeSizes(element);
+        observeWithChildren(observer, element);
         element.scrollTo({ top: element.scrollHeight, behavior });
     }
 
@@ -131,15 +132,11 @@ export function useFollowBottom(
     }
 
     function followGrowth(): void {
-        if (list.value === null || !isFollowing.value || isGliding) return;
+        if (list.value === null) return;
+
+        if (!isFollowing.value || isGliding) return;
 
         list.value.scrollTo({ top: list.value.scrollHeight, behavior: "instant" });
-    }
-
-    function observeSizes(element: HTMLElement): void {
-        observer.observe(element);
-
-        for (const child of element.children) observer.observe(child);
     }
 
     /** Puts the list at a place at once, and follows from there only when that is the bottom. */
@@ -152,7 +149,7 @@ export function useFollowBottom(
         list.value.scrollTo({ top, behavior: "instant" });
         lastScrollTop = list.value.scrollTop;
         isFollowing.value = isAtBottom(list.value);
-        observeSizes(list.value);
+        observeWithChildren(observer, list.value);
     }
 
     async function showBottom(): Promise<void> {
@@ -160,7 +157,7 @@ export function useFollowBottom(
 
         if (list.value === null) return;
 
-        observeSizes(list.value);
+        observeWithChildren(observer, list.value);
         followGrowth();
     }
 

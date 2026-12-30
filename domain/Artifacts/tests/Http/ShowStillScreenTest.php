@@ -80,6 +80,7 @@ final class ShowStillScreenTest extends EngineTestCase
                     'Sec-Fetch-Dest' => $destination,
                     'Sec-Fetch-Site' => $site,
                 ]);
+
                 $pair = "{$destination} from {$site}";
 
                 $this->flushHeaders();
@@ -224,16 +225,20 @@ final class ShowStillScreenTest extends EngineTestCase
         ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
 
         $held = $this->frameAddressOf($id);
+
         Queue::fake();
+
         $raised = $this->raisedOfScreens();
 
         $this->open($screen->id)->assertSee('Preparing…', false);
+
         $this->app->call([new MakeStillScreens($agent->actorId()), 'handle']);
 
         $this->assertSame([ArtifactScreensRemade::class], $raised->getArrayCopy());
 
         // The same words come out, and the open frame still has to ask anew.
         $this->assertNotSame($held, $this->frameAddressOf($id));
+
         $this->open($screen->id)->assertSee('Orders', false);
     }
 
@@ -242,6 +247,7 @@ final class ShowStillScreenTest extends EngineTestCase
     {
         [$agent, $id, $screen] = $this->publishedScreen();
         $reason = NotShownReason::cases()[0];
+
         $this->spoil = static fn (string $out): bool => (bool) File::put(
             $out.'/1.json',
             json_encode(['reason' => $reason->value]),
@@ -250,9 +256,11 @@ final class ShowStillScreenTest extends EngineTestCase
         ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
 
         Queue::fake();
+
         $raised = $this->raisedOfScreens();
 
         $this->open($screen->id);
+
         $this->app->call([new MakeStillScreens($agent->actorId()), 'handle']);
 
         $this->assertSame([ArtifactScreensRemade::class], $raised->getArrayCopy());
@@ -341,5 +349,20 @@ final class ShowStillScreenTest extends EngineTestCase
 
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    }
+
+    public function test_a_frame_that_asks_for_the_drawing_gets_only_the_drawing(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        $this->withHeaders(self::FRAMED)
+            ->get(route('artifacts.screens.show', [
+                $screen->id,
+                'part' => 'drawing',
+                'theme' => 'dark',
+            ]))
+            ->assertOk()
+            ->assertSee('<html data-theme="dark">', false)
+            ->assertSee('Orders');
     }
 }

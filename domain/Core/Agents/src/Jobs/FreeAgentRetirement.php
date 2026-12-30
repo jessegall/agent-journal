@@ -14,17 +14,17 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class FreeAgentRetirement implements BusMessage, ShouldBeUnique, ShouldQueue
 {
+    /**
+     * How many child agents one press takes at most.
+     */
+    private const int LIMIT = 200;
+
     public int $tries = 1;
 
     /**
      * How long, in seconds, the job of a killed worker holds back the next one.
      */
     public int $uniqueFor = 900;
-
-    /**
-     * How many child agents one press takes at most.
-     */
-    private const int LIMIT = 200;
 
     /**
      * Retires each of them, however short ago it reported.

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\SignIns\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Throwable;
 
 /**
  * Thrown when a service lets nobody in with what was filled in. It names the field to change.
@@ -13,10 +16,15 @@ final class SignInRefused extends DomainRefusal
 {
     /**
      * What was filled in at the field is wrong, for the reason.
+     *
+     * @param  string  $field
+     * @param  string  $reason
+     * @param  Option<Throwable>  $cause
+     * @return self
      */
-    public static function at(string $field, string $reason): self
+    public static function at(string $field, string $reason, Option $cause = new None()): self
     {
-        return new self('sign_in.refused', $reason, $field);
+        return new self('sign_in.refused', $reason, $field, $cause);
     }
 
     /**

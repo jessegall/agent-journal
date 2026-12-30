@@ -63,7 +63,7 @@ final readonly class CreateArtifactHandler extends CommandHandler
         }
 
         foreach ($asked as $named) {
-            return new Some($this->systems->requireNamed($named));
+            return new Some($this->systems->requireNamedFor($named, $data->projectKey));
         }
 
         if ($data->type->is(ArtifactType::Report)) {

@@ -71,6 +71,7 @@ final class AheadApproval extends DomainModel
         $approval = new self();
 
         $approval->setActor($user);
+
         $approval->subject_type = $subject->type;
         $approval->subject_id = $subject->id;
 

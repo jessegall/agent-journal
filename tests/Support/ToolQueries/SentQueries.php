@@ -66,7 +66,9 @@ final class SentQueries
             return $call();
         } finally {
             $this->isCalling = false;
+
             $faults = new ToolQueryLimit($tool)->faultsOf($this->sent, $this->asked);
+
             $this->faults = [...$this->faults, ...array_map($this->withPlaces(...), $faults)];
         }
     }
@@ -79,6 +81,10 @@ final class SentQueries
         return $this->faults;
     }
 
+    /**
+     * @param  QueryExecuted  $query
+     * @return void
+     */
     private function takeSent(QueryExecuted $query): void
     {
         if ($this->isCalling) {
@@ -88,6 +94,10 @@ final class SentQueries
         }
     }
 
+    /**
+     * @param  QueryRemembered  $query
+     * @return void
+     */
     private function takeRemembered(QueryRemembered $query): void
     {
         if ($this->isCalling) {
@@ -95,11 +105,16 @@ final class SentQueries
         }
     }
 
+    /**
+     * @param  string  $sql
+     * @return void
+     */
     private function noteAsked(string $sql): void
     {
         $query = self::withoutLists($sql);
 
         $this->asked[] = $query;
+
         $this->places[$query][] = self::placeOfCaller();
     }
 
@@ -127,7 +142,10 @@ final class SentQueries
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $file = Str::after($frame['file'] ?? '', base_path().'/');
 
-            if (Str::startsWith($file, ['app/', 'domain/']) && ! Str::contains($file, ['ModelQuery', 'LimitedConnection'])) {
+            if (Str::startsWith($file, ['app/', 'domain/']) && ! Str::contains($file, [
+                'ModelQuery',
+                'LimitedConnection',
+            ])) {
                 $found[] = $file.':'.($frame['line'] ?? 0);
             }
         }

@@ -110,10 +110,10 @@ use Override;
  */
 #[ListedByOwner]
 #[Table('documents')]
+#[LeadingActionSignal]
 #[SequenceNumber('number')]
 #[TakesComments(isOnText: true)]
 #[ReloadSignal(DocumentEvent::class)]
-#[LeadingActionSignal]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]
 #[FoundAs(Icon::Documents, 'documents.search.document')]

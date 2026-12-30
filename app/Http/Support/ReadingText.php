@@ -25,10 +25,8 @@ use League\CommonMark\Node\Node;
 use League\CommonMark\Node\StringContainerHelper;
 
 /**
- * A Markdown text as a reading page shows it: its title from the first heading, the line that sums it up from the
- * paragraph below that, its headings, and its blocks. A quote that opens with a mark such as [!NOTE] is a note, a details
- * element folds, and code blocks that follow each other with a name after their language are one example in several
- * languages.
+ * A Markdown text as a reading page shows it: title, summary line, headings and blocks. A quote marked [!NOTE] is a note,
+ * details fold, and named code blocks in a row are one example in several languages.
  */
 final readonly class ReadingText
 {
@@ -186,7 +184,7 @@ final readonly class ReadingText
         $language = self::languageOf($node);
 
         return ReadingCodeData::from([
-            'label' => self::nameOf($node)->getOrElse(self::labelOf($language)),
+            'label' => self::nameOf($node)->getOrElse(CodeLanguage::labelOfExtension($language)),
             'language' => $language,
             'code' => rtrim($node->getLiteral(), "\n"),
         ]);
@@ -221,21 +219,6 @@ final readonly class ReadingText
         }
 
         return Option::fromValue(implode(' ', array_slice($node->getInfoWords(), 1)));
-    }
-
-    /**
-     * The usual name of the language; the word itself for one the journal does not know, and blank for
-     * none.
-     *
-     * @param  Option<string>  $language
-     * @return string
-     */
-    private static function labelOf(Option $language = new None()): string
-    {
-        return $language->flatMap(CodeLanguage::ofExtension(...))
-            ->map(static fn (CodeLanguage $known): string => $known->label())
-            ->orElse($language)
-            ->getOrElse('');
     }
 
     /**

@@ -58,18 +58,19 @@ const meta = computed(() => [
             </PluginBar>
         </template>
         <PluginTop :title="plugin.name" :meta="meta">
-            <div
-                v-if="plugin.updateCheck"
-                class="flex w-full flex-col items-start gap-1 @min-[700px]:w-auto @min-[700px]:items-end"
-            >
-                <PageActionButton :action="plugin.updateCheck.action" />
-                <p v-if="plugin.updateCheck.label" class="m-0 text-small text-text-3" role="status">
-                    {{ plugin.updateCheck.label }}
-                    <template v-if="plugin.updateCheck.checkedAt">
-                        · {{ dateTime(plugin.updateCheck.checkedAt) }}
+            <template v-if="plugin.updateCheck">
+                <div class="flex w-full flex-col items-start gap-1 @min-[700px]:w-auto @min-[700px]:items-end">
+                    <PageActionButton :action="plugin.updateCheck.action" />
+                    <template v-if="plugin.updateCheck.label">
+                        <p class="m-0 text-small text-text-3" role="status">
+                            {{ plugin.updateCheck.label }}
+                            <template v-if="plugin.updateCheck.checkedAt">
+                                · {{ dateTime(plugin.updateCheck.checkedAt) }}
+                            </template>
+                        </p>
                     </template>
-                </p>
-            </div>
+                </div>
+            </template>
         </PluginTop>
         <div class="flex flex-col gap-2 px-4 pb-4.5 empty:hidden @min-[700px]:px-6">
             <template v-if="plugin.waiting">

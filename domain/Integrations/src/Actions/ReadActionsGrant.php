@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Actions;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Integrations\Actions\Concerns\OffersAmongOptions;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Profiles\Attributes\GrantKey;
 use Domain\Profiles\Contracts\ProfileGrant;
@@ -18,6 +19,8 @@ use Override;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ReadActionsGrant implements ProfileGrant
 {
+    use OffersAmongOptions;
+
     /**
      * The name of the grant.
      */
@@ -35,17 +38,5 @@ final readonly class ReadActionsGrant implements ProfileGrant
     public function options(array $chosen = []): array
     {
         return $this->actions->options(static fn (IntegrationActionData $action): bool => $action->isRead);
-    }
-
-    #[Override]
-    public function offeredAmong(array $values): array
-    {
-        if ($values === []) {
-            return [];
-        }
-
-        $offered = array_column($this->options(), 'value');
-
-        return array_values(array_intersect($values, $offered));
     }
 }

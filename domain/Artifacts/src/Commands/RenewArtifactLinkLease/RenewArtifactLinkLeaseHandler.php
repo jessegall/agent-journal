@@ -29,6 +29,7 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
     {
         $before = ArtifactLinkLease::lastOrigin();
         $rulesBefore = ArtifactLinkLease::lastRules();
+
         $renewed = ArtifactLinkLease::renew(
             $command->address,
             $command->rules,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Options\Option;
 use Domain\Toolkits\Data\FrozenEntryData;
 
 /**
@@ -31,24 +30,7 @@ final class StepRecipe extends JournalDto
      */
     public static function ofArchive(FrozenEntryData $step): self
     {
-        $value = $step->definition->value;
-        $inputs = $value['inputs'];
-        $files = [];
-
-        foreach ($inputs['files'] as $file) {
-            $member = Option::fromValue($file['member']);
-            $memberSha256 = Option::fromValue($file['sha256']);
-
-            $files[] = new ReleaseFile(
-                platform: $value['platforms'][0],
-                url: $inputs['url'],
-                sha256: $inputs['sha256'],
-                target: "programs/{$file['command']}",
-                isFromUser: true,
-                member: $member,
-                memberSha256: $memberSha256,
-            );
-        }
+        $files = $step->definition->installStep()->archiveFiles();
 
         return new self("FROM scratch\nCOPY programs/ /opt/programs/{$step->reference->key}/bin/\n", [], $files);
     }

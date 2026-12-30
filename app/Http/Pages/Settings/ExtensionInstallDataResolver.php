@@ -67,7 +67,7 @@ final readonly class ExtensionInstallDataResolver implements PageResolver, Place
         ));
 
         $isInstalled = $this->isInstalled($version);
-        $setupStart = $isInstalled ? $this->setupStartOf($version->extension) : new None();
+        $setupStart = $this->setupStartWhen($isInstalled, $version);
 
         $installedHref = Option::when($isInstalled, static fn () => $setupStart->getOrElse(
             route('settings.extensions.show', ['extension' => $version->extension_id], false),
@@ -134,5 +134,21 @@ final readonly class ExtensionInstallDataResolver implements PageResolver, Place
             __('core.pages.settings.extensions.install'),
             route('settings.extensions.install', ['version' => $version->id]),
         ));
+    }
+
+    /**
+     * Where the setup starts, when the extension is installed.
+     *
+     * @param  bool  $isInstalled
+     * @param  ExtensionVersion  $version
+     * @return Option<string>
+     */
+    private function setupStartWhen(bool $isInstalled, ExtensionVersion $version): Option
+    {
+        if (! $isInstalled) {
+            return new None();
+        }
+
+        return $this->setupStartOf($version->extension);
     }
 }

@@ -50,6 +50,6 @@ final class IntegrationChangeActionsData extends RecordActionsData
         $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
 
         return $change->currentStatus()->is(IntegrationChangeStatus::Waiting)
-            && $change->getAccount()->isOwnedBy($viewer);
+            && $change->account->isOwnedBy($viewer);
     }
 }

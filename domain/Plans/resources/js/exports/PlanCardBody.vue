@@ -48,8 +48,12 @@ defineProps<{
             <template v-if="card.yes.title">
                 <span class="block">
                     {{ card.yes.recordLabel }}
-                    <Link v-if="card.yes.href" :href="card.yes.href" class="underline">{{ card.yes.title }}</Link>
-                    <span v-else>{{ card.yes.title }}</span>
+                    <template v-if="card.yes.href">
+                        <Link :href="card.yes.href" class="underline">{{ card.yes.title }}</Link>
+                    </template>
+                    <template v-else>
+                        <span>{{ card.yes.title }}</span>
+                    </template>
                 </span>
             </template>
             <template v-if="card.yes.withdrawnAt">

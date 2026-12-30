@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import UsageLimits from "@components/feedback/UsageLimits.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
@@ -36,6 +36,10 @@ const cardMenu = useMenuTarget(() => ({
     ...splitMark(props.account.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(accountCard, { rename: () => void name.value?.rename() })],
 }));
+
+// ----------[ Computed ]----------
+
+const sharing = computed(() => props.account.sharing);
 </script>
 
 <template>
@@ -71,17 +75,17 @@ const cardMenu = useMenuTarget(() => ({
             <CardFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
             </CardFact>
-            <template v-if="!account.sharing">
+            <template v-if="!sharing">
                 <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
                     {{ account.audience }}
                 </CardFact>
             </template>
-            <template v-if="account.sharing">
+            <template v-if="sharing">
                 <div class="mt-2 grid gap-1 border-t border-line pt-2" data-account-sharing>
-                    <ReaderSettingSelect :setting="account.sharing.everyone" data-account-everyone />
-                    <template v-if="!account.sharing.isForEveryone">
+                    <ReaderSettingSelect :setting="sharing.everyone" data-account-everyone />
+                    <template v-if="!sharing.isForEveryone">
                         <template
-                            v-for="user in account.sharing.users"
+                            v-for="user in sharing.users"
                             :key="user.choices[0].action.href ?? user.title"
                         >
                             <ReaderSettingSelect :setting="user" data-account-user />

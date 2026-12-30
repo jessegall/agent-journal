@@ -28,6 +28,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Enums\Icon;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -64,6 +65,7 @@ use Domain\Core\Inboxes\Events\TaggedReplyRefused;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxRelationApi;
+use Domain\Core\Inboxes\Replies\ImportantTag;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Support\AgentMessageGate;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -139,6 +141,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
+#[LeadingActionSignal]
 #[ReloadSignal(InboxEvent::class)]
 #[Searchable('label', 'messages.body', 'uploads.name')]
 #[FoundAs(Icon::Speech, 'inboxes.search.chat', new Some('inboxes.search.message'))]
@@ -311,9 +314,7 @@ final class Inbox extends RootModel implements
     {
         $actorIds = array_map(static fn (Actor $actor): string => $actor->actorId(), $actors);
 
-        foreach (array_diff_key($actorIds, array_unique($actorIds)) as $repeatedId) {
-            throw InboxRefused::alreadyMember($this->id, $repeatedId);
-        }
+        $this->assertNoneRepeated($actorIds);
 
         array_walk($actors, self::assertNotJournal(...));
 
@@ -379,11 +380,7 @@ final class Inbox extends RootModel implements
             ->get()
             ->keyBy('inbox_id');
 
-        foreach ($inboxes as $inbox) {
-            if (! $members->has($inbox->id)) {
-                throw InboxRefused::notMember($inbox->id, $actor->actorId());
-            }
-        }
+        self::assertMemberOfAll($inboxes, $members, $actor);
 
         InboxMember::hideAll($members->values()->all());
     }
@@ -414,7 +411,7 @@ final class Inbox extends RootModel implements
      */
     public function readMessages(Actor $actor, array $versions): void
     {
-        foreach (array_chunk($versions, QueryLimit::MOST_RECORDS, preserve_keys: true) as $part) {
+        foreach (array_chunk($versions, QueryLimit::RECORD_LIMIT, preserve_keys: true) as $part) {
             $unread = $this->getMessagesUnreadBy($actor, array_keys($part));
 
             $shown = $unread->filter(
@@ -441,6 +438,13 @@ final class Inbox extends RootModel implements
      * Adds the answer a run's words gave to the message with the reply command, as a reply to it. A message the actor
      * already replied to in that run gets the words as a new message, unless a reply holds the same words already, which
      * is announced.
+     *
+     * @param  Actor  $actor
+     * @param  Message  $target
+     * @param  CreateMessageData  $data
+     * @param  Collection<int, Message>  $replies  the replies of the actor to the target in that run
+     * @param  MessageOrigin  $origin
+     * @return Message
      */
     public function addTaggedReply(
         Actor $actor,
@@ -449,8 +453,13 @@ final class Inbox extends RootModel implements
         Collection $replies,
         MessageOrigin $origin = new MessageOrigin(),
     ): Message {
+        $tag = new ImportantTag();
+        $words = trim($tag->without($data->body));
+        $isMarked = $tag->isIn($data->body);
+
         foreach ($replies as $reply) {
-            if (trim($reply->body) === trim($data->body)) {
+            // Words that are now called important say more than the same words without the tag.
+            if (trim($reply->body) === $words && ($reply->is_important || ! $isMarked)) {
                 $this->raise(new TaggedReplyDropped($this->id, $target->id, $actor->actorId()));
 
                 return $reply;
@@ -756,6 +765,36 @@ final class Inbox extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses inboxes of which one does not have the actor as a member.
+     *
+     * @param  array<array-key, self>  $inboxes
+     * @param  Collection<array-key, InboxMember>  $members  by the id of their inbox
+     * @param  Actor  $actor
+     * @return void
+     */
+    private static function assertMemberOfAll(array $inboxes, Collection $members, Actor $actor): void
+    {
+        foreach ($inboxes as $inbox) {
+            if (! $members->has($inbox->id)) {
+                throw InboxRefused::notMember($inbox->id, $actor->actorId());
+            }
+        }
+    }
+
+    /**
+     * Refuses actors of whom one stands twice.
+     *
+     * @param  array<array-key, string>  $actorIds
+     * @return void
+     */
+    private function assertNoneRepeated(array $actorIds): void
+    {
+        foreach (array_diff_key($actorIds, array_unique($actorIds)) as $repeatedId) {
+            throw InboxRefused::alreadyMember($this->id, $repeatedId);
+        }
+    }
+
+    /**
      * Fails unless the actor is a member of the inbox.
      */
     public function assertMember(Actor $actor): void
@@ -918,9 +957,7 @@ final class Inbox extends RootModel implements
         // The inboxes of all of them first, so the database looks at those alone and never at every inbox there is.
         $query->withAnyMember([...$memberIds, ...$agentIds]);
 
-        $query->where(static function (Builder $inboxes) use ($memberIds): void {
-            $inboxes->withAnyMember($memberIds)->orWhere(static fn (Builder $others) => $others->withoutUsers());
-        });
+        $query->where(self::ofMembersOrNoUsers(?, $memberIds));
     }
 
     /**
@@ -1007,10 +1044,7 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function changeableBy(Builder $query, Actor $actor): void
     {
-        $query->where(static function (Builder $inboxes) use ($actor): void {
-            $inboxes->where('owner_actor_id', $actor->actorId())
-                ->orWhere(static fn (Builder $unowned) => $unowned->whereNull('owner_actor_id')->withWriter($actor));
-        });
+        $query->where(self::ownedOrWritten(?, $actor));
     }
 
     /**
@@ -1221,5 +1255,48 @@ final class Inbox extends RootModel implements
             'awaitedReaders as unread_count' => static fn (Builder $readers) => self::readingsOf($readers, $actor)
                 ->whereExists($membership->toBase()),
         ]);
+    }
+
+    /**
+     * Narrows the inboxes to those of the members and those no user is in.
+     *
+     * @param  Builder<self>  $inboxes
+     * @param  list<string>  $memberIds
+     */
+    private static function ofMembersOrNoUsers(Builder $inboxes, array $memberIds): void
+    {
+        $inboxes->withAnyMember($memberIds)->orWhere(self::withoutAnyUser(...));
+    }
+
+    /**
+     * Narrows the inboxes to those no user is in.
+     *
+     * @param  Builder<self>  $others
+     */
+    private static function withoutAnyUser(Builder $others): void
+    {
+        $others->withoutUsers();
+    }
+
+    /**
+     * Narrows the inboxes to those the actor owns and unowned ones the actor writes in.
+     *
+     * @param  Builder<self>  $inboxes
+     * @param  Actor  $actor
+     */
+    private static function ownedOrWritten(Builder $inboxes, Actor $actor): void
+    {
+        $inboxes->where('owner_actor_id', $actor->actorId())->orWhere(self::unownedWritten(?, $actor));
+    }
+
+    /**
+     * Narrows the inboxes to unowned ones the actor writes in.
+     *
+     * @param  Builder<self>  $unowned
+     * @param  Actor  $actor
+     */
+    private static function unownedWritten(Builder $unowned, Actor $actor): void
+    {
+        $unowned->whereNull('owner_actor_id')->withWriter($actor);
     }
 }

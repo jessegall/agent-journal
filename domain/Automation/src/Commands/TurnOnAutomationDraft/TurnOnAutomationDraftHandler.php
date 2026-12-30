@@ -26,8 +26,11 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
     /**
      * The automation the draft became.
      */
-    public function handle(TurnOnAutomationDraftCommand $command, AutomationDraft $draft, Actor $actor): TurnedOnDraftData
-    {
+    public function handle(
+        TurnOnAutomationDraftCommand $command,
+        AutomationDraft $draft,
+        Actor $actor,
+    ): TurnedOnDraftData {
         $draft->assertVersion($command->version);
 
         $this->draftAccess->assertMayStart($actor, $draft);

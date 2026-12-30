@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\JournalClass;
@@ -39,8 +41,11 @@ final readonly class RecordCardRegistry
      */
     private array $models;
 
-    public function __construct(Journal $journal, private ReloadSignalReader $reloadSignals)
-    {
+    public function __construct(
+        Journal $journal,
+        private ReloadSignalReader $reloadSignals,
+        private UserPermissions $permissions,
+    ) {
         $types = [];
 
         foreach ($journal->models()->all() as $model) {
@@ -82,8 +87,34 @@ final readonly class RecordCardRegistry
         $cards = [];
 
         foreach ($this->cards as $type => $card) {
-            foreach (array_chunk(self::idsOfType($type, $records), QueryLimit::MOST_RECORDS) as $recordIds) {
+            foreach (array_chunk(self::idsOfType($type, $records), QueryLimit::RECORD_LIMIT) as $recordIds) {
                 $cards = [...$cards, ...self::cardsOfType($type, $card->make()->cardsOf($recordIds))];
+            }
+        }
+
+        return $cards;
+    }
+
+    /**
+     * The cards of the records the viewer may see, by the text of their reference; each type read at once.
+     *
+     * @param  list<RecordReference>  $records
+     * @param  Actor  $viewer
+     * @return array<string, RecordCardData>
+     */
+    public function cardsSeenBy(array $records, Actor $viewer): array
+    {
+        $cards = [];
+
+        foreach ($this->cards as $type => $card) {
+            $recordIds = self::idsOfType($type, $records);
+
+            if ($recordIds !== []) {
+                $source = $card->make();
+
+                $seenIds = $this->seenAmong($viewer, $type, $recordIds, $source);
+
+                $cards = [...$cards, ...self::cardsOfType($type, $source->cardsOf($seenIds))];
             }
         }
 
@@ -225,5 +256,23 @@ final readonly class RecordCardRegistry
         return array_values(
             array_filter($records, static fn (RecordReference $record): bool => $record->type === $type),
         );
+    }
+
+    /**
+     * The records the viewer sees.
+     *
+     * @param  Actor  $viewer
+     * @param  string  $type
+     * @param  list<string>  $recordIds
+     * @param  RecordCard  $source
+     * @return list<string>
+     */
+    private function seenAmong(Actor $viewer, string $type, array $recordIds, RecordCard $source): array
+    {
+        if ($this->permissions->readsEvery($viewer, $source->recordClass()->model)) {
+            return $recordIds;
+        }
+
+        return $source->idsSeenBy($recordIds, $viewer);
     }
 }

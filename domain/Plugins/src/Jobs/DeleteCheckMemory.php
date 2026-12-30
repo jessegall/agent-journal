@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\NamedVolumeRemover;
+use Domain\Plugins\Support\PluginDataVolume;
 use Domain\Plugins\Support\WholeProjectChecker;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -23,17 +23,21 @@ final class DeleteCheckMemory implements BusMessage, ShouldQueue
      */
     public int $backoff = 600;
 
-    public function __construct(public readonly string $projectId) {}
+    /**
+     * @param  string  $projectId
+     * @param  list<string>  $pluginKeys  the plugins whose folder in the project goes too
+     */
+    public function __construct(public readonly string $projectId, public readonly array $pluginKeys = []) {}
 
     /**
-     * Deletes the volume of the project; there is none for a project that was never checked whole.
+     * Deletes the volumes of the project; one that was never made is passed over.
      */
-    public function handle(DockerService $docker): void
+    public function handle(NamedVolumeRemover $volumes): void
     {
-        $memory = WholeProjectChecker::memoryOf($this->projectId);
+        $data = array_map(fn (string $key): MountSource => PluginDataVolume::of($this->projectId, $key), $this->pluginKeys);
 
-        foreach ($docker->inspectVolume($memory->name) as $volume) {
-            $docker->removeVolume(new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($volume)));
+        foreach ([WholeProjectChecker::memoryOf($this->projectId), ...$data] as $source) {
+            $volumes->remove($source->name);
         }
     }
 }

@@ -46,28 +46,30 @@ final readonly class ScreenPlanner
         $sent = [];
         $uploads = [];
 
+        $written = $digests;
+
         foreach ($files as $file) {
-            $digests[$file->path] = $file->held->digest;
+            $written[$file->path] = $file->held->digest;
 
             $sent[$file->path] = $file->held;
 
             $uploads[$file->path] = $file;
         }
 
-        $digests = array_diff_key($digests, array_flip($removed));
+        $kept = array_diff_key($written, array_flip($removed));
 
         if ($artifact->type->is(ArtifactType::System)) {
-            return $this->systems->plan($digests, $uploads);
+            return $this->systems->plan($kept, $uploads);
         }
 
-        $index = $digests[self::INDEX] ?? throw ArtifactRefused::index();
+        $index = $kept[self::INDEX] ?? throw ArtifactRefused::index();
 
         $json = Option::fromArraysValue($sent, self::INDEX)
             ->map($this->disk->readHeld(...))
             ->getOrCall(fn (): string => $this->disk->read($index));
 
         $screens = ArtifactIndexData::read($json, $artifact->type)->screens;
-        $shared = $this->sharedBy($digests);
+        $shared = $this->sharedBy($kept);
 
         if ($systemTie->isDefined()) {
             $shared['journal-system'] = $systemTie->get();
@@ -77,7 +79,7 @@ final readonly class ScreenPlanner
             $this->planOf(
                 ?,
                 ?,
-                $digests,
+                $kept,
                 $shared,
             ),
             $screens,
@@ -123,8 +125,7 @@ final readonly class ScreenPlanner
     }
 
     /**
-     * @param  string  $name
-     * @return bool
+     * Whether the file is a style, part or font that screens share.
      */
     private static function isShared(string $name): bool
     {

@@ -151,7 +151,9 @@ final readonly class OwnerGroup implements InstanceComparator
      */
     public function isNamedOnRecords(string $actorId): bool
     {
-        return $this->agent->filter(static fn (OwnerGroupAgent $agent): bool => $agent->actorId === $actorId)->isEmpty();
+        return $this->agent->filter(
+            static fn (OwnerGroupAgent $agent): bool => $agent->actorId === $actorId,
+        )->isEmpty();
     }
 
     /**
@@ -179,5 +181,23 @@ final readonly class OwnerGroup implements InstanceComparator
     public function withFirstAction(PageActionData $action): self
     {
         return clone ($this, ['actions' => [$action, ...$this->actions]]);
+    }
+
+    /**
+     * Whether the group holds what is shared by all.
+     */
+    public function isShared(): bool
+    {
+        return $this->rank->is(OwnerGroupRank::Shared);
+    }
+
+    /**
+     * The agent whose records stand under the group; none for a group without one, and once it was deleted.
+     *
+     * @return Option<OwnerGroupAgent>
+     */
+    public function presentAgent(): Option
+    {
+        return $this->agent->filterNot(fn (): bool => $this->isGone);
     }
 }

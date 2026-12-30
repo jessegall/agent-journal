@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\States;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Plugins\Enums\PluginProposalStatus;
+use Domain\Plugins\Events\CopiedToolRan;
 use Domain\Plugins\Events\PluginProposalDecided;
-use Domain\Plugins\Jobs\HandPluginDecision;
 use Domain\Plugins\Models\PluginProposal;
 use Domain\Plugins\Support\AdvisoryCheckPlanner;
 use Generator;
@@ -53,7 +54,7 @@ final class PluginRootState extends ActorState
      * Gives an agent that proposed a plugin what became of it.
      *
      * @param  PluginProposalDecided  $event
-     * @return Generator<mixed, HandPluginDecision>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('proposerActorId')]
     public function onPluginProposalDecided(PluginProposalDecided $event): Generator
@@ -63,26 +64,25 @@ final class PluginRootState extends ActorState
         }
 
         foreach (PluginProposal::findById($event->proposalId) as $proposal) {
-            yield new HandPluginDecision($this->actorId, $proposal->id, self::decisionLineOf($proposal));
+            $record = RecordReference::to(PluginProposal::class, $proposal->id);
+
+            yield WakeLine::about($record, $proposal->decisionLine());
+        }
+    }
+
+    /**
+     * Gives the agent what a tool printed once it ran on the copy of its files.
+     *
+     * @param  CopiedToolRan  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('callerActorId')]
+    public function onCopiedToolRan(CopiedToolRan $event): Generator
+    {
+        if ($event->callerActorId === $this->actorId) {
+            yield new WakeLine("plugin-copy:{$event->processId}", $event->text);
         }
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * What the agent reads about the decision.
-     */
-    private static function decisionLineOf(PluginProposal $proposal): string
-    {
-        $isOnNowhere = $proposal->status->is(PluginProposalStatus::Approved) && $proposal->project_id->isEmpty();
-        $line = $isOnNowhere ? 'approved_without_project' : $proposal->status->value;
-
-        $values = ['plugin' => $proposal->title()];
-
-        foreach ($proposal->failure as $reason) {
-            $values['reason'] = $reason;
-        }
-
-        return __("plugins.prompts.proposal.{$line}", $values);
-    }
 }

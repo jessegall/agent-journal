@@ -56,7 +56,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
 
         foreach ($sources as $source) {
             $left = self::leftOf($actorIds, $found);
-            $found += $left === [] ? [] : $source->projectIdsOf($left);
+            $found += $this->projectsOfLeft($left, $source);
         }
 
         $found += $this->projectsOfRunsOf(self::leftOf($actorIds, $found));
@@ -296,5 +296,21 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
 
         return Project::query()->withFolderAgent($actorId)->newestNumberFirst()->option()
             ->map(static fn (Project $project): string => $project->id);
+    }
+
+    /**
+     * The projects of the actors not found yet.
+     *
+     * @param  list<string>  $left
+     * @param  WorkingProjectSource  $source
+     * @return array<string, string>
+     */
+    private function projectsOfLeft(array $left, WorkingProjectSource $source): array
+    {
+        if ($left === []) {
+            return [];
+        }
+
+        return $source->projectIdsOf($left);
     }
 }

@@ -90,10 +90,12 @@ final class ChatsIndexPageTest extends EngineTestCase
         $this->dispatch(new AddFavoriteChatCommand($favorite->id));
 
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         try {
             $response = $this->get('/chats');
+
             $preferenceReads = array_filter(
                 DB::getQueryLog(),
                 static fn (array $query): bool => str_contains($query['query'], '"chat_preferences"')
@@ -104,6 +106,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         }
 
         $this->assertCount(1, $preferenceReads);
+
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $favorite->id)
             ->where('results.items.0.section', 'favorites')
@@ -207,6 +210,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chatOfOwner = $this->openInbox('Release mine', [$owner]);
         $chatOfColleague = $this->openInbox('Release theirs', [$colleague]);
+
         $this->asActor($colleague, fn () => $inboxes->send($chatOfColleague->id, 'Hello'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page

@@ -26,8 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * needs no other tab in front.
  */
 #[TypeScript]
-#[Route('/accounts/sign-in', 'accounts.sign_in')]
 #[PageRequest(AccountSignInRequest::class)]
+#[Route('/accounts/sign-in', 'accounts.sign_in')]
 final class AccountSignInPage extends PageObject implements Screen
 {
     /**
@@ -42,6 +42,16 @@ final class AccountSignInPage extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|string $openingText {
         get => Lazy::closure(fn (): string => __('agents.pages.account_sign_in.opening_text'));
+    }
+
+    #[Computed]
+    public ClosureLazy|string $preparingText {
+        get => Lazy::closure(fn (): string => __('agents.add_account_dialog.of_providers.preparing_text'));
+    }
+
+    #[Computed]
+    public ClosureLazy|string $dockerAwayText {
+        get => Lazy::closure(fn (): string => __('agents.add_account_dialog.of_providers.docker_away_text'));
     }
 
     #[Computed]

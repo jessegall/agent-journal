@@ -31,7 +31,7 @@ final readonly class ServedTimeReader
     /**
      * The fewest requests that say something of how fast the journal is.
      */
-    private const int FEWEST = 5;
+    private const int REQUEST_MINIMUM = 5;
 
     /**
      * How many addresses a reading names.
@@ -67,7 +67,7 @@ final readonly class ServedTimeReader
      */
     private static function timesOf(Collection $entries): ServedTime
     {
-        if ($entries->count() < self::FEWEST) {
+        if ($entries->count() < self::REQUEST_MINIMUM) {
             return new ServedTime(0, []);
         }
 

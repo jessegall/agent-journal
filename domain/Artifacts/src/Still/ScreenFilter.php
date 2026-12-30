@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Still;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Dom\Attr;
 use Dom\Element;
 use Dom\Node;
@@ -97,28 +100,22 @@ final readonly class ScreenFilter
                 continue;
             }
 
-            $element = $this->elementOf($node);
+            foreach ($this->elementOf($node) as $element) {
+                if ($depth > self::DEPTH_LIMIT) {
+                    throw new ScreenNotShown(NotShownReason::TooDeep);
+                }
 
-            if (! $element instanceof StillElement) {
-                continue;
+                $parent->children[] = $element;
+
+                $stack[] = [$node->firstChild, $element, $depth + 1];
             }
-
-            if ($depth > self::DEPTH_LIMIT) {
-                throw new ScreenNotShown(NotShownReason::TooDeep);
-            }
-
-            $parent->children[] = $element;
-
-            $stack[] = [$node->firstChild, $element, $depth + 1];
         }
 
         return [$root, $sheets];
     }
 
     /**
-     * @param  StillElement  $parent
-     * @param  string  $words
-     * @return void
+     * Adds the words to the element, without control characters.
      */
     private function addWords(StillElement $parent, string $words): void
     {
@@ -140,9 +137,12 @@ final readonly class ScreenFilter
     }
 
     /**
-     * The new element for one that may stay, or false for one that is left out with all it holds.
+     * The new element for one that may stay; none for one that is left out with all it holds.
+     *
+     * @param  Element  $node
+     * @return Option<StillElement>
      */
-    private function elementOf(Element $node): StillElement|false
+    private function elementOf(Element $node): Option
     {
         $name = $node->localName;
         $isSvg = $node->namespaceURI === self::SVG;
@@ -156,7 +156,7 @@ final readonly class ScreenFilter
         if (! $isListed) {
             $this->noteElement($name);
 
-            return false;
+            return new None();
         }
 
         $type = strtolower($node->getAttribute('type') ?? 'text');
@@ -164,7 +164,7 @@ final readonly class ScreenFilter
         if (! $isSvg && $name === 'input' && ! in_array($type, ScreenList::FIELD_TYPES, true)) {
             $this->leftOut->add(LeftOutReason::FieldType, $type);
 
-            return false;
+            return new None();
         }
 
         $element = new StillElement($name, $isSvg);
@@ -177,12 +177,11 @@ final readonly class ScreenFilter
             $this->holdStill($element, $type);
         }
 
-        return $element;
+        return new Some($element);
     }
 
     /**
-     * @param  string  $name
-     * @return void
+     * Notes why the element is left out.
      */
     private function noteElement(string $name): void
     {
@@ -235,7 +234,7 @@ final readonly class ScreenFilter
             return;
         }
 
-        $written = $name === 'style' ? $this->styles->declarations($value) : $this->styles->value($name, $value);
+        $written = $this->writtenValue($name, $value);
 
         foreach ($written as $css) {
             $element->attributes[$name] = $css;
@@ -243,9 +242,7 @@ final readonly class ScreenFilter
     }
 
     /**
-     * @param  StillElement  $element
-     * @param  string  $value
-     * @return void
+     * Keeps a reference within the screen; notes any other address as left out.
      */
     private function keepReference(StillElement $element, string $value): void
     {
@@ -255,13 +252,11 @@ final readonly class ScreenFilter
             return;
         }
 
-        $element->attributes['href'] = $value;
+        $element->set('href', $value);
     }
 
     /**
-     * @param  StillElement  $element
-     * @param  string  $name
-     * @return void
+     * Notes why the attribute is left out.
      */
     private function noteAttribute(StillElement $element, string $name): void
     {
@@ -279,9 +274,9 @@ final readonly class ScreenFilter
     private function holdStill(StillElement $element, string $type): void
     {
         if ($element->name === 'button') {
-            unset($element->attributes['type']);
+            $element->remove('type');
 
-            $element->attributes['type'] = 'button';
+            $element->set('type', 'button');
         }
 
         $isField = in_array($element->name, ['input', 'textarea', 'select'], true);
@@ -290,17 +285,33 @@ final readonly class ScreenFilter
             return;
         }
 
-        unset($element->attributes['readonly'], $element->attributes['disabled']);
+        $element->remove('readonly', 'disabled');
 
         $isSwitchedOff = $element->name === 'select'
             || ($element->name === 'input' && in_array($type, ScreenList::SWITCHED_OFF_TYPES, true));
 
-        if (isset($element->attributes['type'])) {
-            $element->attributes['type'] = $type;
+        if ($element->has('type')) {
+            $element->set('type', $type);
         }
 
         $attribute = $isSwitchedOff ? 'disabled' : 'readonly';
 
         $element->attributes[$attribute] = $attribute;
+    }
+
+    /**
+     * The value of the attribute as it is kept.
+     *
+     * @param  string  $name
+     * @param  string  $value
+     * @return list<string>
+     */
+    private function writtenValue(string $name, string $value): array
+    {
+        if ($name === 'style') {
+            return $this->styles->declarations($value);
+        }
+
+        return $this->styles->value($name, $value);
     }
 }

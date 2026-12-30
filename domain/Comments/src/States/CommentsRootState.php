@@ -9,9 +9,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\StateBuilder;
+use App\Engine\States\WakeLine;
 use Domain\Comments\Dto\CommentNotice;
 use Domain\Comments\Events\CommentTold;
-use Domain\Comments\Jobs\HandCommentToAgent;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentTalks;
@@ -35,7 +35,7 @@ final class CommentsRootState extends ActorState
      * gone, its talk is dealt with or another answered it meanwhile.
      *
      * @param  CommentTold  $event
-     * @return Generator<mixed, ActorState|HandCommentToAgent>
+     * @return Generator<mixed, ActorState|WakeLine>
      */
     #[ForActor('actorId')]
     public function onCommentTold(CommentTold $event): Generator
@@ -50,7 +50,14 @@ final class CommentsRootState extends ActorState
             $writerName = $this->names->nameOf($comment->actor_id);
             $childName = $this->audience->childFor($comment->asResource(), $this->actorId);
 
-            yield new HandCommentToAgent(CommentNotice::of($this->actorId, $comment, $writerName, $childName));
+            $notice = CommentNotice::of($this->actorId, $comment, $writerName, $childName);
+
+            yield new WakeLine(
+                $notice->source(),
+                $notice->text(),
+                $notice->messageInboxId(),
+                $notice->messageVersion(),
+            );
         }
     }
 }

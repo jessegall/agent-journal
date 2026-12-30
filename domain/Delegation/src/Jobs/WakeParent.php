@@ -6,6 +6,7 @@ namespace Domain\Delegation\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use Domain\Core\Agents\Contracts\NoticeTurns;
+use Domain\Core\Agents\Dto\TextNotice;
 
 /**
  * Signals the chosen parent once its request is saved on the stack.
@@ -19,6 +20,14 @@ final readonly class WakeParent implements Job
      */
     public function handle(NoticeTurns $turns): void
     {
-        $turns->start($this->actorId, $this->inboxId, __('delegation.prompts.automation_wake'));
+        $turns->start(TextNotice::of($this->actorId, $this->inboxId, self::wakePrompt()));
+    }
+
+    /**
+     * The words that wake the agent for an automation.
+     */
+    private static function wakePrompt(): string
+    {
+        return __('delegation.prompts.automation_wake');
     }
 }

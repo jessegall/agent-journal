@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentRunner;
@@ -27,8 +27,6 @@ use Override;
  */
 final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
 {
-    public function __construct(private CommandBus $commands) {}
-
     /**
      * {@inheritDoc}
      */
@@ -104,10 +102,12 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
 
     /**
      * {@inheritDoc}
+     *
+     * What is held for it comes with its next tool, so there is nothing to do.
      */
     #[Override]
-    public function deliver(AgentNotice $notice): void
+    public function deliver(AgentNotice $notice): Option
     {
-        $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
+        return new None();
     }
 }

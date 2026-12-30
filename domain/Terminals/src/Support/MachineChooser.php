@@ -70,7 +70,7 @@ final readonly class MachineChooser
         $found = $this->machines->findFirst($filters);
         $machine = $found->getOrThrow(MachineStartRefused::unknown());
 
-        $this->check->check($machine, $ownerId);
+        $this->check->assertMayStart($machine, $ownerId);
 
         return $machine;
     }

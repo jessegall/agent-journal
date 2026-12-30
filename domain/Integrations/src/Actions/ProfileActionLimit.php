@@ -29,12 +29,14 @@ final readonly class ProfileActionLimit implements ActionLimit
         $access = $this->profiles->accessOf($actorId);
         $reading = $access->grantsOfEach(ReadActionsGrant::KEY);
 
+        $limited = $offers;
+
         foreach ($access->grantsOfEach(ActionApprovalGrant::KEY) as $position => $asking) {
-            $kept = array_filter($offers, self::isNamed(?, [...$asking, ...$reading[$position]]));
-            $offers = array_values(array_map(self::asNamed(?, $asking), $kept));
+            $kept = array_filter($limited, self::isNamed(?, [...$asking, ...$reading[$position]]));
+            $limited = array_values(array_map(self::asNamed(?, $asking), $kept));
         }
 
-        return $offers;
+        return $limited;
     }
 
     /**

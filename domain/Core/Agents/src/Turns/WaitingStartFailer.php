@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Ids;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Models\AgentStart;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Agents\Support\WaitingMessageReader;
 
 /**
  * Has a start that no turn works on fail, and keeps the messages it was for.
@@ -19,9 +16,8 @@ final readonly class WaitingStartFailer
 {
     public function __construct(
         private InboxTurnRunner $runner,
-        private ActorResolver $actors,
-        private InboxesApi $inboxes,
         private CurrentActor $current,
+        private WaitingMessageReader $waiting,
     ) {}
 
     /**
@@ -29,9 +25,7 @@ final readonly class WaitingStartFailer
      */
     public function fail(AgentStart $start, StartFailureData $failure): void
     {
-        $agent = $this->actors->actorOf($start->actor_id);
-        $filters = MessageFilters::inInbox($start->inbox_id)->unreadBy($agent);
-        $waitingIds = $this->inboxes->findMessages($filters, new Ids());
+        $waitingIds = $this->waiting->unreadIdsIn($start->inbox_id, $start->actor_id);
 
         $this->current->actingAs($start->actor_id, function () use ($start, $waitingIds, $failure): void {
             if ($waitingIds === []) {

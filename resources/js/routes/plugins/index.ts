@@ -4,6 +4,7 @@ import projects from './projects'
 import checks from './checks'
 import dashboards from './dashboards'
 import findings from './findings'
+import copies from './copies'
 import add from './add'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -109,6 +110,7 @@ const plugins = {
     checks: Object.assign(checks, checks),
     dashboards: Object.assign(dashboards, dashboards),
     findings: Object.assign(findings, findings),
+    copies: Object.assign(copies, copies),
     index: Object.assign(index, index),
     add: Object.assign(add, add),
     show: Object.assign(show, show),

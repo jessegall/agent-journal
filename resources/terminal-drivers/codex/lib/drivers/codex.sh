@@ -1,5 +1,6 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
+. "$JOURNAL_BUNDLE/lib/session-folder.sh"
 . "$JOURNAL_BUNDLE/lib/newest-script.sh"
 . "$JOURNAL_BUNDLE/lib/sign-ins/codex.sh"
 
@@ -16,9 +17,23 @@ write_project_tool_skills() {
         {
             printf '%s\n' '---' "name: $name"
             sed -e '1d' -e '/^argument-hint:/d' -e '/^Arguments: \$ARGUMENTS$/d' "$command"
-        } > "$folder/SKILL.md" || return 1
+        } > "$folder/SKILL.md.$$" && mv -f -- "$folder/SKILL.md.$$" "$folder/SKILL.md" || return 1
         printf '%s\n' 'policy:' '  allow_implicit_invocation: false' > "$folder/agents/openai.yaml" || return 1
     done
+}
+
+# Codex names the folder of each skill in the session, by its real path. So the skills stand in the folder of the chat's
+# session, whose path stays while the session lives, and the chat's skill folder is a link to it.
+use_session_folder() {
+    local skills
+    skills=$(print_session_folder "$1") || return 1
+    skills=$skills/codex-skills
+    mkdir -p "$skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$skills" || return 1
+    write_project_tool_skills "$skills" || return 1
+    [ ! -L "$1/skills" ] || rm -f -- "$1/skills" || return 1
+    ln -s "$skills" "$1/skills"
 }
 
 # The reader of how full the driver's context is, which the hook relay runs.
@@ -36,9 +51,7 @@ OWN_SETTINGS='model model_reasoning_effort approval_policy sandbox_mode model_au
 
 prepare_driver() {
     local config=$1 origin=$2 transport authentication
-    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
-    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
-    write_project_tool_skills "$config/skills" || return 1
+    use_session_folder "$config" || return 1
     write_project_commands "$config/prompts" || return 1
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
     cp "$JOURNAL_BUNDLE/codex-journal-prompt.md" "$config/prompts/journal.md" || return 1

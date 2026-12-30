@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Dto\SystemSwitch;
 use Domain\Artifacts\Jobs\DockNewArtifact;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
@@ -38,10 +40,19 @@ final readonly class PublishArtifactHandler extends CommandHandler
      */
     public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Generator
     {
+        foreach ($command->system as $switch) {
+            $this->switchTo($artifact, $switch);
+        }
+
         $base = $artifact->filesAt($command->basedOn)->all();
-        $next = new NextVersionData($command->basedOn, $command->change);
+
+        $next = NextVersionData::from([
+            'basedOn' => $command->basedOn,
+            'change' => $command->change,
+        ]);
+
         $version = $this->versions->next($artifact, $actor, $next, new Some($base));
-        $carried = $this->files->carriedOf($command, $base);
+        $carried = $command->carriedFrom($base);
         $attached = $this->files->attach($command, $artifact, $actor, $version);
 
         ArtifactFile::carry($carried, $version, $attached);
@@ -65,5 +76,21 @@ final readonly class PublishArtifactHandler extends CommandHandler
         $this->versions->trim($artifact);
 
         return $artifact;
+    }
+
+    /**
+     * Draws the artifact with the design system from here on, or without one.
+     */
+    private function switchTo(Artifact $artifact, SystemSwitch $switch): void
+    {
+        foreach ($switch->system as $found) {
+            $tie = ArtifactTieData::from(['version' => $found->version]);
+
+            $artifact->tieTo($found->system, $tie);
+
+            return;
+        }
+
+        $artifact->untie();
     }
 }

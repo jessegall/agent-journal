@@ -30,6 +30,22 @@ final readonly class HookResponse
     ) {}
 
     /**
+     * Whether the call is refused, by denying it or by stopping the turn.
+     */
+    public function isRefusal(): bool
+    {
+        return $this->decision->isRefusal();
+    }
+
+    /**
+     * Whether the driver reads context lines with the answer.
+     */
+    public function isSpoken(): bool
+    {
+        return $this->context->isDefined();
+    }
+
+    /**
      * Why the call is refused; none for an answer that lets it through.
      *
      * @return Option<string>

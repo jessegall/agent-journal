@@ -47,6 +47,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  Carbon  $updatedAt
      * @param  int  $version
      * @param  bool  $requestsAnswer
+     * @param  bool  $isImportant
      * @param  Option<int>  $repliesByOthersCount
      * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
@@ -72,6 +73,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly Carbon $updatedAt,
         public readonly int $version,
         public readonly bool $requestsAnswer,
+        public readonly bool $isImportant,
         public readonly Option $repliesByOthersCount,
         #[RelatedResourceOf(AwaitedReader::class)]
         public readonly Option $awaitedReaders,
@@ -156,11 +158,10 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * {@inheritDoc}
      */
     #[Override]
-    public function isClosedByReactionOf(string $actorId): bool
+    public function hasReactionOf(string $actorId): bool
     {
         return $this->givenReactions()->contains(
-            static fn (MessageReactionContract $given): bool => $given->actorId === $actorId
-                && $given->reaction->closesTalk(),
+            static fn (MessageReactionContract $given): bool => $given->actorId === $actorId,
         );
     }
 

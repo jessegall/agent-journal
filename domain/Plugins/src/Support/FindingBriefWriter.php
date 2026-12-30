@@ -21,12 +21,12 @@ final readonly class FindingBriefWriter
     /**
      * The most files named for one rule; the agent reads the others with its tool.
      */
-    private const int FILES_NAMED = 100;
+    private const int NAMED_FILE_LIMIT = 100;
 
     /**
      * The most characters of a title.
      */
-    private const int TITLE_LENGTH = 200;
+    private const int TITLE_LIMIT = 200;
 
     public function __construct(private RuleBookReader $books) {}
 
@@ -37,7 +37,7 @@ final readonly class FindingBriefWriter
     {
         $file = ' · '.basename($path);
 
-        return Str::limit($title, self::TITLE_LENGTH - mb_strlen($file), '').$file;
+        return Str::limit($title, self::TITLE_LIMIT - mb_strlen($file), '').$file;
     }
 
     /**
@@ -79,8 +79,8 @@ final readonly class FindingBriefWriter
             'skill' => $skill->key,
         ]));
 
-        $named = $files->take(self::FILES_NAMED)->map(self::lineOf(...))->values();
-        $more = $files->count() - self::FILES_NAMED;
+        $named = $files->take(self::NAMED_FILE_LIMIT)->map(self::lineOf(...))->values();
+        $more = $files->count() - self::NAMED_FILE_LIMIT;
 
         $rest = Option::when($more > 0, static fn (): string => trans_choice('plugins.prompts.findings.more', $more, [
             'rule' => $code,

@@ -17,7 +17,6 @@ use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\OwnerChoiceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchMatch;
-use App\Engine\Search\Dto\SearchPart;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Exceptions\SearchRefused;
 use App\Engine\Search\Search;
@@ -91,13 +90,13 @@ final class SearchTool extends JournalTool
             return Response::error($refusal->getMessage());
         }
 
-        $elsewhere = $hits === [] ? $this->countAmongAll($query) : 0;
+        $elsewhere = $this->countedElsewhere($hits, $query);
 
         if ($elsewhere > 0) {
             return Response::text(trans_choice('core.mcp.tools.search.found_elsewhere', $elsewhere));
         }
 
-        $shown = $record->isDefined() ? PHP_INT_MAX : self::shownLimitOf($hits);
+        $shown = $this->shownLimit($hits, $record);
         $names = $this->writerNamesIn($hits);
 
         return Response::json(array_map(self::hitOf(?, $shown, $names), $hits));
@@ -235,33 +234,9 @@ final class SearchTool extends JournalTool
             $fields['messages'] = $hit->partCount;
         }
 
-        $fields['matches'] = array_map(self::matchOf(?, $names), self::shownMatchesOf($hit, $shown));
+        $fields['matches'] = array_map(self::matchOf(?, $names), $hit->shownMatches($shown));
 
         return $fields;
-    }
-
-    /**
-     * The places of the hit to show: all of them, or else so many with each message once.
-     *
-     * @param  SearchHit  $hit
-     * @param  int  $shown
-     * @return list<SearchMatch>
-     */
-    private static function shownMatchesOf(SearchHit $hit, int $shown): array
-    {
-        if ($shown >= count($hit->matches)) {
-            return $hit->matches;
-        }
-
-        $places = [];
-
-        foreach ($hit->matches as $index => $match) {
-            $key = $match->part->map(static fn (SearchPart $part): string => $part->id)->getOrElse((string) $index);
-
-            $places[$key] ??= $match;
-        }
-
-        return array_slice(array_values($places), 0, $shown);
     }
 
     /**
@@ -291,5 +266,37 @@ final class SearchTool extends JournalTool
         }
 
         return $fields;
+    }
+
+    /**
+     * How many hits are elsewhere, when there are none here.
+     *
+     * @param  array<array-key, mixed>  $hits
+     * @param  SearchQuery  $query
+     * @return int
+     */
+    private function countedElsewhere(array $hits, SearchQuery $query): int
+    {
+        if ($hits !== []) {
+            return 0;
+        }
+
+        return $this->countAmongAll($query);
+    }
+
+    /**
+     * How many hits are shown.
+     *
+     * @param  list<SearchHit>  $hits
+     * @param  Option<mixed>  $record
+     * @return int
+     */
+    private function shownLimit(array $hits, Option $record = new None()): int
+    {
+        if ($record->isDefined()) {
+            return PHP_INT_MAX;
+        }
+
+        return self::shownLimitOf($hits);
     }
 }

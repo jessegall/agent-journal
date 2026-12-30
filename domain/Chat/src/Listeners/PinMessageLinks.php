@@ -53,11 +53,9 @@ final readonly class PinMessageLinks
         $userIds = $this->members->idsOf($created->inboxId);
 
         // A writer among the users is no agent, which the kept list says without a read.
-        if ($userIds === [] || in_array($created->writerId, $userIds, true)) {
-            return;
-        }
+        $isNoAgents = $userIds === [] || in_array($created->writerId, $userIds, true);
 
-        if (! $this->agents->includesId($created->writerId)) {
+        if ($isNoAgents || ! $this->agents->includesId($created->writerId)) {
             return;
         }
 
@@ -87,13 +85,13 @@ final readonly class PinMessageLinks
      */
     private function isNew(CreateChatPinData $pin, string $inboxId, MessageContract $message): bool
     {
-        $before = MessageFilters::inInbox($inboxId)
+        $filters = MessageFilters::inInbox($inboxId)
             ->writtenWith($message->actorId, $pin->destination)
             ->before(ChronologicalPosition::at($message->createdAt, $message->id))
             ->first(1);
 
         return ChatPin::query()->opening($inboxId, $pin->destination)->doesntExist()
-            && ! $this->inboxes->messageExists($before);
+            && ! $this->inboxes->messageExists($filters);
     }
 
     /**

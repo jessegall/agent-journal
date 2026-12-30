@@ -130,15 +130,7 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
 
         $linked = array_fill_keys($this->source->linkedIdsIn($inboxId), true);
 
-        return $tasks->reject(static function (Task $task) use ($holders, $homes, $linked, $inboxId): bool {
-            if (! isset($holders[$task->id], $homes[$holders[$task->id]])) {
-                return false;
-            }
-
-            $home = $homes[$holders[$task->id]];
-
-            return $home->map(static fn (string $id): bool => $id !== $inboxId)->getOrElse(! isset($linked[$task->id]));
-        });
+        return $tasks->reject(self::isHeldElsewhere(?, $holders, $homes, $linked, $inboxId));
     }
 
     /**
@@ -207,5 +199,27 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         }
 
         return [0, -$task->lastChangeAt()->getTimestamp()];
+    }
+
+    /**
+     * Whether the holder of the task has its home in another chat that is not linked here.
+     *
+     * @param  Task  $task
+     * @param  array<string, string>  $holders
+     * @param  array<string, Option<string>>  $homes
+     * @param  array<string, bool>  $linked
+     * @param  string  $inboxId
+     * @return bool
+     */
+    private static function isHeldElsewhere(Task $task, array $holders, array $homes, array $linked, string $inboxId): bool
+    {
+        if (! isset($holders[$task->id], $homes[$holders[$task->id]])) {
+            return false;
+        }
+
+        $home = $homes[$holders[$task->id]];
+        $isUnlinked = ! isset($linked[$task->id]);
+
+        return $home->map(static fn (string $id): bool => $id !== $inboxId)->getOrElse($isUnlinked);
     }
 }

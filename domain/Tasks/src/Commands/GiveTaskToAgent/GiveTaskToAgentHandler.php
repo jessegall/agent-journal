@@ -28,13 +28,12 @@ final readonly class GiveTaskToAgentHandler extends CommandHandler
     /**
      * Gives the task to the child agent, which reads about the task in its brief.
      *
-     * @param  GiveTaskToAgentCommand  $command
      * @param  Task  $task
      * @param  Actor  $child
      * @param  Actor  $actor
      * @return Generator<int, TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices, mixed, Task>
      */
-    public function handle(GiveTaskToAgentCommand $command, Task $task, Actor $child, Actor $actor): Generator
+    public function handle(Task $task, Actor $child, Actor $actor): Generator
     {
         $this->access->assertMayGive($actor, $task);
         $this->receivers->assertMayGet($child, $actor);

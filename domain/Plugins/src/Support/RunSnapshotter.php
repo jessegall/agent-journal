@@ -83,6 +83,9 @@ final readonly class RunSnapshotter
 
         $settingsFile = PluginManifest::of($run->release->manifest)->settingsFile();
 
-        return $this->checkouts->snapshotOf($run->project_id, $run->checkout_id->get(), $this->ranges->rangeOf($run->project_id, $run->reach, $run->lastWholeHead()), $settingsFile);
+        $range = $this->ranges->rangeOf($run->project_id, $run->reach, $run->lastWholeHead());
+        $checkoutId = $run->checkout_id->get();
+
+        return $this->checkouts->snapshotOf($run->project_id, $checkoutId, $range, $settingsFile);
     }
 }

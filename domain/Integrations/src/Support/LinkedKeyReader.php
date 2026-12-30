@@ -9,8 +9,8 @@ use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use SensitiveParameter;
 use Illuminate\Container\Attributes\Scoped;
+use SensitiveParameter;
 
 /**
  * Puts the saved keys a sign-in points at in their place.
@@ -30,13 +30,7 @@ final readonly class LinkedKeyReader
      */
     public function filledIn(#[SensitiveParameter] SavedSignInData $signIn): SavedSignInData
     {
-        $values = [];
-
-        foreach ($signIn->linkedKeys as $key) {
-            $values[$key->credential] = $key->before.$this->valueOf($key);
-        }
-
-        return $signIn->filledWith($values);
+        return $signIn->filledWithLinked($this->valueOf(...));
     }
 
     /**

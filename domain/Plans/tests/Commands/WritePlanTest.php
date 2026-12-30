@@ -76,6 +76,7 @@ final class WritePlanTest extends EngineTestCase
         $agent = $this->agentActor();
 
         $this->actor();
+
         $this->app->make(CauseChain::class)->follow(ChainData::startedBy('run', 'automation:one'));
 
         $this->assertNotApproved($this->written($agent, PlanApproval::OfSignedInUser));

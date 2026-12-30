@@ -27,8 +27,18 @@ trait ChecksPageComponents
         }
 
         foreach (self::componentFilesIn($page['props']) as $file) {
-            $this->assertTrue(File::exists(base_path($file)), "The page names a component that does not exist: {$file}");
+            $isThere = File::exists(base_path($file)) || $this->isComponentElsewhere($file);
+
+            $this->assertTrue($isThere, "The page names a component that does not exist: {$file}");
         }
+    }
+
+    /**
+     * Whether the component stands somewhere else than in the journal, such as in the package of an extension.
+     */
+    protected function isComponentElsewhere(string $file): bool
+    {
+        return false;
     }
 
     /**

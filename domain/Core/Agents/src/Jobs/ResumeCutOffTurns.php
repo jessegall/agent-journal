@@ -39,7 +39,7 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
     public function handle(TurnLock $lock, Dispatcher $jobs, DriverRunStore $runs): void
     {
         // Looked at one by one, so it stops once enough free agents are found. Those past the limit come at a later look.
-        $runIds = $runs->findMany(DriverRunFilters::toGoOn()->limit(QueryLimit::MOST_RECORDS))
+        $runIds = $runs->findMany(DriverRunFilters::toGoOn()->limit(QueryLimit::RECORD_LIMIT))
             ->lazy()
             ->reject(static fn (DriverRunContract $run): bool => $lock->isTaken($run->actorId))
             ->take(self::MOST_AGENTS)

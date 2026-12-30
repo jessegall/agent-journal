@@ -230,6 +230,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly version: number,
 readonly requestsAnswer: boolean,
+readonly isImportant: boolean,
 readonly repliesByOthersCount: number | null,
 readonly awaitedReaders: AwaitedReaderResource[] | null,
 readonly reactions: MessageReactionResource[] | null,
@@ -249,6 +250,7 @@ export type TagRefusal = 'may_not_write' | 'no_such_message';
 export type TaggedPiece = {
 readonly text: string,
 readonly isEnded: boolean,
+readonly isImportant: boolean,
 };
 export type TaggedReplyBody = {
 readonly inboxId: string,
@@ -258,7 +260,7 @@ readonly body: string,
 export type TaggedReplyText = {
 readonly lead: string,
 readonly replies: TaggedReplyBody[],
-readonly after: string,
+readonly after: string | null,
 };
 export type TaggedTarget = {
 readonly inbox: undefined,

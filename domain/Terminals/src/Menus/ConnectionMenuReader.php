@@ -53,7 +53,10 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
         );
 
-        $driverItems = array_map($this->driverItemOf(?, $project->actorId), $this->providers->forActor($project->actorId));
+        $driverItems = array_map(
+            $this->driverItemOf(?, $project->actorId),
+            $this->providers->forActor($project->actorId),
+        );
 
         foreach ($project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);

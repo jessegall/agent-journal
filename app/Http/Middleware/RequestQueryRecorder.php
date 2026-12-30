@@ -27,7 +27,8 @@ final readonly class RequestQueryRecorder
         try {
             return $next($request);
         } finally {
-            $name = Option::fromValue($request->route()?->getName())->getOrElse($request->path());
+            $route = $request->route();
+            $name = Option::fromValue($route?->getName())->getOrElse($request->path());
 
             $details = [
                 'type' => 'request',

@@ -181,11 +181,13 @@ final readonly class PluginUpdateReader
             ->findMany(ProjectFilters::all()->only($projectIds))
             ->mapWithKeys(static fn (ProjectContract $project): array => [$project->id => $project->name]);
 
-        return $choices->map(static fn (ProjectPlugin $other): PluginUpdateProjectData => PluginUpdateProjectData::from([
-            'name' => $names->get($other->project_id),
-            'line' => $other->release->version,
-            'href' => self::otherAddress($other, $choice, $release),
-        ]))->values()->all();
+        return $choices->map(
+            static fn (ProjectPlugin $other): PluginUpdateProjectData => PluginUpdateProjectData::from([
+                'name' => $names->get($other->project_id),
+                'line' => $other->release->version,
+                'href' => self::otherAddress($other, $choice, $release),
+            ]),
+        )->values()->all();
     }
 
     /**

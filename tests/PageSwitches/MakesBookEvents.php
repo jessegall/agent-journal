@@ -37,6 +37,7 @@ trait MakesBookEvents
     /**
      * A book that gets another title, summary and type, and whose chapters are added, renamed, moved and deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function bookEvents(PageEvent $event): Generator
@@ -87,6 +88,7 @@ trait MakesBookEvents
     /**
      * A chapter with a page is made and deleted, which deletes its pages with it.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function bookPagesEvents(PageEvent $event): Generator
@@ -119,6 +121,7 @@ trait MakesBookEvents
     /**
      * The chapter of the page is deleted, and the page with it.
      *
+     * @param  string  $pageId
      * @return Generator<int, string>
      */
     private function chapterOfPageEvents(string $pageId): Generator
@@ -133,6 +136,7 @@ trait MakesBookEvents
     /**
      * A page of a book that is written, moved, read, restored and deleted.
      *
+     * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function bookPageEvents(PageEvent $event): Generator
@@ -163,6 +167,7 @@ trait MakesBookEvents
         yield 'a page is read';
 
         $chapterId = BookPage::query()->findOrFail($pageId)->chapter_id;
+
         $second = $this->dispatch(new CreateBookPageCommand(
             $bookId,
             $chapterId,

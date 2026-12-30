@@ -29,7 +29,7 @@ final readonly class BrowserChats
      * The most chats a browser begins with or shows by itself: those never opened, then those opened last. One it keeps
      * open stays beside them.
      */
-    public const int MOST_SHOWN = 100;
+    public const int SHOWN_LIMIT = 100;
 
     public function __construct(private Session $session, private InboxesApi $inboxes) {}
 
@@ -87,11 +87,11 @@ final readonly class BrowserChats
     private function chatsOf(Actor $actor): BrowserChatsData
     {
         return BrowserChatsData::fromSession($this->session, $actor->actorId())->getOrCall(
-            fn (): BrowserChatsData => new BrowserChatsData(
-                $actor->actorId(),
-                CarbonImmutable::now(),
-                $this->inboxes->findMany(self::firstShownTo($actor))->pluck('id')->values()->all(),
-            ),
+            fn (): BrowserChatsData => BrowserChatsData::from([
+                'actorId' => $actor->actorId(),
+                'since' => CarbonImmutable::now(),
+                'openIds' => $this->inboxes->findMany(self::firstShownTo($actor))->pluck('id')->values()->all(),
+            ]),
         );
     }
 
@@ -100,7 +100,7 @@ final readonly class BrowserChats
      */
     private static function firstShownTo(Actor $actor): InboxFilters
     {
-        return InboxFilters::shownTo($actor)->limit(self::MOST_SHOWN);
+        return InboxFilters::shownTo($actor)->limit(self::SHOWN_LIMIT);
     }
 
     /**

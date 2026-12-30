@@ -164,4 +164,15 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
     {
         return ! $this->isNative && $this->driver::settingsNote()->isEmpty();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function commitsBehind(): Option
+    {
+        return $this->copyLag
+            ->filter(static fn (CopyLagData $lag): bool => $lag->isBehind())
+            ->map(static fn (CopyLagData $lag): int => $lag->commits);
+    }
 }

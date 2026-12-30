@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Attributes;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Attribute;
@@ -16,9 +17,10 @@ use Attribute;
 final readonly class SafeWithOutsiders
 {
     /**
-     * @param  bool  $onlyOnThatChat  whether the call has to name that chat, as for one that reads messages or answers
+     * @param  Option<string>  $chatField  the field in which the call has to name that chat, as for one that reads
+     *                                     messages or answers; none for a tool that is safe whatever it is given
      */
-    public function __construct(public bool $onlyOnThatChat = false) {}
+    public function __construct(public Option $chatField = new None()) {}
 
     /**
      * The mark on the tool class; none for one without it.

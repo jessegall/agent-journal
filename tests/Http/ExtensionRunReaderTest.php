@@ -29,8 +29,11 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $version = $this->keptVersion('box-labels');
 
         $this->reportFolder();
+
         $this->dispatch(new InstallExtensionCommand($version->id));
+
         File::delete(config('journal.updates.folder').'/requests/extension-request');
+
         $this->writeRun($version, 'running', 'backup');
 
         $this->open($version, fn (AssertableInertia $page) => $page
@@ -51,7 +54,9 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->writeRun($version, 'running', 'backup', "times=fetch:100,build:104,backup:204\n");
 
         $this->open($version, fn (AssertableInertia $page) => $page
-            ->where('extensionInstall.run.steps.0.took', __('core.pages.settings.extensions.run.seconds', ['seconds' => 4]))
+            ->where('extensionInstall.run.steps.0.took', __('core.pages.settings.extensions.run.seconds', [
+                'seconds' => 4,
+            ]))
             ->where('extensionInstall.run.steps.1.took', __('core.pages.settings.extensions.run.minutes', [
                 'minutes' => 1,
                 'seconds' => 40,
@@ -87,7 +92,9 @@ final class ExtensionRunReaderTest extends EngineTestCase
             ->where('extensionInstall.run.line', __("core.pages.settings.extensions.run.{$key}"))
             ->where('extensionInstall.run.isFailed', true)
             ->has('extensionInstall.run.retry')
-            ->where('extensionInstall.run.footText', __('core.pages.settings.extensions.run.send', ['maker' => 'github.com/acme']))
+            ->where('extensionInstall.run.footText', __('core.pages.settings.extensions.run.send', [
+                'maker' => 'github.com/acme',
+            ]))
             ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'A page failed.'))
             ->etc());
     }
@@ -196,6 +203,8 @@ final class ExtensionRunReaderTest extends EngineTestCase
     }
 
     /**
+     * @param  ExtensionVersionResource  $version
+     * @param  callable  $assert
      * @return void
      */
     private function open(ExtensionVersionResource $version, callable $assert): void

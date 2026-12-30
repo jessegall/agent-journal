@@ -27,6 +27,7 @@ final readonly class CheckoutSnapshot
      * @param  array<string, string>  $denied  the reason each file was left out, by its path
      * @param  Option<string>  $config  the project's own settings for the checker, as they stand in its file
      * @param  RunReach  $reach  whether the check reads only the changes or every file
+     * @param  list<string>  $dirty  each path the checkout had not committed when the whole project was copied
      */
     private function __construct(
         public string $folder,
@@ -38,6 +39,7 @@ final readonly class CheckoutSnapshot
         public array $denied,
         public Option $config = new None(),
         public RunReach $reach = RunReach::Project,
+        public array $dirty = [],
     ) {}
 
     /**
@@ -47,6 +49,7 @@ final readonly class CheckoutSnapshot
     {
         $result = SnapshotResult::Unavailable;
         $head = 'none';
+        $dirty = [];
         $changes = [];
         $lines = [];
         $files = [];
@@ -64,6 +67,7 @@ final readonly class CheckoutSnapshot
                 'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
                 'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
                 'denied' => $denied[$fields[2] ?? ''] = $fields[1] ?? '',
+                'dirty' => $dirty[] = $fields[1] ?? '',
                 'config' => $config = new Some((string) base64_decode($fields[1] ?? '')),
                 'result' => $result = SnapshotResult::tryFrom($fields[1] ?? '') ?? SnapshotResult::Unavailable,
                 default => null,
@@ -82,6 +86,7 @@ final readonly class CheckoutSnapshot
             $denied,
             $config,
             $reach,
+            $dirty,
         );
     }
 
@@ -100,6 +105,7 @@ final readonly class CheckoutSnapshot
             $this->denied,
             new Some($config),
             $this->reach,
+            $this->dirty,
         );
     }
 

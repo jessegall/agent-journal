@@ -26,7 +26,7 @@ final readonly class RefuseIntegrationChangeHandler extends CommandHandler
      */
     public function handle(RefuseIntegrationChangeCommand $command, IntegrationChange $change, Actor $actor): Generator
     {
-        $change->refuse($actor);
+        $change->refuse($actor, $command->data->reason);
 
         yield new CreateIntegrationCallCommand($change->account_id, $change->callThatWas(CallOutcome::Denied));
         yield new WriteChangeOutcome($command->changeId);

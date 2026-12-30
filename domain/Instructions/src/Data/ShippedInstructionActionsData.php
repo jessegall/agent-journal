@@ -10,10 +10,12 @@ use Domain\Instructions\Commands\KeepShippedInstructionText\KeepShippedInstructi
 use Domain\Instructions\Commands\ResetShippedInstruction\ResetShippedInstructionCommand;
 use Domain\Instructions\Commands\TakeBackShippedInstructionReset\TakeBackShippedInstructionResetCommand;
 use Domain\Instructions\Models\ShippedInstruction;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What a user does with a shipped piece of instructions.
  */
+#[TypeScript]
 final class ShippedInstructionActionsData extends RecordActionsData
 {
     /**

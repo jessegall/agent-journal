@@ -66,6 +66,6 @@ final readonly class OpenTaskOnCheck implements OpensOnPass
 
         $this->commands->dispatch($meet);
 
-        return OutcomeData::completed(RecordReference::to(Task::class, $execution->action->input['task']));
+        return OutcomeData::completed(RecordReference::to(Task::class, $execution->action->inputOf('task')));
     }
 }

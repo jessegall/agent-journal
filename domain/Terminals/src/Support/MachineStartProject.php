@@ -112,8 +112,11 @@ final readonly class MachineStartProject
      * @param  Option<string>  $requestedProject
      * @return bool
      */
-    public function usesAnotherProject(RunOrigin $origin, ProjectContract $project, Option $requestedProject = new None()): bool
-    {
+    public function usesAnotherProject(
+        RunOrigin $origin,
+        ProjectContract $project,
+        Option $requestedProject = new None(),
+    ): bool {
         if ($requestedProject->isEmpty()) {
             return false;
         }

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Closure;
 use Laravel\Mcp\Client\OAuth\TokenSet;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -55,6 +56,23 @@ final class SavedSignInData extends JournalData
     public static function canSend(#[SensitiveParameter] string $value): bool
     {
         return preg_match(self::VALUE, $value) === 1;
+    }
+
+    /**
+     * The sign-in with every linked key filled in, its value read by the given reading.
+     *
+     * @param  Closure(LinkedKeyData): string  $valueOf
+     * @return self
+     */
+    public function filledWithLinked(Closure $valueOf): self
+    {
+        $values = [];
+
+        foreach ($this->linkedKeys as $key) {
+            $values[$key->credential] = $key->before.$valueOf($key);
+        }
+
+        return $this->filledWith($values);
     }
 
     /**

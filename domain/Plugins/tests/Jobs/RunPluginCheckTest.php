@@ -6,6 +6,9 @@ namespace Domain\Plugins\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Options\Some;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Jobs\RunPluginCheck;
@@ -44,15 +47,28 @@ final class RunPluginCheckTest extends EngineTestCase
             'checker' => '1.0.0',
             'revision' => 'abc',
             'complete' => true,
-            'rules' => ['checked' => ['long-word'], 'skipped' => []],
-            'files' => ['checked' => ['a.php'], 'unchecked' => []],
-            'findings' => [['rule' => 'long-word', 'path' => 'a.php', 'line' => 3, 'text' => 'Too long']],
+            'rules' => [
+                'checked' => ['long-word'],
+                'skipped' => [],
+            ],
+            'files' => [
+                'checked' => ['a.php'],
+                'unchecked' => [],
+            ],
+            'findings' => [[
+                'rule' => 'long-word',
+                'path' => 'a.php',
+                'line' => 3,
+                'text' => 'Too long',
+            ]],
         ];
 
         $docker = new SeenDocker();
+
         $docker->containerOutputs = [self::CAPTURED, (string) json_encode($report)];
 
         $this->app->instance(DockerService::class, $docker);
+
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
@@ -61,5 +77,40 @@ final class RunPluginCheckTest extends EngineTestCase
         $this->assertSame([$image], $docker->fetchedImages);
         $this->assertSame(CheckRunState::Findings, $ended->state);
         $this->assertSame('long-word', $ended->findings()->sole()->rule);
+    }
+
+    public function test_a_check_that_says_how_far_it_is_while_it_runs_goes_on(): void
+    {
+        $this->prepareProject(self::CAPTURED);
+        $this->useImportFolders();
+        $this->beforeApplicationDestroyed($this->forgetImportedReleases(...));
+
+        $release = $this->stagedImport('1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'checker' => [
+                'image' => 'ghcr.io/someone/checker@sha256:'.str_repeat('a1', 32),
+                'command' => ['check', '{project}'],
+            ],
+        ]);
+
+        $pluginId = $this->switchOn($release);
+        $wentOn = [];
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+
+        $containers->method('run')->willReturnCallback(
+            static function (ShortLivedContainer $container) use (&$wentOn): ContainerResult {
+                foreach ($container->goesOn as $goesOn) {
+                    $wentOn[] = $goesOn("Scanned 50%\n");
+                }
+
+                return new ContainerResult(new Some(0), self::CAPTURED);
+            },
+        );
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+
+        $this->assertSame([true], $wentOn);
     }
 }

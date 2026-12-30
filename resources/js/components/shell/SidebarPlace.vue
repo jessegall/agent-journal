@@ -31,14 +31,9 @@ const rows = computed(() => navigationRows.value[props.place.key] ?? []);
 
 <template>
     <template v-if="place.holdsRows">
-        <SidebarRecordRow
-            v-for="row in rows"
-            :key="row.url"
-            :row="row"
-            :place="place.key"
-            :is-mini="isMini"
-            :depth="depth"
-        />
+        <template v-for="row in rows" :key="row.url">
+            <SidebarRecordRow :row="row" :place="place.key" :is-mini="isMini" :depth="depth" />
+        </template>
     </template>
     <template v-else-if="item">
         <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="depth" />

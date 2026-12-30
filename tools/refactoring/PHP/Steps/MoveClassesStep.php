@@ -37,8 +37,9 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
      * @param  string  $root
+     * @param  array<string, string>  $namespaces
      */
-    public function __construct(private array $moves, private string $root) {}
+    public function __construct(private array $moves, private string $root, private array $namespaces = []) {}
 
     /**
      * {@inheritDoc}
@@ -66,13 +67,15 @@ final readonly class MoveClassesStep implements RefactorStep
             $this->moveDeclaration($tree, $old, $new);
         }
 
-        new MoveTypeImportsStep($moves)($tree);
+        new MoveTypeImportsStep($moves, $this->namespaces)($tree);
     }
 
     /**
      * Rewrites what else an extension holds that names a class: its generated PHP and its texts, such as a README.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, string>  $moves
+     * @param  ClassRenamer  $renames
      */
     private function rewritePackage(CodebaseTree $tree, array $moves, ClassRenamer $renames): void
     {
@@ -91,6 +94,7 @@ final readonly class MoveClassesStep implements RefactorStep
      * Gives each moved declaration its new short name before any name is rewritten, so each file knows which short names
      * its own classes take.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, string>  $moves
      */
     private function renameDeclarations(CodebaseTree $tree, array $moves): void
@@ -107,6 +111,7 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * Each moved class's file, relative to the root, to its new place.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, string>  $moves
      * @return array<string, string>
      */
@@ -122,6 +127,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @param  TreeFile  $file
      * @param  array<string, string>  $moves
      * @param  ClassRenamer  $renames
@@ -182,6 +188,7 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * Points each import of a moved class at its new name, and answers the short names a moved import now gives.
      *
+     * @param  CodebaseTree  $tree
      * @param  TreeFile  $file
      * @param  array<string, string>  $moves
      * @return array<string, string> old short name, lowercase, to new short name
@@ -237,6 +244,8 @@ final readonly class MoveClassesStep implements RefactorStep
      * The namespace an imported namespace becomes: every class declared under it moves, and all to the same one; none
      * for a name that is no such namespace.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $namespace
      * @param  array<string, string>  $moves
      * @return Option<string>
      */
@@ -322,6 +331,14 @@ final readonly class MoveClassesStep implements RefactorStep
 
         $newNamespace = Option::fromValue(ClassNameText::namespaceOf($new));
         $isNeighbour = $newNamespace->isSameAs($namespace);
+
+        foreach ($namespace as $current) {
+            if ($name->isQualified() && $imported === null && str_starts_with($new, "{$current}\\")) {
+                self::rewriteName($name, substr($new, strlen($current) + 1));
+
+                return;
+            }
+        }
 
         if (! $isNeighbour && NamespacePrefix::isShortNameTaken($file, $new)) {
             foreach (self::writtenThroughNamespace($file, $new) as $written) {
@@ -622,6 +639,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @param  string  $path
      * @return string
      */

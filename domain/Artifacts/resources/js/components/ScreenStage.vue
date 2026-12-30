@@ -44,21 +44,22 @@ defineExpose({ enter });
         data-screen-stage
     >
         <slot :is-full="isFull" />
-        <div
-            v-if="isFull"
-            class="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 rounded-full border border-border-1 bg-bg px-1.5 py-1 text-body opacity-40 transition-opacity focus-within:opacity-100 hover:opacity-100"
-            data-full-screen-bar
-        >
-            <slot name="pager" />
-            <IconButton
-                icon="restore"
-                size="sm"
-                :tooltip="false"
-                :label="translate('artifacts.frontend.exit_full_screen')"
-                :title="translate('artifacts.frontend.exit_full_screen')"
-                data-full-screen-exit
-                @click="leave"
-            />
-        </div>
+        <template v-if="isFull">
+            <div
+                class="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 rounded-full border border-border-1 bg-bg px-1.5 py-1 text-body opacity-40 transition-opacity focus-within:opacity-100 hover:opacity-100"
+                data-full-screen-bar
+            >
+                <slot name="pager" />
+                <IconButton
+                    icon="restore"
+                    size="sm"
+                    :tooltip="false"
+                    :label="translate('artifacts.frontend.exit_full_screen')"
+                    :title="translate('artifacts.frontend.exit_full_screen')"
+                    data-full-screen-exit
+                    @click="leave"
+                />
+            </div>
+        </template>
     </div>
 </template>

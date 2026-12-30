@@ -45,9 +45,21 @@ final readonly class ShownRecordReader
     }
 
     /**
+     * The reference of the text, for one who may decide who else sees the record; not found for anyone else.
+     */
+    public function sharableReferenceTo(string $text): RecordReference
+    {
+        $record = $this->referenceTo($text);
+
+        $this->assertSharable($text);
+
+        return $record;
+    }
+
+    /**
      * Finds nothing for a record only its viewers may see whose sharing the one who acts may not decide.
      */
-    public function assertSharable(string $text): void
+    private function assertSharable(string $text): void
     {
         $record = $this->recordOf($text);
 
@@ -57,8 +69,8 @@ final readonly class ShownRecordReader
 
         try {
             $record->assertSharableBy($this->current->actor());
-        } catch (DomainRefusal) {
-            throw new NotFoundHttpException();
+        } catch (DomainRefusal $refusal) {
+            throw new NotFoundHttpException(previous: $refusal);
         }
     }
 

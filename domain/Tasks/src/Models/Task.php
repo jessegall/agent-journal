@@ -68,6 +68,7 @@ use Domain\Tasks\Events\TasksStartChosen;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Events\TaskWaitsChanged;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Exceptions\TaskWithoutChangeTime;
 use Domain\Tasks\Http\Dialogs\BlockTaskDialog;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
@@ -93,7 +94,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support;
 use Illuminate\Support\Carbon;
 use Override;
-use ValueError;
 
 /**
  * One unit of work: the root of the Tasks domain.
@@ -248,6 +248,13 @@ final class Task extends RootModel implements
     ];
 
     /**
+     * Who starts the task is the journal's own to know.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['start', 'is_woken', 'returns', 'left_to_anyone'];
+
+    /**
      * The project read for the task, including a known absence.
      *
      * @var Option<ProjectName>
@@ -272,13 +279,6 @@ final class Task extends RootModel implements
      * Whether the task needs a user, once read.
      */
     private bool $userNeed;
-
-    /**
-     * Who starts the task is the journal's own to know.
-     *
-     * @var list<string>
-     */
-    protected $hidden = ['start', 'is_woken', 'returns', 'left_to_anyone'];
 
     /**
      * {@inheritDoc}
@@ -432,11 +432,11 @@ final class Task extends RootModel implements
         $this->returns += 1;
 
         $isLast = $this->returns >= self::MOST_RETURNS;
-        $receiver = $isLast ? new None() : $giver->orElse($keeper);
+        $receiver = $this->receiverOfReturn($isLast, $giver, $keeper);
 
         $this->handTo($receiver);
 
-        if ($isLast || ($receiver->isEmpty() && ! $this->left_to_anyone)) {
+        if ($isLast || $this->isStranded($receiver)) {
             $this->loseHolder();
         }
     }
@@ -476,7 +476,14 @@ final class Task extends RootModel implements
      */
     public function noteWaitsChanged(): void
     {
-        $this->raise(new TaskWaitsChanged($this->id, $this->status, $this->projectIds(), $this->holder_actor_id));
+        $change = new TaskWaitsChanged(
+            $this->id,
+            $this->status,
+            $this->projectIds(),
+            holderId: $this->holder_actor_id,
+        );
+
+        $this->raise($change);
     }
 
     /**
@@ -549,6 +556,7 @@ final class Task extends RootModel implements
      * giving it to somebody or starting it ends the choice.
      *
      * @param  Collection<int, self>  $tasks
+     * @param  TaskStart  $start
      */
     public static function chooseStartOf(Collection $tasks, TaskStart $start): void
     {
@@ -903,6 +911,25 @@ final class Task extends RootModel implements
         return $this->status->isEnded();
     }
 
+    /**
+     * Whether a returned task has nobody to go to and is not left open to anyone.
+     *
+     * @param  Option<Actor>  $receiver
+     * @return bool
+     */
+    private function isStranded(Option $receiver = new None()): bool
+    {
+        return $receiver->isEmpty() && ! $this->left_to_anyone;
+    }
+
+    /**
+     * Whether it was ended and its status is not an ended one.
+     */
+    private function isReopened(): bool
+    {
+        return $this->ended_at->isDefined() && ! $this->status->isEnded();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -1085,7 +1112,7 @@ final class Task extends RootModel implements
         $changes = array_filter([$this->updated_at, $this->lastLog?->created_at]);
 
         if ($changes === []) {
-            throw new ValueError('A task needs a timestamp for its last change.');
+            throw TaskWithoutChangeTime::onSave();
         }
 
         return max($changes);
@@ -1268,6 +1295,8 @@ final class Task extends RootModel implements
      */
     private function saveChange(array $leftIds = []): void
     {
+        $isReopened = $this->isReopened();
+
         if ($this->isDirty('status')) {
             $this->is_woken = false;
 
@@ -1288,7 +1317,7 @@ final class Task extends RootModel implements
 
         $projectIds = array_values(array_unique([...$this->projectIds(), ...$leftIds]));
 
-        $this->raise(new TaskUpdated($this->id, $this->status, $projectIds, $this->holder_actor_id));
+        $this->raise(new TaskUpdated($this->id, $this->status, $projectIds, $isReopened, $this->holder_actor_id));
     }
 
     /**
@@ -1736,10 +1765,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function noHarderThan(Builder $query, int $complexity): void
     {
-        $query->where(static fn (Builder $easy): Builder => $easy
-            ->where('complexity', '<=', $complexity)
-            ->when($complexity >= TaskComplexity::Normal->value, static fn (Builder $unrated): Builder => $unrated
-                ->orWhereNull('complexity')));
+        $query->where(self::rankedUpTo(?, $complexity));
     }
 
     /**
@@ -1868,5 +1894,37 @@ final class Task extends RootModel implements
             ->orderByRaw('case when status = ? then -priority end', [TaskStatus::Open->value])
             ->orderByRaw('case when status = ? then number end', [TaskStatus::Open->value])
             ->orderByDesc('last_change_at');
+    }
+
+    /**
+     * Who gets the returned task.
+     *
+     * @param  bool  $isLast
+     * @param  Option<Actor>  $giver
+     * @param  Option<Actor>  $keeper
+     * @return Option<Actor>
+     */
+    private function receiverOfReturn(bool $isLast, Option $giver = new None(), Option $keeper = new None()): Option
+    {
+        if ($isLast) {
+            return new None();
+        }
+
+        return $giver->orElse($keeper);
+    }
+
+    /**
+     * Narrows the tasks to those no harder than the complexity, unrated ones too from normal on.
+     *
+     * @param  Builder<self>  $easy
+     * @param  int  $complexity
+     */
+    private static function rankedUpTo(Builder $easy, int $complexity): void
+    {
+        $easy->where('complexity', '<=', $complexity);
+
+        if ($complexity >= TaskComplexity::Normal->value) {
+            $easy->orWhereNull('complexity');
+        }
     }
 }

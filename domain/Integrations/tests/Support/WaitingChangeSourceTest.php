@@ -24,6 +24,7 @@ final class WaitingChangeSourceTest extends EngineTestCase
         $this->assertSame($change->title, $waiting->title);
         $this->assertSame(route('integrations.changes.show', $change->id), $waiting->address);
         $this->assertSame([], $this->waitingFor($this->newActor(), IntegrationChange::class));
+        $this->assertOnlyItsAskerFinds($this->owner, IntegrationChange::class);
 
         $this->travelTo($change->expires_at->addMinute());
 

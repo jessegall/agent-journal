@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -19,6 +20,7 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Enums\TaskNews;
@@ -28,7 +30,6 @@ use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
 use Domain\Tasks\Events\TaskNewsReported;
 use Domain\Tasks\Events\TaskUpdated;
-use Domain\Tasks\Jobs\HandTaskNotice;
 use Domain\Tasks\Models\Task;
 use Generator;
 
@@ -208,13 +209,13 @@ final class TasksRootState extends ActorState
      * Tells the agent that an agent it started left a task blocked with nothing to open it.
      *
      * @param  TaskBlockedUnopened  $event
-     * @return Generator<mixed, HandTaskNotice>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('parentActorId')]
     public function onTaskBlockedUnopened(TaskBlockedUnopened $event): Generator
     {
         if ($event->parentActorId === $this->actorId) {
-            yield new HandTaskNotice($this->actorId, $event->taskId, __('tasks.prompts.blocked_unopened', [
+            yield WakeLine::about(RecordReference::to(Task::class, $event->taskId), __('tasks.prompts.blocked_unopened', [
                 'name' => $this->names->nameOf($event->blockerActorId),
                 'number' => $event->number,
             ]));
@@ -240,7 +241,11 @@ final class TasksRootState extends ActorState
 
         $others = array_values(array_diff($known, [$event->taskId]));
 
-        return $isStarted ? [$event->taskId, ...$others] : $others;
+        if ($isStarted) {
+            return [$event->taskId, ...$others];
+        }
+
+        return $others;
     }
 
     /**

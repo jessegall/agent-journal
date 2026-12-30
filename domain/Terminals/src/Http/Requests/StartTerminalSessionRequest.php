@@ -8,15 +8,15 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
+use Domain\Machines\MachineFilters;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
-use Domain\Machines\Contracts\MachineContract;
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\MachineFilters;
 use Domain\Terminals\Support\TerminalSecret;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
@@ -135,6 +135,6 @@ final class StartTerminalSessionRequest extends TerminalRequest
 
         $filters = MachineFilters::forUser($this->ownerId())->connected()->withKeyDigest($digest);
 
-        return app(MachinesApi::class)->findFirst($filters);
+        return $this->container->make(MachinesApi::class)->findFirst($filters);
     }
 }

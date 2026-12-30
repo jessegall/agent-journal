@@ -16,8 +16,11 @@ final readonly class KeepShippedInstructionTextHandler extends CommandHandler
     /**
      * Keeps the user's text of a shipped piece of instructions over the new version.
      */
-    public function handle(ShippedInstruction $shippedInstruction, Actor $actor, ShippedPartsData $data): ShippedInstruction
-    {
+    public function handle(
+        ShippedInstruction $shippedInstruction,
+        Actor $actor,
+        ShippedPartsData $data,
+    ): ShippedInstruction {
         $shippedInstruction->keepOwnText($actor, $data);
 
         return $shippedInstruction;

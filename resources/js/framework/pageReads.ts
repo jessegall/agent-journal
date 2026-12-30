@@ -146,7 +146,9 @@ export class PageReadsMiddleware implements RouterMiddleware {
 
                     const isStillShown = address === shownAddress();
 
-                    if (visit.completed && isStillShown && names.length > 0) {
+                    const isAnswered = visit.completed && isStillShown;
+
+                    if (isAnswered && names.length > 0) {
                         reloadAutomatically({ only: names });
                     }
                 },

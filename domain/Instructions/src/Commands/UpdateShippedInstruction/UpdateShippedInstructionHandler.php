@@ -19,8 +19,11 @@ final readonly class UpdateShippedInstructionHandler extends CommandHandler
     /**
      * Writes the user's text over a shipped piece of instructions.
      */
-    public function handle(ShippedInstruction $shippedInstruction, Actor $actor, UpdateShippedInstructionData $data): ShippedInstruction
-    {
+    public function handle(
+        ShippedInstruction $shippedInstruction,
+        Actor $actor,
+        UpdateShippedInstructionData $data,
+    ): ShippedInstruction {
         $body = $this->words->stored($data->body);
 
         $shippedInstruction->write($actor, UpdateShippedInstructionData::new($body));

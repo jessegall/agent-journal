@@ -15,13 +15,16 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
+use Domain\Plugins\Dto\ScanStep;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Enums\ScanStage;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
@@ -77,6 +80,9 @@ use Override;
  * @property RunReach $reach
  * @property ClearableOption<WaitReason> $waits_for
  * @property int $claims
+ * @property ClearableOption<ScanStage> $stage
+ * @property int $stage_percentage
+ * @property array<array-key, mixed>|null $snapshot_dirty
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -160,6 +166,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
         'checkout_scope' => CheckoutScope::Own,
         'files_checked' => 0,
         'files_total' => 0,
+        'stage' => Option::NONE,
+        'stage_percentage' => 0,
         'findings_count' => 0,
         'claims' => 0,
     ];
@@ -169,7 +177,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      *
      * @var list<string>
      */
-    protected $hidden = ['scope', 'gone', 'reach', 'claims'];
+    protected $hidden = ['scope', 'gone', 'reach', 'claims', 'stage', 'stage_percentage'];
 
     /**
      * @return array<string, string>
@@ -188,11 +196,14 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'started_at' => 'immutable_datetime',
             'files_checked' => 'integer',
             'files_total' => 'integer',
+            'stage' => ClearableOption::asCast(ScanStage::class),
+            'stage_percentage' => 'integer',
             'ended_at' => 'immutable_datetime',
             'findings_count' => 'integer',
             'coverage' => CheckCoverageData::class.':default',
             'waits_for' => ClearableOption::asCast(WaitReason::class),
             'gone' => 'array',
+            'snapshot_dirty' => 'array',
             'trigger' => CheckTrigger::class,
             'reach' => RunReach::class,
             'checkout_scope' => CheckoutScope::class,
@@ -311,6 +322,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
                 'started_at' => $now,
                 'files_checked' => 0,
                 'files_total' => 0,
+                'stage' => null,
+                'stage_percentage' => 0,
             ]);
 
         return Option::fromValue($claim)->filter(static fn (): bool => $claimed === 1);
@@ -319,14 +332,35 @@ final class PluginCheckRun extends ChildModel implements Prunable
     /**
      * Keeps how many of its files the run held by the claim checked so far, and holds it for the seconds given from now
      * on; whether the claim still held it.
+     *
+     * @param  string  $claim
+     * @param  int  $checked
+     * @param  int  $total
+     * @param  int  $seconds
+     * @param  Option<ScanStep>  $step  none for a checker that names no stage
+     * @return bool
      */
-    public function advance(string $claim, int $checked, int $total, int $seconds): bool
+    public function advance(string $claim, int $checked, int $total, int $seconds, Option $step = new None()): bool
     {
         return $this->updateHeld($claim, [
             'files_checked' => $checked,
             'files_total' => $total,
+            'stage' => $step->map(static fn (ScanStep $step): ScanStage => $step->stage)->getOrElse(null),
+            'stage_percentage' => $step->map(static fn (ScanStep $step): int => $step->percentage)->getOrElse(0),
             'claimed_until' => CarbonImmutable::now()->addSeconds($seconds),
         ]);
+    }
+
+    /**
+     * The stage the run is on, as a page says it; none for one that does not run or names none.
+     *
+     * @return Option<string>
+     */
+    public function stageLabel(): Option
+    {
+        return $this->stage
+            ->filter(fn (): bool => $this->state->is(CheckRunState::Running))
+            ->map(fn (ScanStage $stage): string => $stage->label($this->stage_percentage));
     }
 
     /**
@@ -336,7 +370,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function addFindings(array $findings): void
     {
-        $values = array_map($this->findingValuesOf(...), array_keys($findings), $findings, self::identitiesOf($findings));
+        $identities = self::identitiesOf($findings);
+        $values = array_map($this->findingValuesOf(...), array_keys($findings), $findings, $identities);
 
         foreach (array_chunk($values, self::FINDINGS_PER_WRITE) as $chunk) {
             $this->findings()->insert($chunk);
@@ -434,6 +469,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'snapshot_folder' => $snapshot->folder,
             'snapshot_digest' => $snapshot->digest(),
             'head' => $snapshot->head,
+            'snapshot_dirty' => json_encode($snapshot->dirty, JSON_INVALID_UTF8_SUBSTITUTE),
             'coverage' => $report->coverage->toJson(),
             'scope' => $report->scope->getOrElse(null),
         ];
@@ -497,6 +533,24 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The first reason its run gives for not having read everything, as it was written; none without one.
+     *
+     * @return Option<string>
+     */
+    public function firstReason(): Option
+    {
+        $coverage = $this->coverage;
+        $ofFiles = Option::fromValue($coverage->missedFiles()->keys()->first())->map(strval(...));
+        $ofRules = $coverage->missedRules()->flatMap(self::reasonsOf(...));
+
+        return $this->waits_for->map(static fn (WaitReason $wait): string => $wait->value)
+            ->orElse(Option::fromValue($this->reason))
+            ->orElse($coverage->reason)
+            ->orElse($ofFiles)
+            ->orElse(Option::fromValue($ofRules->first()));
+    }
 
     /**
      * The checked paths on one page, with the total number of matching paths.
@@ -833,7 +887,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     #[Scope]
     protected function newestOfProject(Builder $query, string $projectId): void
     {
-        $query->forChecks()->where('project_id', $projectId)->latest('id');
+        $query->forProject($projectId)->forChecks()->latest('id');
     }
 
     /**
@@ -974,5 +1028,16 @@ final class PluginCheckRun extends ChildModel implements Prunable
     protected function beforeGrant(Builder $query, int $revision): void
     {
         $query->where('grant_revision', '<', $revision);
+    }
+
+    /**
+     * The reason the rule was skipped, when it gives one.
+     *
+     * @param  SkippedRuleData  $skipped
+     * @return list<string>
+     */
+    private static function reasonsOf(SkippedRuleData $skipped): array
+    {
+        return [...$skipped->reason];
     }
 }

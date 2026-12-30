@@ -18,11 +18,7 @@ final readonly class PlaceholderWords
      */
     public function shown(string $text): string
     {
-        foreach ($this->composer->placeholderDescriptions() as $key => $words) {
-            $text = str_replace("{{ {$key} }}", "‹{$words}›", $text);
-        }
-
-        return $text;
+        return strtr($text, $this->marks());
     }
 
     /**
@@ -30,10 +26,22 @@ final readonly class PlaceholderWords
      */
     public function stored(string $text): string
     {
+        return strtr($text, array_flip($this->marks()));
+    }
+
+    /**
+     * The words between angle marks each placeholder stands for.
+     *
+     * @return array<string, string>
+     */
+    private function marks(): array
+    {
+        $marks = [];
+
         foreach ($this->composer->placeholderDescriptions() as $key => $words) {
-            $text = str_replace("‹{$words}›", "{{ {$key} }}", $text);
+            $marks["{{ {$key} }}"] = "‹{$words}›";
         }
 
-        return $text;
+        return $marks;
     }
 }

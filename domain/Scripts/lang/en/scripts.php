@@ -250,6 +250,7 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Scripts',
+    'navigation.words' => 'code',
 
     // ----------[ New Script ]----------
 

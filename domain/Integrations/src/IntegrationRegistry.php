@@ -28,7 +28,9 @@ final readonly class IntegrationRegistry
      */
     public function github(): IntegrationManifestData
     {
-        return once(fn (): IntegrationManifestData => IntegrationManifestData::from($this->files->json($this->githubFile)));
+        return once(
+            fn (): IntegrationManifestData => IntegrationManifestData::from($this->files->json($this->githubFile)),
+        );
     }
 
     /**

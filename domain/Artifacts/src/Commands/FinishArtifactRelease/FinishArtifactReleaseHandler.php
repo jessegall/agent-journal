@@ -44,7 +44,7 @@ final readonly class FinishArtifactReleaseHandler extends CommandHandler
         }
 
         $bytes = array_sum(array_map(static fn (ReleaseScreen $screen): int => $screen->length, $command->screens));
-        $manifest = new ReleaseManifestData($this->manifest->of($release, $command->screens));
+        $manifest = ReleaseManifestData::from(['manifestHash' => $this->manifest->of($release, $command->screens)]);
         $artifact = Artifact::query()->findOrFail($release->artifact_id);
 
         $release->finish($artifact, $manifest, $bytes);

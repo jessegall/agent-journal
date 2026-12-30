@@ -231,6 +231,8 @@ final readonly class FindingOverviewReader
      */
     private static function lineOf(PluginFinding $finding, RuleBook $book, array $names): FindingLineData
     {
-        return FindingLineData::of($finding, $book->nameOf($finding->rule), Option::fromArraysValue($names, $finding->line));
+        $line = Option::fromArraysValue($names, $finding->line);
+
+        return FindingLineData::of($finding, $book->nameOf($finding->rule), $line);
     }
 }

@@ -106,6 +106,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->assertSharedWith(__('core.list.shared_with.one', ['name' => $first->name]));
 
         $this->share($document, $this->agentOn($accountId));
+
         $this->assertSharedWith(__('core.list.shared_with.more', [
             'name' => $first->name,
             'count' => 1,
@@ -113,6 +114,8 @@ final class DocumentsIndexPageTest extends EngineTestCase
     }
 
     /**
+     * @param  DocumentResource  $document
+     * @param  Actor  $actor
      * @return void
      */
     private function share(DocumentResource $document, Actor $actor): void
@@ -123,6 +126,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $words
      * @return void
      */
     private function assertSharedWith(string $words): void

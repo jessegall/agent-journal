@@ -16,6 +16,6 @@ final readonly class ZipEntry
      */
     public function named(string $name): self
     {
-        return new self($this->index, $name, $this->size, $this->sum);
+        return clone ($this, ['name' => $name]);
     }
 }

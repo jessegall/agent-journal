@@ -26,7 +26,7 @@ const emit = defineEmits<{
 // ----------[ Computed ]----------
 
 const agent = computed(() => props.chat?.agent);
-const hasNews = computed(() => (props.chat?.count ?? 0) > 0);
+const hasNews = computed(() => Boolean(props.chat?.count));
 const isWorking = computed(() => !hasNews.value && agent.value?.status === "working");
 </script>
 

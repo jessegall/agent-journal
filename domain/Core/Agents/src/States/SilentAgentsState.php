@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\HeldLine;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentDismissed;
@@ -72,7 +70,7 @@ final class SilentAgentsState extends ActorState
      * Records and queues at most one warning for an observed period of inactivity.
      *
      * @param  WorkProgressReported  $event
-     * @return Generator<mixed, AtomicCommandBatch>
+     * @return Generator<mixed, HeldLine>
      */
     #[ForActor('parentActorId')]
     public function onWorkProgressReported(WorkProgressReported $event): Generator
@@ -124,7 +122,7 @@ final class SilentAgentsState extends ActorState
      * Records the observed interval when a warning is due for the first time.
      *
      * @param  WorkProgressReported  $event
-     * @return Generator<mixed, AtomicCommandBatch>
+     * @return Generator<mixed, HeldLine>
      */
     private function warnIfDue(WorkProgressReported $event): Generator
     {
@@ -135,7 +133,7 @@ final class SilentAgentsState extends ActorState
         foreach ($this->warningsFor($event) as $text) {
             $this->lastNotice[$event->agentId] = $event->changedAt->getTimestamp();
 
-            yield new AtomicCommandBatch($this->holdWarning($event, $text));
+            yield $this->holdWarning($event, $text);
         }
     }
 
@@ -173,18 +171,17 @@ final class SilentAgentsState extends ActorState
     }
 
     /**
-     * Queues the warning and preserves the inbox association for delivery.
+     * The warning as a line held for the parent, with the inbox it is about.
      *
      * @param  WorkProgressReported  $event
      * @param  string  $text
-     * @return Generator<int, HoldAgentNoticeCommand>
+     * @return HeldLine
      */
-    private function holdWarning(WorkProgressReported $event, string $text): Generator
+    private function holdWarning(WorkProgressReported $event, string $text): HeldLine
     {
         $stamp = $event->changedAt->getTimestamp();
         $source = "agent-silence:{$event->agentId}:{$stamp}";
-        $data = HoldAgentNoticeData::new($source, $text, $event->inboxId);
 
-        yield new HoldAgentNoticeCommand($this->actorId, $data);
+        return new HeldLine($source, $text, new Some($event->inboxId));
     }
 }

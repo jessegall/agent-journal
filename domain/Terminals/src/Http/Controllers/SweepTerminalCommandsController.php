@@ -77,7 +77,7 @@ final readonly class SweepTerminalCommandsController
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         // Only the round of every minute names running commands, and it gets the copies somebody waits for.
-        $wanted = $isMinuteRound ? $this->copies->wantedChatsOf($actorId) : new Collection();
+        $wanted = $this->wantedCopies($isMinuteRound, $actorId);
         $endedRunIds = $this->ended->endedAmong($request->runIds());
 
         [$reporting, $lasting] = $this->idleAgents
@@ -94,9 +94,7 @@ final readonly class SweepTerminalCommandsController
             'idle' => $reporting->keys(),
             'idleTests' => $lasting->keys(),
             'copyRemovals' => $this->copies->removalsAmong($copies->union($wanted)),
-            'copiesToRead' => $isMinuteRound
-                ? $this->copies->wishedBranches($wanted)
-                : $this->copies->pendingBranches($copies),
+            'copiesToRead' => $this->branchesToRead($isMinuteRound, $wanted, $copies),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
     }
@@ -143,5 +141,38 @@ final readonly class SweepTerminalCommandsController
         foreach ($request->removedFolder() as $folder) {
             $this->log->recordRemovedFolder($folder);
         }
+    }
+
+    /**
+     * The copies somebody waits for, in the round of every minute.
+     *
+     * @param  bool  $isMinuteRound
+     * @param  string  $actorId
+     * @return Collection<string, TerminalChat>
+     */
+    private function wantedCopies(bool $isMinuteRound, string $actorId): Collection
+    {
+        if (! $isMinuteRound) {
+            return new Collection();
+        }
+
+        return $this->copies->wantedChatsOf($actorId);
+    }
+
+    /**
+     * The branches whose copies are read.
+     *
+     * @param  bool  $isMinuteRound
+     * @param  Collection<string, TerminalChat>  $wanted
+     * @param  Collection<array-key, mixed>  $copies
+     * @return list<string>
+     */
+    private function branchesToRead(bool $isMinuteRound, Collection $wanted, Collection $copies): array
+    {
+        if ($isMinuteRound) {
+            return $this->copies->wishedBranches($wanted);
+        }
+
+        return $this->copies->pendingBranches($copies);
     }
 }

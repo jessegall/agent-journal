@@ -22,6 +22,8 @@ final class PluginRunPageData extends JournalData
      * @param  PluginOutcomeData  $outcome
      * @param  PluginRunTimesData  $times
      * @param  Option<CheckProgressData>  $progress  none before its files are copied
+     * @param  Option<string>  $stage  what a running scan does with the files, such as reading them
+     * @param  Option<int>  $copyPercentage  how much of the folder its machine copied, while it does
      * @param  CheckProgressData  $rules
      * @param  CheckProgressData  $files
      * @param  list<string>  $missedFolders
@@ -39,6 +41,8 @@ final class PluginRunPageData extends JournalData
         public readonly PluginOutcomeData $outcome,
         public readonly PluginRunTimesData $times,
         public readonly Option $progress,
+        public readonly Option $stage,
+        public readonly Option $copyPercentage,
         public readonly CheckProgressData $rules,
         public readonly CheckProgressData $files,
         public readonly array $missedFolders,

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\ExtensionVerdicts;
+use Tests\Architecture\Support\ExtensionNameWords;
 use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
@@ -30,7 +32,9 @@ use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FactCache;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TestSubject('tests/bin/extension.php')]
@@ -42,6 +46,7 @@ final class ExtensionCheckTest extends EngineTestCase
         $shelf = File::get(base_path('tests/Fixtures/SharedCode/BookShelf.php'));
         $store = File::get(base_path('tests/Fixtures/SharedCode/LampStore.php'));
         $finder = File::get(base_path('app/Engine/Domains/DomainRegistry.php'));
+
         $findings = $this->findingsOfPlanted([SharedCodeValidator::class], [
             'src/BookShelf.php' => $shelf,
             'src/LampStore.php' => $store,
@@ -49,6 +54,7 @@ final class ExtensionCheckTest extends EngineTestCase
         ]);
 
         $this->assertArrayHasKey(SharedCodeValidator::class, $findings);
+
         $groups = $findings[SharedCodeValidator::class];
         $methods = array_values(array_filter($groups, static fn (string $group): bool => str_contains($group, 'BookShelf::widest')));
         $journal = array_values(array_filter($groups, static fn (string $group): bool => str_contains($group, 'DomainRegistry::presentDomains')));
@@ -85,6 +91,7 @@ final class ExtensionCheckTest extends EngineTestCase
         ]);
 
         $output = $check->output();
+
         $this->assertTrue($check->successful(), $output."\n".$check->errorOutput());
         $this->assertMatchesRegularExpression('/Judged [1-9][0-9]* extension files\./', $output);
         $this->assertStringContainsString("from '../core'", File::get($types.'/index.ts'));
@@ -121,6 +128,7 @@ final class ExtensionCheckTest extends EngineTestCase
         ]);
 
         $output = $check->output();
+
         $this->assertTrue($check->successful(), $output."\n".$check->errorOutput());
 
         foreach (['Layout', 'PHP types', 'Architecture', 'PHP tests'] as $step) {
@@ -132,6 +140,7 @@ final class ExtensionCheckTest extends EngineTestCase
     public function test_a_package_that_builds_on_the_journal_gets_no_remark_with_an_empty_or_a_full_cache(): void
     {
         $folder = storage_path('framework/testing/extension-facts-'.Str::random(8));
+
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
 
         $files = [
@@ -187,11 +196,13 @@ final class ExtensionCheckTest extends EngineTestCase
 
         foreach ($files as $name => $code) {
             File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+
             File::put("{$folder}/{$name}", $code);
         }
 
         $paths = array_map(static fn (string $name): string => "{$folder}/{$name}", array_keys($files));
         $rules = [EndpointRequestValidator::class, PageSelectionValidator::class];
+
         $check = static fn (): array => CodeValidatorRegistry::extensionFindings(
             $folder,
             'Domain\\Shelf\\',
@@ -367,6 +378,7 @@ final class ExtensionCheckTest extends EngineTestCase
                 return ++$count;
             }
             PHP;
+
         File::put($chosen, $code);
         File::put($neighbor, $code);
 
@@ -381,6 +393,7 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertCount(1, $result['findings'][GrowingTableValidator::class]);
 
         $retained = ['Letter' => 'A user wrote it.'];
+
         $result = CodeValidatorRegistry::extensionFindings(
             $folder,
             'Domain\\Chosen\\',
@@ -423,6 +436,7 @@ final class ExtensionCheckTest extends EngineTestCase
         )['findings'][NameGrammarValidator::class]);
 
         $names = $check([]);
+
         $this->assertStringContainsString('class Desk ', $names);
         $this->assertStringNotContainsString('LetterPolicy::view()', $names);
 
@@ -430,6 +444,7 @@ final class ExtensionCheckTest extends EngineTestCase
             'desk' => 'The name of a screen in this example.',
             'magic' => 'A term that is still refused in names and prose.',
         ]);
+
         $this->assertStringNotContainsString('class Desk ', $names);
         $this->assertStringContainsString('holds the forbidden magic', $names);
     }
@@ -445,13 +460,88 @@ final class ExtensionCheckTest extends EngineTestCase
                 ."class TicketNonce {}\n\n/**\n * The watchdog.\n */\nclass Watchdog {}\n",
         ];
 
-        $findings = $this->findingsOfPlanted([NameGrammarValidator::class, CommentValidator::class], $files);
-        $lines = implode("\n", array_merge([], ...array_values($findings)));
+        $findings = $this->findingsOfThePackageAlone([new NameGrammarValidator(), new CommentValidator()], $files);
+        $lines = implode("\n", $findings);
 
         $this->assertStringNotContainsStringIgnoringCase('ticket', $lines);
         $this->assertStringNotContainsStringIgnoringCase('nonce', $lines);
         $this->assertStringContainsString('class Watchdog ', $lines);
         $this->assertStringContainsString('poetry "watchdog"', $lines);
+    }
+
+    public function test_an_owned_word_can_name_an_enum_case(): void
+    {
+        $files = ['src/DomainIcon.php' => "<?php\nnamespace Domain\\Shelf;\nenum DomainIcon { case Shield; }\n"];
+        $rules = [new NameGrammarValidator()];
+
+        $without = implode("\n", $this->findingsOfThePackageAlone($rules, $files));
+        $with = implode("\n", $this->findingsOfThePackageAlone($rules, $files, ['shield' => 'An icon.']));
+
+        $this->assertStringContainsString('case DomainIcon::Shield', $without);
+        $this->assertStringNotContainsString('case DomainIcon::Shield', $with);
+    }
+
+    /**
+     * What these rules find in a package made of the files, judged by their own words alone: the journal's code is not
+     * read, which only teaches the grammar more verbs and nouns.
+     *
+     * @param  list<CodeValidator<mixed>>  $rules
+     * @param  array<string, string>  $files
+     * @param  array<string, non-empty-string>  $ownedWords
+     * @return list<string>
+     */
+    private function findingsOfThePackageAlone(array $rules, array $files, array $ownedWords = []): array
+    {
+        $folder = $this->plantedPackage($files);
+        $paths = array_map(static fn (string $name): string => "{$folder}/{$name}", array_keys($files));
+
+        $facts = DomainFileReader::inExtension(
+            $folder,
+            static fn (): array => ScanCache::walkScoped($rules, array_fill(0, count($rules), $paths)),
+            'Domain\\Shelf\\',
+        );
+
+        $words = ExtensionNameWords::of($folder);
+
+        $findings = array_map(
+            static fn (CodeValidator $rule, array $read): array => ExtensionVerdicts::of(
+                $rule,
+                $read,
+                $folder,
+                'Domain\\Shelf\\',
+                $ownedWords,
+                $words,
+            ),
+            $rules,
+            $facts,
+        );
+
+        return array_merge(...$findings);
+    }
+
+    /**
+     * A package of the files whose classes load, in a folder that goes with the test.
+     *
+     * @param  array<string, string>  $files
+     * @return string
+     */
+    private function plantedPackage(array $files): string
+    {
+        $folder = storage_path('framework/testing/extension-planted-'.Str::random(8));
+
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        foreach ($files as $name => $code) {
+            File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+
+            File::put("{$folder}/{$name}", $code);
+        }
+
+        $loader = require base_path('vendor/autoload.php');
+
+        $loader->addPsr4('Domain\\Shelf\\', "{$folder}/src");
+
+        return $folder;
     }
 
     /**
@@ -463,18 +553,287 @@ final class ExtensionCheckTest extends EngineTestCase
      */
     private function findingsOfPlanted(array $rules, array $files): array
     {
-        $folder = storage_path('framework/testing/extension-planted-'.Str::random(8));
-        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
-
-        foreach ($files as $name => $code) {
-            File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
-            File::put("{$folder}/{$name}", $code);
-        }
-
+        $folder = $this->plantedPackage($files);
         $paths = array_map(static fn (string $name): string => "{$folder}/{$name}", array_keys($files));
-        $loader = require base_path('vendor/autoload.php');
-        $loader->addPsr4('Domain\\Shelf\\', "{$folder}/src");
 
         return CodeValidatorRegistry::extensionFindings($folder, 'Domain\\Shelf\\', $paths, only: $rules)['findings'];
     }
+
+    #[TimeLimit(seconds: 120, reason: 'It reads the journal’s own code once into an empty cache for two rules.')]
+    public function test_the_command_flags_a_line_a_listener_gives_and_not_one_a_state_yields(): void
+    {
+        $folder = $this->madeUpPackage([
+            'src/Listeners/GreetAgent.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Domain\ShelfWatch\Listeners;
+
+                use App\Engine\Bus\Contracts\CommandBus;
+                use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+                use Domain\Core\Agents\Contracts\AgentNotice;
+
+                /**
+                 * Tells an agent something by itself.
+                 */
+                final readonly class GreetAgent
+                {
+                    public function __construct(private CommandBus $commands) {}
+
+                    public function handle(AgentNotice $notice): void
+                    {
+                        $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId, $notice->data));
+                    }
+                }
+
+                PHP,
+            'src/States/ShelfWatchRootState.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Domain\ShelfWatch\States;
+
+                use App\Engine\Options\None;
+                use App\Engine\States\HeldLine;
+
+                /**
+                 * Gives the agent its line.
+                 */
+                final class ShelfWatchRootState
+                {
+                    public function tell(): HeldLine
+                    {
+                        return new HeldLine('shelf', 'A shelf is full.', new None(), new None());
+                    }
+                }
+
+                PHP,
+        ]);
+
+        $check = Process::timeout(115)->path(base_path())->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'test',
+            $folder,
+            '--rule=AgentNoticeValidator',
+            '--rule=StatePushValidator',
+        ]);
+
+        $output = $check->output();
+
+        $this->assertStringContainsString('src/Listeners/GreetAgent.php:', $output, $check->errorOutput());
+        $this->assertStringNotContainsString('src/States/ShelfWatchRootState.php:', $output);
+        $this->assertStringNotContainsString('StatePushValidator', $output);
+        $this->assertFalse($check->successful());
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It runs the checker with the package’s own test suite.')]
+    public function test_the_tests_of_an_extension_run_queued_work_at_once_whatever_the_environment_says(): void
+    {
+        $folder = $this->madeUpPackage([
+            'src/Jobs/MarkShelf.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Domain\ShelfWatch\Jobs;
+
+                use Illuminate\Contracts\Queue\ShouldQueue;
+                use Illuminate\Foundation\Queue\Queueable;
+                use Illuminate\Support\Facades\Cache;
+
+                /**
+                 * Marks that it ran.
+                 */
+                final class MarkShelf implements ShouldQueue
+                {
+                    use Queueable;
+
+                    public function handle(): void
+                    {
+                        Cache::put('shelf marked', true);
+                    }
+                }
+
+                PHP,
+            'tests/MarkShelfTest.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Domain\ShelfWatch\Tests;
+
+                use Domain\ShelfWatch\Jobs\MarkShelf;
+                use Illuminate\Support\Facades\Cache;
+                use Tests\Support\Attributes\TestSubject;
+                use Tests\Support\EngineTestCase;
+
+                #[TestSubject(MarkShelf::class)]
+                final class MarkShelfTest extends EngineTestCase
+                {
+                    public function test_a_queued_job_has_run(): void
+                    {
+                        MarkShelf::dispatch();
+
+                        $this->assertTrue(Cache::get('shelf marked'));
+                    }
+                }
+
+                PHP,
+        ]);
+
+        $check = Process::timeout(85)->path(base_path())->env(['QUEUE_CONNECTION' => 'null'])->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'check',
+            'journal/shelf-watch',
+            '--path='.$folder,
+            '--rule=FileFunctionValidator',
+        ]);
+
+        $this->assertStringContainsString('PHP tests · Passed', $check->output(), $check->errorOutput());
+    }
+
+    public function test_every_rule_of_the_journal_judges_an_extension_or_says_why_not(): void
+    {
+        $folder = $this->madeUpPackage(array_fill_keys(self::ONE_OF_EACH, ''));
+
+        $this->assertSame([], CodeValidatorRegistry::rulesJudgingNothingOf(
+            $folder,
+            'Domain\\ShelfWatch\\',
+            DomainFileReader::extensionFiles($folder),
+        ));
+    }
+
+    /**
+     * An extension with one domain and these files, in a folder outside the journal.
+     *
+     * @param  array<string, string>  $files
+     * @return string
+     */
+    private function madeUpPackage(array $files): string
+    {
+        $folder = sys_get_temp_dir().'/shelf-watch-'.Str::random(8);
+
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        $files['composer.json'] = json_encode([
+            'name' => 'journal/shelf-watch',
+            'autoload' => ['psr-4' => ['Domain\\ShelfWatch\\' => 'src/']],
+        ], JSON_THROW_ON_ERROR);
+
+        $files['lang/en/shelf_watch.php'] = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            return [
+                'domain.description' => 'Watches shelves.',
+                'domain.title' => 'Shelf watch',
+            ];
+
+            PHP;
+
+        $files['src/ShelfWatchDomain.php'] = self::DOMAIN_CLASS;
+
+        foreach ($files as $name => $code) {
+            File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+
+            File::put("{$folder}/{$name}", $code);
+        }
+
+        return (string) realpath($folder);
+    }
+
+    /**
+     * A file of every sort a package holds, so a rule that reads that sort has one to judge.
+     */
+    private const array ONE_OF_EACH = [
+        'src/Models/Shelf.php',
+        'src/Http/Controllers/ShowShelf.php',
+        'tests/ShelfTest.php',
+        'database/migrations/2027_01_01_000000_create_shelf_watch_table.php',
+        'routes/web.php',
+        'resources/js/pages/Shelf.vue',
+        'resources/js/shelf.ts',
+        'resources/css/shelf.css',
+        'bin/watch.sh',
+        'bin/watch.jq',
+        'Dockerfile',
+    ];
+
+    /**
+     * The domain of the made-up extension, which does nothing.
+     */
+    private const string DOMAIN_CLASS = <<<'PHP'
+        <?php
+
+        declare(strict_types=1);
+
+        namespace Domain\ShelfWatch;
+
+        use App\Engine\Domains\Attributes\Registers;
+        use App\Engine\Domains\Contracts\Domain;
+        use App\Engine\Domains\DependencyDeclaration;
+        use App\Engine\Domains\Navigation;
+        use Override;
+
+        /**
+         * Watches shelves.
+         */
+        #[Registers]
+        final readonly class ShelfWatchDomain implements Domain
+        {
+            #[Override]
+            public function title(): string
+            {
+                return __('shelf_watch.domain.title');
+            }
+
+            #[Override]
+            public function description(): string
+            {
+                return __('shelf_watch.domain.description');
+            }
+
+            #[Override]
+            public function dependencies(): DependencyDeclaration
+            {
+                return new DependencyDeclaration();
+            }
+
+            #[Override]
+            public function listeners(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function migrations(): string
+            {
+                return dirname(__DIR__).'/database/migrations';
+            }
+
+            #[Override]
+            public function routes(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function settings(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function navigation(): Navigation
+            {
+                return Navigation::none();
+            }
+        }
+
+        PHP;
 }

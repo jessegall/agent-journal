@@ -60,7 +60,7 @@ final readonly class ExtensionMenu implements LazyMenu
     private function menuOf(Extension $extension): MenuData
     {
         $counts = $this->data->countsOf([$extension])[$extension->id] ?? [];
-        $entry = $this->entryOf($extension);
+        $entry = $this->list->installedAs($extension->package);
         $again = $this->actions->lastInstalledOf($extension);
         $actions = $this->actions->of($extension, $counts, $entry->isDefined(), $again);
 
@@ -68,18 +68,6 @@ final readonly class ExtensionMenu implements LazyMenu
             MenuGroupData::items(self::KEY, $this->itemsOf($extension, $entry)),
             MenuGroupData::items(MenuGroupData::DELETE, self::uninstallItemsOf($actions)),
         ], $actions->forms);
-    }
-
-    /**
-     * @param  Extension  $extension
-     * @return Option<InstalledExtension>
-     */
-    private function entryOf(Extension $extension): Option
-    {
-        return Option::fromValue(array_find(
-            $this->list->installed(),
-            static fn (InstalledExtension $installed): bool => $installed->package === $extension->package,
-        ));
     }
 
     /**
@@ -132,11 +120,17 @@ final readonly class ExtensionMenu implements LazyMenu
      */
     private static function uninstallItemsOf(ExtensionActionsData $actions): array
     {
-        $isUninstall = static fn (PageActionData $button): bool => $button->isDangerous;
-
         return array_values(array_map(
             MenuItemData::fromPageActionData(...),
-            array_filter($actions->buttons, $isUninstall),
+            array_filter($actions->buttons, self::isDangerous(...)),
         ));
+    }
+
+    /**
+     * Whether the button does something dangerous, as uninstalling does.
+     */
+    private static function isDangerous(PageActionData $button): bool
+    {
+        return $button->isDangerous;
     }
 }

@@ -82,7 +82,7 @@ final readonly class OwnerFilterReader
             $choice->values(),
         );
 
-        foreach ($choice->group->agent->filterNot(static fn (): bool => $choice->group->isGone) as $agent) {
+        foreach ($choice->group->presentAgent() as $agent) {
             $audiences = $this->audiences->audiencesOf($agent->actorId);
             $sharedGroup = new Some(OwnerGroup::sharedWith($agent));
 

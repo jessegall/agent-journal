@@ -83,13 +83,7 @@ function remove(position: number): void {
                     </li>
                 </template>
             </ul>
-            <AddEntry
-                ref="entry"
-                :label="word('profile_checks.add')"
-                :fields="FIELDS"
-                is-button-elsewhere
-                @add="add"
-            />
+            <AddEntry ref="entry" :label="word('profile_checks.add')" :fields="FIELDS" is-button-elsewhere @add="add" />
             <ProfileError :text="error" />
         </TitledSection>
     </div>

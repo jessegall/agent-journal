@@ -85,7 +85,17 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The folders whose files a member rename searches.
      */
-    private const array SEARCHED = ['app', 'domain', 'tests', 'tools', 'routes', 'bootstrap', 'config', 'database', 'packages'];
+    private const array SEARCHED = [
+        'app',
+        'domain',
+        'tests',
+        'tools',
+        'routes',
+        'bootstrap',
+        'config',
+        'database',
+        'packages',
+    ];
 
     /**
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name

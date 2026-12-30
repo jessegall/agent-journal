@@ -99,7 +99,10 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $resources = $processes->keyBy('id')->map($this->withOutput(...));
         $seen = $this->seenTogether($processes, $resources);
 
-        return array_map(static fn (ProcessObservation $observation): ProcessObservation => $observation->withOutputEnd(), $seen);
+        return array_map(
+            static fn (ProcessObservation $observation): ProcessObservation => $observation->withOutputEnd(),
+            $seen,
+        );
     }
 
     /**
@@ -150,7 +153,14 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function runningInBackgroundOf(string $actorId): array
     {
-        return Process::query()->forActor($actorId)->inRuns()->pendingInBackground()->get()->map->asResource()->values()->all();
+        return Process::query()->forActor($actorId)
+            ->inRuns()
+            ->pendingInBackground()
+            ->get()
+            ->map
+            ->asResource()
+            ->values()
+            ->all();
     }
 
     /**
@@ -159,7 +169,14 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function pendingOfAgents(): array
     {
-        return Process::query()->inRuns()->pendingInBackground()->oldest('id')->get()->map->asResource()->values()->all();
+        return Process::query()->inRuns()
+            ->pendingInBackground()
+            ->oldest('id')
+            ->get()
+            ->map
+            ->asResource()
+            ->values()
+            ->all();
     }
 
     /**
@@ -242,7 +259,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->values()
             ->all();
 
-        $stopperNames = $stopperIds === [] ? [] : $this->names->namesOrGone($stopperIds);
+        $stopperNames = $this->namesOfStoppers($stopperIds);
         $memories = $this->memory->memoriesOf($processes);
         $shortSlots = [];
         $holders = [];
@@ -340,5 +357,20 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     public function findByToolCall(string $runId, string $toolCallId): Option
     {
         return Process::query()->withToolCall($runId, $toolCallId)->option();
+    }
+
+    /**
+     * The names of those who stopped the processes.
+     *
+     * @param  list<string>  $stopperIds
+     * @return array<string, string>
+     */
+    private function namesOfStoppers(array $stopperIds): array
+    {
+        if ($stopperIds === []) {
+            return [];
+        }
+
+        return $this->names->namesOrGone($stopperIds);
     }
 }

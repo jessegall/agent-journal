@@ -128,15 +128,17 @@ final readonly class AgentAccess
      */
     public function journalToolsAmong(array $names): array
     {
+        $among = $names;
+
         foreach ($this->profiles as $profile) {
             $allowed = $profile->access->journalTools;
 
             if ($allowed !== []) {
-                $names = array_values(array_intersect($allowed, $names));
+                $among = array_values(array_intersect($allowed, $among));
             }
         }
 
-        return $names;
+        return $among;
     }
 
     /**
@@ -223,5 +225,13 @@ final readonly class AgentAccess
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the journal tool is allowed.
+     */
+    public function allowsJournalTool(string $name): bool
+    {
+        return $this->refusalOfJournalTool($name)->isEmpty();
     }
 }

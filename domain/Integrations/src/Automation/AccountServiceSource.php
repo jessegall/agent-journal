@@ -77,7 +77,7 @@ final readonly class AccountServiceSource implements ServiceSource
         $proposals = $this->proposalsIn($home)->whereKey(array_values($proposalIds))->get();
 
         foreach ($proposals->map(self::standingOfProposal(...)) as $standing) {
-            $standings[$standing->reference] = $standing;
+            $standings[$standing->reference->get()] = $standing;
         }
 
         return $standings;
@@ -92,16 +92,15 @@ final readonly class AccountServiceSource implements ServiceSource
     public function missingNamed(string $name, RecordReference $home): ServiceStanding
     {
         $accounts = $this->accountsOf($home)->orderBy('number')->get();
-        $isNamed = static fn (IntegrationAccount $account): bool => $account->isAtAddressWith($name);
 
-        foreach (Option::fromValue($accounts->first($isNamed)) as $account) {
+        foreach (Option::fromValue($accounts->first(self::isAt(?, $name))) as $account) {
             return self::standingOf($account, $home, isSilent: false);
         }
 
         $choice = $this->choices->named($name);
 
         return new ServiceStanding(
-            '',
+            new None(),
             $name,
             $choice->map(static fn (ServiceChoice $service): Icon => $service->icon)->getOrElse(Icon::Connections),
             ServiceState::NotConnected,
@@ -219,7 +218,7 @@ final readonly class AccountServiceSource implements ServiceSource
         $action = self::actionOn($state, $href, $home->id, Option::fromValue($service));
 
         return new ServiceStanding(
-            $reference->toText(),
+            new Some($reference->toText()),
             $account->displayName(),
             $account->icon(),
             $state,
@@ -269,7 +268,10 @@ final readonly class AccountServiceSource implements ServiceSource
                 __('integrations.automation.use_here'),
                 SetChatAccountCommand::class,
                 $service->account_id,
-                ['inboxId' => $chatId, 'access' => ChatAccountAccess::NeedsApproval],
+                [
+                    'inboxId' => $chatId,
+                    'access' => ChatAccountAccess::NeedsApproval,
+                ],
             );
 
             return new Some($useHere);
@@ -316,7 +318,7 @@ final readonly class AccountServiceSource implements ServiceSource
         $href = route('integrations.proposals.show', ['proposal' => $proposal->id]);
 
         return new ServiceStanding(
-            $reference->toText(),
+            new Some($reference->toText()),
             $proposal->name,
             Icon::Connections,
             ServiceState::SignInNeeded,
@@ -326,5 +328,13 @@ final readonly class AccountServiceSource implements ServiceSource
             $href,
             new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href)),
         );
+    }
+
+    /**
+     * Whether the account is at an address with the name.
+     */
+    private static function isAt(IntegrationAccount $account, string $name): bool
+    {
+        return $account->isAtAddressWith($name);
     }
 }

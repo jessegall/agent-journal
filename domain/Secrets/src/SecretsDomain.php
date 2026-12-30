@@ -112,6 +112,7 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
                 Icon::Lock,
                 section: NavigationSection::Main,
                 position: 60,
+                words: [__('secrets.navigation.words')],
             ),
         );
     }

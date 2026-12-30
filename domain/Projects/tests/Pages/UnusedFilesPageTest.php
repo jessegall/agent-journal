@@ -109,7 +109,11 @@ final class UnusedFilesPageTest extends EngineTestCase
     public function test_all_an_earlier_install_left_is_one_row_with_its_folders(): void
     {
         $this->actor();
-        $this->agentsDocker()->volumeSizes = ['journal-a1' => 300 * 1024 ** 2, 'journal-a2' => 110 * 1024 ** 2];
+
+        $this->agentsDocker()->volumeSizes = [
+            'journal-a1' => 300 * 1024 ** 2,
+            'journal-a2' => 110 * 1024 ** 2,
+        ];
 
         $this->recordLeft(
             self::leftBy('first', 'journal-a1', 17, 'repository'),
@@ -144,6 +148,7 @@ final class UnusedFilesPageTest extends EngineTestCase
     public function test_the_files_of_this_journal_stand_above_what_earlier_installs_left(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         $this->dispatch(new RecordUnusedVolumesCommand(RecordUnusedVolumesData::new([

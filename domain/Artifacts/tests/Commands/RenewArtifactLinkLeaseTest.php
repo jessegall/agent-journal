@@ -39,6 +39,7 @@ final class RenewArtifactLinkLeaseTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);
@@ -85,9 +86,11 @@ final class RenewArtifactLinkLeaseTest extends EngineTestCase
     public function test_the_same_writer_keeps_the_link_and_its_expiry(): void
     {
         $this->sharedLink($this->artifactId);
+
         $expiresAt = $this->linkOf($this->artifactId)->expires_at;
 
         ArtifactLinkLease::pause();
+
         $this->lease();
 
         $this->assertTrue($this->linkOf($this->artifactId)->secret_digest->isDefined());

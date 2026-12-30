@@ -98,7 +98,7 @@ final readonly class RenderPageController
         $names = $this->changedValues->reachedNamesOf($component, $props, $change);
 
         // Inertia takes a request that names nothing for one of the whole page.
-        $only = $names === [] ? LimitActionResponse::CHANGES : implode(',', $names);
+        $only = $this->onlyHeader($names);
 
         $request->headers->set(Header::PARTIAL_ONLY, $only);
 
@@ -151,5 +151,20 @@ final readonly class RenderPageController
         }
 
         return [...$sent->toArray(), ...$added];
+    }
+
+    /**
+     * The names of the values the reload asks for.
+     *
+     * @param  list<string>  $names
+     * @return string
+     */
+    private function onlyHeader(array $names): string
+    {
+        if ($names === []) {
+            return LimitActionResponse::CHANGES;
+        }
+
+        return implode(',', $names);
     }
 }

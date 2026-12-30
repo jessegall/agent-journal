@@ -173,6 +173,7 @@ final class CodebaseTree
      *
      * @param  string  $root  the folder of the extension
      * @param  list<string>  $only  folders and files relative to that folder
+     * @return self
      */
     public static function ofPackage(string $root, array $only = []): self
     {
@@ -234,7 +235,10 @@ final class CodebaseTree
     /**
      * Whether a file is within any of the folders and files named from the root.
      *
+     * @param  string  $file
+     * @param  string  $root
      * @param  list<string>  $only
+     * @return bool
      */
     private static function isWithin(string $file, string $root, array $only): bool
     {
@@ -296,6 +300,7 @@ final class CodebaseTree
             }
 
             $known = $this->readFileAt($path);
+
             $code = $known === null
                 ? ScanCache::cachedCode($path)->getOrCall(static fn (): string => ParsedFile::fromPath($path)->code)
                 : $known->code;

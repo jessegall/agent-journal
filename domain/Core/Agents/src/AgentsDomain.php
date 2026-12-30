@@ -19,8 +19,6 @@ use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Health\Events\HealthAlertShown;
-use App\Engine\Records\Events\RecordShared;
-use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\RequestLog\Queries\Events\SlowQueryFound;
 use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
@@ -44,7 +42,6 @@ use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
-use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
@@ -68,14 +65,16 @@ use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
+use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
-use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Http\AgentRequestActor;
+use Domain\Core\Agents\Http\Extensions\StopAgentSpotlight;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
@@ -97,6 +96,7 @@ use Domain\Core\Agents\Jobs\NotifyWorkProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Jobs\SendSlowQuerySummary;
+use Domain\Core\Agents\Jobs\StartForHeldNotices;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeAgent;
@@ -114,7 +114,6 @@ use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
-use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Listeners\NoticeSlowQuery;
 use Domain\Core\Agents\Listeners\ObserveNativeAgent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
@@ -149,12 +148,12 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\GivenWorkState;
-use Domain\Core\Agents\States\JournalErrorsState;
 use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\States\JournalErrorsState;
 use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\LostCopyState;
-use Domain\Core\Agents\States\NoStartsState;
 use Domain\Core\Agents\States\MessagesState;
+use Domain\Core\Agents\States\NoStartsState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\States\ReadOverviewState;
@@ -170,6 +169,7 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\States\WorkReportsState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentLine;
+use Domain\Core\Agents\Support\AgentLines;
 use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
@@ -278,6 +278,8 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        StopAgentSpotlight::class,
+        AgentLines::class,
         SpentAgents::class,
         TurnDelivery::class,
         InterruptQuietAgents::class,
@@ -288,6 +290,7 @@ use Override;
         NotifyWorkProgress::class,
         SendSlowQuerySummary::class,
         FailEachLostStart::class,
+        StartForHeldNotices::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
         AssignedWorkSection::class,
@@ -386,8 +389,6 @@ final readonly class AgentsDomain implements Domain
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             DriverRunModelReported::class => [RecordRunModel::class],
             HealthAlertShown::class => [NoticeHealthAlert::class],
-            RecordShared::class => [NoticeSharedRecord::class],
-            RecordTransferred::class => [NoticeSharedRecord::class],
             ShellClassificationCreated::class => [RenewQuestionedCards::class],
             SlowQueryFound::class => [NoticeSlowQuery::class],
         ];
@@ -468,10 +469,10 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.reply_within.unit'),
             ),
             SettingDeclaration::number(
-                OutsiderTurnLimit::TURNS_PER_HOUR,
+                OutsiderTurnLimit::TURNS_PER_HOUR_LIMIT,
                 __('agents.settings.outsider_turns.label'),
                 __('agents.settings.outsider_turns.description'),
-                OutsiderTurnLimit::DEFAULT_TURNS,
+                OutsiderTurnLimit::DEFAULT_TURN_LIMIT,
                 __('agents.settings.outsider_turns.unit'),
             ),
             SettingDeclaration::number(
@@ -498,6 +499,7 @@ final readonly class AgentsDomain implements Domain
                 Icon::Agents,
                 section: NavigationSection::Main,
                 position: 20,
+                words: [__('agents.navigation.words')],
             ),
             new NavigationItem(
                 'accounts.index',
@@ -505,6 +507,7 @@ final readonly class AgentsDomain implements Domain
                 Icon::Accounts,
                 section: NavigationSection::Main,
                 position: 30,
+                words: [__('agents.navigation.accounts_words')],
             ),
         );
     }

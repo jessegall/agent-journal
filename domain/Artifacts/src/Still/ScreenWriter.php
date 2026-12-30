@@ -90,10 +90,7 @@ final readonly class ScreenWriter
     }
 
     /**
-     * @param  ScreenSource  $source
-     * @param  string  $css
-     * @param  StillElement  $body
-     * @return string
+     * The file of the screen, its body inside the shell.
      */
     private function file(ScreenSource $source, string $css, StillElement $body): string
     {

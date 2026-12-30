@@ -257,11 +257,9 @@ final readonly class EnvironmentGuard
                 continue;
             }
 
-            if (in_array($word, ['--help', '--version'], true)) {
-                return false;
-            }
+            $isProgram = ! str_starts_with($word, '-') && ! str_contains($word, '=');
 
-            if (! str_starts_with($word, '-') && ! str_contains($word, '=')) {
+            if ($isProgram || in_array($word, ['--help', '--version'], true)) {
                 return false;
             }
 
@@ -320,7 +318,7 @@ final readonly class EnvironmentGuard
             }
 
             $isDashed = str_starts_with($argument, '-');
-            $letters = $isDashed ? substr($argument, 1) : $argument;
+            $letters = self::lettersOf($isDashed, $argument);
 
             if (! ctype_alpha($letters) && ! $isDashed) {
                 continue;
@@ -445,5 +443,17 @@ final readonly class EnvironmentGuard
         return array_any($values, static fn (ArgumentValue $value): bool => self::expandsKey($value->values, $line)
             || ($value->type->is(ArgumentValueType::Parameter)
                 && str_contains($value->span->slice($line->source), self::KEY)));
+    }
+
+    /**
+     * The letters of the argument without its dash.
+     */
+    private static function lettersOf(bool $isDashed, string $argument): string
+    {
+        if (! $isDashed) {
+            return $argument;
+        }
+
+        return substr($argument, 1);
     }
 }

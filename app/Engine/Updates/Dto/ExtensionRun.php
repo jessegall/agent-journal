@@ -95,6 +95,14 @@ final class ExtensionRun extends JournalDto
     }
 
     /**
+     * Whether it failed and left something that was not put back.
+     */
+    public function failedWithoutAllBack(): bool
+    {
+        return $this->hasFailed() && ! $this->wasStoppedWithAllBack();
+    }
+
+    /**
      * Whether the user stopped it and the script saw that all is back.
      */
     public function wasStoppedWithAllBack(): bool
@@ -118,11 +126,7 @@ final class ExtensionRun extends JournalDto
         $start = $this->times[$part];
         $later = array_filter($this->times, static fn (int $at): bool => $at > $start);
 
-        $end = $later === []
-            ? $this->finished->map(static fn (CarbonImmutable $at): int => $at->getTimestamp())
-            : new Some(min($later));
-
-        return $end->map(static fn (int $at): int => max(0, $at - $start));
+        return $this->endOfRun($later)->map(static fn (int $at): int => max(0, $at - $start));
     }
 
     /**
@@ -181,5 +185,28 @@ final class ExtensionRun extends JournalDto
         }
 
         return new Some(CarbonImmutable::createFromTimestamp((int) $seconds));
+    }
+
+    /**
+     * When the run ended, when it did.
+     *
+     * @param  array<array-key, int>  $later
+     * @return Option<int>
+     */
+    private function endOfRun(array $later): Option
+    {
+        if ($later === []) {
+            return $this->finished->map(static fn (CarbonImmutable $at): int => $at->getTimestamp());
+        }
+
+        return new Some(min($later));
+    }
+
+    /**
+     * Whether the run has started the step.
+     */
+    public function hasReached(string $step): bool
+    {
+        return isset($this->times[$step]);
     }
 }

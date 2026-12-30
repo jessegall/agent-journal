@@ -17,7 +17,7 @@ final readonly class RecordMachineProgramRefusedHandler extends CommandHandler
 {
     public function handle(RecordMachineProgramRefusedCommand $command, Machine $machine): null
     {
-        $refusal = new ProgramRefusedData($command->reason);
+        $refusal = ProgramRefusedData::from(['reason' => $command->reason]);
 
         $machine->refusedProgram($refusal);
 

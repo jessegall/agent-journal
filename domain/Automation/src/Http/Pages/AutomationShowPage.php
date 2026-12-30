@@ -51,7 +51,11 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     #[Computed]
     public LiveProp|array $automationReader {
-        get => DataResolver::liveReadInRecord($this->readerData(...), [AutomationEvent::class], $this->shownAutomation());
+        get => DataResolver::liveReadInRecord(
+            $this->readerData(...),
+            [AutomationEvent::class],
+            $this->shownAutomation(),
+        );
     }
 
     /**
@@ -120,9 +124,8 @@ final class AutomationShowPage extends AutomationsPageLayout
     private function readerData(): array
     {
         $record = $this->request->record();
-        $data = $this->homePage()->readerData($record->homeReference(), $record->asResource());
 
-        return $data->toArray();
+        return $this->homePage()->readerData($record->homeReference(), $record->asResource())->toArray();
     }
 
     /**
@@ -142,7 +145,8 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     private function homePage(): AutomationHomePage
     {
-        $home = $this->request->record()->homeReference();
+        $record = $this->request->record();
+        $home = $record->homeReference();
 
         return $this->places->forType($home->type)->getOrThrow(new NotFoundHttpException());
     }

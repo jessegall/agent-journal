@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -12,6 +11,9 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
@@ -35,15 +37,23 @@ final readonly class LinkedFolderSnapshotter
     ) {}
 
     /**
-     * The snapshot of the files that were sent for the run.
+     * The snapshot of the files that were sent for the run, laid over the copy in the base folder when one is named.
+     *
+     * @param  string  $runId
+     * @param  Option<string>  $base
+     * @return CheckoutSnapshot
      */
-    public function snapshotFor(string $runId): CheckoutSnapshot
+    public function snapshotFor(string $runId, Option $base = new None()): CheckoutSnapshot
     {
         $folder = strtolower((string) Str::ulid());
 
         $environment = new EnvironmentVariableBag()
             ->with('ARCHIVE', '/received/'.ReceivedFileDisk::ARCHIVE)
             ->with('TARGET', "/snapshots/{$folder}");
+
+        foreach ($base as $copy) {
+            $environment = $environment->with('BASE', "/snapshots/{$copy}");
+        }
 
         $mounts = [
             Mount::readOnly($this->received->folderOf($runId), '/received'),

@@ -27,12 +27,15 @@ final readonly class ImportStatusReader
      */
     public function statusesOf(array $projectIds): array
     {
-        $selected = ProjectFilters::all()->only(...array_values(array_unique($projectIds)))->withImports();
-        $projects = $this->projects->findMany($selected);
+        $filters = ProjectFilters::all()->only(...array_values(array_unique($projectIds)))->withImports();
+        $projects = $this->projects->findMany($filters);
         $statuses = [];
 
         foreach ($projectIds as $fillId => $projectId) {
-            $project = array_find([...$projects], static fn (ProjectContract $project): bool => $project->id === $projectId);
+            $project = array_find(
+                [...$projects],
+                static fn (ProjectContract $project): bool => $project->id === $projectId,
+            );
 
             foreach (Option::fromValue($project) as $found) {
                 $statuses[$fillId] = $found->importStatusOf($fillId);

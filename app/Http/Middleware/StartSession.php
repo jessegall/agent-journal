@@ -123,7 +123,7 @@ final class StartSession extends Middleware\StartSession
 
         $memo = new Repository(new MemoizedStore('session', $cache));
 
-        $session->setHandler(new CacheBasedSessionHandler($memo, config('session.lifetime')));
+        $session->setHandler(new CacheBasedSessionHandler($memo, $this->manager->getSessionConfig()['lifetime']));
 
         try {
             return $work();

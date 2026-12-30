@@ -36,6 +36,10 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
 
     /**
      * The same texts for the skills the profile holds or could hold.
+     *
+     * @param  string  $profileId
+     * @param  list<string>  $originalIds  the skills of the originals it was copied from
+     * @return self
      */
     public function forProfile(string $profileId, array $originalIds = []): self
     {
@@ -108,19 +112,18 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
     {
         $access = ProfileAccessData::from(json_decode($value, true));
         $tools = array_map(static fn ($tool): string => $tool->label(), $access->tools);
-        $word = static fn (string $key): string => __("profiles.frontend.{$key}");
 
         $lists = [
-            $word('profile_access.tools') => $tools,
-            $word('profile_access.journal_tools') => $access->journalTools,
-            $word('profile_access.folders') => $access->folders,
+            self::wordOf('profile_access.tools') => $tools,
+            self::wordOf('profile_access.journal_tools') => $access->journalTools,
+            self::wordOf('profile_access.folders') => $access->folders,
             __('core.shipped.addresses') => $access->addressLabels(),
         ];
 
         $flags = [
-            $word('profile_access.only_reads') => $access->onlyReads,
-            $word('profile_started_agents.journal') => $access->canStartAgents,
-            $word('profile_started_agents.native') => $access->canStartNativeAgents,
+            self::wordOf('profile_access.only_reads') => $access->onlyReads,
+            self::wordOf('profile_started_agents.journal') => $access->canStartAgents,
+            self::wordOf('profile_started_agents.native') => $access->canStartNativeAgents,
             __('core.shipped.opens_addresses') => $access->canOpenAddresses,
         ];
 
@@ -129,7 +132,11 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
             $options = array_column($grant->options($chosen), 'label', 'value');
 
             $unavailable = __('core.app_context.shell_menu.unavailable');
-            $lists[$grant->label()] = array_map(static fn (string $id): string => $options[$id] ?? $unavailable, $chosen);
+
+            $lists[$grant->label()] = array_map(
+                static fn (string $id): string => $options[$id] ?? $unavailable,
+                $chosen,
+            );
         }
 
         $lines = array_keys(array_filter($flags));
@@ -148,7 +155,10 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
     {
         $checks = json_decode($value, true);
 
-        return implode("\n", array_map(static fn (array $check): string => "{$check['name']}: {$check['command']}", $checks));
+        return implode(
+            "\n",
+            array_map(static fn (array $check): string => "{$check['name']}: {$check['command']}", $checks),
+        );
     }
 
     /**
@@ -162,5 +172,13 @@ final readonly class ProfilePartTexts implements ShippedPartTexts
 
         return $this->toolkits->findById($imageId)->map(static fn ($image): string => $image->name)
             ->getOrElse(__('core.app_context.shell_menu.unavailable'));
+    }
+
+    /**
+     * The words of the profile screens under the key.
+     */
+    private static function wordOf(string $key): string
+    {
+        return __("profiles.frontend.{$key}");
     }
 }

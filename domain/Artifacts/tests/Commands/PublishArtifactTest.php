@@ -315,6 +315,7 @@ final class PublishArtifactTest extends EngineTestCase
         $file = SentFileData::new(path: 'data/orders.csv', text: 'day,orders');
 
         [$removed] = $this->stage($agent, $artifact, [$file]);
+
         $this->stage($agent, $artifact, [$file]);
         $this->dispatch(new RemoveArtifactFilesCommand([$removed->fileId]));
 
@@ -332,7 +333,10 @@ final class PublishArtifactTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(ArtifactFile::ROOM_SETTING, 1));
 
         try {
-            $big = ['path' => 'data/big.txt', 'text' => str_repeat('a', 220_000)];
+            $big = [
+                'path' => 'data/big.txt',
+                'text' => str_repeat('a', 220_000),
+            ];
 
             $this->publish($agent, $id, 0, [$this->index('home'), self::SCREEN, $big]);
 
@@ -353,9 +357,14 @@ final class PublishArtifactTest extends EngineTestCase
         $big = str_repeat('a', 1_100_000);
 
         $this->dispatch(new UpdateSettingCommand(ArtifactFile::ROOM_SETTING, 10));
-        $large = ['path' => 'data/big.txt', 'text' => $big];
+
+        $large = [
+            'path' => 'data/big.txt',
+            'text' => $big,
+        ];
 
         $this->publish($agent, $id, 0, [$this->index('home'), self::SCREEN, $large]);
+
         $this->dispatch(new UpdateSettingCommand(ArtifactFile::ROOM_SETTING, 1));
 
         $held = ArtifactFile::query()->count();
@@ -363,7 +372,10 @@ final class PublishArtifactTest extends EngineTestCase
         $this->expectExceptionObject(ArtifactRefused::roomFull(1));
 
         try {
-            $small = ['path' => 'data/a.txt', 'text' => 'b'];
+            $small = [
+                'path' => 'data/a.txt',
+                'text' => 'b',
+            ];
 
             $this->publish($other, $otherId, 0, [$this->index('home'), self::SCREEN, $small]);
         } finally {
@@ -374,7 +386,11 @@ final class PublishArtifactTest extends EngineTestCase
     public function test_a_refused_publish_keeps_no_room(): void
     {
         [$agent, $id] = $this->agentWithArtifact();
-        $large = ['path' => 'data/big.txt', 'text' => str_repeat('a', 1000)];
+
+        $large = [
+            'path' => 'data/big.txt',
+            'text' => str_repeat('a', 1000),
+        ];
 
         foreach ([[[$large], 0], [[$this->index('home'), self::SCREEN, $large], 3]] as [$files, $basedOn]) {
             try {
@@ -394,6 +410,7 @@ final class PublishArtifactTest extends EngineTestCase
         $other = $this->artifactOf($agent)->id;
 
         $this->dispatch(new UpdateSettingCommand(ArtifactVersion::KEPT_EACH, 2));
+
         $this->publish($agent, $other, 0, [$this->index('home'), self::SCREEN]);
 
         foreach ([0, 1, 2] as $basedOn) {
@@ -476,12 +493,24 @@ final class PublishArtifactTest extends EngineTestCase
             'path' => 'artifact.json',
             'text' => json_encode(['rows' => $rows], JSON_THROW_ON_ERROR),
         ];
+
         $row = ['screens' => [['name' => 'home']]];
-        $edits = array_fill(0, 201, ['old' => 'a', 'new' => 'b']);
+
+        $edits = array_fill(0, 201, [
+            'old' => 'a',
+            'new' => 'b',
+        ]);
+
         $sentEdits = array_map(static fn (array $edit): TextEditData => TextEditData::new(...$edit), $edits);
 
         $refused = [
-            [[['path' => 'style.css', 'edits' => $sentEdits]], ArtifactRefused::tooManyEdits('style.css', 200)],
+            [
+                [[
+                    'path' => 'style.css',
+                    'edits' => $sentEdits,
+                ]],
+                ArtifactRefused::tooManyEdits('style.css', 200),
+            ],
             [[$index([$row, ['title' => str_repeat('a', 262_144)]])], ArtifactRefused::indexTooLarge(262_144)],
             [[$index(array_fill(0, 201, $row))], ArtifactRefused::tooManyRows(200)],
             [[$index([['note' => str_repeat('a', 401)] + $row])], ArtifactRefused::noteTooLong(400)],

@@ -1,10 +1,5 @@
 # Pages
 
-A class ending in `Reader` gives one typed answer. Implement `Reader<Answer>` for `read()` or
-`PageReader<Answer>` for `read()` and `reloadSignals()`. Give the latter to the page with
-`#[DataResolver(YourPageReader::class)]`. A reader for a supplied subject exposes `read($subject)` and may add
-`readMany($subjects)` for the same answer in a batch. Type the subject and the answer.
-
 A page is one PHP class. It names its address, and its properties are what the browser gets. You write no controller and
 no route file. For a list, and for a page about one record, the journal has the Vue files, so you write only PHP.
 
@@ -25,6 +20,7 @@ After you add a page, change its address or change what it sends, run `npm run t
 
 ```php
 #[TypeScript]
+#[PageRequest(BoxLabelIndexRequest::class)]
 #[Route('/box-labels', 'box-labels.index')]
 final class BoxLabelsIndexPage extends BoxLabelsPageLayout {}
 ```
@@ -34,9 +30,32 @@ final class BoxLabelsIndexPage extends BoxLabelsPageLayout {}
 - **`#[TypeScript]`** gives its Vue file the types of what it sends.
 - **Its place in the domain class**, under `pages:`. A page that is not named there has no address.
 
-A page about one record also names its [request](#a-page-about-one-record). Does the page with the list read something from
-its address, or may not everybody open it? Then give it one of its own, with `#[PageRequest(BoxLabelIndexRequest::class)]`.
-Each page has its own, so make a small class on the same base for the second one.
+**Every page and card names a request of its own**, with `#[PageRequest]`, also when it reads nothing from its address.
+All of one address family extend one base, `BoxLabelRequest` under `/box-labels` (see
+[A page about one record](#a-page-about-one-record)). Each is this small:
+
+**`src/Http/Requests/BoxLabelShowRequest.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Http\Requests;
+
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The request of the page of one label.
+ */
+#[Scoped]
+final class BoxLabelShowRequest extends BoxLabelRequest {}
+```
+
+The index page is `BoxLabelIndexRequest`, the sheet `BoxLabelSheetRequest`. A tab or card of a chat stands under `/chats`,
+so its request extends `Domain\Chat\Http\Requests\ChatRequest` and carries `#[RequiresOptionalDomain(ChatDomain::class)]`,
+as `ChatBoxLabelRequest` and `BoxLabelCardRequest`.
+
 
 ## A list
 
@@ -147,9 +166,7 @@ What each row shows stands on the model, as the same record can also stand in a 
 #[Override]
 public function toListItem(): ListPageItemData
 {
-    return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'box-labels.show')
-        ->withLine(__('box_labels.line', ['number' => $this->number, 'status' => $this->status->label()]))
-        ->withIconStatus($this->status->iconStatus(), $this->status->label());
+    return BoxLabelListItemData::from($this);
 }
 ```
 
@@ -217,6 +234,7 @@ declare(strict_types=1);
 
 namespace Domain\BoxLabels\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Filters\Contracts\ListFilter;
 use Domain\BoxLabels\Enums\BoxLabelStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -227,6 +245,7 @@ use Override;
  */
 enum BoxLabelFilter: string implements ListFilter
 {
+    use ComparesSelf;
     case All = 'all';
     case Open = 'open';
     case Printed = 'printed';
@@ -275,6 +294,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\BoxLabels\Http\Layouts\BoxLabelsPageLayout;
 use Domain\BoxLabels\Http\Requests\BoxLabelRequest;
+use Domain\BoxLabels\Http\Requests\BoxLabelShowRequest;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -284,8 +304,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One label beside the list.
  */
 #[TypeScript]
+#[PageRequest(BoxLabelShowRequest::class)]
 #[Route('/box-labels/{label}', 'box-labels.show')]
-#[PageRequest(BoxLabelRequest::class)]
 final class BoxLabelShowPage extends BoxLabelsPageLayout
 {
     use HasRecordReader;
@@ -318,7 +338,7 @@ use Override;
  * The request of a page about one label.
  */
 #[Scoped]
-final class BoxLabelRequest extends RecordRequest
+class BoxLabelRequest extends RecordRequest
 {
     /**
      * The label the address names; "not found" when there is none.
@@ -371,7 +391,39 @@ final class BoxLabelReaderData extends RecordReaderData
 ```
 
 `RecordReaderData` has more: `withMarkdownBody()`, `withField()`, `withTimeField()`, `withLinkedField()`,
-`withSection()`, `withFactSection()`, `withBadge()` and `withNotices()`.
+`withSection()`, `withFactSection()`, `withPills()` and `withNotice()`.
+
+The row of the list is built the same way:
+
+**`src/Data/BoxLabelListItemData.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Data;
+
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use Domain\BoxLabels\Models\BoxLabel;
+/**
+ * A box label as an item of its list, built from the model.
+ */
+final class BoxLabelListItemData extends ListPageItemData
+{
+    /**
+     * The label as a row of the list.
+     */
+    public static function fromBoxLabel(BoxLabel $boxLabel): ListPageItemData
+    {
+        return self::atRoute($boxLabel->id, $boxLabel->title, Icon::Lines, 'box-labels.show')->withLine(__('box_labels.line', [
+            'number' => $boxLabel->number,
+            'status' => $boxLabel->status->label(),
+        ]))->withIconStatus($boxLabel->status->iconStatus(), $boxLabel->status->label());
+    }
+}
+```
 
 The model names both in one line each:
 
@@ -404,6 +456,7 @@ declare(strict_types=1);
 
 namespace Domain\BoxLabels\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
@@ -416,12 +469,14 @@ use Override;
  */
 enum BoxLabelAction: string implements RecordAction
 {
+    use ComparesSelf;
     case Print = 'print';
     case SendOut = 'send_out';
 
     /**
      * The steps a label with this status offers, the leading one first.
      *
+     * @param  BoxLabelStatus  $status
      * @return list<self>
      */
     public static function offeredFor(BoxLabelStatus $status): array
@@ -433,6 +488,9 @@ enum BoxLabelAction: string implements RecordAction
         };
     }
 
+    /**
+     * Adds the button of the step.
+     */
     #[Override]
     public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {
@@ -454,6 +512,9 @@ enum BoxLabelAction: string implements RecordAction
         };
     }
 
+    /**
+     * The status the step gives the label.
+     */
     private function status(): BoxLabelStatus
     {
         return match ($this) {
@@ -581,11 +642,13 @@ namespace Domain\BoxLabels\Http\Pages;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Domain\BoxLabels\Data\BoxLabelLineData;
 use Domain\BoxLabels\Events\BoxLabelEvent;
-use Domain\BoxLabels\Http\Resolvers\OpenBoxLabelsResolver;
+use Domain\BoxLabels\Http\Requests\BoxLabelSheetRequest;
+use Domain\BoxLabels\Http\Resolvers\BoxLabelLineResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -597,7 +660,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The labels to print, side by side as on a sheet of paper.
  */
 #[TypeScript]
-#[Route('/box-labels-sheet', 'box-labels.sheet')]
+#[PageRequest(BoxLabelSheetRequest::class)]
+#[Route('/box-labels/print/sheet', 'box-labels.sheet')]
 final class BoxLabelsSheetPage extends PageObject implements Screen
 {
     /**
@@ -605,7 +669,7 @@ final class BoxLabelsSheetPage extends PageObject implements Screen
      *
      * @var LiveProp|list<BoxLabelLineData>
      */
-    #[DataResolver(OpenBoxLabelsResolver::class, reloadSignals: [BoxLabelEvent::class])]
+    #[DataResolver(BoxLabelLineResolver::class, reloadSignals: [BoxLabelEvent::class])]
     public LiveProp|array $labels;
 
     /**
@@ -646,7 +710,7 @@ name of your Vue file, or just "Journal". A list and the page of a record send i
 
 `#[DataResolver]` names the class that reads the value, and the events after which an open page reads it again:
 
-**`src/Http/Resolvers/OpenBoxLabelsResolver.php`**
+**`src/Http/Resolvers/BoxLabelLineResolver.php`**
 
 ```php
 <?php
@@ -666,7 +730,7 @@ use Override;
  *
  * @implements PageResolver<list<BoxLabelLineData>>
  */
-final readonly class OpenBoxLabelsResolver implements PageResolver
+final readonly class BoxLabelLineResolver implements PageResolver
 {
     /**
      * The most labels at once.
@@ -679,14 +743,9 @@ final readonly class OpenBoxLabelsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        return BoxLabel::query()
-            ->withStatuses(BoxLabelStatus::Open)
-            ->oldest('number')
-            ->limit(self::MOST)
-            ->get()
-            ->map(BoxLabelLineData::fromBoxLabel(...))
-            ->values()
-            ->all();
+        $labels = BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->oldest('number')->limit(self::MOST)->get();
+
+        return array_values(BoxLabelLineData::collect($labels->all()));
     }
 
     /**
@@ -698,6 +757,9 @@ final readonly class OpenBoxLabelsResolver implements PageResolver
     }
 }
 ```
+
+A class may implement `PageReader<Answer>` instead: `read()` gives the value and `reloadSignals()` its events, so you
+leave `reloadSignals:` out. The example extension's `WaitingCountReader` does this for `NotesIndexPage`.
 
 The browser gets no models. Send a data class with exactly what the page draws:
 
@@ -715,6 +777,7 @@ use App\Http\Data\PageActionData;
 use Domain\BoxLabels\Commands\UpdateBoxLabel\UpdateBoxLabelCommand;
 use Domain\BoxLabels\Enums\BoxLabelStatus;
 use Domain\BoxLabels\Models\BoxLabel;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -724,6 +787,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class BoxLabelLineData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $title,
@@ -736,20 +800,17 @@ final class BoxLabelLineData extends JournalData
      */
     public static function fromBoxLabel(BoxLabel $label): self
     {
+        return new self($label->id, $label->number, $label->title, $label->address(), self::printAction($label));
+    }
+
+    /**
+     * The button that marks the label as printed.
+     */
+    private static function printAction(BoxLabel $label): PageActionData
+    {
         $values = ['status' => BoxLabelStatus::Printed];
 
-        return new self(
-            $label->id,
-            $label->number,
-            $label->title,
-            $label->address(),
-            PageActionData::ofCommand(
-                __('box_labels.action.print'),
-                UpdateBoxLabelCommand::class,
-                $label->id,
-                $values,
-            ),
-        );
+        return PageActionData::ofCommand(__('box_labels.action.print'), UpdateBoxLabelCommand::class, $label->id, $values);
     }
 }
 ```
@@ -766,9 +827,16 @@ import type { BoxLabelLineData } from "@generated/types/boxlabels";
 
 /** The labels to print, side by side as on a sheet of paper. */
 
-defineProps<{ title: string; labels: BoxLabelLineData[] }>();
+// ----------[ Setup ]----------
 
-defineOptions({ inheritAttrs: false });
+defineProps<{
+    title: string;
+    labels: BoxLabelLineData[];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>
@@ -800,6 +868,8 @@ Know this about your Vue files:
   the dark theme by themselves. Write classes in `.vue` files only: Tailwind does not look in the `.ts` files of a
   package.
 - **`PageActionButton`** draws a `PageActionData`, with its question, its form and its refusal.
+- **Answers to choose from** are drawn by `QuestionChoices`, from `@domain/questions/exports/QuestionChoices.vue`. Give it
+  a label, the choices, whether several may be chosen, and a `v-model` of the chosen labels.
 
 ## Reading along with an agent
 
@@ -881,10 +951,12 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\BoxLabels\Data\BoxLabelLineData;
 use Domain\BoxLabels\Events\BoxLabelEvent;
-use Domain\BoxLabels\Http\Resolvers\OpenBoxLabelsResolver;
+use Domain\BoxLabels\Http\Requests\ChatBoxLabelRequest;
+use Domain\BoxLabels\Http\Resolvers\BoxLabelLineResolver;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -895,6 +967,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A chat with the labels to print in a tab beside it.
  */
 #[TypeScript]
+#[PageRequest(ChatBoxLabelRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/BoxLabelsPanel')]
 #[EmptyNotice('box_labels.sheet.empty_title', 'box_labels.sheet.empty_text')]
@@ -906,7 +979,7 @@ final class ChatBoxLabelsPage extends ChatPanelPageLayout
      *
      * @var LiveProp|list<BoxLabelLineData>
      */
-    #[DataResolver(OpenBoxLabelsResolver::class, reloadSignals: [BoxLabelEvent::class])]
+    #[DataResolver(BoxLabelLineResolver::class, reloadSignals: [BoxLabelEvent::class])]
     public LiveProp|array $labels;
 }
 ```
@@ -926,11 +999,13 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\BoxLabels\Data\BoxLabelLineData;
 use Domain\BoxLabels\Events\BoxLabelEvent;
-use Domain\BoxLabels\Http\Resolvers\OpenBoxLabelsResolver;
+use Domain\BoxLabels\Http\Requests\BoxLabelCardRequest;
+use Domain\BoxLabels\Http\Resolvers\BoxLabelLineResolver;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatCard;
@@ -944,6 +1019,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The labels to print, on a card over a chat.
  */
 #[TypeScript]
+#[PageRequest(BoxLabelCardRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/BoxLabelsPanel')]
 #[EmptyNotice('box_labels.sheet.empty_title', 'box_labels.sheet.empty_text')]
@@ -955,19 +1031,16 @@ final class BoxLabelsCard extends ChatCard
      *
      * @var LiveProp|list<BoxLabelLineData>
      */
-    #[DataResolver(OpenBoxLabelsResolver::class, reloadSignals: [BoxLabelEvent::class])]
+    #[DataResolver(BoxLabelLineResolver::class, reloadSignals: [BoxLabelEvent::class])]
     public LiveProp|array $labels;
 
-    #[Hidden, FromContainer(OpenBoxLabelsResolver::class)]
-    public OpenBoxLabelsResolver $openLabels;
+    #[Hidden, FromContainer(BoxLabelLineResolver::class)]
+    public BoxLabelLineResolver $openLabels;
 
-    /**
-     * How many labels wait, as the number on the button.
-     */
     #[Override]
     public function badge(): ChildCardBadgeData
     {
-        return new ChildCardBadgeData($this->openLabels->count());
+        return ChildCardBadgeData::from(['count' => $this->openLabels->count()]);
     }
 
     #[Override]
@@ -994,9 +1067,15 @@ import type { BoxLabelLineData } from "@generated/types/boxlabels";
 
 /** The labels to print, in a tab or on a card of a chat. A card gets them a moment after it opens. */
 
-defineProps<{ labels?: BoxLabelLineData[] }>();
+// ----------[ Setup ]----------
 
-defineOptions({ inheritAttrs: false });
+defineProps<{
+    labels?: BoxLabelLineData[];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>
@@ -1053,12 +1132,13 @@ final readonly class BoxLabelMenuExtension implements MenuExtension
 {
     public function __construct(private TasksApi $tasks) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $isTask = static fn (RecordReference $record): bool => $record->isOf(Task::class);
-
-        foreach (RecordReference::findInText($request->subject)->filter($isTask) as $record) {
+        foreach (RecordReference::findInText($request->subject)->filter($this->isTask(...)) as $record) {
             foreach ($this->tasks->findById($record->id) as $task) {
                 $address = ReaderActionAddress::withoutRecord(CreateBoxLabelCommand::class, ['title' => $task->title]);
                 $action = PageActionData::post(__('box_labels.create'), $address);
@@ -1068,6 +1148,14 @@ final readonly class BoxLabelMenuExtension implements MenuExtension
         }
 
         return $menu;
+    }
+
+    /**
+     * Whether the record is a task.
+     */
+    private function isTask(RecordReference $record): bool
+    {
+        return $record->isOf(Task::class);
     }
 }
 ```
@@ -1090,12 +1178,6 @@ There are more in `domain/Chat/src/Http/Menus`. The item in the menu at the left
 `navigation()` of [the domain class](domain-class.md#the-menu-at-the-left).
 
 ## Pages that keep up
-
-For answer rows, import `QuestionChoices` from `@domain/questions/exports/QuestionChoices.vue`. Give it a label,
-choices, whether several answers may be chosen, and a `v-model` of chosen labels.
-
-The example extension's `WaitingCountReader` supplies the count and its reload signals. `NotesIndexPage` declares
-the live value with `#[DataResolver(WaitingCountReader::class)]`.
 
 An open page follows what others change. Your events do that: `reloadSignals:` of a value, and `#[ReloadSignal]` above
 the model for a list and a page about one record. The page then reads only that value again. See

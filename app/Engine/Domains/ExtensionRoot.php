@@ -48,6 +48,7 @@ final class ExtensionRoot extends JournalDto
     /**
      * The root of the class or namespace, by the extension class that stands in it; none outside an extension of several.
      *
+     * @param  string  $class
      * @return Option<self>
      */
     public static function find(string $class): Option
@@ -122,6 +123,7 @@ final class ExtensionRoot extends JournalDto
     /**
      * The parts of a class name or namespace below the root; the first is the folder of its domain.
      *
+     * @param  string  $class
      * @return list<string>
      */
     public function partsBelow(string $class): array

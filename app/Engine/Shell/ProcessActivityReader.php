@@ -99,8 +99,7 @@ final readonly class ProcessActivityReader
     {
         $now = now()->getTimestamp();
 
-        return $this->machines->at($process->location())
-            ->lastPrintedAt()
+        return $this->machines->at($process->location())->lastPrintedAt()
             ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
     }
 }

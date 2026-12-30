@@ -11,7 +11,7 @@ import { translate } from "@shared/translate";
 
 // ----------[ Types ]----------
 
-type PageTab = { label: string; href: string; isOpen?: boolean };
+type PageTab = { label: string; href: string; isOpen?: boolean; asks?: boolean };
 
 // ----------[ Setup ]----------
 
@@ -44,6 +44,14 @@ const hidden = computed(() => props.tabs.filter((tab) => !shown.value.includes(t
                 :class="tab.isOpen ? 'bg-sel text-text' : 'text-text-2 hover:bg-hover hover:text-text'"
             >
                 {{ tab.label }}
+                <template v-if="tab.asks">
+                    <span
+                        class="ml-1.5 flex size-3.5 items-center justify-center rounded-full bg-brand text-meta leading-none text-on-brand"
+                        data-tab-asks
+                    >
+                        !
+                    </span>
+                </template>
             </Link>
         </template>
         <template v-if="hidden.length > 0">

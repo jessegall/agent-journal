@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Http\Attributes\LeadingActionSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -54,6 +55,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('secrets')]
+#[LeadingActionSignal]
 #[ReloadSignal(SecretEvent::class)]
 final class Secret extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {

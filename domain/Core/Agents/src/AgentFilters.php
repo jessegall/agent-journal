@@ -123,6 +123,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The child agents started in the chat of the inbox.
+     */
+    public static function startedInInbox(string $inboxId): self
+    {
+        return self::startedIn(InboxSubject::of($inboxId));
+    }
+
+    /**
      * The child agents started in the subject with those they started themselves, at any depth, the newest first.
      */
     public static function startedUnder(string $subject): self

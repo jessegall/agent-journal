@@ -13,9 +13,13 @@ enum PlanApproval
 {
     use ComparesSelf;
 
-    /** The plan waits for a user to approve it. */
+    /**
+     * The plan waits for a user to approve it.
+     */
     case LeftToUser;
 
-    /** The signed-in user just approved it; without one in this request the plan waits. */
+    /**
+     * The signed-in user just approved it; without one in this request the plan waits.
+     */
     case OfSignedInUser;
 }

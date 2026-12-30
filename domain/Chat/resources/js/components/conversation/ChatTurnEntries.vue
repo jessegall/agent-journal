@@ -188,15 +188,15 @@ function factsFor({ type }: ChatEntry) {
                 </div>
             </template>
         </Transition>
-        <template v-for="message in refused" :key="message.sent.key">
+        <template v-for="{ sent, reason } in refused" :key="sent.key">
             <div class="mb-6 flex flex-col" data-turn-refused>
                 <ChatRefusedMessage
-                    :text="message.sent.body"
-                    :files="message.sent.files"
-                    :reason="message.reason"
-                    @send-again="sendAgain(message.sent.key)"
-                    @put-back="putBackRefused(message.sent.key)"
-                    @discard="dropRefused(message.sent.key)"
+                    :text="sent.body"
+                    :files="sent.files"
+                    :reason="reason"
+                    @send-again="sendAgain(sent.key)"
+                    @put-back="putBackRefused(sent.key)"
+                    @discard="dropRefused(sent.key)"
                 />
             </div>
         </template>

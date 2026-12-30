@@ -195,13 +195,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
             return self::recordsOn($cards->openIn($inboxId)->inShownOrder());
         }
 
-        $used = array_map(
-            fn (ChatRecordSource $source): array => $source->recordIdsIn(
-                $inboxId,
-                fn (): array => $this->dockedIdsIn($inboxId, $recordClass),
-            ),
-            $sources,
-        );
+        $used = array_map($this->idsUsedBy(?, $inboxId, $recordClass), $sources);
 
         $ids = array_unique(array_merge(...$used));
 
@@ -254,5 +248,18 @@ final class PanelRecordItemsDataResolver implements PageResolver
     private static function recordsOn(ModelQuery $cards): array
     {
         return array_map(RecordReference::fromText(...), $cards->pluck('record')->values()->all());
+    }
+
+    /**
+     * The ids of the records the source finds used in the chat.
+     *
+     * @param  ChatRecordSource  $source
+     * @param  string  $inboxId
+     * @param  class-string<RootModel>  $recordClass
+     * @return array<array-key, string>
+     */
+    private function idsUsedBy(ChatRecordSource $source, string $inboxId, string $recordClass): array
+    {
+        return $source->recordIdsIn($inboxId, $this->dockedIdsIn($inboxId, $recordClass, ...));
     }
 }

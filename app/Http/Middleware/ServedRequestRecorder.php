@@ -121,7 +121,8 @@ final readonly class ServedRequestRecorder
      */
     private static function isGoodPoll(Request $request, HttpFoundation\Response $response): bool
     {
-        return $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT && PolledRoute::isReached($request);
+        return $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT
+            && PolledRoute::isReached($request);
     }
 
     /**

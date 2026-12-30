@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Terminals\Data\MachinePreparationData;
 use Domain\Terminals\Data\MachineReadingData;
 use Domain\Terminals\Dto\MachineRunNotice;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Enums\MachinePreparationResult;
+use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Machines\Contracts\MachineContract;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,7 +21,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class MachineRunReceipts
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private Dispatcher $events) {}
 
     /**
      * The confirmed stops for this machine. A repeated confirmation returns the same run id.
@@ -103,7 +104,7 @@ final readonly class MachineRunReceipts
                 $key = 'machine-returned:'.$run->id;
                 $notice = new MachineRunNotice($chat->agent_actor_id, $key, $message);
 
-                $this->agents->holdNotice($notice);
+                $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
             }
 
             $run->clearWait();
@@ -123,7 +124,10 @@ final readonly class MachineRunReceipts
             return [];
         }
 
-        $reports = collect($reading->preparations)->keyBy(static fn (MachinePreparationData $data): string => strtolower($data->runId));
+        $reports = collect($reading->preparations)->keyBy(
+            static fn (MachinePreparationData $data): string => strtolower($data->runId),
+        );
+
         $runs = MachineAgent::query()->onMachine($machine->id)->whereIn('run_id', $reports->keys()->all())->get();
 
         foreach ($runs as $run) {
@@ -143,9 +147,13 @@ final readonly class MachineRunReceipts
     private function noticeFailedPreparation(MachineAgent $run): void
     {
         foreach (TerminalChat::findById($run->terminal_chat_id) as $chat) {
-            $notice = new MachineRunNotice($chat->agent_actor_id, 'prepare-failed:'.$run->id, __('terminals.machines.prepare_failed'));
+            $notice = new MachineRunNotice(
+                $chat->agent_actor_id,
+                'prepare-failed:'.$run->id,
+                __('terminals.machines.prepare_failed'),
+            );
 
-            $this->agents->holdNotice($notice);
+            $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
         }
     }
 }

@@ -37,14 +37,20 @@ final readonly class PresentProviders
      * The drivers of the user the actor works for, in the order the providers are listed; none for one without any.
      *
      * @param  string  $actorId
-     * @param  Option<Collection<string, AccountContract>>  $accounts
+     * @param  Option<Collection<string, covariant AccountContract>>  $accounts
      * @return list<AccountProvider>
      */
     public function forActor(string $actorId, Option $accounts = new None()): array
     {
         $userId = $this->users->userIdOf($actorId);
-        $allowed = $accounts->getOrCall(fn (): Collection => $this->accounts->findMany(AccountFilters::allowedFor($userId)));
-        $held = $allowed->map(static fn (AccountContract $account): string => $account->provider->key())->values()->all();
+
+        $allowed = $accounts->getOrCall(
+            fn (): Collection => $this->accounts->findMany(AccountFilters::allowedFor($userId)),
+        );
+
+        $held = $allowed->map(static fn (AccountContract $account): string => $account->provider->key())
+            ->values()
+            ->all();
 
         // The other sources can only add a provider the accounts do not cover.
         if (array_diff($this->providers->keys(), $held) !== []) {
@@ -64,7 +70,9 @@ final readonly class PresentProviders
      */
     public function named(): array
     {
-        $present = once(fn (): array => $this->listed($this->keysOf(AccountFilters::all()->limit(self::ACCOUNT_LIMIT))));
+        $present = once(
+            fn (): array => $this->listed($this->keysOf(AccountFilters::all()->limit(self::ACCOUNT_LIMIT))),
+        );
 
         if ($present === []) {
             return $this->providers->all();

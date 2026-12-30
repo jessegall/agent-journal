@@ -33,11 +33,11 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectBundleResource;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The reads and writes of the projects for other domains.
@@ -100,12 +100,18 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         return $this->commands->dispatch(new ImportProjectCommand($data));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function endCheckout(string $projectId, string $checkoutId): ProjectCheckoutContract
     {
         return $this->commands->dispatch(new EndProjectCheckoutCommand($projectId, $checkoutId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function findCheckouts(
         ProjectCheckoutFilters $filters,
@@ -130,7 +136,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         BundleSource $source,
         Option $requestedCommit = new None(),
     ): ProjectBundleContract {
-        $revision = $requestedCommit->getOrElse(new Optional());
+        $revision = $requestedCommit->getOrElse(Optional::create());
         $data = OpenProjectBundleData::new($sourceRunId, $readerRunId, $branch, $source, $revision);
 
         return $this->commands->dispatch(new OpenProjectBundleCommand($projectId, $data));

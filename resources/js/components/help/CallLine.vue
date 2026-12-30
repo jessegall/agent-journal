@@ -13,10 +13,10 @@ defineProps<{
 
 const TONES = {
     punctuation: "",
-    key: "text-tone-commit",
-    value: "text-tone-good",
-    literal: "text-tone-warn",
-    words: "text-text-3",
+    key: "text-(--script-member,var(--color-tone-commit))",
+    value: "text-(--script-string,var(--color-tone-good))",
+    literal: "text-(--script-number,var(--color-tone-warn))",
+    words: "text-(--scheme-code-quiet,var(--color-text-3))",
 };
 </script>
 

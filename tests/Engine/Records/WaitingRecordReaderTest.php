@@ -19,6 +19,8 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
 use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Fixtures\DockCards\BookmarkEvent;
 use Tests\Support\Attributes\TestSubject;
@@ -44,6 +46,7 @@ final class WaitingRecordReaderTest extends EngineTestCase
         $this->travel(1)->minutes();
         $this->awaitingPlanOf($this->agentActor(), 'Move the shelves');
         $this->travel(1)->minutes();
+
         $this->bookmark('Which colour?');
         $this->bookmark('Stock list');
 
@@ -87,6 +90,7 @@ final class WaitingRecordReaderTest extends EngineTestCase
 
         foreach (['One?', 'Two?', 'Three?'] as $title) {
             $this->bookmark($title);
+
             $this->travel(1)->minutes();
         }
 
@@ -120,6 +124,60 @@ final class WaitingRecordReaderTest extends EngineTestCase
         $this->assertSame($one, $many);
         $this->assertCount(20, $this->reader()->waitingAmong($records));
         $this->assertSame(['fixture_bookmarks'], $amongMany);
+    }
+
+    public function test_the_askers_are_kept_before_the_limit_is(): void
+    {
+        $user = $this->actor();
+        $other = $this->agentActor();
+        $asked = $this->agentActor();
+
+        foreach (['One', 'Two', 'Three'] as $title) {
+            $this->awaitingPlanOf($other, $title);
+
+            $this->travel(1)->minutes();
+        }
+
+        $this->awaitingPlanOf($asked, 'Mine');
+
+        $filters = WaitingRecordFilters::for($user)->limit(2);
+
+        $this->assertSame(['One', 'Two'], $this->titlesIn($filters));
+        $this->assertSame(['Mine'], $this->titlesIn($filters->askedBy($asked->actorId())));
+        $this->assertSame(['One', 'Two'], $this->titlesIn($filters->askedBy($asked->actorId(), $other->actorId())));
+    }
+
+    public function test_a_question_is_read_for_its_asker_alone_and_a_record_without_one_for_nobody(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $data = CreateQuestionData::new('Which database?', 'Or SQLite.');
+
+        $this->asActor($agent, fn () => $this->dispatch(new CreateQuestionCommand($data)));
+
+        $this->bookmark('Which shelf?');
+
+        $filters = WaitingRecordFilters::for($user);
+
+        $this->assertSame(['Which database?'], $this->titlesIn($filters->askedBy($agent->actorId())));
+        $this->assertSame([], $this->titlesIn($filters->askedBy($user->actorId())));
+    }
+
+    public function test_the_askers_add_no_query_and_an_empty_list_of_them_asks_none(): void
+    {
+        $user = $this->actor();
+        $filters = WaitingRecordFilters::for($user);
+
+        $this->bookmark('Which shelf?');
+
+        $this->titlesIn($filters);
+
+        $everyone = $this->tablesAskedBy(fn (): array => $this->titlesIn($filters));
+        $some = $this->tablesAskedBy(fn (): array => $this->titlesIn($filters->askedBy($user->actorId())));
+
+        $this->assertSame($everyone, $some);
+        $this->assertSame([], $this->tablesAskedBy(fn (): array => $this->titlesIn($filters->askedBy())));
+        $this->assertSame([], $this->titlesIn($filters->askedBy()));
     }
 
     public function test_a_page_that_shows_them_follows_the_events_of_every_source(): void

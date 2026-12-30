@@ -159,6 +159,9 @@
                 },
                 "requestsAnswer": {
                     "type": "boolean"
+                },
+                "isImportant": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -167,7 +170,8 @@
                 "actorId",
                 "number",
                 "version",
-                "requestsAnswer"
+                "requestsAnswer",
+                "isImportant"
             ]
         },
         "message_reactions_remove": {
@@ -202,6 +206,9 @@
                 },
                 "requestsAnswer": {
                     "type": "boolean"
+                },
+                "isImportant": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -211,7 +218,8 @@
                 "number",
                 "body",
                 "version",
-                "requestsAnswer"
+                "requestsAnswer",
+                "isImportant"
             ]
         },
         "messages_create": {
@@ -244,6 +252,9 @@
                 "requestsAnswer": {
                     "type": "boolean"
                 },
+                "isImportant": {
+                    "type": "boolean"
+                },
                 "repliesToMessageId": {
                     "type": "string",
                     "examples": [
@@ -256,7 +267,8 @@
                 "inboxId",
                 "actorId",
                 "number",
-                "version"
+                "version",
+                "isImportant"
             ]
         },
         "messages_delete": {
@@ -367,6 +379,9 @@
                 "requestsAnswer": {
                     "type": "boolean"
                 },
+                "isImportant": {
+                    "type": "boolean"
+                },
                 "outside": {
                     "type": "string"
                 }
@@ -380,7 +395,8 @@
                 "createdAt",
                 "updatedAt",
                 "version",
-                "requestsAnswer"
+                "requestsAnswer",
+                "isImportant"
             ]
         },
         "messages_remove_reader": {
@@ -415,6 +431,9 @@
                 },
                 "requestsAnswer": {
                     "type": "boolean"
+                },
+                "isImportant": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -424,7 +443,8 @@
                 "number",
                 "body",
                 "version",
-                "requestsAnswer"
+                "requestsAnswer",
+                "isImportant"
             ]
         },
         "messages_update": {
@@ -456,6 +476,9 @@
                 },
                 "requestsAnswer": {
                     "type": "boolean"
+                },
+                "isImportant": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -464,7 +487,8 @@
                 "actorId",
                 "number",
                 "version",
-                "requestsAnswer"
+                "requestsAnswer",
+                "isImportant"
             ]
         },
         "uploads_read": {

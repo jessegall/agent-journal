@@ -49,11 +49,11 @@ final readonly class Search
         }
 
         $requested = $query->type->map(static fn (string $type): array => [$searches[$type]])->getOrElse($searches);
-        $query = $this->withViewer($query);
+        $viewed = $this->withViewer($query);
 
-        $facts = $this->ownerFacts($query);
+        $facts = $this->ownerFacts($viewed);
 
-        return array_slice(self::hitsOf($requested, $query, $facts), 0, $query->limit);
+        return array_slice(self::hitsOf($requested, $viewed, $facts), 0, $viewed->limit);
     }
 
     /**
@@ -101,16 +101,16 @@ final readonly class Search
             ->map(static fn (string $type): array => array_intersect_key($searches, [$type => true]))
             ->getOrElse($searches);
 
-        $query = $this->withViewer($query);
+        $viewed = $this->withViewer($query);
 
         $count = 0;
-        $facts = $this->ownerFacts($query);
+        $facts = $this->ownerFacts($viewed);
 
         foreach ($requested as $search) {
-            $count += $search->count($query, $facts);
+            $count += $search->count($viewed, $facts);
 
-            if ($count >= $query->limit) {
-                return $query->limit;
+            if ($count >= $viewed->limit) {
+                return $viewed->limit;
             }
         }
 

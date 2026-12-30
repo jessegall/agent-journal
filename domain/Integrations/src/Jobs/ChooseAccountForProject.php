@@ -79,6 +79,8 @@ final class ChooseAccountForProject implements Job, ShouldQueue
      */
     private function refuse(CheckRefusal $reason, CommandBus $commands): void
     {
-        $commands->dispatch(new RefuseProjectGithubAccountCommand($this->accountId, $this->projectId, $reason, $this->choiceId));
+        $commands->dispatch(
+            new RefuseProjectGithubAccountCommand($this->accountId, $this->projectId, $reason, $this->choiceId),
+        );
     }
 }

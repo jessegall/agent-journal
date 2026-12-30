@@ -3,7 +3,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { h, nextTick } from "vue";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" } }));
+vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => ({ props: {} }) }));
 
 const { default: ScreenStage } = await import("./ScreenStage.vue");
 

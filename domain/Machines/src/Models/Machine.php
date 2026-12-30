@@ -588,7 +588,13 @@ final class Machine extends RootModel implements ApiRecordProvider
     {
         $default = max(1, intdiv($this->memory_megabytes, self::MEMORY_PER_AGENT_MEGABYTES));
         $agentsAtOnce = $this->agents_at_once->getOrElse($default);
-        $room = new MachineRoomData($placesTaken, $agentsAtOnce, $this->free_memory_megabytes, $waitingProcesses);
+
+        $room = MachineRoomData::from([
+            'agents' => $placesTaken,
+            'agentsAtOnce' => $agentsAtOnce,
+            'freeMemoryMegabytes' => $this->free_memory_megabytes,
+            'waitingProcesses' => $waitingProcesses,
+        ]);
 
         $this->setRelation('room', $room);
     }
@@ -669,6 +675,32 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * How much its owner allows of it, in words; none while nothing is set.
+     *
+     * @return Option<string>
+     */
+    public function allowedLine(): Option
+    {
+        return $this->allowed_places->map(fn (int $places): string => __('machines.allowed', [
+            'places' => $places,
+            'memory' => SizeWords::of($this->allowed_memory_bytes->getOrElse(0)),
+            'disk' => SizeWords::of($this->allowed_disk_bytes->getOrElse(0)),
+        ]));
+    }
+
+    /**
+     * What keeps its agents apart, by its system; none while it named none.
+     *
+     * @return Option<string>
+     */
+    public function wallsNotice(): Option
+    {
+        return $this->system->map(static fn (string $system): string => str_starts_with($system, 'mac')
+            ? __('machines.walls_virtual')
+            : __('machines.walls_administrator'));
+    }
 
     /**
      * Distinguishes a dead connection from duplicate workers that must wait.

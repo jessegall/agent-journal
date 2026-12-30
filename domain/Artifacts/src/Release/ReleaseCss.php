@@ -125,7 +125,7 @@ final readonly class ReleaseCss
      */
     public function declarations(string $css): string
     {
-        return implode(';', $this->kept($this->split($this->tokenizer->pieces($css), CssType::Semicolon)));
+        return implode(';', $this->kept(CssPiece::split($this->tokenizer->pieces($css), CssType::Semicolon)));
     }
 
     /**
@@ -143,7 +143,7 @@ final readonly class ReleaseCss
     {
         $display = [];
 
-        foreach ($this->split($this->tokenizer->pieces($css), CssType::Semicolon) as $part) {
+        foreach (CssPiece::split($this->tokenizer->pieces($css), CssType::Semicolon) as $part) {
             $words = $this->words($part);
 
             if (count($words) < 3 || strtolower($words[0]->value) !== 'display') {
@@ -196,13 +196,13 @@ final readonly class ReleaseCss
         $item = [];
 
         foreach ($pieces as $piece) {
-            if ($item === [] && ($piece->isSpace() || $piece->type === CssType::Semicolon)) {
+            if ($item === [] && $piece->isBetweenStatements()) {
                 continue;
             }
 
             $isAtRule = ($item[0] ?? $piece)->type === CssType::AtKeyword;
 
-            if ($piece->type === CssType::Semicolon && ($isAtRule || ! $isTopLevel)) {
+            if ($piece->endsStatement($isAtRule, $isTopLevel)) {
                 if ($isAtRule) {
                     $written = [...$written, ...$this->atRule($item)];
                 } else {
@@ -216,7 +216,8 @@ final readonly class ReleaseCss
 
             if ($piece->type === CssType::Curly && ($isAtRule || $isTopLevel || ! $this->isCustom($item))) {
                 $written[] = $this->ended($declarations);
-                $rule = $isAtRule ? $this->atRule($item, $piece) : $this->styleRule($item, $piece);
+
+                $rule = $this->writtenRule($isAtRule, $item, $piece);
                 $written = [...$written, ...$rule];
 
                 $declarations = [];
@@ -228,7 +229,7 @@ final readonly class ReleaseCss
             $item[] = $piece;
         }
 
-        if ($item !== [] && $item[0]->type === CssType::AtKeyword) {
+        if (CssPiece::startsAtRule($item)) {
             $written = [...$written, ...$this->atRule($item)];
         } elseif ($item !== [] && ! $isTopLevel) {
             array_push($declarations, ...$this->kept([$item]));
@@ -313,7 +314,7 @@ final readonly class ReleaseCss
     {
         $selectors = [];
 
-        foreach ($this->split($this->trimmed($item), CssType::Comma) as $part) {
+        foreach (CssPiece::split($this->trimmed($item), CssType::Comma) as $part) {
             $selector = $this->trimmed($part);
 
             if ($selector !== [] && $this->isSettledSelector($selector)) {
@@ -344,11 +345,9 @@ final readonly class ReleaseCss
             $next = $pieces[$at + 1] ?? new CssPiece(CssType::Outside);
             $isNaming = $piece->type === CssType::Colon && $next->type !== CssType::Colon;
 
-            if ($isNaming && ! in_array(strtolower($next->value), self::PSEUDO_NAMES, true)) {
-                return false;
-            }
+            $isUnknown = $isNaming && ! in_array(strtolower($next->value), self::PSEUDO_NAMES, true);
 
-            if (! $this->isSettledSelector($piece->inside)) {
+            if ($isUnknown || ! $this->isSettledSelector($piece->inside)) {
                 return false;
             }
         }
@@ -379,12 +378,13 @@ final readonly class ReleaseCss
                 continue;
             }
 
-            $name = strtolower($piece->value);
+            $class = $this->plainBlockOf($piece, $previous);
 
-            if ($piece->type === CssType::Ident && isset(self::PLAIN_BLOCKS[$name]) && $this->startsCompound($previous)) {
-                $block = new CssPiece(CssType::Ident, self::PLAIN_BLOCKS[$name]);
-                array_push($written, new CssPiece(CssType::Delim, '.'), $block);
-            } else {
+            foreach ($class as $plain) {
+                array_push($written, new CssPiece(CssType::Delim, '.'), new CssPiece(CssType::Ident, $plain));
+            }
+
+            if ($class->isEmpty()) {
                 $written[] = $this->plainInside($piece);
             }
 
@@ -395,12 +395,28 @@ final readonly class ReleaseCss
     }
 
     /**
+     * The class the piece is written as, when it names a plain block as an element.
+     *
+     * @param  CssPiece  $piece
+     * @param  CssPiece  $previous
+     * @return Option<string>
+     */
+    private function plainBlockOf(CssPiece $piece, CssPiece $previous): Option
+    {
+        if ($piece->type !== CssType::Ident || ! $this->startsCompound($previous)) {
+            return new None();
+        }
+
+        return Option::fromArraysValue(self::PLAIN_BLOCKS, strtolower($piece->value));
+    }
+
+    /**
      * The piece with the selectors inside its brackets made plain too.
      */
     private function plainInside(CssPiece $piece): CssPiece
     {
         if ($piece->type === CssType::Function) {
-            $piece->inside = $this->plain($piece->inside);
+            $piece->changeInside($this->plain(...));
         }
 
         return $piece;
@@ -463,12 +479,23 @@ final readonly class ReleaseCss
         foreach ($items as $item) {
             $pieces = $this->trimmed($item);
 
-            if ($pieces !== [] && ! $this->isLeftOut($pieces[0]->value) && $this->isSettled($pieces)) {
+            if ($pieces !== [] && $this->mayStay($pieces)) {
                 $written[] = $this->writer->write($pieces);
             }
         }
 
         return $written;
+    }
+
+    /**
+     * Whether the declaration's pieces may stay: a property that does not move, with a settled value.
+     *
+     * @param  non-empty-list<CssPiece>  $pieces
+     * @return bool
+     */
+    private function mayStay(array $pieces): bool
+    {
+        return ! $this->isLeftOut($pieces[0]->value) && $this->isSettled($pieces);
     }
 
     /**
@@ -490,7 +517,11 @@ final readonly class ReleaseCss
     private function isSettled(array $pieces): bool
     {
         foreach ($pieces as $piece) {
-            if ($piece->type === CssType::Function && in_array(strtolower($piece->value), self::DEVICE_FUNCTIONS, true)) {
+            if ($piece->type === CssType::Function && in_array(
+                strtolower($piece->value),
+                self::DEVICE_FUNCTIONS,
+                true,
+            )) {
                 return false;
             }
 
@@ -534,30 +565,6 @@ final readonly class ReleaseCss
     }
 
     /**
-     * The pieces cut at each separator.
-     *
-     * @param  list<CssPiece>  $pieces
-     * @param  CssType  $separator
-     * @return list<list<CssPiece>>
-     */
-    private function split(array $pieces, CssType $separator): array
-    {
-        $parts = [[]];
-
-        foreach ($pieces as $piece) {
-            if ($piece->type === $separator) {
-                $parts[] = [];
-
-                continue;
-            }
-
-            $parts[count($parts) - 1][] = $piece;
-        }
-
-        return $parts;
-    }
-
-    /**
      * The pieces without the space and comments around them.
      *
      * @param  list<CssPiece>  $pieces
@@ -577,5 +584,22 @@ final readonly class ReleaseCss
         }
 
         return array_slice($pieces, $first, $end - $first);
+    }
+
+    /**
+     * The rule as it is written.
+     *
+     * @param  bool  $isAtRule
+     * @param  list<CssPiece>  $item
+     * @param  CssPiece  $piece
+     * @return Option<string>
+     */
+    private function writtenRule(bool $isAtRule, array $item, CssPiece $piece): Option
+    {
+        if ($isAtRule) {
+            return $this->atRule($item, $piece);
+        }
+
+        return $this->styleRule($item, $piece);
     }
 }

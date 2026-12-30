@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -88,12 +87,9 @@ final class StartedAgentFactWriter
      */
     private static function lagOf(AgentContract $agent): Option
     {
-        return $agent->copyLag
-            ->filter(static fn (CopyLagData $lag): bool => $lag->isBehind())
-            ->map(static fn (CopyLagData $lag): string => trans_choice(
-                'chat.pages.started_agents.behind',
-                $lag->commits,
-            ));
+        return $agent->commitsBehind()->map(
+            static fn (int $commits): string => trans_choice('chat.pages.started_agents.behind', $commits),
+        );
     }
 
     /**

@@ -151,21 +151,30 @@ final class ImageShowPageTest extends EngineTestCase
         $image = $this->createImage('Infra');
 
         $this->post(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id), self::KUBECTX);
+
         $this->buildImage($image);
 
         $build = $this->buildsOfImage($image)->first();
 
         $this->claim($build, 'secret-1');
+
         $this->finish($build, 1, 'secret-1', true);
 
         $version = ['version' => $build->refresh()->version];
         $retry = ReaderActionAddress::of(RetryToolkitBuildCommand::class, $build->id, $version);
 
         $this->assertImagePage($image, fn (AssertableInertia $page) => $page
-            ->where('image.failedTool', [...self::KUBECTX, 'toolkit' => 'kubectx-toolkit'])
+            ->where('image.failedTool', [
+                ...self::KUBECTX,
+                'toolkit' => 'kubectx-toolkit',
+            ])
             ->where('image.retryHref', $retry));
 
-        $edited = [...self::KUBECTX, 'lines' => 'RUN apt-get install -y kubectx-tools', 'toolkit' => 'kubectx-toolkit'];
+        $edited = [
+            ...self::KUBECTX,
+            'lines' => 'RUN apt-get install -y kubectx-tools',
+            'toolkit' => 'kubectx-toolkit',
+        ];
 
         $this->post(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id), $edited);
 
@@ -181,6 +190,7 @@ final class ImageShowPageTest extends EngineTestCase
     {
         $this->useDockerStandIn();
         $this->holdBuilds();
+
         $this->observeTarget('claude');
         $this->observeTarget('codex');
     }

@@ -64,6 +64,7 @@ final class ToolFrameDataTest extends EngineTestCase
             optionValue: new Some('POST'),
             operandContains: new Some('/releases'),
         );
+
         $rule = ToolRuleData::refusedCommands([$pattern]);
         $card = self::cardOf([$rule]);
         $wire = json_decode($card->toJson(), true, flags: JSON_THROW_ON_ERROR);
@@ -84,7 +85,7 @@ final class ToolFrameDataTest extends EngineTestCase
         $writes = ToolConditionData::ofTypes(ToolType::Write);
         $shell = ToolConditionData::ofTypes(ToolType::Shell);
         $tasks = ToolConditionData::ofJournalTools(['tasks_index', 'tasks_update']);
-        $opened = $everyTool->exceptGiven(['messages_read'], 'message-1');
+        $opened = $everyTool->exceptGiven(['messages_read' => 'message'], ['message-1']);
 
         return [
             'no rules' => self::cardOf(),

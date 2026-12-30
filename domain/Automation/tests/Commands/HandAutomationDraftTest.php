@@ -7,11 +7,11 @@ namespace Domain\Automation\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
 use Domain\Automation\Data\HandAutomationDraftData;
+use Domain\Automation\Events\DraftGiven;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
@@ -40,8 +40,8 @@ final class HandAutomationDraftTest extends EngineTestCase
         $this->assertSame($agent->actorId(), $draft->refresh()->agent_actor_id->get());
 
         $this->assertRaised(
-            AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => $held->actorId === $agent->actorId(),
+            DraftGiven::class,
+            static fn (DraftGiven $held): bool => $held->actorId === $agent->actorId(),
         );
 
         $this->get(route('automation_drafts.show', $draft->id))

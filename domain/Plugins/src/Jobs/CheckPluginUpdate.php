@@ -46,8 +46,12 @@ final class CheckPluginUpdate implements Job, ShouldQueue
     /**
      * Checks the source and records its outcome while the plugin still exists.
      */
-    private function finish(CurrentActor $current, PluginUpdateFinder $finder, CommandBus $commands, Plugin $plugin): void
-    {
+    private function finish(
+        CurrentActor $current,
+        PluginUpdateFinder $finder,
+        CommandBus $commands,
+        Plugin $plugin,
+    ): void {
         try {
             $status = $current->actingAs(
                 $this->actorId,

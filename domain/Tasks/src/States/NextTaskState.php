@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -21,6 +22,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
@@ -31,7 +33,6 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
 use Domain\Tasks\Events\TaskNewsReported;
-use Domain\Tasks\Jobs\HandTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\NextTaskReader;
@@ -141,7 +142,11 @@ final class NextTaskState extends ActorState
         }
 
         $next = $this->tasks->openTaskOf($this->actorId);
-        $isFree = $next->filter(static fn (NextTask $open): bool => $open->task->holder_actor_id->isEmpty())->isDefined();
+
+        $isFree = $next->filter(
+            static fn (NextTask $open): bool => $open->task->holder_actor_id->isEmpty(),
+        )->isDefined();
+
         $prompt = $isFree ? 'tasks.prompts.free_open' : 'tasks.prompts.next_open';
 
         yield from $this->refuseStopOnce($prompt, [...$next]);
@@ -153,7 +158,7 @@ final class NextTaskState extends ActorState
      * Notifies an agent of its next startable task when its current task ends.
      *
      * @param  TaskEnded  $event
-     * @return Generator<mixed, HandTaskNotice>
+     * @return Generator<mixed, WakeLine>
      */
     #[ForActor('holderId')]
     public function onTaskEnded(TaskEnded $event): Generator
@@ -173,7 +178,7 @@ final class NextTaskState extends ActorState
             $from = $this->names->nameOf($task->actor_id);
             $line = TaskNews::Given->promptFor($from, $task->projectName(), $task->nameForAgents());
 
-            yield new HandTaskNotice($this->actorId, $task->id, $line);
+            yield WakeLine::about(RecordReference::to(Task::class, $task->id), $line);
         }
     }
 
@@ -182,7 +187,7 @@ final class NextTaskState extends ActorState
      * front.
      *
      * @param  TaskNewsReported  $event
-     * @return Generator<mixed, HandTaskNotice|TaskHandedOut>
+     * @return Generator<mixed, WakeLine|TaskHandedOut>
      */
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
@@ -210,7 +215,7 @@ final class NextTaskState extends ActorState
         $names = $tasks->map(static fn (Task $named): string => $named->nameForAgents())->values()->all();
         $line = $event->news->promptFor($from, $tasks->firstOrFail()->projectName(), ...$names);
 
-        yield new HandTaskNotice($this->actorId, $tasks->firstOrFail()->id, $line);
+        yield WakeLine::about(RecordReference::to(Task::class, $tasks->firstOrFail()->id), $line);
     }
 
     // ----------[ Internals ]----------
@@ -265,7 +270,7 @@ final class NextTaskState extends ActorState
             return;
         }
 
-        $named = implode(', ', array_map(self::nameOf(...), $tasks));
+        $named = implode(', ', array_map(static fn (NextTask $next): string => $next->nameForAgents(), $tasks));
         $text = __($prompt, ['named' => $named]);
         $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
 
@@ -279,21 +284,6 @@ final class NextTaskState extends ActorState
     private static function asNext(Task $task): NextTask
     {
         return new NextTask($task);
-    }
-
-    /**
-     * The task as agents name it, followed by where it comes from.
-     */
-    private static function nameOf(NextTask $next): string
-    {
-        foreach ($next->source as $source) {
-            return __('tasks.prompts.task_from', [
-                'task' => $next->task->nameForAgents(),
-                'source' => $source,
-            ]);
-        }
-
-        return $next->task->nameForAgents();
     }
 
     /**
@@ -332,7 +322,7 @@ final class NextTaskState extends ActorState
             yield new TaskHandedOut($task->id, $this->actorId);
 
             $source = $this->tasks->sourceOf($this->actorId, $task->id);
-            $named = self::nameOf(new NextTask($task, $source));
+            $named = new NextTask($task, $source)->nameForAgents();
 
             return new ContextLine(__('tasks.prompts.next_task', [
                 'task' => $named,

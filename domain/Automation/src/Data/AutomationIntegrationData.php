@@ -28,7 +28,7 @@ final class AutomationIntegrationData extends JournalData
 
     /**
      * @param  string  $key  the reference the automation names it by
-     * @param  string  $reference  the record that stands for it now, such as the account a proposal became
+     * @param  string  $reference  the record that stands for it now, such as the account a proposal became; the key until there is one
      * @param  string  $name
      * @param  Icon  $icon
      * @param  ServiceState  $state
@@ -85,7 +85,7 @@ final class AutomationIntegrationData extends JournalData
      */
     public static function choice(ServiceStanding $standing, string $viewerId): self
     {
-        return self::of($standing->reference, $standing, ChangePermission::Ask, $viewerId);
+        return self::of($standing->reference->get(), $standing, ChangePermission::Ask, $viewerId);
     }
 
     /**
@@ -101,7 +101,7 @@ final class AutomationIntegrationData extends JournalData
 
         return self::builder()
             ->key($key)
-            ->reference($standing->reference)
+            ->reference($standing->reference->getOrElse($key))
             ->name($standing->name)
             ->icon($standing->icon)
             ->state($standing->state)

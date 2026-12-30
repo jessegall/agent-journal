@@ -1,5 +1,5 @@
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
 wordsOffers: WordsOfferData[],
@@ -39,6 +39,7 @@ readonly checker: string | null,
 readonly revision: string | null,
 readonly reason: string | null,
 readonly languages: CheckedLanguageData[],
+readonly work: string | null,
 };
 export type CheckProgressData = {
 readonly checked: number,
@@ -110,7 +111,7 @@ readonly type: DashboardValueType,
 };
 export type DashboardFactData = {
 readonly label: string,
-readonly value: number | string,
+readonly value: string | number,
 readonly type: DashboardValueType,
 };
 export type DashboardFactsBlockData = {
@@ -358,6 +359,14 @@ export type OpenedFindingFileData = {
 readonly path: string,
 readonly lines: FindingLineData[],
 };
+export type PendingCopy = {
+readonly pluginId: string,
+readonly projectPluginId: string,
+readonly toolName: string,
+readonly input: Record<string, any>,
+readonly actorId: string,
+readonly baseFolder: string,
+};
 export type PluginAddFolderPage = {
 ways: PluginWayData[],
 toReview: PluginLineData[],
@@ -447,6 +456,7 @@ readonly startedAt: undefined | null,
 readonly filesChecked: number,
 readonly filesTotal: number,
 readonly waitsFor: WaitReason | null,
+readonly snapshotDirty: Record<string | number, any> | null,
 readonly findings: PluginFindingResource[],
 readonly release: PluginReleaseResource | null,
 readonly root: PluginResource | null,
@@ -806,6 +816,8 @@ readonly runId: string,
 readonly outcome: PluginOutcomeData,
 readonly times: PluginRunTimesData,
 readonly progress: CheckProgressData | null,
+readonly stage: string | null,
+readonly copyPercentage: number | null,
 readonly rules: CheckProgressData,
 readonly files: CheckProgressData,
 readonly missedFolders: string[],
@@ -857,6 +869,14 @@ export type PluginSourceType = 'shipped' | 'folder' | 'git';
 export type PluginStepData = {
 readonly label: string,
 readonly href: string,
+};
+export type PluginToolCaller = {
+readonly actorId: string,
+readonly projectId: string,
+readonly actorIdsAtWork: string[],
+readonly copyMounts: Mount[],
+readonly data: MountSource | null,
+readonly memory: MountSource | null,
 };
 export type PluginToolData = {
 readonly name: string,
@@ -1110,6 +1130,11 @@ export type ReviewStatus = 'running' | 'given' | 'cancelled' | 'late';
 export type ReviewTime = 5 | 15 | 30;
 export type RunReach = 'changes' | 'project' | 'folders';
 export type RunSchedule = 'never' | 'weekly' | 'daily';
+export type ScanStage = 'reading' | 'judging';
+export type ScanStep = {
+readonly stage: ScanStage,
+readonly percentage: number,
+};
 export type ScheduleAdvisoryCheckData = {
 readonly runId: string,
 readonly projectId: string,
@@ -1122,6 +1147,7 @@ export type SkippedRuleData = {
 readonly rule: string | null,
 readonly file: string | null,
 readonly reason: string | null,
+readonly detail: string | null,
 };
 export type SnapshotResult = 'captured' | 'changing' | 'unsupported-source' | 'unavailable' | 'too-large';
 export type StagePluginReleaseData = {

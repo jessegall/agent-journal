@@ -71,10 +71,7 @@ final readonly class TaggedReplyWriter
      */
     public function answeredBy(array $targets): array
     {
-        return array_map(
-            static fn (Option $target): Option => $target->flatMap(static fn (TaggedTarget $found): Option => $found->message),
-            $targets,
-        );
+        return array_map(self::messageOf(...), $targets);
     }
 
     /**
@@ -109,6 +106,7 @@ final readonly class TaggedReplyWriter
         foreach ($targets as $position => $target) {
             foreach ($target as $found) {
                 $inboxIds[] = $found->inbox->id;
+
                 array_push($messageIds, ...$found->message->map(static fn (Message $message): string => $message->id));
                 array_push($keys, ...$origin->at($position)->sendKey);
             }
@@ -119,12 +117,16 @@ final readonly class TaggedReplyWriter
         }
 
         $roots = Inbox::query()->whereKey(array_unique($inboxIds));
+
         $prior = Message::queryUnder($roots)->whereIn('replies_to_message_id', array_unique($messageIds))
             ->forActor($actor)->writtenFrom($run->created_at)->get()
             ->groupBy(static fn (Message $message): string => $message->replies_to_message_id->get());
+
         $settled = Message::queryUnder($roots)->whereIn('replies_to_message_id', array_unique($messageIds))
             ->forActor($actor)->toBase()->distinct()->pluck('replies_to_message_id')->all();
+
         $settled = collect($settled);
+
         $sent = Message::queryUnder($roots)->where('actor_id', $actor->actorId())
             ->whereIn('send_key', array_unique($keys))->get()->groupBy('send_key');
 
@@ -172,8 +174,9 @@ final readonly class TaggedReplyWriter
         Collection $settled,
         Option $given = new None(),
     ): Option {
-        $previous = $placed->sendKey->flatMap(static fn (string $key): Option => Option::fromValue(
-            $sent->get($key)?->first(static fn (Message $message): bool => $message->inbox_id === $target->inbox->id),
+        $previous = $placed->sendKey->flatMap(static fn (string $key): Option => self::sentTo(
+            $target->inbox,
+            $sent->get($key, new Collection()),
         ));
 
         if ($previous->isDefined()) {
@@ -195,6 +198,7 @@ final readonly class TaggedReplyWriter
 
             if ($message->replies_to_message_id->isSameAs(new Some($named->id))) {
                 $prior->put($named->id, $replies->push($message));
+
                 $settled->push($named->id);
             }
 
@@ -243,5 +247,30 @@ final readonly class TaggedReplyWriter
         $turnInbox->refuseTaggedWords($actor, $reply, TagRefusal::MayNotWrite);
 
         return new None();
+    }
+
+    /**
+     * The message of those sent with the key that stands in the inbox; none when there is none.
+     *
+     * @param  Inbox  $inbox
+     * @param  Collection<int, Message>  $sent
+     * @return Option<Message>
+     */
+    private static function sentTo(Inbox $inbox, Collection $sent): Option
+    {
+        $message = $sent->first(static fn (Message $message): bool => $message->inbox_id === $inbox->id);
+
+        return Option::fromValue($message);
+    }
+
+    /**
+     * The message the target names, when there is a target.
+     *
+     * @param  Option<TaggedTarget>  $target
+     * @return Option<Message>
+     */
+    private static function messageOf(Option $target = new None()): Option
+    {
+        return $target->flatMap(static fn (TaggedTarget $found): Option => $found->message);
     }
 }

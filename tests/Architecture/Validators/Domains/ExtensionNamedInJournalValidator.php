@@ -32,6 +32,7 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
         $relative = substr($file->path, strlen(base_path()) + 1);
         $faults = [];
         $examples = self::exampleNames();
+
         $written = [
             ...NodeIndex::findInstanceOf($file->statements, Name::class),
             ...NodeIndex::findInstanceOf($file->statements, String_::class),
@@ -39,6 +40,7 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
 
         foreach ($written as $node) {
             $text = $node instanceof String_ ? $node->value : $node->toString();
+
             $isNamed = DomainFolder::isInExtension($text)
                 || array_any($examples, static fn (string $name): bool => str_contains($text, $name));
 
@@ -61,6 +63,7 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
 
         foreach (ParsedFile::filesMatching(base_path('tests/Fixtures/Packages/*')) as $folder) {
             $key = basename($folder);
+
             array_push($names, $key, Str::snake(Str::studly($key)), Str::studly($key));
         }
 

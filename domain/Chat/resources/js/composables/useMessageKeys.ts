@@ -1,3 +1,4 @@
+import type { WordsPlace } from "@/shared/quotedWords";
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, ref, type ComputedRef, type Ref } from "vue";
 import type { ComposerPropsData } from "@generated/types/chat";
@@ -25,7 +26,7 @@ export function useMessageKeys(body: Ref<string>, field: Readonly<Ref<MessageFie
     const keyPattern = computed(() => new RegExp(composer.value.keyPattern));
     const foundKey = computed(() => keyPattern.value.exec(body.value)?.[0] ?? null);
 
-    async function replace(start: number, end: number, text: string): Promise<void> {
+    async function replace({ start, end }: WordsPlace, text: string): Promise<void> {
         const caret = start + text.length;
 
         body.value = body.value.slice(0, start) + text + body.value.slice(end);
@@ -37,7 +38,7 @@ export function useMessageKeys(body: Ref<string>, field: Readonly<Ref<MessageFie
     async function replaceFoundKey(key: string, text: string): Promise<void> {
         const start = body.value.indexOf(key);
 
-        await replace(start, start + key.length, text);
+        await replace({ start, end: start + key.length }, text);
     }
 
     async function insert(text: string): Promise<void> {
@@ -45,7 +46,12 @@ export function useMessageKeys(body: Ref<string>, field: Readonly<Ref<MessageFie
 
         const end = body.value.length;
 
-        await replace(field.value?.element?.selectionStart ?? end, field.value?.element?.selectionEnd ?? end, text);
+        const selected = {
+            start: field.value?.element?.selectionStart ?? end,
+            end: field.value?.element?.selectionEnd ?? end,
+        };
+
+        await replace(selected, text);
     }
 
     async function removeFoundKey(): Promise<void> {

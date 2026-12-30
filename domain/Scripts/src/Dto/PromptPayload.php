@@ -25,7 +25,7 @@ final class PromptPayload extends JournalDto
      */
     public static function fromHookCall(HookCall $call): self
     {
-        $prompt = (string) $call->promptText();
+        $prompt = $call->promptWords();
 
         return new self($call->event, $prompt);
     }

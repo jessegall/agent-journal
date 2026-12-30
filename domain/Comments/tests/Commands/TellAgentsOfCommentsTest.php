@@ -63,8 +63,10 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $user = $this->actor();
         $first = $this->agentActor();
         $second = $this->agentActor();
+
         $this->openInbox('One', $user, $first);
         $this->openInbox('Two', $user, $second);
+
         $records = [$this->bookmarkOf($first), $this->bookmarkOf($user), $this->bookmarkOf($second)];
         $one = $this->commentOf($user, $records[0]);
         $other = $this->commentOf($user, $records[2]);
@@ -124,12 +126,14 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         $this->makeChildOf($child, $main);
         $this->makeChildOf($below, $child);
+
         $this->openInbox('Talk', $user, $main);
 
         $comment = $this->commentOf($user, $this->bookmarkOf($below));
 
         $this->assertSame([$main->actorId()], $this->toldOf($comment));
         $this->assertStringContainsString('your subagent', $this->toolRequestOf($main)->context->getOrElse(''));
+
         $this->assertStringNotContainsString(
             "comment:{$comment->id}",
             $this->toolRequestOf($below)->context->getOrElse(''),

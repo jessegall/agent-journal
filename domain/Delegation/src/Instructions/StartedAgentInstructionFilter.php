@@ -16,9 +16,6 @@ use Override;
 final readonly class StartedAgentInstructionFilter implements InstructionFilter
 {
     /**
-     * The key of the piece that says how to dispatch.
-     */
-    /**
      * The skill on child agents.
      */
     private const string CHILDREN = 'subagents';

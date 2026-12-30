@@ -9,11 +9,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Projects\Data\BundleManifestData;
+use Domain\Projects\Exceptions\BundleStoreNotNamed;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use InvalidArgumentException;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps each verified part beside its bundle until the complete file is available.
@@ -31,8 +31,13 @@ final readonly class BundleFiles
     /**
      * Accepts a part only when it has the expected size and digest, or already arrived with the same bytes.
      */
-    public function receive(string $folder, BundleManifestData $manifest, int $part, string $digest, string $bytes): bool
-    {
+    public function receive(
+        string $folder,
+        BundleManifestData $manifest,
+        int $part,
+        string $digest,
+        string $bytes,
+    ): bool {
         $size = $manifest->bytesAt($part);
 
         if ($part < 0 || $size === 0 || strlen($bytes) !== $size || ! self::matches($bytes, $digest)) {
@@ -68,11 +73,9 @@ final readonly class BundleFiles
         $attempt = "{$folder}/assembling-".Str::ulid();
 
         try {
-            if (! $this->join($folder, $manifest, $attempt)) {
-                return new None();
-            }
+            $isJoined = $this->join($folder, $manifest, $attempt);
 
-            if ($this->checked($attempt, $manifest)->isEmpty() || ! $this->files->move($attempt, $complete)) {
+            if (! $isJoined || $this->checked($attempt, $manifest)->isEmpty() || ! $this->files->move($attempt, $complete)) {
                 return new None();
             }
 
@@ -166,7 +169,7 @@ final readonly class BundleFiles
     public function openStore(string $projectId): string
     {
         if (! Str::isUlid($projectId)) {
-            throw new InvalidArgumentException('A project bundle store needs a project id.');
+            throw BundleStoreNotNamed::withoutProject();
         }
 
         $store = "{$this->root}/{$projectId}/store.git";
@@ -265,7 +268,7 @@ final readonly class BundleFiles
     private function folderOf(string $projectId, string $transferId): string
     {
         if (! Str::isUlid($projectId) || ! Str::isUlid($transferId)) {
-            throw new InvalidArgumentException('A project bundle needs two record ids.');
+            throw BundleStoreNotNamed::withoutRecords();
         }
 
         return "{$this->root}/{$projectId}/{$transferId}";

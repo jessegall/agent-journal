@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude;
+use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
@@ -16,32 +19,37 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Contracts\KnownFrameReader;
-use App\Engine\States\Contracts\StateBuilder;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AssignmentWait;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Overview\AssignedWorkSection;
 use Domain\Core\Agents\States\GivenWorkState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -50,6 +58,7 @@ final class GivenWorkStateTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsAssignments;
+    use StartsBackgroundProcesses;
 
     /**
      * {@inheritDoc}
@@ -59,7 +68,7 @@ final class GivenWorkStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
     }
 
     public function test_the_overview_holds_the_work_of_the_child(): void
@@ -73,40 +82,21 @@ final class GivenWorkStateTest extends EngineTestCase
         $this->assertStringContainsString($brief, $this->workOf($child));
     }
 
-    public function test_the_overview_reads_the_messages_of_several_assignments_together(): void
+    public function test_the_overview_names_the_messages_of_the_work_and_reads_none(): void
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $frames = $this->app->make(KnownFrameReader::class);
-        $first = $frames->statesLike($child, GivenWorkState::class);
-        $single = $this->queriesOn('messages', fn () => $this->workOf($child));
+        $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
 
-        $other = $this->openInbox('Tests', [$parent, $child]);
-        $opening = $this->asActor($parent, fn (): string => $this->write($other->id, 'Read the tests.'));
-        $latest = $this->asActor($parent, fn (): string => $this->write($other->id, 'Start with the command tests.'));
-        $builder = $this->app->make(StateBuilder::class);
-        $second = $builder->build(GivenWorkState::class, [
-            'inboxId' => $other->id,
-            'parentActorId' => $parent->actorId(),
-            'briefId' => $opening,
-            'owedMessageId' => $latest,
-        ], $child->actorId());
+        $read = $this->queriesOn('messages', function () use ($child, $inboxId, $briefId, $followUpId): void {
+            $lines = $this->app->make(AssignedWorkSection::class)->linesFor($child);
 
-        $reader = $this->createStub(KnownFrameReader::class);
-        $reader->method('statesLike')->willReturn([$second, ...$first]);
-        $this->app->instance(KnownFrameReader::class, $reader);
+            $this->assertSame([
+                self::briefPrompt($inboxId, $followUpId),
+                __('agents.overview.assigned_work_read', ['messages' => "{$briefId}, {$followUpId}"]),
+            ], $lines);
+        });
 
-        $section = $this->app->make(AssignedWorkSection::class);
-        $expected = [
-            self::briefPrompt($other->id, $latest)."\n",
-            'Read the tests.',
-            'Start with the command tests.',
-            self::briefPrompt($inboxId, $briefId)."\n",
-            'Read the routes.',
-        ];
-        $many = $this->queriesOn('messages', fn () => $this->assertSame($expected, $section->linesFor($child)));
-
-        $this->assertCount(1, $single);
-        $this->assertCount(count($single), $many);
+        $this->assertSame([], $read);
     }
 
     public function test_a_child_that_stops_without_a_report_is_told_to_report_first(): void
@@ -114,11 +104,15 @@ final class GivenWorkStateTest extends EngineTestCase
         [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->openRun($child, $inboxId);
+
         $this->readBrief($child, $inboxId, $briefId);
 
         $stop = $this->stopOf($child, '');
 
-        $report = __('agents.prompts.report_before_stop', ['inbox' => $inboxId, 'message' => $briefId]);
+        $report = __('agents.prompts.report_before_stop', [
+            'inbox' => $inboxId,
+            'message' => $briefId,
+        ]);
 
         $this->assertSame(HookDecision::Deny, $stop->decision);
         $this->assertSame($report, $stop->reason->getOrElse(''));
@@ -129,9 +123,13 @@ final class GivenWorkStateTest extends EngineTestCase
         [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->openRun($child, $inboxId);
+
         $this->readBrief($child, $inboxId, $briefId);
 
-        $report = __('agents.prompts.report_before_stop', ['inbox' => $inboxId, 'message' => $briefId]);
+        $report = __('agents.prompts.report_before_stop', [
+            'inbox' => $inboxId,
+            'message' => $briefId,
+        ]);
 
         $this->assertNotSame($report, $this->stopOf($child, 'The routes are read.')->reason->getOrElse(''));
     }
@@ -139,18 +137,20 @@ final class GivenWorkStateTest extends EngineTestCase
     /**
      * @param  class-string<Driver>  $driver
      */
-    #[TestWith([StreamJsonDriver::class])]
     #[TestWith([AppServerDriver::class])]
+    #[TestWith([StreamJsonDriver::class])]
     public function test_a_children_tool_report_allows_it_to_stop_and_reaches_the_parent(string $driver): void
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $token = DriverRun::hashOf('child-run');
-        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $token, $driver));
+        $tokenHash = DriverRun::hashOf('child-run');
+        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $tokenHash, $driver));
+
         $this->readBrief($child, $inboxId, $briefId);
 
-        $name = new Some('mcp__journal__messages_create');
-        $request = new HookCall('PreToolUse', ['tool_use_id' => 'report'], ToolType::Journal, toolName: $name);
-        $this->dispatch(new RecordHookCallCommand($run->id, $request, HookResponse::neutral()));
+        $toolName = new Some('mcp__journal__messages_create');
+        $call = new HookCall('PreToolUse', ['tool_use_id' => 'report'], ToolType::Journal, toolName: $toolName);
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
 
         $this->asActor($child, function () use ($run, $inboxId): void {
             $this->app->make(CurrentRun::class)->enter($run);
@@ -163,6 +163,7 @@ final class GivenWorkStateTest extends EngineTestCase
 
         $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->turn()->hasJustAnswered());
+
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inboxId,
             'replies_to_message_id' => $briefId,
@@ -340,13 +341,215 @@ final class GivenWorkStateTest extends EngineTestCase
     }
 
     /**
+     * @param  class-string<Driver>  $driver
+     * @param  DriverRunType  $type
+     */
+    #[TestWith([PrintDriver::class, DriverRunType::Turn])]
+    #[TestWith([AppServerDriver::class, DriverRunType::Turn])]
+    #[TestWith([StreamJsonDriver::class, DriverRunType::Turn])]
+    #[TestWith([Codex\TerminalDriver::class, DriverRunType::Terminal])]
+    #[TestWith([Claude\TerminalDriver::class, DriverRunType::Terminal])]
+    public function test_an_answer_given_during_a_wait_is_no_report(string $driver, DriverRunType $type): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRunOn($child, $inboxId, $driver, $type);
+
+        $this->readBrief($child, $inboxId, $briefId);
+
+        $processId = $this->awaitedProcessOf($child, $inboxId);
+
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+
+        $this->finishProcess($processId, 0);
+        $this->toolRequestOf($child);
+
+        $this->assertSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+    }
+
+    public function test_a_child_that_reported_owes_again_once_it_goes_on_after_a_wait(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+
+        $processId = $this->awaitedProcessOf($child, $inboxId);
+
+        $this->finishProcess($processId, 0);
+        $this->toolRequestOf($child);
+
+        $this->assertSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+    }
+
+    public function test_after_a_wait_a_bare_done_is_no_report_unless_one_was_sent(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRunOn($child, $inboxId, PrintDriver::class, DriverRunType::Turn);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+
+        $processId = $this->awaitedProcessOf($child, $inboxId);
+
+        $this->finishProcess($processId, 0);
+        $this->toolRequestOf($child);
+
+        $this->assertSame(HookDecision::Deny, $this->stopOf($child, 'Done.')->decision);
+        $this->assertSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, 'Done.')->decision);
+    }
+
+    public function test_a_child_that_asked_for_an_answer_may_stop_and_owes_a_report_once_it_has_it(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+
+        $this->readBrief($child, $inboxId, $briefId);
+
+        $question = $this->asActor($child, fn (): MessageContract => $this->ask($inboxId, $briefId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+
+        $answer = $this->asActor($parent, fn (): MessageContract => $this->reply($inboxId, $question->id));
+
+        $this->readBrief($child, $inboxId, $answer->id);
+
+        $this->assertSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+    }
+
+    /**
+     * @param  bool  $isInTurn  whether a turn of the child's own child runs, or its terminal stands idle
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    #[WritesRecords('only a whole batch of hooks of a driver opens or closes a turn')]
+    public function test_a_child_whose_own_child_is_idle_in_its_terminal_owes_its_report(bool $isInTurn): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $grandchild = $this->childOf($child);
+        $shared = $this->domain(InboxesApi::class)->findFirst(InboxFilters::forActor($grandchild))->get();
+
+        $this->asActor($grandchild, fn (): string => $this->write($shared->id, 'The tests are read.'));
+
+        $this->openRunOn($grandchild, $shared->id, Codex\TerminalDriver::class, DriverRunType::Terminal);
+
+        DriverRun::query()->forActors([$grandchild->actorId()])->update(['is_in_turn' => $isInTurn]);
+
+        $this->openRun($child, $inboxId);
+
+        $this->readBrief($child, $inboxId, $briefId);
+
+        $report = __('agents.prompts.report_before_stop', [
+            'inbox' => $inboxId,
+            'message' => $briefId,
+        ]);
+
+        $reason = $this->stopOf($child, '')->reason->getOrElse('');
+
+        $this->assertSame(! $isInTurn, str_contains($reason, $report));
+    }
+
+    public function test_seeing_whether_a_child_waits_takes_three_queries_at_most(): void
+    {
+        [, $child, $inboxId] = $this->assignedFamily();
+        $grandchild = $this->childOf($child);
+        $shared = $this->domain(InboxesApi::class)->findFirst(InboxFilters::forActor($grandchild))->get();
+
+        $this->asActor($grandchild, fn (): string => $this->write($shared->id, 'The tests are read.'));
+
+        $assignments = $this->app->make(AssignmentReader::class);
+        $waits = $this->app->make(AssignmentWait::class);
+
+        $before = $this->tablesAskedBy(static function () use ($assignments, $inboxId, $child): void {
+            $work = $assignments->standingWorkOf($inboxId, $child->actorId())->get();
+
+            $assignments->isWaitingForCommand($work);
+        });
+
+        $all = $this->tablesAskedBy(function () use ($waits, $inboxId, $child): void {
+            $this->assertFalse($waits->isWaiting($inboxId, $child->actorId()));
+        });
+
+        $this->assertLessThanOrEqual(3, count($all) - count($before), implode(', ', $all));
+    }
+
+    public function test_a_late_turn_reply_to_an_older_message_keeps_the_newer_one_owed(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+
+        $this->readBrief($child, $inboxId, $briefId);
+
+        $laterId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also the pages.'));
+
+        $this->readBrief($child, $inboxId, $laterId);
+
+        $origin = DriverRun::query()->forActors([$child->actorId()])->firstOrFail()->origin();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($child, static fn () => $inboxes->send(
+            $inboxId,
+            'The routes are read.',
+            new Some($briefId),
+            origin: new Some($origin),
+        ));
+
+        $report = __('agents.prompts.report_before_stop', [
+            'inbox' => $inboxId,
+            'message' => $laterId,
+        ]);
+
+        $this->assertStringContainsString($report, $this->stopOf($child, '')->reason->getOrElse(''));
+    }
+
+    /**
      * Records the delivery of the assignment brief to the child.
      */
     private function readBrief(Actor $child, string $inboxId, string $briefId): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $brief = $inboxes->findMessageById($briefId)->get();
+
         $this->asActor($child, fn () => $inboxes->read([$inboxId], [$briefId => $brief->version]));
+    }
+
+    /**
+     * Opens a run of the driver in the inbox of the work.
+     *
+     * @param  Actor  $child
+     * @param  string  $inboxId
+     * @param  class-string<Driver>  $driver
+     * @param  DriverRunType  $type
+     */
+    private function openRunOn(Actor $child, string $inboxId, string $driver, DriverRunType $type): void
+    {
+        $tokenHash = DriverRun::hashOf("run-{$inboxId}");
+
+        $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $tokenHash, $driver, $type));
+    }
+
+    /**
+     * Has the child start a command and wait for it, and gives back the id of the process.
+     */
+    private function awaitedProcessOf(Actor $child, string $inboxId): string
+    {
+        $processId = $this->backgroundProcessOf($child, $inboxId, 'the test suite', 'npm test');
+        $command = new AwaitProcessCommand($processId, new Some($inboxId));
+
+        $this->asActor($child, fn () => $this->dispatch($command));
+
+        return $processId;
     }
 
     /**
@@ -377,7 +580,10 @@ final class GivenWorkStateTest extends EngineTestCase
      */
     private function ask(string $inboxId, string $messageId): MessageContract
     {
-        $data = CreateMessageData::validateAndCreate(['body' => 'Which animal?', 'requestsAnswer' => true]);
+        $data = CreateMessageData::validateAndCreate([
+            'body' => 'Which animal?',
+            'requestsAnswer' => true,
+        ]);
 
         return $this->dispatch(new CreateMessageCommand($inboxId, $data, repliesToMessageId: Some::create($messageId)));
     }

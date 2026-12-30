@@ -27,20 +27,21 @@ provideProfileWords(() => props.words);
 </script>
 
 <template>
-    <NewProfile v-if="newProfile" :new-profile="newProfile" :form-sections="formSections" />
-    <ProfileReader
-        v-else-if="holdsForm(props)"
-        :reader="reader"
-        :panel="panel"
-        :profile="props.profile"
-        :profile-agent="props.profileAgent"
-        :profile-image="props.profileImage"
-        :address-requests="props.addressRequests"
-        :profile-options="props.profileOptions"
-        :tabs="tabs"
-        :tab="tab"
-        :form-actions="formActions"
-        :form-sections="formSections"
-        v-bind="$attrs"
-    />
+    <template v-if="newProfile"><NewProfile :new-profile="newProfile" :form-sections="formSections" /></template>
+    <template v-else-if="holdsForm(props)">
+        <ProfileReader
+            :reader="reader"
+            :panel="panel"
+            :profile="props.profile"
+            :profile-agent="props.profileAgent"
+            :profile-image="props.profileImage"
+            :address-requests="props.addressRequests"
+            :profile-options="props.profileOptions"
+            :tabs="tabs"
+            :tab="tab"
+            :form-actions="formActions"
+            :form-sections="formSections"
+            v-bind="$attrs"
+        />
+    </template>
 </template>

@@ -7,6 +7,7 @@ import type { BookPageDeletionData } from "@generated/types/books";
 const post = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
     useForm: () => reactive({ processing: false, post }),
 }));

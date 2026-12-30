@@ -217,7 +217,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         Event::fake([ChatAgentTurnShown::class]);
 
-        $run = $this->startChatRun($agent, $chat->id);
+        $runId = $this->startChatRun($agent, $chat->id);
         $event = Event::dispatched(ChatAgentTurnShown::class)->first()[0];
         $signal = '.'.$event->broadcastAs();
 
@@ -226,14 +226,14 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
         $this->assertSame([$actor->actorId()], $event->viewerIds);
 
-        $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run)->asResource());
+        $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($runId)->asResource());
 
         $sent = $event->broadcastWith()['__inertia']['props']['agentTurn'];
 
         $this->assertTrue($sent['isWorking']);
         $this->assertEquals($button->toArray(), $sent['stop']);
 
-        $this->dispatch(new EndDriverRunCommand($run));
+        $this->dispatch(new EndDriverRunCommand($runId));
 
         $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
 
@@ -275,14 +275,14 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_an_archived_chat_offers_the_way_out_of_the_archive_in_place_of_its_message_box(): void
     {
-        $chatId = $this->openInbox('Old talk', [$this->actor()])->id;
+        $inboxId = $this->openInbox('Old talk', [$this->actor()])->id;
 
-        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('conversation.unarchive', null));
 
-        $this->dispatch(new ArchiveInboxCommand($chatId));
+        $this->dispatch(new ArchiveInboxCommand($inboxId));
 
-        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('conversation.unarchive.label', __('chat.chat_actions.unarchive')));
     }
 
@@ -343,33 +343,33 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_later_start_stands_only_in_the_bar_until_it_fails(): void
     {
         $agent = $this->agentStartingAt(StartStep::StartDriver, $this->actor());
-        $chatId = $this->startOf($agent)->inbox_id;
+        $inboxId = $this->startOf($agent)->inbox_id;
 
-        $this->startFor($agent, $chatId, StartObservation::finished());
-        $this->startFor($agent, $chatId, StartObservation::running([StartStep::MakeContainer]));
+        $this->startFor($agent, $inboxId, StartObservation::finished());
+        $this->startFor($agent, $inboxId, StartObservation::running([StartStep::MakeContainer]));
 
-        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentStarts', null)
             ->where('agentBar.startLine', __('agents.starts.doing.container')));
 
         $failure = new StartFailureData('No room.');
 
-        $this->startFor($agent, $chatId, StartObservation::failed($failure, [StartStep::MakeContainer]));
+        $this->startFor($agent, $inboxId, StartObservation::failed($failure, [StartStep::MakeContainer]));
 
-        $older = new DeliveryObservation('earlier', ['message-1'], TurnDeliveryStatus::Waiting);
+        $olderObservation = new DeliveryObservation('earlier', ['message-1'], TurnDeliveryStatus::Waiting);
 
-        $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $older));
+        $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $olderObservation));
 
         $this->travel(1)->second();
 
-        $newer = new DeliveryObservation('later', ['message-2'], TurnDeliveryStatus::Waiting);
-        $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $newer));
+        $newerObservation = new DeliveryObservation('later', ['message-2'], TurnDeliveryStatus::Waiting);
+        $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $newerObservation));
 
         $retryUrl = ReaderActionAddress::of(ResumeTurnDeliveryCommand::class, $delivery->id, [
             'version' => $delivery->version,
         ]);
 
-        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentStarts.starts.0.failure.reason', 'No room.')
             ->where('agentStarts.starts.0.failure.actions.0.href', $retryUrl)
             ->where('agentBar.restingLabel', RestingStatus::Waiting->label()));
@@ -562,6 +562,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.agent.status', $status->value));
+
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.agent.status', $status->value)
             ->where('layout.tabs.0.displayStatus', $status->value)
@@ -668,7 +669,7 @@ final class ChatShowPageTest extends EngineTestCase
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
         $listeners = json_encode($page['liveProps']['agentMenu'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString(".InboxEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString(".InboxMembershipEvent@{$place}\"", $listeners);
         $this->assertStringContainsString(".AgentChangeEvent@actor:{$agent->actorId()}\"", $listeners);
         $this->assertStringNotContainsString(".AgentChangeEvent@actor:{$actor->actorId()}", $listeners);
         $this->assertStringNotContainsString('.AgentEvent', $listeners);

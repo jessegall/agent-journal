@@ -77,7 +77,7 @@ final class PlanPhasesData extends JournalData
      */
     private static function viewsOf(array $phases, array $summaries, PlanStatus $status): array
     {
-        $current = $status->needsApproval() ? None::create() : self::currentOf($phases, $summaries);
+        $current = self::currentPhase($status, $phases, $summaries);
         $views = [];
 
         foreach ($phases as $phase) {
@@ -105,5 +105,22 @@ final class PlanPhasesData extends JournalData
         }
 
         return None::create();
+    }
+
+    /**
+     * The phase that is worked on.
+     *
+     * @param  PlanStatus  $status
+     * @param  list<Phase>  $phases
+     * @param  array<string, mixed>  $summaries
+     * @return Option<Phase>
+     */
+    private static function currentPhase(PlanStatus $status, array $phases, array $summaries): Option
+    {
+        if ($status->needsApproval()) {
+            return None::create();
+        }
+
+        return self::currentOf($phases, $summaries);
     }
 }

@@ -50,15 +50,17 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
 
         foreach ($this->projectsWithRepository($projects) as $project) {
             foreach ($project->repositoryAddress()->flatMap(RepositoryAddress::read(...)) as $address) {
-                if (self::isAnyOnServerOf($limited, $address)) {
-                    $isMadeByUser = in_array($project->actorId, $userActorIds, true);
-
-                    $repositories[] = StartRepositoryData::from([
-                        'project' => $project->id,
-                        'name' => $address->displayName(),
-                        'isOpened' => $isMadeByUser || self::isAmong($usedLines, $address),
-                    ]);
+                if (! self::isAnyOnServerOf($limited, $address)) {
+                    continue;
                 }
+
+                $isMadeByUser = in_array($project->actorId, $userActorIds, true);
+
+                $repositories[] = StartRepositoryData::from([
+                    'project' => $project->id,
+                    'name' => $address->displayName(),
+                    'isOpened' => $isMadeByUser || self::isAmong($usedLines, $address),
+                ]);
             }
         }
 
@@ -73,7 +75,7 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
      */
     private function projectsWithRepository(array $projectIds): Generator
     {
-        foreach (array_chunk($projectIds, QueryLimit::MOST_RECORDS) as $part) {
+        foreach (array_chunk($projectIds, QueryLimit::RECORD_LIMIT) as $part) {
             $filters = ProjectFilters::all()->withRepository()->only($part);
 
             yield from $this->projects->findMany($filters)->values();

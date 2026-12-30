@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
 
@@ -18,7 +19,10 @@ final readonly class ToolSchema
     /**
      * @param  array<string, mixed>  $schema
      */
-    private function __construct(private array $schema) {}
+    private function __construct(
+        #[RawData('a JSON schema, whose keys are the standard')]
+        private array $schema,
+    ) {}
 
     /**
      * What the tool takes.

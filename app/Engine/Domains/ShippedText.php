@@ -29,9 +29,10 @@ final readonly class ShippedText
             return $value;
         }
 
-        $ordered = self::ordered($value);
-
-        return json_encode($ordered, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return json_encode(
+            self::ordered($value),
+            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
     }
 
     /**

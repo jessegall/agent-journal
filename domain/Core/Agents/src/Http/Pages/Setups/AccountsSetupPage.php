@@ -22,11 +22,12 @@ use Domain\Core\Agents\Http\Requests\SetupAccountsRequest;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
-use Illuminate\Container\Container;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -35,10 +36,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's accounts step: sign in to a driver so agents can run on the server, and see the accounts connected.
  */
 #[TypeScript]
-#[Route('/setup/accounts', 'setup.accounts', [RecordSetupStep::class])]
 #[PageRequest(SetupAccountsRequest::class)]
+#[Route('/setup/accounts', 'setup.accounts', [RecordSetupStep::class])]
 final class AccountsSetupPage extends SetupStepPageLayout
 {
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
     #[Computed]
     public ClosureLazy|string $skipLabel {
         get => Lazy::closure(fn (): string => __('agents.pages.setups.accounts.skip_label'));
@@ -165,7 +169,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
     private function readAccounts(): array
     {
         return Account::query()
-            ->allowedFor(Container::getInstance()->make(CurrentActor::class)->actor()->actorId())
+            ->allowedFor($this->current->actor()->actorId())
             ->get()
             ->map(self::accountLine(...))->values()->all();
     }

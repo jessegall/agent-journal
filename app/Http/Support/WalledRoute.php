@@ -6,7 +6,6 @@ namespace App\Http\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Contracts\RouteWall;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -62,10 +61,6 @@ final class WalledRoute
      */
     private static function wallNamedBy(Route $route): Option
     {
-        if (isset($route->defaults[self::DEFAULT])) {
-            return new Some($route->defaults[self::DEFAULT]);
-        }
-
-        return new None();
+        return Option::given($route->defaults[self::DEFAULT] ?? null);
     }
 }

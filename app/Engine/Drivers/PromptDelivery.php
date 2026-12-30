@@ -47,7 +47,7 @@ final readonly class PromptDelivery
      */
     public function alsoTakenBy(Closure $taken): self
     {
-        return new self($this->begin, $this->notifyTaken($taken, ...), $this->refused);
+        return clone ($this, ['taken' => $this->notifyTaken($taken, ...)]);
     }
 
     /**

@@ -144,4 +144,13 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         return route('projects.index');
     }
+
+    /**
+     * Its landing page holds no count and no record, so nothing that happens changes it.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
+    }
 }

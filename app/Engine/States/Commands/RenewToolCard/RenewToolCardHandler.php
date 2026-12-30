@@ -14,7 +14,7 @@ final readonly class RenewToolCardHandler extends StateStackHandler
     /**
      * Writes the card of the stack as it stands now.
      */
-    public function handle(RenewToolCardCommand $command, Actor $actor): void
+    public function handle(Actor $actor): void
     {
         $this->keepCard($actor);
     }

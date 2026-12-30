@@ -30,7 +30,7 @@ final class CreateTaskTool extends CommandTool
             'brief' => $schema->string()->description(__('tasks.mcp.tools.create.brief.description'))->required(),
             'priority' => $schema->integer()
                 ->min(TaskPriority::LOWEST)
-                ->max(TaskPriority::HIGHEST)
+                ->max(TaskPriority::PRIORITY_MAX)
                 ->description(__('tasks.mcp.tools.create.priority.description')),
             'messages' => $schema->array()
                 ->items($schema->string())

@@ -14,6 +14,7 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\WakeLine;
 use App\Engine\SystemLog\Events\SystemLogFailureRecorded;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
@@ -21,7 +22,6 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\Events\JournalErrorsQuietEnded;
 use Domain\Core\Agents\Jobs\EndJournalErrorsQuiet;
-use Domain\Core\Agents\Jobs\TellJournalErrors;
 use Domain\Core\Agents\Support\JournalErrorTelling;
 use Generator;
 use Override;
@@ -107,7 +107,8 @@ final class JournalErrorsState extends ActorState
     /**
      * Counts the error, and tells the agent at once unless it was told a short while ago.
      *
-     * @return Generator<mixed, TellJournalErrors|EndJournalErrorsQuiet>
+     * @param  SystemLogFailureRecorded  $event
+     * @return Generator<mixed, WakeLine|EndJournalErrorsQuiet>
      */
     public function onSystemLogFailureRecorded(SystemLogFailureRecorded $event): Generator
     {
@@ -130,7 +131,7 @@ final class JournalErrorsState extends ActorState
      * Tells of the errors that came while the agent heard nothing of them.
      *
      * @param  JournalErrorsQuietEnded  $event
-     * @return Generator<mixed, TellJournalErrors|EndJournalErrorsQuiet>
+     * @return Generator<mixed, WakeLine|EndJournalErrorsQuiet>
      */
     #[ForActor('actorId')]
     public function onJournalErrorsQuietEnded(JournalErrorsQuietEnded $event): Generator
@@ -175,15 +176,15 @@ final class JournalErrorsState extends ActorState
     /**
      * Tells the agent of what it was not told yet, and starts the quiet time.
      */
-    private function tell(): TellJournalErrors
+    private function tell(): WakeLine
     {
-        $job = new TellJournalErrors($this->actorId, $this->untoldCount);
+        $line = new WakeLine(self::SOURCE, trans_choice('agents.prompts.journal_errors', $this->untoldCount));
 
         $this->untoldCount = 0;
         $this->toldAt = new Some(CarbonImmutable::now()->toIso8601String());
         $this->isEndQueued = false;
 
-        return $job;
+        return $line;
     }
 
     /**
@@ -202,6 +203,7 @@ final class JournalErrorsState extends ActorState
     /**
      * Queues the end of the quiet time, once however many errors come in it.
      *
+     * @param  CarbonImmutable  $end
      * @return Generator<mixed, EndJournalErrorsQuiet>
      */
     private function queueEnd(CarbonImmutable $end): Generator

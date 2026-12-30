@@ -73,10 +73,18 @@ final class DomainFolder
     public static function nameOf(string $class): string
     {
         foreach (self::rootOfDomainClass($class) as $root) {
-            return $root->name.$root->domainOf($class);
+            return self::nameIn($root, $class);
         }
 
         return basename(self::of($class));
+    }
+
+    /**
+     * The name of a domain under a known extension root.
+     */
+    public static function nameIn(ExtensionRoot $root, string $class): string
+    {
+        return $root->name.$root->domainOf($class);
     }
 
     /**
@@ -161,6 +169,7 @@ final class DomainFolder
     /**
      * The root of a class that stands in a domain of an extension of several, so neither in nor beside its root.
      *
+     * @param  string  $class
      * @return Option<ExtensionRoot>
      */
     private static function rootOfDomainClass(string $class): Option

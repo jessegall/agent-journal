@@ -19,11 +19,10 @@ final readonly class DeleteArtifactHandler extends CommandHandler
     /**
      * Deletes the artifact, which ends its link, and has the folders of its frozen copies removed.
      *
-     * @param  DeleteArtifactCommand  $command
      * @param  Artifact  $artifact
      * @return Generator<int, RemoveReleaseFolder>
      */
-    public function handle(DeleteArtifactCommand $command, Artifact $artifact): Generator
+    public function handle(Artifact $artifact): Generator
     {
         $releaseIds = ArtifactRelease::query()->forArtifact($artifact->id)->limit(self::ROUND_LIMIT)->pluck('id')->all();
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\Domains\DomainFolder;
-use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\ExtensionRoot;
 use App\Engine\Extensions\Dto\ExtensionReading;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Dto\InstalledExtension;
@@ -34,14 +34,6 @@ final readonly class ExtensionFitReader
 
     private const string SCREENS_FOLDER = 'replaces/';
 
-    /**
-     * @param  Migrator  $migrator
-     * @param  DatabaseManager  $database
-     * @param  Filesystem  $files
-     * @param  ExtensionList  $installed
-     * @param  DomainRegistry  $domains
-     * @param  TakenRoots  $roots
-     */
     public function __construct(
         private Migrator $migrator,
         private DatabaseManager $database,
@@ -63,9 +55,11 @@ final readonly class ExtensionFitReader
     {
         $paths = array_keys($sources);
         $refusals = [...$this->pathRefusals($paths), ...$this->screenRefusals($paths)];
-        $named = $reading->facts->package
+        $facts = $reading->facts;
+
+        $named = $facts->package
             ->flatMap(ExtensionName::of(?))
-            ->map(static fn (ExtensionName $name): ExtensionName => $name->listing($reading->facts->domains));
+            ->map(static fn (ExtensionName $name): ExtensionName => $name->listing($facts->domains));
 
         foreach ($named as $name) {
             return [...$refusals, ...$this->namedRefusals($name, $reading, $address, $paths)];
@@ -393,6 +387,7 @@ final readonly class ExtensionFitReader
             $this->installed->active(),
             static fn (InstalledExtension $extension): bool => $extension->package === $name->package,
         );
+
         $mine = $isInstalled ? $domains : [];
 
         $others = array_diff($this->domains->classes(), $mine);

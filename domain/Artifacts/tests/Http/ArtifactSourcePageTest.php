@@ -44,7 +44,11 @@ final class ArtifactSourcePageTest extends EngineTestCase
             ],
         ]);
 
-        $this->get(route('artifacts.source', [$id, 1, 'file' => 2]))
+        $this->get(route('artifacts.source', [
+            $id,
+            1,
+            'file' => 2,
+        ]))
             ->assertDontSee('<script>alert(1)', false)
             ->assertInertia(static fn (AssertableInertia $page) => $page
                 ->component('artifacts/Source')

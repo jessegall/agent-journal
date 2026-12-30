@@ -8,12 +8,15 @@ use App\Engine\Actors\Contracts;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\HeldLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptDeliveryData;
+use Domain\Scripts\Events\ScriptTextSent;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
 use Override;
@@ -56,6 +59,20 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Holds the text of a script until the next step of the agent.
+     *
+     * @param  ScriptTextSent  $event
+     * @return Generator<mixed, HeldLine>
+     */
+    #[ForActor('actorId')]
+    public function onScriptTextSent(ScriptTextSent $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new HeldLine($event->source, $event->line);
+        }
+    }
 
     /**
      * Runs the scripts that wait for the command before it runs; a DENY refuses it, and so does a block that fails, as

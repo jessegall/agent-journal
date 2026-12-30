@@ -46,7 +46,11 @@ final readonly class ImportDesignSystemHandler extends CommandHandler
 
         yield new DockNewArtifact($artifact->id);
 
-        $next = new NextVersionData(0, __('artifacts.version.brought_in'));
+        $next = NextVersionData::from([
+            'basedOn' => 0,
+            'change' => __('artifacts.version.brought_in'),
+        ]);
+
         $version = $this->versions->next($artifact, $actor, $next);
 
         ArtifactFile::carry([], $version, ArtifactFile::attachStaged($version, $actor, $command->files));

@@ -31,9 +31,12 @@ final class IndexCheckoutsByActorMigrationTest extends EngineTestCase
         $filters = ProjectCheckoutFilters::forActor($agent->actorId);
 
         $this->assertTrue(Schema::hasIndex('project_checkouts', $columns));
+
         $this->outsideTestTransaction(static function () use ($migration, $projects, $checkout): void {
             $migration->down();
+
             $projects->endCheckout($checkout->project_id, $checkout->id);
+
             $migration->up();
         });
 
@@ -55,6 +58,7 @@ final class IndexCheckoutsByActorMigrationTest extends EngineTestCase
             $work();
         } finally {
             HookDatabase::invalidateMigrationDigest(DB::connection());
+
             RefreshDatabaseState::$migrated = false;
 
             DB::beginTransaction();

@@ -31,6 +31,8 @@ const dialog = {
     doneLabel: "Done",
     loginUrl: "/accounts/logins",
     startingText: "Starting",
+    preparingText: "Preparing",
+    dockerAwayText: "Docker for agents is not running",
     openingText: "Opening",
     signInStepTitle: "Sign in",
     signInStepLine: "It opened in a new tab",
@@ -54,6 +56,7 @@ const waitingLogin = {
     challengeUrl: "https://auth.openai.com/codex/device",
     challengeCode: "FAKE-CODE1",
     failure: null,
+    waitsFor: null,
     createdAt: "2026-12-18T09:00:00Z",
     updatedAt: "2026-12-18T09:00:00Z",
 };
@@ -141,6 +144,23 @@ describe("AccountSignIn", () => {
         await pressButton(dialog.tryAgainLabel);
 
         expect(post.mock.calls.filter(([url]) => url === dialog.loginUrl)).toHaveLength(2);
+        view.unmount();
+    });
+
+    it("says what a starting sign-in waits for", async () => {
+        const starting = { ...waitingLogin, status: "starting" as const, challengeUrl: null };
+        const view = mount(AccountSignIn, {
+            props: { dialog, logins: [{ ...starting, waitsFor: "docker" as const }], connectedAccounts: [] },
+            attachTo: document.body,
+        });
+
+        await pressButton(dialog.continueLabel);
+
+        expect(view.text()).toContain(dialog.dockerAwayText);
+
+        await view.setProps({ logins: [{ ...starting, waitsFor: "image" as const }] });
+
+        expect(view.text()).toContain(dialog.preparingText);
         view.unmount();
     });
 

@@ -10,6 +10,7 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Domains\Contracts\Domain;
@@ -62,10 +63,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Lottery;
 use Illuminate\Support\Str;
-use Illuminate\Support\Testing\Fakes\EventFake;
 use Illuminate\Testing\TestResponse;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia;
@@ -74,6 +73,9 @@ use LogicException;
 use Override;
 use RuntimeException;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\Extensions\WalkedExtension;
+use Tests\Support\Journal\EventRecorder;
+use Tests\Support\Journal\TestedJournal;
 use Tests\Support\QueryPlans\GrowingTables;
 use Tests\Support\QueryPlans\PlanConnection;
 use Tests\Support\QueryPlans\QueryPlanGuard;
@@ -95,10 +97,15 @@ abstract class EngineTestCase extends TestCase
     use RunsClockJobsUnattended;
     use SeedsHookEvents;
 
-    /** @var array<string, DomainClassFacts> */
+    /**
+     * @var array<string, DomainClassFacts>
+     */
     private static array $domainClassFacts = [];
 
-    private EventFake $events;
+    /**
+     * What the journal of the test raised, and the rivers of events it takes.
+     */
+    protected TestedJournal $journal;
 
     /**
      * The form requests made for the request a test sent last.
@@ -131,15 +138,20 @@ abstract class EngineTestCase extends TestCase
 
         $this->forgetFormRequestsWithEachRequest();
 
+        $this->journal = new TestedJournal($this->app, $this->installRecorder(...));
+
         // Read here, in the preparation, so the first test of a run does not pay for it within its limit.
         GrowingTables::read();
 
         $this->planGuard = new QueryPlanGuard();
+
         DB::listen($this->planGuard->listen(...));
 
         ListeningToolCaller::listenTo($this->app, static::class);
 
         $this->runClockJobsUnattended();
+
+        $this->app->bind(DisplayDelivery::class, StrictDisplayDelivery::class);
 
         // The program that reads shell commands is no outside service: a test that plays those still has them read.
         $this->app->when(HookProgram::class)->needs(Factory::class)->give(static fn (): Factory => new Factory());
@@ -183,6 +195,10 @@ abstract class EngineTestCase extends TestCase
         $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
 
         $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
+        $app->afterBootstrapping(LoadConfiguration::class, self::runQueuedWorkAtOnce(...));
+
+        WalkedExtension::boot($app);
+
         $app->afterBootstrapping(RegisterProviders::class, self::playRedis(...));
         $app->afterBootstrapping(RegisterProviders::class, self::reuseDomainClassFacts(...));
 
@@ -209,6 +225,20 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Has each queue run its work at once, whatever the environment says, as that of an extension may say another.
+     */
+    private static function runQueuedWorkAtOnce(Application $app): void
+    {
+        $config = $app->make(Repository::class);
+
+        $config->set('queue.default', 'sync');
+
+        foreach (array_keys($config->get('queue.connections')) as $name) {
+            $config->set("queue.connections.{$name}.driver", 'sync');
+        }
+    }
+
+    /**
      * Has the cache of the tests give a number back as text, as Redis does, and keeps shared values in memory.
      */
     private static function playRedis(Application $app): void
@@ -221,7 +251,9 @@ abstract class EngineTestCase extends TestCase
         $cache->extend('array', static fn (): Cache\Repository => $cache->repository(new NumbersAsTextStore()));
     }
 
-    /** Reuses declarations for the configured domains while each app builds its own registry and services. */
+    /**
+     * Reuses declarations for the configured domains while each app builds its own registry and services.
+     */
     private static function reuseDomainClassFacts(Application $app): void
     {
         $domains = $app->make(Repository::class)->get('journal.domains');
@@ -240,7 +272,9 @@ abstract class EngineTestCase extends TestCase
         $this->app->forgetScopedInstances();
     }
 
-    /** Keeps a complete PostgreSQL test database while the migration inputs agree. */
+    /**
+     * Keeps a complete PostgreSQL test database while the migration inputs agree.
+     */
     protected function migrateDatabases(): void
     {
         $database = DB::connection();
@@ -258,6 +292,7 @@ abstract class EngineTestCase extends TestCase
         }
 
         HookDatabase::invalidateMigrationDigest($database);
+
         $result = $this->app->make(Kernel::class)->call('migrate:fresh', $this->migrateFreshUsing());
 
         if ($result !== 0) {
@@ -267,7 +302,9 @@ abstract class EngineTestCase extends TestCase
         HookDatabase::stampMigrationDigest($database, $digest);
     }
 
-    /** Prepares the planner while the migrated schema has no open test transaction. */
+    /**
+     * Prepares the planner while the migrated schema has no open test transaction.
+     */
     public function beginDatabaseTransaction(): void
     {
         $database = DB::connection();
@@ -375,7 +412,9 @@ abstract class EngineTestCase extends TestCase
         $reader = new NeededDomainReader($app);
         $domains = $reader->neededBy(static::class, $listed);
         $leftOut = array_diff($listed, $domains);
+
         $this->leftOutDomains = array_values($leftOut);
+
         $extra = $this->extraDomains();
 
         foreach ($extra as $domain) {
@@ -404,6 +443,7 @@ abstract class EngineTestCase extends TestCase
         $app->afterResolving('migrator', function (Migrator $migrator) use ($app): void {
             foreach ($this->leftOutDomains as $class) {
                 $domain = $app->make($class);
+
                 $migrator->path($domain->migrations());
             }
         });
@@ -445,6 +485,7 @@ abstract class EngineTestCase extends TestCase
 
         $this->forgetApis();
         $this->forgetSharedServices();
+
         $this->runClockJobsUnattended();
     }
 
@@ -516,6 +557,7 @@ abstract class EngineTestCase extends TestCase
     protected function signOut(): void
     {
         Auth::logout();
+
         Context::flush();
         Inertia::flushShared();
     }
@@ -705,16 +747,26 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Records every event the bus sends from now on, for the raised assertions.
+     * Records every event the bus sends from now on, for the raised assertions, without running its listeners.
      */
     protected function recordEvents(): void
     {
-        $this->events = Event::fake([self::isBusinessEvent(...)]);
+        $this->journal->record();
+    }
+
+    /**
+     * Puts a recorder in the place of the events, and makes what holds them anew.
+     */
+    private function installRecorder(bool $runsListeners): EventRecorder
+    {
+        $recorder = EventRecorder::install($runsListeners);
 
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);
         $this->app->forgetInstance(Bus\CommandBus::class);
         $this->forgetApis();
+
+        return $recorder;
     }
 
     /**
@@ -739,14 +791,6 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Whether the event is none of Eloquent's own, such as creating, which a model's hooks need to run.
-     */
-    private static function isBusinessEvent(string $event): bool
-    {
-        return ! str_starts_with($event, 'eloquent.');
-    }
-
-    /**
      * Asserts the event was sent, once at least, and that it matches when a check is given.
      *
      * @template TEvent of object
@@ -759,7 +803,7 @@ abstract class EngineTestCase extends TestCase
         return true;
     }): void
     {
-        $this->recordedEvents()->assertDispatched($event, $matches);
+        $this->journal->assertRaised($event, $matches);
     }
 
     /**
@@ -770,7 +814,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function assertRaisedTimes(string $event, int $times): void
     {
-        $this->recordedEvents()->assertDispatchedTimes($event, $times);
+        $this->journal->assertRaised($event, times: $times);
     }
 
     /**
@@ -780,15 +824,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function assertNotRaised(string $event): void
     {
-        $this->recordedEvents()->assertNotDispatched($event);
-    }
-
-    /**
-     * The events recorded, failing when recording has not started.
-     */
-    private function recordedEvents(): EventFake
-    {
-        return $this->events ?? self::fail('Call recordEvents() before asserting what was raised.');
+        $this->journal->assertRaised($event, times: 0);
     }
 
     /**

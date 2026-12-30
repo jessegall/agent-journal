@@ -10,7 +10,9 @@ use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 
-/** Determines whether the development updater must hold requests to run pending migrations. */
+/**
+ * Determines whether the development updater must hold requests to run pending migrations.
+ */
 final class MigrationHoldCheck extends Command
 {
     protected $signature = 'journal:migrations-can-roll';
@@ -24,7 +26,9 @@ final class MigrationHoldCheck extends Command
         $this->setDescription(__('core.engine.updates.console.migration_hold_check.description'));
     }
 
-    /** Gives success when each pending migration can run while the installed code serves. */
+    /**
+     * Gives success when each pending migration can run while the installed code serves.
+     */
     public function handle(Migrator $migrator, Filesystem $files, MigrationCompatibility $compatibility): int
     {
         if (! $migrator->repositoryExists()) {

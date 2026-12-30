@@ -61,6 +61,7 @@ final class ExtensionListTest extends EngineTestCase
         $active = $this->listWith([self::FIRST, self::SECOND])->active();
 
         $this->assertSame(['journal/test-extension', 'acme/box-labels'], $this->packagesOf($active));
+
         $this->assertSame(
             ['Domain\\BoxLabels\\' => base_path('vendor/acme/box-labels/src')],
             $active[1]->domainFolders(),
@@ -75,6 +76,7 @@ final class ExtensionListTest extends EngineTestCase
             ['Acme\\Library\\Shelves\\' => base_path('vendor/acme/library/domain/Shelves/src')],
             $active[0]->domainFolders(),
         );
+
         $this->assertSame(['Acme\\Library\\' => base_path('vendor/acme/library/src')], $active[0]->extensionFolders());
         $this->assertSame('Acme\\Library\\LibraryExtension', $active[0]->extensionClass()->get());
     }
@@ -150,6 +152,7 @@ final class ExtensionListTest extends EngineTestCase
     public function test_an_extension_gives_its_classes_its_domain_and_its_data_folder(): void
     {
         $loader = new ClassLoader();
+
         $config = new Repository([
             'journal' => ['domains' => []],
             'data' => ['structure_caching' => []],
@@ -167,6 +170,7 @@ final class ExtensionListTest extends EngineTestCase
     public function test_an_extension_of_two_domains_gives_each_its_classes_and_its_extension_class(): void
     {
         $loader = new ClassLoader();
+
         $config = new Repository([
             'journal' => ['domains' => []],
             'data' => ['structure_caching' => []],
@@ -180,11 +184,14 @@ final class ExtensionListTest extends EngineTestCase
             ['Library\\Shelves\\ShelvesDomain', 'Library\\Loans\\LoansDomain'],
             $config->get('journal.domains'),
         );
+
         $this->assertSame(
             ["{$folder}/domain/Shelves/src", "{$folder}/domain/Loans/src"],
             $config->get('data.structure_caching.directories'),
         );
+
         $this->assertSame(["{$folder}/src"], $loader->getPrefixesPsr4()['Library\\']);
+
         $this->assertSame(
             ["{$folder}/domain/Loans/src"],
             $loader->getPrefixesPsr4()['Library\\Loans\\'],

@@ -124,4 +124,12 @@ final class ProcessResource extends JournalResource
 
         return implode("\n", $lastLines);
     }
+
+    /**
+     * Whether why the process was stopped is known.
+     */
+    public function isStopExplained(): bool
+    {
+        return $this->stopReason->isDefined();
+    }
 }

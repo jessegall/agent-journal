@@ -3,7 +3,10 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { TalkEntryData, StartedAgentStateData } from "@generated/types/chat";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { props: ["href"], template: '<a :href="href"><slot /></a>' } }));
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
+    Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+}));
 
 const { default: TalkBoxes } = await import("./TalkBoxes.vue");
 

@@ -110,9 +110,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
             ->get();
 
         return Option::fromValue($requests->first())
-            ->flatMap(static fn (DriverRunHookCall $request): Option => Option::fromValue(
-                array_first($request->root->toolCallsOfNative($requests)),
-            ));
+            ->flatMap(static fn (DriverRunHookCall $request): Option => $request->toolCallAmong($requests));
     }
 
     /**
@@ -206,9 +204,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
             ->whereIn('id', $newest)
             ->stillRunning()
             ->get(['native_key', 'tool_type'])
-            ->mapWithKeys(static fn (DriverRunHookCall $call): array => [
-                $call->native_key->get() => $call->tool_type,
-            ])
+            ->mapWithKeys(static fn (DriverRunHookCall $call): array => [$call->native_key->get() => $call->tool_type])
             ->all();
     }
 
@@ -231,7 +227,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
      */
     private static function handedWorkOf(DriverRunHookCall $dispatch): Option
     {
-        return $dispatch->root->toolUseOf($dispatch->payload)->handedWork;
+        return $dispatch->root->handedWorkIn($dispatch->payload);
     }
 
     /**

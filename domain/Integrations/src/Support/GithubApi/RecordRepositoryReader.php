@@ -24,7 +24,7 @@ final readonly class RecordRepositoryReader
     /**
      * The most ids GitHub looks up at once.
      */
-    private const int MAX_IDS = 100;
+    private const int ID_LIMIT = 100;
 
     /**
      * Who may be named, to give them work: users, bots and teams, and beside them a type of issue.
@@ -130,7 +130,7 @@ final readonly class RecordRepositoryReader
      */
     private function nodesOf(RelayGithubApiRequest $request, string $accountId, array $ids): array
     {
-        if ($ids === [] || count($ids) > self::MAX_IDS) {
+        if ($ids === [] || count($ids) > self::ID_LIMIT) {
             return [];
         }
 

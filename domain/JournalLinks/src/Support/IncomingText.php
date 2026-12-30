@@ -15,7 +15,7 @@ final class IncomingText
      */
     private const array MARKS = [
         '/\[(?=\s*(?:inbox|message|reply)\s*=)/i' => '(',
-        '/!\[(?=\s*reply:)/i' => '(',
+        '/!\[(?=\s*(?:reply:|\[important\]\]))/i' => '(',
         '/\[\[\w+:[0-9a-z]{26}\]\]/i' => '[key]',
         '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/' => '',
     ];

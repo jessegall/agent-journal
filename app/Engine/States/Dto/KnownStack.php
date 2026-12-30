@@ -42,8 +42,18 @@ final readonly class KnownStack
      */
     public function framesOfTypes(array $types): array
     {
-        $isOfOne = static fn (ActorFrame $frame): bool => in_array($frame->type, $types, true);
+        return array_values(array_filter($this->frames, self::isOfTypes(?, $types)));
+    }
 
-        return array_values(array_filter($this->frames, $isOfOne));
+    /**
+     * Whether the frame is of one of the types.
+     *
+     * @param  ActorFrame  $frame
+     * @param  list<string>  $types
+     * @return bool
+     */
+    private static function isOfTypes(ActorFrame $frame, array $types): bool
+    {
+        return in_array($frame->type, $types, true);
     }
 }

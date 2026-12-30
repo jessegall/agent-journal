@@ -37,6 +37,6 @@ final class ServiceStateData extends JournalData
      */
     public function withJournalKey(#[SensitiveParameter] string $key): self
     {
-        return new self($this->revision, $this->doors, $this->machines, $this->lines, new Some($key));
+        return clone ($this, ['journalKey' => new Some($key)]);
     }
 }

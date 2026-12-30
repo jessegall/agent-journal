@@ -36,7 +36,11 @@ const { shown } = useShownPaths();
                 <div class="min-w-0 flex-1">
                     <ReaderLineText :text="line.text" :href="line.href" />
                     <template v-if="line.line">
-                        <p class="text-small whitespace-pre-line text-text-3" data-line-under v-text="shown(line.line)" />
+                        <p
+                            class="text-small whitespace-pre-line text-text-3"
+                            data-line-under
+                            v-text="shown(line.line)"
+                        />
                     </template>
                     <template v-if="line.time">
                         <p
