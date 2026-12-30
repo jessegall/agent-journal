@@ -24,6 +24,7 @@ use App\Engine\States\StateResponse;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\Contracts\UserChats;
@@ -80,6 +81,7 @@ final class ClosingWordsState extends ActorState
         private readonly OutsiderReader $outsiders,
         private readonly UserChats $userChats,
         private readonly TaggedReply $replies,
+        private readonly AssignmentReader $assignments,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -121,6 +123,17 @@ final class ClosingWordsState extends ActorState
         }
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
+            $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
+            $isWaiting = $questions->isEmpty() && $this->isWaitingIn($chat->inbox_id);
+
+            if ($isWaiting && $this->replies->textOf($words)->replies === []) {
+                $this->writtenWords = new Some($words);
+
+                $this->closeTurn();
+
+                return;
+            }
+
             $subject = InboxSubject::of($chat->inbox_id);
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
 
@@ -134,7 +147,6 @@ final class ClosingWordsState extends ActorState
                 return;
             }
 
-            $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
             $closing = $this->isNothingNew($chat, $words) ? '' : $this->newPartOf($words);
             $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
@@ -420,6 +432,17 @@ final class ClosingWordsState extends ActorState
         }
 
         return [...Option::fromValue($closingWords)];
+    }
+
+    /**
+     * Whether the agent waits for a command in work another agent gave it there, where no user reads along: then its words
+     * answer nothing and are no report, as the end of that command puts it back to work.
+     */
+    private function isWaitingIn(string $inboxId): bool
+    {
+        return $this->assignments->standingWorkOf($inboxId, $this->actorId)->isDefined()
+            && $this->userChats->userIn($inboxId)->isEmpty()
+            && $this->answered->answeredBy($inboxId, $this->actorId)->isEmpty();
     }
 
     /**

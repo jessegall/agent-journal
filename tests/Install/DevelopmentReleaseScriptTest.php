@@ -198,6 +198,26 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertCount($isRenewed ? 1 : 0, $starts);
     }
 
+    public function test_a_new_service_with_an_image_of_its_own_waits_for_the_step_that_builds_it(): void
+    {
+        $run = $this->docker->run(base_path('tests/Fixtures/Development/start-added-services.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame("up -d --no-deps --no-recreate --no-build queue notices\n", $run->output);
+    }
+
+    public function test_everyone_may_read_the_checkout_images_are_built_from_and_only_its_owner_the_settings(): void
+    {
+        $run = $this->docker->run(base_path('tests/Fixtures/Development/prepare-checkout.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame("-rw-r--r--\n-rw-------\n0077\n", $run->output);
+    }
+
     /**
      * Gives the checkout of the commit a front door that is built from the text.
      */

@@ -284,6 +284,23 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertEqualsCanonicalizing(['Read the routes.', ...$expected], $this->bodiesIn($inboxId));
     }
 
+    public function test_a_child_that_waits_still_answers_where_a_user_reads_along(): void
+    {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        [, $child, $inboxId] = $family = $this->assignedFamily();
+
+        $this->domain(InboxesApi::class)->addMember($inboxId, $this->actor()->actorId());
+
+        $processId = $this->backgroundProcessOf($child, $inboxId, 'the test suite', 'npm test');
+        $command = new AwaitProcessCommand($processId, new Some($inboxId));
+
+        $this->asActor($child, fn () => $this->dispatch($command));
+        $this->endWorkTurnWith($family, 'I wait for the tests.');
+
+        $this->assertContains('I wait for the tests.', $this->bodiesIn($inboxId));
+    }
+
     public function test_the_report_of_a_child_answers_its_parent_also_after_an_answer_in_an_earlier_turn(): void
     {
         Queue::fake([ReplyToMessage::class]);

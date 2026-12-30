@@ -14,12 +14,14 @@ renew_built_services() {
                 set -- "$@" "$service"
                 is_same_front_door "$checkout" "$before" || started="$started $service"
                 ;;
-            credentials|hooks|tunnel|artifact-viewer)
-                set -- "$@" "$service"
-                started="$started $service"
-                ;;
             # Connections run the image of the hooks and signals share the network of the front door, so both start anew.
             connections|signals) started="$started $service" ;;
+            *)
+                ! has_built_image "$service" || {
+                    set -- "$@" "$service"
+                    started="$started $service"
+                }
+                ;;
         esac
     done
     [ "$#" -gt 0 ] || return 0
@@ -42,7 +44,8 @@ is_same_front_door() {
 # Prints what a front door has to be made anew for.
 print_front_door() { grep '^FROM \|^LABEL journal.definition=' "$1/.docker/web/Dockerfile"; }
 
-# Compares service names and starts the additions on their candidate definitions, leaving running containers alone.
+# Compares service names and starts the additions on their candidate definitions, leaving running containers alone. One
+# with an image of its own is left to renew_built_services, which builds that image first.
 start_added_services() {
     local checkout=$1 before=$2 old new service newline='
 '
@@ -52,11 +55,14 @@ start_added_services() {
     for service in $new; do
         case "$newline$old$newline" in
             *"$newline$service$newline"*) ;;
-            *) set -- "$@" "$service" ;;
+            *) has_built_image "$service" || set -- "$@" "$service" ;;
         esac
     done
     [ "$#" -eq 0 ] || development_compose "$checkout" up -d --no-deps --no-recreate --no-build "$@"
 }
+
+# Whether the image of the service is built from the checkout for this service alone.
+has_built_image() { case $1 in web|credentials|hooks|tunnel|artifact-viewer) ;; *) return 1 ;; esac; }
 
 # Reads the previous release's Compose service names with the same project settings.
 previous_services() (
@@ -365,12 +371,14 @@ report_development_release() {
 }
 
 # Gives a new checkout its own packages, page files and Data structures before it can take a request.
-prepare_development_checkout() {
+prepare_development_checkout() (
     local old=$1 target=$2 commit=$3
+    # Images are built from this folder, and what runs in them is another user than who made it.
+    umask 022
     git clone --quiet --local --no-checkout . "$target" || return 1
     git -C "$target" checkout --quiet --detach "$commit" || return 1
     ln -s /app/storage/installation/development/.env "$target/.env" || return 1
-    share_development_settings || return 1
+    (umask 077; share_development_settings) || return 1
 
     if [ -d "$old/vendor" ]; then
         copy_release_files "$old/vendor" "$target/vendor" || return 1
@@ -387,7 +395,7 @@ prepare_development_checkout() {
     candidate_compose "$target" run --rm --no-deps -T updater \
         sh .docker/dev/prepare-release.sh "$commit" || return 1
     printf '%s\n' "$commit" > "$target/.installed-commit"
-}
+)
 
 # Keeps one environment file for the checkouts while leaving the project's settings at their usual address.
 share_development_settings() {

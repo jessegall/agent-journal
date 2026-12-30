@@ -7,7 +7,7 @@ RUN apk add --no-cache coreutils git setpriv && git config --system --add safe.d
 
 COPY prepare.sh fetch.sh /opt/checkout/
 COPY lib /opt/checkout/lib
-RUN chmod 0755 /opt/checkout/prepare.sh /opt/checkout/fetch.sh
+RUN chmod 0755 /opt/checkout/prepare.sh /opt/checkout/fetch.sh && chmod -R a+rX /opt/checkout
 
 # The agents' own user, as whom Git works here, so that user owns a separate copy and a worktree.
 ENV AGENT_OWNER=10001:10001 SOURCE=/source COPY=/copy

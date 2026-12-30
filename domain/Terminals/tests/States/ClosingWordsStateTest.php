@@ -27,12 +27,18 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Tests\Support\PlaysWrittenTurns;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverMessage;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -70,6 +76,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsInbox;
     use SeedsOutsiders;
+    use StartsBackgroundProcesses;
     use StartsTerminalChats;
 
     private const string CLOSING_WORDS = 'The folder is renamed.';
@@ -1107,6 +1114,52 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->stopWith($silent, TurnReply::NOTHING_NEW);
 
         $this->assertSame([TurnReply::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
+    }
+
+    /**
+     * @param  bool  $isWaiting  whether the subagent waits for a command when its turn ends
+     * @param  string  $words  what it closes the turn with
+     * @param  list<string>  $written  what the agent above it finds of them
+     * @param  bool  $hasUser  whether a user reads along in the chat
+     */
+    #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
+    #[TestWith([true, 'I wait for the tests.', []])]
+    #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.'], true])]
+    #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
+    public function test_a_subagent_that_waits_for_a_command_writes_nothing_but_words_with_a_tag(
+        bool $isWaiting,
+        string $words,
+        array $written,
+        bool $hasUser = false,
+    ): void {
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        $chat = $this->chat();
+        $agents = $this->domain(AgentsApi::class);
+        $child = $agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $parent = $this->agentOn($this->codexAccount('Parent'));
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+
+        $this->domain(InboxesApi::class)->addMember($chat->inbox_id, $parent->actorId());
+        $this->asActor($parent, fn () => $this->dispatch(
+            new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
+        ));
+
+        if (! $hasUser) {
+            $this->domain(InboxesApi::class)->removeMember($chat->inbox_id, $chat->owner_id);
+        }
+
+        if ($isWaiting) {
+            $processId = $this->backgroundProcessOf($child, $chat->inbox_id, 'the test suite', 'npm test');
+            $command = new AwaitProcessCommand($processId, new Some($chat->inbox_id));
+
+            $this->asActor($child, fn () => $this->dispatch($command));
+        }
+
+        $this->stopWith($chat, str_replace('INBOX', $chat->inbox_id, $words));
+
+        $this->assertSame($written, $this->bodiesOfAgentIn($chat));
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void

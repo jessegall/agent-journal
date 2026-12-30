@@ -26,6 +26,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
+use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
@@ -71,6 +72,7 @@ final readonly class InboxTurnRunner
         private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
         private AssignmentReader $assignments,
+        private UserChats $userChats,
         private AssignmentAnswer $answered,
         private OutsiderReader $outsiders,
         private ContextSizeReader $sizes,
@@ -228,8 +230,8 @@ final readonly class InboxTurnRunner
 
         if ($this->assignments->activeWorkOf($inboxId, $actorId)->isDefined()) {
             $newestId = $this->answered->answeredBy($inboxId, $actorId);
-            // Its words answer nothing only while it waits for a command, whose end puts it back to work.
-            $isWaiting = $newestId->isEmpty();
+            // While it waits for a command its words answer nothing, unless a user reads along.
+            $isWaiting = $newestId->isEmpty() && $this->userChats->userIn($inboxId)->isEmpty();
         }
 
         foreach ($reply as $whole) {
