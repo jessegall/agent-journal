@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\PendingCopy;
 use Illuminate\Contracts\Cache\Repository;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\Cache\Repository;
 /**
  * Keeps the calls that wait for the files of a copy, each by the process that sends them, for a while.
  */
+#[RawData('the calls in the cache, which gives plain values back and no objects')]
 final readonly class CopyRequests
 {
     /**
@@ -25,7 +27,7 @@ final readonly class CopyRequests
      */
     public function keep(string $processId, PendingCopy $call): void
     {
-        $this->cache->put(self::keyOf($processId), $call, self::KEPT_SECONDS);
+        $this->cache->put(self::keyOf($processId), self::valuesOf($call), self::KEPT_SECONDS);
     }
 
     /**
@@ -44,7 +46,7 @@ final readonly class CopyRequests
      */
     public function take(string $processId): Option
     {
-        return Option::fromValue($this->cache->pull(self::keyOf($processId)));
+        return Option::fromValue($this->cache->pull(self::keyOf($processId)))->map(self::callOf(...));
     }
 
     /**
@@ -53,5 +55,37 @@ final readonly class CopyRequests
     private static function keyOf(string $processId): string
     {
         return "plugins.copy.{$processId}";
+    }
+
+    /**
+     * @param  PendingCopy  $call
+     * @return array<string, mixed>
+     */
+    private static function valuesOf(PendingCopy $call): array
+    {
+        return [
+            'pluginId' => $call->pluginId,
+            'projectPluginId' => $call->projectPluginId,
+            'toolName' => $call->toolName,
+            'input' => $call->input,
+            'actorId' => $call->actorId,
+            'baseFolder' => $call->baseFolder->getOrElse(null),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @return PendingCopy
+     */
+    private static function callOf(array $values): PendingCopy
+    {
+        return new PendingCopy(
+            $values['pluginId'],
+            $values['projectPluginId'],
+            $values['toolName'],
+            $values['input'],
+            $values['actorId'],
+            Option::fromValue($values['baseFolder']),
+        );
     }
 }
