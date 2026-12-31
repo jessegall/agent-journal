@@ -14,9 +14,10 @@ use App\Engine\Drivers;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
-use App\Http\Console\UpdateLogReporter;
 use App\Http\Actions\PageCommandDispatcher;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Console\UpdateLogReporter;
+use App\Http\Examples\Contracts\PageExample;
 use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\ProcessBroadcaster;
@@ -25,6 +26,7 @@ use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
 use App\Http\Middleware\RequirePassword;
 use App\Http\Middleware\ShareEndpointRequest;
+use App\Http\Octane\WorkerRestarter;
 use App\Http\Pages\PageObject;
 use App\Http\Passwords\PasswordMarks;
 use App\Http\Screens\CardObject;
@@ -32,7 +34,6 @@ use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Console\ExtensionBootCheck;
 use App\Http\Screens\Console\ExtensionPageOpener;
-use App\Http\Examples\Contracts\PageExample;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
@@ -50,6 +51,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
+use Laravel\Octane\FrankenPhp\ServerProcessInspector;
 use Override;
 
 /**
@@ -88,6 +90,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->singleton(ToolIndex::class);
 
         $this->app->bind(Drivers\Contracts\ToolIndex::class, ToolIndex::class);
+        $this->app->bind(ServerProcessInspector::class, WorkerRestarter::class);
 
         $this->app->singleton(ToolSnapshotRegistry::class);
         $this->app->singleton(ListedToolRegistry::class);
