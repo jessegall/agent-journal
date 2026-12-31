@@ -58,7 +58,7 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
     if let Some((word, rest)) = arguments.split_first()
         && word == "files"
     {
-        return Ok(files(rest).await);
+        return Ok(files(window, rest).await);
     }
 
     let Some(places) = places() else { return Ok(false) };
@@ -83,19 +83,15 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
 
 /// Reads one folder for a journal: `files <address> <folder> [private name...]`, with the key on the first line of the
 /// input, so no list of programs shows it.
-async fn files(arguments: &[String]) -> bool {
+async fn files(window: &mut Terminal, arguments: &[String]) -> bool {
     let [journal, folder, private_names @ ..] = arguments else { return false };
-    let mut key = String::new();
-
-    if io::stdin().read_line(&mut key).is_err() || key.trim().is_empty() {
-        return false;
-    }
+    let Some(key) = window.read_line().filter(|key| !key.is_empty()) else { return false };
 
     let pin = std::env::var("JOURNAL_TLS_PIN").ok().filter(|pin| !pin.is_empty());
     let served = FolderFiles {
         journal,
         folder: Path::new(folder),
-        key: key.trim(),
+        key: &key,
         pin: pin.as_deref(),
         private_names: private_names.to_vec(),
     };

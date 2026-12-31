@@ -107,6 +107,18 @@ impl<R: BufRead, W: Write> Window<R, W> {
         writeln!(self.output, "{text}").ok();
     }
 
+    /// Reads one line without what stands around it. None once the input ended. The window holds the input of the
+    /// program, so whoever reads it another way waits for the window for ever.
+    pub fn read_line(&mut self) -> Option<String> {
+        let mut line = String::new();
+
+        if self.input.read_line(&mut line).ok()? == 0 {
+            return None;
+        }
+
+        Some(line.trim().to_owned())
+    }
+
     /// Asks and reads one line; the given one when nothing was typed. None once nobody can answer.
     fn ask(&mut self, question: &str, given: Option<&str>) -> Option<String> {
         match given {
@@ -116,15 +128,9 @@ impl<R: BufRead, W: Write> Window<R, W> {
 
         self.output.flush().ok()?;
 
-        let mut answer = String::new();
+        let answer = self.read_line()?;
 
-        if self.input.read_line(&mut answer).ok()? == 0 {
-            return None;
-        }
-
-        let answer = answer.trim();
-
-        Some(if answer.is_empty() { given.unwrap_or_default() } else { answer }.to_owned())
+        Some(if answer.is_empty() { given.unwrap_or_default().to_owned() } else { answer })
     }
 
     /// Asks until the answer says something.
