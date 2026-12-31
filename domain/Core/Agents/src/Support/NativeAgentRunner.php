@@ -51,6 +51,15 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
      * {@inheritDoc}
      */
     #[Override]
+    public function aboutToStartAmong(array $actorIds): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function canRestart(string $actorId): bool
     {
         return false;

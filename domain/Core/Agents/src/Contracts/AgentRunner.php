@@ -27,6 +27,14 @@ interface AgentRunner
     public function claimedAmong(array $actorIds): array;
 
     /**
+     * The agents of the list whose work waits for a program that is gone, while a machine that can start it is there.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function aboutToStartAmong(array $actorIds): array;
+
+    /**
      * Whether the journal may start its program again here when it drops out, which it may not in a user's own terminal.
      */
     public function canRestart(string $actorId): bool;

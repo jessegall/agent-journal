@@ -22,7 +22,7 @@ main() {
     JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
     tab=$(printf '\t')
     [ -f "$(print_linked_folders_file)" ] || return 0
-    is_due_to_ask || return 0
+    is_due_to_ask "${1:-}" || return 0
     while IFS=$tab read -r folder name origin; do
         may_start_in "$folder" || continue
         take_starts_of "$folder/.journal/$name" "$origin"
@@ -41,16 +41,18 @@ $1
     return 1
 }
 
-# Whether it last asked long enough ago, so a start this machine cannot take is not asked about over and over.
+# Whether a start was asked since it last asked, or it last asked long enough ago, so a start this machine cannot take
+# is not asked about over and over: is_due_to_ask <the number of the newest asked start, blank when the journal gave none>
 is_due_to_ask() {
-    local stamp now last
+    local noted=$1 stamp now last asked=''
     # The service asks for fewer folders than a terminal does, so each keeps its own time.
     stamp="${XDG_DATA_HOME:-$HOME/.local/share}/journal/starts-asked${JOURNAL_STARTS_FOLDERS+-allowed}"
     now=$(date +%s)
     last=$(cat "$stamp" 2> /dev/null) || last=0
     case "$last" in '' | *[!0-9]*) last=0 ;; esac
-    [ "$((now - last))" -ge 20 ] || return 1
-    mkdir -p "${stamp%/*}" && printf '%s\n' "$now" > "$stamp"
+    { read -r asked < "$stamp.noted"; } 2> /dev/null || :
+    [ "$((now - last))" -ge 20 ] || { [ -n "$noted" ] && [ "$noted" != "$asked" ]; } || return 1
+    mkdir -p "${stamp%/*}" && printf '%s\n' "$now" > "$stamp" && printf '%s\n' "$noted" > "$stamp.noted"
 }
 
 # Takes what waits for the user of one linked folder: take_starts_of <server folder> <the address the user linked>
@@ -96,12 +98,11 @@ take_start() {
         end_start "$1" "$token" "$(print_text launcher.needs_terminal)"
         return 0
     fi
+    local JOURNAL_SERVER_FOLDER=$server JOURNAL_PROJECT_ROOT=$project JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
+    # A user's chat stays reachable as in a terminal: its launcher outlives its turns.
+    local JOURNAL_KEEPS_RUN=yes
     (
-        JOURNAL_SERVER_FOLDER=$server
-        JOURNAL_PROJECT_ROOT=$project
-        JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
-        JOURNAL_ENDS_WHEN_IDLE=yes
-        export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_TEXTS JOURNAL_ENDS_WHEN_IDLE
+        export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_TEXTS JOURNAL_KEEPS_RUN
         unset JOURNAL_MACHINE_RUN JOURNAL_CHAT_FOLDER JOURNAL_STARTS_FOLDERS
         forget_surroundings
         start_apart '' "$values"

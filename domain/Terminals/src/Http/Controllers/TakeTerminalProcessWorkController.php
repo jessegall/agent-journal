@@ -109,7 +109,8 @@ final readonly class TakeTerminalProcessWorkController
             $this->presence->note($mark);
 
             if ($this->wanted->waitOn($mark)) {
-                $reply = $reply->with(WaiterHeader::WaitingStarts, 'yes');
+                $reply = $reply->with(WaiterHeader::WaitingStarts, 'yes')
+                    ->with(WaiterHeader::StartsNoted, (string) $this->wanted->notedAt($mark));
             }
         }
 

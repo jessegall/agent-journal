@@ -957,6 +957,20 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * The machine a start of the closed chat waits for; none while no start waits.
+     *
+     * @return Option<string>
+     */
+    public function machineToStartOn(): Option
+    {
+        if ($this->start_wanted_since->isEmpty() || $this->is_connected) {
+            return new None();
+        }
+
+        return $this->machine_mark->map(static fn (string $mark): string => $mark);
+    }
+
+    /**
      * Whether it is a chat a user opened in a terminal of their own, which only they close and open.
      */
     public function isInUsersTerminal(): bool
@@ -1657,6 +1671,19 @@ final class TerminalChat extends RootModel
     protected function forRun(Builder $query, string $runId): void
     {
         $query->where('driver_run_id', $runId);
+    }
+
+    /**
+     * Limits the chats to the connected ones on the machine, those seen last first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $machineDigest
+     * @return void
+     */
+    #[Scope]
+    protected function waitingOn(Builder $query, string $machineDigest): void
+    {
+        $query->connected()->where('machine_mark', $machineDigest)->latest('updated_at');
     }
 
     /**

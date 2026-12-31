@@ -64,18 +64,28 @@ final readonly class AgentStatuses implements Contracts\AgentStatuses
          */
         $agents = $filters->recordsOf($query);
 
-        return $agents->map($this->statusOf(...));
+        $actorIds = $agents->map(static fn (Agent $agent): string => $agent->actorId())->values()->all();
+        $claimedIds = $this->runners->claimedAmong($actorIds);
+        $startingIds = $this->runners->aboutToStartAmong($claimedIds);
+
+        return $agents->map($this->statusOf(?, $claimedIds, $startingIds));
     }
 
     /**
      * The status of the agent in the inbox.
+     *
+     * @param  Agent  $agent
+     * @param  list<string>  $claimedIds  the agents of the list that run in a place of their own
+     * @param  list<string>  $startingIds  the agents of the list that are about to be started
+     * @return AgentStatus
      */
-    private function statusOf(Agent $agent): AgentStatus
+    private function statusOf(Agent $agent, array $claimedIds, array $startingIds): AgentStatus
     {
         $actorId = $agent->actorId();
         $inboxId = $this->inboxId->get();
         $isOnline = $this->presence->isOnline($actorId);
-        $isAway = ! $isOnline && $this->runners->claimingRunnerOf($actorId)->isDefined();
+        $isAboutToStart = ! $isOnline && in_array($actorId, $startingIds, true);
+        $isAway = ! $isOnline && ! $isAboutToStart && in_array($actorId, $claimedIds, true);
         $states = $this->frames->statesLike($agent, WaitingState::class, ReplyOwingState::class);
         $wait = array_find($states, static fn (ActorState $state): bool => $state instanceof WaitingState);
 
@@ -93,7 +103,7 @@ final readonly class AgentStatuses implements Contracts\AgentStatuses
             $isOnline,
             $isAway,
             $awaited,
-            $start->isDefined(),
+            $isAboutToStart || $start->isDefined(),
             $start->flatMap(AgentStartsReader::lineOf(...)),
             $this->starts->hasFailed($actorId, $inboxId),
             $start->flatMap(static fn (AgentStartResource $running): Option => StartProgressData::waitAmong($running->steps)),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use App\Drivers\DriverWorkSignals;
+use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -22,11 +24,19 @@ final readonly class WantedStarts
 
     private const string LEAVING = 'terminals.leaving.';
 
+    private const string NOTED = 'terminals.starts-noted.';
+
+    /**
+     * The most programs of a machine that are told at once, so one that went quiet leaves others.
+     */
+    private const int TOLD_LIMIT = 3;
+
     public function __construct(
         private Repository $cache,
         private Filesystem $files,
         #[Config('journal.updates.folder')]
         private string $installation,
+        private DriverWorkSignals $signals,
     ) {}
 
     /**
@@ -37,6 +47,7 @@ final readonly class WantedStarts
         $first = min($readyAt, (int) $this->cache->get(self::KEY.$machineDigest, $readyAt));
 
         $this->cache->forever(self::KEY.$machineDigest, $first);
+        $this->cache->forever(self::NOTED.$machineDigest, (int) now()->getPreciseTimestamp());
 
         // A service without the folder leaves the note in the cache, which reaches the open terminals of the machine.
         if ($this->files->isWritable($this->installation.self::REQUESTS)) {
@@ -44,6 +55,18 @@ final readonly class WantedStarts
 
             $this->files->put($this->fileOf($machineDigest), (string) $first);
         }
+
+        foreach (TerminalChat::query()->waitingOn($machineDigest)->limit(self::TOLD_LIMIT)->get() as $chat) {
+            $this->signals->changedForRun($chat->driver_run_id);
+        }
+    }
+
+    /**
+     * A number that is another one for each start noted for the machine.
+     */
+    public function notedAt(string $machineDigest): int
+    {
+        return (int) $this->cache->get(self::NOTED.$machineDigest, 0);
     }
 
     /**
@@ -53,6 +76,7 @@ final readonly class WantedStarts
     public function forget(string $machineDigest): void
     {
         $this->cache->forget(self::KEY.$machineDigest);
+        $this->cache->forget(self::NOTED.$machineDigest);
 
         $this->files->delete($this->fileOf($machineDigest));
     }

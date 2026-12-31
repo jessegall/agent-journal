@@ -44,6 +44,8 @@ final class TakeStartsScriptTest extends EngineTestCase
 
         $this->lay();
 
+        File::put("{$this->root}/requests", '');
+
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->root));
     }
 
@@ -215,6 +217,46 @@ final class TakeStartsScriptTest extends EngineTestCase
 
         $this->assertStringNotContainsString('OF_ANOTHER_TERMINAL', File::get("{$this->root}/environment"));
         $this->assertStringContainsString('HOME=', File::get("{$this->root}/environment"));
+    }
+
+    public function test_a_start_asked_since_the_last_look_is_taken_at_once_and_the_same_one_is_not_asked_again(): void
+    {
+        $this->ask('1');
+
+        $this->assertSame(1, $this->asked());
+
+        $this->ask('1');
+
+        $this->assertSame(1, $this->asked());
+
+        $this->ask('2');
+
+        $this->assertSame(2, $this->asked());
+    }
+
+    public function test_a_chat_that_goes_on_headless_keeps_its_launcher_after_a_turn(): void
+    {
+        $this->takeStarts();
+
+        $this->assertStringContainsString('JOURNAL_KEEPS_RUN=yes', File::get("{$this->root}/environment"));
+    }
+
+    /**
+     * Runs the script as the waiter does, with the number of the newest asked start.
+     */
+    private function ask(string $noted): void
+    {
+        Process::env(['XDG_DATA_HOME' => "{$this->root}/data", 'PATH' => "{$this->root}/bin:/usr/bin:/bin"])
+            ->run(['sh', "{$this->root}/client/take-starts.sh", $noted])
+            ->throw();
+    }
+
+    /**
+     * How often the journal was asked which starts wait.
+     */
+    private function asked(): int
+    {
+        return preg_match_all('#/terminal/starts$#m', File::get("{$this->root}/requests"));
     }
 
     /**

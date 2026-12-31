@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use Domain\Terminals\Support\MachinePresence;
+use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
+use Domain\Core\Agents\Enums\RestingStatus;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\AgentStatuses;
+use Domain\Core\Agents\AgentFilters;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
@@ -41,6 +50,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
 {
+    private const string MARK = '0123456789abcdef0123456789abcdef';
+
     use CountsDatabaseQueries;
     use ReadsOverview;
     use StartsTerminalChats;
@@ -49,6 +60,84 @@ final class TerminalAgentRunnerTest extends EngineTestCase
      * What the message says.
      */
     private const string WORDS = 'Hello';
+
+    public function test_a_closed_chat_is_starting_while_a_machine_that_can_start_it_is_there(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->sole();
+        $this->dispatch(new RecordTerminalMachineCommand($chat->id, self::MARK));
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->assertSame(RestingStatus::Offline, $this->restingOf($chat));
+
+        $this->dispatch(new WantTerminalStartCommand($chat->id));
+
+        $this->assertSame(RestingStatus::Offline, $this->restingOf($chat));
+
+        $this->app->make(MachinePresence::class)->note(self::MARK);
+
+        $this->assertSame(RestingStatus::Starting, $this->restingOf($chat));
+    }
+
+    public function test_the_statuses_of_a_list_read_the_terminal_chats_as_often_for_four_agents_as_for_one(): void
+    {
+        $one = $this->closedWantingChats(1);
+        $queriesOfOne = count($this->queriesOn('terminal_chats', fn () => $this->statusesOf($one)));
+
+        $four = $this->closedWantingChats(4);
+        $queriesOfFour = count($this->queriesOn('terminal_chats', fn () => $this->statusesOf($four)));
+
+        $this->assertSame($queriesOfOne, $queriesOfFour);
+    }
+
+    /**
+     * Chats of closed terminals that each wait for a start, each of an agent of its own.
+     *
+     * @param  int  $count
+     * @return list<TerminalChat>
+     */
+    private function closedWantingChats(int $count): array
+    {
+        $chats = [];
+
+        foreach (range(1, $count) as $number) {
+            $run = $this->startedChat("token-{$count}-{$number}", sprintf('%02x%02x%02x', $count, $number, 1));
+            $chat = TerminalChat::query()->forRun($run->id)->sole();
+            $this->dispatch(new RecordTerminalMachineCommand($chat->id, self::MARK));
+            $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+            $this->dispatch(new EndDriverRunCommand($run->id));
+            $this->dispatch(new WantTerminalStartCommand($chat->id));
+
+            $chats[] = $chat;
+        }
+
+        return $chats;
+    }
+
+    /**
+     * Reads how the agents of the chats stand, as a list of agents does.
+     *
+     * @param  list<TerminalChat>  $chats
+     */
+    private function statusesOf(array $chats): void
+    {
+        $actorIds = array_map(static fn (TerminalChat $chat): string => $chat->agent_actor_id, $chats);
+        $statuses = $this->app->make(AgentStatuses::class)->inInbox($chats[0]->inbox_id);
+
+        $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors(...$actorIds), $statuses);
+    }
+
+    /**
+     * How the agent of the chat stands while it runs no turn.
+     */
+    private function restingOf(TerminalChat $chat): RestingStatus
+    {
+        $statuses = $this->app->make(AgentStatuses::class)->inInbox($chat->inbox_id);
+        $filters = AgentFilters::forActors($chat->agent_actor_id);
+
+        return $this->domain(AgentsApi::class)->findMany($filters, $statuses)->sole()->resting();
+    }
 
     public function test_a_message_to_a_terminal_agent_starts_no_turn_and_stays_one_waiting_message(): void
     {

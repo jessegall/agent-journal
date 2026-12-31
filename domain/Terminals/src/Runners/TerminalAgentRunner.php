@@ -23,6 +23,7 @@ use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\KnownTerminalChats;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Domain\Terminals\Support\WakingWriters;
@@ -46,6 +47,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
         private WakingWriters $writers,
         private DriverRunStore $runs,
         private TerminalRunEnder $ender,
+        private MachinePresence $presence,
     ) {}
 
     /**
@@ -64,6 +66,20 @@ final readonly class TerminalAgentRunner implements AgentRunner
     public function claimedAmong(array $actorIds): array
     {
         return TerminalChat::query()->forAgents($actorIds)->textsOf('agent_actor_id');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function aboutToStartAmong(array $actorIds): array
+    {
+        return TerminalChat::query()->forAgents($actorIds)->wantingStart()->get()
+            ->filter(fn (TerminalChat $chat): bool => $chat->machineToStartOn()->filter($this->presence->isHere(...))
+                ->isDefined())
+            ->pluck('agent_actor_id')
+            ->values()
+            ->all();
     }
 
     /**

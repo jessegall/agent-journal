@@ -366,7 +366,8 @@ keep_container_memory() {
 take_waiting_starts() {
     find_header "$1" '[Jj]ournal-[Ww]aiting-[Ss]tarts:'
     [ "$HEADER" = yes ] && [ -z "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_BUNDLE/take-starts.sh" ] || return 0
-    sh "$JOURNAL_BUNDLE/take-starts.sh" > /dev/null 2>&1 < /dev/null &
+    find_header "$1" '[Jj]ournal-[Ss]tarts-[Nn]oted:'
+    sh "$JOURNAL_BUNDLE/take-starts.sh" "$HEADER" > /dev/null 2>&1 < /dev/null &
 }
 
 # Has an agent without a window end after its turn, when a terminal asks for its chat: <headers> <chat folder>

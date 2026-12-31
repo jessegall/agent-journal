@@ -56,4 +56,18 @@ final readonly class AgentRunnerResolver
 
         return array_values(array_unique(array_merge(...$claimed)));
     }
+
+    /**
+     * The agents of the list that are about to be started, read for all of them at once.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function aboutToStartAmong(array $actorIds): array
+    {
+        $runners = $this->journal->extensions()->implementing(AgentRunner::class)->make();
+        $starting = array_map(static fn (AgentRunner $runner): array => $runner->aboutToStartAmong($actorIds), $runners);
+
+        return array_values(array_unique(array_merge(...$starting)));
+    }
 }

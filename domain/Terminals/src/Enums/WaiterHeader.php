@@ -97,6 +97,11 @@ enum WaiterHeader: string
     case WaitingStarts = 'Journal-Waiting-Starts';
 
     /**
+     * With the waiting starts, a number that is another one for each start asked, so the waiter asks again at once.
+     */
+    case StartsNoted = 'Journal-Starts-Noted';
+
+    /**
      * The answer has the program without a window end after its turn.
      */
     case Leave = 'Journal-Leave';
