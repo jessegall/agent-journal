@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(AppearanceSettingsPage::class)]
 final class AppearanceSettingsPageTest extends EngineTestCase
 {
-    public function test_the_section_holds_the_code_theme_and_its_example(): void
+    public function test_the_section_holds_the_theme_and_the_code_theme_with_its_example(): void
     {
         $this->actor();
 
@@ -24,6 +24,7 @@ final class AppearanceSettingsPageTest extends EngineTestCase
             ->where('section.settings.0.key', CodeTheme::SETTING)
             ->where('section.settings.0.value', CodeTheme::IslandsDark->value)
             ->where('installation.codeTheme', CodeTheme::IslandsDark->value)
+            ->where('sectionComponent.path', 'pages/settings/partials/ThemeChoice')
             ->where('sectionFooterComponent.path', 'pages/settings/partials/CodeThemeExample'));
     }
 }

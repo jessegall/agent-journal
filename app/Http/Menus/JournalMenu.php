@@ -41,6 +41,7 @@ final readonly class JournalMenu
             MenuGroupData::ofActions('pages', $pages),
             MenuGroupData::items('browser', [
                 self::appearanceItem(),
+                CodeThemeOptions::item(Icon::Code),
                 MenuItemData::action(
                     'full-screen',
                     __('core.app_context.journal_menu.full_screen'),

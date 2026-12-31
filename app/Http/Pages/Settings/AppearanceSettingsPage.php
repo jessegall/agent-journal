@@ -16,7 +16,7 @@ use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Appearance section of the settings: how code looks, with an example of the chosen theme.
+ * The Appearance section of the settings: light or dark, and how code looks, with an example of the chosen theme.
  */
 #[TypeScript]
 #[PageRequest(SettingAppearanceRequest::class)]
@@ -30,6 +30,15 @@ final class AppearanceSettingsPage extends SettingGroupPageLayout
     protected function openSection(): SettingGroupData
     {
         return $this->sectionOf(SettingGroup::Appearance);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function sectionContent(): Option
+    {
+        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/ThemeChoice'));
     }
 
     /**
