@@ -21,6 +21,7 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Listeners\WriteMachineTunnel;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * Keeps the tunnel the user chose open: it starts its program, follows what that prints, starts one that ended again
@@ -29,7 +30,7 @@ use Override;
 final class TunnelKeeper implements BackgroundWork
 {
     /**
-     * After how many seconds a program that ended is started again.
+     * After how many seconds a tunnel that stopped for a lasting reason is tried again.
      */
     private const int SECONDS_BEFORE_NEXT = 60;
 
@@ -45,6 +46,13 @@ final class TunnelKeeper implements BackgroundWork
      */
     private CarbonImmutable $restsUntil;
 
+    /**
+     * The failures for a reason that passes that followed on each other.
+     *
+     * @var Option<FailedStarts>
+     */
+    private Option $failed;
+
     private bool $hasWrittenSwitch = false;
 
     public function __construct(
@@ -52,8 +60,10 @@ final class TunnelKeeper implements BackgroundWork
         private readonly TunnelFinder $services,
         private readonly CommandBus $commands,
         private readonly WriteMachineTunnel $switch,
+        private readonly LoggerInterface $log,
     ) {
         $this->running = new None();
+        $this->failed = new None();
         $this->restsUntil = CarbonImmutable::now();
     }
 
@@ -117,15 +127,16 @@ final class TunnelKeeper implements BackgroundWork
     }
 
     /**
-     * Whether the program starts now: at once when the user has it start, and otherwise after a rest. A key the service
+     * Whether the program starts now: at once when the user has it start, and otherwise after a pause. A key the service
      * refused is not tried again, nor is a name of someone else.
      */
     private function isDue(JournalTunnel $tunnel): bool
     {
         return match ($tunnel->state) {
-            TunnelStatus::Starting, TunnelStatus::Open => true,
+            TunnelStatus::Starting => ! $this->restsUntil->isFuture() || ! $this->hasFailed($tunnel),
+            TunnelStatus::Open => true,
             TunnelStatus::Refused => false,
-            TunnelStatus::Stopped => ! $tunnel->isNameTaken() && $this->restsUntil->isPast(),
+            TunnelStatus::Stopped => ! $tunnel->isNameTaken() && ! $this->restsUntil->isFuture(),
         };
     }
 
@@ -136,10 +147,9 @@ final class TunnelKeeper implements BackgroundWork
     {
         $this->close();
 
-        $this->rest();
-
         if ($tunnel->state->isNot(TunnelStatus::Starting)) {
             $this->record($tunnel, TunnelStatus::Starting);
+            $this->carryFailures($tunnel->refresh());
         }
 
         try {
@@ -147,44 +157,100 @@ final class TunnelKeeper implements BackgroundWork
         } catch (SecretUnreadable) {
             $this->report($tunnel, TunnelReading::closedFor(TunnelFault::KeyLost, TunnelStatus::Refused));
         } catch (SecretServiceUnreachable) {
-            $this->record($tunnel, TunnelStatus::Stopped);
+            $this->fail($tunnel, TunnelReading::closedFor(TunnelFault::KeyUnavailable));
         }
     }
 
     /**
-     * Keeps what the program shows now, and lets go of one that ended.
+     * Keeps what the program shows now, and lets go of one that ended or that no longer can open.
      */
     private function follow(RunningTunnel $running, JournalTunnel $tunnel): void
     {
         $reading = $running->reading();
+        if ($this->isOver($running, $reading)) {
+            $this->close();
+
+            $this->fail($tunnel, $reading);
+
+            return;
+        }
 
         if ($tunnel->differsFrom($reading)) {
             $this->report($tunnel, $reading);
         }
 
-        $isFinal = $reading->fault
-            ->filter(static fn (TunnelFault $fault): bool => in_array($fault, [TunnelFault::InUse, TunnelFault::NameTaken], true))
-            ->isDefined();
-
-        if ($isFinal) {
-            $this->close();
-
-            $this->rest();
-
-            return;
-        }
-
-        if (! $running->isRunning()) {
-            $this->running = new None();
-
-            $this->rest();
-
-            return;
-        }
-
         if ($tunnel->isOpen() && $tunnel->isSightingDue()) {
             $this->commands->dispatch(new NoteTunnelSeenCommand($tunnel->id));
         }
+    }
+
+    /**
+     * Whether the program ended, or has to be ended for what it says.
+     */
+    private function isOver(RunningTunnel $running, TunnelReading $reading): bool
+    {
+        return $this->isFinal($reading) || ! $running->isRunning();
+    }
+
+    /**
+     * Whether the program is ended for what it says, as it can't open the address.
+     */
+    private function isFinal(TunnelReading $reading): bool
+    {
+        return $reading->fault
+            ->filter(static fn (TunnelFault $fault): bool => $fault->isOneOf(TunnelFault::InUse, TunnelFault::NameTaken))
+            ->isDefined();
+    }
+
+    /**
+     * Sets the next try after a tunnel that did not stay open. A start that failed for a reason that passes is tried
+     * a few times before it is kept.
+     */
+    private function fail(JournalTunnel $tunnel, TunnelReading $reading): void
+    {
+        $isPassing = $reading->fault->filter(static fn (TunnelFault $fault): bool => $fault->isPassing())->isDefined();
+
+        if (! $isPassing) {
+            $this->failed = new None();
+
+            $this->rest(self::SECONDS_BEFORE_NEXT);
+
+            $this->report($tunnel, $reading);
+
+            return;
+        }
+
+        $failed = FailedStarts::after($tunnel->asResource(), $this->failed);
+
+        $this->failed = new Some($failed);
+
+        $this->rest($failed->pause());
+
+        $isTriedQuietly = $tunnel->state->is(TunnelStatus::Starting) && $failed->isQuiet() && ! $reading->hasOpened();
+
+        if (! $isTriedQuietly && $tunnel->differsFrom($reading)) {
+            $this->report($tunnel, $reading);
+        }
+    }
+
+    /**
+     * Whether a start of the tunnel as it is asked now failed already.
+     */
+    private function hasFailed(JournalTunnel $tunnel): bool
+    {
+        $resource = $tunnel->asResource();
+
+        return $this->failed->filter(static fn (FailedStarts $failed): bool => $failed->isFor($resource))->isDefined();
+    }
+
+    /**
+     * Keeps the count of failures when the tunnel is set to start again by itself.
+     */
+    private function carryFailures(JournalTunnel $tunnel): void
+    {
+        $resource = $tunnel->asResource();
+
+        $this->failed = $this->failed->map(static fn (FailedStarts $failed): FailedStarts => $failed->carriedTo($resource));
     }
 
     /**
@@ -202,9 +268,9 @@ final class TunnelKeeper implements BackgroundWork
     /**
      * Leaves the program alone for a while.
      */
-    private function rest(): void
+    private function rest(int $seconds): void
     {
-        $this->restsUntil = CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_NEXT);
+        $this->restsUntil = CarbonImmutable::now()->addSeconds($seconds);
     }
 
     /**
@@ -216,10 +282,20 @@ final class TunnelKeeper implements BackgroundWork
     }
 
     /**
-     * Keeps how the tunnel is.
+     * Keeps how the tunnel is, and logs why one is not open.
      */
     private function report(JournalTunnel $tunnel, TunnelReading $reading): void
     {
+        $isClosed = $reading->state->is(TunnelStatus::Stopped) || $reading->state->is(TunnelStatus::Refused);
+
+        if ($isClosed) {
+            $this->log->warning('A tunnel is not open.', [
+                'provider' => $tunnel->provider,
+                'reason' => $reading->fault->map(static fn (TunnelFault $fault): string => $fault->value)
+                    ->getOrElse($reading->state->value),
+            ]);
+        }
+
         $this->commands->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
     }
 }

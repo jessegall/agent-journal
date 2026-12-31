@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tunnels;
 
-use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
@@ -48,13 +48,13 @@ final readonly class RunningTunnel
             return $newest;
         }
 
-        $didNotStart = Option::when($newest->state->is(TunnelStatus::Starting), TunnelFault::DidNotStart);
+        $unsaid = $newest->state->is(TunnelStatus::Starting) ? TunnelFault::DidNotStart : TunnelFault::Ended;
 
         return new TunnelReading(
             TunnelStatus::Stopped,
             $newest->address,
             $newest->isAddressKept,
-            $newest->fault->orElse($didNotStart),
+            $newest->fault->orElse(new Some($unsaid)),
             $newest->isRemembered,
         );
     }
