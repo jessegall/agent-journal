@@ -83,13 +83,33 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         $this->reader()->start($this->folder());
 
+        Http::assertSentCount(1);
+
         $key = $this->takeKey()->get();
+
+        Http::assertSentCount(1);
+
         $start = $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [], [])->starts[0];
         $announced = Http::recorded(static fn (Request $request): bool => $request->method() === 'PUT')->sole()[0];
 
         $this->assertSame(['key' => hash('sha256', $key)], $announced->data());
         $this->assertNotSame($key, $start->key);
         $this->assertTrue($this->takeKey()->isEmpty());
+    }
+
+    public function test_a_service_that_takes_no_key_starts_nothing_and_the_next_try_starts_it(): void
+    {
+        Http::fake(['connections:54714/*' => Http::sequence()->push('', 503)->push('')]);
+        $this->reachConnectionService();
+
+        $this->reader()->start($this->folder());
+
+        $this->assertSame([], $this->starts());
+        $this->assertTrue($this->takeKey()->isEmpty());
+
+        $this->reader()->start($this->folder());
+
+        $this->assertCount(1, $this->starts());
     }
 
     public function test_the_machine_fetches_the_key_with_the_key_of_the_folder(): void

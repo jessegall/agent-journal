@@ -22,6 +22,7 @@ use Domain\Projects\Dto\ProjectQuestion;
 use Domain\Projects\Enums\LinkedFolderState;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Cache\Repository;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -60,6 +61,7 @@ final readonly class TerminalFolderReader implements LinkedFolderReader
         private TerminalProcessQueue $processes,
         private AccountProviderRegistry $providers,
         private Repository $cache,
+        private StringEncrypter $encrypter,
         private Filesystem $files,
         private UrlGenerator $urls,
     ) {}
@@ -96,15 +98,14 @@ final readonly class TerminalFolderReader implements LinkedFolderReader
     #[Override]
     public function takeKey(LinkedFolder $linked, string $folderKey): Option
     {
-        $opener = Option::fromValue($this->cache->pull(self::keyNameOf($folderKey)));
+        $opener = Option::fromValue($this->cache->pull(self::openerNameOf($folderKey)));
+        $sealed = Option::fromValue($this->cache->pull(self::keyNameOf($folderKey)));
 
         if ($opener->filter($linked->shows(...))->isEmpty()) {
             return new None();
         }
 
-        $key = Str::random(self::KEY_LENGTH);
-
-        return Option::when($this->connections->expectFolder($folderKey, $key), $key);
+        return $sealed->map($this->encrypter->decryptString(...));
     }
 
     /**
@@ -143,6 +144,7 @@ final readonly class TerminalFolderReader implements LinkedFolderReader
 
     /**
      * Has the terminal start the program, unless it was told to a moment ago; a program the journal lacks is fetched first.
+     * The service of the connections gets the digest of its key here, in a job, as no web request reaches that service.
      */
     private function startIn(TerminalChat $chat, LinkedFolder $folder): void
     {
@@ -154,13 +156,26 @@ final readonly class TerminalFolderReader implements LinkedFolderReader
             return;
         }
 
-        $isFirst = $this->cache->add("terminals.folder-reader:{$folder->linkKey}", true, self::START_SECONDS);
+        $startName = "terminals.folder-reader:{$folder->linkKey}";
+        $isFirst = $this->cache->add($startName, true, self::START_SECONDS);
 
         if (! $isFirst) {
             return;
         }
 
-        $this->cache->put(self::keyNameOf($folder->linkKey), $folder->opener(), now()->addMinutes(self::FETCH_MINUTES));
+        $key = Str::random(self::KEY_LENGTH);
+
+        if (! $this->connections->expectFolder($folder->linkKey, $key)) {
+            $this->cache->forget($startName);
+
+            return;
+        }
+
+        $sealedKey = $this->encrypter->encryptString($key);
+        $until = now()->addMinutes(self::FETCH_MINUTES);
+
+        $this->cache->put(self::openerNameOf($folder->linkKey), $folder->opener(), $until);
+        $this->cache->put(self::keyNameOf($folder->linkKey), $sealedKey, $until);
 
         $start = TerminalProcessStartData::from([
             'process' => strtolower((string) Str::ulid()),
@@ -175,6 +190,14 @@ final readonly class TerminalFolderReader implements LinkedFolderReader
 
     /**
      * The name under which the cache holds what opens a folder while its started program still has to fetch the key.
+     */
+    private static function openerNameOf(string $folderKey): string
+    {
+        return "terminals.folder-reader-opener:{$folderKey}";
+    }
+
+    /**
+     * The name under which the cache holds the encrypted key until the started program fetches it.
      */
     private static function keyNameOf(string $folderKey): string
     {
