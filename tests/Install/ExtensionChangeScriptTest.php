@@ -1012,8 +1012,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertContains(self::BUILD_CALL, $this->docker()->calls());
         $this->assertContains(self::KEEP_CALL, $this->docker()->calls());
         $this->assertNotContains(self::DELETE_CALL, $this->docker()->calls());
-        $this->assertStringContainsString('Uninstalling the extension.', $run->output);
-        $this->assertStringNotContainsString('Installing the extension.', $run->output);
+        $this->assertStringContainsString('Uninstalling extension', $run->output);
+        $this->assertStringNotContainsString('Installing extension', $run->output);
     }
 
     public function test_an_uninstall_that_deletes_the_data_does_so_after_the_new_version_runs(): void
@@ -1033,7 +1033,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
         $this->assertGreaterThan($this->positionOf($calls, self::BUILD_CALL), $this->positionOf($calls, self::DELETE_CALL));
         $this->assertGreaterThan($this->positionOf($calls, self::KEEP_CALL), $this->positionOf($calls, self::DELETE_CALL));
-        $this->assertStringContainsString('Deleting its data.', $run->output);
+        $this->assertStringContainsString('Deleting data', $run->output);
     }
 
     public function test_a_delete_that_fails_says_so_and_leaves_the_extension_out(): void

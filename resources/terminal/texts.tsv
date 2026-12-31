@@ -97,7 +97,7 @@ existing.changed	The journal in this folder changed. Check it again.
 existing.changed_after	The journal in :folder changed, so nothing was deleted. Run the install again.
 existing.not_started	The journal in :folder is back but not running. Run docker compose up -d there.
 existing.not_stopped	Could not stop the journal in :folder. Check Docker, then install again.
-existing.removing_unfinished	Removing the unfinished install in :folder.
+existing.removing_unfinished	Removing unfinished install in :folder.
 existing.returning	The install did not finish. Starting the journal in :folder again.
 existing.undeleted	Could not delete the old journal. Run docker compose down --volumes in :folder, then delete that folder.
 extensions.busy	An update runs. Try again when it is done.
@@ -144,10 +144,10 @@ install.cluster_rights	Installing in this cluster needs administrator permission
 install.cluster_rights_refused	Installing in this cluster needs your password.
 install.cluster_silent	No Kubernetes cluster responds. Run kubectl config use-context and try again.
 install.cluster_stage_failed	The journal did not start. See: kubectl -n :namespace get pods
-install.cluster_step_data	Starting the database
-install.cluster_step_images	Building the journal
-install.cluster_step_schema	Preparing the database
-install.cluster_step_serve	Starting the journal
+install.cluster_step_data	Starting database
+install.cluster_step_images	Building journal
+install.cluster_step_schema	Preparing database
+install.cluster_step_serve	Starting journal
 install.compose_needed	Docker Compose is needed: install the compose plugin first.
 install.database_unprepared	The database could not be prepared. See: docker compose logs app
 install.database_unstarted	The database did not start. See: docker compose logs postgres
@@ -356,7 +356,7 @@ update.app_ready	The new server is ready
 update.app_unhealthy	The new version did not start correctly.
 update.backing_up	Backing up the database to :file
 update.backup_failed	The database backup failed, so the database was not changed.
-update.building	Building the new version
+update.building	Building new version
 update.busy	Another update is running (process :process): wait for it, then run this again.
 update.clearing_space	The disk is nearly full. Removing files from earlier versions first.
 update.cluster_not_started	The new version did not start in the cluster.
@@ -375,12 +375,12 @@ update.download_failed	Download failed, nothing changed. Try again when the netw
 update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
 update.extension_back	Everything is back as it was.
 update.extension_build	The new version with the extension could not be built.
-update.extension_change	Installing the extension.
+update.extension_change	Installing extension
 update.extension_check	The journal does not start with this extension.
 update.extension_copy	The copy to try it on could not be made.
 update.extension_delete	Its data could not be deleted. It is kept.
 update.extension_deleted	The extension and its data are gone.
-update.extension_deleting	Deleting its data.
+update.extension_deleting	Deleting data
 update.extension_digest	Files received, digest :digest
 update.extension_done	The extension is installed.
 update.extension_failed	Installing failed: :reason
@@ -400,7 +400,7 @@ update.extension_removed	The extension is uninstalled. Its data is kept.
 update.extension_space	Not enough free space on this machine.
 update.extension_stopped	Stopped.
 update.extension_tables	The extension changes more than its own tables, or its migrations fail.
-update.extension_uninstalling	Uninstalling the extension.
+update.extension_uninstalling	Uninstalling extension
 update.extension_unknown	No such extension is installed.
 update.extension_unnoted	The journal has not saved the last change of an extension yet.
 update.extension_unsupported	This journal cannot do that yet.
@@ -409,7 +409,7 @@ update.github_needed	The repository of the journal is private, so nothing change
 update.holding	Pausing new work while the journal updates
 update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
-update.making_agent_images	Making the agent images
+update.making_agent_images	Building agent images
 update.migration_failed	The migration failed. The database backup is in :folder.
 update.new_not_healthy	The new containers of :service did not become healthy.
 update.no_answer	The journal's app did not answer for a minute.
@@ -423,8 +423,8 @@ update.putting_back	The last update did not start. Putting the version before it
 update.release_refused	The new version has an error, so nothing changed: :problems
 update.releases_not_kept	The plugin releases could not be saved.
 update.releases_unreachable	The journal does not answer, so the plugin releases it holds were not copied.
-update.restarting	Restarting the services
-update.rolling	Starting the new version while the journal keeps working
+update.restarting	Restarting services
+update.rolling	Starting new version
 update.service_memory_idle	:service (:role) used :idle bytes when idle. Limit :limit bytes.
 update.service_memory_limit	A service used too much memory after the update. See Health.
 update.service_memory_missing	No full memory reading for :service.
