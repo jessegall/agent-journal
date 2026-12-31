@@ -111,6 +111,14 @@ final class PluginToolExtensionTest extends EngineTestCase
                 '{input.keys}',
             ],
         ],
+        [
+            'id' => 'draft',
+            'title' => 'Draft',
+            'description' => 'Reads a piece of the copy and writes about it.',
+            'input' => self::INPUT,
+            'runs' => 'now',
+            'command' => ['sh', 'tools/draft.sh', '{copy}'],
+        ],
     ];
 
     private const string SCANNER = 'ghcr.io/acme/line-counter@sha256:'
@@ -163,7 +171,12 @@ final class PluginToolExtensionTest extends EngineTestCase
     {
         $tools = $this->toolsIn(self::PROJECT);
 
-        $names = [self::IMPORTED_KEY.'_count', self::IMPORTED_KEY.'_check', self::IMPORTED_KEY.'_look'];
+        $names = [
+            self::IMPORTED_KEY.'_count',
+            self::IMPORTED_KEY.'_check',
+            self::IMPORTED_KEY.'_look',
+            self::IMPORTED_KEY.'_draft',
+        ];
 
         $this->assertSame($names, array_keys($tools));
         $this->assertSame(self::INPUT, $tools[self::IMPORTED_KEY.'_count']->toArray()['inputSchema']);
@@ -242,6 +255,42 @@ final class PluginToolExtensionTest extends EngineTestCase
                 PluginDataVolume::of(self::PROJECT, self::IMPORTED_KEY)->mountAt('/data', false),
                 PluginMemoryVolume::of(self::PROJECT)->mountAt('/cache', false),
             ],
+            $start->mounts,
+        );
+    }
+
+    public function test_a_tool_that_only_reads_the_copy_can_write_what_the_scanner_remembers(): void
+    {
+        $started = [];
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+
+        $containers->method('run')->willReturnCallback(
+            static function (ShortLivedContainer $container) use (&$started): ContainerResult {
+                $started[] = $container->start;
+
+                return new ContainerResult(new Some(0), 'done');
+            },
+        );
+
+        $copy = new WorkingFolder('/projects/current', [Mount::at('copy', '/projects/current', false)]);
+        $folders = $this->createStub(WorkingFolderReader::class);
+
+        $folders->method('readableFolderOf')->willReturn(new Some($copy));
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+        $this->app->instance(WorkingFolderReader::class, $folders);
+
+        $tool = $this->toolsIn(self::PROJECT)[self::IMPORTED_KEY.'_draft'];
+
+        $this->dispatchRun();
+
+        $this->assertSame('done', (string) $this->responseOf($tool, ['text' => 'a word'])->content());
+
+        $start = array_last($started);
+
+        $this->assertSame('/cache', $start->environment->valueOf('XDG_CACHE_HOME')->get());
+        $this->assertEquals(
+            [Mount::at('copy', '/copy', true), PluginMemoryVolume::of(self::PROJECT)->mountAt('/cache', false)],
             $start->mounts,
         );
     }

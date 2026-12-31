@@ -108,7 +108,7 @@ final readonly class ToolCallerReader
     }
 
     /**
-     * What the scans remember of the project; none for a tool that takes no folder and a plugin that scans nothing.
+     * What the scans remember of the project; none for a tool that takes no folder or a plugin that scans nothing.
      *
      * @param  ProjectPlugin  $plugin
      * @param  PluginToolDescription  $tool
@@ -116,11 +116,19 @@ final readonly class ToolCallerReader
      */
     private function memoryOf(ProjectPlugin $plugin, PluginToolDescription $tool): Option
     {
-        if (! self::takesData($tool) || PluginManifest::of($plugin->release->manifest)->checker->isEmpty()) {
+        if (! self::usesMemory($tool) || PluginManifest::of($plugin->release->manifest)->checker->isEmpty()) {
             return new None();
         }
 
         return new Some(PluginMemoryVolume::of($plugin->project_id));
+    }
+
+    /**
+     * Whether the tool may run the scanner itself: one that takes the plugin's folder, or reads a copy of the project.
+     */
+    private static function usesMemory(PluginToolDescription $tool): bool
+    {
+        return self::takesData($tool) || $tool->takes(PluginToolDescription::COPY);
     }
 
     /**

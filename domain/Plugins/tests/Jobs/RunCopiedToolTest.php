@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -19,6 +20,7 @@ use Domain\Plugins\Jobs\RunCopiedTool;
 use Domain\Plugins\Support\CopyRequests;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -52,6 +54,8 @@ final class RunCopiedToolTest extends EngineTestCase
         $owner = $this->journalOwner();
 
         $this->useImportedReleases($owner->actorId());
+
+        $this->app->bind(DockerService::class, static fn (): SeenDocker => new SeenDocker());
 
         $release = $this->approvedImport($owner, '2.0.0', ['project.read', 'tools.run'], [
             'manifestVersion' => 2,
