@@ -37,7 +37,7 @@ function turnBy(step: number): void {
 <template>
     <div class="flex h-full flex-col" data-pdf-preview>
         <div class="min-h-0 flex-1 bg-bg-2">
-            <iframe :key="page" :src="pageSrc" :title="name" class="size-full border-0" data-pdf-frame />
+            <iframe :key="page" :src="pageSrc" :aria-label="name" class="size-full border-0" data-pdf-frame />
         </div>
         <PreviewBar centred>
             <IconButton

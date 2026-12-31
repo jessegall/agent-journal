@@ -57,7 +57,6 @@ function within(share: number): number {
 <template>
     <Link
         :href="screen.href"
-        :title="screen.title"
         class="flex shrink-0 flex-col gap-1 rounded-field focus-visible:outline-2 focus-visible:outline-focus"
         data-screen-preview
     >

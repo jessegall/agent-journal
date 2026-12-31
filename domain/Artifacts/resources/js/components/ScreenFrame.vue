@@ -132,7 +132,10 @@ function wasReachedByHistory(): boolean {
         class="w-full min-w-0"
         :class="[
             isSized ? '' : 'flex min-h-0 flex-1 justify-center',
-            isContained && ['pointer-events-none flex h-full', isCovering ? 'items-start justify-center' : 'items-center'],
+            isContained && [
+                'pointer-events-none flex h-full',
+                isCovering ? 'items-start justify-center' : 'items-center',
+            ],
         ]"
     >
         <div
@@ -155,7 +158,7 @@ function wasReachedByHistory(): boolean {
                 sandbox=""
                 referrerpolicy="no-referrer"
                 :src="src"
-                :title="frame.title"
+                :aria-label="frame.title"
                 :width="frame.width"
                 :height="isSized && height !== null ? height : undefined"
                 :tabindex="isContained ? -1 : undefined"

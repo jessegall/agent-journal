@@ -48,6 +48,13 @@ describe("ScreenPreview", () => {
         motion.value = "no-preference";
     });
 
+    it("shows no tooltip of the browser over the picture, and names the screen for a screen reader", () => {
+        const shown = preview(1000, 750);
+
+        expect(shown.findAll("[title]")).toHaveLength(0);
+        expect(shown.get("iframe").attributes("aria-label")).toBe("Checkout");
+    });
+
     it("grows the part under the mouse, follows it and goes back when the mouse leaves", async () => {
         const shown = preview(1000, 750);
 

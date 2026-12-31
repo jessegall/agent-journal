@@ -105,7 +105,7 @@ function silence(): void {
                 <iframe
                     ref="frame"
                     :name="name"
-                    :title="translate('artifacts.frontend.play.button')"
+                    :aria-label="translate('artifacts.frontend.play.button')"
                     sandbox="allow-scripts allow-same-origin allow-forms"
                     class="block min-h-0 w-full flex-1"
                     data-play-frame
