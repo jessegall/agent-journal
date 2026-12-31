@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Support;
 
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectNoticeData;
@@ -46,7 +47,7 @@ final readonly class ProjectNoticeReader
             ...$missing->map(self::missingNoticeOf(...))->values(),
             ...Option::fromValue($project->lastOperation)
                 ->filter(self::isShownFailure(...))
-                ->map(self::failureNoticeOf(...)),
+                ->map(self::failureNoticeOf($project, ?)),
             ...$waiting->map(self::accessNoticeOf($project, ?))
                 ->values(),
             ...$project->linkCommand()->map(self::commandNoticeOf(...)),
@@ -99,13 +100,30 @@ final readonly class ProjectNoticeReader
     /**
      * Work on the files that failed, with why.
      */
-    private static function failureNoticeOf(StorageOperation $operation): ProjectNoticeData
+    private static function failureNoticeOf(Project $project, StorageOperation $operation): ProjectNoticeData
     {
         return ProjectNoticeData::from([
             'tone' => StateTone::Danger,
             'title' => $operation->type->failedLabel(),
             'text' => $operation->outcome->getOrElse(__('projects.reader.notice.no_reason')),
+            'actions' => self::actionsOnFailed($project, $operation),
         ]);
+    }
+
+    /**
+     * Try again, for a repository that could not be made.
+     *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
+     * @return list<PageActionData>
+     */
+    private static function actionsOnFailed(Project $project, StorageOperation $operation): array
+    {
+        if (! $operation->hasFailedRepository()) {
+            return [];
+        }
+
+        return [ProjectActionsData::retryRepositoryActionOf($project)];
     }
 
     /**

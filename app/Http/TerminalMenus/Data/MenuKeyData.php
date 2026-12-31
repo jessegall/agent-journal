@@ -15,12 +15,12 @@ final class MenuKeyData extends JournalData
      * @param  string  $key
      * @param  list<string>  $input
      * @param  string  $label
-     * @param  array{type: string, values: array<string, mixed>}  $onSelect
+     * @param  MenuSelectionData  $onSelect
      */
     public function __construct(
         public readonly string $key,
         public readonly array $input,
         public readonly string $label,
-        public readonly array $onSelect,
+        public readonly MenuSelectionData $onSelect,
     ) {}
 }

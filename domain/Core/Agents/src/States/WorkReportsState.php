@@ -22,8 +22,10 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
+use App\Engine\Triggers\Events\WordsShown;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Messages\MessageRoom;
+use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -72,6 +74,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         private readonly WalkedAgentReader $walked,
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
+        private readonly ShownWordsReader $shownWords,
     ) {}
 
     /**
@@ -115,7 +118,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     /**
      * {@inheritDoc}
      *
-     * @return list<ReadShownMessagesCommand>
+     * @return list<ReadShownMessagesCommand|WordsShown>
      */
     #[Override]
     public function releaseTexts(array $keys): array
@@ -328,7 +331,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      * Reads each message quoted, which lets go of it too; one that changed since it was quoted stays, to be quoted again.
      *
      * @param  array<string, int>  $versions  the version that was quoted, by the id of the message
-     * @return list<ReadShownMessagesCommand>
+     * @return list<ReadShownMessagesCommand|WordsShown>
      */
     private function readingOf(array $versions): array
     {
@@ -340,7 +343,13 @@ final class WorkReportsState extends ActorState implements ToolTextSource
 
         $inboxIds = array_values(array_unique(array_intersect_key($this->replies, $read)));
 
-        return [new ReadShownMessagesCommand($inboxIds, $read)];
+        $messageIds = array_map(strval(...), array_keys($read));
+        $room = new Some(new MessageRoom());
+
+        return [
+            ...$this->shownWords->shownTo($this->actorId, $messageIds, $room),
+            new ReadShownMessagesCommand($inboxIds, $read),
+        ];
     }
 
     /**

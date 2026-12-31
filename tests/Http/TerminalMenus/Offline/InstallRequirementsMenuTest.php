@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -37,9 +38,9 @@ final class InstallRequirementsMenuTest extends EngineTestCase
     {
         $keys = $this->app->make(InstallRequirementsMenu::class)->toMenuResponse()->sections[2];
         $expected = [MenuAction::goOn()->selection(), MenuAction::quit()->selection()];
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

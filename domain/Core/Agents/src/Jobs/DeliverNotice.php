@@ -18,17 +18,28 @@ use Illuminate\Queue\Attributes\Tries;
 #[Tries(1)]
 final readonly class DeliverNotice implements BusMessage, ShouldQueue
 {
-    public function __construct(public string $actorId, public string $inboxId, public string $notice) {}
+    /**
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  string  $notice
+     * @param  list<string>  $writerIds  who wrote the news; empty for the journal's own
+     */
+    public function __construct(
+        public string $actorId,
+        public string $inboxId,
+        public string $notice,
+        public array $writerIds = [],
+    ) {}
 
     /**
      * Hands the notice over, or puts the agent's turn on it in line.
      */
     public function handle(NoticeHandover $handover, Dispatcher $jobs): void
     {
-        $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice);
+        $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice, $this->writerIds);
 
         if (! $handover->handOver($notice)) {
-            $jobs->dispatch(new ReplyToNotice($this->actorId, $this->inboxId, $this->notice));
+            $jobs->dispatch(new ReplyToNotice($this->actorId, $this->inboxId, $this->notice, $this->writerIds));
         }
     }
 }

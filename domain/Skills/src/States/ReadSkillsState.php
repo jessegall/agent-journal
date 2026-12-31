@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\States;
 
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
@@ -15,11 +16,13 @@ use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\Data\SharedRefusalData;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Generator;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -44,6 +47,20 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public array $unreadIds = [];
 
     /**
+     * The word of a message that asked for a skill, by the id of the skill.
+     *
+     * @var array<string, string>
+     */
+    public array $reasons = [];
+
+    /**
+     * When a tool asked for a skill, such as before a file is written, by the id of the skill.
+     *
+     * @var array<string, string>
+     */
+    public array $moments = [];
+
+    /**
      * Whether the agent was shown what to read; after that it only sees the tool uses it has left.
      */
     public bool $isAnnounced = false;
@@ -56,9 +73,9 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     #[Override]
     public function behaviours(): array
     {
-        $reason = __('skills.prompts.read_first', ['skills' => $this->namedSkills()]);
+        $shared = $this->toRead(__('skills.prompts.read_together'));
 
-        return [new ToolUseCountdown($this, $this->limit(), $reason)];
+        return [new ToolUseCountdown($this, $this->limit(), $shared->told(), new Some($shared))];
     }
 
     /**
@@ -69,6 +86,8 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     {
         if ($incoming instanceof self) {
             $this->unreadIds = array_values(array_unique([...$this->unreadIds, ...$incoming->unreadIds]));
+            $this->reasons += $incoming->reasons;
+            $this->moments += $incoming->moments;
 
             $this->restartToolUses();
 
@@ -92,6 +111,23 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public function isCounting(): bool
     {
         return $this->unreadIds !== [];
+    }
+
+    /**
+     * Why the skill is asked for, in a few words a user reads; none for a skill nothing that happened asked for.
+     *
+     * @param  string  $skillId
+     * @return Option<string>
+     */
+    public function reasonOf(string $skillId): Option
+    {
+        foreach (Option::fromArraysValue($this->reasons, $skillId) as $word) {
+            return new Some(__('skills.notices.because_word', ['word' => $word]));
+        }
+
+        return Option::fromArraysValue($this->moments, $skillId)
+            ->filter(filled(...))
+            ->map(Str::ucfirst(...));
     }
 
     // ----------[ Hooks ]----------
@@ -126,14 +162,14 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         $usesLeft = max(0, $this->limit() - $this->toolUses);
 
         $values = [
-            'skills' => $this->namedSkills(),
+            'skills' => implode(', ', $this->unreadIds),
             'left' => $usesLeft,
         ];
 
         if (! $this->isAnnounced) {
             $this->isAnnounced = true;
 
-            yield new ContextLine(__('skills.prompts.read_within', $values));
+            yield new ContextLine($this->toRead(__('skills.prompts.read_within', $values))->told());
 
             return;
         }
@@ -186,11 +222,21 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * The ids of the skills to read, as the agent gives them to its tool.
+     * The text with the skills still to read and why, in the words of the messages and the moments of the tools.
      */
-    private function namedSkills(): string
+    private function toRead(string $text): SharedRefusalData
     {
-        return implode(', ', $this->unreadIds);
+        $unread = array_flip($this->unreadIds);
+        $words = array_unique(array_values(array_intersect_key($this->reasons, $unread)));
+        $reasons = array_values(array_unique(array_values(array_intersect_key($this->moments, $unread))));
+
+        if ($words !== []) {
+            $quoted = array_map(static fn (string $word): string => "\"{$word}\"", $words);
+
+            $reasons[] = __('skills.prompts.message_says', ['words' => implode(', ', $quoted)]);
+        }
+
+        return new SharedRefusalData($text, $this->unreadIds, $reasons);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\OneShotDriver;
+use App\Engine\Drivers\Dto\UsageReporting;
 use Override;
 
 /**
@@ -16,6 +17,12 @@ final readonly class ExecDriver extends OneShotDriver
     protected static function runClass(): string
     {
         return ExecRun::class;
+    }
+
+    #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting();
     }
 
     #[Override]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Queue\Enums\WorkerLine;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Symfony\Component\Yaml\Yaml;
@@ -42,6 +43,21 @@ final class ServiceHealthTest extends EngineTestCase
         }
 
         $this->assertLessThanOrEqual(self::MOST_LOOKS, $looks);
+    }
+
+    public function test_each_line_of_jobs_has_one_service_that_works_on_it(): void
+    {
+        $lines = [];
+
+        foreach ($this->services() as $service) {
+            $command = (array) ($service['command'] ?? []);
+
+            if (in_array('.docker/app/watch-line.php', $command, true)) {
+                $lines = [...$lines, ...array_filter(array_map(WorkerLine::tryFrom(...), $command))];
+            }
+        }
+
+        $this->assertEqualsCanonicalizing(WorkerLine::cases(), $lines);
     }
 
     public function test_a_container_that_starts_is_looked_at_as_quickly_as_before(): void
@@ -90,7 +106,7 @@ final class ServiceHealthTest extends EngineTestCase
         );
 
         $this->assertTrue($compose['networks']['connections']['internal']);
-        $this->assertEqualsCanonicalizing(['connections', 'web', 'machine-connect', 'queue'], array_keys($users));
+        $this->assertEqualsCanonicalizing(['connections', 'web', 'machine-connect', 'queue', 'long'], array_keys($users));
         $this->assertArrayNotHasKey('ports', $service);
         $this->assertArrayNotHasKey('env_file', $service);
         $this->assertArrayNotHasKey('APP_KEY', $service['environment']);
@@ -106,7 +122,7 @@ final class ServiceHealthTest extends EngineTestCase
             static fn (string $volume): bool => str_starts_with($volume, 'connections-keys:'),
         ));
 
-        $this->assertEqualsCanonicalizing(['app', 'queue', 'connections'], array_keys($holders));
+        $this->assertEqualsCanonicalizing(['app', 'queue', 'long', 'connections'], array_keys($holders));
     }
 
     public function test_the_artifact_viewer_shares_its_network_only_with_the_primary_database(): void

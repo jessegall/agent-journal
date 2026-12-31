@@ -31,7 +31,8 @@ final class RunSettingsTest extends EngineTestCase
      * Every setting an agent can start with.
      */
     private const array SETTINGS = [
-        'model_reasoning_summary' => 'auto',
+        'model_reasoning_summary' => 'detailed',
+        'features.concurrent_reasoning_summaries' => false,
         'agents.enabled' => false,
         'features.plugins' => false,
         'features.remote_plugin' => false,
@@ -48,7 +49,8 @@ final class RunSettingsTest extends EngineTestCase
         $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused');
 
         $this->assertSame([
-            'model_reasoning_summary' => 'auto',
+            'model_reasoning_summary' => 'detailed',
+            'features.concurrent_reasoning_summaries' => false,
             'agents.enabled' => false,
             'features.plugins' => false,
             'features.remote_plugin' => false,
@@ -67,7 +69,8 @@ final class RunSettingsTest extends EngineTestCase
     public function test_a_file_holds_every_setting_as_codex_writes_it(): void
     {
         $this->assertSame(<<<'TOML'
-            model_reasoning_summary = "auto"
+            model_reasoning_summary = "detailed"
+            features.concurrent_reasoning_summaries = false
             agents.enabled = false
             features.plugins = false
             features.remote_plugin = false

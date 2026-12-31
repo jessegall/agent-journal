@@ -15,6 +15,7 @@ use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Events\RecordShareEvent;
 use App\Engine\Records\Events\RecordTransferEvent;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Data\CreationFormData;
@@ -36,6 +37,9 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerFilter;
+use App\Http\Examples\ExampleAddress;
+use App\Http\Examples\ExampleId;
+use App\Http\Examples\ListPageExample;
 use App\Http\Filters\AddedFilterReader;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Filters\ListFilterGroup;
@@ -45,6 +49,7 @@ use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Exceptions\WayLineMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\ListMenuReader;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -59,6 +64,7 @@ use App\Http\Support\StatusSectionReader;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Uri;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -79,6 +85,11 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class ListPageLayout extends PageObject implements Screen
 {
     protected const int PAGE_SIZE = 50;
+
+    /**
+     * The key of the menu group with the way to the example.
+     */
+    private const string EXAMPLE_GROUP = 'example';
 
     private const string COMPONENT = 'list/Index';
 
@@ -115,6 +126,9 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(AddedFilterReader::class)]
     public AddedFilterReader $addedFilters;
+
+    #[Hidden, FromContainer(ExampleAddress::class)]
+    public ExampleAddress $examples;
 
     /**
      * The records the page gave when it was first read; none before.
@@ -1160,7 +1174,127 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $groups = $this->listMenus->groupsOf($actions, $this->views(), $this->listFilters()->pageChoices());
 
-        return [...$this->layoutMenuGroups(), ...$groups];
+        return [...$this->layoutMenuGroups(), ...$groups, ...$this->exampleMenuGroups()];
+    }
+
+    /**
+     * The way to the example of the page, as the last group of its menu; none for a page without one.
+     *
+     * @return list<MenuGroupData>
+     */
+    private function exampleMenuGroups(): array
+    {
+        return $this->exampleHref()
+            ->map(static fn (string $href): array => [MenuGroupData::ofActions(self::EXAMPLE_GROUP, [
+                PageActionData::visit(__('core.frontend.example.see'), $href)->withIcon(Icon::Eye),
+            ])])
+            ->getOrElse([]);
+    }
+
+    /**
+     * The address of the example of the list; none for a list without one.
+     *
+     * @return Option<string>
+     */
+    private function exampleHref(): Option
+    {
+        return $this->examples->findOf(Uri::of($this->listHref())->path());
+    }
+
+    /**
+     * The values of the page with the made-up items of its example in the place of its records.
+     *
+     * @param  ListPageExample  $example
+     * @param  Option<string>  $opened  the key of the item that is open; none for the list alone
+     * @return array<string, mixed>
+     */
+    final public function exampleValues(ListPageExample $example, Option $opened): array
+    {
+        $listHref = $this->exampleHref()->getOrElse($this->listHref());
+        $items = array_map(self::exampleItem($example, ?), $example->items());
+        $isListShown = $opened->isEmpty();
+
+        $results = ListResultsData::from([
+            'items' => $items,
+            'pager' => ListPagePagerData::ofOnePage(),
+            'total' => count($items),
+            'isBlank' => false,
+            'sections' => $this->exampleSections($example, $items),
+        ]);
+
+        $detail = $opened->flatMap(static fn (): Option => $example->reader())->map(
+            fn (PageComponentData $component): ListDetailData => new ListDetailData($component, $this->isListHidden()),
+        );
+
+        return [
+            'results' => $results,
+            'frame' => $this->exampleFrame(),
+            'filters' => ListFiltersData::ofChoices($listHref, [], new None()),
+            'landing' => Option::when($isListShown, $example->landing(...)),
+            'landingCards' => $isListShown && $this->hasCards() ? $this->ways() : [],
+            'detail' => $detail,
+            'selectedKey' => $opened->map(ExampleId::of(...)),
+            'pendingAction' => new None(),
+            'dialogDraft' => new None(),
+        ];
+    }
+
+    /**
+     * The item with the address of its own example and the mark of its menu.
+     */
+    private static function exampleItem(ListPageExample $example, ListPageItemData $item): ListPageItemData
+    {
+        $key = ExampleId::keyIn($item->key);
+        $marked = $item->withContextMenu(MenuReferenceData::to(RecordMenu::class, $item->key));
+
+        return $marked->openingAt(
+            Option::when($example->openedPage()->isDefined(), static fn (): string => $example->hrefOf($key)),
+        );
+    }
+
+    /**
+     * The sections that hold one of the made-up items: those of the status of the page, or the example's own.
+     *
+     * @param  ListPageExample  $example
+     * @param  list<ListPageItemData>  $items
+     * @return list<ListSectionData>
+     */
+    private function exampleSections(ListPageExample $example, array $items): array
+    {
+        $keys = array_merge(...array_map(static fn (ListPageItemData $item): array => [...$item->section], $items));
+
+        $sections = $this->statusSections()
+            ->map(static fn (StatusSectionReader $sections): array => $sections->sectionsHolding($keys))
+            ->getOrCall($example->sections(...));
+
+        return array_values(array_filter($sections, self::holdsItems(...)));
+    }
+
+    /**
+     * The frame of the page around its example, with the actions the page always has.
+     */
+    private function exampleFrame(): ListFrameData
+    {
+        return ListFrameData::builder()
+            ->title($this->title())
+            ->actions($this->exampleActions())
+            ->note($this->note())
+            ->empty($this->emptyNotice())
+            ->itemComponent($this->itemComponent()->getOrCall(Optional::create(...)))
+            ->topComponent($this->topComponent()->getOrCall(Optional::create(...)))
+            ->phoneTabs(Optional::create())
+            ->forms($this->creationForms())
+            ->menu(new None())
+            ->exampleHref(new None())
+            ->build();
+    }
+
+    /**
+     * The actions the page shows in its example; a page whose actions come from its records names those that always stay.
+     */
+    protected function exampleActions(): PageActionSetData
+    {
+        return $this->actions();
     }
 
     /**
@@ -1217,6 +1351,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->phoneTabs($this->phoneTabs()->getOrElse(Optional::create()))
             ->forms($forms)
             ->menu($menu)
+            ->exampleHref($this->exampleHref())
             ->build();
     }
 

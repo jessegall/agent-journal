@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Domain\Plugins\Dto\CheckImage;
@@ -20,8 +23,8 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\CheckImageRunner;
 use Domain\Plugins\Support\CheckoutSnapshotter;
 use Domain\Plugins\Support\PluginDataVolume;
+use Domain\Plugins\Support\PluginMemoryVolume;
 use Domain\Plugins\Support\ReleaseChecker;
-use Domain\Plugins\Support\WholeProjectChecker;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
@@ -78,7 +81,7 @@ final class CheckImageRunnerTest extends EngineTestCase
     public function test_the_image_reads_only_this_project_and_reaches_and_writes_nothing(): void
     {
         $report = $this->report();
-        $start = $this->docker->startedContainers[0];
+        $start = $this->scan();
         $copy = MountSource::of(CheckoutSnapshotter::VOLUME)->folder('copy')->readOnlyAt('/project');
 
         $this->assertSame([self::IMAGE], $this->docker->fetchedImages);
@@ -88,11 +91,12 @@ final class CheckImageRunnerTest extends EngineTestCase
         $this->assertSame(self::IMAGE, $start->image);
         $this->assertSame(['check', '/project'], $start->command);
         $this->assertTrue($start->isIsolated && $start->isOffline && $start->limit->isDefined());
+        $this->assertSame('10001:10001', $start->user->get());
         $this->assertSame(['XDG_CACHE_HOME=/cache', 'REPORT=/data/report.json'], $start->environmentEntries());
 
         $this->assertEquals([
             $copy,
-            WholeProjectChecker::memoryOf(self::PROJECT)->mountAt('/cache', false),
+            PluginMemoryVolume::of(self::PROJECT)->mountAt('/cache', false),
             self::data()->mountAt('/data', false),
         ], $start->mounts);
     }
@@ -113,7 +117,7 @@ final class CheckImageRunnerTest extends EngineTestCase
             static fn (): bool => true,
         );
 
-        $start = array_find($this->docker->startedContainers, static fn ($start): bool => ($start->command[0] ?? '') === 'check');
+        $start = $this->scan();
 
         $this->assertSame(['check', '/project', ...$changes, '--progress'], $start->command);
     }
@@ -127,6 +131,39 @@ final class CheckImageRunnerTest extends EngineTestCase
         $this->docker->holdsFetchedImages = false;
 
         $this->assertSame('image-unavailable', $this->report()->reason()->get());
+    }
+
+    public function test_a_volume_is_made_the_plugins_users_once_and_never_at_each_run(): void
+    {
+        $this->docker->volumes = [
+            new VolumeInspection(PluginMemoryVolume::of(self::PROJECT)->name, '2026-12-30T10:00:00Z'),
+            new VolumeInspection(self::data()->name, '2026-12-30T10:00:00Z'),
+        ];
+
+        $this->report();
+
+        $this->assertSame(
+            ['journal-plugin-kept', 'journal-plugin-kept', self::IMAGE],
+            array_column($this->docker->startedContainers, 'image'),
+        );
+
+        $this->report();
+
+        $this->assertCount(4, $this->docker->startedContainers);
+
+        $this->docker->volumes[1] = new VolumeInspection(self::data()->name, '2026-12-30T11:00:00Z');
+
+        $this->report();
+
+        $this->assertCount(6, $this->docker->startedContainers);
+    }
+
+    public function test_a_scanner_that_ends_on_an_error_gives_its_last_line_as_the_reason(): void
+    {
+        $this->docker->exitCode = 1;
+        $this->docker->errors = "Judging by 150 rules\nopen /data/report.json: permission denied\n";
+
+        $this->assertSame('open /data/report.json: permission denied', $this->report()->reason()->get());
     }
 
     #[TestWith(["Reading\n\e]9;4;1;50\x07\n"])]
@@ -147,6 +184,39 @@ final class CheckImageRunnerTest extends EngineTestCase
         $this->assertSame([[1, 2]], $said);
     }
 
+    /**
+     * @param  string  $printed
+     * @param  list<array{string, int}>  $steps
+     * @param  list<array{int, int}>  $files
+     */
+    #[TestWith(["Reading 2 files\n\e]9;4;3;0\x07\n", [['reading', 0]], [[0, 2]]])]
+    #[TestWith(["Reading 2 files\n\e]9;4;1;20\x07\n", [['reading', 40]], [[0, 2]]])]
+    #[TestWith(["Reading 2 files\nJudging by 150 rules\n\e]9;4;1;70\x07\n", [['judging', 0]], [[2, 2]]])]
+    public function test_a_scan_that_names_its_stages_says_whether_it_reads_or_judges(
+        string $printed,
+        array $steps,
+        array $files,
+    ): void {
+        $this->docker->isStillRunning = true;
+        $this->docker->errors = $printed;
+
+        $said = [];
+        $stages = [];
+
+        $this->report(static function (int $scanned, int $total, Option $step = new None()) use (&$said, &$stages): bool {
+            $said[] = [$scanned, $total];
+
+            foreach ($step as $now) {
+                $stages[] = [$now->stage->value, $now->percentage];
+            }
+
+            return false;
+        });
+
+        $this->assertSame($steps, $stages);
+        $this->assertSame($files, $said);
+    }
+
     public function test_an_image_that_names_a_search_finds_the_folders_of_the_project(): void
     {
         $this->docker->output = '{"paths": ["app"], "exclude": ["**/tests"]}';
@@ -156,6 +226,7 @@ final class CheckImageRunnerTest extends EngineTestCase
         $this->assertSame([['app'], ['**/tests']], [$folders->checked, $folders->leftOut]);
         $this->assertSame(['folders', '/project'], $this->docker->startedContainers[0]->command);
         $this->assertTrue($this->docker->startedContainers[0]->isOffline);
+        $this->assertSame('10001:10001', $this->docker->startedContainers[0]->user->get());
     }
 
     public function test_a_search_that_breaks_or_prints_something_else_finds_nothing(): void
@@ -181,6 +252,17 @@ final class CheckImageRunnerTest extends EngineTestCase
         $this->expectException(PluginRefused::class);
 
         CheckImage::declared($image, $command);
+    }
+
+    /**
+     * The container the image's scan ran in.
+     */
+    private function scan(): ContainerStart
+    {
+        return array_find(
+            $this->docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->image === self::IMAGE,
+        );
     }
 
     /**

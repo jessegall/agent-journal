@@ -31,6 +31,8 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | keep something | [Records and tables](records.md) |
 | change something, and react to a change | [Commands and events](commands-and-events.md) |
 | show something | [Pages](pages.md) |
+| show users what an empty page becomes | [An example of a page](examples.md) |
+| show owners what it looks like before they install it | [Screenshots](screenshots.md) |
 | let users choose a value | [Settings](settings.md) |
 | ask an owner a few things after the install | [A setup of its own](setup.md) |
 | give agents something to use or to know | [Tools and instructions for agents](agents.md) |

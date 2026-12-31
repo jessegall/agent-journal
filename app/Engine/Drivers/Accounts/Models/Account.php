@@ -12,12 +12,14 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Data\RecordProviderBusyData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
+use App\Engine\Drivers\Accounts\Events\AccountProviderBusyChanged;
 use App\Engine\Drivers\Accounts\Events\AccountRenewed;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
@@ -60,6 +62,7 @@ use Override;
  * @property string $owner_actor_id
  * @property bool $is_for_everyone
  * @property list<string> $user_ids
+ * @property ClearableOption<string> $provider_busy_at
  * @property-read Models\Actor $ownerActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
@@ -94,7 +97,13 @@ final class Account extends RootModel implements ApiRecordProvider
         'used_tokens' => 0,
         'subscription' => Option::NONE,
         'usage_limits' => '[]',
+        'provider_busy_at' => Option::NONE,
     ];
+
+    /**
+     * How long a busy provider is believed without news.
+     */
+    private const int BUSY_MINUTES = 5;
 
     /**
      * {@inheritDoc}
@@ -115,6 +124,7 @@ final class Account extends RootModel implements ApiRecordProvider
             'user_ids' => 'array',
             'subscription' => ClearableOption::class,
             'usage_limits' => DataCollection::asCast(UsageLimitData::class),
+            'provider_busy_at' => ClearableOption::class,
         ];
     }
 
@@ -242,6 +252,26 @@ final class Account extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Keeps since when the provider keeps a turn on the account waiting, or lets that go once it answers.
+     */
+    public function recordProviderBusy(RecordProviderBusyData $data): void
+    {
+        if (! $data->isBusy && $this->provider_busy_at->isEmpty()) {
+            return;
+        }
+
+        if ($data->isBusy) {
+            $this->provider_busy_at = now();
+        } else {
+            $this->provider_busy_at->clear();
+        }
+
+        $this->save();
+
+        $this->raise(new AccountProviderBusyChanged($this->id, $this->provider));
+    }
+
+    /**
      * Removes the account; the agents that run on it are moved by the Agents domain.
      */
     #[Override]
@@ -322,12 +352,27 @@ final class Account extends RootModel implements ApiRecordProvider
      */
     public function learnsFrom(RecordUsageLimitsData $report): bool
     {
-        $known = $this->usage_limits->toCollection()->keyBy('windowMinutes');
+        $known = $this->usage_limits->toCollection()->keyBy(static fn (UsageLimitData $limit): string => $limit->slot());
 
         return array_any(
             $report->usageLimits,
-            static fn (UsageLimitData $limit): bool => Option::fromValue($known->get($limit->windowMinutes))
+            static fn (UsageLimitData $limit): bool => Option::fromValue($known->get($limit->slot()))
                 ->filterNot($limit->isNewsTo(...))
+                ->isEmpty(),
+        );
+    }
+
+    /**
+     * Whether the report names a use or a start of a limit other than the account shows.
+     */
+    public function showsOtherThan(RecordUsageLimitsData $report): bool
+    {
+        $known = $this->usage_limits->toCollection()->keyBy(static fn (UsageLimitData $limit): string => $limit->slot());
+
+        return array_any(
+            $report->usageLimits,
+            static fn (UsageLimitData $limit): bool => Option::fromValue($known->get($limit->slot()))
+                ->filter($limit->matches(...))
                 ->isEmpty(),
         );
     }
@@ -364,6 +409,19 @@ final class Account extends RootModel implements ApiRecordProvider
         }
 
         return new Some([$this->owner_actor_id, ...$this->user_ids]);
+    }
+
+    /**
+     * Until when the provider is taken to be busy; none when it answered last or that was too long ago.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function providerBusyUntil(): Option
+    {
+        return $this->provider_busy_at
+            ->map(static fn (string $since): CarbonImmutable => CarbonImmutable::parse($since)
+                ->addMinutes(self::BUSY_MINUTES))
+            ->filter(static fn (CarbonImmutable $until): bool => $until->isFuture());
     }
 
     /**

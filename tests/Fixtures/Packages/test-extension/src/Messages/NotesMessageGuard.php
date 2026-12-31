@@ -50,7 +50,7 @@ final readonly class NotesMessageGuard implements AgentMessageGuard
      */
     private function quiet(): Option
     {
-        if (Note::query()->where('title', __('test_extension.quiet_note'))->exists()) {
+        if (Note::query()->titled(__('test_extension.quiet_note'))->exists()) {
             return new Some(__('test_extension.kept_quiet'));
         }
 

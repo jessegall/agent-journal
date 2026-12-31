@@ -34,9 +34,9 @@ final class ExtensionMenuTest extends EngineTestCase
         $menu = $this->open($extension->id, $owner)->get()->toArray();
         [$first, $last] = $menu['groups'];
 
-        $this->assertSame(['Open', 'Turn off', 'Open its repository'], array_column($first['items'], 'label'));
+        $this->assertSame(['Open', 'Turn off', 'Open repository'], array_column($first['items'], 'label'));
         $this->assertSame('open-address', $first['items'][2]['action']['type']);
-        $this->assertSame(['Uninstall…'], array_column($last['items'], 'label'));
+        $this->assertSame(['Uninstall'], array_column($last['items'], 'label'));
         $this->assertTrue($last['items'][0]['dangerous']);
         $this->assertCount(1, $menu['forms']);
     }

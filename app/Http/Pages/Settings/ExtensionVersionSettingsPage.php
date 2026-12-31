@@ -6,10 +6,12 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Extensions\Events\ExtensionInstallEvent;
+use App\Engine\Extensions\Events\ExtensionLookupEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\ExtensionFetchData;
 use App\Http\Data\ExtensionInstallData;
 use App\Http\Data\ExtensionLookData;
 use App\Http\Layouts\Settings\ExtensionsPageLayout;
@@ -17,6 +19,7 @@ use App\Http\Middleware\OwnerGuard;
 use App\Http\Requests\SettingExtensionVersionRequest;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use App\Http\Support\ExtensionFrames;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -51,6 +54,14 @@ final class ExtensionVersionSettingsPage extends ExtensionsPageLayout
     public LiveProp|ExtensionInstallData $extensionInstall;
 
     /**
+     * How the viewer's last look at a link stands, which Check again watches.
+     *
+     * @var LiveProp|Option<ExtensionFetchData>
+     */
+    #[DataResolver(ExtensionFetchDataResolver::class, reloadSignals: [ExtensionLookupEvent::class])]
+    public LiveProp|Option $extensionFetch;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -60,10 +71,11 @@ final class ExtensionVersionSettingsPage extends ExtensionsPageLayout
 
         return SettingGroupData::from([
             'key' => 'extensions',
-            'title' => $version->extension->title->getOrElse($version->extension->package),
+            'title' => ExtensionFrames::nameOf($version->extension),
             'line' => $version->facts->description,
             'settings' => [],
             'back' => $this->backToList(),
+            'isHeadless' => true,
         ]);
     }
 

@@ -8,6 +8,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { visit, on: () => () => undefined },
+    useForm: (data: object) => ({ ...data, processing: false, post: vi.fn() }),
     usePage: () => ({ props: {}, url: "/" }),
 }));
 
@@ -15,30 +16,46 @@ const { shownToasts } = await import("@shared/toasts");
 const { default: ExtensionLook } = await import("./ExtensionLook.vue");
 
 const look: ExtensionLookData = {
-    backLabel: "Extensions",
-    backHref: "/settings/extensions",
-    facts: [{ label: "Version", value: "1.0.0" }],
-    readAs: null,
-    connectHref: null,
-    connectLabel: "Connect another account",
-    fitsLabel: "Fits your Journal",
-    fitsText: "Yes",
+    frame: {
+        backLabel: "Extensions",
+        backHref: "/settings/extensions",
+        name: "Recipes",
+        icon: "plug",
+        line: "Keep your recipes",
+        repository: "tasty-tools/recipes",
+        repositoryHref: "https://github.com/tasty-tools/recipes",
+        isAtGithub: true,
+        detailsTitle: "Details",
+        details: [
+            { label: "License", value: "MIT", count: null, href: null, linkLabel: null, texts: [] },
+            {
+                label: "Told to agents",
+                value: "",
+                count: 1,
+                href: null,
+                linkLabel: null,
+                texts: [{ name: "Cooking units", text: "Weigh in grams" }],
+            },
+        ],
+        version: "1.2.0",
+        fitText: "Fits your Journal",
+        isFitting: true,
+    },
+    pictures: [],
+    previousLabel: "Previous",
+    nextLabel: "Next",
+    doesTitle: "What it does",
+    does: ["Plans what you eat"],
+    changesTitle: "What it changes",
+    changes: ["6 pages"],
+    missingTitle: "What is missing",
     refusals: [],
-    addsTitle: "What it adds",
-    adds: [{ name: "Tools for agents", what: "Create teams", count: 1, folded: [], moreLabel: "", fewerLabel: "" }],
-    textsTitle: "Tells every agent: 0 texts",
-    texts: [],
-    menuTitle: "Your menu",
-    menu: [
-        { label: "Tasks", isNew: false, startsBlock: false },
-        { label: "Teams", isNew: true, startsBlock: true },
-    ],
-    newLabel: "New",
-    menuNote: null,
-    noteTitle: "It runs inside Journal",
-    noteText: "Install it only if you trust github.com/wren.",
-    cancelLabel: "Cancel",
-    installedLabel: "Installed",
+    checkAgainLabel: "Check again",
+    nothingInstalled: "Nothing is installed",
+    fetchUrl: "/fetch",
+    link: "https://github.com/tasty-tools/recipes",
+    warning: "Can see and change everything in this Journal",
+    openLabel: "Open",
     copyLabel: "Copy report",
 };
 
@@ -52,20 +69,52 @@ const extensionInstall: ExtensionInstallData = {
     stoppedNotice: null,
 };
 
+const props = { look, extensionInstall, extensionFetch: null };
+
 describe("ExtensionLook", () => {
-    it("shows the facts, what it adds, the new menu rows and who to trust", () => {
-        const page = mount(ExtensionLook, { props: { look, extensionInstall } });
+    it("shows what it is, what it does and changes, with the details folded", async () => {
+        const page = mount(ExtensionLook, { props });
 
-        expect(page.text()).toContain("1.0.0");
-        expect(page.text()).toContain("Create teams");
-        const rows = page.findAll("li").map((row) => row.text());
+        expect(page.text()).toContain("tasty-tools/recipes");
+        expect(page.text()).toContain("Plans what you eat");
+        expect(page.text()).toContain("6 pages");
+        expect(page.text()).not.toContain("MIT");
 
-        expect(rows).toEqual(["Tasks", "TeamsNew"]);
-        expect(page.text()).toContain("github.com/wren");
+        await page.get("[data-extension-details] button").trigger("click");
+
+        expect(page.text()).toContain("MIT");
+        expect(page.text()).not.toContain("Weigh in grams");
+
+        const text = page.findAll("[data-extension-details] button").find((button) => button.text() === "Cooking units");
+
+        await text?.trigger("click");
+
+        expect(page.text()).toContain("Weigh in grams");
+    });
+
+    it("shows the screenshots and opens one large", async () => {
+        const picture = (name: string) => ({
+            src: `/pictures/${name}`,
+            width: 800,
+            height: 500,
+            place: name,
+            label: name,
+            caption: name,
+        });
+        const pictures = [picture("Cookbook"), picture("Week")];
+        const page = mount(ExtensionLook, { props: { ...props, look: { ...look, pictures } }, attachTo: document.body });
+
+        expect(page.findAll("[data-extension-pictures] img")).toHaveLength(2);
+        expect(document.querySelector("[data-extension-viewer]")).toBeNull();
+
+        await page.get('[aria-label="Week"]').trigger("click");
+
+        expect(document.querySelector("[data-extension-viewer]")?.textContent).toContain("Week");
+        page.unmount();
     });
 
     it("says so and goes to the list once a stop is done", async () => {
-        const page = mount(ExtensionLook, { props: { look, extensionInstall } });
+        const page = mount(ExtensionLook, { props });
 
         await page.setProps({
             extensionInstall: { ...extensionInstall, stoppedNotice: "Stopped. Everything is as it was" },
@@ -75,12 +124,12 @@ describe("ExtensionLook", () => {
         expect(visit).toHaveBeenCalledWith("/settings/extensions");
     });
 
-    it("lists every reason why it does not fit", () => {
+    it("lists what is missing in place of what it does", () => {
         const refusals = ["Remove replaces/.", "Needs Box labels, which is not installed."];
-        const page = mount(ExtensionLook, {
-            props: { look: { ...look, fitsText: null, refusals }, extensionInstall },
-        });
+        const page = mount(ExtensionLook, { props: { ...props, look: { ...look, refusals } } });
 
         expect(page.findAll("[data-extension-refusals] li")).toHaveLength(2);
+        expect(page.text()).not.toContain("Plans what you eat");
+        expect(page.text()).toContain("Check again");
     });
 });

@@ -21,7 +21,7 @@ return [
 
     'chat.action_gone' => 'Not available',
     'chat.approve' => 'Approve',
-    'chat.automate' => 'Automate this…',
+    'chat.automate' => 'Automate',
     'chat.choice_gone' => 'Unavailable',
     'chat.decline' => 'Decline',
     'chat.delete_question' => 'Delete :title? Its history is deleted too.',
@@ -78,10 +78,10 @@ return [
 
     'draft.delete_question' => 'Delete this draft?',
     'draft.deleted' => 'Draft deleted',
-    'draft.fill_in' => 'Fill this in',
+    'draft.fill_in' => 'Required',
     'draft.group' => 'Drafts',
     'draft.label' => 'Automation',
-    'draft.leave_out' => 'Leave out',
+    'draft.leave_out' => 'Remove',
     'draft.left' => '{0} Ready|{1} 1 field left|[2,*] :count fields left',
     'draft.new' => 'New automation',
     'draft.turn_on' => 'Turn on',
@@ -108,6 +108,24 @@ return [
     'example.tests.text' => "The tests fail. Find out why and repair it.\nRun them again before you stop.\nIs the test itself wrong? Then ask first.",
     'example.tests.when' => 'Check fails',
 
+    // ----------[ Example Page ]----------
+
+    'example_page.failing-tests.text' => "The tests fail. Find out why and repair it.\nRun them again before you stop.",
+    'example_page.failing-tests.title' => 'Fix failing tests',
+    'example_page.finished-work.action' => 'Start an agent',
+    'example_page.finished-work.text' => "Look at the task that is done.\nSay what is missing, and change nothing.",
+    'example_page.finished-work.title' => 'Review finished work',
+    'example_page.finished-work.when' => 'Task done',
+    'example_page.morning-plan.reason' => 'The agent did not start',
+    'example_page.morning-plan.text' => "List the open tasks, the most urgent first.\nThen name what waits for me.",
+    'example_page.morning-plan.title' => 'Morning plan',
+    'example_page.package-updates.action' => 'Create a task',
+    'example_page.package-updates.text' => "Update the packages of the web shop.\nRun the tests after each one.",
+    'example_page.package-updates.title' => 'Update packages',
+    'example_page.place' => 'Web shop',
+    'example_page.release-notes.text' => "Read the tasks completed this week.\nWrite what changed in the web shop, for our customers.",
+    'example_page.release-notes.title' => 'Release notes',
+
     // ----------[ Example Tab ]----------
 
     'example_tab.alerts' => 'Alerts',
@@ -120,6 +138,7 @@ return [
 
     'frontend.chat.anyone' => 'Anyone',
     'frontend.chat.at_a_time' => 'At a time',
+    'frontend.chat.time_and_checks' => 'Time and checks',
     'frontend.chat.back' => 'Back',
     'frontend.chat.do' => 'Do',
     'frontend.chat.in' => 'In',
@@ -136,7 +155,7 @@ return [
     'frontend.chat.to' => 'To',
     'frontend.chat.turn_on_again' => 'Choose a new time',
     'frontend.chat.when' => 'When',
-    'frontend.chat.words_trigger' => 'When someone says…',
+    'frontend.chat.words_trigger' => 'When someone says',
     'frontend.chat.zone' => 'Time zone',
     'frontend.check.command' => 'Command',
     'frontend.check.could_not_run' => 'Could not run',
@@ -209,7 +228,7 @@ return [
     'frontend.repeat.every_days' => '{1} Every day|[2,*] Every :count days',
     'frontend.repeat.every_hours' => '{1} Every hour|[2,*] Every :count hours',
     'frontend.repeat.every_minutes' => '{1} Every minute|[2,*] Every :count minutes',
-    'frontend.repeat.hours' => 'Every … hours',
+    'frontend.repeat.hours' => 'Hours between runs',
     'frontend.repeat.label' => 'Repeats',
     'frontend.repeat.missed_all' => 'Run all',
     'frontend.repeat.missed_last' => 'Run only the last',
@@ -231,6 +250,9 @@ return [
     'frontend.start.fresh' => 'Blank',
     'frontend.start.no_chat' => 'No chat yet',
     'frontend.start.send' => 'Send',
+    'frontend.use_example.create' => 'Create :count',
+    'frontend.use_example.paused' => 'Paused until you turn them on',
+    'frontend.use_example.title' => 'Use this example',
 
     // ----------[ Instructions ]----------
 
@@ -248,6 +270,7 @@ return [
     'mcp.draft_title' => 'The name. Leave it out and the draft is named after what it does.',
     'mcp.draft_trigger' => 'When it runs. Set type to time, said, event or check, and give the fields of that type: time takes localTime, timezone and repeat; said takes phrase, actorId and source; event takes key, subject and source; check takes target, command, everyMinutes and explanation.',
     'mcp.event_key' => 'Event trigger key supplied by an installed domain.',
+    'mcp.condition' => 'What the trigger of this key asks, with the field names automations_create shows for it.',
     'mcp.event_subject' => 'Optional record reference in the source chat.',
     'mcp.integrations' => 'The integrations its work needs, by reference, each with an empty object, or null to leave one out; the others stay. The reference is integration: with the account of integrations_index, or integration_proposal: with the id of one you proposed.',
     'mcp.local_time' => 'Local time as YYYY-MM-DDTHH:mm.',
@@ -413,4 +436,14 @@ return [
 
     'time_trigger.list_label.iso_format' => 'D MMM YYYY HH:mm',
     'time_trigger.page_label.day.iso_format' => 'D MMM YYYY',
+
+    // ----------[ Use Example ]----------
+
+    'use_example.created' => '{1} 1 automation created|[2,*] :count automations created',
+    'use_example.deleted' => '{0} Nothing deleted|{1} 1 automation deleted|[2,*] :count automations deleted',
+    'use_example.gone' => 'This example is no longer available.',
+    'use_example.kept' => ':deleted. Kept, as they changed: :names',
+    'use_example.needs' => 'Needs :name',
+    'use_example.needs_details' => 'Needs more details',
+    'use_example.needs_project' => 'Needs a project',
 ];

@@ -22,6 +22,11 @@ interface WorkingFolderSource
     public function folderFor(Actor $actor): Option;
 
     /**
+     * Has a folder of the actor that could not be made, made once more; nothing for any other folder.
+     */
+    public function prepareAgain(Actor $actor): void;
+
+    /**
      * The actor's folder to read files in, without a start in it; none for an actor without one or one not ready.
      *
      * @param  Actor  $actor

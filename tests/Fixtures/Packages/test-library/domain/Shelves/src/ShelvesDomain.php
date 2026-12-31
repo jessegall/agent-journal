@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Shelves;
 
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
+use Acme\TestLibrary\Shelves\Commands\DeleteShelf\DeleteShelfCommand;
+use Acme\TestLibrary\Shelves\Commands\PrintShelfLabels\PrintShelfLabelsCommand;
 use Acme\TestLibrary\Shelves\Http\Pages\ShelvesIndexPage;
-use Acme\TestLibrary\Shelves\Http\ShelfRows;
+use Acme\TestLibrary\Shelves\Http\ShelfNavigationSource;
 use Acme\TestLibrary\Shelves\Models\Shelf;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
@@ -21,9 +23,9 @@ use Override;
  */
 #[Registers(
     models: ['test_library_shelf' => Shelf::class],
-    commands: [CreateShelfCommand::class],
+    commands: [CreateShelfCommand::class, DeleteShelfCommand::class, PrintShelfLabelsCommand::class],
     pages: [ShelvesIndexPage::class],
-    extensions: [ShelfRows::class],
+    extensions: [ShelfNavigationSource::class],
 )]
 final readonly class ShelvesDomain implements Domain
 {

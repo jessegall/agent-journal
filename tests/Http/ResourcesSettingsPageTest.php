@@ -89,7 +89,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 ->where('resources.shortCommands.most', 8)
                 ->where('resources.shortPerLong', 2)
                 ->where('resources.divisions.0.total', 6 * 1024)
-                ->where('resources.counts.0.agents', 1)
+                ->where('resources.counts.0.agents', 3)
                 ->etc(),
         );
     }

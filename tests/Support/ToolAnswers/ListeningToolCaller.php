@@ -39,6 +39,7 @@ final readonly class ListeningToolCaller implements Method
     public static function listenTo(Application $app, string $test): void
     {
         $app->singleton(SentQueries::class);
+
         $asked = new ArrayObject();
 
         foreach (new ReflectionClass($test)->getAttributes(TestSubject::class) as $attribute) {
@@ -73,10 +74,11 @@ final readonly class ListeningToolCaller implements Method
         }
 
         $choices = new AnswerChoices();
+
         $choices->listen();
 
         $call = fn (): iterable|JsonRpcResponse => $this->caller->handle($request, $context);
-        $response = $this->queries->during($this->answers->tool->name(), $call);
+        $response = $this->queries->during($this->answers->tool, $call);
 
         if ($response instanceof JsonRpcResponse) {
             $this->take($response->toArray()['result'] ?? [], $choices);

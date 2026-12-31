@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use App\Engine\Triggers\ReadingJournalTools;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -104,9 +105,9 @@ final class AgentLoginScriptTest extends EngineTestCase
         $this->assertSame(['failure=launcher.login_unsent'], $seen);
     }
 
-    #[TestWith(['session-1', 'knows', '--allow-account-switch --resume session-1 --allowedTools mcp__journal Read Glob Grep'])]
-    #[TestWith(['session-1', 'is older', '--resume session-1 --allowedTools mcp__journal Read Glob Grep'])]
-    #[TestWith(['', 'knows', '--allowedTools mcp__journal Read Glob Grep'])]
+    #[TestWith(['', 'knows', '--allowedTools JOURNAL_TOOLS'])]
+    #[TestWith(['session-1', 'is older', '--resume session-1 --allowedTools JOURNAL_TOOLS'])]
+    #[TestWith(['session-1', 'knows', '--allow-account-switch --resume session-1 --allowedTools JOURNAL_TOOLS'])]
     public function test_a_turn_that_goes_on_a_session_allows_another_account_where_claude_can(
         string $session,
         string $claude,
@@ -128,10 +129,35 @@ final class AgentLoginScriptTest extends EngineTestCase
             run_turn /chat haiku low "$2"
             SH;
 
-        $result = Process::env(['CLAUDE' => $claude])->run(['sh', '-c', $script, 'sh', base_path(), $session, sys_get_temp_dir().'/bundle-'.Str::random(8)]);
+        $result = Process::env(['CLAUDE' => $claude])->run([
+            'sh',
+            '-c',
+            $script,
+            'sh',
+            base_path(),
+            $session,
+            sys_get_temp_dir().'/bundle-'.Str::random(8),
+        ]);
 
         $this->assertStringContainsString('--print', $result->output(), $result->errorOutput());
-        $this->assertSame($expected, trim(Str::after($result->output(), '--append-system-prompt  ')));
+
+        $this->assertSame(
+            str_replace('JOURNAL_TOOLS', $this->unattendedTools(), $expected),
+            trim(Str::after($result->output(), '--append-system-prompt  ')),
+        );
+    }
+
+    /**
+     * The journal's tools a turn that may not skip its questions runs: those that only read, search or answer.
+     */
+    private function unattendedTools(): string
+    {
+        $reading = array_diff(ReadingJournalTools::NAMES, ['folder_read']);
+        $names = [...$reading, 'search', 'messages_create', 'message_reactions_add', 'processes_await'];
+
+        sort($names);
+
+        return implode(' ', array_map(static fn (string $name): string => "mcp__journal__{$name}", $names));
     }
 
     /**
@@ -147,6 +173,7 @@ final class AgentLoginScriptTest extends EngineTestCase
         $this->folder = sys_get_temp_dir().'/subagent-login-'.Str::random(8);
 
         File::ensureDirectoryExists($this->folder);
+
         File::put("{$this->folder}/response", $response);
 
         $server = MockServer::start(base_path('tests/Fixtures/Terminals/login-journal.php'), [
@@ -157,7 +184,16 @@ final class AgentLoginScriptTest extends EngineTestCase
         ]);
 
         $script = base_path('tests/Fixtures/Terminals/subagent-login.sh');
-        $arguments = ['sh', $script, $this->folder, base_path(), $server->address(), $isRefused ? 'refuses' : 'accepts'];
+
+        $arguments = [
+            'sh',
+            $script,
+            $this->folder,
+            base_path(),
+            $server->address(),
+            $isRefused ? 'refuses' : 'accepts',
+        ];
+
         $result = Process::timeout(25)->run($arguments);
 
         $server->stop();
@@ -173,7 +209,10 @@ final class AgentLoginScriptTest extends EngineTestCase
      */
     private function login(string $token = self::TOKEN): string
     {
-        return json_encode(['token' => $token, 'refusal' => 'Work is signed out.'], JSON_THROW_ON_ERROR);
+        return json_encode([
+            'token' => $token,
+            'refusal' => 'Work is signed out.',
+        ], JSON_THROW_ON_ERROR);
     }
 
     /**

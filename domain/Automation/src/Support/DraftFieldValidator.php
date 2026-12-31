@@ -64,6 +64,7 @@ final readonly class DraftFieldValidator
             'trigger.source' => ['nullable', 'ulid'],
             'trigger.key' => ['nullable', 'string', 'max:'.EventTriggerData::KEY_LIMIT],
             'trigger.subject' => ['nullable', 'string', 'max:'.EventTriggerData::SUBJECT_LIMIT],
+            'trigger.condition' => ['nullable', 'array'],
             'trigger.target' => ['nullable', 'string', 'max:100'],
             'trigger.command' => ['nullable', 'string', 'max:'.CheckTriggerData::COMMAND_LIMIT, 'not_regex:/\x00/'],
             'trigger.everyMinutes' => ['nullable', 'integer', 'between:0,'.CheckTriggerData::MINUTES_LIMIT],

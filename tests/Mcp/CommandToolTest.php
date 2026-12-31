@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\PasswordOnlyByUser;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordOfAnotherType;
 use App\Engine\Sessions\Events\ToolRefused;
@@ -19,6 +21,8 @@ use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Laravel\Mcp\Request;
+use Tests\Fixtures\ConfirmedActions\ClearShelfTool;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -162,5 +166,17 @@ final class CommandToolTest extends EngineTestCase
         ])
             ->assertSee("\"taskId\":\"{$task->id}\"")
             ->assertDontSee(['Looked at the port.', 'It drops.', 'root']);
+    }
+
+    public function test_an_agent_cannot_run_a_command_that_needs_the_password_of_a_user(): void
+    {
+        $this->makeOwner($this->actor());
+
+        $tool = $this->app->make(ClearShelfTool::class);
+        $request = new Request(['shelf' => 'Fiction']);
+
+        $this->expectException(PasswordOnlyByUser::class);
+
+        $tool->handle($request, $this->app->make(CommandBus::class));
     }
 }

@@ -85,4 +85,12 @@ final class ChangedSuitesTest extends EngineTestCase
 
         $this->assertSame([], $changed->paths());
     }
+
+    public function test_the_walk_over_an_extension_runs_only_in_its_own_command(): void
+    {
+        $walk = 'tests/Extension/ExtensionPageTest.php';
+        $changed = ChangedSuites::of([$walk], [$walk], self::FOLDERS);
+
+        $this->assertSame([], $changed->paths());
+    }
 }

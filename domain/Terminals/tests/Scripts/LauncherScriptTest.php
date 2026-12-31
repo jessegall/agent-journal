@@ -260,6 +260,15 @@ final class LauncherScriptTest extends EngineTestCase
         );
     }
 
+    public function test_claude_in_a_terminal_goes_on_with_the_other_models_when_its_own_is_overloaded(): void
+    {
+        $arguments = $this->argumentsOf('claude', '', otherModels: 'sonnet,haiku');
+        $place = (int) array_search('--fallback-model', $arguments, true);
+
+        $this->assertSame('sonnet,haiku', $arguments[$place + 1]);
+        $this->assertNotContains('--fallback-model', $this->argumentsOf('claude', ''));
+    }
+
     public function test_claude_starts_without_a_memory_of_files_of_its_own(): void
     {
         $settings = File::json(base_path('resources/terminal-drivers/claude/claude-settings.json'));
@@ -576,7 +585,6 @@ final class LauncherScriptTest extends EngineTestCase
             'journal chat with its id' => ['chat'],
             'a chat or a session of the start screen' => ['screen'],
             'journal --continue' => ['latest'],
-            'a restart after an update' => ['restart'],
         ];
     }
 
@@ -612,6 +620,21 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame(['--settings', '/private/key.json'], File::json($file));
         $this->assertSame('0600', substr(sprintf('%o', fileperms($file)), -4));
         $this->assertStringNotContainsString('/private/key.json', $this->written($home, 'requests'));
+    }
+
+    /**
+     * @param  list<string>  $words
+     * @param  bool  $isTold
+     */
+    #[TestWith([['--chrome'], true])]
+    #[TestWith([['--brand-new', 'a value'], true])]
+    #[TestWith([['--permission-mode', 'plan', '--dangerously-skip-permissions'], false])]
+    #[TestWith([['Fix the login'], false])]
+    public function test_the_journal_is_told_of_a_start_with_flags_of_the_user(array $words, bool $isTold): void
+    {
+        $home = $this->startChat([['new', 'claude', $words]]);
+
+        $this->assertSame($isTold, str_contains($this->written($home, 'requests'), '/terminal/sessions/flags'));
     }
 
     public function test_flags_given_when_a_chat_goes_on_take_the_place_of_the_kept_ones(): void
@@ -679,19 +702,6 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertStringNotContainsString($line, $this->written($home, 'stderr-0'));
         $this->assertStringContainsString($line, $this->written($home, 'stderr-1'));
         $this->assertStringNotContainsString('/private/key.json', $this->written($home, 'stderr-1'));
-    }
-
-    public function test_a_terminal_starts_again_after_an_update_when_it_was_given_nothing_but_flags_it_keeps(): void
-    {
-        $home = $this->startChat([
-            ['new', 'claude', ['--chrome']],
-            ['chat', 'claude', []],
-            ['chat', 'claude', ['Fix the login']],
-        ]);
-
-        $this->assertFileExists("{$home}/starts-again-0");
-        $this->assertFileExists("{$home}/starts-again-1");
-        $this->assertFileDoesNotExist("{$home}/starts-again-2");
     }
 
     // ----------[ Runs ]----------
@@ -777,6 +787,7 @@ final class LauncherScriptTest extends EngineTestCase
      * @param  string  $webFlag
      * @param  string  $compactWindow
      * @param  string  $lastChoice
+     * @param  string  $otherModels
      * @return list<string>
      */
     private function argumentsOf(
@@ -785,6 +796,7 @@ final class LauncherScriptTest extends EngineTestCase
         string $webFlag = '',
         string $compactWindow = '',
         string $lastChoice = '',
+        string $otherModels = '',
     ): array {
         $this->docker = RecordedDocker::missing();
 
@@ -795,6 +807,7 @@ final class LauncherScriptTest extends EngineTestCase
             'WEB_FLAG' => $webFlag,
             'COMPACT_WINDOW' => $compactWindow,
             'LAST_CHOICE' => $lastChoice,
+            'START_OTHER_MODELS' => $otherModels,
         ]);
 
         return explode("\n", trim((string) file_get_contents("{$this->docker->home}/args"), "\n"));

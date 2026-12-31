@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Projects\PrivatePathRule;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -30,13 +31,7 @@ final readonly class NamedFileReader
     /**
      * The files that say how a project is set up, which come along when it has them.
      */
-    private const array SETUP_FILES = [
-        '.commandments/config.json',
-        'composer.json',
-        'package.json',
-        'pyproject.toml',
-        'go.mod',
-    ];
+    private const array SETUP_FILES = ['composer.json', 'package.json', 'pyproject.toml', 'go.mod'];
 
     public function __construct(
         private SnapshotFileReader $snapshots,
@@ -64,8 +59,8 @@ final readonly class NamedFileReader
     }
 
     /**
-     * The texts of the files the agent named in the field of the tool, with those of the project's set-up, by path; none
-     * for a tool that reads no files.
+     * The texts of the files the agent named in the field of the tool, with those of the project's set-up and the settings
+     * of the plugin, by path; none for a tool that reads no files.
      *
      * @param  ProjectPlugin  $plugin
      * @param  PluginToolDescription  $tool
@@ -76,7 +71,8 @@ final readonly class NamedFileReader
     {
         foreach ($tool->filesField as $field) {
             $paths = $this->pathsIn($input[$field] ?? []);
-            $wanted = array_values(array_unique([...$paths, ...self::SETUP_FILES]));
+            $settings = PluginManifest::of($plugin->release->manifest)->settingsFile();
+            $wanted = array_values(array_unique([...$paths, ...self::SETUP_FILES, ...$settings]));
             $texts = $this->snapshots->textsOf(self::newestRunOf($plugin), $wanted, self::BYTES_LIMIT);
 
             foreach ($paths as $path) {

@@ -478,6 +478,8 @@ final class FactCache
 
             // A manager of its own: one the app resolved before this would never learn a connection added to config.
             $redis = new RedisManager(app(), config('database.redis.client', 'phpredis'), $connections);
+            $redis->extend('phpredis', static fn (): CountedRedisConnector => new CountedRedisConnector());
+
             // A fixed prefix, as parallel testing gives each worker a cache prefix of its own, which would keep the
             // workers from sharing any fact; and every class may come back, as a scan's facts hold its value objects.
             $store = new RedisStore($redis, self::PREFIX, self::CONNECTION, true);

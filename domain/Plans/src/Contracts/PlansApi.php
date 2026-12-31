@@ -9,9 +9,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Plans;
-use Domain\Plans\Dto\ApprovedAhead;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\PlanFilters;
 use Illuminate\Container\Attributes\Bind;
@@ -34,9 +31,9 @@ interface PlansApi extends ResourceApi
      * @param  string  $title
      * @param  string  $brief
      * @param  string  $projectId  the project its tasks are for
-     * @param  list<PlannedPhase>  $phases
+     * @param  list<array{title: string, goal: string, tasks?: list<array{title: string, brief: string}>}>  $phases
      * @param  PlanApproval  $approval
-     * @param  Option<ApprovedAhead>  $ahead
+     * @param  Option<array{approvalId: string, subject: RecordReference}>  $ahead
      * @return PlanContract
      */
     public function write(
@@ -54,9 +51,9 @@ interface PlansApi extends ResourceApi
      *
      * @param  string  $planId
      * @param  string  $projectId
-     * @param  list<PlannedPhase>  $phases
+     * @param  list<array{title: string, goal: string, tasks?: list<array{title: string, brief: string}>}>  $phases
      * @param  PlanApproval  $approval
-     * @param  Option<ApprovedAhead>  $ahead
+     * @param  Option<array{approvalId: string, subject: RecordReference}>  $ahead
      * @return PlanContract
      */
     public function addPhases(
@@ -73,9 +70,9 @@ interface PlansApi extends ResourceApi
      * @param  string  $planId
      * @param  string  $phaseId
      * @param  string  $projectId
-     * @param  list<PlannedTask>  $tasks
+     * @param  list<array{title: string, brief: string}>  $tasks
      * @param  PlanApproval  $approval
-     * @param  Option<ApprovedAhead>  $ahead
+     * @param  Option<array{approvalId: string, subject: RecordReference}>  $ahead
      * @return PlanContract
      */
     public function addTasks(

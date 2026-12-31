@@ -7,17 +7,17 @@ namespace Domain\Projects\Http\Dialogs;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\StepProgressData;
 use App\Http\Dialogs\StepDialog;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * A step of adding a project: the step's title, line, cards and buttons as a
@@ -30,8 +30,8 @@ abstract class AddProjectStepDialog extends StepDialog
      * The step's title, line, cards and buttons, as a setup step has them.
      */
     #[Computed]
-    public ClosureLazy|SetupStepLayoutData $layout {
-        get => Lazy::closure($this->buildLayout(...));
+    public LiveProp|SetupStepLayoutData $layout {
+        get => DataResolver::liveReadOf($this->buildLayout(...), $this->layoutSignals());
     }
 
     /**
@@ -41,7 +41,7 @@ abstract class AddProjectStepDialog extends StepDialog
     protected function stepProgress(): Option
     {
         return new Some(StepProgressData::from([
-            'step' => 2,
+            'step' => 3,
             'count' => 3,
         ]));
     }
@@ -81,6 +81,16 @@ abstract class AddProjectStepDialog extends StepDialog
     protected function stepPrimary(): Option
     {
         return None::create();
+    }
+
+    /**
+     * The event groups after which the step is read again; none for one whose cards stay as they are.
+     *
+     * @return list<class-string>
+     */
+    protected function layoutSignals(): array
+    {
+        return [];
     }
 
     /**

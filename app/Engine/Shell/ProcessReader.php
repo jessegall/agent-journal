@@ -271,11 +271,13 @@ final readonly class ProcessReader implements Contracts\ProcessReader
 
             $shortSlots[$host] ??= $this->queue->shortSlotHolderIds($process->execution_host);
 
-            if ($queuePosition > 0) {
+            $waitsForSlot = $queuePosition > 0 && ! $process->isPlaced();
+
+            if ($waitsForSlot) {
                 $holders[$host] ??= $this->slots->holders($process->execution_host);
             }
 
-            $slotHolders = $queuePosition > 0 ? $holders[$host] : [];
+            $slotHolders = $waitsForSlot ? $holders[$host] : [];
             $resource = $resources[$process->id];
             $place = LinePlace::of($process);
 

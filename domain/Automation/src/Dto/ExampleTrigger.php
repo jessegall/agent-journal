@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -20,7 +21,11 @@ final class ExampleTrigger extends JournalDto
      * @param  TriggerType  $type
      * @param  array<string, mixed>  $fields  what the form of the automation is filled in with
      */
-    private function __construct(public readonly TriggerType $type, private readonly array $fields) {}
+    private function __construct(
+        public readonly TriggerType $type,
+        #[KeyedByName('the name of each field of the automation form')]
+        private readonly array $fields,
+    ) {}
 
     /**
      * At the time, on the days it repeats on.

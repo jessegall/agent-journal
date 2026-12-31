@@ -15,6 +15,7 @@ use Closure;
 use Domain\Core\Inboxes\Contracts\AgentMessageGuard;
 use Domain\Core\Inboxes\Events\AgentMessageRefused;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -47,6 +48,7 @@ final readonly class AgentMessageGate
                 $writerId,
                 $reason,
                 $isAnswered,
+                self::membersOf($inboxId),
                 new Some($inboxId),
                 new Some($body),
             ));
@@ -59,11 +61,16 @@ final readonly class AgentMessageGate
      * @param  string  $writerId
      * @param  list<string>  $memberIds
      * @param  bool  $isAnswered
+     * @param  Option<string>  $body  the first words for the inbox, when it is made to write them
      */
-    public function assertMayOpen(string $writerId, array $memberIds, bool $isAnswered = false): void
-    {
+    public function assertMayOpen(
+        string $writerId,
+        array $memberIds,
+        bool $isAnswered = false,
+        Option $body = new None(),
+    ): void {
         foreach ($this->refusalFrom($writerId, self::refusalToOpen(?, $writerId, $memberIds)) as $reason) {
-            $this->refuse(new AgentMessageRefused($writerId, $reason, $isAnswered));
+            $this->refuse(new AgentMessageRefused($writerId, $reason, $isAnswered, $memberIds, body: $body));
         }
     }
 
@@ -73,7 +80,9 @@ final readonly class AgentMessageGate
     public function assertMayAdd(string $writerId, string $inboxId, string $memberId): void
     {
         foreach ($this->refusalFrom($writerId, self::refusalToAdd(?, $writerId, $inboxId, $memberId)) as $reason) {
-            $this->refuse(new AgentMessageRefused($writerId, $reason, true, new Some($inboxId)));
+            $memberIds = [...self::membersOf($inboxId), $memberId];
+
+            $this->refuse(new AgentMessageRefused($writerId, $reason, true, $memberIds, new Some($inboxId)));
         }
     }
 
@@ -109,6 +118,19 @@ final readonly class AgentMessageGate
         }
 
         return new None();
+    }
+
+    /**
+     * Who is in the inbox, read only for a refusal.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private static function membersOf(string $inboxId): array
+    {
+        return Inbox::findById($inboxId)
+            ->map(static fn (Inbox $inbox): array => $inbox->memberActorIds())
+            ->getOrElse([]);
     }
 
     /**

@@ -91,6 +91,23 @@ final class PendingExtensionChange extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Notes that the updater takes over this change; refused for one that was stopped, replaced or is for another target.
+     */
+    public static function pickUp(string $changeId, string $targetId, CarbonImmutable $now): void
+    {
+        // One statement, so a stop that commits meanwhile is never passed over.
+        $taken = self::query()
+            ->forTarget($targetId)
+            ->whereKey($changeId)
+            ->whereNull('stopped_at')
+            ->update(['handed_over_at' => $now]);
+
+        if ($taken === 0) {
+            throw UpdateRefused::changeStopped();
+        }
+    }
+
+    /**
      * Notes that the updater has taken the change over.
      */
     public function handedOver(CarbonImmutable $now): void

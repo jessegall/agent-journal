@@ -104,6 +104,28 @@ final class GitStageScriptTest extends EngineTestCase
         $this->assertStringNotContainsString("file\t", $result->output());
     }
 
+    public function test_the_newest_of_a_branch_is_asked_with_every_tag_and_nothing_else(): void
+    {
+        $tagged = $this->headCommit();
+
+        $this->git(['checkout', '-q', '-b', 'next']);
+        File::put("{$this->root}/repository/skills/a.md", 'Next');
+        $this->commit('two');
+
+        $result = Process::env([
+            'PATH' => "{$this->root}/shims:".getenv('PATH'),
+            'REPOSITORY' => self::REPOSITORY,
+            'LIST_NEWEST' => 'yes',
+            'BRANCH_REF' => 'refs/heads/next',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+
+        $this->assertSame([
+            "{$this->headCommit()}\trefs/heads/next",
+            "{$tagged}\trefs/tags/v1",
+            "result\trefs",
+        ], array_values(array_filter(explode("\n", $result->output()))));
+    }
+
     public function test_a_tag_that_moved_to_another_commit_is_refused(): void
     {
         $approved = $this->headCommit();

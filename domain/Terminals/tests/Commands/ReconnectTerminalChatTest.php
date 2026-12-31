@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
@@ -74,6 +75,26 @@ final class ReconnectTerminalChatTest extends EngineTestCase
             ResumeAgents::class,
             static fn (ResumeAgents $job): bool => $job->parentActorId === $chat->agent_actor_id,
         );
+    }
+
+    public function test_a_terminal_that_names_its_machine_goes_on_and_the_chat_keeps_the_mark(): void
+    {
+        $chat = $this->requestedChat();
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+
+        $mark = str_repeat('b', 32);
+
+        $this->dispatch(new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            DriverRun::hashOf('a-new-token'),
+            ContinuationProofData::new(hash('sha256', self::SECRET), 1),
+            machineMark: new Some($mark),
+        ));
+
+        $this->assertSame($mark, $chat->fresh()->machine_mark->get());
     }
 
     public function test_a_terminal_the_owner_did_not_allow_is_refused(): void

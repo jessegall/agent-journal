@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\ShownLinkData;
+use Domain\Projects\Dto\LinkedFolder;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkAgentsAllowed;
 use Domain\Projects\Events\ProjectLinkAgentsStopped;
@@ -19,6 +20,7 @@ use Domain\Projects\Events\ProjectLinkCancelled;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkFilesKept;
 use Domain\Projects\Events\ProjectLinkFolderUnlinked;
+use Domain\Projects\Events\ProjectLinkProgramsMissing;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectLinkRelationApi;
@@ -49,8 +51,10 @@ use Override;
  * @property bool $keeps_files
  * @property ClearableOption<string> $agents_key_digest
  * @property ClearableOption<string> $agents_key_issued_at
+ * @property ClearableOption<string> $programs_missing_at
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -87,6 +91,7 @@ final class ProjectLink extends ChildModel
         'key_issued_at' => Option::NONE,
         'keeps_files' => false,
         'machine' => Option::NONE,
+        'programs_missing_at' => Option::NONE,
         'remote' => Option::NONE,
         'status' => ProjectLinkStatus::Waiting,
     ];
@@ -107,6 +112,7 @@ final class ProjectLink extends ChildModel
             'remote' => ClearableOption::class,
             'key_digest' => ClearableOption::class,
             'machine' => ClearableOption::class,
+            'programs_missing_at' => ClearableOption::class,
             'keeps_files' => 'boolean',
             'key_issued_at' => ClearableOption::class,
         ];
@@ -234,6 +240,20 @@ final class ProjectLink extends ChildModel
         $this->save();
 
         $this->raise(new ProjectLinkAgentsStopped($project->id, $project->number));
+    }
+
+    /**
+     * Notes that the linked machine has no program to run. Raises the event for it.
+     */
+    public function noteMissingPrograms(Project $project): void
+    {
+        $this->assertLinked();
+
+        $this->programs_missing_at = now()->toIso8601String();
+
+        $this->save();
+
+        $this->raise(new ProjectLinkProgramsMissing($project->id, $project->number));
     }
 
     /**
@@ -369,6 +389,18 @@ final class ProjectLink extends ChildModel
     }
 
     /**
+     * The folder as this link confirmed it; none before one is confirmed.
+     *
+     * @return Option<LinkedFolder>
+     */
+    public function confirmedFolder(): Option
+    {
+        $linkKey = hash('sha256', "{$this->id}:{$this->key_digest->getOrElse('')}");
+
+        return $this->folder->map(LinkedFolder::at($this->project_id, $linkKey, ?));
+    }
+
+    /**
      * The key with which the machine fetches the work of agents; none while no agent may work in the folder.
      *
      * @return Option<string>
@@ -445,6 +477,18 @@ final class ProjectLink extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The link whose key has the digest.
+     *
+     * @param  Builder<static>  $query
+     * @param  string  $digest
+     */
+    #[Scope]
+    protected function forKeyDigest(Builder $query, string $digest): void
+    {
+        $query->where('key_digest', $digest);
+    }
 
     /**
      * The links with a code waiting to be used.

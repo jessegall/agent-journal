@@ -60,6 +60,7 @@ final readonly class DriverStartOptions
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  bool  $hasDriverTools  whether the driver has its own tools that change files and run commands
      * @param  bool  $hasWebTools  whether the driver has its own tools that open web pages
+     * @param  list<string>  $otherModels  the models to go on with when its own does not answer, in that order
      */
     public function __construct(
         public string $actorId,
@@ -74,6 +75,7 @@ final readonly class DriverStartOptions
         public Option $effort = new None(),
         public Option $resumedSessionId = new None(),
         public bool $hasWebTools = true,
+        public array $otherModels = [],
     ) {
         $this->instructionsFolder = None::create();
         $this->driverImage = None::create();

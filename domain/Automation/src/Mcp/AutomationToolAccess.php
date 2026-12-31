@@ -12,6 +12,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\RestrictedAutomationData;
+use Domain\Automation\Data\RestrictedRunData;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -30,10 +32,10 @@ use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Limits automation tools to the verified home of the acting agent and the other chats of its user.
@@ -89,13 +91,20 @@ final readonly class AutomationToolAccess
         $home = $this->home($chat);
 
         $isAnotherPlace = $place->reject($home->toText())->isDefined();
-        $isReadable = $this->isElsewhere($home) || $this->places->mayRead($this->current->actor(), $home);
 
-        if ($isAnotherPlace || ! $isReadable) {
+        if ($isAnotherPlace || ! $this->isReadable($home)) {
             throw AutomationRefused::outsideHome();
         }
 
         return $home;
+    }
+
+    /**
+     * Whether the actor may read the home, here or elsewhere.
+     */
+    private function isReadable(RecordReference $home): bool
+    {
+        return $this->isElsewhere($home) || $this->places->mayRead($this->current->actor(), $home);
     }
 
     /**
@@ -252,9 +261,9 @@ final readonly class AutomationToolAccess
      * The automation, or only how it stands when it names a place the agent cannot read.
      *
      * @param  AutomationResource  $automation
-     * @return AutomationResource|array<string, mixed>
+     * @return AutomationResource|RestrictedAutomationData
      */
-    private function safeAutomation(AutomationResource $automation): AutomationResource|array
+    private function safeAutomation(AutomationResource $automation): AutomationResource|RestrictedAutomationData
     {
         $home = RecordReference::fromText($automation->place);
 
@@ -264,29 +273,29 @@ final readonly class AutomationToolAccess
             return $automation;
         }
 
-        return [
+        return RestrictedAutomationData::from([
             'id' => $automation->id,
             'version' => $automation->version,
             'status' => $automation->status->value,
-        ];
+        ]);
     }
 
     /**
      * The run, or only how it ended when it worked in a place the agent cannot read.
      *
      * @param  AutomationRunResource  $run
-     * @return AutomationRunResource|array<string, mixed>
+     * @return AutomationRunResource|RestrictedRunData
      */
-    private function safeRun(AutomationRunResource $run): AutomationRunResource|array
+    private function safeRun(AutomationRunResource $run): AutomationRunResource|RestrictedRunData
     {
         if (AutomationRun::findById($run->id)->filter($this->mayReadRun(...))->isDefined()) {
             return $run;
         }
 
-        return [
+        return RestrictedRunData::from([
             'id' => $run->id,
             'status' => $run->status->value,
-        ];
+        ]);
     }
 
     /**

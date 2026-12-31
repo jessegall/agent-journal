@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalDto;
 use Domain\Toolkits\Data\EntryDefinitionData;
 
@@ -75,6 +76,7 @@ final class ShippedEntry extends JournalDto
      * @param  array<string, int>  $versions
      * @return array<array-key, mixed>
      */
+    #[KeyedByName('each field of the value of a definition')]
     private static function repinned(array $value, array $versions): array
     {
         $isReference = array_keys($value) === ['key', 'version'] && is_string($value['key']);

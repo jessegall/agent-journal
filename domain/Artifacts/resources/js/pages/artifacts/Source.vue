@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
 import CodeLines from "@components/code/CodeLines.vue";
 import type { ArtifactHeadData, ArtifactLineData, ArtifactSourceData } from "@generated/types/artifacts";
 import { translate } from "@shared/translate";
@@ -13,7 +14,7 @@ import ArtifactLine from "../../components/ArtifactLine.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     head: ArtifactHeadData;
     line: ArtifactLineData;
     titleExtensions: ReaderTitleExtensionData[];
@@ -23,6 +24,10 @@ defineProps<{
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Computed ]----------
+
+const shownPath = computed(() => props.source.files.find((file) => file.isShown)?.path);
 </script>
 
 <template>
@@ -59,7 +64,9 @@ defineOptions({
                 <div class="min-w-0 flex-1 basis-96">
                     <template v-if="source.code !== null">
                         <CodeLines
-                            class="rounded-md px-3 py-2 text-small"
+                            class="overflow-hidden rounded-md"
+                            is-whole
+                            :label="shownPath"
                             :code="source.code"
                             :language="source.language"
                         />

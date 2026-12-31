@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
+import IconButton from "@components/button/IconButton.vue";
 import CardPlaceButtons from "@components/layout/CardPlaceButtons.vue";
 import ChildCardContent from "@components/layout/ChildCardContent.vue";
 import ChildCards from "@components/layout/ChildCards.vue";
@@ -28,6 +29,7 @@ type ShownParts = Pick<
     | "cards"
     | "cardBadges"
     | "cardContents"
+    | "headerActions"
     | "openPanel"
     | "conversation"
     | "wordsOffers"
@@ -79,6 +81,11 @@ const tabCard = computed(() => cardInPanel(props.cards, props.panel));
     <ChatPageLayout :layout="layout" :panel="panel">
         <template #cards>
             <template v-if="connection"><ChatConnectionLine :connection="connection" /></template>
+            <template v-for="action in headerActions" :key="action.href ?? action.label">
+                <template v-if="action.icon && action.href">
+                    <IconButton :icon="action.icon" size="lg" round :label="action.label" :href="action.href" />
+                </template>
+            </template>
             <ChildCards
                 :cards="cards"
                 :badges="shownBadges"

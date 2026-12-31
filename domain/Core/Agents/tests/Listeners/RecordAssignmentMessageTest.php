@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Listeners;
 
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -13,6 +14,8 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -50,6 +53,17 @@ final class RecordAssignmentMessageTest extends EngineTestCase
             [WorkMessageType::Job, WorkMessageType::Message, WorkMessageType::Report],
             $types,
         );
+    }
+
+    public function test_narration_is_no_work_message_and_no_report(): void
+    {
+        [, $child, $inboxId] = $this->assignedFamily();
+        $inboxes = $this->domain(InboxesApi::class);
+        $copy = new Some(MessageCopy::narration());
+
+        $this->asActor($child, static fn () => $inboxes->send($inboxId, 'I open the routes.', copy: $copy));
+
+        $this->assertSame([WorkMessageType::Job], WorkMessage::query()->get()->pluck('type')->all());
     }
 
     public function test_a_message_that_is_announced_again_is_kept_once(): void

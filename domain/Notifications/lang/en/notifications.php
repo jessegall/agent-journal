@@ -54,10 +54,12 @@ return [
 
     // ----------[ Extension ]----------
 
-    'extension.failed' => 'Settings, Extensions says why.',
+    'extension.failed' => 'See Settings → Extensions.',
     'extension.failed_title' => 'Couldn’t install :name',
-    'extension.installed' => 'Settings, Extensions shows what it adds.',
+    'extension.installed' => 'Details in Settings → Extensions.',
     'extension.installed_title' => ':name is installed',
+    'extension.left_out' => ':package doesn’t fit this version. Missing: :missing.',
+    'extension.left_out_title' => 'An extension is off',
 
     // ----------[ Filters ]----------
 
@@ -111,8 +113,13 @@ return [
 
     // ----------[ Service ]----------
 
-    'service.back' => ':service stopped (:reason) and runs again.',
-    'service.back_title' => 'A service came back',
+    'service.back' => ':service restarted after stopping (:reason).',
+    'service.back_title' => 'Service restarted',
     'service.down' => ':service stopped (:reason) and did not come back.',
-    'service.down_title' => 'A service is down',
+    'service.down_title' => 'Service down',
+
+    // ----------[ Untaken News ]----------
+
+    'untaken_news.text' => 'Takes no news since :since · 1 waiting|Takes no news since :since · :count waiting',
+    'untaken_news.title' => ':name needs you',
 ];

@@ -106,11 +106,7 @@ readonly onlyCommits: boolean,
 export type ProfileAccessPage = {
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -169,11 +165,7 @@ hasTopBar: boolean,
 export type ProfileBriefPage = {
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -254,6 +246,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type ProfileNewPage = {
 newProfile: NewProfileData,
@@ -290,11 +283,7 @@ readonly shipped: ShippedStateData | null,
 export type ProfilePanelPageLayout = {
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -360,11 +349,7 @@ readonly waitingAddressRequests: AddressRequestResource[] | null,
 export type ProfileShowPage = {
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -396,11 +381,7 @@ hasTopBar: boolean,
 export type ProfileShowPageLayout = {
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -432,12 +413,17 @@ hasTopBar: boolean,
 export type ProfileSkillData = {
 readonly value: string,
 readonly label: string,
-readonly line: string,
+readonly line: string | null,
 };
 export type ProfileSkillsData = {
 readonly chosen: ProfileSkillData[],
 readonly available: ProfileSkillData[],
 readonly everyAgent: ProfileSkillData[],
+};
+export type ProfileTabData = {
+readonly label: string,
+readonly href: string,
+readonly isOpen: boolean,
 };
 export type ProfileTopData = {
 readonly name: string,

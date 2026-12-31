@@ -62,6 +62,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useSendQueue } = await import("./useSendQueue");
 const { memoryFiles } = await import("@shared/testing/memoryFiles");
 const { unsentMessages } = await import("../outbox");
+const { ownFile } = await import("@shared/ownFiles");
 const chat = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 const storageKey = `private:chat-outbox:${chat}`;
 
@@ -220,6 +221,20 @@ it("sends files that took long again when the journal was away", () => {
     vi.advanceTimersByTime(1000);
 
     expect(submissions).toHaveLength(2);
+});
+
+it("sends a chosen file from bytes the page holds, also when it was sent before those were read", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const queue = openQueue();
+    const chosen = new File(["12345"], "shot.png");
+    queue.files.value = [chosen];
+    queue.send(null, (send) => send());
+    await vi.waitFor(() => expect(ownFile(chosen)).not.toBe(chosen));
+
+    submissions[0].options.onFinish();
+    vi.advanceTimersByTime(1000);
+
+    expect((submissions[1].values as { files: File[] }).files[0]).toBe(ownFile(chosen));
 });
 
 it("keeps a press that did not arrive to itself, as it sends it again", () => {

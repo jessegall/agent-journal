@@ -34,6 +34,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * Where the tests run is the choice of the project's own user, signed in.
+     */
+    public static function testsOwnerOnly(): self
+    {
+        return new self('project.tests_owner_only', __('projects.tests.owner_only'));
+    }
+
+    /**
      * A project bundle may only be made by its own user or their agents.
      */
     public static function bundleOwner(): self
@@ -114,6 +122,14 @@ final class ProjectRefused extends DomainRefusal
     public static function filesNotBrought(string $reason): self
     {
         return new self('project.files_not_brought', $reason);
+    }
+
+    /**
+     * Refuses a request to make again a repository that did not fail.
+     */
+    public static function repositoryNotFailed(): self
+    {
+        return new self('project.repository_not_failed', __('projects.refused.repository_not_failed'));
     }
 
     /**

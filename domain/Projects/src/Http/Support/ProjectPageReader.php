@@ -26,6 +26,8 @@ use Domain\Projects\Data\ProjectSectionData;
 use Domain\Projects\Data\ProjectSwitchData;
 use Domain\Projects\Dto\WorkingAgent;
 use Domain\Projects\Enums\DockerState;
+use Domain\Projects\Enums\TestsRunOn;
+use Domain\Projects\Support\TestsChooser;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -69,6 +71,7 @@ final readonly class ProjectPageReader
         private ProjectImportReader $imports,
         private PageActionAccess $access,
         private CurrentActor $current,
+        private TestsChooser $testsChooser,
     ) {}
 
     /**
@@ -161,6 +164,8 @@ final readonly class ProjectPageReader
 
         $dockerSection = Option::when($hasFiles, fn (): ProjectSectionData => $this->dockerSectionOf($project));
 
+        $testsSection = Option::when($hasFiles, fn (): ProjectSectionData => $this->testsSectionOf($project));
+
         return ProjectPageData::builder()
             ->state($this->stateOf($project))
             ->facts($facts)
@@ -171,6 +176,7 @@ final readonly class ProjectPageReader
             ->agents($agentSection->getOrCall(Optional::create(...)))
             ->chats(Optional::create())
             ->docker($dockerSection->getOrCall(Optional::create(...)))
+            ->tests($testsSection->getOrCall(Optional::create(...)))
             ->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))
             ->momentsTitle(__('projects.page.moments.title'))
             ->factsTitle(__('projects.page.about.title'))
@@ -296,6 +302,33 @@ final readonly class ProjectPageReader
             'switch' => $switch,
             'text' => $isOn ? __('projects.page.docker.on_line') : __('projects.page.docker.off_line'),
             'rows' => $folders,
+        ]);
+    }
+
+    /**
+     * Where the project's tests run, with the switch only for who may choose it.
+     */
+    private function testsSectionOf(Project $project): ProjectSectionData
+    {
+        $isOn = $project->tests_run_on->is(TestsRunOn::YourMachines);
+        $word = $isOn ? __('projects.tests.your_machines') : __('projects.tests.beside_agent');
+
+        if (! $this->testsChooser->mayChoose($this->current->actor(), $project)) {
+            return ProjectSectionData::from([
+                'title' => __('projects.tests.title'),
+                'text' => $word,
+            ]);
+        }
+
+        $switch = ProjectSwitchData::from([
+            'isOn' => $isOn,
+            'word' => $word,
+            'action' => ProjectActionsData::testsSwitchOf($project),
+        ]);
+
+        return ProjectSectionData::from([
+            'title' => __('projects.tests.title'),
+            'switch' => $switch,
         ]);
     }
 

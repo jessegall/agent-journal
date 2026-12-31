@@ -46,6 +46,8 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
             ->assertSee('"external":true')
             ->assertSee('forecast')
             ->assertSee('"needsApproval":false')
+            ->assertSee('"actions":[{"action":"')
+            ->assertSee('","service":"Weather","label":"')
             ->assertDontSee('createAlert'));
 
         $this->asActor($writer, fn () => JournalServer::tool(IndexIntegrationActionsTool::class, ['words' => 'alert'])
@@ -57,12 +59,15 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
     public function test_an_agent_finds_the_actions_of_its_chats_owner_without_a_profile_naming_them(): void
     {
         $this->fakeSecrets();
+
         $starter = $this->newActor();
         $agent = $this->newActor();
         $joiner = $this->newActor();
         $owned = $this->weatherAccount($starter);
         $joined = $this->weatherAccount($joiner);
+
         $this->weatherAccount($this->newActor());
+
         $this->offer($agent, reads: []);
 
         $inboxes = $this->domain(InboxesApi::class);
@@ -75,13 +80,16 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
             ->assertSee('createAlert')
             ->assertSee('"needsApproval":true')
             ->assertSee('"needsApproval":false'));
+
         $this->asActor($agent, fn () => JournalServer::tool(IndexIntegrationsTool::class)
             ->assertSee('Weather · For '.$starter->name())
             ->assertSee($owned->id)
             ->assertDontSee($joined->id));
 
         $offered = $this->app->make(OfferedActionReader::class)->all($agent->actorId());
+
         $this->assertNotEmpty($offered);
+
         $this->assertSame([$owned->id], array_values(array_unique(array_map(
             static fn (OfferedAction $offer): string => $offer->accountId,
             $offered,
@@ -96,6 +104,7 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
         $agent = $this->newActor();
 
         $this->weatherAccount($starter);
+
         $chat = $this->domain(InboxesApi::class)->createFor($starter, 'Weather', [$agent, $starter]);
 
         $this->workInRun($agent, $chat->id);

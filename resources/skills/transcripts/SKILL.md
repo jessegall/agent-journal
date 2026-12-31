@@ -2,6 +2,7 @@
 name: Reading transcripts
 description: "Read before you work from the transcript of a call, a meeting, an interview or a dictation: how to find out what the people meant, not only what the text says."
 required: false
+triggerWords: core.skill_words.transcripts
 ---
 
 A transcript is written by a program. It gets words wrong, leaves out the tone, and now and then puts a line under the

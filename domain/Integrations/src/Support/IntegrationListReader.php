@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
@@ -75,6 +76,7 @@ final readonly class IntegrationListReader
     public function itemsOf(IntegrationReadAccess $access, IntegrationToolData $tool, Option $words = new None()): array
     {
         $token = $this->credentials->open($access->permit, $access->service->host);
+
         $items = $this->isLimitedRepositoryList($access, $tool, $token)
             ? $this->givenItemsOf($token)
             : $this->client->itemsOf($access->service, $tool, $token);
@@ -116,11 +118,11 @@ final readonly class IntegrationListReader
     /**
      * A listed repository by its name and the time it was updated.
      *
-     * @param  array{full_name: string, updated_at: string}  $listed
+     * @param  ListedRepositoryData  $listed
      * @return IntegrationItem
      */
-    private static function itemOf(array $listed): IntegrationItem
+    private static function itemOf(ListedRepositoryData $listed): IntegrationItem
     {
-        return new IntegrationItem($listed['full_name'], $listed['updated_at']);
+        return new IntegrationItem($listed->fullName, $listed->updatedAt);
     }
 }

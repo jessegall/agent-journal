@@ -2,7 +2,7 @@
 import CloseButton from "@components/button/CloseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { ToastTone } from "@shared/toasts";
+import type { ToastAction, ToastTone } from "@shared/toasts";
 
 /**
  * A notice card in the frame's corner: an icon in its tone, its text and Close, with a line along its bottom that runs
@@ -14,6 +14,7 @@ import type { ToastTone } from "@shared/toasts";
 defineProps<{
     text: string;
     tone: ToastTone;
+    action?: ToastAction;
 }>();
 
 const emit = defineEmits<{
@@ -50,6 +51,15 @@ const CLOSE_LABEL = translate("core.frontend.words.close");
     >
         <span class="mt-0.5 flex-none" :class="TONE_CLASSES[tone]"><Icon :name="TONE_ICONS[tone]" :size="16" /></span>
         <p class="min-w-0 flex-1 py-0.5 [overflow-wrap:anywhere]" v-text="text" />
+        <button
+            v-if="action"
+            type="button"
+            class="flex-none py-0.5 text-text-2 hover:text-text"
+            data-toast-action
+            @click="(action.run(), emit('close'))"
+        >
+            {{ action.label }}
+        </button>
         <CloseButton size="xs" :label="CLOSE_LABEL" data-toast-close @click="emit('close')" />
         <span
             class="toast-countdown absolute bottom-0 left-0 h-0.5 w-full origin-left bg-current opacity-40 group-hover/toast:[animation-play-state:paused]"

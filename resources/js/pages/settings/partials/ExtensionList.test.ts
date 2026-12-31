@@ -8,7 +8,14 @@ const visit = vi.fn();
 const cancel = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post, cancel }),
+    useForm: (data: Record<string, string>) => ({
+        ...data,
+        errors: {},
+        processing: false,
+        post,
+        cancel,
+        clearErrors: () => undefined,
+    }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { visit, on: () => () => undefined },
     usePage: () => ({ props: {}, url: "/" }),
@@ -25,7 +32,7 @@ const field: ExtensionFieldData = {
     reviewLabel: "Review",
     againLabel: "Try again",
     likeLabel: "Like",
-    examples: ["wren/ticket-board"],
+    example: "github.com/tasty-tools/recipes",
 };
 
 const list: ExtensionListData = {
@@ -39,18 +46,28 @@ const list: ExtensionListData = {
 const props = { extensions: list, extensionFetch: null, extensionField: field };
 
 describe("ExtensionList", () => {
-    it("says nothing is installed and offers an example", async () => {
+    it("says nothing is installed and shows an example", () => {
         const page = mount(ExtensionList, { props });
 
         expect(page.text()).toContain("Nothing yet.");
-
-        await page.get("p button").trigger("click");
-
-        expect(post).toHaveBeenCalledWith("/actions/FetchExtensionCommand", expect.anything());
+        expect(page.text()).toContain("github.com/tasty-tools/recipes");
+        expect(page.text()).not.toContain("Installed");
     });
 
     it("shows what is installed with its count", () => {
-        const installed = [{ name: "Ticket Board", line: "1.0.0 · Wren", href: "/one", isOff: false, switch: null, actions: { buttons: [], forms: [] }, menu: null }];
+        const installed = [
+            {
+                name: "Ticket Board",
+                line: "1.0.0 · Wren",
+                href: "/one",
+                isOff: false,
+                icon: "plug" as const,
+                switch: null,
+                actions: { buttons: [], forms: [] },
+                menu: null,
+                update: null,
+            },
+        ];
         const page = mount(ExtensionList, { props: { ...props, extensions: { ...list, installed } } });
 
         expect(page.text()).toContain("Installed 1");
@@ -66,7 +83,8 @@ describe("ExtensionList", () => {
             accounts: [],
             connectHref: null,
             connectLabel: "",
-            againText: "",
+            connectLine: "",
+            icon: "github" as never,
             href: "/version-before",
             asked: "before",
             link: "",
@@ -75,7 +93,8 @@ describe("ExtensionList", () => {
         };
         const page = mount(ExtensionList, { props: { ...props, extensionFetch: found } });
 
-        await page.get("p button").trigger("click");
+        await page.get("input").setValue("wren/ticket-board");
+        await page.get("form").trigger("submit");
         await page.setProps({ extensionFetch: { ...found } });
 
         expect(visit).not.toHaveBeenCalled();
@@ -94,7 +113,8 @@ describe("ExtensionList", () => {
             accounts: [{ name: "mara", line: "Your GitHub account can’t see it" }],
             connectHref: "/integrations",
             connectLabel: "Connect another account",
-            againText: "Or ask its owner to let mara in, then try again.",
+            connectLine: "On GitHub",
+            icon: "github" as never,
             href: null,
             asked: null,
             link: "",
@@ -116,18 +136,21 @@ describe("ExtensionList", () => {
             accounts: [],
             connectHref: null,
             connectLabel: "",
-            againText: "",
+            connectLine: "",
+            icon: "github" as never,
             href: null,
             asked: null,
             link: "wren/ticket-board",
-            choices: [{ choice: "one", icon: "github" as never, title: "mara", line: "mara-r", href: null, dialog: null }],
+            choices: [
+                { choice: "one", icon: "github" as never, title: "mara", line: "mara-r", href: null, dialog: null },
+            ],
             looksAgain: false,
         };
         const page = mount(ExtensionList, { props: { ...props, extensionFetch } });
 
         expect(page.text()).toContain("Which GitHub account?");
 
-        await page.get("[data-setup-option]").trigger("click");
+        await page.get("[data-extension-account]").trigger("click");
 
         const form = post.mock.contexts.at(-1) as { link: string; account?: string };
 
@@ -141,7 +164,8 @@ describe("ExtensionList", () => {
         accounts: [],
         connectHref: null,
         connectLabel: "",
-        againText: "",
+        connectLine: "",
+        icon: "github" as never,
         href: null,
         asked: "press-1",
         link: "",
@@ -181,6 +205,34 @@ describe("ExtensionList", () => {
         await page.get('[aria-label="Stop"]').trigger("click");
 
         expect(page.text()).not.toContain("Looking at");
+        expect(page.find('[aria-label="Stop"]').exists()).toBe(false);
+        page.unmount();
+    });
+
+    it("looks at a link only with the button or Enter, never while it is typed or pasted", async () => {
+        const page = mount(ExtensionList, { props });
+        const before = post.mock.calls.length;
+
+        await page.get("input").setValue("https://github.com/wren/ticket-bord");
+        await page.get("input").trigger("paste");
+
+        expect(post.mock.calls.length).toBe(before);
+
+        await page.get("form").trigger("submit");
+
+        expect(post.mock.calls.length).toBe(before + 1);
+        expect((post.mock.contexts.at(-1) as { link: string }).link).toBe("https://github.com/wren/ticket-bord");
+        page.unmount();
+    });
+
+    it("ends the running look and keeps the words when the link is corrected", async () => {
+        const sent = watchBeacons();
+        const page = mount(ExtensionList, { props: { ...props, extensionFetch: looking } });
+
+        await page.get("input").setValue("https://github.com/wren/ticket-board");
+
+        expect(sent).toEqual(ended);
+        expect(page.get("input").element.value).toBe("https://github.com/wren/ticket-board");
         expect(page.find('[aria-label="Stop"]').exists()).toBe(false);
         page.unmount();
     });

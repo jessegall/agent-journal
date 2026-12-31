@@ -39,6 +39,11 @@ final class TaskShowPage extends TasksPageLayout
     use HasRecordReader;
     use SendsRecordParts;
 
+    /**
+     * The path of the task's own reader.
+     */
+    public const string READER = 'components/reader/TaskReader';
+
     #[Hidden, FromContainer(TaskRequest::class)]
     public TaskRequest $request;
 
@@ -65,6 +70,6 @@ final class TaskShowPage extends TasksPageLayout
     #[Override]
     protected function slotComponent(): Option
     {
-        return self::relativeComponent('components/reader/TaskReader');
+        return self::relativeComponent(self::READER);
     }
 }

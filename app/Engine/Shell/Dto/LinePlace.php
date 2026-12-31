@@ -20,6 +20,7 @@ final class LinePlace extends JournalDto
      * @param  bool  $isShort
      * @param  ProcessStatus  $status
      * @param  Option<string>  $executionHost  the connected machine it runs on; none for the journal's own line
+     * @param  bool  $isPlaced  whether it waits for the machine of a place, where no shortage of this one holds it
      */
     public function __construct(
         public readonly string $processId,
@@ -27,6 +28,7 @@ final class LinePlace extends JournalDto
         public readonly bool $isShort,
         public readonly ProcessStatus $status,
         public readonly Option $executionHost,
+        public readonly bool $isPlaced,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final class LinePlace extends JournalDto
             $process->is_short,
             $process->status,
             $process->execution_host,
+            $process->isPlaced(),
         );
     }
 }

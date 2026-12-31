@@ -1,0 +1,31 @@
+#!/bin/sh
+# Stands in for php beside the program that watches lines: it says what they are, and their workers are this script too.
+set -eu
+
+print_lines() {
+    jq -cn --arg prefix "$TEST_PREFIX" --arg host "$TEST_HOST" --arg password "$TEST_PASSWORD" \
+        --argjson port "$TEST_PORT" --argjson database "$TEST_DATABASE" \
+        '{lines: [
+            {queues: ["long", "screens"], workers: 1, command: ["php", "worker", "long"]},
+            {queues: ["files"], workers: 2, command: ["php", "worker", "files"]}
+        ], username: "", $prefix, $host, $password, $port, $database}'
+}
+
+# Tells the test what happens, in the pipe it reads, and keeps it: tell <event>
+tell() {
+    echo "$1" >> "$TEST_FOLDER/log"
+    echo "$1" > "$TEST_FOLDER/events"
+}
+
+# Works until the test writes the file work-goes-on; told to stop, it goes on until then: work <line>
+work() {
+    trap 'tell told-to-stop' TERM
+    tell "started $1"
+    until [ -e "$TEST_FOLDER/work-goes-on" ]; do sleep 0.02; done
+    tell finished
+}
+
+case $1 in
+    artisan) print_lines ;;
+    worker) work "$2" ;;
+esac

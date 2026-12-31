@@ -12,7 +12,7 @@ use Tests\Architecture\Support\FrontendLayout;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Finds a second place that colours code, which would draw it apart from the one component for code to read.
+ * Finds a second place that colours code or opens an editor for it, apart from the one component for all code.
  *
  * @extends CodeValidator<string>
  */
@@ -22,9 +22,17 @@ final readonly class CodeColouringValidator extends CodeValidator
      * Each module that colours code, with the files that may import it.
      */
     private const array IMPORTERS = [
-        'codeColors' => ['CodeLines.vue', 'RichText.vue'],
+        'codeColors' => ['CodeLines.vue', 'CodeFile.vue', 'RichText.vue'],
         'codeGrammars' => ['codeColors.ts', 'codeColorsExtension.ts'],
-        'highlight' => ['codeColors.ts', 'codeColorsExtension.ts', 'markdownLanguage.ts', 'scriptLanguage.ts'],
+        'CodeFile.vue' => ['CodeLines.vue'],
+        'codemirror' => ['CodeFile.vue', 'MarkdownEditor.vue'],
+        'highlight' => [
+            'CodeFile.vue',
+            'codeColors.ts',
+            'codeColorsExtension.ts',
+            'markdownLanguage.ts',
+            'scriptLanguage.ts',
+        ],
     ];
 
     // ----------[ Rule ]----------
@@ -32,7 +40,7 @@ final readonly class CodeColouringValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'code-colouring:1-'.sha1(FrontendLayout::IMPORT);
+        return 'code-colouring:2-'.sha1(FrontendLayout::IMPORT);
     }
 
     #[Override]
@@ -100,6 +108,7 @@ final readonly class CodeColouringValidator extends CodeValidator
                             'tests/Fixtures/CodeColouring/SecondCodeView.vue imports @shared/codeColors',
                             'tests/Fixtures/CodeColouring/SecondCodeView.vue imports @shared/codeGrammars',
                             'tests/Fixtures/CodeColouring/SecondCodeView.vue imports @lezer/highlight',
+                            'tests/Fixtures/CodeColouring/SecondCodeView.vue imports codemirror',
                         ],
                     ),
                 ];

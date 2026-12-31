@@ -195,7 +195,12 @@ final readonly class ChatChoiceReader
     {
         $marks = $this->agentMarks->marksOf($inboxes);
         $inboxIds = self::idsOf($inboxes);
-        $waitingIds = $this->waiting->idsAmong($inboxIds);
+
+        $members = $inboxes->mapWithKeys(
+            static fn (InboxContract $inbox): array => [$inbox->id => $inbox->memberActorIds()],
+        );
+
+        $waitingIds = $this->waiting->idsAmong($members->all());
         $preferences = ChatPreferences::ofChats($this->current->actor(), $inboxIds);
         $choices = [];
 

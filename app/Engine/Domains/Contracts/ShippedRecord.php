@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Domains\Data\ShippedPartValueData;
 
 /**
@@ -16,6 +17,7 @@ interface ShippedRecord
      *
      * @return array<string, string>
      */
+    #[KeyedByName('the name of each shipped part')]
     public function shippedPartValues(): array;
 
     /**

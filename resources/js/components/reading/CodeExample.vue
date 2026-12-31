@@ -22,7 +22,7 @@ const LANGUAGE_CHOICE = "reading-language";
 
 const language = useStoredChoice(
     LANGUAGE_CHOICE,
-    props.codes.map(({ label }) => label),
+    props.codes.map(({ label }) => label ?? ""),
 );
 
 // ----------[ Computed ]----------
@@ -39,18 +39,18 @@ function chosenCode(): ReadingCodeData {
 
 <template>
     <div>
-        <CodeFrame :label="hasLanguages ? undefined : shown.label" :text="shown.code">
+        <CodeFrame :label="hasLanguages ? undefined : (shown.label ?? undefined)" :text="shown.code">
             <template v-if="hasLanguages" #tabs>
-                <template v-for="code in codes" :key="code.label">
+                <template v-for="code in codes" :key="code.label ?? ''">
                     <CodeTab
-                        :label="code.label"
+                        :label="code.label ?? ''"
                         :is-chosen="code.label === shown.label"
-                        @choose="chooseStored(LANGUAGE_CHOICE, code.label)"
+                        @choose="chooseStored(LANGUAGE_CHOICE, code.label ?? '')"
                     />
                 </template>
             </template>
             <CodeLines
-                :key="shown.label"
+                :key="shown.label ?? ''"
                 class="px-3.5 py-2 text-body leading-[22px] max-[760px]:px-4"
                 tabindex="0"
                 :code="shown.code"

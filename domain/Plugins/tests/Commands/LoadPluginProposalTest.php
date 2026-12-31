@@ -22,7 +22,7 @@ final class LoadPluginProposalTest extends PluginPageTestCase
     {
         $this->agentIn($this->projectWithCheckout());
 
-        $this->gitPrints($this->printedShippedPackage()."result\tstaged\n", times: 1);
+        $this->gitPrints($this->printedLineCounter()."result\tstaged\n", times: 1);
 
         $proposal = $this->proposedRepository();
 

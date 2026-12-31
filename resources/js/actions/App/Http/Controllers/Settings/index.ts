@@ -2,6 +2,7 @@ import RequestUpdateController from './RequestUpdateController'
 import RequestUninstallController from './RequestUninstallController'
 import RequestFactoryResetController from './RequestFactoryResetController'
 import StopExtensionLookupController from './StopExtensionLookupController'
+import ShowExtensionScreenshotController from './ShowExtensionScreenshotController'
 import RequestExtensionInstallController from './RequestExtensionInstallController'
 import RequestExtensionUninstallController from './RequestExtensionUninstallController'
 import RequestExtensionDataDeletionController from './RequestExtensionDataDeletionController'
@@ -14,6 +15,7 @@ const Settings = {
     RequestUninstallController: Object.assign(RequestUninstallController, RequestUninstallController),
     RequestFactoryResetController: Object.assign(RequestFactoryResetController, RequestFactoryResetController),
     StopExtensionLookupController: Object.assign(StopExtensionLookupController, StopExtensionLookupController),
+    ShowExtensionScreenshotController: Object.assign(ShowExtensionScreenshotController, ShowExtensionScreenshotController),
     RequestExtensionInstallController: Object.assign(RequestExtensionInstallController, RequestExtensionInstallController),
     RequestExtensionUninstallController: Object.assign(RequestExtensionUninstallController, RequestExtensionUninstallController),
     RequestExtensionDataDeletionController: Object.assign(RequestExtensionDataDeletionController, RequestExtensionDataDeletionController),

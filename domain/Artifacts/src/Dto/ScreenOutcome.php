@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Artifacts\Still\LeftOutNote;
 
 /**
  * What came of one claimed screen: the kept file of it, or why there is none.
@@ -17,7 +18,7 @@ final readonly class ScreenOutcome
      * @param  int  $tookMs
      * @param  bool  $isRemembered  whether the same screen is not tried again
      * @param  int  $fileSize
-     * @param  list<array{reason: string, names: list<string>}>  $leftOut
+     * @param  list<LeftOutNote>  $leftOut
      * @param  int  $more
      * @param  Option<string>  $fileDigest
      * @param  Option<string>  $reason

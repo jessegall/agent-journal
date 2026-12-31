@@ -23,7 +23,7 @@ final readonly class DraftDefinition
     private const array TRIGGER_FIELDS = [
         TriggerType::Time->value => ['localTime', 'timezone', 'repeat'],
         TriggerType::Said->value => ['phrase', 'actorId', 'source'],
-        TriggerType::Event->value => ['key', 'subject', 'source'],
+        TriggerType::Event->value => ['key', 'subject', 'source', 'condition'],
         TriggerType::Check->value => ['target', 'command', 'everyMinutes', 'explanation'],
     ];
 

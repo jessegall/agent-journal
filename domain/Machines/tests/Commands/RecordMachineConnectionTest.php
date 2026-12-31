@@ -51,11 +51,99 @@ final class RecordMachineConnectionTest extends EngineTestCase
         $this->assertFalse($this->dispatch($command));
     }
 
-    private function connectionData(): MachineConnectionData
+    public function test_a_report_above_the_yes_counts_as_the_yes_and_asks_a_new_one(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+        $huge = ['places' => 65535, 'memoryBytes' => 1024 ** 5, 'diskBytes' => 1024 ** 5];
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $this->connectionData($huge)));
+
+        $machine = Machine::query()->findOrFail($machineId);
+        $machine->is_attended = false;
+
+        $this->assertSame(3, $machine->grantedPlaces());
+        $this->assertSame(4 * 1024 ** 3, $machine->grantedMemoryBytes());
+        $this->assertSame(20 * 1024 ** 3, $machine->grantedDiskBytes());
+        $this->assertTrue($machine->asksMoreRoom());
+    }
+
+    public function test_a_personal_machine_counts_two_places_at_most_and_a_report_only_subtracts(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+        $three = ['places' => 3, 'memoryBytes' => 1024, 'diskBytes' => 2048];
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $this->connectionData($three)));
+
+        $machine = Machine::query()->findOrFail($machineId);
+
+        $this->assertSame(2, $machine->grantedPlaces());
+        $this->assertSame(1024, $machine->grantedMemoryBytes());
+        $this->assertSame(2048, $machine->grantedDiskBytes());
+        $this->assertFalse($machine->asksMoreRoom());
+    }
+
+    public function test_a_clock_that_is_off_either_way_gives_the_machine_no_place(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+
+        foreach ([180, -180] as $seconds) {
+            $data = $this->connectionData(['clock' => now()->getTimestamp() + $seconds]);
+            $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $data));
+
+            $this->assertSame(0, Machine::query()->findOrFail($machineId)->grantedPlaces());
+        }
+
+        $data = $this->connectionData(['clock' => now()->getTimestamp() + 60]);
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $data));
+
+        $this->assertSame(2, Machine::query()->findOrFail($machineId)->grantedPlaces());
+    }
+
+    public function test_the_answers_at_the_machine_hold_only_from_protocol_2_on(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+        $server = ['protocol' => 2, 'places' => 3, 'attended' => false, 'byItself' => true];
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $this->connectionData($server)));
+
+        $machine = Machine::query()->findOrFail($machineId);
+
+        $this->assertSame([3, true], [$machine->grantedPlaces(), $machine->allows_by_itself]);
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $this->connectionData(['places' => 3])));
+
+        $machine = Machine::query()->findOrFail($machineId);
+
+        $this->assertSame([2, false], [$machine->grantedPlaces(), $machine->allows_by_itself]);
+    }
+
+    /**
+     * What a machine of protocol 1 sends, with the given values in place of its usual ones.
+     *
+     * @param  array<string, int|bool>  $values
+     */
+    private function connectionData(array $values = []): MachineConnectionData
     {
         return MachineConnectionData::validateAndCreate([
             'door' => 'front', 'caller' => 'unknown', 'version' => '1.0.0', 'protocol' => 1, 'system' => 'linux-arm',
             'docker' => 'on', 'places' => 2, 'memoryBytes' => 1, 'diskBytes' => 1, 'hasYes' => true,
+            ...$values,
         ]);
     }
 }

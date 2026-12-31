@@ -11,7 +11,7 @@ use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
  */
 final readonly class AutomationObserver implements ShouldHandleEventsAfterCommit
 {
-    public function __construct(private SaidWordsCache $waiting) {}
+    public function __construct(private SaidWordsCache $waiting, private WaitingMomentsCache $moments) {}
 
     /**
      * Invalidates the cached answer once an automation is saved.
@@ -19,6 +19,7 @@ final readonly class AutomationObserver implements ShouldHandleEventsAfterCommit
     public function saved(): void
     {
         $this->waiting->forget();
+        $this->moments->forget();
     }
 
     /**
@@ -27,5 +28,6 @@ final readonly class AutomationObserver implements ShouldHandleEventsAfterCommit
     public function deleted(): void
     {
         $this->waiting->forget();
+        $this->moments->forget();
     }
 }

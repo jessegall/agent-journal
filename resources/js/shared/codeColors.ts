@@ -1,3 +1,4 @@
+import type { Language } from "@codemirror/language";
 import type { Parser } from "@lezer/common";
 import { classHighlighter, highlightCode } from "@lezer/highlight";
 
@@ -28,9 +29,19 @@ export async function colorCode(root: HTMLElement): Promise<void> {
 /** A piece of a coloured line: its text, and the classes its colour hangs on, empty for a plain one. */
 export type CodePiece = { text: string; classes: string };
 
+/** Files whose name says their language without an ending, or with more than its last one. */
+const NAMED_FILES: readonly [RegExp, string][] = [
+    [/^(dockerfile|containerfile)(\..+)?$/i, "dockerfile"],
+    [/^\.env\.example$/i, "ini"],
+    [/\.blade\.php$/i, "html"],
+];
+
 /** The name of the grammar of a file: the ending of its name, empty for a name without one. */
 export function languageOfFile(fileName: string): string {
     const name = fileName.slice(fileName.lastIndexOf("/") + 1);
+    const named = NAMED_FILES.find(([pattern]) => pattern.test(name));
+
+    if (named !== undefined) return named[1];
 
     return name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
 }
@@ -53,6 +64,15 @@ export async function coloredLines(code: string, language: string): Promise<Code
     );
 
     return lines;
+}
+
+/** The language of this name for a whole file; none without a grammar for it. */
+export async function languageNamed(name: string): Promise<Language | null> {
+    if (name === "") return null;
+
+    const { codeLanguages } = await import("./codeGrammars");
+
+    return codeLanguages[name.toLowerCase()] ?? null;
 }
 
 /** The lines of a code without any colour. */

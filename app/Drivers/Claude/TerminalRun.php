@@ -22,12 +22,14 @@ final class TerminalRun extends InteractiveRun
     #[Override]
     protected function argumentsFor(string $prompt): array
     {
+        $others = ClaudeArgumentBuilder::fallbackOf($this->start);
+
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
-            return [...ClaudeArgumentBuilder::opening($this->start, $this->sessionId()), $prompt];
+            return [...$others, ...ClaudeArgumentBuilder::opening($this->start, $this->sessionId()), $prompt];
         }
 
-        return [...ClaudeArgumentBuilder::resuming($this->start, $this->sessionId()), $prompt];
+        return [...$others, ...ClaudeArgumentBuilder::resuming($this->start, $this->sessionId()), $prompt];
     }
 }

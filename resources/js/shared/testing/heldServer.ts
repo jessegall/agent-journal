@@ -1,6 +1,6 @@
 import { createApp, h, nextTick } from "vue";
 import { createInertiaApp, http, router } from "@inertiajs/vue3";
-import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
+import { HttpCancelledError, HttpResponseError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
 import { useRouterMiddleware, type RouterMiddleware } from "@/framework/routerMiddleware";
 
 type Json = Record<string, unknown>;
@@ -10,7 +10,9 @@ export interface HeldRequest {
     path: string;
     only: string;
     isCancelled: boolean;
+    sent: unknown;
     answer: (page: Json) => Promise<void>;
+    refuse: (status: number, headers: Record<string, string>, data: Json) => Promise<void>;
 }
 
 /** The journal in a test: what it asked of the server so far, and the way to end it. */
@@ -27,10 +29,10 @@ export async function holdServer(page: Json, middlewares: readonly RouterMiddlew
 
     document.body.innerHTML = '<div id="app"></div>';
 
+    http.setClient({ request: (config) => hold(config, requests) });
+
     const unwrap = useRouterMiddleware(middlewares);
     let unmount = (): void => undefined;
-
-    http.setClient({ request: (config) => hold(config, requests) });
 
     await createInertiaApp({
         page: page as never,
@@ -71,8 +73,15 @@ function hold(config: HttpRequestConfig, requests: HeldRequest[]): Promise<HttpR
             path: url.pathname + url.search,
             only: headers["X-Inertia-Partial-Data"] ?? "",
             isCancelled: false,
+            sent: config.data,
             answer: async (page) => {
                 resolve({ status: 200, data: JSON.stringify(page), headers: { "x-inertia": "true" } });
+                await settle();
+            },
+            refuse: async (status, answered, data) => {
+                const response = { status, data: JSON.stringify(data), headers: answered };
+
+                refuse(new HttpResponseError(`Answered ${status}`, response, config.url));
                 await settle();
             },
         };

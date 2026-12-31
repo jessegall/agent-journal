@@ -71,9 +71,10 @@ final class ApprovePluginReleaseToolTest extends EngineTestCase
 
         $this->asActor($this->agentActor(), function (): void {
             JournalServer::tool(IndexPluginSourcesTool::class, ['list' => self::LIST])->assertHasErrors();
+
             JournalServer::tool(StagePluginReleaseTool::class, [
                 'source' => 'shipped',
-                'location' => 'code-commandments',
+                'location' => 'line-counter',
             ])->assertHasErrors();
         });
 
@@ -88,9 +89,9 @@ final class ApprovePluginReleaseToolTest extends EngineTestCase
     private function entry(): array
     {
         return [
-            'key' => 'code-commandments',
+            'key' => 'line-counter',
             'version' => '1.0.0',
-            'repository' => 'https://git.example/plugins/code-commandments.git',
+            'repository' => 'https://git.example/plugins/line-counter.git',
             'revision' => 'v1.0.0',
             'commit' => self::COMMIT,
         ];
@@ -103,6 +104,9 @@ final class ApprovePluginReleaseToolTest extends EngineTestCase
      */
     private function listHolds(array $entries): void
     {
-        Http::fake([self::LIST => Http::response(['format' => 1, 'plugins' => $entries])]);
+        Http::fake([self::LIST => Http::response([
+            'format' => 1,
+            'plugins' => $entries,
+        ])]);
     }
 }

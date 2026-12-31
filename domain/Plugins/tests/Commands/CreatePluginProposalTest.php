@@ -48,9 +48,9 @@ final class CreatePluginProposalTest extends PluginPageTestCase
 
         $source = StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY, 'v1.0.0');
 
-        Plugin::install($this->owner, 'code-commandments', $source->origin());
+        Plugin::install($this->owner, 'line-counter', $source->origin());
 
-        $this->gitPrints($this->printedShippedPackage()."result\tstaged\n", times: 1);
+        $this->gitPrints($this->printedLineCounter()."result\tstaged\n", times: 1);
 
         $this->assertTrue($this->proposedRepository()->findRelease()->isDefined());
     }
@@ -64,11 +64,20 @@ final class CreatePluginProposalTest extends PluginPageTestCase
         $this->assertSame($first->id, $this->proposedRepository()->id);
 
         foreach (range(2, PluginProposal::WAITING_LIMIT) as $version) {
-            $this->propose(['source' => 'git', 'location' => self::REPOSITORY, 'revision' => "v{$version}"])
+            $this->propose([
+                'source' => 'git',
+                'location' => self::REPOSITORY,
+                'revision' => "v{$version}",
+            ])
                 ->assertHasNoErrors();
         }
 
-        $this->propose(['source' => 'git', 'location' => self::REPOSITORY, 'revision' => 'v99'])->assertHasErrors();
+        $this->propose([
+            'source' => 'git',
+            'location' => self::REPOSITORY,
+            'revision' => 'v99',
+        ])->assertHasErrors();
+
         $this->assertSame(PluginProposal::WAITING_LIMIT, PluginProposal::query()->count());
     }
 
@@ -80,7 +89,11 @@ final class CreatePluginProposalTest extends PluginPageTestCase
 
         $this->agentIn($project);
 
-        $this->propose(['source' => 'folder', 'location' => '1.0.0'])->assertHasErrors();
+        $this->propose([
+            'source' => 'folder',
+            'location' => '1.0.0',
+        ])->assertHasErrors();
+
         $this->assertSame(0, PluginProposal::query()->count());
     }
 }

@@ -41,6 +41,14 @@ const emit = defineEmits<{
                     {{ translate("plugins.frontend.findings.line", { line: open.line }) }}
                 </span>
             </p>
+            <template v-if="open.text">
+                <p
+                    class="m-0 mt-1.5 text-body leading-[1.45] break-words whitespace-pre-wrap text-text"
+                    data-finding-sentence
+                >
+                    {{ open.text }}
+                </p>
+            </template>
             <template v-if="open.rule.meaning">
                 <p class="m-0 mt-1.5 text-body leading-[1.45] text-text-2">{{ open.rule.meaning }}</p>
             </template>

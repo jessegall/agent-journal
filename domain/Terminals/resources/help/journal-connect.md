@@ -15,7 +15,7 @@ Agents can also start chats and subagents on your connected machines, for this p
 
 ## Move ongoing work
 
-Choose **Move to…** in the chat menu. The journal saves the branch and uncommitted changes, then starts a new session for the same agent. If the old machine is offline, the menu asks before using the last saved copy. The agent keeps its chat and tasks.
+Choose **Move** in the chat menu. The journal saves the branch and uncommitted changes, then starts a new session for the same agent. If the old machine is offline, the menu asks before using the last saved copy. The agent keeps its chat and tasks.
 
 ## Keep the connection running
 

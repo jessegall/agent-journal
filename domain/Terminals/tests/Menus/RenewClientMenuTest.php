@@ -18,8 +18,8 @@ final class RenewClientMenuTest extends EngineTestCase
         $items = $response->sections[2]->items;
 
         $this->assertSame('renew-client', $response->key);
-        $this->assertSame(MenuAction::cancel()->selection(), $items[0]->onSelect);
-        $this->assertSame(MenuAction::goOn()->selection(), $items[1]->onSelect);
+        $this->assertEquals(MenuAction::cancel()->selection(), $items[0]->onSelect);
+        $this->assertEquals(MenuAction::goOn()->selection(), $items[1]->onSelect);
         $this->assertSame('always', $items[2]->key);
     }
 }

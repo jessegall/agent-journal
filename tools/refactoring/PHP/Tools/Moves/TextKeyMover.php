@@ -164,6 +164,8 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     /**
      * Moves the texts of one locale; the project has one, and each locale of an extension may lack some texts.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $locale
      * @param  array<string, TreeFile>  $languages
      */
     private function moveTextsOf(CodebaseTree $tree, string $locale, array $languages): void
@@ -213,9 +215,10 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             }
 
             $left = array_diff_key(self::textsOf($languages, $owner), $taken[$owner] ?? []);
-            $texts = new LanguageFile($left)->with($added[$owner] ?? []);
+            $lists = LanguageFile::of($file->statements)->lists;
+            $texts = new LanguageFile($left, $lists)->with($added[$owner] ?? []);
 
-            if ($tree->isPackage() && $texts->texts === []) {
+            if ($tree->isPackage() && $texts->texts === [] && $lists === []) {
                 $file->delete();
             } else {
                 $file->rewriteText($texts->written());
@@ -244,6 +247,8 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      * The domain of an extension of several whose texts the owner holds, the longest name first; none for an owner that
      * names no domain.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $owner
      * @return list<string>
      */
     private static function domainFoldersNamedBy(CodebaseTree $tree, string $owner): array
@@ -251,6 +256,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
         $start = "{$tree->root()}/domain/";
         $files = array_filter(DomainFileReader::extensionFiles($tree->root()), str_starts_with(?, $start));
         $names = array_map(static fn (string $file): string => Str::before(Str::after($file, $start), '/'), $files);
+
         $named = array_filter(
             array_unique($names),
             static fn (string $name): bool => str_ends_with("_{$owner}", '_'.Str::snake($name)),
@@ -264,6 +270,8 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     /**
      * The owner of a key and what follows it: an extension has one file for each owner, also for its prompts.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $key
      * @return array{string, string}
      */
     private static function splitKey(CodebaseTree $tree, string $key): array
@@ -280,6 +288,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     /**
      * The language files of each locale by the first part of their keys; the project's share one list.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, array<string, TreeFile>>
      */
     private static function languagesByLocale(CodebaseTree $tree): array
@@ -398,6 +407,9 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      * The new form of the written start of a filled-in key; none when no moved text has a key that starts so. One that
      * stops before the moved start is noted as left.
      *
+     * @param  TreeFile  $file
+     * @param  Node  $node
+     * @param  string  $written
      * @return Option<string>
      */
     private function movedStartOf(TreeFile $file, Node $node, string $written): Option
@@ -459,10 +471,10 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             foreach (array_filter(array_keys($this->moves), str_starts_with(?, "{$old}.")) as $key) {
                 $rest = substr($key, strlen($old) + 1);
                 $segments = array_slice(explode('.', $rest), 0, -1);
-                $start = '';
+                for ($length = 0; $length <= count($segments); $length++) {
+                    $taken = array_slice($segments, 0, $length);
+                    $start = implode(array_map(static fn (string $segment): string => "{$segment}.", $taken));
 
-                foreach (['', ...$segments] as $segment) {
-                    $start .= $segment === '' ? '' : "{$segment}.";
                     $written["`{$old}.{$start}"] = "`{$new}.{$start}";
                     $written["\"{$old}.{$start}\""] = "\"{$new}.{$start}\"";
                     $written["'{$old}.{$start}'"] = "'{$new}.{$start}'";

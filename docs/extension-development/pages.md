@@ -12,6 +12,7 @@ no route file. For a list, and for a page about one record, the journal has the 
 | a small thing of your own above a list | [One part of your own](#one-part-of-your-own) |
 | something beside or over a chat | [A tab and a card in a chat](#a-tab-and-a-card-in-a-chat) |
 | an item in a menu | [An item in a menu](#an-item-in-a-menu) |
+| an example of your page while it is empty | [An example of a page](examples.md) |
 
 After you add a page, change its address or change what it sends, run `npm run types:generate` and start again:
 [the loop](first-extension.md#the-loop) has the commands.
@@ -83,6 +84,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
+use Domain\BoxLabels\Events\BoxLabelEvent;
 use Domain\BoxLabels\Http\BoxLabelFilter;
 use Domain\BoxLabels\Models\BoxLabel;
 use Override;
@@ -110,6 +112,12 @@ abstract class BoxLabelsPageLayout extends ListPageLayout
     final protected function filterType(): Option
     {
         return new Some(BoxLabelFilter::class);
+    }
+
+    #[Override]
+    final protected function filterReloadSignals(): array
+    {
+        return [BoxLabelEvent::class];
     }
 
     #[Override]
@@ -180,6 +188,7 @@ More that a list can have. Override the method in your layout:
 | Method | What it adds |
 |---|---|
 | `filterType()` | filters: see below |
+| `filterReloadSignals()` | the events after which the filters are read again, as their counts change |
 | `statusType()` | groups by status, as with plans: see below |
 | `sections()` and `sectionOf()` | groups with a heading that you make yourself |
 | `landingLine()`, `landingSections()` | more on the page beside the list while no record is chosen |
@@ -407,6 +416,7 @@ namespace Domain\BoxLabels\Data;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\BoxLabels\Models\BoxLabel;
+
 /**
  * A box label as an item of its list, built from the model.
  */
@@ -726,7 +736,7 @@ use Domain\BoxLabels\Models\BoxLabel;
 use Override;
 
 /**
- * The labels that still have to be printed, the oldest first.
+ * The labels that still have to be printed, the newest first.
  *
  * @implements PageResolver<list<BoxLabelLineData>>
  */
@@ -743,7 +753,7 @@ final readonly class BoxLabelLineResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $labels = BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->oldest('number')->limit(self::MOST)->get();
+        $labels = BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->latest('number')->limit(self::MOST)->get();
 
         return array_values(BoxLabelLineData::collect($labels->all()));
     }

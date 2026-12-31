@@ -49,6 +49,8 @@ final class StreamJsonRun extends JsonLinesRun
             return PromptOutcome::Taken;
         });
 
+        $this->events->patience()->expectAnswer();
+
         $this->readUntil(StreamJsonEventType::Result);
     }
 
@@ -92,8 +94,13 @@ final class StreamJsonRun extends JsonLinesRun
     private function readUntil(StreamJsonEventType $type): bool
     {
         $newestMessage = None::create();
+        $lastRefusal = None::create();
 
         foreach ($this->events() as $event) {
+            $this->followProvider($event);
+
+            $lastRefusal = $event->lastRefusal()->orElse($lastRefusal);
+
             if ($event->isWriting()) {
                 $this->passOn($event);
             }
@@ -116,6 +123,10 @@ final class StreamJsonRun extends JsonLinesRun
                 $this->deliverTexts($event);
             }
 
+            if ($event->isResult() && $event->isError()) {
+                $lastRefusal->forAll($this->events->patience()->giveUp(...));
+            }
+
             if ($event->isResult()) {
                 $this->deliverResult($event, $newestMessage);
             }
@@ -126,6 +137,24 @@ final class StreamJsonRun extends JsonLinesRun
         }
 
         return false;
+    }
+
+    /**
+     * Takes up from the event whether the provider answers the turn.
+     */
+    private function followProvider(StreamJsonEvent $event): void
+    {
+        $patience = $this->events->patience();
+
+        $event->refusal()->forAll($patience->refuse(...));
+
+        if ($event->isWork()) {
+            $patience->work();
+        } elseif ($event->isAnswer()) {
+            $patience->answer();
+        } elseif ($event->isToolEnd()) {
+            $patience->expectAnswer();
+        }
     }
 
     /**

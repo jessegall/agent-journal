@@ -214,6 +214,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             question: $observed->keptQuestion(),
             changesWhatShows: self::changesWhatShows($run, $call),
             changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
+            isOnMachine: ! $run->driver::worksInAgentContainer(),
             followsTool: $followsTool,
             contextPercent: Option::fromOption($run->context_percent),
         );

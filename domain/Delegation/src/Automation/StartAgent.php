@@ -7,6 +7,7 @@ namespace Domain\Delegation\Automation;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -101,6 +102,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the name of each input')]
     public function inputFields(): array
     {
         return [
@@ -203,7 +205,7 @@ final readonly class StartAgent implements DeferredAction, FillsInInput
     #[Override]
     public function actorId(ActionData $action): string
     {
-        return $action->inputOf('parent');
+        return $action->inputOf('parent')->get();
     }
 
     /**

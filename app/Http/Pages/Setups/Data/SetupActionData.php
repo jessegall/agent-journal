@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
+use App\Engine\Setups\SetupRegistry;
 use App\Http\Data\DialogReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -63,6 +64,18 @@ final class SetupActionData extends JournalData
             'change' => SetupRunChange::Skip,
         ]);
 
-        return new self(__('core.pages.setups.action.skip.label'), Option::fromValue($href));
+        return new self(self::skipLabel($setup), Option::fromValue($href));
+    }
+
+    /**
+     * What the button that skips the setup says: the setup after the first account is left to look around.
+     */
+    private static function skipLabel(Setup $setup): string
+    {
+        if ($setup->key === SetupRegistry::WELCOME) {
+            return __('core.pages.setups.action.skip.welcome_label');
+        }
+
+        return __('core.pages.setups.action.skip.label');
     }
 }

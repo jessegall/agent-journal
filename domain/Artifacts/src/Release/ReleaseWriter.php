@@ -55,7 +55,7 @@ final readonly class ReleaseWriter
     private function made(string $source, int $width): ReleaseFile
     {
         $document = $this->text->document($this->text->checked($source));
-        $style = $document->head?->querySelector('style');
+        $style = $document->head?->querySelector('style:not([media])');
         $sheet = (string) $style?->textContent;
         $styles = new StyleReader(new LeftOut(), $this->fontsIn($sheet), isFinished: true);
         [$still] = new ScreenFilter($styles, new LeftOut())->filter($this->text->bodyOf($document));

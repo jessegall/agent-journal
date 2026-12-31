@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\Dto\MessageCreatedPayload;
@@ -23,7 +23,7 @@ use Override;
  * A message written in a chat. A script reads it only for a member of that chat, and never one that someone of another
  * journal wrote.
  */
-#[TriggeredBy(MessageCreated::class, 'Agent', 'User')]
+#[ScriptBinding('message.created', 'Agent', 'User')]
 #[WordOf(InboxesDomain::class, 'MessageCreated', MessageCreatedPayload::class)]
 final readonly class MessageCreatedTrigger implements ScriptTrigger
 {

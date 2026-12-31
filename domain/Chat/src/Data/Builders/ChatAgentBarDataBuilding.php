@@ -12,6 +12,7 @@ use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatRunMomentData;
 use Domain\Chat\Data\ProjectLocationData;
+use Domain\Core\Agents\Data\AgentWaitData;
 
 /**
  * Builds a ChatAgentBarData one value at a time; written by data-builder, do not edit by hand.
@@ -176,6 +177,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function moment(mixed $moment): self
     {
         return $this->with('moment', $moment);
+    }
+
+    /**
+     * The builder with the start wait set.
+     *
+     * @param  Option<AgentWaitData>|AgentWaitData  $startWait
+     * @return self
+     */
+    public function startWait(mixed $startWait): self
+    {
+        return $this->with('startWait', $startWait);
     }
 
     /**

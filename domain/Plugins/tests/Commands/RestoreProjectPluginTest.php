@@ -19,6 +19,7 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\PluginReleaseDisk;
+use Domain\Plugins\Tests\Support\ScansWithImage;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(RestoreProjectPluginCommand::class)]
 final class RestoreProjectPluginTest extends EngineTestCase
 {
+    use ScansWithImage;
     use SeedsImportedReleases;
 
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
@@ -45,6 +47,7 @@ final class RestoreProjectPluginTest extends EngineTestCase
         parent::setUp();
 
         $this->owner = $this->journalOwner();
+
         $this->useImportedReleases($this->owner->actorId());
     }
 
@@ -85,7 +88,11 @@ final class RestoreProjectPluginTest extends EngineTestCase
         Queue::fake();
 
         $first = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
-        $second = $this->approvedImport($this->owner, '2.0.0', ['project.read']);
+
+        $second = $this->approvedImport($this->owner, '2.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'checker' => self::SCANNER_CHECKER,
+        ]);
+
         $choice = $this->updated($this->switchedOn($this->owner, $first, self::PROJECT), $second);
 
         $run = $this->asActor($this->owner, fn () => $this->dispatch(
@@ -126,6 +133,7 @@ final class RestoreProjectPluginTest extends EngineTestCase
         $unused = $this->approvedImport($this->owner, '2.0.0', ['project.read']);
 
         $this->switchedOn($this->owner, $first, self::PROJECT);
+
         $this->asActor($this->owner, fn () => $this->dispatch(
             new RevokePluginReleaseCommand($unused->pluginId, $unused->id),
         ));

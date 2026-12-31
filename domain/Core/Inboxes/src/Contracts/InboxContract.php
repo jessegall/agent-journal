@@ -26,6 +26,18 @@ interface InboxContract extends ApiRecord
     public int $labelRevision { get; }
 
     /**
+     * Until when another name is being made for it; none once it has one.
+     *
+     * @var Option<Carbon>
+     */
+    public Option $namingUntil { get; }
+
+    /**
+     * Whether another name is being made for it now.
+     */
+    public function isNaming(): bool;
+
+    /**
      * Whether it is in the archive, out of the list of active ones.
      */
     public bool $isArchived { get; }

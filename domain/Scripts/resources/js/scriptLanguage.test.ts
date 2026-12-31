@@ -1,9 +1,9 @@
 import { CompletionContext } from "@codemirror/autocomplete";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
-import { highlightTree, tags } from "@lezer/highlight";
+import { classHighlighter, highlightTree } from "@lezer/highlight";
 import { describe, expect, it } from "vitest";
-import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "./scriptLanguage";
+import { conditionWords, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "./scriptLanguage";
 
 const vocabulary: ScriptVocabulary = {
     keywords: [
@@ -47,16 +47,20 @@ function offersAt(text: string): string[] {
     return result?.options.map((option) => option.label) ?? [];
 }
 
-const KEYWORD = scriptColors.style([tags.keyword]);
+const KEYWORD = "tok-keyword";
 
-const CONDITION = scriptColors.style([tags.operatorKeyword]);
+const CONDITION = "tok-keyword tok-condition";
 
 function classesOf(text: string): Record<string, string> {
     const state = EditorState.create({ doc: text, extensions: scriptHighlighting(vocabulary) });
     const tree = ensureSyntaxTree(state, text.length, 1000);
     const classes: Record<string, string> = {};
 
-    if (tree) highlightTree(tree, scriptColors, (from, to, name) => (classes[text.slice(from, to)] = name));
+    if (tree) {
+        highlightTree(tree, [classHighlighter, conditionWords], (from, to, name) => {
+            classes[text.slice(from, to)] = name;
+        });
+    }
 
     return classes;
 }
@@ -77,7 +81,6 @@ describe("scriptHighlighting", () => {
         expect(classes["EMPTY"]).toBe(CONDITION);
         expect(classes[">="]).toBe(CONDITION);
         expect(classes["AND"]).toBe(KEYWORD);
-        expect(CONDITION).not.toBe(KEYWORD);
     });
 });
 

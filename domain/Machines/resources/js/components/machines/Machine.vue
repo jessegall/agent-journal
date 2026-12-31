@@ -39,6 +39,12 @@ const connects = computed(() =>
                 <template v-if="allowed.allowed">
                     <p class="text-text-3">{{ allowed.allowed }}</p>
                 </template>
+                <template v-if="allowed.asks">
+                    <p class="text-tone-warn">{{ allowed.asks }}</p>
+                </template>
+                <template v-if="allowed.allow">
+                    <PageActionButton :action="allowed.allow" is-outlined />
+                </template>
                 <template v-if="allowed.walls">
                     <p class="text-text-3">{{ allowed.walls }}</p>
                 </template>

@@ -22,7 +22,8 @@ final class ProjectPluginPageData extends JournalData
      * @param  bool  $isOn
      * @param  string  $checkLabel  the words on the button that starts a check
      * @param  Option<string>  $switchHref  none for a viewer who may not switch it, or while it cannot be switched on
-     * @param  Option<string>  $startHref  where a check is started; none while the plugin is off
+     * @param  Option<string>  $startHref  where a check is started; none while the plugin is off or needs an update
+     * @param  Option<string>  $updateHref  where the plugin is updated; only while it is on and needs that to scan
      * @param  ProjectPluginSettingsFormData  $settings
      * @param  PluginFoldersData  $folders
      * @param  list<PluginRunLineData>  $runs
@@ -37,6 +38,7 @@ final class ProjectPluginPageData extends JournalData
         public readonly string $checkLabel,
         public readonly Option $switchHref,
         public readonly Option $startHref,
+        public readonly Option $updateHref,
         public readonly ProjectPluginSettingsFormData $settings,
         public readonly PluginFoldersData $folders,
         #[DataCollectionOf(PluginRunLineData::class)]

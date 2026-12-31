@@ -11,7 +11,7 @@ use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Override;
 
 /**
- * The newest messages of the chat an agent works in, in its overview.
+ * What an agent back from another driver missed in the chat it works in, in its overview.
  */
 final readonly class ConversationOverviewSection implements OverviewSection
 {
@@ -42,7 +42,7 @@ final readonly class ConversationOverviewSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         return $this->inbox->id()
-            ->flatMap($this->texts->lastWordsFor($actor, ?))
+            ->flatMap($this->texts->textFor($actor, ?))
             ->map(static fn (string $text): array => [$text])
             ->getOrElse([]);
     }

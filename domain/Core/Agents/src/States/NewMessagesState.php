@@ -18,10 +18,12 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
+use App\Engine\Triggers\Events\WordsShown;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -55,6 +57,7 @@ abstract class NewMessagesState extends ActorState
         protected readonly InboxesApi $inboxes,
         private readonly MessageTextWriter $writer,
         private readonly ActorResolver $actors,
+        private readonly ShownWordsReader $shownWords,
     ) {}
 
     /**
@@ -199,6 +202,19 @@ abstract class NewMessagesState extends ActorState
     protected static function textAfter(string $opening, MessageBatch $written): string
     {
         return implode("\n\n", [$opening, $written->text]);
+    }
+
+    /**
+     * Says that the agent was shown the words of the messages beside a tool or at a stop.
+     *
+     * @param  array<string, int>  $versions
+     * @return list<WordsShown>
+     */
+    protected function shown(array $versions): array
+    {
+        $room = new Some(new MessageRoom());
+
+        return $this->shownWords->shownTo($this->actorId, array_map(strval(...), array_keys($versions)), $room);
     }
 
     /**

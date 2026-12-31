@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\EventJobSource;
+use App\Engine\Bus\Contracts\MessageRecorder;
 use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Exceptions\EventRaiseRefused;
 use App\Engine\Domains\Contracts\Journal;
@@ -38,7 +39,7 @@ final class MessageCollector
      */
     private bool $isOpen = false;
 
-    public function __construct(private readonly Journal $journal) {}
+    public function __construct(private readonly Journal $journal, private readonly MessageRecorder $recorder) {}
 
     /**
      * Starts to collect for a command that begins.
@@ -58,12 +59,18 @@ final class MessageCollector
         }
 
         if ($message instanceof CompletingCommand) {
+            $this->recorder->collected($message);
+
             $this->completing[] = $message;
 
             return;
         }
 
         $collected = [$message, ...$this->jobsOf($message)];
+
+        foreach ($collected as $sentLater) {
+            $this->recorder->collected($sentLater);
+        }
 
         if ($this->isAhead) {
             array_push($this->completing, ...$collected);

@@ -47,6 +47,14 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
     use SeedsStorage;
     use WritesUpdaterReports;
 
+    public function test_the_place_menu_offers_to_connect_a_machine(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.connectMachineHref', route('settings.machines')));
+    }
+
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
         $actorId = $this->actor()->actorId();
@@ -55,13 +63,13 @@ final class ChatNewPageOfDomainsTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/New')
-            ->where('form.accounts.0.label', 'Main')
-            ->where('form.accounts.0.models.0', AgentChoiceData::from(Claude\Model::Sonnet)->toArray())
-            ->has('form.accounts.0.efforts', count(Claude\Effort::cases()))
+            ->where('accountOptions.0.label', 'Main')
+            ->where('accountOptions.0.models.0', AgentChoiceData::from(Claude\Model::Sonnet)->toArray())
+            ->has('accountOptions.0.efforts', count(Claude\Effort::cases()))
             ->where('form.start.model', Claude\Model::Sonnet->key())
             ->where('form.sendHref', route('chats.store'))
-            ->where('form.choices.0.key', 'profile')
-            ->where('form.choices.0.start', null)
+            ->where('choiceOptions.0.key', 'profile')
+            ->where('choiceOptions.0.start', null)
             ->where('layout.currentKey', ChatTabData::NEW_CHAT)
             ->has('layout.tabs', 1));
     }

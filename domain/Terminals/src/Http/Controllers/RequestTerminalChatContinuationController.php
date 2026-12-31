@@ -6,6 +6,8 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Terminals\Commands\AskTerminalRunToLeave\AskTerminalRunToLeaveCommand;
+use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
@@ -24,18 +26,21 @@ final readonly class RequestTerminalChatContinuationController
     ) {}
 
     /**
-     * Lets the chat wait for its owner, and answers what the terminal needs to go on once allowed. A terminal that starts
-     * again with its code is allowed at once.
+     * Lets the chat wait for its owner, and answers what the terminal needs to go on once allowed.
      */
     public function __invoke(RequestTerminalChatContinuationRequest $request): JsonResponse
     {
         $chat = $request->chat();
-        $restartCode = $request->restartCode();
+
+        // Two programs never write one session: the terminal asks again until the one without a window ended.
+        if ($chat->isOpen() && $chat->runs_without_terminal) {
+            return $this->askToLeave($request, $chat);
+        }
 
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
         $machine = $request->machine();
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $restartCode);
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine);
         $command = $issued->command;
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
@@ -47,8 +52,23 @@ final readonly class RequestTerminalChatContinuationController
             'version' => $chat->version,
             'values' => [
                 ...$values,
-                'previousRun' => $chat->driver_run_id,
+                'previousRun' => $chat->sessionRunId(),
             ],
         ]);
+    }
+
+    /**
+     * Has the program without a window end, and answers that it is still there, with whether a turn runs.
+     */
+    private function askToLeave(RequestTerminalChatContinuationRequest $request, TerminalChat $chat): JsonResponse
+    {
+        $command = new AskTerminalRunToLeaveCommand($chat->id, $request->stopsTurn());
+
+        $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
+
+        return new JsonResponse([
+            'leaving' => true,
+            'working' => $chat->driverRun->turn()->isUnfinished(),
+        ], JsonResponse::HTTP_ACCEPTED);
     }
 }

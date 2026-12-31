@@ -25,6 +25,17 @@ describe("ScreenFrame", () => {
         document.body.innerHTML = "";
     });
 
+    it("shows a spinner until the screen is drawn", async () => {
+        const screen = mounted();
+
+        expect(screen.find("[data-screen-loading]").exists()).toBe(true);
+
+        await screen.get("iframe").trigger("load");
+
+        expect(screen.find("[data-screen-loading]").exists()).toBe(false);
+        expect(screen.emitted("load")).toHaveLength(1);
+    });
+
     it("shows the screen in a frame that may do nothing and names no address of the page", () => {
         const frame = iframe(mounted());
 
@@ -44,7 +55,7 @@ describe("ScreenFrame", () => {
         expect(frame.classList.contains("h-full")).toBe(true);
     });
 
-    it("fills the room it has with a design when it may, and keeps the width of a report", () => {
+    it("fills the whole room it is given, a design and a report alike", () => {
         const design = iframe(mounted(800, true));
         const report = iframe(mounted(null, true));
 
@@ -53,8 +64,7 @@ describe("ScreenFrame", () => {
         expect(design.getAttribute("style")).toBeNull();
         expect(design.getAttribute("sandbox")).toBe("");
         expect(design.hasAttribute("allowfullscreen")).toBe(false);
-        expect(report.classList.contains("w-full")).toBe(false);
-        expect(report.getAttribute("width")).toBe("1280");
+        expect([...report.classList]).toEqual(expect.arrayContaining(["h-full", "w-full"]));
     });
 
     it("puts a new frame in place at a new address when the browser shows the page again", async () => {

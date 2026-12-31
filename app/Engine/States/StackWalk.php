@@ -6,18 +6,22 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Shell\Lines\AllowedLineMatcher;
+use App\Engine\Shell\Lines\RefusedLineMatcher;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AgentLine;
 use App\Engine\States\Contracts\AgentLineKeeper;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
+use App\Engine\States\Data\SharedRefusalData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
@@ -34,6 +38,11 @@ use Illuminate\Container\Attributes\Scoped;
 final class StackWalk
 {
     /**
+     * The tool of the journal that starts a command as a process.
+     */
+    private const string PROCESS_TOOL = 'processes_start';
+
+    /**
      * The hook method of each receiver class per hook type, found once per worker; empty for a class that answers none.
      *
      * @var array<class-string, array<string, Option<string>>>
@@ -44,6 +53,7 @@ final class StackWalk
         private readonly CurrentWalk $walk,
         private readonly Journal $journal,
         private readonly AllowedLineMatcher $allowedLines,
+        private readonly RefusedLineMatcher $refusedLines,
     ) {}
 
     /**
@@ -235,10 +245,15 @@ final class StackWalk
                 continue;
             }
 
-            $keys = [...$keys, ...$rule->key];
+            // A refusal has a key of its own, which lets go of no text.
+            if ($rule->type->is(ToolRuleType::Text)) {
+                $keys = [...$keys, ...$rule->key];
+            }
 
             if (! $call->hasResponse()) {
                 $result->applyRule($rule, $call);
+
+                $this->refuseCommands($result, $rule, $call);
             }
         }
 
@@ -264,6 +279,44 @@ final class StackWalk
         }
 
         return false;
+    }
+
+    /**
+     * Refuses the line of the call for each command the rule refuses that it runs.
+     */
+    private function refuseCommands(WalkResult $result, ToolRuleData $rule, HookCall $call): void
+    {
+        if ($rule->type->isNot(ToolRuleType::RefusedCommands) || ! $this->runsLine($call)) {
+            return;
+        }
+
+        $names = $call->toolName->map(JournalTool::nameOf(...))
+            ->map(static fn (string $name): array => [ToolRuleData::TOOL_NAME => $name])
+            ->getOrElse([]);
+
+        foreach ($call->requestedLine() as $line) {
+            foreach ($this->refusedLines->refusalsOf($line, $rule->refusedCommands) as $refused) {
+                $response = $refused->shared
+                    ->map(static fn (SharedRefusalData $shared): StateResponse => StateResponse::denyTogether(
+                        $shared->naming($names),
+                    ))
+                    ->getOrCall(static fn (): StateResponse => StateResponse::deny($refused->reason));
+
+                $result->addResponse($response);
+            }
+        }
+    }
+
+    /**
+     * Whether the call runs a shell line, in the shell of the driver or as a process.
+     */
+    private function runsLine(HookCall $call): bool
+    {
+        foreach ($call->toolName->filter(JournalTool::isNamed(...)) as $name) {
+            return JournalTool::nameOf($name) === self::PROCESS_TOOL;
+        }
+
+        return $call->toolType->is(ToolType::Shell);
     }
 
     /**

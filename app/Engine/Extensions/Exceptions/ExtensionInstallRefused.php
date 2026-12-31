@@ -36,4 +36,12 @@ final class ExtensionInstallRefused extends DomainRefusal
     {
         return new self('extension.does_not_fit', __('core.engine.extensions.install_refused.does_not_fit'));
     }
+
+    /**
+     * The extension has nothing newer than what runs.
+     */
+    public static function nothingNewer(): self
+    {
+        return new self('extension.nothing_newer', __('core.engine.extensions.install_refused.nothing_newer'));
+    }
 }

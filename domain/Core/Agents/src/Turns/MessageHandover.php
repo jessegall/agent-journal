@@ -61,7 +61,14 @@ final readonly class MessageHandover
         $written = $this->writer->textsOf($reply->inboxId, [$reply->messageId], $actor, $room);
 
         foreach ($written->versions as $messageId => $version) {
-            $notice = InboxMessageNotice::of($reply->actorId, $reply->inboxId, $messageId, $written->text, $version);
+            $notice = InboxMessageNotice::of(
+                $reply->actorId,
+                $reply->inboxId,
+                $messageId,
+                $written->text,
+                $version,
+                $written->writerIds[$messageId],
+            );
 
             $this->events->dispatch(AgentWorkArrived::ofNotice($notice));
 

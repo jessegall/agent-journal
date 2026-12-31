@@ -8,8 +8,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Attribute;
 
 /**
- * Names the events after which the rules of a state for tools may no longer hold for any agent, as it reads something they
- * change. An event about one actor reaches that actor's states by itself, and needs no place here.
+ * Names the events after which the rules of a state or a trigger for tools may no longer hold for any agent, as it reads
+ * something they change. An event about one actor reaches that actor's states by itself, and needs no place here.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class StaleAfter

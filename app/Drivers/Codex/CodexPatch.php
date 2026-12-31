@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\Codex\Dto\CodexPatchSegment;
 use App\Drivers\HookPayload;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 
 /**
  * The patch text of Codex's apply_patch tool: the files it changes, adds, deletes and moves.
@@ -27,8 +28,6 @@ final readonly class CodexPatch
         '*** Update File: ' => FileChangeType::Update,
         '*** Delete File: ' => FileChangeType::Delete,
     ];
-
-    private const string MOVE_HEADER = '*** Move to: ';
 
     /**
      * @param  list<string>  $lines  the lines of the patch; none for a tool given no patch
@@ -70,13 +69,15 @@ final readonly class CodexPatch
      */
     public function changes(): array
     {
-        return array_map(self::changeOfSegment(...), $this->segments());
+        $segments = $this->segments();
+
+        return array_map(static fn (CodexPatchSegment $segment): FileChangeData => $segment->change(), $segments);
     }
 
     /**
      * The part of the patch each file has, with its own lines.
      *
-     * @return list<array{path: string, type: FileChangeType, movedTo: Option<string>, lines: list<string>}>
+     * @return list<CodexPatchSegment>
      */
     private function segments(): array
     {
@@ -86,18 +87,13 @@ final readonly class CodexPatch
             $header = self::headerOf($line);
 
             foreach ($header as [$type, $path]) {
-                $segments[] = [
-                    'path' => $path,
-                    'type' => $type,
-                    'movedTo' => None::create(),
-                    'lines' => [],
-                ];
+                $segments[] = new CodexPatchSegment($path, $type);
             }
 
             $isSegmentLine = $header->isEmpty() && $segments !== [];
 
             if ($isSegmentLine) {
-                $segments[count($segments) - 1] = self::withLine($segments[count($segments) - 1], $line);
+                $segments[count($segments) - 1] = $segments[count($segments) - 1]->withLine($line);
             }
         }
 
@@ -105,60 +101,21 @@ final readonly class CodexPatch
     }
 
     /**
-     * The type and path a line opens a file's part with; none for any other line.
+     * The type and path a line opens a file's part with, also with spaces before it; none for any other line.
      *
      * @param  string  $line
      * @return Option<array{FileChangeType, string}>
      */
     private static function headerOf(string $line): Option
     {
+        $header = Str::ltrim($line);
+
         foreach (self::FILE_HEADERS as $prefix => $type) {
-            if (str_starts_with($line, $prefix)) {
-                return new Some([$type, substr($line, strlen($prefix))]);
+            if (str_starts_with($header, $prefix)) {
+                return new Some([$type, substr($header, strlen($prefix))]);
             }
         }
 
         return None::create();
-    }
-
-    /**
-     * The file's part with one more line: the path it moves to, or a changed or kept line.
-     *
-     * @param  array{path: string, type: FileChangeType, movedTo: Option<string>, lines: list<string>}  $segment
-     * @param  string  $line
-     * @return array{path: string, type: FileChangeType, movedTo: Option<string>, lines: list<string>}
-     */
-    private static function withLine(array $segment, string $line): array
-    {
-        if (str_starts_with($line, self::MOVE_HEADER)) {
-            $segment['movedTo'] = new Some(substr($line, strlen(self::MOVE_HEADER)));
-
-            return $segment;
-        }
-
-        $isItem = in_array(substr($line, 0, 1), ['+', '-', ' '], true);
-
-        if ($isItem) {
-            $segment['lines'][] = $line;
-        }
-
-        return $segment;
-    }
-
-    /**
-     * The change one file's part of the patch makes.
-     *
-     * @param  array{path: string, type: FileChangeType, movedTo: Option<string>, lines: list<string>}  $segment
-     * @return FileChangeData
-     */
-    private static function changeOfSegment(array $segment): FileChangeData
-    {
-        $items = array_values(FileChangeEntryData::collect($segment['lines']));
-
-        foreach ($segment['movedTo'] as $movedTo) {
-            return FileChangeData::ofEntries($movedTo, FileChangeType::Move, $items, $segment['path']);
-        }
-
-        return FileChangeData::ofEntries($segment['path'], $segment['type'], $items);
     }
 }

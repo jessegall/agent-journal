@@ -51,6 +51,8 @@ final readonly class ProjectPluginReader
             ->orElse(PluginSwitches::releaseFor($choice, $plugin))
             ->getOrCall(static fn (): never => throw new NotFoundHttpException());
 
+        $needsUpdate = PluginManifest::of($release->manifest)->needsUpdate();
+
         $runs = Option::when($isOwner, fn (): array => $this->runsOf($plugin, $project));
 
         return ProjectPluginPageData::from([
@@ -62,8 +64,12 @@ final readonly class ProjectPluginReader
             'switchHref' => PluginSwitches::addressOf($choice, $project, $plugin)
                 ->filter(static fn (): bool => $isOwner),
             'startHref' => Option::when(
-                $isOwner && $isOn,
+                $isOwner && $isOn && ! $needsUpdate,
                 static fn (): string => route('plugins.checks.store', [$plugin->id, $project->id]),
+            ),
+            'updateHref' => Option::when(
+                $isOwner && $isOn && $needsUpdate,
+                static fn (): string => route('plugins.show', $plugin->id),
             ),
             'settings' => ProjectPluginSettingsFormData::of($choice, $release),
             'folders' => $this->folders->read($choice),

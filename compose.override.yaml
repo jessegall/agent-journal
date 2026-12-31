@@ -154,17 +154,7 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         # A change to PHP starts a worker again once its build is over.
         command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "php",
-                "artisan",
-                "queue:work",
-                "images",
-                "--tries=1",
-                "--timeout=1830",
-                "--sleep=0",
-            ]
+            ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "images"]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -176,17 +166,7 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         # A change to PHP starts a worker again once its copy is made.
         command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "php",
-                "artisan",
-                "queue:work",
-                "copies",
-                "--tries=1",
-                "--timeout=1830",
-                "--sleep=0",
-            ]
+            ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "copies"]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -197,18 +177,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "php",
-                "artisan",
-                "queue:work",
-                "long",
-                "--queue=long,screens",
-                "--tries=1",
-                "--timeout=1830",
-                "--sleep=0",
-            ]
+            ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files"]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -219,17 +188,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "php",
-                "artisan",
-                "queue:work",
-                "checks",
-                "--tries=1",
-                "--timeout=1830",
-                "--sleep=0",
-            ]
+            ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "checks"]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -240,17 +199,7 @@ services:
         env_file: !reset []
         image: ${COMPOSE_PROJECT_NAME}-development
         command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "php",
-                "artisan",
-                "queue:work",
-                "signins",
-                "--tries=1",
-                "--timeout=1830",
-                "--sleep=0",
-            ]
+            ["sh", ".docker/dev/restart-on-change.sh", "php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "signins"]
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -277,6 +226,14 @@ services:
             context: ${JOURNAL_SOURCE_FOLDER:-.}
 
     hooks:
+        build:
+            context: ${JOURNAL_SOURCE_FOLDER:-.}
+
+    tunnel:
+        build:
+            context: ${JOURNAL_SOURCE_FOLDER:-.}
+
+    artifact-viewer:
         build:
             context: ${JOURNAL_SOURCE_FOLDER:-.}
 

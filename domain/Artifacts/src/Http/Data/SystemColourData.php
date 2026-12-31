@@ -18,7 +18,7 @@ final class SystemColourData extends JournalData
      * @param  string  $name
      * @param  string  $look
      * @param  Option<string>  $usage
-     * @param  list<string>  $values
+     * @param  list<Option<string>>  $values
      */
     public function __construct(
         public readonly string $name,

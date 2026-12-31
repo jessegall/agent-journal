@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Engine\Options\Some;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -41,24 +39,6 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
         $this->expectException(TerminalChatContinuationRefused::class);
 
         $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $data));
-    }
-
-    public function test_a_refused_continuation_leaves_its_grant_available(): void
-    {
-        $run = $this->startedChat();
-        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, 'laptop', new Some($code));
-
-        $this->assertThrows(
-            fn () => $this->dispatch($issued->command),
-            TerminalChatContinuationRefused::class,
-        );
-
-        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
-        $this->dispatch($issued->command);
-
-        $this->assertTrue($chat->fresh()->is_continue_allowed);
     }
 
     /**

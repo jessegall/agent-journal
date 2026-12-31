@@ -11,6 +11,7 @@ import Select from "@components/form/Select.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
 import type { NewProjectFormData, RemoteBranchesData, RepositoryChoicesData } from "@generated/types/projects";
 import { provideSetupSubmission } from "@shared/setupSubmission";
+import { useDialog } from "@shared/useDialog";
 import { useHostValues } from "@shared/useHostValues";
 import { useDelayedWork } from "@shared/useDelayedWork";
 
@@ -121,7 +122,7 @@ function readBranches(typed: string): void {
 }
 
 function create(): void {
-    postToStep(project, props.createHref, props.createdStep);
+    postToStep(project, props.createHref, props.createdStep, { onSuccess: () => useDialog().close() });
 }
 </script>
 

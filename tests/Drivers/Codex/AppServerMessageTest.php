@@ -6,7 +6,9 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\AppServerMessage;
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\ProviderTrouble;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -24,6 +26,59 @@ final class AppServerMessageTest extends EngineTestCase
 
         $this->assertTrue(AppServerMessage::of($missing)->contextUsage()->isEmpty());
         $this->assertSame(0, AppServerMessage::of($zero)->contextUsage()->get()->percent());
+    }
+
+    /**
+     * @param  string|array<string, array<string, int|null>>|null  $info
+     * @param  ProviderTrouble  $trouble
+     */
+    #[TestWith(['serverOverloaded', ProviderTrouble::Overloaded])]
+    #[TestWith([['httpConnectionFailed' => ['httpStatusCode' => 503]], ProviderTrouble::Overloaded])]
+    #[TestWith([['responseStreamConnectionFailed' => ['httpStatusCode' => 429]], ProviderTrouble::TooManyRequests])]
+    #[TestWith([['responseStreamDisconnected' => ['httpStatusCode' => null]], ProviderTrouble::Unreachable])]
+    #[TestWith([null, ProviderTrouble::Unreachable])]
+    public function test_a_request_codex_tries_again_says_what_is_wrong_with_the_provider(
+        string|array|null $info,
+        ProviderTrouble $trouble,
+    ): void {
+        $error = ['message' => 'Reconnecting... 1/5', 'codexErrorInfo' => $info];
+
+        $refused = AppServerMessage::of(JsonLine::fromArray([
+            'method' => 'error',
+            'params' => ['threadId' => 't1', 'turnId' => 'u1', 'willRetry' => true, 'error' => $error],
+        ]));
+
+        $this->assertSame($trouble, $refused->refusal()->get());
+    }
+
+    public function test_a_turn_that_failed_on_something_else_than_the_provider_is_no_trouble_of_it(): void
+    {
+        $failedOn = static fn (string $info): AppServerMessage => AppServerMessage::of(JsonLine::fromArray([
+            'method' => 'turn/completed',
+            'params' => ['turn' => ['status' => 'failed', 'error' => ['message' => 'No.', 'codexErrorInfo' => $info]]],
+        ]));
+
+        $this->assertTrue($failedOn('usageLimitExceeded')->turnTrouble()->isEmpty());
+        $this->assertSame(ProviderTrouble::Overloaded, $failedOn('serverOverloaded')->turnTrouble()->get());
+    }
+
+    public function test_a_limit_codex_names_after_a_model_counts_that_model_alone(): void
+    {
+        $limit = ['usedPercent' => 7, 'windowDurationMins' => 10080, 'resetsAt' => 4102444800];
+        $modelsOf = static function (?string $name) use ($limit): array {
+            $message = AppServerMessage::of(JsonLine::fromArray([
+                'method' => 'account/rateLimits/updated',
+                'params' => ['rateLimits' => ['limitName' => $name, 'primary' => $limit]],
+            ]));
+
+            return array_map(
+                static fn (UsageLimitData $reported): string => $reported->model->getOrElse('all'),
+                $message->usageLimits(),
+            );
+        };
+
+        $this->assertSame(['GPT-5.3-Codex-Spark'], $modelsOf('GPT-5.3-Codex-Spark'));
+        $this->assertSame(['all'], $modelsOf(null));
     }
 
     public function test_codex_reasoning_starts_a_thinking_text_and_its_summary_adds_words_to_it(): void

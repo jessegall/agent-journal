@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Attributes\InternalCommand;
+use App\Engine\Bus\Attributes\TakesWaitingWork;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 
@@ -19,6 +20,7 @@ use App\Engine\Bus\Command;
 #[Atomic]
 #[ChangesOwnRows]
 #[InternalCommand]
+#[TakesWaitingWork]
 final readonly class HandleHookEventsCommand extends Command
 {
     public function __construct(

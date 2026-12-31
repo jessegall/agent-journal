@@ -21,7 +21,7 @@ final class RecordTerminalUpdateTest extends EngineTestCase
     public function test_the_chat_shows_a_terminal_again_that_stands_differently(): void
     {
         $chat = $this->chat();
-        $behind = new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true);
+        $behind = new TerminalUpdateData(needsUpdate: true, canAsk: true);
 
         $this->recordEvents();
 

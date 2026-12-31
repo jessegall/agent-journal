@@ -77,6 +77,14 @@ final readonly class SystemTokens
     ) {}
 
     /**
+     * The values of a system that names none.
+     */
+    public static function none(): self
+    {
+        return new self([], [], [], []);
+    }
+
+    /**
      * Why the file is not taken; none when it is, or when it is no JSON object.
      *
      * @param  string  $json
@@ -151,7 +159,7 @@ final readonly class SystemTokens
      */
     public function css(): string
     {
-        $themes = $this->themes === [] ? [''] : $this->themes;
+        $themes = $this->themes === [] ? [SystemToken::EVERY_THEME] : $this->themes;
         $first = $themes[0];
         $shared = [];
 
@@ -162,15 +170,15 @@ final readonly class SystemTokens
         $byTheme = array_fill_keys($themes, []);
 
         foreach (array_merge(...array_values($this->groups)) as $token) {
-            if (array_keys($token->values) === ['']) {
-                $shared[] = "--{$token->name}:{$token->plainValue()}";
+            if (array_keys($token->values) === [SystemToken::EVERY_THEME]) {
+                $shared[] = "--{$token->name}:{$token->plainValue()->get()}";
 
                 continue;
             }
 
             foreach ($themes as $theme) {
-                if (Option::fromValue($token->valueIn($theme))->isDefined()) {
-                    $byTheme[$theme][] = "--{$token->name}:{$token->valueIn($theme)}";
+                foreach ($token->valueIn($theme) as $value) {
+                    $byTheme[$theme][] = "--{$token->name}:{$value}";
                 }
             }
         }
@@ -183,7 +191,7 @@ final readonly class SystemTokens
             }
 
             $selector = match (true) {
-                Option::fromValue($theme)->isEmpty() => ':root',
+                $theme === SystemToken::EVERY_THEME => ':root',
                 $theme === $first => ":root,[data-theme=\"{$theme}\"]",
                 default => "[data-theme=\"{$theme}\"]",
             };
@@ -256,7 +264,9 @@ final readonly class SystemTokens
 
         foreach ($this->groups as $group => $tokens) {
             foreach ($tokens as $token) {
-                $values[$group][$token->name] = array_keys($token->values) === [''] ? $token->plainValue() : $token->values;
+                $isShared = array_keys($token->values) === [SystemToken::EVERY_THEME];
+
+                $values[$group][$token->name] = $isShared ? $token->plainValue()->get() : $token->values;
             }
         }
 
@@ -304,12 +314,14 @@ final readonly class SystemTokens
 
             // A colour without themes that names one with themes takes its themes, each followed below.
             if (! is_array($value)) {
-                $value = self::valueOfName($value, $named, '');
+                $value = self::valueOfName($value, $named);
             }
 
             if (is_array($value)) {
                 foreach ($value as $theme => $text) {
-                    $value[$theme] = self::valueOfName($text, $named, (string) $theme);
+                    $inTheme = Option::fromValue((string) $theme);
+
+                    $value[$theme] = self::valueOfName($text, $named, $inTheme);
                 }
             }
 
@@ -324,10 +336,10 @@ final readonly class SystemTokens
      *
      * @param  mixed  $text
      * @param  array<string, mixed>  $named  the value of each entry by its name
-     * @param  string  $theme
+     * @param  Option<string>  $theme
      * @return mixed
      */
-    private static function valueOfName(mixed $text, array $named, string $theme): mixed
+    private static function valueOfName(mixed $text, array $named, Option $theme = new None()): mixed
     {
         for ($followed = 0; $followed < self::REFERENCE_LIMIT; $followed++) {
             if (! is_string($text) || preg_match(self::REFERENCE, $text, $found) !== 1) {
@@ -350,13 +362,17 @@ final readonly class SystemTokens
         $tokens = [];
 
         foreach (array_slice($entries, 0, self::GROUP_LIMIT) as $entry) {
-            $name = is_array($entry) && is_string($entry['name'] ?? null) ? $entry['name'] : '';
+            $named = is_array($entry) ? $entry['name'] ?? null : null;
+
+            $name = Option::fromValue($named)
+                ->filter(static fn (mixed $given): bool => is_string($given) && preg_match(self::NAME, $given) === 1);
+
             $values = self::valuesOfEntry($entry);
 
-            if (preg_match(self::NAME, $name) === 1 && $values !== []) {
+            if ($name->isDefined() && $values !== []) {
                 $usage = Option::when(is_string($entry['usage'] ?? null), static fn () => Str::limit($entry['usage'], self::VALUE_LIMIT));
 
-                $tokens[] = new SystemToken($name, $values, $usage);
+                $tokens[] = new SystemToken($name->get(), $values, $usage);
             }
         }
 
@@ -371,13 +387,20 @@ final readonly class SystemTokens
     {
         $values = [];
 
-        $themed = is_array($value) ? $value : ['' => $value];
+        if (! is_array($value)) {
+            if (self::isValue($value)) {
+                return [SystemToken::EVERY_THEME => (string) $value];
+            }
 
-        foreach ($themed as $theme => $text) {
-            $isName = Option::fromValue($theme)->isEmpty() || preg_match(self::NAME, (string) $theme) === 1;
+            return [];
+        }
+
+        foreach ($value as $theme => $text) {
+            $named = Option::fromValue((string) $theme);
+            $isName = $named->isEmpty() || preg_match(self::NAME, (string) $theme) === 1;
 
             if ($isName && self::isValue($text)) {
-                $values[(string) $theme] = (string) $text;
+                $values[$named->getOrElse(SystemToken::EVERY_THEME)] = (string) $text;
             }
         }
 
@@ -482,15 +505,19 @@ final readonly class SystemTokens
     }
 
     /**
-     * The value of the token in the theme.
+     * The value of a token in the theme, or its whole value without a theme.
+     *
+     * @param  mixed  $next
+     * @param  Option<string>  $theme
+     * @return mixed
      */
-    private static function valueIn(mixed $next, string $theme): mixed
+    private static function valueIn(mixed $next, Option $theme = new None()): mixed
     {
-        if (! is_array($next) || $theme === '') {
+        if (! is_array($next) || $theme->isEmpty()) {
             return $next;
         }
 
-        return $next[$theme] ?? array_first($next);
+        return $next[$theme->get()] ?? array_first($next);
     }
 
     /**

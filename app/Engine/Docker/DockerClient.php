@@ -99,6 +99,11 @@ final readonly class DockerClient implements TemporaryFolderSource
     private const string BUILDS_FOLDER = 'framework/docker-contexts';
 
     /**
+     * The rights of a file an image shares with the journal: everybody reads it.
+     */
+    private const int SHARED_FILE_MODE = 0o644;
+
+    /**
      * The longest line of a build's answer the journal reads.
      */
     private const int BUILD_LINE_BYTES_LIMIT = 1048576;
@@ -106,7 +111,6 @@ final readonly class DockerClient implements TemporaryFolderSource
     public function __construct(
         private Factory $http,
         private Filesystem $files,
-        private SharedBuildFiles $shared,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
@@ -194,13 +198,17 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * Removes the builder's cache that goes beyond the limit, the least recently used first.
+     * Removes the builder's layers that go beyond the limit, the least recently used first. The folders a build keeps
+     * for its next time, such as compiled libraries, stay: Docker clears those itself.
      */
     public function pruneBuildCache(int $keepBytes): void
     {
+        $filters = json_encode(['type' => ['regular']], JSON_THROW_ON_ERROR);
+
         $this->endpoint()->withQueryParameters([
             'keep-storage' => $keepBytes,
             'all' => 'true',
+            'filters' => $filters,
         ])->post('build/prune')->throw();
     }
 
@@ -799,7 +807,7 @@ final readonly class DockerClient implements TemporaryFolderSource
 
     /**
      * The files of the image as the tar archive Docker takes for a build's context, written into the scratch folder and
-     * read as it is sent, so a context of some hundred megabytes never lies in memory.
+     * read as it is sent, so a context of some hundred megabytes never lies in memory. Each is readable by everybody.
      */
     private function contextIn(DockerImage $image, string $scratch): StreamInterface
     {
@@ -809,18 +817,46 @@ final readonly class DockerClient implements TemporaryFolderSource
 
         $packed = new PharData($archive);
 
-        // Without buffering each added file writes the whole archive again.
+        // Without buffering each changed right writes the whole archive again.
         $packed->startBuffering();
 
         $packed->buildFromDirectory($image->contextFolder());
 
-        foreach ($this->shared->of($image) as $name => $path) {
+        $this->openToReaders($packed, $image->contextFolder());
+
+        $dockerfile = $this->files->get($image->dockerfile());
+
+        foreach (SharedBuildFiles::namedIn($dockerfile) as $name => $path) {
             $packed->addFromString($name, $this->files->get($path));
+
+            $packed[$name]->chmod(self::SHARED_FILE_MODE);
         }
 
         $packed->stopBuffering();
 
         return new LazyOpenStream($archive, 'r');
+    }
+
+    /**
+     * Gives each file of the archive the rights it is packed with.
+     */
+    private function openToReaders(PharData $packed, string $folder): void
+    {
+        foreach ($this->files->allFiles($folder, hidden: true) as $file) {
+            $held = $file->getPerms() & 0o777;
+            $mode = PackedFileMode::of($held);
+
+            if ($mode === $held) {
+                continue;
+            }
+
+            $name = $file->getRelativePathname();
+
+            // The rights of a file taken from the disk cannot be changed, so its content is added in its place.
+            $packed->addFromString($name, $this->files->get($file->getPathname()));
+
+            $packed[$name]->chmod($mode);
+        }
     }
 
     /**

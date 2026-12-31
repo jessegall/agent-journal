@@ -126,7 +126,7 @@ final class SwitchPluginOnTest extends EngineTestCase
         DB::table('plugins')->insert([
             'id' => $pluginId,
             'actor_id' => $owner->actorId(),
-            'key' => 'code-commandments',
+            'key' => 'line-counter',
             'source' => 'built-in',
             'created_at' => $now,
             'updated_at' => $now,

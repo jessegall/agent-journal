@@ -5,8 +5,7 @@ start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT JOURNAL_COMPACT_WINDOW
     shift 3
     load_start_values "$values"
-    # A terminal that starts again goes on in the folder it worked in, also when that is a copy.
-    if [ "${JOURNAL_HEADLESS:-}" != yes ] && [ "${STARTS_AGAIN:-}" != yes ]; then
+    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
         JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     fi
     export JOURNAL_PROJECT_ROOT
@@ -247,10 +246,9 @@ run_driver() {
     export JOURNAL_CHAT_FOLDER="$config" JOURNAL_SCREEN_DRIVER="$driver"
 
     if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
-        # A new start gets the kept flags and nothing else, so a driver given more than those is not started again.
-        holds_more "$@" || printf '%s\n' "$JOURNAL_BUNDLE" > "$config/started-with"
         take_flags "$config" "$driver" "$@"
         eval "set -- $WITH_FLAGS"
+        ! has_own_flags "$@" || report_own_flags
     fi
     # The start screen's switch decides, and the driver gets its own spelling of the flag once.
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
@@ -283,7 +281,6 @@ run_driver() {
     leave_temporary_folder "$outside"
     end_commands_beside "$config"
     end_chat_run "$config"
-    [ ! -s "$config/restart" ] || start_again "$config"
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
         offer_reconnect "$driver"
@@ -324,13 +321,19 @@ end_chat_run() {
     local origin stopped=''
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
     [ -z "$1" ] || IFS= read -r stopped 2>/dev/null < "$1/stopped-processes" || :
+    local usage=
+    if [ -n "$1" ] && command -v gather_usage > /dev/null; then
+        gather_usage "$1"
+        [ ! -s "$1/usage.sending" ] || usage=$1/usage.sending
+    fi
     if [ -n "${2:-}" ]; then
         send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --retry 999999 --retry-delay 2 --retry-connrefused \
-            --data-urlencode "failure=$2" --data-urlencode "stoppedProcesses=$stopped" --output /dev/null \
+            --data-urlencode "failure=$2" --data-urlencode "stoppedProcesses=$stopped" \
+            ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
             "$origin/terminal/sessions/end"
         return
     fi
     send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --data-urlencode "failure=${2:-}" \
-        --data-urlencode "stoppedProcesses=$stopped" --output /dev/null \
+        --data-urlencode "stoppedProcesses=$stopped" ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
         "$origin/terminal/sessions/end"
 }

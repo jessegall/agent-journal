@@ -60,9 +60,27 @@ offered_host() {
     list_machine_addresses | head -n 1
 }
 
-# The addresses this machine is reached at, besides the loopback ones, one a line. A service of macOS starts without
-# /sbin in its path, where ifconfig stands.
+# The addresses this machine is reached at, besides the loopback ones, one a line: the one it goes out by first, as Docker
+# gives a server a dozen of its own.
 list_machine_addresses() {
+    local first
+    first=$(outgoing_address)
+    [ -z "$first" ] || printf '%s\n' "$first"
+    list_every_address | grep -vxF "${first:-none}" || :
+}
+
+# The address this machine goes out by, where the ip command says it.
+outgoing_address() {
+    local word is_next=no
+    for word in $(PATH=$PATH:/sbin:/usr/sbin ip -4 route get 1.1.1.1 2> /dev/null); do
+        [ "$is_next" = no ] || { printf '%s\n' "$word"; return; }
+        [ "$word" != src ] || is_next=yes
+    done
+}
+
+# Each address besides the loopback ones, one a line. A service of macOS starts without /sbin in its path, where
+# ifconfig stands.
+list_every_address() {
     if command -v hostname > /dev/null 2>&1 && hostname -I > /dev/null 2>&1; then
         hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v '^127\.' | grep -v ':'
     else
@@ -75,6 +93,8 @@ inet_addresses() {
     local family address rest
     while read -r family address rest; do
         [ "$family" = inet ] || continue
+        # Alpine writes the word before the address.
+        address=${address#addr:}
         case $address in
             127.*) ;;
             *) printf '%s\n' "$address" ;;

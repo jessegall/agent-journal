@@ -54,7 +54,8 @@ final class LiveValueShownTest extends EngineTestCase
             'missedReplies' => ['MessageLineEvent'],
             // An agent that is gone has no state to send.
             'dock' => ['DockItemEvent'],
-            'agentMenu' => ['InboxMembershipEvent'],
+            // A new account is rare, and only the page knows which the viewer may use.
+            'agentMenu' => ['InboxMembershipEvent', 'AccountListEvent'],
             'agentUsage' => ['InboxEvent'],
             // Another name of the chat and its archiving are rare.
             'conversation' => ['InboxArchiveEvent', 'InboxRenameEvent'],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
@@ -42,6 +43,7 @@ final class PluginReleasePreviewData extends JournalData
         public readonly array $files,
         public readonly array $permissions,
         public readonly array $checks,
+        #[KeyedByName('the key of each setting the release declares')]
         public readonly array $settings,
         public readonly PluginReleaseStatus $status,
     ) {}

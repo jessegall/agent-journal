@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Commands\FinishAccountLogin;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginFailure;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\None;
@@ -25,6 +26,7 @@ final readonly class FinishAccountLoginCommand extends Command
      * @param  bool  $isLoginHeld
      * @param  Option<string>  $failure
      * @param  Option<string>  $accountName
+     * @param  Option<AccountLoginFailure>  $failureType
      */
     public function __construct(
         #[Target(AccountLogin::class)]
@@ -32,5 +34,6 @@ final readonly class FinishAccountLoginCommand extends Command
         public bool $isLoginHeld,
         public Option $failure = new None(),
         public Option $accountName = new None(),
+        public Option $failureType = new None(),
     ) {}
 }

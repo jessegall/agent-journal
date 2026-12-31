@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
-use Domain\Projects\Http\Dialogs\AddProjectDialog;
+use Domain\Projects\Http\Dialogs\CodeProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -20,15 +20,9 @@ final class NewProjectInNewChatTest extends EngineTestCase
         $this->actor();
 
         $this->assertDialog(route('projects.index'), DialogReferenceData::to(
-            AddProjectDialog::class,
+            CodeProjectDialog::class,
         ), fn (AssertableInertia $page) => $page
-            ->where(
-                'dialog.choice.layout.options',
-                fn (Collection $options): bool => $options->contains(
-                    'dialog.key',
-                    DialogReferenceData::to(NewProjectDialog::class)->key,
-                ),
-            )
+            ->where('dialog.cloneStep.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)
             ->etc());
 
         $this->get(route('chats.new'))->assertInertia(fn (AssertableInertia $page) => $page

@@ -47,6 +47,8 @@ final class SessionFolderScriptTest extends EngineTestCase
                 'skill gone',
                 'run4',
                 'run6',
+                'build',
+                'own',
             ],
             explode("\n", trim($result->output())),
             $result->errorOutput(),

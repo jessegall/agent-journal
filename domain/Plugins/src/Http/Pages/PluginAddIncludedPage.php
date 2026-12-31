@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Plugins\Data\PluginOfferData;
+use Domain\Plugins\Data\PluginListingData;
 use Domain\Plugins\Http\Layouts\PluginAddPageLayout;
 use Domain\Plugins\Http\Requests\PluginAddIncludedRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
@@ -22,24 +22,22 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Adds a plugin the journal ships.
+ * Adds a plugin the journal includes.
  */
 #[TypeScript]
 #[Policy(Plugin::class, Authorize::Create)]
-#[Route('/plugins/add', 'plugins.add.included')]
 #[PageRequest(PluginAddIncludedRequest::class)]
+#[Route('/plugins/add', 'plugins.add.included')]
 final class PluginAddIncludedPage extends PluginAddPageLayout
 {
     #[Hidden, FromContainer(PluginOffersReader::class)]
     public PluginOffersReader $offers;
 
     /**
-     * The packages the journal ships.
-     *
-     * @var ClosureLazy|list<PluginOfferData>
+     * The included plugins, or why their list was refused.
      */
     #[Computed]
-    public ClosureLazy|array $included {
+    public ClosureLazy|PluginListingData $listing {
         get => DataResolver::lazyReadOf($this->offers->included(...));
     }
 

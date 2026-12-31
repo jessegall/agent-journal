@@ -15,6 +15,7 @@ use Domain\Chat\Data\AgentStartData;
 use Domain\Chat\Data\AgentStartFailureData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\AgentStartStepData;
+use Domain\Chat\Support\AgentPlaceReader;
 use Domain\Chat\Support\PendingChangeReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
@@ -45,6 +46,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         private AgentsApi $agents,
         private DriverRegistry $drivers,
         private PendingChangeReader $changes,
+        private AgentPlaceReader $places,
     ) {}
 
     /**
@@ -91,14 +93,17 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $first = $known->firstOrFail();
         $name = $data->firstOrFail()->name;
         $title = self::titleOf($first, $name, $known->count(), $failed->count());
-        $description = self::descriptionOf($known, $name);
+        $description = self::descriptionOf($known);
 
         $readyTitle = Option::when(
             $known->count() === 1 && $failed->isEmpty(),
             static fn (): string => __('agents.starts.title.ready', ['name' => $name]),
         );
 
+        $waitsForPlace = $known->contains(static fn (AgentStartResource $start): bool => $start->waitsForPlace());
+
         $banner = AgentStartsData::from([
+            'place' => $waitsForPlace ? $this->places->holders() : new None(),
             'title' => $title,
             'readyTitle' => $readyTitle,
             'description' => $description,
@@ -163,6 +168,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
             'line' => StartProgressData::lineOf($start->status, $start->steps),
             'steps' => $steps,
             'failure' => $failure,
+            'wait' => StartProgressData::waitAmong($start->steps),
         ]);
     }
 
@@ -238,13 +244,12 @@ final readonly class AgentStartsDataResolver implements PageResolver
     }
 
     /**
-     * What the viewer is waiting for, or why one or more starts failed.
+     * Why one or more starts failed, or that an update brings new tools; nothing for an ordinary start.
      *
      * @param  Collection<int, AgentStartResource>  $starts
-     * @param  string  $name
      * @return Option<string>
      */
-    private static function descriptionOf(Collection $starts, string $name): Option
+    private static function descriptionOf(Collection $starts): Option
     {
         $failures = $starts->flatMap(static fn (AgentStartResource $start): array => [...$start->failure]);
 
@@ -262,14 +267,9 @@ final readonly class AgentStartsDataResolver implements PageResolver
             static fn (AgentStartResource $start): bool => $start->cause->is(StartCause::Update),
         );
 
-        if ($starts->count() > 1) {
-            $key = $isUpdate ? 'agents.starts.description.several_updated' : 'agents.starts.description.several';
-
-            return new Some(__($key));
-        }
-
-        $key = $isUpdate ? 'agents.starts.description.update' : 'agents.starts.description.first';
-
-        return Option::when($failures->isEmpty(), static fn (): string => __($key, ['name' => $name]));
+        return Option::when(
+            $isUpdate && $failures->isEmpty(),
+            static fn (): string => __('agents.starts.description.update'),
+        );
     }
 }

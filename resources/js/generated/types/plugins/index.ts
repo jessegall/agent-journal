@@ -1,14 +1,21 @@
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, PageActionData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+export type BeforePluginConditionData = {
+readonly plugin: string,
+readonly tool: string | null,
+readonly key: string,
+};
 export type ChatDashboardPage = {
 dashboard: ProjectDashboardData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -48,6 +55,7 @@ readonly total: number,
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits' | 'schedule';
+export type CheckWaitReason = 'no-machine' | 'files-requested';
 export type CheckedLanguageData = {
 readonly language: string,
 readonly files: number,
@@ -269,6 +277,7 @@ readonly code: string,
 readonly rule: string,
 readonly isListed: boolean,
 readonly isNew: boolean,
+readonly text: string | null,
 };
 export type FindingOverviewData = {
 readonly runId: string,
@@ -365,7 +374,7 @@ readonly projectPluginId: string,
 readonly toolName: string,
 readonly input: Record<string, any>,
 readonly actorId: string,
-readonly baseFolder: string,
+readonly baseFolder: string | null,
 };
 export type PluginAddFolderPage = {
 ways: PluginWayData[],
@@ -384,7 +393,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginAddIncludedPage = {
-included: PluginOfferData[],
+listing: PluginListingData,
 ways: PluginWayData[],
 toReview: PluginLineData[],
 stageHref: string,
@@ -455,7 +464,7 @@ readonly checkoutScope: CheckoutScope,
 readonly startedAt: undefined | null,
 readonly filesChecked: number,
 readonly filesTotal: number,
-readonly waitsFor: WaitReason | null,
+readonly waitsFor: CheckWaitReason | null,
 readonly snapshotDirty: Record<string | number, any> | null,
 readonly findings: PluginFindingResource[],
 readonly release: PluginReleaseResource | null,
@@ -579,6 +588,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type PluginListingData = {
 readonly offers: PluginOfferData[],
@@ -870,6 +880,11 @@ export type PluginStepData = {
 readonly label: string,
 readonly href: string,
 };
+export type PluginTarget = {
+readonly pluginId: string,
+readonly name: string,
+readonly tools: undefined[],
+};
 export type PluginToolCaller = {
 readonly actorId: string,
 readonly projectId: string,
@@ -1008,6 +1023,7 @@ readonly isOn: boolean,
 readonly checkLabel: string,
 readonly switchHref: string | null,
 readonly startHref: string | null,
+readonly updateHref: string | null,
 readonly settings: ProjectPluginSettingsFormData,
 readonly folders: PluginFoldersData,
 readonly runs: PluginRunLineData[],
@@ -1184,7 +1200,10 @@ readonly seenRevision: number,
 readonly wholeRuns: RunSchedule,
 readonly leftOutPaths: string[],
 };
-export type WaitReason = 'no-machine' | 'files-requested';
+export const beforePluginConditionLimits = {
+    "tool": 160,
+    "key": 80
+}
 export const createPluginProposalLimits = {
     "location": 380,
     "reason": 500,

@@ -9,10 +9,13 @@ use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
 use App\Engine\States\Enums\HookType;
+use App\Engine\Triggers\TriggerRegistry;
 use Domain\Scripts\Attributes\Condition;
 use Domain\Scripts\Attributes\EnumWord;
 use Domain\Scripts\Attributes\Keyword;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Contracts\DispatchableCommand;
 use Domain\Scripts\Contracts\RegisteredName;
@@ -37,7 +40,7 @@ final class ScriptRegistry
      */
     private array $triggers;
 
-    public function __construct(private readonly Journal $journal) {}
+    public function __construct(private readonly Journal $journal, private readonly TriggerRegistry $catalogue) {}
 
     /**
      * The keyword of the words; none when no domain adds them.
@@ -177,10 +180,12 @@ final class ScriptRegistry
     public function names(): array
     {
         $keywords = array_keys($this->keywordsByWords());
+
         $conditions = $this->journal
             ->extensions()
             ->implementing(ScriptCondition::class)
             ->groupedBy(Condition::class, 'phrase');
+
         $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
         $enumValues = $this->enumValueNames();
 
@@ -213,7 +218,7 @@ final class ScriptRegistry
     {
         $triggers = array_filter(
             $this->triggers(),
-            static fn (RegisteredTrigger $found): bool => TriggeredBy::of($found->trigger)->source === $source,
+            static fn (RegisteredTrigger $found): bool => $found->source === $source,
         );
 
         return array_values($triggers);
@@ -259,14 +264,30 @@ final class ScriptRegistry
     {
         $found = $this->journal->extensions()->implementing(ScriptTrigger::class)->make();
 
-        $triggers = array_map(
-            static fn (ScriptTrigger $trigger): RegisteredTrigger => new RegisteredTrigger($trigger),
-            $found,
-        );
+        $triggers = array_map($this->registered(...), $found);
 
         self::assertDistinctNames($triggers);
 
         return $triggers;
+    }
+
+    /**
+     * The word with what it waits for: the trigger of the engine it is bound to, or else what it names itself, as one of
+     * an installed extension may.
+     */
+    private function registered(ScriptTrigger $trigger): RegisteredTrigger
+    {
+        $reflector = Reflector::of($trigger);
+
+        if (! $reflector->hasAttribute(ScriptBinding::class)) {
+            $declared = TriggeredBy::of($trigger);
+
+            return new RegisteredTrigger($trigger, $declared->source, $declared->recipients);
+        }
+
+        $binding = $reflector->attribute(ScriptBinding::class);
+
+        return new RegisteredTrigger($trigger, $this->catalogue->definitionOf($binding->key)->source, $binding->recipients);
     }
 
     /**

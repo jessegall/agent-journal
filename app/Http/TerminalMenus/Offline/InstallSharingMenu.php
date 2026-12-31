@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\MenuListData;
@@ -40,6 +41,7 @@ final class InstallSharingMenu extends ValueChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the key of the choice')]
     protected function choiceValues(): array
     {
         return [

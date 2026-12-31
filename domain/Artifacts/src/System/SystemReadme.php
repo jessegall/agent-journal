@@ -63,7 +63,7 @@ final readonly class SystemReadme
      * Each section under a second-level heading, with how many rows its table has when it is a table.
      *
      * @param  string  $markdown
-     * @return list<array{title: string, text: string, rows: int}>
+     * @return list<ReadmeSection>
      */
     public function sectionsOf(string $markdown): array
     {
@@ -76,11 +76,7 @@ final readonly class SystemReadme
             }
 
             if (! $isFenced && preg_match(self::SECTION, rtrim($line), $found) === 1) {
-                $sections[] = [
-                    'title' => trim($found[1], " \t*`"),
-                    'lines' => [],
-                    'rows' => 0,
-                ];
+                $sections[] = new ReadmeSection(trim($found[1], " \t*`"));
 
                 continue;
             }
@@ -90,30 +86,12 @@ final readonly class SystemReadme
             }
 
             $last = array_key_last($sections);
+            $isRow = ! $isFenced && preg_match(self::TABLE_ROW, $line) === 1;
 
-            $sections[$last]['lines'][] = $line."\n";
-
-            if (! $isFenced && preg_match(self::TABLE_ROW, $line) === 1) {
-                $sections[$last]['rows']++;
-            }
+            $sections[$last] = $sections[$last]->withLine($line, $isRow);
         }
 
-        return array_map(self::sectionFrom(...), $sections);
-    }
-
-    /**
-     * The section with its text whole and the rows of its table without the head and the line under it.
-     *
-     * @param  array{title: string, lines: list<string>, rows: int}  $section
-     * @return array{title: string, text: string, rows: int}
-     */
-    private static function sectionFrom(array $section): array
-    {
-        return [
-            'title' => $section['title'],
-            'text' => implode($section['lines']),
-            'rows' => max(0, $section['rows'] - 2),
-        ];
+        return array_map(static fn (ReadmeSection $section): ReadmeSection => $section->withoutHeadRows(), $sections);
     }
 
     /**

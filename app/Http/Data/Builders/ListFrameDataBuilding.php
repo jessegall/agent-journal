@@ -127,6 +127,17 @@ final class ListFrameDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the example href set.
+     *
+     * @param  Option<string>|string  $exampleHref
+     * @return self
+     */
+    public function exampleHref(mixed $exampleHref): self
+    {
+        return $this->with('exampleHref', $exampleHref);
+    }
+
+    /**
      * The ListFrameData of the values set; refused while a required value is missing.
      *
      * @return ListFrameData

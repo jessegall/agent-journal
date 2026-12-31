@@ -1,5 +1,9 @@
 import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
+export type AccountActionData = {
+readonly label: string,
+readonly action: string | null,
+};
 export type AccountChatLineData = {
 readonly key: string,
 readonly name: string,
@@ -34,6 +38,24 @@ export type AccountRequestLineData = {
 readonly key: string,
 readonly line: string,
 readonly repository: RequestedRepositoryLineData,
+};
+export type AccountSkillData = {
+readonly id: string,
+readonly name: string,
+readonly href: string,
+readonly saveHref: string,
+readonly triggerVersion: number,
+readonly triggers: Record<string, unknown>[],
+readonly pairings: AccountSkillRowData[],
+};
+export type AccountSkillRowData = {
+readonly position: number,
+readonly action: string,
+};
+export type AccountSkillsData = {
+readonly account: string,
+readonly skills: AccountSkillData[],
+readonly actions: AccountActionData[],
 };
 export type AccountUpdatesData = {
 readonly isRequested: boolean,
@@ -100,15 +122,12 @@ export type AnswerRepositoryRequestData = {
 readonly answer: RepositoryAnswer,
 readonly repository: string,
 };
-export type BodyFormat = 'none' | 'json' | 'form';
-export type BranchPickerData = {
-label: string,
-searchLabel: string,
-loadingText: string,
-readonly branches: RepositoryBranchData[],
-readonly isPending: boolean,
-readonly failure: string | null,
+export type BeforeIntegrationConditionData = {
+readonly account: string,
+readonly action: string | null,
+readonly key: string,
 };
+export type BodyFormat = 'none' | 'json' | 'form';
 export type CallFilter = 'all' | 'done' | 'refused' | 'denied' | 'no_answer';
 export type CallIntegrationActionData = {
 readonly action: string,
@@ -233,10 +252,6 @@ readonly branch: string,
 readonly commit: string | null,
 readonly volume: string,
 readonly cloneToken: string,
-};
-export type CloneProgressData = {
-continueLabel: string,
-tryAgainLabel: string,
 };
 export type ConnectGitDialog = {
 signInForm: SignInFormData,
@@ -378,31 +393,6 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type GithubConnectingDialog = {
-progress: CloneProgressData,
-importStatus: string,
-importFailure: string,
-importSteps: StepLineData[],
-nextStep: NextStepData,
-retryStep: NextStepData,
-layout: SetupStepLayoutData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
-export type GithubConnectingSetupPage = {
-progress: CloneProgressData,
-importStatus: string,
-importFailure: string,
-importSteps: StepLineData[],
-nextStep: NextStepData,
-retryStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
 export type GithubJson = {
 readonly value: any,
 };
@@ -421,13 +411,10 @@ closeValues: Record<string, string>,
 };
 export type GithubRepositoriesDialog = {
 picker: RepositoryPickerData,
-listing?: {
-repositories: AccountRepositoryData[],
-isPending: boolean,
-failure: string | null,
-note: string | null,
-},
-previewStep: NextStepData,
+listing?: RepositoryListingData,
+picking: RepositoryPickData,
+check: RepositoryCheckData,
+asked: string,
 layout: SetupStepLayoutData,
 dialogTitle: string,
 step: PageComponentData,
@@ -436,34 +423,9 @@ closeValues: Record<string, string>,
 };
 export type GithubRepositoriesSetupPage = {
 picker: RepositoryPickerData,
-listing?: {
-repositories: AccountRepositoryData[],
-isPending: boolean,
-failure: string | null,
-note: string | null,
-},
-previewStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
-export type GithubRepositoryPreviewDialog = {
-preview: RepositoryPreviewData | null,
-branchPicker: BranchPickerData,
-confirmHref: string,
-connectingStep: NextStepData,
-layout: SetupStepLayoutData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
-export type GithubRepositoryPreviewSetupPage = {
-preview: RepositoryPreviewData | null,
-branchPicker: BranchPickerData,
-confirmHref: string,
-connectingStep: NextStepData,
+listing?: RepositoryListingData,
+picking: RepositoryPickData,
+check: RepositoryCheckData,
 header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
@@ -607,6 +569,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type IntegrationAccountPageLayout = {
 results: ListResultsData,
@@ -1027,6 +990,7 @@ export type IntegrationShowPage = {
 reader: RecordReaderData,
 overview: IntegrationOverviewData | null,
 chats: AccountChatsData | null,
+skills: AccountSkillsData | null,
 recordSettings: ReaderSettingData[],
 recordActions: ReaderActionsData,
 recordOwners: ReaderAdditionData,
@@ -1166,6 +1130,12 @@ readonly token: string,
 readonly ownerId: string,
 readonly before: string,
 };
+export type ListedRepositoryData = {
+readonly fullName: string,
+readonly isPrivate: boolean,
+readonly updatedAt: string,
+readonly canPush: boolean,
+};
 export type ListedServicePage = {
 reader: RecordReaderData,
 service: Record<string, unknown>,
@@ -1209,6 +1179,13 @@ readonly action: IntegrationActionData,
 readonly needsApproval: boolean,
 readonly tokenName: string | null,
 };
+export type OfferedActionData = {
+readonly action: string,
+readonly service: string,
+readonly label: string,
+readonly description: string,
+readonly needsApproval: boolean,
+};
 export type PreparedRequestData = {
 readonly method: ActionMethod,
 readonly target: string,
@@ -1232,6 +1209,12 @@ readonly refusal: CheckRefusal | null,
 readonly choiceStartedAt: string | null,
 readonly account: IntegrationAccountResource | null,
 };
+export type ProposalActionData = {
+readonly key: string,
+readonly request: string,
+readonly runs: string,
+readonly signsIn: boolean,
+};
 export type ProposalReadingDialog = {
 readingForm: ProposalReadingFormData,
 dialogTitle: string,
@@ -1244,6 +1227,17 @@ readonly address: string,
 readonly status: string,
 readonly readHref: string,
 readonly refuseHref: string,
+};
+export type ProposalReceiptData = {
+readonly proposal: string,
+readonly state: string,
+readonly link: string,
+readonly address: string,
+readonly signIn?: string,
+readonly needsKey?: boolean,
+readonly actions?: Record<string, any>[],
+readonly leftOut?: LeftOutAction[],
+readonly note?: string,
 };
 export type ProposalReviewDialog = {
 proposalForm: ProposalReviewFormData,
@@ -1283,7 +1277,7 @@ readonly leftOut: LeftOutAction[],
 export type ProviderIconPropsData = {
 providerIcons: Record<string, string>,
 };
-export type ProviderRead = 'listing' | 'rights' | 'preview' | 'branches';
+export type ProviderRead = 'listing' | 'rights';
 export type PushAttempt = {
 readonly containerName: string,
 readonly host: string,
@@ -1339,10 +1333,11 @@ readonly text: string,
 readonly previous: string | null,
 };
 export type RepositoryAnswer = 'waiting' | 'one_chat' | 'every_chat' | 'denied';
-export type RepositoryBranchData = {
-line: string,
-readonly name: string,
-readonly commit: string | null,
+export type RepositoryCheckData = {
+readonly nextStep: NextStepData,
+readonly status: string,
+readonly repository: string,
+readonly failure: string,
 };
 export type RepositoryDecisionData = {
 readonly repositories: RequestedRepositoryLineData[],
@@ -1386,6 +1381,12 @@ readonly refusal: CheckRefusal | null,
 readonly checkAttempts: number,
 readonly account: IntegrationAccountResource | null,
 };
+export type RepositoryListingData = {
+readonly repositories: AccountRepositoryData[],
+readonly isPending: boolean,
+readonly failure: string | null,
+readonly note: string | null,
+};
 export type RepositoryOptionData = {
 readonly repository: string,
 readonly label: string,
@@ -1398,6 +1399,12 @@ readonly isListed: boolean,
 export type RepositoryPath = {
 readonly address: RepositoryAddress,
 readonly rest: GithubPath,
+};
+export type RepositoryPickData = {
+readonly href: string,
+readonly checkingLabel: string,
+readonly tokenLabel: string,
+readonly tokenStep: NextStepData,
 };
 export type RepositoryPickerData = {
 searchLabel: string,
@@ -1685,11 +1692,6 @@ readonly tokenDigest: string,
 export type StartPushAttemptData = {
 readonly tokenDigest: string,
 };
-export type StepLineData = {
-readonly label: string,
-readonly status: StepStatus,
-};
-export type StepStatus = 'waiting' | 'current' | 'done' | 'failed';
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,
@@ -1701,6 +1703,12 @@ readonly repository?: string,
 readonly note: string | null,
 };
 export type UpdateUse = 'not_requested' | 'requested' | 'allowed' | 'refused';
+export type WaitingChangeData = {
+readonly change: string,
+readonly state: string,
+readonly link: string,
+readonly note: string,
+};
 export type WorkAllowance = {
 readonly accountId: string,
 readonly version: number,
@@ -1708,6 +1716,10 @@ readonly allowedBy: string,
 };
 export const addChatRepositoryLimits = {
     "repository": 300
+}
+export const beforeIntegrationConditionLimits = {
+    "action": 160,
+    "key": 80
 }
 export const createIntegrationAccountLimits = {
     "approval": 64,

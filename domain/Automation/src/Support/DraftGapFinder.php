@@ -7,15 +7,16 @@ namespace Domain\Automation\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Triggers\SpokenWords;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\AutomationDraft;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Finds what a draft still needs before it can run, each as the path of its field, such as trigger.phrase.
@@ -30,7 +31,7 @@ final readonly class DraftGapFinder
 
     public function __construct(
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private ServiceRegistry $services,
     ) {}
 
@@ -53,6 +54,9 @@ final readonly class DraftGapFinder
 
     /**
      * Refuses a draft that is not complete, at each field that is left.
+     *
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $home
      *
      * @throws ValidationException
      */
@@ -144,11 +148,17 @@ final readonly class DraftGapFinder
      */
     private function eventGaps(DraftDefinition $definition): array
     {
-        if ($this->triggers->find($definition->textOf('trigger.key'))->isDefined()) {
+        $key = $definition->textOf('trigger.key');
+
+        if (! in_array($key, $this->triggers->keys(), true)) {
+            return ['trigger.key'];
+        }
+
+        if ($this->triggers->isWhole($key, data_get($definition->fields, 'trigger.condition', []))) {
             return [];
         }
 
-        return ['trigger.key'];
+        return ['trigger.condition'];
     }
 
     /**

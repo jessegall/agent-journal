@@ -540,6 +540,43 @@
       "--",
       "php",
       "artisan",
+      "agent-images:ready"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "-n",
+      "agent-journal",
+      "exec",
+      "deployment/app",
+      "-c",
+      "app",
+      "--",
+      "php",
+      "artisan",
+      "agent-images:ready"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "-n",
+      "agent-journal",
+      "exec",
+      "-i",
+      "journal-0",
+      "-c",
+      "app",
+      "--",
+      "php",
+      "artisan",
       "agent-images:build"
     ],
     "output": "",

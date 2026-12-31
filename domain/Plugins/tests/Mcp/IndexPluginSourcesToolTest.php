@@ -67,13 +67,20 @@ final class IndexPluginSourcesToolTest extends EngineTestCase
 
         JournalServer::tool(IndexPluginSourcesTool::class, ['list' => self::LIST])->assertHasErrors();
 
-        $this->listHolds([[...$this->entry(), 'install' => 'sh setup.sh']]);
+        $this->listHolds([[
+            ...$this->entry(),
+            'install' => 'sh setup.sh',
+        ]]);
 
         JournalServer::tool(IndexPluginSourcesTool::class, ['list' => self::LIST])->assertHasErrors();
 
-        $this->listHolds([[...$this->entry(), 'commit' => 'main']]);
+        $this->listHolds([[
+            ...$this->entry(),
+            'commit' => 'main',
+        ]]);
 
         JournalServer::tool(IndexPluginSourcesTool::class, ['list' => self::LIST])->assertHasErrors();
+
         JournalServer::tool(IndexPluginSourcesTool::class, ['list' => 'http://plugins.example/list.json'])
             ->assertHasErrors();
     }
@@ -94,9 +101,9 @@ final class IndexPluginSourcesToolTest extends EngineTestCase
     private function entry(): array
     {
         return [
-            'key' => 'code-commandments',
+            'key' => 'line-counter',
             'version' => '1.0.0',
-            'repository' => 'https://git.example/plugins/code-commandments.git',
+            'repository' => 'https://git.example/plugins/line-counter.git',
             'revision' => 'v1.0.0',
             'commit' => self::COMMIT,
         ];
@@ -109,6 +116,9 @@ final class IndexPluginSourcesToolTest extends EngineTestCase
      */
     private function listHolds(array $entries): void
     {
-        Http::fake([self::LIST => Http::response(['format' => 1, 'plugins' => $entries])]);
+        Http::fake([self::LIST => Http::response([
+            'format' => 1,
+            'plugins' => $entries,
+        ])]);
     }
 }

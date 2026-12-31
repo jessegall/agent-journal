@@ -163,3 +163,15 @@ Your class can do more when it also implements one of these:
 
 Test `read` with the lines your program really prints: run it once by hand, keep its output in a file, and give the test
 that file. A line you did not expect should give `None`, never a wrong state.
+
+## What was decided on a change
+
+`IntegrationChangeDecided` is raised when a user allows or refuses a change an agent prepared. It carries the `status`,
+the `title`, the `reason` when one was given and `deciderActorId`, so a [listener](commands-and-events.md#a-listener)
+needs no read.
+[`KeepDecidedChange`](../../tests/Fixtures/Packages/test-extension/src/Listeners/KeepDecidedChange.php) of the small
+extension keeps each decision as a note.
+
+`IntegrationChangeFinished` is raised when an allowed change was sent. It carries the `status`, the `title` and the
+`output`: what the service gave back, or why nothing came.
+

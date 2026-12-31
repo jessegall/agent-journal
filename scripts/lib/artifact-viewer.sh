@@ -3,10 +3,22 @@
 # settings. Sourced after settings.sh and random.sh.
 
 VIEWER_PASSWORD_FILE=storage/installation/artifact-viewer-password
+# The journal reads here that the viewer is still being built.
+VIEWER_BUILDING_FILE=storage/installation/reports/building-artifact-viewer
 
 # Writes what the viewer needs before its image is built and its service starts, in the installation's folder.
 prepare_viewer() {
-    write_viewer_password && switch_viewer_service_on && write_viewer_build
+    write_viewer_password && switch_viewer_service_on && write_viewer_build && rm -f -- "$VIEWER_BUILDING_FILE"
+}
+
+# The same without switching the viewer on, so Compose builds and starts the journal without it.
+prepare_viewer_files() {
+    write_viewer_password && write_viewer_build && mark_viewer_building
+}
+
+# Says when the viewer was last said to be on its way, which the journal believes for a while.
+mark_viewer_building() {
+    mkdir -p "$(dirname "$VIEWER_BUILDING_FILE")" && date +%s > "$VIEWER_BUILDING_FILE"
 }
 
 # A password made once, from nothing the journal holds. The viewer runs as a user of its own, which reads the file.

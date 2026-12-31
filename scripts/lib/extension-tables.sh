@@ -26,10 +26,12 @@ print_qualified() {
     done < "$1"
 }
 
-# The tables of the list that the journal's database holds already, from data kept at an uninstall.
+# The tables of the list that the journal's database holds already: those of the version that runs, or of data kept at
+# an uninstall, with those an update takes away.
 list_kept_tables() {
     local work=$1 values
-    values=$(print_values "$work/change/tables")
+    cat "$work/change/tables" "$work/change/gones" > "$work/change/listed" || return 1
+    values=$(print_values "$work/change/listed") || return 1
     [ -n "$values" ] || return 0
     run_in_database psql -q -X -tA -v ON_ERROR_STOP=1 \
         -U "$(read_database_admin)" -d "$(read_database_name)" \
@@ -49,7 +51,7 @@ load_extension_tables() {
     local work=$1 kept status=0
     [ -s "$work/change/migrations" ] || return 0
     kept=$(list_kept_tables "$work") || return 1
-    printf '%s' "$kept" > "$work/change/kept"
+    printf '%s' "$kept" > "$work/change/kept" || return 1
     [ -z "$kept" ] || printf '\n' >> "$work/change/kept"
     : > "$work/change/loading"
     print_load_user "$work" | run_on_journal || return 1
@@ -77,6 +79,12 @@ print_load_user() {
         printf 'DROP TABLE IF EXISTS %s.%s;\n' "$KEPT_SCHEMA" "$name"
         printf 'ALTER TABLE public.%s SET SCHEMA %s;\n' "$name" "$KEPT_SCHEMA"
     done < "$work/change/kept"
+    # A sequence of a column went with its table; one that stands alone moves by itself.
+    cat "$work/change/sequences" "$work/change/gones" | while IFS= read -r name; do
+        printf 'DO $$ BEGIN IF EXISTS (SELECT FROM pg_sequences WHERE schemaname = %s AND sequencename = %s) THEN ' \
+            "'public'" "'$name'"
+        printf 'ALTER SEQUENCE public.%s SET SCHEMA %s; END IF; END $$;\n' "$name" "$KEPT_SCHEMA"
+    done
 }
 
 # The journal's user takes what was loaded over, the rows of migrations go in and the temporary user goes.
@@ -139,6 +147,11 @@ undo_extension_tables() {
                     "'public.$name'" "$KEPT_SCHEMA" "$name"
                 printf 'END IF; END $$;\n'
             done < "$work/change/kept"
+            cat "$work/change/sequences" "$work/change/gones" | while IFS= read -r name; do
+                printf 'DO $$ BEGIN IF to_regclass(%s) IS NULL THEN ALTER SEQUENCE IF EXISTS %s.%s SET SCHEMA public; ' \
+                    "'public.$name'" "$KEPT_SCHEMA" "$name"
+                printf 'END IF; END $$;\n'
+            done
             # The schema goes once nothing stands in it.
             printf 'DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_tables WHERE schemaname = %s) THEN ' "'$KEPT_SCHEMA'"
             printf 'DROP SCHEMA IF EXISTS %s; END IF; END $$;\n' "$KEPT_SCHEMA"
@@ -147,9 +160,8 @@ undo_extension_tables() {
     run_on_journal < "$work/change/undo.sql"
 }
 
-# Once the new version holds, the tables that stood aside go.
+# Once the new version holds, the tables that stood aside go, also what an earlier update left there.
 drop_replaced_tables() {
-    [ -s "$1/change/kept" ] || return 0
     printf 'DROP SCHEMA IF EXISTS %s CASCADE;\n' "$KEPT_SCHEMA" | run_on_journal
 }
 

@@ -19,11 +19,14 @@ JOURNAL_TOKEN=token-of-the-run
 export JOURNAL_HEADLESS JOURNAL_ORIGIN_FILE JOURNAL_TOKEN
 
 print_text() { printf '%s' "$1"; }
+. "$root/domain/Terminals/resources/terminal/lib/busy-provider.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 is_journal_reachable() { return 0; }
 pull_context_window() { :; }
 if [ "$3" = works ]; then
     run_turn() { run_in_new_group tail -f /dev/null; }
+    # The turn is followed as that of a driver is, which starts one more program.
+    PROVIDER_LINES='^refused'
 else
     run_headless_turn() { cat "$1/prompt" >> "$1/turns"; }
 fi
@@ -98,6 +101,6 @@ live_beside_the_waiter() {
 
 case "$3" in
     counts) count_programs 1 ;;
-    works) start_with_a_turn && count_programs 2 ;;
+    works) start_with_a_turn && count_programs 3 ;;
     lives) live_beside_the_waiter ;;
 esac

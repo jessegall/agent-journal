@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Extensions;
 
 use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Extensions\Fit\FitFile;
 use App\Engine\Options\Option;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Composer\Autoload\ClassLoader;
@@ -35,6 +36,7 @@ final readonly class ExtensionList
         private Application $app,
         private Filesystem $files,
         private LoggerInterface $log,
+        private FitFile $verdicts,
         #[Config('journal.extensions_off')]
         private string $switchedOff,
     ) {}
@@ -110,7 +112,7 @@ final readonly class ExtensionList
                 throw UnreadableExtensionList::noList();
             }
 
-            return array_values(array_map($this->extensionOf(...), $entries));
+            return array_values(array_map($this->judged(...), array_map($this->extensionOf(...), $entries)));
         } catch (Throwable $unreadable) {
             $this->warn(__('core.engine.extensions.list.installed.warn'), ['exception' => $unreadable]);
 
@@ -177,6 +179,16 @@ final readonly class ExtensionList
         $fields = is_array($entry) ? $entry : [];
 
         return InstalledExtension::of($fields)->getOrThrow($unreadable);
+    }
+
+    /**
+     * The extension, left out when its trial found it does not fit.
+     */
+    private function judged(InstalledExtension $extension): InstalledExtension
+    {
+        return $this->verdicts->faultOf($extension->package, $extension->commit)
+            ->map($extension->leftOutFor(...))
+            ->getOrElse($extension);
     }
 
     /**

@@ -46,6 +46,13 @@
                 },
                 "takesSeveral": {
                     "type": "boolean"
+                },
+                "answerer": {
+                    "type": "string",
+                    "enum": [
+                        "anyone",
+                        "user"
+                    ]
                 }
             },
             "required": [
@@ -55,7 +62,8 @@
                 "title",
                 "context",
                 "status",
-                "takesSeveral"
+                "takesSeveral",
+                "answerer"
             ]
         },
         "questions_create": {
@@ -86,13 +94,21 @@
                 },
                 "takesSeveral": {
                     "type": "boolean"
+                },
+                "answerer": {
+                    "type": "string",
+                    "enum": [
+                        "anyone",
+                        "user"
+                    ]
                 }
             },
             "required": [
                 "id",
                 "actorId",
                 "number",
-                "status"
+                "status",
+                "answerer"
             ]
         },
         "questions_delete": {
@@ -183,6 +199,13 @@
                 },
                 "takesSeveral": {
                     "type": "boolean"
+                },
+                "answerer": {
+                    "type": "string",
+                    "enum": [
+                        "anyone",
+                        "user"
+                    ]
                 }
             },
             "required": [
@@ -190,7 +213,8 @@
                 "actorId",
                 "number",
                 "status",
-                "takesSeveral"
+                "takesSeveral",
+                "answerer"
             ]
         }
     }

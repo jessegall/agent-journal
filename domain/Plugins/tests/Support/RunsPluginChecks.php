@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
-use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResultFormat;
@@ -14,14 +12,12 @@ use App\Engine\Options\Some;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
-use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -29,10 +25,11 @@ use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Collection;
 
 /**
- * The shipped plugin on for a project, with the copy its checks read and the report of its checker written in the test.
+ * The line counter on for a project, with the copy its checks read and the report of its scanner written in the test.
  */
 trait RunsPluginChecks
 {
+    use ScansWithImage;
     use StagesPluginReleases;
 
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
@@ -58,26 +55,13 @@ trait RunsPluginChecks
     }
 
     /**
-     * Gives the checker of the journal this report.
-     */
-    private function checkerReports(CheckReport $report): void
-    {
-        $checker = $this->createStub(PluginChecker::class);
-
-        $checker->method('key')->willReturn('code-commandments');
-        $checker->method('reportOn')->willReturn($report);
-
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
-    }
-
-    /**
-     * The shipped plugin switched on by an owner for the project, whose snapshot container prints the text given.
+     * The line counter switched on by an owner for the project, whose snapshot container prints the text given.
      */
     private function switchedOnPlugin(string $printed): string
     {
         $this->prepareProject($printed);
 
-        return $this->switchOn($this->stageShipped());
+        return $this->switchOn($this->stageLineCounter());
     }
 
     /**
@@ -96,11 +80,7 @@ trait RunsPluginChecks
 
         $this->app->instance(ProjectsApi::class, $projects);
 
-        $containers = $this->createStub(ShortLivedContainerRunner::class);
-
-        $containers->method('run')->willReturn(new ContainerResult(new Some(0), $printed));
-
-        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+        $this->runContainers($printed);
     }
 
     /**

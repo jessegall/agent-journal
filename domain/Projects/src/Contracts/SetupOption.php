@@ -21,17 +21,13 @@ abstract readonly class SetupOption
     public function __construct(private Icon $icon) {}
 
     /**
-     * The card in the setup.
+     * The card in the setup, going to the way's first step; none for a way the setup does not offer.
+     *
+     * @return Option<SetupOptionData>
      */
-    final public function option(): SetupOptionData
+    public function option(): Option
     {
-        return SetupOptionData::linkTo(
-            route($this->setupRoute()),
-            $this->choice(),
-            $this->icon,
-            $this->title(),
-            $this->line(),
-        );
+        return $this->setupRoute()->map($this->optionAt(...));
     }
 
     /**
@@ -40,6 +36,23 @@ abstract readonly class SetupOption
     final public function dialogOption(): SetupOptionData
     {
         return SetupOptionData::opening($this->dialog(), $this->choice(), $this->icon, $this->title(), $this->line());
+    }
+
+    /**
+     * The card of the way where the code is asked: one that a name alone makes a project with is acted on in place, and
+     * every other opens its first step.
+     */
+    final public function codeOption(): SetupOptionData
+    {
+        return $this->createHref()->flatMap(fn (): Option => $this->option())->getOrElse($this->dialogOption());
+    }
+
+    /**
+     * Whether the code of a project connected this way is worked on in Docker.
+     */
+    public function isInDocker(): bool
+    {
+        return true;
     }
 
     /**
@@ -97,9 +110,11 @@ abstract readonly class SetupOption
     abstract protected function choice(): string;
 
     /**
-     * The name of the route of the way's first step in the setup.
+     * The name of the route of the way's first step in the setup; none for a way the setup does not offer.
+     *
+     * @return Option<string>
      */
-    abstract protected function setupRoute(): string;
+    abstract protected function setupRoute(): Option;
 
     /**
      * The first step of this way in the add project dialog.
@@ -115,6 +130,14 @@ abstract readonly class SetupOption
      * The line under the title of the way's card.
      */
     abstract protected function line(): string;
+
+    /**
+     * The card in the setup that goes to the route.
+     */
+    private function optionAt(string $route): SetupOptionData
+    {
+        return SetupOptionData::linkTo(route($route), $this->choice(), $this->icon, $this->title(), $this->line());
+    }
 
     /**
      * The item of the way in a list of projects, under the label.

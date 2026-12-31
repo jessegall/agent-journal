@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
@@ -27,6 +28,7 @@ final class StartObservation extends JournalDto
      * @param  StartCause  $cause
      * @param  Option<StartFailureData>  $failure
      * @param  Option<string>  $holderName  who works in the folder the start waits for
+     * @param  Option<AgentWaitData>  $providerWait  why the provider keeps it waiting
      */
     private function __construct(
         public readonly AgentStartStatus $status,
@@ -35,6 +37,7 @@ final class StartObservation extends JournalDto
         public readonly StartCause $cause = StartCause::Again,
         public readonly Option $failure = new None(),
         public readonly Option $holderName = new None(),
+        public readonly Option $providerWait = new None(),
     ) {}
 
     /**
@@ -59,6 +62,18 @@ final class StartObservation extends JournalDto
         Option $holderName = new None(),
     ): self {
         return new self(AgentStartStatus::Running, $steps, $cause, holderName: $holderName);
+    }
+
+    /**
+     * The agent waits for the answer of its provider.
+     */
+    public static function waitingForProvider(AgentWaitData $wait): self
+    {
+        return new self(
+            AgentStartStatus::Running,
+            [StartStep::WaitForProvider],
+            providerWait: new Some($wait),
+        );
     }
 
     /**
@@ -111,7 +126,9 @@ final class StartObservation extends JournalDto
             foreach ($progress as $found) {
                 $holderName = $this->holderName->filter(static fn (): bool => $step->is(StartStep::WaitForFolder));
 
-                $steps[] = $found->movedTo($this->statusOf($found))->heldBy($holderName);
+                $providerWait = $this->providerWait->filter(static fn (): bool => $step->is(StartStep::WaitForProvider));
+
+                $steps[] = $found->movedTo($this->statusOf($found))->heldBy($holderName)->keptBy($providerWait);
             }
         }
 

@@ -16,6 +16,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\CallerResolver;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\HookReply;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -48,6 +49,12 @@ final readonly class HookController
      */
     public const string EVENT_HEADER = 'Journal-Hook-Event';
 
+    /**
+     * The most refused stops of one turn that show one line. A driver counts no stop as repeated once a tool was used, so
+     * a later one shows the whole refusal, which needs no tool.
+     */
+    private const int SHORT_STOPS_LIMIT = 3;
+
     public function __construct(
         private AccountProviderRegistry $providers,
         private CommandBus $commands,
@@ -56,6 +63,7 @@ final readonly class HookController
         private Settings $settings,
         private CallerResolver $callers,
         private RunEntrance $entrance,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -127,7 +135,8 @@ final readonly class HookController
     }
 
     /**
-     * The reply as it is, or, for a terminal while the developer setting is on, with the context lines shown there.
+     * The reply as it is for a run without a terminal. In a terminal the developer setting shows the context lines, and
+     * without it a refused stop shows one line.
      *
      * @param  ProviderHookProtocol  $hooks
      * @param  DriverRun  $run
@@ -136,14 +145,29 @@ final readonly class HookController
      */
     private function shownReplyOf(ProviderHookProtocol $hooks, DriverRun $run, HookReply $answered): array
     {
-        if (
-            ! $run->type->is(DriverRunType::Terminal)
-            || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)
-        ) {
+        if (! $run->type->is(DriverRunType::Terminal)) {
             return $answered->reply->toArray();
         }
 
-        return $hooks->withShownContext($answered->reply, $answered->call, $answered->response)->toArray();
+        if ($this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)) {
+            return $hooks->withShownContext($answered->reply, $answered->call, $answered->response)->toArray();
+        }
+
+        if ($this->isShortStop($run, $answered)) {
+            return $hooks->shortStopOf($answered->call, __('core.hook_controller.short_stop'))->toArray();
+        }
+
+        return $answered->reply->toArray();
+    }
+
+    /**
+     * Whether the answer refuses a stop, one of the first of its turn.
+     */
+    private function isShortStop(DriverRun $run, HookReply $answered): bool
+    {
+        return $answered->call->isOf(HookType::StopRequested)
+            && $answered->response->decision->is(HookDecision::Deny)
+            && $this->runs->refusedStopCount($run->origin()) <= self::SHORT_STOPS_LIMIT;
     }
 
     /**

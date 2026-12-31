@@ -8,6 +8,7 @@ use App\Engine\Attributes\RawData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
+use Domain\Artifacts\Dto\GivenUpVersions;
 use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Enums\ScreenFault;
@@ -177,17 +178,17 @@ final class ArtifactScreen extends RootModel
      * of those given up, apart for those never made before and those made before.
      *
      * @param  list<string>  $ids
-     * @return array{first: list<string>, again: list<string>}
+     * @return GivenUpVersions
      */
-    public static function giveBack(array $ids): array
+    public static function giveBack(array $ids): GivenUpVersions
     {
         $lost = self::query()->whereKey($ids)->where('state', ScreenState::Writing)
             ->where('times_given_back', '>=', self::TRY_LIMIT - 1);
 
-        $versions = [
-            'first' => (clone $lost)->whereNull('left_out')->pluck('version_id')->unique()->values()->all(),
-            'again' => (clone $lost)->whereNotNull('left_out')->pluck('version_id')->unique()->values()->all(),
-        ];
+        $versions = new GivenUpVersions(
+            (clone $lost)->whereNull('left_out')->pluck('version_id')->unique()->values()->all(),
+            (clone $lost)->whereNotNull('left_out')->pluck('version_id')->unique()->values()->all(),
+        );
 
         $lost->update([
             'state' => ScreenState::NotShown,
@@ -319,8 +320,10 @@ final class ArtifactScreen extends RootModel
 
     /**
      * The query of the address of its frame, which differs each time the screen is made anew.
+     *
+     * @return array<string, string>
      */
-    public function madeQuery(): string
+    public function madeParts(): array
     {
         $parts = [];
 
@@ -332,7 +335,7 @@ final class ArtifactScreen extends RootModel
             $parts['writer'] = substr($rules, 0, self::MADE_LENGTH);
         }
 
-        return $this->queryOf($parts);
+        return $parts;
     }
 
     /**
@@ -433,20 +436,5 @@ final class ArtifactScreen extends RootModel
     {
         $query->whereIn('source_digest', $sources)->where('rules', $rules)
             ->whereIn('state', [ScreenState::Shown, ScreenState::NotShown]);
-    }
-
-    /**
-     * The query part of the address.
-     *
-     * @param  array<string, mixed>  $parts
-     * @return string
-     */
-    private function queryOf(array $parts): string
-    {
-        if ($parts === []) {
-            return '';
-        }
-
-        return '?'.http_build_query($parts);
     }
 }

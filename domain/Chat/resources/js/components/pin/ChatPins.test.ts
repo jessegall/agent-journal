@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { nextTick } from "vue";
 import type { ChatPinData } from "@generated/types/chat";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 import { rememberAsked } from "@shared/askedActions";
 import type { PageActionData } from "@generated/types/core";
@@ -16,6 +17,9 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell } }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
 }));
+
+// The motion keeps a closed pin in the page for the moment it fades, which happy-dom cannot play.
+vi.mock("@formkit/auto-animate/vue", () => ({ vAutoAnimate: {} }));
 
 const { default: ChatPins } = await import("./ChatPins.vue");
 
@@ -30,23 +34,7 @@ function pin(key: string, given: Partial<ChatPinData> = {}): ChatPinData {
         href: `https://example.com/${key}`,
         authorName: "Juniper",
         pinnedAt: "2026-12-11T09:12:00Z",
-        close: {
-            label: "Close",
-            icon: null,
-            href: `/close/${key}`,
-            dialog: null,
-            options: [],
-            isDrafted: false,
-            optionsLabel: null,
-            only: [],
-            method: "post",
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: `close-${key}`,
-        },
+        close: pageAction({ label: "Close", href: `/close/${key}`, key: `close-${key}` }),
         open: null,
         ...given,
     };
@@ -188,6 +176,25 @@ describe("the pins at the top of a chat", () => {
         await vi.advanceTimersByTimeAsync(300);
 
         expect(view.get("[data-chat-pins]").classes()).not.toContain("pointer-events-none");
+    });
+
+    it("keeps a closed pin away when an older value of the pins arrives after the answer", async () => {
+        const closes = (key: string) => ({ ...(pin(key).close as PageActionData), removes: [`pin:${key}:1`] });
+        const first = pin("late", { close: closes("late") });
+        const second = pin("stays", { close: closes("stays") });
+        const view = await shownWith([first, second]);
+
+        await view.findAll("[data-pin-close]")[0].trigger("click");
+
+        const visited = visit.mock.calls.at(-1)?.[1] as { onSuccess: () => void; onFinish: (done: unknown) => void };
+
+        visited.onSuccess();
+        visited.onFinish({});
+        await view.setProps({ pins: [second] });
+        await view.setProps({ pins: [first, second] });
+        await nextTick();
+
+        expect(view.findAll("[data-pin]").map((shown) => shown.text())).toEqual([expect.stringContaining("Pin stays")]);
     });
 
     it("shows no cross to someone who reads along", async () => {

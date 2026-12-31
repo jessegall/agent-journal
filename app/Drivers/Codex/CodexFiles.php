@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Options\None;
@@ -90,6 +91,7 @@ final readonly class CodexFiles extends ProviderFiles
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the name the file has on the machine')]
     public function sharedTerminalFiles(): array
     {
         $folder = $this->resourceFolder();

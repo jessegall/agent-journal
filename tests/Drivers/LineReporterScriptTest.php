@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -51,6 +53,7 @@ final class LineReporterScriptTest extends EngineTestCase
         $this->assertSame(["hi\n", 3], [$result->output(), $result->exitCode()]);
         $this->assertEqualsCanonicalizing(['one', 'two', 'three'], array_column($runs, 'segment'));
         $this->assertSame([0, 0, 3], array_column($runs, 'exitCode'));
+
         $moments = [...array_column($runs, 'startedAt'), ...array_column($runs, 'stoppedAt')];
 
         $this->assertCount(6, array_unique($moments, SORT_NUMERIC));
@@ -106,6 +109,75 @@ final class LineReporterScriptTest extends EngineTestCase
         $this->assertSame([0, 0], array_column($this->nextReport(), 'exitCode'));
     }
 
+    /**
+     * The shells the reporter runs in: one without a time limit for a read, and one with it, as the sh of a Mac is.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function shells(): array
+    {
+        return [
+            'dash' => ['dash'],
+            'bash' => ['bash'],
+        ];
+    }
+
+    #[DataProvider('shells')]
+    public function test_a_line_that_runs_starts_no_program_while_nothing_changes_and_reports_its_end(string $shell): void
+    {
+        $this->useShell($shell);
+
+        $programs = ['cat', 'jq', 'mkfifo', 'sed', ...PHP_OS_FAMILY === 'Darwin' ? [] : ['tail']];
+
+        foreach ($programs as $program) {
+            $this->countCommand($program);
+        }
+
+        // A sleep that is over at once, so a reporter that looks by the clock would start one after another.
+        $this->putCommand('sleep', 'echo sleep >> "$TEST_FOLDER/started"');
+
+        $line = $this->startLine($this->segmentOf('one', 'cat "$TEST_FOLDER/hold"'));
+
+        $this->nextReport();
+
+        usleep(200_000);
+
+        File::put("{$this->folder}/started", '');
+
+        // The window in which a reporter that looks again and again would start its programs.
+        usleep(500_000);
+
+        $this->assertSame('', File::get("{$this->folder}/started"));
+
+        File::put("{$this->folder}/hold", 'go on');
+
+        $ended = $this->nextReport();
+
+        $this->assertSame('go on', $line->wait()->output());
+        $this->assertSame([0], array_column($ended, 'exitCode'));
+    }
+
+    #[DataProvider('shells')]
+    public function test_a_segment_in_the_background_that_is_killed_is_reported_as_stopped(string $shell): void
+    {
+        $this->useShell($shell);
+
+        $segment = $this->segmentOf('--detach one', 'sh -c \'echo "$PPID" > "$TEST_FOLDER/segment"; exec cat "$TEST_FOLDER/hold"\'');
+
+        $this->runLine("{$segment} > /dev/null & ".$this->segmentOf('two', 'true'));
+
+        $this->nextReport();
+
+        posix_kill((int) File::get("{$this->folder}/segment"), SIGKILL);
+
+        $stopped = $this->nextReport();
+
+        File::put("{$this->folder}/hold", '');
+
+        $this->assertSame(['two', 'one'], array_column($stopped, 'segment'));
+        $this->assertSame([0, 143], array_column($stopped, 'exitCode'));
+    }
+
     public function test_a_report_the_journal_did_not_take_is_sent_again(): void
     {
         $this->putCommand('curl', implode("\n", [
@@ -153,7 +225,36 @@ final class LineReporterScriptTest extends EngineTestCase
     private function putCommand(string $command, string $lines): void
     {
         File::put("{$this->folder}/bin/{$command}", "#!/bin/sh\n{$lines}\n");
+
         File::chmod("{$this->folder}/bin/{$command}", 0755);
+    }
+
+    /**
+     * Has the reporter and what it starts run in this shell, with a tail that waits for a process as the one of Linux does.
+     */
+    private function useShell(string $shell): void
+    {
+        $found = new ExecutableFinder()->find($shell);
+
+        if ($found === null) {
+            $this->markTestSkipped("This machine has no {$shell}.");
+        }
+
+        $this->putCommand('sh', "exec {$found} \"\$@\"");
+
+        if (PHP_OS_FAMILY === 'Darwin') {
+            $this->putCommand('tail', 'while kill -0 "${3#--pid=}" 2> /dev/null; do /bin/sleep 0.05; done');
+        }
+    }
+
+    /**
+     * Puts a command before the one of the machine that writes down its start, and runs it.
+     */
+    private function countCommand(string $command): void
+    {
+        $found = new ExecutableFinder()->find($command, null, ['/bin', '/usr/bin']);
+
+        $this->putCommand($command, "echo {$command} >> \"\$TEST_FOLDER/started\"\nexec {$found} \"\$@\"");
     }
 
     /**

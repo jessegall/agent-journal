@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Machines\Tests\Jobs;
 
 use App\Engine\Options\Some;
+use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
+use Domain\Machines\Data\MachineConnectionData;
 use Domain\Machines\Jobs\TellConnections;
 use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Tests\Concerns\ReachesConnectionService;
@@ -65,6 +67,38 @@ final class TellConnectionsTest extends EngineTestCase
             $this->toldState()['machines'],
         );
         $this->assertSame([], $this->toldState()['lines']);
+    }
+
+    public function test_the_yes_names_the_owner_only_for_a_machine_of_protocol_2(): void
+    {
+        $owner = $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+
+        $this->assertArrayNotHasKey('owner', $this->lastYes());
+
+        $data = MachineConnectionData::validateAndCreate([
+            'door' => 'front', 'caller' => 'unknown', 'version' => '1.1.0', 'protocol' => 2, 'system' => 'linux-arm',
+            'docker' => 'on', 'places' => 2, 'memoryBytes' => 1, 'diskBytes' => 1, 'hasYes' => false,
+        ]);
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $data));
+
+        $this->assertSame($owner->actorId(), $this->lastYes()['owner']);
+    }
+
+    /**
+     * The text of the last yes that was passed to the service.
+     *
+     * @return array<string, mixed>
+     */
+    private function lastYes(): array
+    {
+        $yes = Http::recorded(static fn (Request $request): bool => str_ends_with($request->url(), '/yes'))->last()[0];
+
+        return json_decode(explode("\n", $yes->body())[1], true);
     }
 
     public function test_a_removed_machine_and_its_open_line_are_gone_from_the_state(): void

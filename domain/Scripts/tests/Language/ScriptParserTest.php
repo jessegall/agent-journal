@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Attributes\Condition;
-use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Comparisons\InequalityComparison;
 use Domain\Scripts\Enums\ScriptType;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
@@ -76,6 +75,7 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertInstanceOf(AndNode::class, $condition->conditions[0]);
         $this->assertInstanceOf(NotNode::class, $condition->conditions[0]->conditions[0]);
         $this->assertInstanceOf(ComparisonNode::class, $condition->conditions[1]);
+
         $this->assertSame(
             Condition::of(InequalityComparison::class)->phrase,
             $condition->conditions[1]->comparisonWords,
@@ -200,9 +200,10 @@ final class ScriptParserTest extends EngineTestCase
 
         $this->assertSame([], ScriptValidator::problemsOf($short));
         $this->assertSame([], ScriptValidator::problemsOf($full));
+
         $this->assertSame(
             HookType::ToolRequested,
-            TriggeredBy::of($short->handlers[0]->trigger->get()->trigger)->source,
+            $short->handlers[0]->trigger->get()->source,
         );
     }
 
@@ -395,9 +396,7 @@ final class ScriptParserTest extends EngineTestCase
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $expected = __('scripts.language.names.unknown_scope', [
-            'name' => 'Journal.Actors.Scope.Nobody',
-        ]);
+        $expected = __('scripts.language.names.unknown_scope', ['name' => 'Journal.Actors.Scope.Nobody']);
 
         $this->assertSame([$expected], array_column($problems, 'reason'));
     }

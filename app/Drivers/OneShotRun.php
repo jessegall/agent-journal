@@ -13,6 +13,7 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Drivers\ProviderPatience;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Generator;
@@ -120,14 +121,22 @@ abstract class OneShotRun implements RunningDriver
     }
 
     /**
-     * Reads the lines the driver prints, one at a time, until none is left.
+     * How long the turn waits for the provider.
+     */
+    final protected function patience(): ProviderPatience
+    {
+        return $this->events->patience();
+    }
+
+    /**
+     * Reads the lines the driver prints, one at a time, until none is left or its provider keeps it waiting too long.
      *
      * @param  DriverConnection  $connection
      * @return Generator<mixed, string>
      */
-    final protected static function linesOf(DriverConnection $connection): Generator
+    final protected function linesOf(DriverConnection $connection): Generator
     {
-        while (($line = $connection->readLine())->isDefined()) {
+        while (($line = $this->patience()->nextLine($connection))->isDefined()) {
             yield $line->get();
         }
     }

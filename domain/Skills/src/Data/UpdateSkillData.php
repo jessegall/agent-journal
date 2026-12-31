@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Data;
 
+use Spatie\LaravelData\Attributes\Validation\Regex;
+use App\Engine\Texts\OneLine;
+use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -23,10 +27,12 @@ final class UpdateSkillData extends CommandData
      * @param  string|Optional  $body
      * @param  bool|Optional  $isRequired
      * @param  int|Optional  $textVersion  the version of the text the changes were written on; left out by who read none
+     * @param  list<array<string, mixed>>|Optional  $triggers  the whole new list of conditions
+     * @param  int|Optional  $triggerVersion  the version of the list the changes were made on
      */
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(120)]
+        #[Filled, Max(120), Regex(OneLine::PATTERN)]
         public readonly string|Optional $name = new Optional(),
         #[Present, Max(400)]
         public readonly string|Optional $description = new Optional(),
@@ -35,10 +41,34 @@ final class UpdateSkillData extends CommandData
         #[MapInputName('required')]
         public readonly bool|Optional $isRequired = new Optional(),
         public readonly int|Optional $textVersion = new Optional(),
+        #[ChildValue]
+        #[RawData('rows of conditions, checked by TriggerConditionFactory as they are saved')]
+        public readonly array|Optional $triggers = new Optional(),
+        #[ChildValue]
+        public readonly int|Optional $triggerVersion = new Optional(),
     ) {}
 
     /**
+     * {@inheritDoc}
+     *
+     * @return array<string, list<string>>
+     */
+    public static function rules(): array
+    {
+        return ['triggers.*' => ['array']];
+    }
+
+    /**
      * The values, checked by their rules.
+     *
+     * @param  string|Optional  $name
+     * @param  string|Optional  $description
+     * @param  string|Optional  $body
+     * @param  bool|Optional  $isRequired
+     * @param  int|Optional  $textVersion
+     * @param  list<array<string, mixed>>|Optional  $triggers
+     * @param  int|Optional  $triggerVersion
+     * @return static
      */
     public static function new(
         string|Optional $name = new Optional(),
@@ -46,6 +76,8 @@ final class UpdateSkillData extends CommandData
         string|Optional $body = new Optional(),
         bool|Optional $isRequired = new Optional(),
         int|Optional $textVersion = new Optional(),
+        array|Optional $triggers = new Optional(),
+        int|Optional $triggerVersion = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

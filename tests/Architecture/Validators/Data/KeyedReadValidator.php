@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Attributes\RawData;
 use Override;
 use PhpParser\Node;
@@ -16,8 +17,9 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Fields that belong together are a typed class, so no property of the project is read by a key written in the code. A
- * property marked #[RawData] is read by key in its own class alone.
+ * Fields that belong together are a typed class: no property of the project is read by a key written in the code, and no
+ * promoted property is a bag of values. A property marked #[RawData] is read by key in its own class alone, and one
+ * marked #[KeyedByName] is a map whose keys are names from the data.
  *
  * @phpstan-type Fact array{type: string, line: int, class: string, name: string, extends: list<string>, raw: bool}
  *
@@ -74,8 +76,14 @@ final readonly class KeyedReadValidator extends CodeValidator
 
         foreach ($facts as $path => $fileFacts) {
             foreach ($fileFacts as $fact) {
-                if ($fact['type'] === 'read' && self::isFaultyRead($fact, $properties, $parents)) {
-                    $findings[] = basename($path).":{$fact['line']} {$fact['name']}";
+                $isFault = match ($fact['type']) {
+                    'read' => self::isFaultyRead($fact, $properties, $parents),
+                    'bag' => true,
+                    default => false,
+                };
+
+                if ($isFault) {
+                    $findings[] = basename($path).":{$fact['line']} {$fact['type']} {$fact['name']}";
                 }
             }
         }
@@ -92,7 +100,7 @@ final readonly class KeyedReadValidator extends CodeValidator
     public function message(): string
     {
         return 'Fields that belong together are a typed class: give the object a property or a method for each, or '
-            .'mark data from outside #[RawData] and read it in that class alone.';
+            .'mark data from outside #[RawData], or a map keyed by names #[KeyedByName].';
     }
 
     // ----------[ Internals ]----------
@@ -217,9 +225,19 @@ final readonly class KeyedReadValidator extends CodeValidator
      */
     private static function isRaw(array $groups): bool
     {
+        return self::isMarked($groups, RawData::class);
+    }
+
+    /**
+     * @param  array<Node\AttributeGroup>  $groups
+     * @param  class-string  $mark
+     * @return bool
+     */
+    private static function isMarked(array $groups, string $mark): bool
+    {
         foreach ($groups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === RawData::class) {
+                if ($attribute->name->toString() === $mark) {
                     return true;
                 }
             }
@@ -274,6 +292,7 @@ final readonly class KeyedReadValidator extends CodeValidator
     private static function promotedFactsOf(Stmt\ClassMethod $method, string $class): array
     {
         $facts = [];
+        $comment = $method->getDocComment()?->getText() ?? '';
 
         foreach ($method->params as $parameter) {
             if ($parameter->flags === 0 || ! $parameter->var instanceof Expr\Variable) {
@@ -281,8 +300,16 @@ final readonly class KeyedReadValidator extends CodeValidator
             }
 
             $name = (string) $parameter->var->name;
+            $isRaw = self::isRaw($parameter->attrGroups);
 
-            $facts[] = self::fact('property', $parameter->getStartLine(), $class, $name, raw: self::isRaw($parameter->attrGroups));
+            $facts[] = self::fact('property', $parameter->getStartLine(), $class, $name, raw: $isRaw);
+
+            $documented = $comment.($parameter->getDocComment()?->getText() ?? '');
+            $bag = '/(@param|@var)\s+array<string,\s*(mixed|[^<>]+\|[^<>]+)>(\|\w+)?(\s+\$'.$name.'\b|\s*\*\/)/';
+
+            if (! $isRaw && ! self::isMarked($parameter->attrGroups, KeyedByName::class) && self::regexMatch($bag, $documented) === 1) {
+                $facts[] = self::fact('bag', $parameter->getStartLine(), $class, $name);
+            }
         }
 
         return $facts;
@@ -330,6 +357,7 @@ final readonly class KeyedReadValidator extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return Expr\PropertyFetch|Expr\NullsafePropertyFetch|null
      */
     private static function propertyIn(Expr $expression): Expr\PropertyFetch|Expr\NullsafePropertyFetch|null
@@ -338,9 +366,11 @@ final readonly class KeyedReadValidator extends CodeValidator
             return self::propertyIn($expression->left);
         }
 
-        return $expression instanceof Expr\PropertyFetch || $expression instanceof Expr\NullsafePropertyFetch
-            ? $expression
-            : null;
+        if ($expression instanceof Expr\PropertyFetch || $expression instanceof Expr\NullsafePropertyFetch) {
+            return $expression;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------
@@ -360,13 +390,15 @@ final readonly class KeyedReadValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'reads by a written key are found, and raw data in its own class is not',
+                        'reads by a written key and bags of values are found, and marked data is not',
                         ['tests/Fixtures/KeyedReads'],
                         [
-                            'Envelope.php:30 values',
-                            'Reader.php:11 values',
-                            'Reader.php:16 payload',
-                            'Reader.php:23 values',
+                            'Envelope.php:22 bag extra',
+                            'Envelope.php:34 read values',
+                            'Envelope.php:39 read headers',
+                            'Reader.php:11 read values',
+                            'Reader.php:16 read payload',
+                            'Reader.php:23 read values',
                         ],
                     ),
                 ];

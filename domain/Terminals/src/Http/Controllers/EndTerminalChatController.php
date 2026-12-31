@@ -27,11 +27,11 @@ final readonly class EndTerminalChatController
     public function __invoke(TerminalEndRequest $request): Response
     {
         $failure = $request->string('failure')->limit(self::FAILURE_LENGTH)->toString();
-        $token = (string) $request->bearerToken();
-        $isEnded = $this->runs->end($token, $failure, $request->stoppedProcessIds());
-
-        $request->restartFailure()->forAll(
-            $this->runs->recordFailedRestart($token, ?),
+        $isEnded = $this->runs->end(
+            (string) $request->bearerToken(),
+            $failure,
+            $request->stoppedProcessIds(),
+            $request->usageReport(),
         );
 
         return new Response(status: $isEnded ? Response::HTTP_NO_CONTENT : Response::HTTP_UNAUTHORIZED);

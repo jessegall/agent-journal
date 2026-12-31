@@ -6,6 +6,7 @@ namespace Tests\Engine\Extensions;
 
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionList;
+use App\Engine\Extensions\Fit\FitFile;
 use Closure;
 use Composer\Autoload\ClassLoader;
 use Domain\TestExtension\TestExtensionDomain;
@@ -126,7 +127,9 @@ final class ExtensionListTest extends EngineTestCase
 
         $files->method('exists')->willReturn(false);
 
-        $this->assertSame([], new ExtensionList($this->app, $files, new NullLogger(), '')->active());
+        $list = new ExtensionList($this->app, $files, new NullLogger(), new FitFile($files), '');
+
+        $this->assertSame([], $list->active());
     }
 
     public function test_a_warning_waits_until_the_app_has_booted(): void
@@ -139,7 +142,8 @@ final class ExtensionListTest extends EngineTestCase
             $waiting[] = $once;
         });
 
-        $list = new ExtensionList($app, $this->filesWith('not json'), new Logger('test', [$written]), '');
+        $files = $this->filesWith('not json');
+        $list = new ExtensionList($app, $files, new Logger('test', [$written]), new FitFile($files), '');
 
         $this->assertSame([], $list->active());
         $this->assertSame([], $written->getRecords());
@@ -245,7 +249,9 @@ final class ExtensionListTest extends EngineTestCase
      */
     private function listReading(string $contents, string $off = ''): ExtensionList
     {
-        return new ExtensionList($this->app, $this->filesWith($contents), new NullLogger(), $off);
+        $verdicts = new FitFile(new Filesystem());
+
+        return new ExtensionList($this->app, $this->filesWith($contents), new NullLogger(), $verdicts, $off);
     }
 
     /**

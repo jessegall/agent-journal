@@ -25,6 +25,7 @@ function message(id: string, name: string, more: Partial<TalkMessageData> = {}):
         attachments: [],
         changes: null,
         requestsAnswer: false,
+        isNarration: false,
         at: "2026-12-23T20:39:00Z",
         ...more,
     };

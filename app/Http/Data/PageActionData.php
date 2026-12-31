@@ -57,7 +57,8 @@ final class PageActionData extends JournalData
      * @param  string|Optional  $confirmLabel  the words of the button that confirms, when they differ from the action's
      * @param  PageActionMethod  $method
      * @param  Option<AddedItemData>  $adds  what the action adds to a list of the page, shown there while it is asked
-     * @param  string|Optional  $removes  the record the action deletes, which leaves the page while it is asked
+     * @param  list<string>|Optional  $removes  what the action takes off the page, at once and for good unless it fails
+     * @param  bool  $opensOwnPage  whether the address opens as a page of its own, also one that opens over a page
      */
     public function __construct(
         public readonly string $label,
@@ -77,7 +78,8 @@ final class PageActionData extends JournalData
         public readonly PageActionMethod $method = PageActionMethod::Get,
         public readonly Option $adds = new None(),
         public readonly string|Optional $confirmLabel = new Optional(),
-        public readonly string|Optional $removes = new Optional(),
+        public readonly array|Optional $removes = new Optional(),
+        public readonly bool $opensOwnPage = false,
     ) {}
 
     /**
@@ -116,6 +118,14 @@ final class PageActionData extends JournalData
             'label' => $label,
             'href' => $href,
         ]);
+    }
+
+    /**
+     * An action that opens the page of its own at an address whose pages otherwise open over the open one.
+     */
+    public static function ownPage(string $label, string $href): self
+    {
+        return clone (self::visit($label, $href), ['opensOwnPage' => true]);
     }
 
     /**
@@ -284,10 +294,10 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action, deleting the record, which leaves each list of the page while the action runs.
+     * The action, taking the things off the page, such as the record it deletes: each by a name no later thing gets.
      */
-    public function removing(string $recordId): self
+    public function removing(string ...$things): self
     {
-        return clone ($this, ['removes' => $recordId]);
+        return clone ($this, ['removes' => array_values($things)]);
     }
 }

@@ -66,6 +66,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         private InstallationId $installation,
         private ProviderImageDescriber $describer,
         private QueueingDispatcher $jobs,
+        private PreviousImageKeys $previous,
     ) {}
 
     /**
@@ -77,7 +78,8 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     }
 
     /**
-     * The provider's agent image, built once and then reused by its key.
+     * The provider's agent image, built once and then reused by its key; the image of the version before while that one
+     * is kept in its place.
      *
      * @param  AccountProvider  $provider
      * @param  Option<Closure(string...): void>  $receive
@@ -86,7 +88,49 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     #[Override]
     public function providerImage(AccountProvider $provider, Option $receive = new None()): SourceImage
     {
-        $definition = $this->describer->definition($provider);
+        return $this->obtainFor($provider, $this->definitionInUse($provider), $receive);
+    }
+
+    /**
+     * The provider's own agent image, built when it is missing, also while an earlier one stands in for it.
+     */
+    public function renewProviderImage(AccountProvider $provider): SourceImage
+    {
+        $image = $this->obtainFor($provider, $this->describer->definition($provider), new None());
+
+        $this->previous->forget($provider->key());
+
+        return $image;
+    }
+
+    /**
+     * The key of the provider's own agent image as it would be built now.
+     */
+    public function ownKeyOf(AccountProvider $provider): string
+    {
+        return $this->describer->definition($provider)->key;
+    }
+
+    /**
+     * Whether the provider's own agent image is built, not only one that stands in for it.
+     */
+    public function hasOwnImage(AccountProvider $provider): bool
+    {
+        $change = $this->wantedChangeOf($this->describer->definition($provider), $this->docker->imageMachine());
+
+        return $this->verifiedWinner($change)->isDefined();
+    }
+
+    /**
+     * The image of the definition of the provider, obtained within the time a build may take.
+     *
+     * @param  AccountProvider  $provider
+     * @param  ImageDefinition  $definition
+     * @param  Option<Closure(string...): void>  $receive
+     * @return SourceImage
+     */
+    private function obtainFor(AccountProvider $provider, ImageDefinition $definition, Option $receive): SourceImage
+    {
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
 
         return $this->obtain(
@@ -149,10 +193,30 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     #[Override]
     public function existingProviderImage(AccountProvider $provider): Option
     {
-        $definition = $this->describer->definition($provider);
+        $definition = $this->definitionInUse($provider);
         $winner = $this->verifiedWinner($this->wantedChangeOf($definition, $this->docker->imageMachine()));
 
         return $winner->map(self::sourceOf($definition, ?));
+    }
+
+    /**
+     * The definition of the image the provider starts on: its own, or that of the earlier image kept in its place,
+     * while Docker still holds it.
+     */
+    private function definitionInUse(AccountProvider $provider): ImageDefinition
+    {
+        $definition = $this->describer->definition($provider);
+
+        foreach ($this->previous->of($provider->key(), $definition->key) as $key) {
+            $earlier = ImageDefinition::of($key, $definition->name, '/', [], $definition->recipe);
+            $change = $this->wantedChangeOf($earlier, $this->docker->imageMachine());
+
+            if ($this->verifiedWinner($change)->isDefined()) {
+                return $earlier;
+            }
+        }
+
+        return $definition;
     }
 
     /**

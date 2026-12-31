@@ -1,6 +1,7 @@
 import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete";
-import { HighlightStyle, StreamLanguage, type StreamParser } from "@codemirror/language";
-import { tags } from "@lezer/highlight";
+import { StreamLanguage, syntaxHighlighting, type StreamParser } from "@codemirror/language";
+import type { Extension } from "@codemirror/state";
+import { tagHighlighter, tags } from "@lezer/highlight";
 import type { ScriptNameData, ScriptValueData, ScriptVocabularyData } from "@generated/types/scripts";
 
 /**
@@ -20,18 +21,8 @@ const ACTOR_NAME = "actor";
 
 const ACTOR_VALUES = ["id", "name", "type"];
 
-/**
- * The colours of a script: those of the chosen scheme, or else the theme's own tones.
- */
-export const scriptColors = HighlightStyle.define([
-    { tag: tags.keyword, color: "var(--script-keyword, var(--tone-work))" },
-    { tag: tags.string, color: "var(--script-string, var(--tone-good))" },
-    { tag: [tags.number, tags.atom], color: "var(--script-number, var(--tone-warn))" },
-    { tag: tags.propertyName, color: "var(--script-member, var(--tone-commit))" },
-    { tag: tags.operatorKeyword, color: "var(--script-condition, var(--tone-started-agent))" },
-    { tag: tags.operator, color: "var(--text-2)" },
-    { tag: tags.comment, color: "var(--script-comment, var(--text-4))", fontStyle: "italic" },
-]);
+/** The words of a condition, which stand apart from the keywords; all other words have the colours of all code. */
+export const conditionWords = tagHighlighter([{ tag: tags.operatorKeyword, class: "tok-condition" }]);
 
 function wordsOf(entries: { words: string }[]): Set<string> {
     return new Set(entries.flatMap((entry) => entry.words.split(" ")));
@@ -40,7 +31,7 @@ function wordsOf(entries: { words: string }[]): Set<string> {
 /**
  * Highlights the keywords and grammar words, the words of comparisons, values, strings and comments of a script.
  */
-export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage<unknown> {
+export function scriptHighlighting(vocabulary: ScriptVocabulary): Extension {
     const comparisonWords = wordsOf(vocabulary.comparisons);
     const languageWords = [...wordsOf(vocabulary.keywords), ...vocabulary.grammarWords];
     const keywords = new Set(languageWords.filter((word) => !comparisonWords.has(word)));
@@ -81,7 +72,7 @@ export function scriptHighlighting(vocabulary: ScriptVocabulary): StreamLanguage
         },
     };
 
-    return StreamLanguage.define(parser);
+    return [StreamLanguage.define(parser), syntaxHighlighting(conditionWords)];
 }
 
 function openingOf(source: string, vocabulary: ScriptVocabulary): Opening | undefined {

@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Domain\Artifacts\Dto\IndexRow;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Support\ArtifactLimits;
@@ -48,21 +49,21 @@ final class ArtifactIndexData extends JournalData
      * The rows of an index that was read before, each with its title, its note and the names of its screens.
      *
      * @param  string  $json
-     * @return list<array{title: Option<string>, note: Option<string>, screens: list<string>}>
+     * @return list<IndexRow>
      */
     public static function rowsOf(string $json): array
     {
         $index = json_decode($json, true);
         $rows = is_array($index) && is_array($index['rows'] ?? null) ? $index['rows'] : [];
 
-        return array_values(array_map(static function (mixed $row): array {
+        return array_values(array_map(static function (mixed $row): IndexRow {
             $screens = is_array($row['screens'] ?? null) ? $row['screens'] : [];
 
-            return [
-                'title' => Option::fromValue($row['title'] ?? null)->filter(is_string(...)),
-                'note' => Option::fromValue($row['note'] ?? null)->filter(is_string(...)),
-                'screens' => array_values(array_filter(array_column($screens, 'name'), is_string(...))),
-            ];
+            return new IndexRow(
+                array_values(array_filter(array_column($screens, 'name'), is_string(...))),
+                Option::fromValue($row['title'] ?? null)->filter(is_string(...)),
+                Option::fromValue($row['note'] ?? null)->filter(is_string(...)),
+            );
         }, $rows));
     }
 

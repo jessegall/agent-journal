@@ -8,7 +8,7 @@ return [
     'actions.delete_line' => '{1} :count record loses the tag. The record stays.|[0,*] :count records lose the tag. The records stay.',
     'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => '“:name” deleted',
-    'actions.join' => 'Merge with…',
+    'actions.join' => 'Merge',
     'actions.rename' => 'Rename',
 
     // ----------[ Domain ]----------
@@ -37,18 +37,18 @@ return [
     'frontend.join.next' => 'Next',
     'frontend.join.no_undo' => 'Cannot be undone',
     'frontend.join.none' => 'No other tags',
-    'frontend.join.records' => '{1} :count record|[0,*] :count records',
+    'frontend.join.records' => '{1} :count item|[0,*] :count items',
     'frontend.join.search' => 'Find a tag',
     'frontend.join.stays' => 'Kept',
     'frontend.line.add' => 'Tag',
     'frontend.line.add_label' => 'Add a tag',
-    'frontend.picker.close_to' => 'Close to “:words”',
+    'frontend.picker.close_to' => 'Similar to “:words”',
     'frontend.picker.create' => 'Create “:words”',
     'frontend.picker.none' => 'No tags yet',
     'frontend.picker.search' => 'Find or create a tag',
     'frontend.picker.title' => 'Tags',
-    'frontend.reader.nothing' => 'Nothing has this tag',
-    'frontend.rename.join' => 'Merge them…',
+    'frontend.reader.nothing' => 'No items with this tag',
+    'frontend.rename.join' => 'Merge',
     'frontend.rename.name' => 'Name',
     'frontend.rename.rename' => 'Rename',
     'frontend.rename.taken' => '“:name” is already a tag',
@@ -56,11 +56,11 @@ return [
     // ----------[ Join Dialog ]----------
 
     'join_dialog.joined' => '“:name” is now “:into”',
-    'join_dialog.title' => 'Merge “:name” with…',
+    'join_dialog.title' => 'Merge “:name” with',
 
     // ----------[ Landing ]----------
 
-    'landing.records' => '{1} :count record|[0,*] :count records',
+    'landing.records' => '{1} :count item|[0,*] :count items',
     'landing.tags' => '{1} :count tag|[0,*] :count tags',
     'landing.used_last' => 'Recently used',
 
@@ -102,8 +102,8 @@ return [
 
     'refused.close_to' => '{1} The tag “:name” exists, on :count record.|[0,*] The tag “:name” exists, on :count records.',
     'refused.full' => 'A record has at most :limit tags. Remove one first.',
-    'refused.gone' => 'This tag is gone.',
-    'refused.record_gone' => 'This record is gone.',
+    'refused.gone' => 'This tag was deleted.',
+    'refused.record_gone' => 'This item was deleted.',
     'refused.taken' => '“:name” is already a tag',
     'refused.takes_none' => 'You can\'t tag this. You can tag: :types.',
     'refused.unknown' => '“:name” is not a tag.',

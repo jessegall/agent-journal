@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\InstallationName;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
@@ -42,6 +43,7 @@ final readonly class StartMenuReader
         private InstallationName $journalName,
         private AccountsApi $accounts,
         private PresentProviders $present,
+        private Settings $settings,
     ) {}
 
     /**
@@ -52,14 +54,20 @@ final readonly class StartMenuReader
         $present = $this->present->forActor($project->actorId);
         $all = $this->providers->all();
         $usable = $present === [] ? $all : $present;
-        $installed = $selection->installedDrivers();
-        $providers = self::installedOf($usable, $installed) ?: self::installedOf($all, $installed) ?: $usable;
+        $providers = self::offeredOf($usable, $all, $selection->installedDrivers());
         $provider = $this->providerOf($providers, $selection->driver);
         $offered = $this->accounts->findMany(AccountFilters::offeredTo($provider, $project->actorId));
         $held = $offered->values()->all();
         $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $provider));
 
-        return new StartOptions($providers, $provider, $selection, $held, $local);
+        return new StartOptions(
+            $providers,
+            $provider,
+            $selection,
+            $held,
+            $this->settings,
+            $local,
+        );
     }
 
     /**
@@ -215,6 +223,27 @@ final readonly class StartMenuReader
                 MenuAction::postChoice($address, $screen, StartItem::Driver->value),
             ),
         ];
+    }
+
+    /**
+     * The usable providers whose program the machine has; without one any it has, and without those all that are usable.
+     *
+     * @param  list<AccountProvider>  $usable
+     * @param  list<AccountProvider>  $all
+     * @param  list<string>  $installed
+     * @return list<AccountProvider>
+     */
+    private static function offeredOf(array $usable, array $all, array $installed): array
+    {
+        foreach ([$usable, $all] as $providers) {
+            $present = self::installedOf($providers, $installed);
+
+            if ($present !== []) {
+                return $present;
+            }
+        }
+
+        return $usable;
     }
 
     /**

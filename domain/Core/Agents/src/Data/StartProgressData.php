@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\AgentWaitReason;
 use Domain\Core\Agents\Enums\StartStepStatus;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * One step of an agent's start: how far it is, and since when.
@@ -22,12 +26,15 @@ final class StartProgressData extends JournalData
      * @param  StartStepStatus  $status
      * @param  CarbonImmutable  $changedAt
      * @param  Option<string>  $holderName  who works in the folder the step waits for
+     * @param  Option<AgentWaitData>  $providerWait  why the provider does not answer; none for any other step
      */
     public function __construct(
         public readonly StartStep $step,
         public readonly StartStepStatus $status,
         public readonly CarbonImmutable $changedAt,
         public readonly Option $holderName = new None(),
+        #[WithCastAndTransformer(OptionCast::class, AgentWaitData::class)]
+        public readonly Option $providerWait = new None(),
     ) {}
 
     /**
@@ -59,6 +66,80 @@ final class StartProgressData extends JournalData
     public function heldBy(Option $holderName): self
     {
         return clone ($this, ['holderName' => $holderName]);
+    }
+
+    /**
+     * The step with why the provider keeps it waiting.
+     *
+     * @param  Option<AgentWaitData>  $wait
+     * @return self
+     */
+    public function keptBy(Option $wait): self
+    {
+        return clone ($this, ['providerWait' => $wait]);
+    }
+
+    /**
+     * What the agent waits for at this step; none for a step that works or does not run.
+     *
+     * @return Option<AgentWaitData>
+     */
+    public function wait(): Option
+    {
+        if ($this->status->isNot(StartStepStatus::Running)) {
+            return new None();
+        }
+
+        return match ($this->step) {
+            StartStep::WaitForPlace => new Some(AgentWaitData::for(AgentWaitReason::Place)),
+            StartStep::WaitForFolder => new Some($this->folderWait()),
+            StartStep::WaitForProvider => $this->providerWait->orElse(new Some(self::silentWait())),
+            StartStep::CopyProject,
+            StartStep::BuildImage,
+            StartStep::MakeContainer,
+            StartStep::StartDriver,
+            StartStep::ReadPrompt => new None(),
+        };
+    }
+
+    /**
+     * The wait for a provider that did not answer yet and is not known by name here.
+     */
+    private static function silentWait(): AgentWaitData
+    {
+        $provider = new Some(__('agents.waits.its_provider'));
+
+        return AgentWaitData::for(AgentWaitReason::ProviderSilent, $provider);
+    }
+
+    /**
+     * The wait for the folder, with who works there when that is known.
+     */
+    private function folderWait(): AgentWaitData
+    {
+        $name = $this->holderName->getOrCall(static fn (): string => __('agents.waits.the_folder'));
+
+        return AgentWaitData::for(AgentWaitReason::Folder, new Some($name));
+    }
+
+    /**
+     * What the agent waits for at the last of the steps that waits, or for its start when none of them began; none while
+     * the start goes on.
+     *
+     * @param  list<self>  $steps
+     * @return Option<AgentWaitData>
+     */
+    public static function waitAmong(array $steps): Option
+    {
+        $isToBegin = array_all($steps, static fn (self $step): bool => $step->status->is(StartStepStatus::Waiting));
+
+        if ($isToBegin && $steps !== []) {
+            return new Some(AgentWaitData::for(AgentWaitReason::ToBegin));
+        }
+
+        $waits = array_merge(...array_map(static fn (self $step): array => [...$step->wait()], $steps));
+
+        return Option::fromValue(array_last($waits));
     }
 
     /**
@@ -100,13 +181,9 @@ final class StartProgressData extends JournalData
             return __("agents.starts.failed.{$step->value}");
         }
 
-        foreach ($steps as $progress) {
-            foreach ($progress->holderName->filter(static fn (): bool => $progress->isRunningAt($step)) as $name) {
-                return __('agents.starts.doing.folder_held', ['name' => $name]);
-            }
-        }
-
-        return __("agents.starts.doing.{$step->value}");
+        return self::waitAmong($steps)
+            ->map(static fn (AgentWaitData $wait): string => $wait->line)
+            ->getOrCall(static fn (): string => __("agents.starts.doing.{$step->value}"));
     }
 
     /**

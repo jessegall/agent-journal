@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Charts\FrozenChartWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -33,6 +35,8 @@ final readonly class ExchangeWriter
         private InboxesApi $inboxes,
         private JournalName $name,
         private LocalMemberReader $members,
+        private FrozenChartWriter $charts,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -102,12 +106,14 @@ final readonly class ExchangeWriter
         $namedIds = $changes->pluck('message_id')->concat($repliedIds)->filter()->unique()->values()->all();
         $sharedIds = $link->sharedIdsOf($namedIds);
         $carried = $this->filesOf($link, $messages);
+        $reader = $this->actors->actorOf($link->actor_id);
+        $bodies = $messages->map(fn (MessageContract $message): string => $this->charts->textOf($message->body, $reader));
 
         return $changes
             ->map(static fn (LinkChange $change): ChangeData => match ($change->type) {
                 LinkChangeType::Ended => ChangeData::ended($change->number),
                 LinkChangeType::Written,
-                LinkChangeType::Deleted => self::wordsOf($change, $messages, $sharedIds, $carried),
+                LinkChangeType::Deleted => self::wordsOf($change, $messages, $bodies, $sharedIds, $carried),
                 default => ChangeData::ofMember($change, Option::fromArraysValue($sharedIds, $change->message_id)),
             })
             ->values()
@@ -119,6 +125,7 @@ final readonly class ExchangeWriter
      *
      * @param  LinkChange  $change
      * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  Collection<string, string>  $bodies
      * @param  array<string, string>  $sharedIds
      * @param  Option<array<string, list<array<string, mixed>>>>  $carried
      * @return ChangeData
@@ -126,11 +133,14 @@ final readonly class ExchangeWriter
     private static function wordsOf(
         LinkChange $change,
         Collection $messages,
+        Collection $bodies,
         array $sharedIds,
         Option $carried = new None(),
     ): ChangeData {
         if ($messages->has($change->message_id)) {
-            return self::written($change, $messages[$change->message_id], $sharedIds, $carried);
+            $message = $messages[$change->message_id];
+
+            return self::written($change, $message, $bodies[$change->message_id], $sharedIds, $carried);
         }
 
         return ChangeData::deleted($change->number, $change->message_id);
@@ -177,6 +187,7 @@ final readonly class ExchangeWriter
      *
      * @param  LinkChange  $change
      * @param  MessageContract  $message
+     * @param  string  $text  its words, with the numbers its charts read now
      * @param  array<string, string>  $sharedIds
      * @param  Option<array<string, list<array<string, mixed>>>>  $carried  the files that go along, by the message; none when none do
      * @return ChangeData
@@ -184,12 +195,13 @@ final readonly class ExchangeWriter
     private static function written(
         LinkChange $change,
         MessageContract $message,
+        string $text,
         array $sharedIds,
         Option $carried = new None(),
     ): ChangeData {
         $body = $carried
-            ->map(static fn (): string => OutgoingText::of($message))
-            ->getOrCall(static fn (): string => OutgoingText::withFileNames($message));
+            ->map(static fn (): string => OutgoingText::of($text))
+            ->getOrCall(static fn (): string => OutgoingText::withFileNames($message, $text));
 
         $files = $carried->flatMap(Option::fromArraysValue(?, $message->id));
         $repliesTo = $message->repliesToMessageId->flatMap(Option::fromArraysValue($sharedIds, ?));

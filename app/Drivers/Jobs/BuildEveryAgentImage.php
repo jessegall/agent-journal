@@ -51,13 +51,13 @@ final class BuildEveryAgentImage implements BusMessage, ShouldQueue
     }
 
     /**
-     * Builds the image of each provider that has none; one that is there is only looked at.
+     * Builds the own image of each provider that has none; one that is there is only looked at.
      */
     public function handle(AccountProviderRegistry $providers, DriverImageResolver $images): void
     {
         foreach ($providers->all() as $provider) {
-            if ($images->existingProviderImage($provider)->isEmpty()) {
-                $images->providerImage($provider);
+            if (! $images->hasOwnImage($provider)) {
+                $images->renewProviderImage($provider);
             }
         }
     }

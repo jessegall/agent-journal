@@ -6,6 +6,7 @@ namespace Domain\Questions\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -20,6 +21,7 @@ final class CreateQuestionData extends CommandData
      * @param  string  $context
      * @param  list<QuestionChoiceData>  $choices  the answers offered beside one in own words
      * @param  bool  $takesSeveral  whether more than one may be chosen
+     * @param  QuestionAnswerer  $answerer  who may answer it
      */
     public function __construct(
         #[Trimmed]
@@ -31,6 +33,7 @@ final class CreateQuestionData extends CommandData
         #[DataCollectionOf(QuestionChoiceData::class)]
         public readonly array $choices = [],
         public readonly bool $takesSeveral = false,
+        public readonly QuestionAnswerer $answerer = QuestionAnswerer::Anyone,
     ) {}
 
     /**
@@ -40,6 +43,7 @@ final class CreateQuestionData extends CommandData
      * @param  string  $context
      * @param  list<array{label: string, note?: string}>  $choices
      * @param  bool  $takesSeveral
+     * @param  QuestionAnswerer  $answerer
      * @return static
      */
     public static function new(
@@ -47,6 +51,7 @@ final class CreateQuestionData extends CommandData
         string $context,
         array $choices = [],
         bool $takesSeveral = false,
+        QuestionAnswerer $answerer = QuestionAnswerer::Anyone,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

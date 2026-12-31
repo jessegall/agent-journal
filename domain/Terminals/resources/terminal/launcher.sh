@@ -17,14 +17,15 @@ set -u
 . "$JOURNAL_BUNDLE/lib/agent-guides.sh"
 . "$JOURNAL_BUNDLE/lib/copies-folder.sh"
 . "$JOURNAL_BUNDLE/lib/clean-copy.sh"
+. "$JOURNAL_BUNDLE/lib/busy-provider.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
+. "$JOURNAL_BUNDLE/lib/machine-mark.sh"
 . "$JOURNAL_BUNDLE/lib/link-files.sh"
 . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
 . "$JOURNAL_BUNDLE/lib/live-screen.sh"
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"
 . "$JOURNAL_BUNDLE/lib/driver-flags.sh"
-. "$JOURNAL_BUNDLE/lib/start-again.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 . "$JOURNAL_BUNDLE/lib/machine-drivers.sh"
 . "$JOURNAL_BUNDLE/lib/installed-programs.sh"
@@ -106,7 +107,6 @@ start_chat() {
     key=$2
     shift 2
     print_old_link_notice
-    [ -z "${JOURNAL_RESTART_CODE:-}" ] || go_on_after_restart "$origin" "$key" "$@"
     wait_for_journal "$origin"
     renew_client "$origin" "$key" "$@"
     if [ "${1:-}" = chat ]; then
@@ -121,7 +121,10 @@ start_chat() {
     if is_continuation "$@"; then
         continue_latest_chat "$origin" "$key" "$driver" "$@"
     fi
-    installed=$(offer_installed_programs "$driver") || exit $?
+    installed=$(offer_installed_programs "$driver") || {
+        report_missing_programs "$origin" "$key"
+        exit 2
+    }
     given_model=$(read_argument --model "$@")
     given_effort=$(read_argument --effort "$@")
     address=$(start_address "$driver" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)" "$installed")
@@ -194,6 +197,11 @@ open_project_files() {
     rm -rf -- "$folder"
 }
 
+# Notifies the journal that this machine has no program for the chat, so its page shows how to get one.
+report_missing_programs() {
+    send_signed "$2" --fail --max-time 10 --request POST --output /dev/null "$1/terminal/programs-missing" || :
+}
+
 make_secret() {
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
 }
@@ -204,7 +212,11 @@ register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
     digest=$(printf '%s' "$token" | sha256_of)
     terminal="tty-$(printf '%s' "$start" | cut -c1-8)"
-    reply=$({ printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"; machine_request_header "$origin"; } |
+    reply=$({
+        printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
+        machine_request_header "$origin"
+        print_machine_mark_line "$origin"
+    } |
         send_signed_lines "$key" --fail --write-out '\n%{http_code}' --max-time 20 --data-urlencode "terminal=$terminal" \
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \

@@ -12,6 +12,8 @@ use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Skills\Marks\LoadedSkillMark;
+use Domain\Skills\Models\Skill;
+use Domain\Skills\Support\ReadReasonReader;
 
 /**
  * Shows in the chat which skill an agent's driver loaded by itself, such as Claude Code with a tool of its own.
@@ -20,7 +22,7 @@ use Domain\Skills\Marks\LoadedSkillMark;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MarkLoadedSkill
 {
-    public function __construct(private ChatApi $chat) {}
+    public function __construct(private ChatApi $chat, private ReadReasonReader $reasons) {}
 
     /**
      * Writes the line of the skill the call loads; nothing for any other call or one the journal refused.
@@ -36,8 +38,22 @@ final readonly class MarkLoadedSkill
                 LoadedSkillMark::KEY,
                 $call->hookId,
                 LoadedSkillMark::KEY,
-                $name,
+                $this->shownName($call->actorId, $name),
             );
         }
+    }
+
+    /**
+     * The name of the loaded skill, with why the agent was asked for it.
+     */
+    private function shownName(string $actorId, string $folder): string
+    {
+        foreach (Skill::offeredQuery()->inFolders([$folder])->pluck('id') as $skillId) {
+            foreach ($this->reasons->reasonOf($actorId, $skillId) as $reason) {
+                return "{$folder} · {$reason}";
+            }
+        }
+
+        return $folder;
     }
 }

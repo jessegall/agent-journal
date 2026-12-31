@@ -10,6 +10,7 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageLinkData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\PageRequest;
@@ -70,12 +71,18 @@ final class MachinePage extends SettingsPageLayout
     public LiveProp|MachineAllowedData $allowed;
 
     /**
-     * The title and the line of the section.
+     * The section without a title, as the machine shows its own, with the way back to the list.
      */
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        return MachinesPage::sectionWith([]);
+        return SettingGroupData::from([
+            'key' => 'machines',
+            'title' => __('machines.title'),
+            'settings' => [],
+            'back' => PageLinkData::of(__('machines.title'), $this->openHref(), false),
+            'isHeadless' => true,
+        ]);
     }
 
     /**

@@ -16,6 +16,6 @@ final readonly class StopDriverRunHandler extends CommandHandler
      */
     public function handle(StopDriverRunCommand $command, DriverRun $run): void
     {
-        $run->requestStop($command->turnId);
+        $run->requestStop($command->work, $command->turnId);
     }
 }

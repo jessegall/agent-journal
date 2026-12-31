@@ -12,7 +12,7 @@ export function useSettingSwitch(setting: () => ReaderSettingData) {
     function turn(): void {
         const next = setting().choices[isOn.value ? 1 : 0];
 
-        if (next !== undefined) choose(next.action);
+        if (next !== undefined) choose(next.action, undefined, setting().title);
     }
 
     return { isOn, turn };

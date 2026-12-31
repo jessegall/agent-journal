@@ -11,9 +11,11 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
+use Domain\Projects\Commands\MoveProjectBranch\MoveProjectBranchCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -22,6 +24,7 @@ use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\MoveProjectBranchData;
 use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -72,6 +75,26 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = UpdateProjectData::new(remote: $remote);
 
         $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteMissingPrograms(string $projectId): void
+    {
+        $this->commands->dispatch(new NoteMissingProgramsCommand($projectId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function moveBranch(string $projectId, string $branch, string $fromCommit, string $toCommit): string
+    {
+        $data = MoveProjectBranchData::new($branch, $fromCommit, $toCommit);
+
+        return $this->commands->dispatch(new MoveProjectBranchCommand($projectId, $data));
     }
 
     /**

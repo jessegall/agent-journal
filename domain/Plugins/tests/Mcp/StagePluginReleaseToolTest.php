@@ -86,20 +86,25 @@ final class StagePluginReleaseToolTest extends EngineTestCase
             'location' => $entry['repository'],
             'revision' => $entry['revision'],
             'commit' => $entry['commit'],
-        ])->assertHasNoErrors()->assertSee('skills/code-commandments.md');
+        ])->assertHasNoErrors()->assertSee('skills/line-counter.md');
 
-        $release = Plugin::query()->where('key', 'code-commandments')->firstOrFail()->releases()->firstOrFail();
+        $release = Plugin::query()->where('key', 'line-counter')->firstOrFail()->releases()->firstOrFail();
 
         $this->assertNull($release->approved_at);
 
-        JournalServer::tool(ReadPluginReleaseTool::class, ['plugin' => $release->plugin_id, 'release' => $release->id])
+        JournalServer::tool(ReadPluginReleaseTool::class, [
+            'plugin' => $release->plugin_id,
+            'release' => $release->id,
+        ])
             ->assertHasNoErrors()
             ->assertSee($release->digest);
+
         JournalServer::tool(ApprovePluginReleaseTool::class, [
             'plugin' => $release->plugin_id,
             'release' => $release->id,
             'reviewedDigest' => 'sha256:another',
         ])->assertHasErrors();
+
         JournalServer::tool(ApprovePluginReleaseTool::class, [
             'plugin' => $release->plugin_id,
             'release' => $release->id,
@@ -123,9 +128,9 @@ final class StagePluginReleaseToolTest extends EngineTestCase
     private function entry(): array
     {
         return [
-            'key' => 'code-commandments',
+            'key' => 'line-counter',
             'version' => '1.0.0',
-            'repository' => 'https://git.example/plugins/code-commandments.git',
+            'repository' => 'https://git.example/plugins/line-counter.git',
             'revision' => 'v1.0.0',
             'commit' => self::COMMIT,
         ];
@@ -138,7 +143,10 @@ final class StagePluginReleaseToolTest extends EngineTestCase
      */
     private function listHolds(array $entries): void
     {
-        Http::fake([self::LIST => Http::response(['format' => 1, 'plugins' => $entries])]);
+        Http::fake([self::LIST => Http::response([
+            'format' => 1,
+            'plugins' => $entries,
+        ])]);
     }
 
     /**
@@ -146,10 +154,12 @@ final class StagePluginReleaseToolTest extends EngineTestCase
      */
     private function containerPrintsShippedPackage(): void
     {
-        $printed = $this->printedShippedPackage();
+        $printed = $this->printedLineCounter();
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+
         $containers->method('run')->willReturn(new ContainerResult(new Some(0), "{$printed}result\tstaged\n"));
+
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 }

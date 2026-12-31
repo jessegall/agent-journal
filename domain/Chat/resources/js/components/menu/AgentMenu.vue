@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import ComposerButton from "@components/button/ComposerButton.vue";
 import EffortTrack from "@components/form/EffortTrack.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuPanel from "@components/menu/MenuPanel.vue";
-import MenuSearch from "@components/menu/MenuSearch.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
@@ -49,12 +48,11 @@ const emit = defineEmits<{
     addAccount: [];
 }>();
 
-const WIDTH = 280;
+const WIDTH = 336;
 
 // ----------[ State ]----------
 
 const isOpen = ref(false);
-const words = ref("");
 
 // ----------[ Computed ]----------
 
@@ -91,11 +89,6 @@ const buttonLabel = computed(() => {
 });
 
 const offered = computed(() => props.choices.filter((choice) => choice.options.length > 0));
-const isSearching = computed(() => words.value.trim() !== "");
-
-// ----------[ Watchers ]----------
-
-watch(isOpen, () => (words.value = ""));
 
 // ----------[ Methods ]----------
 
@@ -133,15 +126,13 @@ function addAccount(): void {
                 <MenuItem @click="addAccount">{{ translate("chat.frontend.agent_menu.add_account") }}</MenuItem>
             </template>
             <template v-else>
-                <MenuSearch v-model="words" :label="translate('chat.frontend.agent_menu.find')" />
                 <AgentAccountItems
                     :accounts="accounts"
                     :chosen="chosen"
                     :model-label="modelLabel"
-                    :words="words"
                     @choose="(chosenAccount, model) => emit('chooseModel', chosenAccount, model)"
                 />
-                <template v-if="offered.length > 0 && !isSearching">
+                <template v-if="offered.length > 0">
                     <MenuSeparator />
                     <template v-for="choice in offered" :key="choice.key">
                         <AgentChoiceItems

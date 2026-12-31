@@ -95,6 +95,7 @@ is_journal_reachable() {
 sleep() { command sleep 0.1; }
 . "$root/resources/terminal/lib/copies-folder.sh"
 . "$root/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+. "$root/domain/Terminals/resources/terminal/lib/busy-provider.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 . "$root/resources/terminal-drivers/codex/lib/drivers/codex.sh"
 

@@ -13,6 +13,7 @@ use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -61,25 +62,49 @@ final class StartWithNoticeTest extends EngineTestCase
             DriverRunType::Terminal,
         ));
 
-        $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldNotReceive('stepsOf');
+        $asked = 0;
+        $launcher = $this->createStub(DriverLauncher::class);
+
+        $launcher->method('stepsOf')->willReturnCallback(static function () use (&$asked): array {
+            $asked++;
+
+            return [];
+        });
+
+        $this->app->instance(DriverLauncher::class, $launcher);
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->app->call([$this->jobFor($agent, $inboxId), 'handle']);
 
+        $this->assertSame(0, $asked);
         $this->assertCount(0, $this->messagesIn($inboxId));
+    }
+
+    public function test_an_agent_stopped_while_its_work_goes_on_is_started_for_it(): void
+    {
+        $this->replayNewsTurn();
+
+        [$agent, $inboxId] = $this->agentInChat();
+
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            $inboxId,
+            DriverRun::hashOf('token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+        ));
+
+        $this->dispatch(new StopDriverRunCommand($run->id, StoppedWork::Paused));
+
+        $this->app->call([$this->jobFor($agent, $inboxId), 'handle']);
+
+        $this->assertCount(1, $this->messagesIn($inboxId));
     }
 
     public function test_an_idle_agent_starts_a_turn_for_the_work_held_for_it(): void
     {
-        $recording = File::get(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
-        $path = storage_path('framework/testing/start-with-notice.jsonl');
-
-        File::ensureDirectoryExists(dirname($path));
-
-        File::put($path, str_replace(self::RECORDED_PROMPT, __('agents.prompts.news_waiting'), $recording));
-
-        $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($path));
+        $this->replayNewsTurn();
 
         [$agent, $inboxId] = $this->agentInChat();
 
@@ -131,6 +156,21 @@ final class StartWithNoticeTest extends EngineTestCase
 
         $this->assertContains($agent->actorId(), $this->app->make(KnownFrameReader::class)
             ->allHoldersOf(HeldNoticesState::class));
+    }
+
+    /**
+     * Has the driver replay a recorded turn that answers the news.
+     */
+    private function replayNewsTurn(): void
+    {
+        $recording = File::get(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $path = storage_path('framework/testing/start-with-notice.jsonl');
+
+        File::ensureDirectoryExists(dirname($path));
+
+        File::put($path, str_replace(self::RECORDED_PROMPT, __('agents.prompts.news_waiting'), $recording));
+
+        $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($path));
     }
 
     /**

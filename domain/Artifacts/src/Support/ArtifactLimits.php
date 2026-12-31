@@ -19,9 +19,9 @@ final readonly class ArtifactLimits
     public const int SYSTEM_SCREEN_LIMIT = 600;
 
     /**
-     * The most screens a card previews side by side.
+     * The most screens a card previews in its strip.
      */
-    public const int PREVIEW_LIMIT = 3;
+    public const int PREVIEW_LIMIT = self::SCREEN_LIMIT;
 
     /**
      * The most previews one read of a tab answers.

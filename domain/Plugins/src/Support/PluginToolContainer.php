@@ -28,6 +28,13 @@ use Illuminate\Support\Arr;
  */
 final readonly class PluginToolContainer
 {
+    /**
+     * The image a tool runs in when its plugin brings none.
+     */
+    public const string IMAGE = 'journal-plugin-tool';
+
+    private const string DOCKERFILE = 'domain/Plugins/resources/tool/Dockerfile';
+
     private const string TOOLS_FOLDER = 'tools/';
 
     /**
@@ -89,6 +96,7 @@ final readonly class PluginToolContainer
         private ShortLivedContainerRunner $containers,
         private PluginReleaseDisk $disk,
         private DockerService $docker,
+        private PluginContainerPreparer $preparer,
     ) {}
 
     /**
@@ -137,6 +145,8 @@ final readonly class PluginToolContainer
             ])
             ->getOrElse([]);
 
+        $writtenVolumes = [];
+
         foreach ($caller as $calling) {
             $environment = $environment->with('JOURNAL_AGENT', $calling->actorId)
                 ->with('JOURNAL_PROJECT', $calling->projectId)
@@ -146,16 +156,20 @@ final readonly class PluginToolContainer
 
             foreach ($calling->data as $data) {
                 $mounts[] = $data->mountAt(self::DATA_FOLDER, false);
+
+                $writtenVolumes[] = $data;
             }
 
             foreach ($calling->memory as $memory) {
                 $mounts[] = $memory->mountAt(self::MEMORY_FOLDER, false);
 
+                $writtenVolumes[] = $memory;
+
                 $environment = $environment->with('XDG_CACHE_HOME', self::MEMORY_FOLDER);
             }
         }
 
-        $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts);
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts);
 
         foreach ($image as $own) {
             $this->docker->fetchImage($own->image, self::FETCH_SECONDS_LIMIT);
@@ -167,10 +181,11 @@ final readonly class PluginToolContainer
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
             ->withLogOf(self::LOG_MEGABYTES);
 
-        $container = new ShortLivedContainer($limited, self::SECONDS_LIMIT);
+        $prepared = $this->preparer->prepared($limited, ...$writtenVolumes);
+        $container = new ShortLivedContainer($prepared, self::SECONDS_LIMIT);
 
         if ($image->isEmpty()) {
-            $container = $container->builtFrom(CodeCommandmentsChecker::DOCKERFILE);
+            $container = $container->builtFrom(self::DOCKERFILE);
         }
 
         return $this->containers->run($container);
@@ -185,7 +200,7 @@ final readonly class PluginToolContainer
      * @param  Option<PluginToolCaller>  $caller
      * @return non-empty-list<string>
      */
-    private static function wordsOf(array $command, array $input, Option $caller): array
+    private static function wordsOf(array $command, array $input, Option $caller = new None()): array
     {
         $places = [
             PluginToolDescription::INPUT => self::INPUT_FILE,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationFieldData;
 
@@ -25,6 +26,7 @@ interface ConfiguresAction extends Action
      *
      * @return array<string, bool>
      */
+    #[KeyedByName('the name of each input')]
     public function inputFields(): array;
 
     /**

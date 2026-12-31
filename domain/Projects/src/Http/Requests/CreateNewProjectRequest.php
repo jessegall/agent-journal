@@ -35,6 +35,14 @@ final class CreateNewProjectRequest extends ProjectRequest
     }
 
     /**
+     * Whether the answer leads to a new chat about the project in place of the next step.
+     */
+    public function opensChat(): bool
+    {
+        return $this->boolean('opensChat');
+    }
+
+    /**
      * The project to create: the name given, no folder, and its own Git repository, a clone of the remote on the branch
      * when one is given.
      */

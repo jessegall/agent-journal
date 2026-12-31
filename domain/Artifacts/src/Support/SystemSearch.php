@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use Domain\Artifacts\Data\SystemPartData;
+use Domain\Artifacts\Data\SystemRuleData;
 use Illuminate\Support\Str;
 
 /**
  * Ranks what a design system holds against the words an agent looks for, in any language.
- *
- * @phpstan-import-type SystemPart from SystemPartIndex
- * @phpstan-import-type SystemEntries from SystemPartIndex
  */
 final readonly class SystemSearch
 {
@@ -45,19 +44,19 @@ final readonly class SystemSearch
     /**
      * The components that hold any of the words, the best first.
      *
-     * @param  list<SystemPart>  $parts
+     * @param  list<SystemPartData>  $parts
      * @param  string  $words
-     * @return list<SystemPart>
+     * @return list<SystemPartData>
      */
     public function parts(array $parts, string $words): array
     {
         $sought = $this->wordsOf($words);
         $fields = array_map($this->fieldsOf(...), $parts);
         $scores = $this->scores($fields, $sought);
-        $whole = implode('', $sought);
+        $whole = implode($sought);
 
         foreach ($parts as $at => $part) {
-            if (isset($scores[$at]) && mb_strtolower($part['name']) === $whole) {
+            if (isset($scores[$at]) && mb_strtolower($part->name) === $whole) {
                 $scores[$at] += self::WHOLE_NAME;
             }
         }
@@ -68,7 +67,7 @@ final readonly class SystemSearch
     /**
      * The rules that hold any of the words, the best first, each with its heading before it.
      *
-     * @param  list<array{under: string, text: string}>  $rules
+     * @param  list<SystemRuleData>  $rules
      * @param  string  $words
      * @return list<string>
      */
@@ -97,11 +96,11 @@ final readonly class SystemSearch
                 $entries[] = ["{$group}.{$name}", $value];
 
                 // Both spellings, as the file format says color.
-                $alias = $group === 'color' ? ' colour' : '';
+                $spellings = $group === 'color' ? [$group, 'colour'] : [$group];
 
                 $fields[] = [
                     [self::NAME_WEIGHT, $this->wordsOf("{$name}")],
-                    [self::CLASS_WEIGHT, $this->wordsOf($group.$alias)],
+                    [self::CLASS_WEIGHT, $this->wordsOf(implode(' ', $spellings))],
                 ];
             }
         }
@@ -112,29 +111,27 @@ final readonly class SystemSearch
     /**
      * The rule with its heading before it.
      *
-     * @param  array{under: string, text: string}  $rule
+     * @param  SystemRuleData  $rule
      * @return string
      */
-    private function lineOf(array $rule): string
+    private function lineOf(SystemRuleData $rule): string
     {
-        if ($rule['under'] === '') {
-            return $rule['text'];
-        }
-
-        return "{$rule['under']}: {$rule['text']}";
+        return $rule->under
+            ->map(static fn (string $heading): string => "{$heading}: {$rule->text}")
+            ->getOrElse($rule->text);
     }
 
     /**
-     * @param  SystemPart  $part
+     * @param  SystemPartData  $part
      * @return list<array{int, list<string>}>
      */
-    private function fieldsOf(array $part): array
+    private function fieldsOf(SystemPartData $part): array
     {
         return [
-            [self::NAME_WEIGHT, [...$this->wordsOf($part['name']), mb_strtolower($part['name'])]],
-            [self::CLASS_WEIGHT, $this->wordsOf(implode(' ', $part['allClasses']))],
-            [self::SUMMARY_WEIGHT, $this->wordsOf($part['summary'])],
-            [self::LEAD_WEIGHT, $this->wordsOf($part['lead'])],
+            [self::NAME_WEIGHT, [...$this->wordsOf($part->name), mb_strtolower($part->name)]],
+            [self::CLASS_WEIGHT, $this->wordsOf(implode(' ', $part->allClasses))],
+            [self::SUMMARY_WEIGHT, $part->summary->map($this->wordsOf(...))->getOrElse([])],
+            [self::LEAD_WEIGHT, $this->wordsOf($part->lead)],
         ];
     }
 

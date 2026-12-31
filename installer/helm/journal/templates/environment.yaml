@@ -28,10 +28,13 @@ data:
   OCTANE_SERVER: frankenphp
   LOG_CHANNEL: stderr
   JOURNAL_ON_SERVER: "yes"
+  JOURNAL_DOMAIN: {{ .Values.ingress.host | quote }}
+  JOURNAL_PLAY_DOMAIN: {{ .Values.ingress.playHost | quote }}
   JOURNAL_SYSTEM_BRIDGE: "off"
   JOURNAL_PROJECTS_FOLDER: /srv/journal/projects
   JOURNAL_DOCKER_SOCKET: /run/agent-docker/docker.sock
   JOURNAL_DOCKER_JOURNAL_ORIGIN: http://journal:54700
+  JOURNAL_GUARDED_RUNS: {{ .Values.guardedRuns | quote }}
   JOURNAL_HOST_UPDATER: {{ ternary "yes" "no" .Values.hostUpdater | quote }}
   JOURNAL_HOST_FOLDERS: "no"
   JOURNAL_REPOSITORY: {{ .Values.repository | quote }}

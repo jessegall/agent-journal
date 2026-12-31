@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Pages;
 
+use Domain\Plugins\Tests\Support\ListsIncludedPlugins;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
-use Domain\Plugins\Support\ShippedPackages;
-use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 
 #[TestSubject(PluginsIndexPage::class)]
 final class PluginsIndexPageTest extends PluginPageTestCase
 {
-    public function test_a_journal_without_plugins_offers_what_it_ships(): void
+    use ListsIncludedPlugins;
+    public function test_a_journal_without_plugins_offers_what_is_included(): void
     {
-        $shipped = new ShippedPackages(new Filesystem())->all()[0]->manifest->name;
+        $this->includes();
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/Index')
             ->where('isOwner', true)
             ->where('results.items', [])
             ->where('results.isBlank', true)
-            ->where('included.0.name', $shipped)
+            ->where('included.0.name', 'line-counter')
             ->where('included.0.isInstalled', false)
             ->etc());
     }

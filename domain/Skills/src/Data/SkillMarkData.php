@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Skills\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Support\SafeMarkdown;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,13 +16,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillMarkData extends JournalData
 {
-    public function __construct(public readonly string $html) {}
+    /**
+     * @param  string  $html
+     * @param  Option<string>  $reason  why the skill was read; none for one the agent opened by itself
+     */
+    public function __construct(public readonly string $html, public readonly Option $reason = new None()) {}
 
     /**
-     * The body that was read, as safe HTML.
+     * The body that was read, as safe HTML, with why.
+     *
+     * @param  string  $body
+     * @param  Option<string>  $reason
+     * @return self
      */
-    public static function ofBody(string $body): self
+    public static function ofBody(string $body, Option $reason = new None()): self
     {
-        return new self(SafeMarkdown::htmlOf($body));
+        return new self(SafeMarkdown::htmlOf($body), $reason);
     }
 }

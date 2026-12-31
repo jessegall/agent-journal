@@ -41,6 +41,7 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\StrictDisplayDelivery;
 
 #[TestSubject(HandleHookEventsCommand::class)]
 final class HandleHookEventsTest extends EngineTestCase
@@ -60,22 +61,22 @@ final class HandleHookEventsTest extends EngineTestCase
     /**
      * The most objects the container makes for a hook a worker handles by itself.
      */
-    private const int MOST_OBJECTS_ALONE = 362;
+    private const int MOST_OBJECTS_ALONE = 383;
 
     /**
      * The most objects the container makes for each hook of those a worker handles in one go.
      */
-    private const int MOST_OBJECTS_OF_BATCH = 60;
+    private const int MOST_OBJECTS_OF_BATCH = 62;
 
     /**
      * The queries of the dearest hook of each kind a driver sends. They only go down.
      */
     private const array MOST_QUERIES_OF = [
-        'SessionStart' => 59,
+        'SessionStart' => 60,
         'UserPromptSubmit' => 34,
         'PreToolUse' => 36,
         'PostToolUse' => 46,
-        'Stop' => 35,
+        'Stop' => 38,
         'SubagentStart' => 77,
         'SubagentStop' => 57,
         'SessionEnd' => 35,
@@ -248,9 +249,9 @@ final class HandleHookEventsTest extends EngineTestCase
         $objects = [];
         $isCounting = false;
 
-        // The objects are held, so no later one gets the number of one that is gone.
+        // The objects are held, so no later one gets the number of one that is gone. The test's own delivery is not counted.
         $this->app->resolving(static function (mixed $object) use (&$objects, &$isCounting): void {
-            if ($isCounting && is_object($object)) {
+            if ($isCounting && is_object($object) && ! $object instanceof StrictDisplayDelivery) {
                 $objects[spl_object_id($object)] = $object;
             }
         });

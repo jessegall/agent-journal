@@ -16,6 +16,7 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\WaitingStartFailer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -38,12 +39,16 @@ final class FailEachLostStart implements BusMessage, ShouldQueue
         TurnLock $lock,
         TurnQueue $turns,
         CommandBus $commands,
+        AgentRunnerResolver $runners,
     ): void {
         $isLineBusy = $turns->isLineBusy();
         $failure = StartFailureData::from(['reason' => __('agents.starts.failure.not_taken')]);
 
         foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById() as $start) {
-            if (! self::standsStill($start) || $lock->isTaken($start->actor_id)) {
+            // No worker takes the start of an agent that runs in a place of its own: its own time to begin ends it.
+            $isWorkers = self::standsStill($start) && $runners->claimingRunnerOf($start->actor_id)->isEmpty();
+
+            if (! $isWorkers || $lock->isTaken($start->actor_id)) {
                 continue;
             }
 

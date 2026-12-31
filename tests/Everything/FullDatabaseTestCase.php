@@ -25,7 +25,7 @@ use Tests\Everything\Calls\Caller;
 use Tests\Everything\Database\FullDatabase;
 use Tests\Everything\Database\MakesWholeJournal;
 use Tests\PageSwitches\PageTestCase;
-use Tests\Support\Extensions\ExtensionJobs;
+use Tests\Extension\ExtensionJobs;
 use Tests\Support\FakeSecretStorage;
 use Tests\Support\NamedHostResolver;
 

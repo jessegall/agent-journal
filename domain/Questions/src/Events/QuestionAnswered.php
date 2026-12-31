@@ -25,6 +25,7 @@ final readonly class QuestionAnswered implements QuestionEvent, RecordSettledEve
      * @param  EventOrigin  $origin
      * @param  Option<string>  $inboxId
      * @param  Option<string>  $parentActorId  the agent above the one that asked; none when it gave the answer
+     * @param  bool  $isAnsweredByUser  whether a user gave the answer, not an agent
      */
     public function __construct(
         public string $questionId,
@@ -32,6 +33,7 @@ final readonly class QuestionAnswered implements QuestionEvent, RecordSettledEve
         public string $actorId,
         public EventOrigin $origin,
         public Option $inboxId = new None(),
+        public bool $isAnsweredByUser = false,
         public Option $parentActorId = new None(),
     ) {}
 

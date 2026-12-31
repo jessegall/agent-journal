@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 import { navigated } from "@shared/testing/recordNavigation";
 import { shell } from "@shared/testing/shellTesting";
@@ -78,23 +79,11 @@ describe("RecordReader", () => {
             draftUrl: null,
             description: null,
         };
-        const start = {
+        const start = pageAction({
             label: "Start",
-            icon: null,
-            href: null,
             dialog: { key: "notes.start", recordId: null, component: null },
-            options: [],
-            isDrafted: false,
-            optionsLabel: null,
-            only: [],
-            method: "get" as const,
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: null,
-        };
+            method: "get",
+        });
         const startAction: PageMenuActionData = { type: "page", page: start };
         const view = mount(hosted(RecordReader), {
             attachTo: document.body,
@@ -150,23 +139,7 @@ describe("RecordReader", () => {
     it("shows the leading actions as buttons and leaves the rest and the delete to the menu", () => {
         const actionOf = (label: string, isDangerous = false): PageMenuActionData => ({
             type: "page",
-            page: {
-                label,
-                icon: null,
-                href: `/${label}`,
-                dialog: null,
-                options: [],
-                isDrafted: false,
-                optionsLabel: null,
-                only: [],
-                method: "get",
-                confirm: null,
-                isDownload: false,
-                isDangerous,
-                disabledReason: null,
-                adds: null,
-                key: null,
-            },
+            page: pageAction({ label, href: `/${label}`, method: "get", isDangerous }),
         });
         const itemOf = (action: PageMenuActionData) => ({
             key: action.page.label,

@@ -10,13 +10,15 @@ import {
     type Ref,
     type ShallowRef,
 } from "vue";
-import type { HttpRequestConfig } from "@inertiajs/core";
+import type { GlobalEvent, HttpRequestConfig } from "@inertiajs/core";
 import { CHANGES } from "@shared/actionChanges";
-import { isBeingDeleted, isDeletionAsked } from "@shared/askedActions";
+import { isRemoved } from "@shared/askedActions";
 import { reloadAutomatically, requestedNames } from "@shared/automaticRequests";
+import { CHILD_PAGE } from "@shared/childPage";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
 import {
+    isMessage,
     joinChanges,
     joinEntries,
     joinReceiver,
@@ -47,6 +49,15 @@ export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 
 const STEP_SHOWN = ".ChatStepShown";
 
+/** The values of the agent that a broadcast brings whole, so a page that missed one never gets it. */
+const SENT_VALUES = ["agentBar", "agentTurn", "agentText", "agentUsage"] as const;
+
+/** How many lines of other chats are kept for the page of one that is on its way. */
+const LINES_ELSEWHERE_LIMIT = 100;
+
+/** What the tab's channel gets each time it listens, the first time and after a lost connection. */
+const LISTENING = ".pusher:subscription_succeeded";
+
 const RECEIVER_SHOWN = ".BulkReceiverShown";
 
 /** A line that came by itself, such as a step an agent took; one too big to send is named by its id alone. */
@@ -67,7 +78,7 @@ export function useChatEntries(props: ChatEntryProps): {
     const newestName = nameOf("newestEntries");
     const entries = shallowRef<SavedEntry[]>([]);
     const shownEntries = computed(() =>
-        isDeletionAsked() ? entries.value.filter((entry) => !isBeingDeleted(entry.id)) : entries.value,
+        entries.value.filter((entry) => !isRemoved(entry.id)),
     );
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -78,10 +89,14 @@ export function useChatEntries(props: ChatEntryProps): {
     let readItems: ReadonlySet<SavedEntry> = new Set();
     // How far the entries shown hold the chat; a page joined later never moves it on, as it holds only its own part.
     let changeCursor: string | null = null;
+    // The last entry shown when one may have been missed, as steps that come after it hide what is lacking before them.
+    let wholeUntil: string | undefined;
     // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
     let newSteps: SavedEntry[] = [];
     // The agents that got, read or answered a message to several since then, which that read may not know either.
     let newReceivers: ShownReceiver[] = [];
+    // The lines sent of other chats since a page was last asked for: it may be read before a line and shown after it.
+    let linesElsewhere: Required<Pick<StepShown, "inboxId" | "entry">>[] = [];
     const noteRead = useReadLines(() => chatKey);
     // One that a whole read did not bring either has nothing to show, so it is never asked for again.
     const askedIds = new Set<string>();
@@ -91,6 +106,7 @@ export function useChatEntries(props: ChatEntryProps): {
         entries.value = [...items];
         isAtEnd.value = reachesEnd;
         changeCursor = cursor;
+        wholeUntil = undefined;
     }
 
     // Inertia hands the pages read before along with a new one, so only what is new in them is joined.
@@ -98,7 +114,7 @@ export function useChatEntries(props: ChatEntryProps): {
         const items = list.items.map((entry) => toRaw(entry));
         const isDifferentChat = list.chatKey !== chatKey;
         const page = { ...list, items: items.filter((entry) => !readItems.has(entry)) };
-        const joined = isDifferentChat ? null : joinEntries(entries.value, page);
+        const joined = isDifferentChat ? null : joinEntries(entries.value, page, wholeUntil);
 
         chatKey = list.chatKey;
         readItems = new Set(items);
@@ -107,6 +123,8 @@ export function useChatEntries(props: ChatEntryProps): {
             if (!isDifferentChat) generation.value += 1;
             newSteps = [];
             startWith(items, list.isAtEnd, list.changeCursor);
+
+            if (isDifferentChat) takeLinesSince(items.at(-1)?.position ?? "");
 
             return;
         }
@@ -119,11 +137,12 @@ export function useChatEntries(props: ChatEntryProps): {
     function takeNewest(changes: ChatEntryChangesData): void {
         if (changes.chatKey !== chatKey || !isAtEnd.value) return;
 
-        const joined = joinChanges(entries.value, changes);
+        const joined = joinChanges(entries.value, changes, wholeUntil);
 
         if (joined !== null) {
             showWithArrivals(withArrived(joined, changes));
             changeCursor = changes.changeCursor;
+            wholeUntil = undefined;
 
             readLacked(changes);
 
@@ -149,14 +168,18 @@ export function useChatEntries(props: ChatEntryProps): {
 
     // A card the page holds changes wherever it stands; any other line counts only at the end of the chat.
     function takeStep({ inboxId, entry, entryId }: StepShown): void {
-        if (inboxId !== chatKey) return;
+        if (inboxId !== chatKey) {
+            if (entry !== undefined && !isWindow) keepElsewhere({ inboxId, entry });
+
+            return;
+        }
 
         const id = entry?.id ?? entryId;
         const held = entries.value.find((shown) => shown.id === id);
 
         if (entry === undefined) {
             if (held?.type === "card") readEntriesAround(nameOf("entries"), held.position);
-            else if (isAtEnd.value) liveReloads.gather([newestName]);
+            else if (isAtEnd.value) readMissed();
 
             return;
         }
@@ -167,6 +190,41 @@ export function useChatEntries(props: ChatEntryProps): {
         showWithArrivals(joinStep(entries.value, entry));
     }
 
+    function keepElsewhere(line: (typeof linesElsewhere)[number]): void {
+        linesElsewhere = [...linesElsewhere, line].slice(-LINES_ELSEWHERE_LIMIT);
+    }
+
+    // The page of another chat holds every line up to its last one; what was sent after that is added to it.
+    function takeLinesSince(position: string): void {
+        const lines = linesElsewhere.filter(({ inboxId, entry }) => inboxId === chatKey && entry.position > position);
+
+        linesElsewhere = linesElsewhere.filter(({ inboxId }) => inboxId !== chatKey);
+        lines.forEach(({ inboxId, entry }) =>
+            isMessage(entry) ? takeMessage({ inboxId, entry }) : takeStep({ inboxId, entry }),
+        );
+    }
+
+    function readMissed(): void {
+        noteMissing();
+        liveReloads.gather([newestName]);
+    }
+
+    function noteMissing(): void {
+        wholeUntil ??= entries.value.at(-1)?.position;
+    }
+
+    // What was sent before the tab listened never came, and a step is sent only once.
+    function takeListening(): void {
+        liveReloads.gather(SENT_VALUES.map(nameOf));
+
+        if (isAtEnd.value) readMissed();
+    }
+
+    // The read of a line that comes without its words waits until somebody looks, while the steps go on.
+    function noteUnread({ detail }: GlobalEvent<"live">): void {
+        if (document.hidden && detail.props.includes(newestName)) noteMissing();
+    }
+
     // Joining an entry above those read would leave a gap, so the page takes it when it scrolls there.
     function isBeforeShown({ position }: SavedEntry): boolean {
         const first = entries.value[0];
@@ -175,7 +233,7 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     // A reply the viewer missed counts as read once it stood on the screen; any other line once it is here.
-    function takeMessage(shown: MessageShown): void {
+    function takeMessage(shown: Pick<MessageShown, "inboxId" | "entry">): void {
         takeStep(shown);
 
         if (!shown.entry || shown.entry.isMissed) return;
@@ -201,11 +259,24 @@ export function useChatEntries(props: ChatEntryProps): {
         return names.includes(newestName) || (!isWindow && names.includes(CHANGES));
     }
 
+    // The page that is asked for now holds every line sent before, but for those deleted since.
+    function forgetElsewhere(config: HttpRequestConfig): HttpRequestConfig {
+        const names = requestedNames(config);
+        const opensPage = names.length === 0 ? Boolean(config.headers?.["X-Inertia"]) : names.includes(CHILD_PAGE);
+
+        if (opensPage) linesElsewhere = [];
+
+        return config;
+    }
+
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
         if (!readsNewest(config)) return config;
 
-        newSteps = [];
-        newReceivers = [];
+        // An action may start while a read is on its way, whose answer does not know those either.
+        if (requestedNames(config).includes(newestName) || !liveReloads.isLoading(newestName)) {
+            newSteps = [];
+            newReceivers = [];
+        }
 
         if (changeCursor === null) return config;
 
@@ -255,6 +326,9 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     onScopeDispose(http.onRequest(withChangeCursor));
+    onScopeDispose(http.onRequest(forgetElsewhere));
+    onScopeDispose(router.on("live", noteUnread));
+    useViewerEvent(LISTENING, takeListening);
     useViewerEvent<StepShown>(STEP_SHOWN, takeStep);
     useViewerEvent<MessageShown>(MESSAGE_SHOWN, takeMessage);
     useViewerEvent<DeliveryShown>(DELIVERY_SHOWN, takeDelivery);

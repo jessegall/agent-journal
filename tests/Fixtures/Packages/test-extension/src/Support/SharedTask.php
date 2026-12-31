@@ -35,7 +35,7 @@ final readonly class SharedTask
     /**
      * Takes one part off, with the reason.
      */
-    public function takeOff(string $taskId, string $reason): void
+    public function cancel(string $taskId, string $reason): void
     {
         $this->tasks->cancel($taskId, $reason);
     }

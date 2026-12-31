@@ -24,8 +24,8 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Support\PluginDataVolume;
+use Domain\Plugins\Support\PluginMemoryVolume;
 use Domain\Plugins\Support\PluginToolRunner;
-use Domain\Plugins\Support\WholeProjectChecker;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Facades\Queue;
@@ -35,6 +35,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -80,7 +81,7 @@ final class PluginToolExtensionTest extends EngineTestCase
                 ],
             ],
             'runs' => 'process',
-            'command' => ['commandments', 'check', '{project}'],
+            'command' => ['lines', 'scan', '{project}'],
         ],
         [
             'id' => 'look',
@@ -112,6 +113,9 @@ final class PluginToolExtensionTest extends EngineTestCase
         ],
     ];
 
+    private const string SCANNER = 'ghcr.io/acme/line-counter@sha256:'
+        .'0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
     private Actor $agent;
 
     /**
@@ -126,8 +130,16 @@ final class PluginToolExtensionTest extends EngineTestCase
 
         $this->useImportedReleases($owner->actorId());
 
-        $release = $this->approvedImport($owner, '2.0.0', ['project.read', 'checks.run', 'tools.run'], [
+        $this->app->bind(DockerService::class, static fn (): SeenDocker => new SeenDocker());
+
+        $permissions = ['project.read', 'checks.run', 'checks.run-image', 'tools.run'];
+
+        $release = $this->approvedImport($owner, '2.0.0', $permissions, [
             'manifestVersion' => 2,
+            'checker' => [
+                'image' => self::SCANNER,
+                'command' => ['lines', 'scan', '{project}'],
+            ],
             'tools' => self::TOOLS,
         ]);
 
@@ -210,7 +222,8 @@ final class PluginToolExtensionTest extends EngineTestCase
 
         $this->assertSame('done', (string) $this->responseOf($tool, ['keys' => ['first', 'second']])->content());
 
-        $start = $started[0];
+        // Before the tool, its volumes are made its user's.
+        $start = array_last($started);
 
         $this->assertSame($this->agent->actorId(), $start->environment->valueOf('JOURNAL_AGENT')->get());
         $this->assertSame(self::PROJECT, $start->environment->valueOf('JOURNAL_PROJECT')->get());
@@ -227,7 +240,7 @@ final class PluginToolExtensionTest extends EngineTestCase
             [
                 Mount::at('copy', '/copy', true),
                 PluginDataVolume::of(self::PROJECT, self::IMPORTED_KEY)->mountAt('/data', false),
-                WholeProjectChecker::memoryOf(self::PROJECT)->mountAt('/cache', false),
+                PluginMemoryVolume::of(self::PROJECT)->mountAt('/cache', false),
             ],
             $start->mounts,
         );
@@ -235,9 +248,14 @@ final class PluginToolExtensionTest extends EngineTestCase
 
     public function test_a_tool_that_reads_the_copy_is_refused_to_an_agent_without_one_on_the_server(): void
     {
-        $containers = $this->createMock(ShortLivedContainerRunner::class);
+        $runs = 0;
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->expects($this->never())->method('run');
+        $containers->method('run')->willReturnCallback(static function () use (&$runs): never {
+            $runs++;
+
+            throw new RuntimeException('No container is to run.');
+        });
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
@@ -246,6 +264,7 @@ final class PluginToolExtensionTest extends EngineTestCase
 
         $this->assertTrue($given->isError());
         $this->assertSame(__('plugins.refused.copy_elsewhere'), (string) $given->content());
+        $this->assertSame(0, $runs);
     }
 
     public function test_a_tool_that_reads_the_copy_of_a_users_machine_says_that_a_scan_is_needed_first(): void

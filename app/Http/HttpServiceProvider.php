@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Drivers;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
@@ -22,13 +23,16 @@ use App\Http\Live\ProcessBroadcaster;
 use App\Http\Live\RaisedGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
+use App\Http\Middleware\RequirePassword;
 use App\Http\Middleware\ShareEndpointRequest;
 use App\Http\Pages\PageObject;
+use App\Http\Passwords\PasswordMarks;
 use App\Http\Screens\CardObject;
 use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Console\ExtensionBootCheck;
 use App\Http\Screens\Console\ExtensionPageOpener;
+use App\Http\Examples\Contracts\PageExample;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
 use App\Http\Support\Contracts;
@@ -40,8 +44,10 @@ use App\Mcp\ToolSnapshotRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
 use Override;
@@ -104,9 +110,12 @@ final class HttpServiceProvider extends ServiceProvider
     ): void {
         $views->addNamespace('wayfinder', resource_path('views/vendor/wayfinder'));
 
-        $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
-        $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
-        $events->listen([HealthEvent::class, HealthMeasured::class], HealthSummaryBroadcaster::class);
+        $broadcast = RequestContainerListener::for(RecordChangeBroadcaster::class, 'broadcast');
+        $showHealth = RequestContainerListener::for(HealthSummaryBroadcaster::class);
+
+        $events->listen(BusMessage::class, RequestContainerListener::for(RecordChangeBroadcaster::class));
+        $events->listen(MessagesSent::class, $broadcast);
+        $events->listen([HealthEvent::class, HealthMeasured::class], $showHealth);
 
         $this->callAfterResolving(Schedule::class, self::scheduleBroadcasts(...));
 
@@ -124,6 +133,7 @@ final class HttpServiceProvider extends ServiceProvider
     ): void {
         $pages->register($journal->pages()->implementing(PageObject::class));
         $pages->registerCards($journal->pages()->implementing(CardObject::class));
+        $pages->registerExamples($journal->extensions()->implementing(PageExample::class));
 
         $router->setRoutes($this->loadedRoutesOf($router, $domains));
     }
@@ -142,16 +152,36 @@ final class HttpServiceProvider extends ServiceProvider
     private function registerConsoleCommands(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([ExtensionBootCheck::class, ExtensionPageOpener::class, TerminalFileWriter::class, UpdateLogReporter::class]);
+            $this->commands([
+                ExtensionBootCheck::class,
+                ExtensionPageOpener::class,
+                TerminalFileWriter::class,
+                UpdateLogReporter::class,
+            ]);
         }
     }
 
     /**
+     * Has the route ask for the password behind all its other middleware, so what refuses the request does so first.
+     */
+    private function putPasswordLast(Route $route): void
+    {
+        [$asking, $others] = Arr::partition($route->middleware(), RequirePassword::is(...));
+
+        $route->setAction([
+            ...$route->getAction(),
+            'middleware' => [...$others, array_first($asking) ?? RequirePassword::class],
+        ]);
+    }
+
+    /**
      * The routes of the router without those of a page or a controller that needs a domain that is off. One that names a
-     * policy passes it first, and the address that runs a command by its name stands behind every address of its own.
+     * policy passes it first, and one that needs the password asks for it last. The address that runs a command by its
+     * name stands behind every address of its own.
      */
     private function loadedRoutesOf(Router $router, DomainRegistry $domains): RouteCollection
     {
+        $passwords = $this->app->make(PasswordMarks::class);
         $loaded = new RouteCollection();
         $byName = [];
 
@@ -173,6 +203,10 @@ final class HttpServiceProvider extends ServiceProvider
 
             if ($isGuarded) {
                 $route->middleware(AuthorizeRequest::class);
+            }
+
+            if ($passwords->isForRoute($route)) {
+                $this->putPasswordLast($route);
             }
 
             if ($route->getName() === ReaderActionAddress::ROUTE) {

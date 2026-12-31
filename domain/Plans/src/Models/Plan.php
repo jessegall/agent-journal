@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -265,10 +266,23 @@ final class Plan extends RootModel implements
     }
 
     /**
-     * Keeps the user who says yes to the plan, saved with the next change of it.
+     * Keeps the user who says yes to a plan that is not approved yet, saved with the next change of it; only a user
+     * approves.
+     *
+     * @param  Actor  $actor
+     * @param  UserActorType  $users
+     * @return void
      */
-    public function keepApprover(Actor $actor): void
+    public function keepApprover(Actor $actor, UserActorType $users): void
     {
+        if (! $users->includes($actor)) {
+            throw PlanRefused::onlyUsersApprove($this->number);
+        }
+
+        if ($this->status->is(PlanStatus::Approved)) {
+            return;
+        }
+
         $this->approved_by_actor_id = new Some($actor->actorId());
 
         $this->approval_id->clear();

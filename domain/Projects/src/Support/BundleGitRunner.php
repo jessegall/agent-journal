@@ -205,6 +205,19 @@ final readonly class BundleGitRunner
     }
 
     /**
+     * Whether Git ended well, gave a commit and left the bundle.
+     *
+     * @param  ContainerResult  $result
+     * @param  string  $commit
+     * @param  string  $file
+     * @return bool
+     */
+    private function isPacked(ContainerResult $result, string $commit, string $file): bool
+    {
+        return $result->hasExitedWith(0) && self::isCommit($commit) && $this->files->isFile($file);
+    }
+
+    /**
      * Saves the bundle that passed Git's checks and records its final size and digest.
      *
      * @param  ContainerResult  $result
@@ -218,9 +231,7 @@ final readonly class BundleGitRunner
         $file = $this->bundles->pathOf($work);
         $output = $this->bundles->pathOf($staged);
 
-        $isPacked = $result->hasExitedWith(0) && self::isCommit($commit) && $this->files->isFile($file);
-
-        if (! $isPacked || ! $this->files->move($file, $output)) {
+        if (! $this->isPacked($result, $commit, $file) || ! $this->files->move($file, $output)) {
             return new None();
         }
 

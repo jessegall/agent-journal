@@ -23,6 +23,14 @@ $checkout = dirname(__DIR__, 2);
 $worktreeAt = strpos($checkout, '/.journal/worktrees/');
 $containerFolder = $worktreeAt === false ? '/app' : '/app'.substr($checkout, $worktreeAt);
 
+// The container holds the main checkout and the worktrees under it alone: from any other copy a script would run over,
+// and write in, the files of the journal that runs.
+if (! file_exists('/.dockerenv') && $worktreeAt === false && is_file("{$checkout}/.git")) {
+    fwrite(STDERR, "This copy does not stand in the container, so {$script} would run over the main checkout.\n");
+
+    exit(2);
+}
+
 if (! file_exists('/.dockerenv') && in_array($script, ['test:affected-inside', 'test:changed-inside'], true)) {
     $arguments = affectedArgumentsFromHost($checkout, $arguments);
 

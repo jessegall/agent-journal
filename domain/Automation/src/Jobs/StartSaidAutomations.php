@@ -10,10 +10,10 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\RecoverableJob;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Bus\EventSourceRegistry;
+use App\Engine\Triggers\SpokenWords;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\SpokenWords;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 

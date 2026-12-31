@@ -177,7 +177,9 @@ final readonly class ProcessProgressReader
             return implode([...$pieces, substr($output, $from)]);
         }
 
-        return implode($hasBegun ? $pieces : []);
+        $sinceWorking = $hasBegun ? $pieces : [];
+
+        return implode($sinceWorking);
     }
 
     /**

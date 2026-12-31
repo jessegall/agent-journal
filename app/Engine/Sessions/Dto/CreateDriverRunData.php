@@ -26,6 +26,7 @@ final class CreateDriverRunData extends JournalDto
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
      * @param  list<string>  $addedSubjects  what the turn counts for beside its subject, from its start
      * @param  Option<string>  $executionHost
+     * @param  bool  $isGuarded  whether its tools are answered without PHP also while no card holds
      */
     public function __construct(
         public readonly string $subject,
@@ -37,5 +38,6 @@ final class CreateDriverRunData extends JournalDto
         public readonly Option $folderKey,
         public readonly array $addedSubjects = [],
         public readonly Option $executionHost = new None(),
+        public readonly bool $isGuarded = false,
     ) {}
 }

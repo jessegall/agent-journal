@@ -35,6 +35,7 @@ final readonly class AskAboutTerminalUpdatesHandler extends CommandHandler
 
         foreach ($notAsked as $state) {
             $this->terminals->note($terminalChat->driver_run_id, $state->withQuestion(UpdateQuestion::Asked));
+
             $this->signals->changedForRun($terminalChat->driver_run_id);
 
             yield TerminalUpdateChanged::of($terminalChat->asResource());

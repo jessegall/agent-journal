@@ -11,10 +11,12 @@ import { useChatTurns } from "../composables/useChatTurns";
 import { useChatWriting } from "../composables/useChatWriting";
 import { useChildStates } from "../composables/useChildStates";
 import { useStartShow } from "../composables/useStartShow";
+import { useConversationHost } from "../conversationHost";
 import type { ChatEntry } from "../chatEntries";
 import { mayWriteInChat, quoteInChat } from "../chatWriting";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatWriting from "../components/form/ChatWriting.vue";
+import ChatSearch from "../components/conversation/ChatSearch.vue";
 import ChatMarksAbove from "../components/conversation/ChatMarksAbove.vue";
 import ChatTurnList from "../components/conversation/ChatTurnList.vue";
 import { open as openedChat } from "@generated/routes/chats";
@@ -68,6 +70,7 @@ const writingBox = useTemplateRef<InstanceType<typeof ChatWriting>>("writingBox"
 
 // ----------[ Composables ]----------
 
+const { isWindow } = useConversationHost();
 const opening = useHttp({});
 const list = useChatEntries(props);
 const { shownEntries, arrivedIds, changeMessage } = list;
@@ -186,6 +189,9 @@ defineExpose({
             >
                 <IconText icon="file" :text="translate('chat.frontend.exports.conversation.drop_files')" />
             </div>
+        </template>
+        <template v-if="!isWindow">
+            <ChatSearch :show-message="showMessage" @closed="focusMessageBox" />
         </template>
         <ChatTurnList
             :turns="turns"

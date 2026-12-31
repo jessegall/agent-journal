@@ -38,9 +38,24 @@ final readonly class ReadTabController
             return $this->redirect->to('/');
         }
 
+        $this->keepVersionOf($sent);
+
         // Inertia sends only the named values when the request names the same component as the answer.
         $sent->headers->set(Header::PARTIAL_COMPONENT, self::COMPONENT);
 
         return $this->inertia->render(self::COMPONENT);
+    }
+
+    /**
+     * Answers a page that is kept apart, as KeepsPageApart does with a mark behind the version, under its own version. Any
+     * other makes Inertia load that page whole, which then reads this address again.
+     */
+    private function keepVersionOf(Request $sent): void
+    {
+        $shown = $sent->headers->get(Header::VERSION, '');
+
+        if (str_starts_with($shown, "{$this->inertia->getVersion()}-")) {
+            $this->inertia->version($shown);
+        }
     }
 }

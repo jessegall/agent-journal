@@ -86,18 +86,32 @@ final readonly class SystemTextStyle
      */
     private static function styleOf(mixed $style, string $sizeKey, bool $isMono): array
     {
-        $name = is_array($style) && is_string($style['name'] ?? null) ? $style['name'] : '';
-        $size = is_array($style) && is_string($style[$sizeKey] ?? null) ? $style[$sizeKey] : '';
+        foreach (self::textAt($style, 'name', self::NAME) as $name) {
+            foreach (self::textAt($style, $sizeKey, self::SIZE) as $size) {
+                $weight = (int) ($style['fontWeight'] ?? 400);
+                $sample = self::sample($style);
 
-        if (preg_match(self::NAME, $name) !== 1 || preg_match(self::SIZE, $size) !== 1) {
-            return [];
+                return [new self($name, $size, min(900, max(100, $weight)), $isMono, $sample)];
+            }
         }
 
-        $weight = (int) ($style['fontWeight'] ?? 400);
+        return [];
+    }
 
-        $sample = self::sample($style);
+    /**
+     * The text of the style under the key, when it has the asked shape.
+     *
+     * @param  mixed  $style
+     * @param  string  $key
+     * @param  string  $shape
+     * @return Option<string>
+     */
+    private static function textAt(mixed $style, string $key, string $shape): Option
+    {
+        $given = is_array($style) ? $style[$key] ?? null : null;
 
-        return [new self($name, $size, min(900, max(100, $weight)), $isMono, $sample)];
+        return Option::fromValue($given)
+            ->filter(static fn (mixed $text): bool => is_string($text) && preg_match($shape, $text) === 1);
     }
 
     /**

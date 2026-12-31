@@ -22,9 +22,9 @@ final class MenuButtonData extends JournalData implements MenuSection
     /**
      * What pressing the button does: the action's type and values; empty for a button the script reads itself.
      *
-     * @var array<string, mixed>
+     * @var array{}|MenuSelectionData
      */
-    public array $onSelect = [];
+    public array|MenuSelectionData $onSelect = [];
 
     public function __construct(
         public readonly string $key,

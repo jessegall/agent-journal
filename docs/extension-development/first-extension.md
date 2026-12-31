@@ -305,7 +305,7 @@ namespace Domain\BoxLabels\Events;
  */
 final readonly class BoxLabelCreated implements BoxLabelEvent
 {
-    public function __construct(public string $labelId) {}
+    public function __construct(public string $labelId, public string $actorId) {}
 }
 ```
 
@@ -382,7 +382,7 @@ final class BoxLabel extends RootModel implements ListedRecord
         $label->setActor($actor);
         $label->fillFromData($data);
         $label->save();
-        $label->raise(new BoxLabelCreated($label->id));
+        $label->raise(new BoxLabelCreated($label->id, $label->actor_id));
 
         return $label;
     }

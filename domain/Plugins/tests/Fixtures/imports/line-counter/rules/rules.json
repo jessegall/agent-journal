@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "line-counter-flow": "Flow"
+  },
+  "rules": {
+    "line-width": {
+      "name": "Line too wide",
+      "meaning": "The line is longer than the limit.",
+      "repair": "Break the line.",
+      "skill": "line-counter-flow"
+    }
+  }
+}

@@ -27,9 +27,7 @@ final class ReadAgentTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'agent' => $schema->string()->description(__('test_extension.tools.read_agent.agent'))->required(),
-        ];
+        return ['agent' => $schema->string()->description(__('test_extension.tools.read_agent.agent'))->required()];
     }
 
     /**
@@ -37,14 +35,11 @@ final class ReadAgentTool extends JournalTool
      */
     public function handle(Request $request, AgentWorkReader $work): Response
     {
-        $request->validate([
-            'agent' => ['exists:agents,id'],
-        ]);
+        $request->validate(['agent' => ['exists:agents,id']]);
 
-        $lines = array_map(
-            static fn (StartedAgentActivityData $line): string => $line->words,
-            $work->activityOf($request->string('agent')->toString()),
-        );
+        $agentId = $request->string('agent')->toString();
+        $activity = $work->activityOf($agentId);
+        $lines = array_map(static fn (StartedAgentActivityData $line): string => $line->words, $activity);
 
         if ($lines === []) {
             return Response::text(__('test_extension.tools.read_agent.nothing'));

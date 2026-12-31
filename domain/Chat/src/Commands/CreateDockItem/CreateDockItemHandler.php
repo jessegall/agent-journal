@@ -14,6 +14,7 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\DockedRecordMarker;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Agents\Contracts\UserChats;
@@ -29,10 +30,11 @@ final readonly class CreateDockItemHandler extends CommandHandler
         private ProcessReader $processes,
         private UserChats $chats,
         private WaitingRecordReader $waiting,
+        private DockedRecordMarker $marker,
     ) {}
 
     /**
-     * Brings the record to the front of the dock and gives back its card.
+     * Brings the record to the front of the dock, puts it in the chat and gives back its card.
      */
     public function handle(
         CreateDockItemCommand $command,
@@ -50,7 +52,11 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));
 
-        return $this->dockedItem($inbox, $space, $docked, $existing);
+        $item = $this->dockedItem($inbox, $space, $docked, $existing);
+
+        $this->marker->mark($inbox, $record);
+
+        return $item;
     }
 
     /**

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
+import WhereCards from "@components/list/WhereCards.vue";
 import Icon from "@components/icon/Icon.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import type { ChatNewPage } from "@generated/types/chat";
+import type { PageActionData } from "@generated/types/core";
 import NewChatComposer from "../../components/form/NewChatComposer.vue";
 import AgentMenu from "../../components/menu/AgentMenu.vue";
 import MachineMenu from "../../components/menu/MachineMenu.vue";
@@ -16,7 +18,6 @@ import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
 import NewChatRepository from "./partials/NewChatRepository.vue";
 import NewChatTerminal from "./partials/NewChatTerminal.vue";
-import NewChatWhere from "./partials/NewChatWhere.vue";
 
 /**
  * A new chat: first where it works, your own terminal or elsewhere. Elsewhere is one field for its first message, with
@@ -27,7 +28,17 @@ import NewChatWhere from "./partials/NewChatWhere.vue";
 
 const props =
     defineProps<
-        Pick<ChatNewPage, "layout" | "panel" | "form" | "projectOptions" | "startSection" | "machineOptions">
+        Pick<
+            ChatNewPage,
+            | "layout"
+            | "panel"
+            | "form"
+            | "accountOptions"
+            | "choiceOptions"
+            | "projectOptions"
+            | "startSection"
+            | "machineOptions"
+        >
     >();
 
 defineOptions({
@@ -37,7 +48,13 @@ defineOptions({
 // ----------[ Composables ]----------
 
 const dialog = useDialog();
-const chat = useNewChat(() => ({ ...props.form, ...props.projectOptions, machines: props.machineOptions }));
+const chat = useNewChat(() => ({
+    ...props.form,
+    ...props.projectOptions,
+    accounts: props.accountOptions,
+    choices: props.choiceOptions,
+    machines: props.machineOptions,
+}));
 const { values, account, project, repository, refusal, isAwaitingProject } = chat;
 
 // ----------[ State ]----------
@@ -63,16 +80,22 @@ const offersTerminal = computed(
 
 const startCommand = computed(() => project.value?.startCommand ?? null);
 const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
-const isSendable = computed(() => props.form.accounts.length > 0 && !isUnavailable.value && !startCommand.value);
+const isSendable = computed(() => props.accountOptions.length > 0 && !isUnavailable.value && !startCommand.value);
 
-const line = computed<{ text: string; action?: string; command?: string; isRefusal?: boolean } | null>(() => {
-    if (props.form.accounts.length === 0) {
+const line = computed<{
+    text: string;
+    action?: string;
+    command?: string;
+    retry?: PageActionData | null;
+    isRefusal?: boolean;
+} | null>(() => {
+    if (props.accountOptions.length === 0) {
         const text = translate("chat.frontend.new_chat.no_account");
 
         return { text, action: translate("chat.frontend.agent_menu.add_account") };
     }
 
-    if (isUnavailable.value) return { text: project.value?.option.note ?? "" };
+    if (isUnavailable.value) return { text: project.value?.option.note ?? "", retry: project.value?.retry };
 
     if (startCommand.value) {
         return { text: translate("chat.frontend.new_chat.start_command"), command: startCommand.value };
@@ -101,7 +124,8 @@ function addAccount(): void {
             data-new-chat-page
         >
             <template v-if="where === 'asked'">
-                <NewChatWhere
+                <h2 class="px-1 text-field font-semibold text-text">{{ translate("chat.frontend.new_chat.where") }}</h2>
+                <WhereCards
                     :terminals="form.terminals"
                     :card="form.elsewhere"
                     @terminal="where = 'terminal'"
@@ -144,9 +168,9 @@ function addAccount(): void {
                         @adding="isAwaitingProject = true"
                     />
                     <AgentMenu
-                        :accounts="form.accounts"
+                        :accounts="accountOptions"
                         :chosen="values"
-                        :choices="form.choices"
+                        :choices="choiceOptions"
                         :chosen-options="values.choices"
                         :disabled="values.processing"
                         @choose-model="chat.chooseModel"
@@ -154,9 +178,10 @@ function addAccount(): void {
                         @choose-option="chat.chooseOption"
                         @add-account="addAccount"
                     />
-                    <template v-if="machineOptions.length > 0">
+                    <template v-if="machineOptions.length > 0 || form.connectMachineHref">
                         <MachineMenu
                             :machines="machineOptions"
+                            :connect-href="form.connectMachineHref"
                             :chosen="values.machine"
                             :account="account"
                             :has-project="values.project !== ''"
@@ -173,6 +198,7 @@ function addAccount(): void {
                         :text="line.text"
                         :action="line.action"
                         :command="line.command"
+                        :retry="line.retry"
                         :is-refusal="line.isRefusal"
                         @act="addAccount"
                     />

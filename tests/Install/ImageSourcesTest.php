@@ -41,6 +41,16 @@ final class ImageSourcesTest extends EngineTestCase
         );
     }
 
+    public function test_the_images_take_a_package_from_the_folder_of_packages(): void
+    {
+        $vendor = $this->stages()['vendor'];
+
+        $this->assertStringContainsString("COPY packages/ ./packages/\n", $vendor);
+        $this->assertStringContainsString('COMPOSER_MIRROR_PATH_REPOS=1', $vendor);
+        $this->assertContains('!packages', file(base_path('.dockerignore'), FILE_IGNORE_NEW_LINES));
+        $this->assertFileExists(base_path('packages/.gitkeep'));
+    }
+
     public function test_the_credential_service_holds_no_extension(): void
     {
         $credentials = $this->stages()['credentials'];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\HookResponseData;
 use App\Engine\Options\Option;
@@ -26,8 +27,10 @@ final class HookEventData extends JournalData
      * @param  Option<int>  $cameAt  when it reached the front door, in milliseconds of the clock; none when the app answered
      * @param  Option<int>  $waitedMs  how long the agent waited for the response, in milliseconds
      * @param  Option<ShellLine>  $line  its shell line with what each part does; none for a tool without one
+     * @param  list<string>  $refusalKeys  of the refusals the agent was shown, as the rules of its states named them
      */
     public function __construct(
+        #[RawData('the hook of a driver as it came in')]
         public readonly array $call,
         public readonly HookResponseData $response,
         public readonly array $textKeys,
@@ -37,5 +40,6 @@ final class HookEventData extends JournalData
         public readonly Option $waitedMs,
         #[WithCast(OptionCast::class, ShellLine::class)]
         public readonly Option $line,
+        public readonly array $refusalKeys = [],
     ) {}
 }

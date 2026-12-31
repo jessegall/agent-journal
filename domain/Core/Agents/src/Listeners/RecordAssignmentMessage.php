@@ -28,11 +28,11 @@ final readonly class RecordAssignmentMessage
     ) {}
 
     /**
-     * Records the message; nothing for the brief, a message of somebody else or one in any other inbox.
+     * Records the message; nothing for narration, the brief, somebody else's message or another inbox.
      */
     public function handle(MessageCreated $created): void
     {
-        if (JournalActor::hasId($created->writerId)) {
+        if (JournalActor::hasId($created->writerId) || $created->isNarration) {
             return;
         }
 

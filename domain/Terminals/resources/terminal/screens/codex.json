@@ -1,0 +1,16 @@
+{
+  "never": ["do you want to", "sign in", "api key", "trust this folder", "hooks need review", "full access"],
+  "dialogs": [
+    {"name": "Folder trust", "when": "start", "handled": "off", "by": "trust_level = \"trusted\"",
+      "in": "resources/terminal-drivers/codex/codex-config.toml", "recording": "codex-folder-trust"},
+    {"name": "Update", "when": "start", "handled": "off", "by": "check_for_update_on_startup = false",
+      "in": "resources/terminal-drivers/codex/codex-config.toml"},
+    {"name": "Rate limit model switch", "when": "halfway", "handled": "off", "by": "hide_rate_limit_model_nudge = true",
+      "in": "resources/terminal-drivers/codex/codex-config.toml"},
+    {"name": "Sign-in", "when": "start", "handled": "person", "recording": "codex-sign-in"},
+    {"name": "Hooks to review", "when": "start", "handled": "person", "recording": "codex-hooks-review"},
+    {"name": "Model migration", "when": "start", "handled": "person"},
+    {"name": "Full access warning", "when": "halfway", "handled": "person"},
+    {"name": "New terms", "when": "start", "handled": "person"}
+  ]
+}

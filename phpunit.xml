@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Tags,Artifacts"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Code,Tags,Artifacts"
 >
     <extensions>
         <bootstrap class="Tests\Support\Subjects\TestSubjectExtension"/>
@@ -72,10 +72,14 @@
         <testsuite name="Automation">
             <directory>domain/Automation/tests</directory>
         </testsuite>
+        <testsuite name="Code">
+            <directory>domain/Code/tests</directory>
+        </testsuite>
         <testsuite name="Books">
             <directory>domain/Books/tests</directory>
         </testsuite>
         <testsuite name="Notes">
+            <directory>domain/Metrics/tests</directory>
             <directory>domain/Notes/tests</directory>
         </testsuite>
         <testsuite name="Secrets">
@@ -194,6 +198,7 @@
         <env name="COPY_QUEUE_DRIVER" value="sync"/>
         <env name="SIGNIN_QUEUE_DRIVER" value="sync"/>
         <env name="LONG_QUEUE_DRIVER" value="sync"/>
+        <env name="FILES_QUEUE_DRIVER" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

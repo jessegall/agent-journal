@@ -27,6 +27,16 @@ final readonly class AgentStartFilters extends ResourceFilters
     }
 
     /**
+     * The last start of the actors in each inbox they started in, in the order they started.
+     */
+    public static function forActors(string ...$actorIds): self
+    {
+        $ids = array_values($actorIds);
+
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forActorIds($ids));
+    }
+
+    /**
      * The first started first.
      */
     #[Override]

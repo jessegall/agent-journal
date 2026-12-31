@@ -6,13 +6,13 @@ namespace Domain\Scripts\Triggers;
 
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\SessionPayload;
 
 /**
  * The hook SessionStarted.
  */
-#[TriggeredBy(HookType::SessionStarted, 'Agent')]
+#[ScriptBinding('session.started', 'Agent')]
 #[WordOf(AgentsDomain::class, HookType::SessionStarted->name, SessionPayload::class)]
 final readonly class SessionStartedTrigger extends HookTrigger {}

@@ -286,7 +286,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::draft(__('tasks.actions.label'), $this->newTaskDialog());
+        $primary = $this->newTaskAction();
 
         $menuActions = $this->showsAll() ? $this->unknownProjects->actions() : [];
 
@@ -295,6 +295,23 @@ abstract class TasksPageLayout extends ListPageLayout
         }
 
         return PageActionSetData::withMenu($primary, $menuActions);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function exampleActions(): PageActionSetData
+    {
+        return PageActionSetData::withPrimary($this->newTaskAction());
+    }
+
+    /**
+     * The action that opens the dialog of a new task.
+     */
+    private function newTaskAction(): PageActionData
+    {
+        return PageActionData::draft(__('tasks.actions.label'), $this->newTaskDialog());
     }
 
     /**

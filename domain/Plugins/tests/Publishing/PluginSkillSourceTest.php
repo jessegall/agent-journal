@@ -70,7 +70,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $texts = array_column($this->filesOf($agent), 'text');
 
         $this->assertNotEmpty($texts);
-        $this->assertStringContainsString('Code Commandments', implode("\n", $texts));
+        $this->assertStringContainsString('Line Counter', implode("\n", $texts));
 
         $this->workingCheckout = new Some('01JOTHERCHECKOUTAAAAAAAAAA');
 
@@ -146,7 +146,9 @@ final class PluginSkillSourceTest extends EngineTestCase
      */
     private static function shipped(): StagePluginReleaseData
     {
-        return StagePluginReleaseData::new(PluginSourceType::Shipped, 'code-commandments');
+        config(['plugins.imports_folder' => base_path('domain/Plugins/tests/Fixtures/imports')]);
+
+        return StagePluginReleaseData::new(PluginSourceType::Folder, 'line-counter');
     }
 
     /**
@@ -157,7 +159,13 @@ final class PluginSkillSourceTest extends EngineTestCase
     private function importPackage(array $files): void
     {
         $imports = Storage::fake('imports')->path('');
-        $manifest = ['key' => 'tools', 'version' => '1.0.0', 'files' => $files, 'permissions' => ['skills.publish']];
+
+        $manifest = [
+            'key' => 'tools',
+            'version' => '1.0.0',
+            'files' => $files,
+            'permissions' => ['skills.publish'],
+        ];
 
         config(['plugins.imports_folder' => rtrim($imports, '/')]);
 

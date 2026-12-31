@@ -33,17 +33,17 @@ final readonly class StartedAgentCache
      */
     public function ownerOf(string $actorId): Option
     {
-        $ids = $this->cache->memo()->remember(
+        $kept = $this->cache->memo()->remember(
             self::keyOf($actorId),
             self::KEPT_SECONDS_LIMIT,
-            fn (): array => $this->read($actorId),
+            fn (): array => $this->read($actorId)->map(get_object_vars(...))->getOrElse([]),
         );
 
-        if ($ids === []) {
+        if ($kept === []) {
             return new None();
         }
 
-        return new Some(new StartedAgentOwner($ids['agentId'], $ids['userId']));
+        return new Some(StartedAgentOwner::from($kept));
     }
 
     /**
@@ -55,23 +55,20 @@ final readonly class StartedAgentCache
     }
 
     /**
-     * The id of the agent and that of its user; empty when no page follows its steps.
+     * The agent and its user; none when no page follows its steps.
      *
      * @param  string  $actorId
-     * @return array{}|array{agentId: string, userId: string}
+     * @return Option<StartedAgentOwner>
      */
-    private function read(string $actorId): array
+    private function read(string $actorId): Option
     {
         foreach ($this->agents->findFirst(AgentFilters::forActors($actorId)->started()) as $agent) {
             foreach ($agent->ownerActorId as $userId) {
-                return [
-                    'agentId' => $agent->id,
-                    'userId' => $userId,
-                ];
+                return new Some(new StartedAgentOwner($agent->id, $userId));
             }
         }
 
-        return [];
+        return new None();
     }
 
     /**

@@ -17,6 +17,7 @@ final readonly class AgentMessageRefused implements OutlivesRefusal
      * @param  string  $writerId
      * @param  string  $reason  what the guard said
      * @param  bool  $isAnswered  whether the agent's call was answered with the reason already
+     * @param  list<string>  $memberIds  who is in the inbox, or would be in it
      * @param  Option<string>  $inboxId  none for an inbox that was not made
      * @param  Option<string>  $body  the words that were not saved; none for an inbox or a member
      */
@@ -24,6 +25,7 @@ final readonly class AgentMessageRefused implements OutlivesRefusal
         public string $writerId,
         public string $reason,
         public bool $isAnswered = false,
+        public array $memberIds = [],
         public Option $inboxId = new None(),
         public Option $body = new None(),
     ) {}

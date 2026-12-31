@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Jobs;
 
+use Domain\Core\Agents\Contracts\Notices;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AssignmentReader;
-use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,7 +35,11 @@ final readonly class ResumeAgents implements Job, ShouldQueue
     /**
      * Gives each of them the notice that its turn was cut off, which starts its program again.
      */
-    public function handle(AssignmentReader $assignments, TerminalAgentRunner $runner): void
+    public function handle(
+        AssignmentReader $assignments,
+        TerminalAgentRunner $runner,
+        Notices $notices,
+    ): void
     {
         $text = __('terminals.started_agent.cut_off');
 
@@ -50,7 +54,9 @@ final readonly class ResumeAgents implements Job, ShouldQueue
                     continue;
                 }
 
-                $runner->deliverText(TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text));
+                $notice = $notices->text($chat->agent_actor_id, $chat->inbox_id, $text);
+
+                $runner->deliverText($notice);
             }
         }
     }

@@ -13,29 +13,34 @@ use App\Engine\Options\Option;
 final readonly class SystemToken
 {
     /**
-     * The name a value every theme has stands under.
+     * The key a value every theme has stands under; no theme may be named so.
      */
-    private const string EVERY_THEME = '';
+    public const string EVERY_THEME = '*';
 
     /**
      * @param  string  $name
-     * @param  array<string, string>  $values  the value of each theme, or one under an empty name
+     * @param  array<string, string>  $values  the value of each theme, or one under EVERY_THEME
      * @param  Option<string>  $usage
      */
     public function __construct(public string $name, public array $values, public Option $usage = new None()) {}
 
     /**
-     * The value in the theme, or the one every theme has; an empty text when it has none there.
+     * The value in the theme, or the one every theme has; none when it has neither.
+     *
+     * @param  string  $theme
+     * @return Option<string>
      */
-    public function valueIn(string $theme): string
+    public function valueIn(string $theme): Option
     {
-        return $this->values[$theme] ?? $this->values[self::EVERY_THEME] ?? '';
+        return Option::fromValue($this->values[$theme] ?? $this->values[self::EVERY_THEME] ?? null);
     }
 
     /**
-     * The value every theme has; an empty text when it has none.
+     * The value every theme has.
+     *
+     * @return Option<string>
      */
-    public function plainValue(): string
+    public function plainValue(): Option
     {
         return $this->valueIn(self::EVERY_THEME);
     }

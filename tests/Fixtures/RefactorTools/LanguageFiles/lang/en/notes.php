@@ -12,6 +12,9 @@ return [
                 .'and it\'s there until you delete it.',
         ],
     ],
+    'words' => [
+        'reading' => ['note', 'notes'],
+    ],
     'messages' => [
         'made' => "Note {number} is made:\n{text}",
     ],

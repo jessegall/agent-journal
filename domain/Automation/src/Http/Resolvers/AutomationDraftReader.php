@@ -23,6 +23,7 @@ use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\DraftAskData;
 use Domain\Automation\Data\DraftRunData;
+use Domain\Automation\Dto\DraftFrame;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Http\Support\AutomationHomePages;
@@ -147,7 +148,7 @@ final readonly class AutomationDraftReader
         $approvals = $this->approvals->approvalsOf($draft, $viewer);
 
         $frame = [
-            ...self::frameOf($draft, $chat, $left),
+            ...get_object_vars(self::frameOf($draft, $chat, $left)),
             'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $missing),
             ...$marks,
             'ask' => $this->askOf($draft, $viewer, $marks['chatMark']),
@@ -228,20 +229,20 @@ final readonly class AutomationDraftReader
      * @param  AutomationDraft  $draft
      * @param  string  $chat
      * @param  list<string>  $left
-     * @return array<string, mixed>
+     * @return DraftFrame
      */
-    private static function frameOf(AutomationDraft $draft, string $chat, array $left): array
+    private static function frameOf(AutomationDraft $draft, string $chat, array $left): DraftFrame
     {
-        return [
-            'id' => $draft->id,
-            'version' => $draft->version,
-            'chat' => $chat,
-            'place' => $draft->place,
-            'leftLabel' => trans_choice('automation.draft.left', count($left)),
-            'changeHref' => self::quietly(ChangeAutomationDraftCommand::class, $draft),
-            'moveHref' => self::quietly(MoveAutomationDraftCommand::class, $draft),
-            'delete' => self::deleteActionOf($draft),
-        ];
+        return new DraftFrame(
+            $draft->id,
+            $draft->version,
+            $chat,
+            $draft->place,
+            trans_choice('automation.draft.left', count($left)),
+            self::quietly(ChangeAutomationDraftCommand::class, $draft),
+            self::quietly(MoveAutomationDraftCommand::class, $draft),
+            self::deleteActionOf($draft),
+        );
     }
 
     /**

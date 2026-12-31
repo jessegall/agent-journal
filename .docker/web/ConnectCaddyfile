@@ -3,6 +3,20 @@
 	order error first
 	admin off
 	auto_https disable_redirects
+	# What a request held, its address and its headers, never reaches the log: an address may hold a code.
+	log {
+		format filter {
+			wrap console
+			fields {
+				request>uri delete
+				request>headers delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>host delete
+			}
+		}
+	}
 }
 
 # The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.

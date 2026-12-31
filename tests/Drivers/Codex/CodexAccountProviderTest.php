@@ -6,6 +6,8 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -64,6 +66,23 @@ final class CodexAccountProviderTest extends EngineTestCase
         $hooks = json_decode(File::get(app_path('Drivers/Codex/resources/hooks.json')), true);
 
         $this->assertSame(3, data_get($hooks, 'hooks.SessionEnd.0.hooks.0.timeout'));
+    }
+
+    public function test_a_question_for_permission_is_marked_for_the_display_of_its_terminal(): void
+    {
+        $hooks = json_decode(File::get(app_path('Drivers/Codex/resources/hooks.json')), true);
+        $folder = sys_get_temp_dir().'/codex-asks-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        Process::env(['JOURNAL_DISPLAY_FOLDER' => $folder])
+            ->input('{"tool_name":"Bash"}')
+            ->run(['sh', '-c', data_get($hooks, 'hooks.PermissionRequest.0.hooks.1.command')])
+            ->throw();
+
+        $this->assertSame("Bash\n", File::get("{$folder}/asks"));
+
+        File::deleteDirectory($folder);
     }
 
     public function test_codex_names_every_hook_that_does_not_run_with_each_request_to_its_model(): void

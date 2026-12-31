@@ -111,6 +111,9 @@ final class ClusterViewerTest extends EngineTestCase
             $request .= $line;
         }
 
+        // The door still sends the body, so the answer waits for all of it.
+        $body = stream_get_contents($connection, strlen('ticket=fixture'));
+
         fwrite($connection, "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 5\r\n\r\nshown");
 
         fclose($connection);
@@ -119,6 +122,7 @@ final class ClusterViewerTest extends EngineTestCase
 
         $this->assertSame('shown', $asked->getOutput(), $this->errorsOfDoors());
         $this->assertStringStartsWith('POST /view/screen HTTP/1.1', $request);
+        $this->assertSame('ticket=fixture', $body);
         $this->assertStringContainsString('Journal-View-Host: journal.example', $request);
 
         $address = "artifact-viewer:{$port}";
@@ -181,12 +185,9 @@ final class ClusterViewerTest extends EngineTestCase
     {
         $cluster = File::get(base_path('installer/lib/cluster.sh'));
 
-        $this->assertSame(
-            substr_count($cluster, '"$1/tunnel:$2"'),
-            substr_count($cluster, '"$1/artifact-viewer:$2"'),
-        );
-
-        $this->assertSame(3, substr_count($cluster, 'for image in app credentials web hooks tunnel artifact-viewer'));
+        // Every way in takes the images of this one list.
+        $this->assertSame(1, substr_count($cluster, 'for image in credentials web hooks tunnel artifact-viewer'));
+        $this->assertStringNotContainsString('"$1/tunnel:$2"', $cluster);
         $this->assertStringContainsString('--target artifact-viewer', $cluster);
 
         $this->assertStringContainsString(

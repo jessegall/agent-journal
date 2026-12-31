@@ -4,7 +4,8 @@ import TerminalCommand from "@components/display/TerminalCommand.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
-import type { NewChatTerminalData, ProjectChoiceData } from "@generated/types/chat";
+import type { ProjectChoiceData } from "@generated/types/chat";
+import type { TerminalProgramData } from "@generated/types/core";
 import ProjectMenu from "../../../components/menu/ProjectMenu.vue";
 import { useWaitingPage } from "../../../exports/useWaitingPage";
 import NewChatLine from "./NewChatLine.vue";
@@ -18,7 +19,7 @@ import NewChatLine from "./NewChatLine.vue";
 
 const props = defineProps<{
     projects: ProjectChoiceData[];
-    terminals: readonly NewChatTerminalData[];
+    terminals: readonly TerminalProgramData[];
     offersLink: boolean;
 }>();
 
@@ -47,7 +48,7 @@ useWaitingPage(() => (project.value ? { project: project.value.option.value, unt
 
 // ----------[ Methods ]----------
 
-function markOf(key: string): NewChatTerminalData["mark"] | null {
+function markOf(key: string): TerminalProgramData["mark"] | null {
     return props.terminals.find((candidate) => candidate.key === key)?.mark ?? null;
 }
 </script>

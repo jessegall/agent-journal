@@ -423,11 +423,13 @@ final class ProjectFolderInstallerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; OPENS=$2; hold_menu() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
+        $steps = '. "$1/functions.sh"; . "$3/lib/menu.sh"; OPENS=$2; hold_menu() { : > "$(print_held_file)"; }; hold_for_journal; '
             .'is_screen_held && echo held; release_held_screen 2> /dev/null; is_screen_held || echo released';
 
-        $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
-        $plain = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, '']);
+        $screens = resource_path('terminal');
+        $environment = ['TMPDIR' => $home, 'JOURNAL_BUNDLE' => $screens];
+        $starting = Process::env($environment)->run(['sh', '-c', $steps, 'link', $home, 'yes', $screens]);
+        $plain = Process::env($environment)->run(['sh', '-c', $steps, 'link', $home, '', $screens]);
 
         $this->assertSame("held\nreleased\n", $starting->output(), $starting->errorOutput());
         $this->assertSame("released\n", $plain->output(), $plain->errorOutput());
@@ -444,11 +446,13 @@ final class ProjectFolderInstallerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; OPENS=$2; hold_menu() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
+        $steps = '. "$1/functions.sh"; . "$3/lib/menu.sh"; OPENS=$2; hold_menu() { : > "$(print_held_file)"; }; hold_for_journal; '
             .'say notice; release_held_screen 2> /dev/null';
 
-        $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
-        $plain = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, '']);
+        $screens = resource_path('terminal');
+        $environment = ['TMPDIR' => $home, 'JOURNAL_BUNDLE' => $screens];
+        $starting = Process::env($environment)->run(['sh', '-c', $steps, 'link', $home, 'yes', $screens]);
+        $plain = Process::env($environment)->run(['sh', '-c', $steps, 'link', $home, '', $screens]);
 
         $this->assertSame('', $starting->output(), $starting->errorOutput());
         $this->assertSame("notice\n", $plain->output(), $plain->errorOutput());

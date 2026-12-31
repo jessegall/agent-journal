@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useForm } from "@inertiajs/vue3";
+import { Link, useForm } from "@inertiajs/vue3";
 import SplitButton from "@components/button/SplitButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
@@ -82,6 +82,11 @@ function startRun(reach: RunReach): void {
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title">
                 <SaveMark :status="status" />
+                <template v-if="choice.updateHref">
+                    <Link :href="choice.updateHref" class="text-small text-tone-warn underline" data-plugin-update-needed>
+                        {{ translate("plugins.frontend.project.needs_update") }}
+                    </Link>
+                </template>
                 <template v-if="choice.startHref">
                     <SplitButton
                         :label="choice.checkLabel"

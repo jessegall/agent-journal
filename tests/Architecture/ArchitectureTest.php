@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Generator;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
@@ -14,6 +13,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\PackageFixtureRun;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ChangedCode;
+use Tests\Architecture\Support\ShippedMigrationList;
+use Tests\Support\KeepsMigratedDatabase;
+use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimer;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -28,7 +30,12 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 final class ArchitectureTest extends TestCase
 {
     // Some rules' own tests read the schema of the rebuilt domains.
-    use RefreshDatabase;
+    use KeepsMigratedDatabase;
+
+    /**
+     * The most files outside its fixtures the proof of a rule reads: the one a rule may name beside them.
+     */
+    private const int MOST_OTHER_FILES = 1;
 
     /**
      * From how many seconds a rule that judges changed files is named as slow.
@@ -121,6 +128,10 @@ final class ArchitectureTest extends TestCase
             CodeValidatorRegistry::notify("Architecture judge time: {$line}");
         }
 
+        $known = self::absolutePaths([...$changed, ShippedMigrationList::PATH]);
+        $others = array_values(array_diff(ScanCache::openedPaths(), $known));
+
+        $this->assertSame([], $others, 'The check of a change reads the changed files alone.');
         $this->assertSame([], $broken);
     }
 
@@ -179,6 +190,8 @@ final class ArchitectureTest extends TestCase
 
         $this->assertTrue($isProven, "{$validator} has no fixture and no test of its own: write them.");
 
+        $opened = ScanCache::openedPaths();
+
         foreach ($cases as $case) {
             $ruleOfCase = $case->configuredValidator ?? $rule;
             $found = $ruleOfCase->validate(
@@ -188,6 +201,13 @@ final class ArchitectureTest extends TestCase
             $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
             $this->assertToolFixes($case, $validator, $rule->fixingTool());
         }
+
+        $others = array_filter(
+            array_diff(ScanCache::openedPaths(), $opened),
+            static fn (string $path): bool => ! str_contains($path, '/tests/Fixtures/'),
+        );
+
+        $this->assertLessThanOrEqual(self::MOST_OTHER_FILES, count($others), 'The proof of a rule reads its fixtures alone.');
     }
 
     /**

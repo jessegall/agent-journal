@@ -34,6 +34,14 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to scan with a release that brings no image to scan with, naming the page where it is updated.
+     */
+    public static function needsUpdate(string $version, string $url): self
+    {
+        return self::about($version, 'plugin.needs_update', __('plugins.refused.needs_update', ['url' => $url]));
+    }
+
+    /**
      * The refusal for an approval of another copy than the one reviewed.
      */
     public static function digestChanged(string $version): self

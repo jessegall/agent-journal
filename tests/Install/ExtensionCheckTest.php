@@ -19,6 +19,7 @@ use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
+use Tests\Architecture\Validators\Domains\UnlistedStateValidator;
 use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Models\GrowingTableValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -27,6 +28,7 @@ use Tests\Architecture\Validators\Pages\HttpRequestScan;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
+use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
@@ -559,6 +561,111 @@ final class ExtensionCheckTest extends EngineTestCase
         return CodeValidatorRegistry::extensionFindings($folder, 'Domain\\Shelf\\', $paths, only: $rules)['findings'];
     }
 
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_a_state_its_domain_does_not_list_is_found_in_an_extension(): void
+    {
+        $findings = $this->findingsOfPlanted([UnlistedStateValidator::class], [
+            'src/ShelfDomain.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf;
+
+                use App\Engine\Domains\Attributes\Registers;
+                use Domain\Shelf\States\ListedState;
+
+                #[Registers(states: [ListedState::class])]
+                final class ShelfDomain {}
+                PHP,
+            'src/States/ListedState.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\States;
+
+                use App\Engine\States\ActorState;
+                use App\Engine\States\Attributes\State;
+                use Domain\Core\Agents\AgentActorType;
+
+                #[State(AgentActorType::class, 'shelf.listed')]
+                final class ListedState extends ActorState {}
+                PHP,
+            'src/States/LeftOutState.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\States;
+
+                use App\Engine\States\ActorState;
+                use App\Engine\States\Attributes\State;
+                use Domain\Core\Agents\AgentActorType;
+
+                #[State(AgentActorType::class, 'shelf.left_out')]
+                final class LeftOutState extends ActorState {}
+                PHP,
+        ]);
+
+        $faults = $findings[UnlistedStateValidator::class] ?? [];
+
+        $this->assertCount(1, $faults, implode("\n", $faults));
+        $this->assertStringContainsString('Domain\\Shelf\\States\\LeftOutState', $faults[0]);
+        $this->assertStringContainsString('src/States/LeftOutState.php:8', $faults[0]);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_a_card_of_an_extension_may_be_named_card(): void
+    {
+        $findings = $this->findingsOfPlanted([ClassTermValidator::class], [
+            'src/Http/Cards/LabelsCard.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Cards;
+
+                use App\Http\Screens\CardObject;
+
+                final class LabelsCard extends CardObject {}
+                PHP,
+            'src/Data/LabelShelf.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Data;
+
+                use App\Engine\Data\JournalData;
+
+                final class LabelShelf extends JournalData {}
+                PHP,
+        ]);
+
+        $faults = $findings[ClassTermValidator::class] ?? [];
+
+        $this->assertCount(1, $faults, implode("\n", $faults));
+        $this->assertStringContainsString('LabelShelf', $faults[0]);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_a_setup_step_of_an_extension_may_have_an_address_of_its_own(): void
+    {
+        $findings = $this->findingsOfPlanted([EndpointRequestValidator::class], [
+            'src/Http/Requests/BoxSetupRequest.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Requests;
+
+                use App\Http\Requests\Setup\SetupStepRequest;
+                use Illuminate\Container\Attributes\Scoped;
+
+                #[Scoped]
+                final class BoxSetupRequest extends SetupStepRequest {}
+                PHP,
+            'src/Http/Pages/BoxSetupPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Pages;
+
+                use App\Http\Layouts\Setups\ExtensionSetupStepPageLayout;
+                use App\Http\Screens\Attributes\PageRequest;
+                use App\Http\Screens\Attributes\Route;
+                use Domain\Shelf\Http\Requests\BoxSetupRequest;
+
+                #[PageRequest(BoxSetupRequest::class)]
+                #[Route('/shelf/setup/box', 'shelf.setup.box')]
+                final class BoxSetupPage extends ExtensionSetupStepPageLayout {}
+                PHP,
+        ]);
+
+        $this->assertSame([], $findings);
+    }
+
     #[TimeLimit(seconds: 120, reason: 'It reads the journal’s own code once into an empty cache for two rules.')]
     public function test_the_command_flags_a_line_a_listener_gives_and_not_one_a_state_yields(): void
     {
@@ -682,6 +789,7 @@ final class ExtensionCheckTest extends EngineTestCase
                 }
 
                 PHP,
+            'screenshots/drawing.png' => '<svg/>',
         ]);
 
         $check = Process::timeout(85)->path(base_path())->env(['QUEUE_CONNECTION' => 'null'])->run([
@@ -694,6 +802,8 @@ final class ExtensionCheckTest extends EngineTestCase
         ]);
 
         $this->assertStringContainsString('PHP tests · Passed', $check->output(), $check->errorOutput());
+        $this->assertStringContainsString('screenshots/drawing.png', $check->output());
+        $this->assertStringContainsString('Screenshots · Failed', $check->output());
     }
 
     public function test_every_rule_of_the_journal_judges_an_extension_or_says_why_not(): void

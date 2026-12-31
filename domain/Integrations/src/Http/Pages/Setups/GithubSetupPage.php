@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
@@ -124,7 +125,7 @@ final class GithubSetupPage extends SetupStepPageLayout
     #[Override]
     protected function back(): Option
     {
-        return $this->stageBefore();
+        return new Some(route('setup.connect'));
     }
 
     /**

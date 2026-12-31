@@ -12,7 +12,7 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * Tells the viewer's page that waits for a chat in a project where that chat is.
+ * Notifies the viewer's page that waits for a chat in a project of where that chat is.
  */
 final readonly class WaitingPageChatShown implements ShouldBroadcast, ShouldRescue
 {
@@ -44,6 +44,9 @@ final readonly class WaitingPageChatShown implements ShouldBroadcast, ShouldResc
      */
     public function broadcastWith(): array
     {
-        return ['project' => $this->projectId, 'href' => $this->href];
+        return [
+            'project' => $this->projectId,
+            'href' => $this->href,
+        ];
     }
 }

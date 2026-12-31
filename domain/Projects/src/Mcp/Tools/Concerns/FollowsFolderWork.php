@@ -6,6 +6,7 @@ namespace Domain\Projects\Mcp\Tools\Concerns;
 
 use App\Engine\Actors\CurrentActor;
 use Domain\Projects\Data\FolderWorkData;
+use Domain\Projects\Data\FolderWorkReportData;
 use Domain\Projects\Support\MachineFolder;
 use Illuminate\Container\Container;
 use Override;
@@ -21,10 +22,10 @@ trait FollowsFolderWork
      * {@inheritDoc}
      *
      * @param  FolderWorkData  $result
-     * @return array{id: string, status: string, exit_code?: int, output?: string}
+     * @return FolderWorkReportData
      */
     #[Override]
-    protected function outputOf(mixed $result): array
+    protected function outputOf(mixed $result): FolderWorkReportData
     {
         $container = Container::getInstance();
         $actor = $container->make(CurrentActor::class)->actor();

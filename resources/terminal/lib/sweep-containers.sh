@@ -86,7 +86,12 @@ print_commands_by_container() {
 # The commands that came to this container, and those of which that is not known.
 #   print_commands_of <commands by container> <container id>
 print_commands_of() {
-    printf '%s\n' "$1" | sed -En "s/^($2|unknown) //p" | tr '\n' ' '
+    local container command
+    while read -r container command; do
+        case "$container" in "$2" | unknown) printf '%s ' "$command" ;; esac
+    done << LINES
+$1
+LINES
 }
 
 # Those that still run, or whose copy of the project is gone: the run that started each, what it needs, its id and name.
@@ -117,7 +122,7 @@ clear_unused_containers() {
     [ -n "$3" ] || return 0
     reply=$(request_journal "$2" "runs=$(printf '%s\n' "$3" | cut -d ' ' -f 1 | sort -u | paste -sd, -)")
     for run in $(print_answer ended "$reply"); do
-        clear_containers "$2" "$run" "$(printf '%s\n' "$3" | sed -n "s/^$run //p")"
+        clear_containers "$2" "$run" "$(print_containers_of "$run" "$3")"
     done
     [ -n "$(print_answer idle "$reply")$(print_answer idleTests "$reply")" ] || return 0
     commands=$(print_commands_by_container "$1")
@@ -129,11 +134,21 @@ clear_unused_containers() {
     done
 }
 
+# What each container of the run needs, its id and name: print_containers_of <run> <lines of print_left_containers>
+print_containers_of() {
+    local run rest
+    while read -r run rest; do
+        [ "$run" != "$1" ] || printf '%s\n' "$rest"
+    done << LINES
+$2
+LINES
+}
+
 # The containers of a run that still run, that no command of anybody uses and whose name holds the pattern.
 #   print_unused_containers <run> <lines of print_left_containers> <commands by container> <pattern>
 print_unused_containers() {
     local state id name
-    printf '%s\n' "$2" | sed -n "s/^$1 //p" | while read -r state id name; do
+    print_containers_of "$1" "$2" | while read -r state id name; do
         [ "$state" = stopped ] && [ -z "$(print_commands_of "$3" "$id")" ] || continue
         ! printf '%s\n' "$name" | LC_ALL=C grep -Eq "$4" || printf '%s %s %s\n' "$state" "$id" "$name"
     done
@@ -164,7 +179,7 @@ LINES
 #   remove_container <file for the output> <id>
 remove_container() {
     local image=''
-    ! run_within_limit "$1" docker inspect --format '{{.Image}}' "$2" < /dev/null || image=$(cat "$1")
+    ! run_within_limit "$1" docker inspect --format '{{.Image}}' "$2" < /dev/null || read -r image < "$1" || :
     run_within_limit "$1" docker rm --force --volumes "$2" < /dev/null || return 1
     ! has_no_name "$1" "$image" || run_within_limit "$1" docker image rm "$image" < /dev/null
     return 0
@@ -173,8 +188,9 @@ remove_container() {
 # has_no_name <file for the output> <id of an image>
 has_no_name() {
     [ -n "$2" ] || return 1
+    local names
     run_within_limit "$1" docker image inspect --format '{{len .RepoTags}} {{len .RepoDigests}}' "$2" < /dev/null &&
-        grep -qx '0 0' "$1"
+        read -r names < "$1" && [ "$names" = '0 0' ]
 }
 
 # Removes the networks that were made in the copy of an agent that is gone. Docker keeps one a container uses.

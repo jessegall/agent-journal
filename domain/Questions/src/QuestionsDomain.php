@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
+use Domain\Questions\Triggers\QuestionAsked;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -13,7 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Questions\Automation\AnsweredTrigger;
+use Domain\Questions\Triggers\ShownQuestionAnswered;
 use Domain\Questions\Automation\DecisionExample;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -38,10 +39,12 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
 use Domain\Questions\States\QuestionNewsState;
 use Domain\Questions\States\QuestionsRootState;
+use Domain\Questions\Support\AwaitedQuestionSource;
 use Domain\Questions\Support\QuestionAnsweredSource;
 use Domain\Questions\Support\QuestionTaskWaitSource;
 use Domain\Questions\Support\QuestionWaitSource;
 use Domain\Questions\Support\WaitingQuestionSource;
+use Domain\Questions\Triggers\OwnQuestionAnswered;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Override;
@@ -67,8 +70,10 @@ use Override;
     pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
     states: [QuestionsRootState::class, QuestionNewsState::class],
     extensions: [
+        QuestionAsked::class,
         WaitingQuestionSource::class,
-        AnsweredTrigger::class,
+        AwaitedQuestionSource::class,
+        ShownQuestionAnswered::class,
         DecisionExample::class,
         QuestionAnsweredSource::class,
         NewQuestionMark::class,
@@ -80,6 +85,7 @@ use Override;
         QuestionWaitSource::class,
         QuestionTaskWaitSource::class,
         ChildQuestionsSetting::class,
+        OwnQuestionAnswered::class,
     ],
 )]
 final readonly class QuestionsDomain implements Domain

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use Domain\Artifacts\Data\SystemDigestData;
+use Domain\Artifacts\Data\SystemPartData;
 use Domain\Artifacts\Models\Artifact;
 
 /**
@@ -22,17 +22,14 @@ final readonly class SystemDigest
      *
      * @param  Artifact  $system
      * @param  int  $version
-     * @return array{values: array<string, mixed>, valuesNotGiven: int, components: list<string>}
+     * @return SystemDigestData
      */
-    public function of(Artifact $system, int $version): array
+    public function of(Artifact $system, int $version): SystemDigestData
     {
         $held = $this->index->of($system, $version);
+        $components = array_map($this->lineOf(...), $held->parts);
 
-        return [
-            'values' => $held['values'],
-            'valuesNotGiven' => $held['valuesNotGiven'],
-            'components' => array_map($this->lineOf(...), $held['parts']),
-        ];
+        return new SystemDigestData($held->values, $held->valuesNotGiven, $components);
     }
 
     /**
@@ -44,25 +41,21 @@ final readonly class SystemDigest
      */
     public function rulesOf(Artifact $system, int $version): Option
     {
-        foreach ($this->index->of($system, $version)['rulesText'] as $text) {
-            return new Some($text);
-        }
-
-        return new None();
+        return $this->index->of($system, $version)->rulesText;
     }
 
     /**
      * The name of a component with its own classes.
      *
-     * @param  array{name: string, classes: list<string>}  $part
+     * @param  SystemPartData  $part
      * @return string
      */
-    private function lineOf(array $part): string
+    private function lineOf(SystemPartData $part): string
     {
-        if ($part['classes'] === []) {
-            return $part['name'];
+        if ($part->classes === []) {
+            return $part->name;
         }
 
-        return $part['name'].' .'.implode(' .', $part['classes']);
+        return $part->name.' .'.implode(' .', $part->classes);
     }
 }

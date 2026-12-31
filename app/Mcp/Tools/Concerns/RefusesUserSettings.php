@@ -8,13 +8,12 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Command;
 use App\Engine\Settings\Exceptions\SettingRefused;
-use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use Laravel\Mcp\Request;
 use Override;
 
 /**
- * A settings tool that refuses a setting only a user may change, and an agent that works for no owner of the journal.
+ * A settings tool that refuses a setting nobody declares now or only a user may change, and an agent of no owner.
  */
 trait RefusesUserSettings
 {
@@ -31,9 +30,9 @@ trait RefusesUserSettings
     protected function commandFor(Request $request): Command
     {
         $key = $request->string('key')->toString();
-        $forUsers = $this->declarations->find($key)->filter(self::isForUsers(...));
+        $declaration = $this->declarations->find($key)->getOrThrow(SettingRefused::undeclared($key));
 
-        if ($forUsers->isDefined()) {
+        if ($declaration->isForUsers) {
             throw SettingRefused::forUsers($key);
         }
 
@@ -42,13 +41,5 @@ trait RefusesUserSettings
         }
 
         return parent::commandFor($request);
-    }
-
-    /**
-     * Whether only a user may change the setting.
-     */
-    private static function isForUsers(SettingDeclaration $declaration): bool
-    {
-        return $declaration->isForUsers;
     }
 }

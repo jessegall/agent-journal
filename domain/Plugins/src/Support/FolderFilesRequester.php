@@ -13,8 +13,8 @@ use Domain\Plugins\Commands\FailQueuedPluginCheck\FailQueuedPluginCheckCommand;
 use Domain\Plugins\Contracts\LinkedFolderShell;
 use Domain\Plugins\Dto\LinkedFolderScript;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Enums\SnapshotResult;
-use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -89,17 +89,27 @@ final readonly class FolderFilesRequester
      * Requests the files from a machine, unless one still copies the folder for this run or another; what the
      * run waits for from then on.
      */
-    private function requestUnlessPending(PluginCheckRun $run, string $folder): WaitReason
+    private function requestUnlessPending(PluginCheckRun $run, string $folder): CheckWaitReason
     {
         $processId = strtolower((string) Str::ulid());
 
-        $isHeld = ! $this->copies->isFree($run->project_id) || ! $this->requests->open($run, $processId);
-
-        if ($isHeld || $this->isRequested($run, $folder, $processId)) {
-            return WaitReason::Files;
+        if ($this->holdsBack($run, $processId) || $this->isRequested($run, $folder, $processId)) {
+            return CheckWaitReason::Files;
         }
 
-        return WaitReason::Machine;
+        return CheckWaitReason::Machine;
+    }
+
+    /**
+     * Whether a machine still copies the folder, or a request of this run is open; opens one when neither is so.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  string  $processId
+     * @return bool
+     */
+    private function holdsBack(PluginCheckRun $run, string $processId): bool
+    {
+        return ! $this->copies->isFree($run->project_id) || ! $this->requests->open($run, $processId);
     }
 
     /**

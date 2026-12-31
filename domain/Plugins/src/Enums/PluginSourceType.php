@@ -8,8 +8,8 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Where the files of a release come from: a package the journal ships, a folder the owner put in the imports folder,
- * or one exact commit of a Git repository.
+ * Where the files of a release come from: the list of plugins the journal includes, a folder the owner put in the
+ * imports folder, or one exact commit of a Git repository.
  */
 #[TypeScript]
 enum PluginSourceType: string

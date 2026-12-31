@@ -6,10 +6,10 @@ namespace Domain\Terminals\Tests\Concerns;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -36,9 +36,9 @@ trait DispatchesLocalAgents
     /**
      * The chat of an agent that works in a terminal.
      */
-    private function startedParent(): TerminalChat
+    private function startedParent(bool $skipsPermissions = false): TerminalChat
     {
-        $run = $this->startedClaudeChat();
+        $run = $this->startedClaudeChat(skipsPermissions: $skipsPermissions);
 
         return TerminalChat::query()->forAgent($run->actorId)->sole();
     }

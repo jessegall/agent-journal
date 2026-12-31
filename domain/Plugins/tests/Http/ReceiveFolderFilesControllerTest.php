@@ -20,6 +20,7 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\FolderRequestLock;
 use Domain\Plugins\Support\ReceivedFileDisk;
+use Domain\Plugins\Tests\Support\ScansWithImage;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Queue;
@@ -32,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class ReceiveFolderFilesControllerTest extends EngineTestCase
 {
     use SeedsImportedReleases;
+    use ScansWithImage;
 
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
@@ -59,7 +61,9 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
         config(['plugins.received_folder' => "{$this->importsRoot}/received"]);
 
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'checker' => self::SCANNER_CHECKER,
+        ]);
 
         $this->switchedOnIn($this->owner, $release, self::PROJECT, new None());
 

@@ -6,7 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Http\Attributes\ChangedBy;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * defaults first.
  */
 #[TypeScript]
+#[ChangedBy(AccountListEvent::class)]
 final class AgentAccountChoiceData extends JournalData
 {
     /**

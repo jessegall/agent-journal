@@ -18,6 +18,8 @@ use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use App\Http\Pages\Contracts\CreatedReference;
+use App\Http\Pages\Contracts\UndoableNotice;
+use App\Http\Passwords\PasswordRule;
 use App\Http\Requests\ActionRunRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +39,7 @@ final readonly class RunReaderActionController
         private CommandBus $commands,
         private PageActionResponder $responder,
         private PageCommandAccess $access,
+        private PasswordRule $passwords,
     ) {}
 
     /**
@@ -56,6 +59,7 @@ final readonly class RunReaderActionController
         $built = $this->builder->build($class, $input);
 
         $this->access->assertAllowed($built);
+        $this->passwords->assertCommandConfirmed($request, $built);
 
         $result = $this->commands->dispatch($built);
 
@@ -65,6 +69,10 @@ final readonly class RunReaderActionController
 
         $outcome = $this->access->outcomeOf($class);
         $notice = self::noticeOf($outcome, $result, $request);
+
+        if ($notice->isDefined() && $result instanceof UndoableNotice) {
+            $this->responder->offer($result->undoAction());
+        }
 
         return $this->responseTo($outcome, $request, $result, $notice);
     }

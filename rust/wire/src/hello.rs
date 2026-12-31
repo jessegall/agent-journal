@@ -59,6 +59,12 @@ pub struct Hello {
     /// The number of the first connection, which only a second one names.
     #[serde(serialize_with = "write_number", deserialize_with = "read_number")]
     pub first: Option<NonZeroU64>,
+    /// Whether somebody works at the machine; only from protocol 2 on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attended: Option<bool>,
+    /// Whether tests nobody named it for may come; only from protocol 2 on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by_itself: Option<bool>,
 }
 
 impl Hello {

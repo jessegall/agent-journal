@@ -32,6 +32,10 @@ main() {
         clear_work "$work"
         fail "$(print_text update.session_domain)"
     fi
+    if ! has_play_domain_apart "$(read_setting JOURNAL_PLAY_DOMAIN)" "$(read_setting JOURNAL_DOMAIN)"; then
+        clear_work "$work"
+        fail "$(print_text install.play_domain)"
+    fi
     if runs_in_cluster "$folder"; then
         with_cluster_settings run_cluster_update "$folder" "$work" "$lock" "$installed"
         exit 0
@@ -58,6 +62,7 @@ main() {
     if can_roll_release "$work"; then
         print_text update.rolling
         [ ! -f "$work/migrates-beside" ] || migrate_beside_release "$work" "$lock" "$folder/backups" "$installed" "$tip"
+        make_waiting_agent_images "$work"
         mark_phase "$lock" "start $tip"
         start_rolling_release "$work" "$tip"
     else
@@ -87,6 +92,7 @@ start_held_release() {
     back_up_database "$backups" "$installed" "$work"
     mark_phase "$lock" "migrate $tip"
     migrate_database "$work" "$backups"
+    make_waiting_agent_images "$work"
     mark_phase "$lock" "start $tip"
     start_services "$work" "$tip"
 }
@@ -242,8 +248,8 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup disk-room dumps build \
-        cluster-journal cluster-update rolling-release service-memory jq folder-access try-containers extension-files \
-        extension-copy extension-tables extension-change extension-cluster journal-records; do
+        image-inputs pull-images cluster-journal cluster-update rolling-release service-memory jq folder-access try-containers \
+        extension-files extension-copy extension-tables extension-change extension-cluster journal-records; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -446,6 +452,9 @@ build_images() {
     while read -r service image; do
         docker tag "$image" "$image:previous" 2>/dev/null || true
     done < "$1/images"
+    # The names of the services are words of their own.
+    # shellcheck disable=SC2046
+    ! pull_release_images $(sed 's/ /=/' "$1/images") || return 0
     print_text update.building
     key=$(read_github_key) || key=
     JOURNAL_GITHUB_KEY=$key build_compose_images "$1/images" || abort_update "$1" "$(print_text update.image_not_built)"
@@ -525,9 +534,26 @@ migrate_database() {
 # Ends the update while the old release still serves when the new release's own checks find a fault it ships, such as a
 # service file the journal would leave out.
 verify_release() {
+    local problems status=
+    print_text update.making_agent_images
+    # The release makes its agent images here too, while the old one serves, so none is made while a chat waits.
+    problems=$(docker compose run --rm app php artisan journal:check-release --agent-images 2>&1) || status=$?
+    problems=$(printf '%s' "$problems" | tr '\n' ' ')
+    case ${status:-0} in
+        0) ;;
+        # The images need tables the migrations have not made yet, so they are made after those.
+        3) touch "$1/agent-images-wait" ;;
+        4) abort_update "$1" "$(print_text update.agent_images_failed problems "$problems")" ;;
+        *) abort_update "$1" "$(print_text update.release_refused problems "$problems")" ;;
+    esac
+}
+
+# Makes the agent images that had to wait for the migrations: make_waiting_agent_images <work folder>
+make_waiting_agent_images() {
     local problems
-    problems=$(docker compose run --rm app php artisan journal:check-release 2>&1) ||
-        abort_update "$1" "$(print_text update.release_refused problems "$(printf '%s' "$problems" | tr '\n' ' ')")"
+    [ -f "$1/agent-images-wait" ] || return 0
+    problems=$(docker compose run --rm --no-deps -T app php artisan agent-images:ready 2>&1) ||
+        abort_update "$1" "$(print_text update.agent_images_failed problems "$(printf '%s' "$problems" | tr '\n' ' ')")"
 }
 
 start_services() {
@@ -583,26 +609,14 @@ roll_app() {
     local seconds=$1 old container
     old=$(docker compose ps -q app) || return 1
     [ -n "$old" ] || return 0
-    if ! start_new_app "$seconds" && ! retry_new_app "$seconds"; then
-        docker compose up -d --no-deps --no-recreate --scale app=1 app >/dev/null 2>&1 || :
+    if ! start_new_app "$seconds" "$old" && ! retry_new_app "$seconds" "$old"; then
+        remove_new_apps "$old"
         return 1
     fi
     for container in $old; do
         hand_over_requests "$container"
         docker stop "$container" >/dev/null && docker rm "$container" >/dev/null || return 1
     done
-}
-
-# Starts the new app and waits until it is healthy; one that runs already is only waited for.
-start_new_app() {
-    docker compose up -d --wait --wait-timeout "$1" --no-deps --no-recreate --scale app=2 app
-}
-
-# PHP crashes at some starts and not at the next, so an app that failed is started once more. What it printed goes into the
-# update's log first, as its container goes when the update is given up.
-retry_new_app() {
-    docker compose logs --no-color --tail 100 app 2>&1 || :
-    start_new_app "$1"
 }
 
 # Sends the requests the old app holds for the update back through the front door, which passes them to the new app.

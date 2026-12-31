@@ -1,5 +1,9 @@
-import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, ChainData } from '../core';
+import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, TriggerInputData, ChainData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
+export type ActionAnswerData = {
+readonly key: string,
+readonly input?: Record<string, string>,
+};
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -187,6 +191,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
@@ -405,6 +410,8 @@ export type ChatAutomationEventData = {
 readonly value: string,
 readonly label: string,
 readonly icon: Icon,
+readonly group: string,
+readonly inputs: TriggerInputData[],
 };
 export type ChatAutomationHomeData = {
 readonly place: string,
@@ -457,6 +464,7 @@ readonly shownCommand: string,
 readonly secretNames: string[],
 readonly targetName: string | null,
 readonly runsAsAgent: boolean,
+readonly condition: Record<string, any>,
 };
 export type ChatAutomationsData = {
 readonly items: ChatAutomationData[],
@@ -480,6 +488,13 @@ readonly output: string,
 readonly reason: string,
 readonly run: PageActionData | null,
 readonly targetName: string | null,
+};
+export type CheckOutcomeData = {
+readonly at: string,
+readonly status: string,
+readonly exitCode: number | null,
+readonly reason: string,
+readonly output: string,
 };
 export type CheckResultData = {
 readonly status: CheckStatus,
@@ -521,6 +536,11 @@ readonly requestKey: string | null,
 readonly example: string | null,
 readonly sentence: string | null,
 };
+export type CreateExampleAutomationsData = {
+readonly place: string,
+readonly examples: string[],
+readonly timezone: string,
+};
 export type DraftAskData = {
 readonly href: string,
 readonly inboxId: string,
@@ -530,6 +550,12 @@ export type DraftNotice = {
 readonly agentActorId: string,
 readonly source: string,
 readonly line: string,
+};
+export type DraftReceiptData = {
+readonly id: string,
+readonly version: number,
+readonly left: string[],
+readonly upcomingTriggerTimes: NextTimeData[],
 };
 export type DraftRunData = {
 readonly at: string,
@@ -550,13 +576,36 @@ readonly subject: string | null,
 readonly target: string | null,
 readonly command: string | null,
 readonly everyMinutes: number,
-readonly explanation: string,
+readonly condition: Record<string, any>,
+readonly explanation: string | null,
 };
 export type EventTriggerData = {
 readonly key: string,
 readonly subject: string | null,
 readonly source: string | null,
+readonly condition: Record<string, any>,
 readonly type: TriggerType,
+};
+export type ExampleAutomation = {
+readonly key: string,
+readonly number: number,
+readonly trigger: ChatAutomationTriggerData,
+readonly listedWhen: string,
+readonly shownWhen: string,
+readonly icon: Icon,
+readonly actionKey: string,
+readonly actionLabel: string,
+readonly doneLabel: string,
+readonly status: AutomationStatus,
+readonly nextAt: string | null,
+readonly check: CheckDisplayData | null,
+readonly runs: ExampleRun[],
+};
+export type ExampleRun = {
+readonly at: string,
+readonly cause: RunCause,
+readonly status: RunStatus,
+readonly reason: string | null,
 };
 export type ExampleTab = 'all' | 'code' | 'tasks' | 'reports' | 'alerts';
 export type ExampleTabData = {
@@ -581,7 +630,19 @@ readonly reason: string,
 export type HandAutomationDraftData = {
 readonly timezone: string,
 };
+export type LatestRunData = {
+readonly id: string,
+readonly cause: string,
+readonly status: string,
+readonly scheduledAt: string,
+readonly reason: string | null,
+readonly receipt: string | null,
+};
 export type Limit = 'none' | 'once' | 'hourly' | 'daily';
+export type MadeAutomationsData = {
+readonly automationIds: string[],
+readonly version: number,
+};
 export type MoveAutomationDraftData = {
 readonly place: string,
 };
@@ -614,6 +675,15 @@ readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
 export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RestrictedAutomationData = {
+readonly id: string,
+readonly version: number,
+readonly status: string,
+};
+export type RestrictedRunData = {
+readonly id: string,
+readonly status: string,
+};
 export type RunCause = 'time' | 'run_now' | 'said' | 'event' | 'check';
 export type RunContinuation = {
 readonly origin: undefined,
@@ -676,6 +746,14 @@ export type TurnedOnDraftData = {
 readonly automationId: string,
 readonly needsDecision: boolean,
 };
+export type UndoExampleAutomationsData = {
+readonly automationIds: string[],
+readonly version: number,
+};
+export type UndoneAutomationsData = {
+readonly deletedCount: number,
+readonly keptTitles: string[],
+};
 export type UpdateAutomationData = {
 readonly title: string,
 readonly trigger: TriggerData,
@@ -683,6 +761,13 @@ readonly action: ChosenActionData,
 readonly version: number,
 readonly limit: Limit,
 readonly integrations: Record<string, Record<string, any> | null>,
+};
+export type UseExampleData = {
+readonly examples: AutomationExampleData[],
+readonly obstacles: Record<string, string>,
+readonly places: AutomationStartPlaceData[],
+readonly place: string | null,
+readonly createHref: string,
 };
 export const automatedMessageLimits = {
     "text": 20000
@@ -704,6 +789,9 @@ export const createAutomationLimits = {
     "title": 120,
     "requestKey": 100
 }
+export const createExampleAutomationsLimits = {
+    "examples": 50
+}
 export const eventTriggerLimits = {
     "key": 80,
     "subject": 100
@@ -714,6 +802,9 @@ export const runNowLimits = {
 export const saidTriggerLimits = {
     "phrase": 80,
     "actorId": 64
+}
+export const undoExampleAutomationsLimits = {
+    "automationIds": 50
 }
 export const updateAutomationLimits = {
     "title": 120

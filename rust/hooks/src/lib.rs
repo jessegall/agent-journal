@@ -7,14 +7,13 @@ pub mod databases;
 mod digest;
 mod endings;
 mod environment;
+mod files_program;
 mod given;
 pub mod hook;
 mod line_report;
 mod lint;
 mod pauses;
-mod places;
 mod plain_line;
-pub mod private;
 mod push;
 pub mod reach;
 mod read;
@@ -22,6 +21,7 @@ mod refused_commands;
 pub mod reply;
 mod run;
 mod run_text;
+mod shared;
 pub mod shell_line;
 mod subscription;
 mod terminal_work;
@@ -30,6 +30,9 @@ mod waiting;
 mod walk;
 mod whole_line;
 pub mod words;
+
+use paths::places;
+pub use paths::private;
 
 #[cfg(test)]
 extern crate self as hooks;
@@ -72,4 +75,5 @@ fn routes(route: &mut Router) {
     route.get("/hooks/journal/terminal-work/{key}", terminal_work::revision);
     route.post("/read", read::read);
     route.post("/wrap", read::wrap);
+    route.get("/files-program", files_program::give);
 }

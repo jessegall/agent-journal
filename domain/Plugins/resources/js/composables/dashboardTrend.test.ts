@@ -1,26 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { axisOf, positionsOf, scaleOf, topOf } from "./dashboardTrend";
+import { axisOf, positionsOf } from "./dashboardTrend";
 
 const at = (day: string, value = 1) => ({ day, value });
-
-describe("the scale of a trend", () => {
-    it("draws lines at round values around the numbers", () => {
-        expect(scaleOf([1725, 1730, 1511]).lines).toEqual([1500, 1600, 1700]);
-        expect(scaleOf([1080, 1208]).lines).toEqual([1100, 1150, 1200]);
-        expect(scaleOf([0.1, 0.4]).lines).toEqual([0.2, 0.4]);
-    });
-
-    it("gives whole numbers no lines between them", () => {
-        expect(scaleOf([2, 3]).lines).toEqual([2, 3]);
-    });
-
-    it("puts a number that never changed in the middle", () => {
-        const scale = scaleOf([7, 7]);
-
-        expect(scale.lines).toEqual([7]);
-        expect(topOf(7, scale)).toBe(50);
-    });
-});
 
 describe("the days of a trend", () => {
     it("leaves the room of the days without a number", () => {

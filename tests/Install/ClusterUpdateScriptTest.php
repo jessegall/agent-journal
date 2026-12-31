@@ -27,6 +27,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
             *'get service kube-dns'*) echo 10.43.0.10 ;;
             *'logs journal-signal-check') echo refused ;;
             *'logs journal-migration-check') cat "$HOME/migration-check" 2> /dev/null ;;
+            *'logs journal-agent-images') cat "$HOME/agent-images" 2> /dev/null || echo agent-images-exit=0 ;;
             *' apply -f -') cat >> "$HOME/applied" ;;
             *' exec postgres-0 '*'select 1') [ ! -f "$HOME/database-hangs" ] ;;
             *' create --dry-run=client --output name '*) cat ;;
@@ -223,6 +224,21 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('php artisan journal:hand-over', $calls);
         $this->assertStringNotContainsString('helm rollback', $calls);
         $this->assertStringNotContainsString('image rm journal/web:'.self::INSTALLED, $calls);
+    }
+
+    public function test_play_at_the_journals_own_domain_stops_the_update_before_the_cluster_is_touched(): void
+    {
+        File::append("{$this->folder}/.env", "JOURNAL_PLAY_DOMAIN=Journal.Example.com\n");
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $texts = File::get(dirname(__DIR__, 2).'/resources/terminal/texts.tsv');
+
+        preg_match("/^install\.play_domain\t(.*)$/m", $texts, $refusal);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString($refusal[1], $run->errorOutput);
+        $this->assertSame(self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
     }
 
     public function test_a_failure_after_the_service_switch_recovers_the_new_release(): void
@@ -453,6 +469,20 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, 'php artisan down'));
+        $this->assertLessThan(strpos($calls, 'php artisan down'), strpos($calls, 'logs journal-agent-images'));
+    }
+
+    public function test_agent_images_that_cannot_be_made_hold_no_request_and_leave_the_release(): void
+    {
+        $this->publishMigration();
+
+        File::put("{$this->docker->home}/agent-images", "The agent image could not be made.\nagent-images-exit=4\n");
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringNotContainsString('php artisan down', $this->calls());
+        $this->assertStringNotContainsString('stage=beside', $this->calls());
     }
 
     public function test_tables_the_installed_release_can_go_on_beside_change_without_holding_a_request(): void

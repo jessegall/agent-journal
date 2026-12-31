@@ -3,26 +3,15 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import ChatItem from "./ChatItem.vue";
 import type { ChatListItemData } from "@generated/types/chat";
+import { listRow } from "@shared/testing/made";
 
 const item: ChatListItemData = {
-    image: null,
-    key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
-    label: "Talk",
-    line: null,
-    href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
-    icon: "speech",
-    iconStatus: null,
-    iconStatusLabel: null,
-    driverMark: null,
-    detail: null,
-    tag: null,
-    isUnread: false,
-    lineType: null,
-    section: null,
-    ownerGroup: null,
-    sharedWith: null,
-    contextMenu: null,
-    actions: [],
+    ...listRow({
+        key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
+        label: "Talk",
+        href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
+        icon: "speech",
+    }),
     count: 3,
     agent: null,
     isFavorite: false,

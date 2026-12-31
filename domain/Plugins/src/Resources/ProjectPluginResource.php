@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
@@ -56,11 +57,13 @@ final class ProjectPluginResource extends JournalResource
         public readonly Option $previousReleaseId,
         public readonly ProjectPluginState $state,
         public readonly int $grantRevision,
+        #[KeyedByName('the key of each setting the release declares')]
         public readonly array $settings,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly array $permissions,
         public readonly bool $managersMayUpdate,
+        #[KeyedByName('the key of each setting the release declares')]
         public readonly array $previousSettings,
         public readonly array $previousPermissions,
         public readonly array $eligiblePaths,

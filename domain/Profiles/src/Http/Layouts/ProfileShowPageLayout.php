@@ -19,6 +19,7 @@ use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Profiles\Data\ProfileTabData;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Layouts\Concerns\HasProfileForm;
 use Domain\Profiles\Http\Requests\ProfileRequest;
@@ -66,9 +67,10 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     /**
      * The parts of the profile's page, each with its own address.
      *
-     * @var ClosureLazy|list<array{label: string, href: string, isOpen: bool}>
+     * @var ClosureLazy|list<ProfileTabData>
      */
     #[Computed]
+    #[DataCollectionOf(ProfileTabData::class)]
     public ClosureLazy|array $tabs {
         get => Lazy::closure($this->tabsOf(...));
     }
@@ -149,7 +151,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     /**
      * A link for each part of the page.
      *
-     * @return list<array{label: string, href: string, isOpen: bool}>
+     * @return list<ProfileTabData>
      */
     private function tabsOf(): array
     {
@@ -162,11 +164,11 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
         $tabs = [];
 
         foreach ($routes as $tab => $route) {
-            $tabs[] = [
+            $tabs[] = ProfileTabData::from([
                 'label' => __("profiles.pages.tabs.{$tab}"),
                 'href' => route($route, $this->request->recordId()),
                 'isOpen' => $tab === $this->openTab(),
-            ];
+            ]);
         }
 
         return $tabs;

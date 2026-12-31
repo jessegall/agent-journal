@@ -34,7 +34,7 @@ final class ViewerGrantTest extends EngineTestCase
         $link = $this->sharedLink($artifact);
         $release = $this->linkOf($artifact)->release_id->get();
 
-        ArtifactLinkLease::query()->whereKey('journal')->update(['viewer_build' => 'fixture']);
+        $this->runViewerBuild('fixture');
 
         $grant = $this->grant(self::ORIGIN, 'direct', 1, $release, $link->generation, 'fixture');
 
@@ -47,6 +47,15 @@ final class ViewerGrantTest extends EngineTestCase
 
         $this->dispatch(new EndArtifactLinkCommand($artifact, $link->generation));
         $this->assertSame([], $this->grant(self::ORIGIN, 'direct', 1, $release, $link->generation, 'fixture'));
+    }
+
+    /**
+     * Writes the build of the viewer that runs on the lease of the journal.
+     */
+    #[WritesRecords('the build of a running viewer, which only a started viewer writes')]
+    private function runViewerBuild(string $build): void
+    {
+        ArtifactLinkLease::query()->whereKey('journal')->update(['viewer_build' => $build]);
     }
 
     public function test_the_viewer_has_only_the_grant_function_for_artifact_data(): void

@@ -55,7 +55,13 @@ final readonly class AgentPolicy implements AgentReadAccess
     {
         $reader = $this->users->withUser($viewer);
 
-        return Agent::query()->whereKey($agentIds)->get()->filter($this->view($reader, ?))->modelKeys();
+        return Agent::query()
+            ->whereKey($agentIds)
+            ->get()
+            ->filter($this->view($reader, ?))
+            ->map(static fn (Agent $agent): string => $agent->id)
+            ->values()
+            ->all();
     }
 
     /**

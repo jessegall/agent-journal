@@ -19,4 +19,12 @@ interface ProfileSkillReader
      * @return ProfileSkillsData
      */
     public function read(string $profileId, array $originalIds = []): ProfileSkillsData;
+
+    /**
+     * The id of the skill the journal ships under the key; none before it is written.
+     *
+     * @param  string  $key
+     * @return list<string>
+     */
+    public function shippedIdsOf(string $key): array;
 }

@@ -7,13 +7,19 @@ mod common;
 use std::os::unix::fs::PermissionsExt as _;
 
 use common::{MEETING, NOW, Signer, keeper, line, place, started_again, whole};
-use journal_machine::{Allowed, Answer, Clock, Enrolling, Folder, Journal, Keeper, MachineKey, most_body_bytes};
+use journal_machine::{
+    Allowed, Answer, Clock, Enrolling, Folder, Journal, Keeper, MachineKey, PAUSE_FILE, most_body_bytes,
+};
 use wire::{Digest, Docker, Enroll, Hello};
 
 const HELLO: &str = "/hello?connection=1";
 
 fn hello(keeper: &mut journal_machine::Keeper) -> Hello {
-    let (status, body) = whole(keeper.answer("GET", HELLO, b"", NOW));
+    hello_of(keeper, HELLO)
+}
+
+fn hello_of(keeper: &mut journal_machine::Keeper, target: &str) -> Hello {
+    let (status, body) = whole(keeper.answer("GET", target, b"", NOW));
 
     assert_eq!(status, 200);
     Hello::read(&body).unwrap()
@@ -187,7 +193,7 @@ fn events_go_on_with_their_numbers_and_from_the_one_asked() {
     let first = line(keeper.answer("GET", "/events?from=1", b"", NOW));
 
     assert_eq!((first["number"].as_u64(), first["type"].as_str()), (Some(1), Some("room")));
-    assert_eq!(first["free_memory_bytes"].as_u64(), Some(12 << 30));
+    assert_eq!(first["free_memory_bytes"].as_u64(), Some(0), "nothing is measured, so nothing counts as free");
     assert_eq!(line(keeper.answer("GET", "/events?from=0", b"", NOW))["number"], 2);
     assert_eq!(line(keeper.answer("GET", "/events?from=3", b"", NOW))["number"], 3);
     assert_eq!(line(started_again(&path).answer("GET", "/events?from=1", b"", NOW))["number"], 4);
@@ -288,4 +294,48 @@ fn events_are_answered_only_after_the_yes_and_never_from_far_ahead() {
     assert_eq!(whole(keeper.answer("GET", &far, b"", NOW)).0, 400);
     assert_eq!(whole(keeper.answer("GET", "/events?from=2", b"", NOW)).0, 400);
     assert_eq!(line(keeper.answer("GET", "/events?from=1", b"", NOW))["number"], 1);
+}
+
+#[test]
+fn protocol_2_says_the_two_answers_and_takes_a_yes_without_its_owner_as_none() {
+    let signer = Signer::new();
+    let key = MachineKey::make().unwrap();
+    let mut keeper = keeper(&place(), &signer, &key);
+
+    keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, NOW), NOW);
+
+    let first = hello(&mut keeper);
+    let asked = hello_of(&mut keeper, "/hello?connection=1&protocol=2");
+
+    assert_eq!((first.attended, first.by_itself, first.meeting.is_some()), (None, None, true));
+    assert_eq!((asked.attended, asked.by_itself, asked.meeting), (Some(true), Some(false), None));
+
+    let owned = signer.owned_yes(&key.digest(), MEETING, NOW);
+
+    assert_eq!(whole(keeper.answer("PUT", "/yes", &owned, NOW)).0, 204);
+    assert!(hello_of(&mut keeper, "/hello?connection=1&protocol=2").meeting.is_some());
+}
+
+#[test]
+fn a_personal_machine_offers_two_places_and_a_paused_one_none() {
+    let signer = Signer::new();
+    let key = MachineKey::make().unwrap();
+    let path = place();
+    let mut keeper = keeper(&path, &signer, &key);
+
+    keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, NOW), NOW);
+    keeper.allow(Allowed { places: 3, ..Allowed::default() }, NOW);
+
+    assert_eq!(hello(&mut keeper).places, 2);
+
+    keeper.allow(Allowed { places: 3, attended: false, ..Allowed::default() }, NOW);
+
+    assert_eq!(hello(&mut keeper).places, 3);
+
+    let served = Folder::open(path).unwrap().served();
+
+    served.write_json(PAUSE_FILE, &(NOW + 60)).unwrap();
+    keeper.reread_pause(NOW);
+
+    assert_eq!(hello(&mut keeper).places, 0);
 }

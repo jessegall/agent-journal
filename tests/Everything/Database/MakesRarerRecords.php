@@ -126,13 +126,19 @@ trait MakesRarerRecords
         return $this->agentIn($this->recordIds['chats/{inbox}']);
     }
 
+    /**
+     * @return void
+     */
     private function giveNoteAway(): void
     {
-        $agentId = $this->chatAgent()->actorId();
+        $receiver = $this->chatAgent()->actorId();
 
-        $this->dispatch(new TransferRecordCommand("note:{$this->note()}", $agentId));
+        $this->dispatch(new TransferRecordCommand("note:{$this->note()}", $receiver));
     }
 
+    /**
+     * @return void
+     */
     private function readBookPage(): void
     {
         $pageId = $this->recordIds['books/{book}/pages/{page}'];
@@ -140,6 +146,9 @@ trait MakesRarerRecords
         $this->dispatch(new MarkBookPageReadCommand($pageId));
     }
 
+    /**
+     * @return void
+     */
     private function keepChatStart(): void
     {
         $viewer = $this->viewer();
@@ -150,25 +159,34 @@ trait MakesRarerRecords
         $this->seedAsCommand(static fn () => ChatStartReceipt::create($viewer, $request, $chat));
     }
 
+    /**
+     * @return void
+     */
     private function deliverMessages(): void
     {
         $inboxId = $this->recordIds['chats/{inbox}'];
+
         $messages = $this->domain(InboxesApi::class)->findMessages(
             MessageFilters::inInbox($inboxId),
             new MessageHeaders(),
         );
+
         $messageIds = $messages->keys()->all();
-        $cause = "inbox:{$inboxId}:".array_last($messageIds);
-        $observation = new DeliveryObservation($cause, $messageIds, TurnDeliveryStatus::Accepted);
+        $causeKey = "inbox:{$inboxId}:".array_last($messageIds);
+        $observation = new DeliveryObservation($causeKey, $messageIds, TurnDeliveryStatus::Accepted);
 
         $this->dispatch(new RecordTurnDeliveryCommand($this->chatAgent()->actorId(), $inboxId, $observation));
     }
 
+    /**
+     * @return void
+     */
     private function useGithubInChat(): void
     {
         $inboxId = $this->recordIds['chats/{inbox}'];
 
         $this->setUpSeedsIntegrations();
+
         $this->fakeGithub();
 
         $accountId = $this->connectedAccount($this->viewer())->id;
@@ -183,6 +201,7 @@ trait MakesRarerRecords
         $this->dispatch(
             new SetChatAccountCommand($accountId, SetChatAccountData::new($inboxId, ChatAccountAccess::Chosen)),
         );
+
         $this->dispatch(new AddChatRepositoryCommand($accountId, AddChatRepositoryData::new($inboxId, $repository)));
         $this->dispatch(new KeepRepositoryRefusalCommand($accountId, $inboxId, $address));
 
@@ -196,6 +215,9 @@ trait MakesRarerRecords
         $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address, new Some($inboxId)));
     }
 
+    /**
+     * @return void
+     */
     private function describeService(): void
     {
         $this->setUpSeedsServices();
@@ -213,26 +235,30 @@ trait MakesRarerRecords
         });
 
         $proposal = IntegrationProposal::query()->latest('id')->firstOrFail();
+
         $this->recordIds['integrations/proposals/{proposal}'] = $proposal->id;
 
         $draft = ServiceDraftData::ofProposal($proposal);
 
-        $service = $draft->withSignIn($draft->reading->signIns[0]->key, $this->weatherSignIn())
+        $serviceData = $draft->withSignIn($draft->reading->signIns[0]->key, $this->weatherSignIn())
             ->toService('Weather', ActionChoiceData::from(['isAll' => true]), new None());
 
-        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service));
+        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $serviceData));
 
         $account = IntegrationAccount::query()->latest('id')->firstOrFail();
         $icon = FoundIcon::ofImage('api.weather.example', ImageType::Png, 'sun');
-        $call = CreateIntegrationCallData::new($agent->actorId(), 'forecast', CallOutcome::Done, new Some($inboxId));
+        $callData = CreateIntegrationCallData::new($agent->actorId(), 'forecast', CallOutcome::Done, new Some($inboxId));
 
         $this->dispatch(new KeepServiceIconCommand($account->id, new Some($icon)));
-        $this->dispatch(new CreateIntegrationCallCommand($account->id, $call));
+        $this->dispatch(new CreateIntegrationCallCommand($account->id, $callData));
 
         // What follows talks to GitHub again, whose address the services took the place of.
         $this->setUpSeedsIntegrations();
     }
 
+    /**
+     * @return void
+     */
     private function linkJournal(): void
     {
         $link = $this->hostLink($this->viewer());
@@ -244,6 +270,9 @@ trait MakesRarerRecords
         $this->seedAsCommand(static fn () => LinkedMessage::create($link, NewLinkedMessage::local($message->id)));
     }
 
+    /**
+     * @return void
+     */
     private function putTaskInPlan(): void
     {
         $planId = $this->recordIds['plans/{plan}'];
@@ -252,25 +281,44 @@ trait MakesRarerRecords
         $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $this->task()));
     }
 
+    /**
+     * @return void
+     */
     private function checkWithPlugin(): void
     {
         // The container that draws an artifact stands in for every other one until it is taken away.
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
+
         $this->useImportFolders();
 
         $this->owner = User::query()->findOrFail($this->viewer()->actorId());
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'dashboard.show'], [
             'manifestVersion' => 2,
-            'dashboard' => ['title' => 'Words', 'command' => ['sh', 'tools/dashboard.sh', '{input}']],
-            'checks' => [['id' => 'php', 'paths' => ['app/**']]],
+            'dashboard' => [
+                'title' => 'Words',
+                'command' => ['sh', 'tools/dashboard.sh', '{input}'],
+            ],
+            'checks' => [[
+                'id' => 'php',
+                'paths' => ['app/**'],
+            ]],
         ]);
 
         $choice = $this->switchedOnFor($this->projectWithCheckout(), $release);
         $newRelease = $this->stagedImport('2.0.0', ['project.read']);
 
-        $run = $this->checkRunOf($choice, ['state' => 'findings', 'snapshot_folder' => 'kept', 'findings_count' => 1], [
-            ['path' => 'src/Order.php', 'line' => 11, 'rule' => 'inline-note', 'text' => '/** The state. */'],
+        $run = $this->checkRunOf($choice, [
+            'state' => 'findings',
+            'snapshot_folder' => 'kept',
+            'findings_count' => 1,
+        ], [
+            [
+                'path' => 'src/Order.php',
+                'line' => 11,
+                'rule' => 'inline-note',
+                'text' => '/** The state. */',
+            ],
         ]);
 
         $data = GiveFindingsData::new('Repair them', $this->chatAgent()->actorId(), false, new FindingFilter(), [], []);
@@ -284,12 +332,16 @@ trait MakesRarerRecords
         $this->recordIds['plugins/{plugin}/checks/{run}'] = $run->id;
     }
 
+    /**
+     * @return void
+     */
     private function proposePlugin(): void
     {
-        $address = 'https://git.example/plugins/code-commandments.git';
+        $location = 'https://git.example/plugins/line-counter.git';
+
         $data = new CreatePluginProposalData(
             PluginSourceType::Git,
-            $address,
+            $location,
             'It checks the code.',
             new None(),
             new None(),
@@ -298,6 +350,9 @@ trait MakesRarerRecords
         $this->asActor($this->chatAgent(), fn () => $this->dispatch(new CreatePluginProposalCommand($data)));
     }
 
+    /**
+     * @return void
+     */
     private function requestAddress(): void
     {
         $agent = $this->agentActor();
@@ -311,21 +366,30 @@ trait MakesRarerRecords
 
             JournalServer::tool(UpdateProfileTool::class, [
                 'profile' => $profileId,
-                'access' => ['addresses' => [['address' => '203.0.113.7', 'port' => 22]]],
+                'access' => ['addresses' => [[
+                    'address' => '203.0.113.7',
+                    'port' => 22,
+                ]]],
                 'reason' => 'Read the logs of the server.',
             ])->assertHasNoErrors();
         });
     }
 
+    /**
+     * @return void
+     */
     private function keepScriptValue(): void
     {
-        $value = SetScriptStoreValueData::new('stops', StoreValueData::from(['value' => 3]));
+        $data = SetScriptStoreValueData::new('stops', StoreValueData::from(['value' => 3]));
         $scriptId = new Some($this->recordIds['scripts/{script}']);
         $actorId = new Some($this->chatAgent()->actorId());
 
-        $this->dispatch(new SetScriptStoreValueCommand($scriptId, $actorId, new None(), $value));
+        $this->dispatch(new SetScriptStoreValueCommand($scriptId, $actorId, new None(), $data));
     }
 
+    /**
+     * @return void
+     */
     private function runScriptTests(): void
     {
         $script = Script::query()->findOrFail($this->recordIds['scripts/{script}'])->asResource();
@@ -341,7 +405,10 @@ trait MakesRarerRecords
     {
         $taskId = $this->task();
 
-        Task::query()->whereKey($taskId)->update(['project_id' => null, 'place' => TaskPlace::Unknown]);
+        Task::query()->whereKey($taskId)->update([
+            'project_id' => null,
+            'place' => TaskPlace::Unknown,
+        ]);
 
         $data = ChooseTaskProjectsData::new(project: $this->recordIds['projects/{project}'], others: [$taskId]);
 

@@ -34,6 +34,7 @@ final class ListFrameData extends JournalData
      * @param  PhoneTabsData|Optional  $phoneTabs
      * @param  list<CreationFormData>  $forms
      * @param  Option<MenuData>  $menu
+     * @param  Option<string>  $exampleHref  the address of the example of the page; none for a page without one
      */
     public function __construct(
         public readonly string $title,
@@ -46,5 +47,6 @@ final class ListFrameData extends JournalData
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
         public readonly Option $menu,
+        public readonly Option $exampleHref,
     ) {}
 }

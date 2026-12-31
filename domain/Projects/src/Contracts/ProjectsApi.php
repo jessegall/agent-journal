@@ -41,6 +41,17 @@ interface ProjectsApi extends ResourceApi
     public function changeRemote(string $projectId, string $remote): void;
 
     /**
+     * Notes that the machine of the project's linked folder has no program to run.
+     */
+    public function noteMissingPrograms(string $projectId): void;
+
+    /**
+     * Asks to move a branch of the project from the expected commit to a later one. ProjectBranchMoveAnswered says what
+     * came of it, under the id given here.
+     */
+    public function moveBranch(string $projectId, string $branch, string $fromCommit, string $toCommit): string;
+
+    /**
      * Gives a child agent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own;
      * none for one that only reads while the run works in no project.
      *

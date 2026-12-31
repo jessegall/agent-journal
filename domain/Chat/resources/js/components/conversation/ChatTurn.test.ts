@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { ChatMessageEntryData, MessageDeliveryData } from "@generated/types/chat";
 import type { ChatEntry } from "../../chatEntries";
 import ChatTurn from "./ChatTurn.vue";
+import RecordCard from "../display/RecordCard.vue";
 
 const conversation = {
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
@@ -62,5 +63,11 @@ describe("ChatTurn", () => {
         expect(line.text()).toBe("Compacted");
         expect(line.attributes("data-context-menu")).toBe("chat.mark/x1");
         expect(line.attributes("data-chat-boundary")).toBeDefined();
+    });
+
+    it("names the place of a card that is no bar, so it docks once it is off the screen", () => {
+        const turn = draw({ id: "entry-1", type: "card", quote: "", card: { title: "Design" } } as ChatEntry);
+
+        expect(turn.findComponent(RecordCard).attributes("data-card-place")).toBe("entry-1");
     });
 });

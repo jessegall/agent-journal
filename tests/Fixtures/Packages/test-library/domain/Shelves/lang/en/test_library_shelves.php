@@ -3,10 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Create ]----------
-
-    'create' => 'Create shelf',
-
     // ----------[ Domain ]----------
 
     'domain.description' => 'Keeps the shelves of the library.',
@@ -21,17 +17,9 @@ return [
 
     'extension.title' => 'Test library',
 
-    // ----------[ Field ]----------
-
-    'field' => 'Name',
-
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Shelves',
-
-    // ----------[ New ]----------
-
-    'new' => 'New shelf',
 
     // ----------[ Title ]----------
 

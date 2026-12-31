@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\ForgetsNulls;
 use App\Engine\Data\CommandData;
 
@@ -17,6 +18,7 @@ final class ChangeAutomationDraftData extends CommandData
      */
     public function __construct(
         #[ForgetsNulls]
+        #[RawData('a draft as it was filled in')]
         public readonly array $fields = [],
     ) {}
 

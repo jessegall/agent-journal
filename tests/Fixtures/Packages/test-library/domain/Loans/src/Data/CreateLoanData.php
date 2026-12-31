@@ -6,7 +6,9 @@ namespace Acme\TestLibrary\Loans\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What a new record is made with.
@@ -14,6 +16,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateLoanData extends CommandData
 {
     public function __construct(
+        #[Ulid]
+        #[Exists('test_library_shelves', 'id')]
         public readonly string $shelfId,
         #[Trimmed]
         #[Max(200)]

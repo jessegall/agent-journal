@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
-import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { useReadingKeys } from "@/composables/useReadingKeys";
@@ -11,11 +10,13 @@ import type {
     ArtifactHeadData,
     ArtifactLineData,
     ArtifactSheetData,
+    PlayData,
     SystemHeadData,
     SystemOverviewData,
 } from "@generated/types/artifacts";
 import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import ArtifactLine from "../../components/ArtifactLine.vue";
+import PlayButton from "../../components/PlayButton.vue";
 import ScreenFrame from "../../components/ScreenFrame.vue";
 import ScreenPager from "../../components/ScreenPager.vue";
 import ScreenRows from "../../components/ScreenRows.vue";
@@ -37,6 +38,7 @@ const props = defineProps<{
     sheet: ArtifactSheetData;
     systemHead: SystemHeadData | null;
     system: SystemOverviewData | null;
+    play: PlayData | null;
 }>();
 
 defineOptions({
@@ -46,14 +48,11 @@ defineOptions({
 // ----------[ State ]----------
 
 const shown = shallowRef({ line: props.line, sheet: props.sheet });
+const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
 
 // ----------[ Composables ]----------
 
 const page = usePage();
-
-const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
-
-useReadingKeys({ previous: previousScreen, next: nextScreen }, () => null);
 
 // ----------[ Computed ]----------
 
@@ -69,6 +68,10 @@ watch(
         shown.value = { line, sheet };
     },
 );
+
+// ----------[ Lifecycle ]----------
+
+useReadingKeys({ previous: previousScreen, next: nextScreen }, () => null);
 
 // ----------[ Methods ]----------
 
@@ -88,7 +91,7 @@ function visitScreen(href: string | null): void {
 </script>
 
 <template>
-    <template v-if="system !== null && systemHead !== null">
+    <template v-if="system && systemHead">
         <SystemShell :head="head" :line="shown.line" :system-head="systemHead">
             <SystemOverview :overview="system" />
         </SystemShell>
@@ -96,15 +99,8 @@ function visitScreen(href: string | null): void {
     <template v-else>
         <div class="flex h-full min-h-0 flex-1 flex-col" data-artifact-page>
             <ArtifactHeader :head="head" :line="shown.line" open="screens">
-                <template v-if="shownSheet.screen !== null">
-                    <IconButton
-                        icon="wide"
-                        size="lg"
-                        round
-                        :label="translate('artifacts.frontend.full_screen')"
-                        data-full-screen
-                        @click="stage?.enter()"
-                    />
+                <template v-if="play || shownSheet.screen !== null">
+                    <PlayButton :play="play" :version="shown.line.version" @still="stage?.enter()" />
                 </template>
             </ArtifactHeader>
             <ArtifactLine :head="head" :line="shown.line" :title-extensions="titleExtensions">

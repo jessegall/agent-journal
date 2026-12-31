@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\States;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -14,6 +15,7 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\HeldLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\TestExtension\Events\NoteCreated;
+use Domain\TestExtension\Models\Note;
 use Generator;
 use Override;
 
@@ -43,16 +45,16 @@ final class NotesRootState extends ActorState implements ToolRuleSource
      * wrote the answer. A WakeLine would also start an idle agent.
      *
      * @param  NoteCreated  $event
-     * @return Generator<mixed, HeldLine|AnswerNoteState>
+     * @return Generator<mixed, HeldLine|QuestionNoteState>
      */
     #[ForActor('actorId')]
     public function onNoteCreated(NoteCreated $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            yield new HeldLine("note:{$event->noteId}", __('test_extension.prompts.note_kept'));
+            yield new HeldLine(RecordReference::to(Note::class, $event->noteId)->toText(), __('test_extension.prompts.note_kept'));
 
             if ($event->isQuestion) {
-                yield new AnswerNoteState();
+                yield new QuestionNoteState();
             }
         }
     }

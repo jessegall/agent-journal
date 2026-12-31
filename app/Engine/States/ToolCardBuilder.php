@@ -53,6 +53,7 @@ final readonly class ToolCardBuilder
             'journalToolTypes' => $this->journalToolTypes(),
             'showsLines' => $caller->isInTerminal && $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT),
             'refusalsTitle' => __('core.prompts.refusals'),
+            'catchingUp' => __('core.prompts.catching_up'),
         ]);
     }
 

@@ -140,7 +140,13 @@ final readonly class ExtensionFetchNotes
             $choices,
         );
 
-        $note = $this->noteOf(ExtensionFetchState::Choose, $link, asked: $asked, typed: $typed, choices: $listed);
+        $note = $this->noteOf(
+            ExtensionFetchState::Choose,
+            $link,
+            choices: $listed,
+            asked: $asked,
+            typed: new Some($typed),
+        );
 
         $this->keep($actorId, $note);
     }
@@ -151,13 +157,13 @@ final readonly class ExtensionFetchNotes
      * @param  string  $actorId
      * @param  RepositoryLink  $link
      * @param  Option<string>  $asked
-     * @param  string  $typed  the link as it was asked
+     * @param  Option<string>  $typed  the link as it was asked
      */
     public function missing(
         string $actorId,
         RepositoryLink $link,
         Option $asked = new None(),
-        string $typed = '',
+        Option $typed = new None(),
     ): void {
         $accounts = $this->remotes->accountNamesFor($link->address->webAddress(), $actorId);
         $note = $this->noteOf(ExtensionFetchState::Missing, $link, $accounts, asked: $asked, typed: $typed);
@@ -205,10 +211,10 @@ final readonly class ExtensionFetchNotes
             $stored['repository'],
             $stored['host'],
             $stored['accounts'],
+            $stored['choices'],
             Option::fromValue($stored['versionId']),
             Option::fromValue($stored['asked']),
-            $stored['link'] ?? '',
-            $stored['choices'] ?? [],
+            Option::fromValue($stored['link']),
         ));
     }
 
@@ -218,20 +224,20 @@ final readonly class ExtensionFetchNotes
      * @param  ExtensionFetchState  $state
      * @param  RepositoryLink  $link
      * @param  list<string>  $accounts
+     * @param  list<array{id: string, name: string, login: string}>  $choices
      * @param  Option<string>  $versionId
      * @param  Option<string>  $asked
-     * @param  string  $typed
-     * @param  list<array{id: string, name: string, login: string}>  $choices
+     * @param  Option<string>  $typed
      * @return ExtensionFetchNote
      */
     private function noteOf(
         ExtensionFetchState $state,
         RepositoryLink $link,
         array $accounts = [],
+        array $choices = [],
         Option $versionId = new None(),
         Option $asked = new None(),
-        string $typed = '',
-        array $choices = [],
+        Option $typed = new None(),
     ): ExtensionFetchNote {
         $address = $link->address;
 
@@ -240,10 +246,10 @@ final readonly class ExtensionFetchNotes
             $address->fullName(),
             $address->host,
             $accounts,
+            $choices,
             $versionId,
             $asked,
             $typed,
-            $choices,
         );
     }
 
@@ -268,7 +274,7 @@ final readonly class ExtensionFetchNotes
      *
      * @param  ExtensionFetchNote  $note
      * @return array{state: string, repository: string, host: string, accounts: list<string>,
-     *     versionId: ?string, asked: ?string, link: string, choices: list<array<string, string>>, at: int}
+     *     versionId: ?string, asked: ?string, link: ?string, choices: list<array<string, string>>, at: int}
      */
     private static function stored(ExtensionFetchNote $note): array
     {
@@ -279,7 +285,7 @@ final readonly class ExtensionFetchNotes
             'accounts' => $note->accounts,
             'versionId' => $note->versionId->getOrElse(null),
             'asked' => $note->asked->getOrElse(null),
-            'link' => $note->link,
+            'link' => $note->link->getOrElse(null),
             'choices' => $note->choices,
             'at' => now()->getTimestamp(),
         ];
@@ -290,7 +296,7 @@ final readonly class ExtensionFetchNotes
      */
     private static function latestKeyOf(string $actorId): string
     {
-        return "extensions.fetch.{$actorId}";
+        return "extensions.look.{$actorId}";
     }
 
     /**

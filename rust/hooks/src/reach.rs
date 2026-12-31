@@ -2,7 +2,7 @@
 //! (Domain\Core\Agents\Support\FolderReach and PathWordReader).
 
 use serde::Deserialize;
-use shell::{Dialect, Outcome, ShellLine};
+use shell::{Dialect, Outcome, Segment, ShellLine, ValueType};
 
 use crate::places::{comparable, folded, from_root, is_in, spelled_length};
 use crate::private::{holds_sign_ins, is_private, is_sign_in};
@@ -60,7 +60,7 @@ const FILE_FIELDS: [&str; 3] = ["file_path", "notebook_path", "path"];
 const MOST_NAMED: usize = 32;
 
 /// The most files one patch may change.
-const MOST_PATCH_FILES: usize = 1000;
+pub(crate) const MOST_PATCH_FILES: usize = 1000;
 
 /// What opens the line of a patch that names a file.
 const PATCH_FILES: [&str; 4] = ["*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: "];
@@ -132,17 +132,7 @@ impl Reach {
         let Some(current) = tool.folder.as_deref().filter(|folder| folder.starts_with('/')) else {
             return false;
         };
-        let folder = from_root(current);
-        let reach = Self {
-            start_folder: folder.clone(),
-            folder,
-            home: String::new(),
-            open_folders: Vec::new(),
-            named_folders: Vec::new(),
-            reads_outside: false,
-            output_folders: Vec::new(),
-            driver_folders: Vec::new(),
-        };
+        let reach = Self::only_within(from_root(current));
 
         let outside = match tool.sort {
             ToolType::Shell => {
@@ -168,6 +158,68 @@ impl Reach {
         };
 
         !reach.refuses(&outside)
+    }
+
+    /// Whether a tool that reads stays inside the folder with every path it names; a line also has to name each one.
+    pub fn reads_inside(folder: &str, tool: &ToolUse) -> bool {
+        let reach = Self::only_within(from_root(folder));
+
+        if tool.sort == ToolType::Shell && !reach.spells_out_its_paths(tool) {
+            return false;
+        }
+
+        reach.outside_of(tool, true).is_some_and(|outside| !reach.refuses(&outside))
+    }
+
+    /// Whether nothing the line reads is left to the moment it runs: no unknown word, pattern of hidden names, brace,
+    /// home folder, path in an option or step out of the folder.
+    fn spells_out_its_paths(&self, tool: &ToolUse) -> bool {
+        let (Some(command), Some(current)) = (field_of(tool, "command"), tool.folder.as_deref()) else {
+            return false;
+        };
+        let line = ShellLine::read(command, Dialect::Bash);
+
+        if line.outcome != Outcome::Complete || line.segments.iter().any(expands_as_it_runs) {
+            return false;
+        }
+
+        let Some(commands) = commands_of(&line, current) else {
+            return false;
+        };
+
+        commands.iter().all(|command| {
+            let mut words = command.arguments.iter().chain(&command.targets);
+            let is_moved = !is_among(&["cd", "pushd"], command.program.as_deref())
+                || command.arguments.iter().flatten().any(|word| !word.starts_with('-'));
+
+            is_moved
+                && !is_among(&["xargs"], command.program.as_deref())
+                && words.all(|word| word.as_deref().is_some_and(|word| self.keeps_inside(word, &command.folder)))
+        })
+    }
+
+    /// Whether the word cannot lead out of the folder in a way the paths of a line do not show.
+    fn keeps_inside(&self, word: &str, current: &str) -> bool {
+        let is_option_with_path = word.starts_with('-') && !word.contains('=') && word.contains('/');
+        let steps_up = word.split('/').any(|step| step == "..");
+
+        !word.starts_with('~')
+            && !is_option_with_path
+            && (!steps_up || is_in(&self.folder, &from_root(&format!("{current}/{word}"))))
+    }
+
+    /// An agent that may use this folder and nothing else.
+    fn only_within(folder: String) -> Self {
+        Self {
+            start_folder: folder.clone(),
+            folder,
+            home: String::new(),
+            open_folders: Vec::new(),
+            named_folders: Vec::new(),
+            reads_outside: false,
+            output_folders: Vec::new(),
+            driver_folders: Vec::new(),
+        }
     }
 
     /// What the tool reaches outside the folder; none for a tool this cannot tell of.
@@ -462,6 +514,18 @@ impl Reach {
 
         (chats == "chats" && is_id && self.output_folders.iter().any(|name| name == folder)).then(|| run.to_owned())
     }
+
+    /// The run whose session the journal gave the skills the path lies in; none for any other path, or one with a private name
+    /// below them.
+    fn skills_of(&self, path: &str) -> Option<String> {
+        let (_, inside) = path.split_once("/.journal/")?;
+        let mut steps = inside.splitn(5, '/').skip(1);
+        let (sessions, run, folder) = (steps.next()?, steps.next()?, steps.next()?);
+        let is_id = run.len() == 26 && run.bytes().all(|sign| sign.is_ascii_digit() || sign.is_ascii_lowercase());
+        let is_private_inside = steps.next().is_some_and(|rest| is_private(rest, &self.driver_folders));
+
+        (sessions == "session-folders" && folder == "skills" && is_id && !is_private_inside).then(|| run.to_owned())
+    }
 }
 
 impl Use<'_> {
@@ -474,7 +538,7 @@ impl Use<'_> {
             return;
         }
 
-        if let Some(run) = self.reach.run_of(path) {
+        if let Some(run) = self.run_behind(path) {
             if outside.outputs.iter().any(|(known, of)| known == name && *of == run) {
                 return;
             }
@@ -499,7 +563,7 @@ impl Use<'_> {
 
     /// Adds the folder a tool goes through, when it may not see all that stands in it.
     fn walk(self, outside: &mut Outside, name: &str, path: &str) {
-        if is_in(&self.reach.folder, path) || self.reach.run_of(path).is_some() {
+        if is_in(&self.reach.folder, path) || self.run_behind(path).is_some() {
             return;
         }
 
@@ -517,17 +581,36 @@ impl Use<'_> {
             && self.reach.named_folders.iter().any(|folder| is_in(folder, path))
     }
 
+    /// The run that has to be one of the agent for the path to be open: it saved it, or a tool only reads its skills there.
+    fn run_behind(self, path: &str) -> Option<String> {
+        let skills = || self.reach.skills_of(path).filter(|_| self.only_reads);
+
+        self.reach.run_of(path).or_else(skills)
+    }
+
     /// Whether the path is open, or would be when the run that saved it is one of the agent.
     fn may_be_open(self, path: &str) -> bool {
-        self.is_named(path) || self.reach.run_of(path).is_some()
+        self.is_named(path) || self.run_behind(path).is_some()
     }
+}
+
+/// Whether a word of the command is a brace or a pattern of hidden names, which a shell turns into other words.
+fn expands_as_it_runs(segment: &Segment<'_>) -> bool {
+    segment.arguments.iter().flat_map(|argument| argument.values.iter()).any(|value| {
+        let text = String::from_utf8_lossy(value.text.as_deref().unwrap_or_default());
+        let is_hidden_pattern = |step: &str| step.starts_with('.') && step.contains(['*', '?', '[']);
+
+        value.value_type == ValueType::Literal && (text.contains('{') || text.split('/').any(is_hidden_pattern))
+    })
 }
 
 /// The files the tool names: in its fields, or in the patch it was given. Of a search also its pattern, when that says
 /// where it begins.
-fn files_of(tool: &ToolUse) -> Vec<&str> {
+/// The files a tool names, those of a patch included.
+pub(crate) fn files_of(tool: &ToolUse) -> Vec<&str> {
     let patch = field_of(tool, "command").into_iter().flat_map(str::lines);
-    let patched = patch.filter_map(|line| PATCH_FILES.iter().find_map(|header| line.strip_prefix(header)));
+    // Codex reads a header also with spaces before it.
+    let patched = patch.filter_map(|line| PATCH_FILES.iter().find_map(|header| line.trim_start().strip_prefix(header)));
     let pattern =
         field_of(tool, "pattern").filter(|text| ["/", "~/", "../"].iter().any(|start| text.starts_with(start)));
 

@@ -10,6 +10,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ProviderPatience;
 
 /**
  * What receives a running driver's output, its hook calls (answered at once) and its end.
@@ -67,6 +68,11 @@ interface DriverListener
      * Receives that a tool of the driver failed.
      */
     public function failTool(ToolFailure $failure): void;
+
+    /**
+     * How long the turn waits for the provider of the driver.
+     */
+    public function patience(): ProviderPatience;
 
     /**
      * Answers a hook call of the driver.

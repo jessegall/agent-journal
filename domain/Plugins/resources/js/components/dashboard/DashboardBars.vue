@@ -4,9 +4,10 @@ import { Link } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { DashboardBarsBlockData } from "@generated/types/plugins";
+import { barWidth } from "@shared/chartScale";
 import { translate } from "@shared/translate";
 import { useDashboardLink } from "../../composables/dashboardLinks";
-import { barWidth, numberText } from "../../composables/findingNumbers";
+import { numberText } from "../../composables/findingNumbers";
 import DashboardPart from "./DashboardPart.vue";
 
 /**

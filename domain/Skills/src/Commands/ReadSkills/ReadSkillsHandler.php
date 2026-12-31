@@ -12,11 +12,16 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
+use Domain\Skills\Support\ReadReasonReader;
 
 #[Handles(ReadSkillsCommand::class)]
 final readonly class ReadSkillsHandler extends CommandHandler
 {
-    public function __construct(private PinnedSkillReader $pinnedSkills, private AgentsApi $agents) {}
+    public function __construct(
+        private PinnedSkillReader $pinnedSkills,
+        private AgentsApi $agents,
+        private ReadReasonReader $reasons,
+    ) {}
 
     /**
      * Opens each of the skills, in the order they were asked for.
@@ -36,7 +41,8 @@ final readonly class ReadSkillsHandler extends CommandHandler
      */
     private function readingOf(Skill $skill, Actor $actor): SkillReadingData
     {
-        $reading = $this->pinnedSkills->readingOf($actor->actorId(), $skill->asResource());
+        $reading = $this->pinnedSkills->readingOf($actor->actorId(), $skill->asResource())
+            ->because($this->reasons->reasonOf($actor->actorId(), $skill->id));
 
         $this->agents->linkRecord(RecordReference::of($skill), $actor->actorId());
 

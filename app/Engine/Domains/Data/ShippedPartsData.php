@@ -19,6 +19,14 @@ final class ShippedPartsData extends CommandData
     ) {}
 
     /**
+     * Whether the part is one of them.
+     */
+    public function holds(string $part): bool
+    {
+        return in_array($part, $this->parts, true);
+    }
+
+    /**
      * The values, checked by their rules.
      *
      * @param  list<string>  $parts

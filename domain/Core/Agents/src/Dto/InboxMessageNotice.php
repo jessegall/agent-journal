@@ -26,6 +26,8 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
         public readonly string $messageId,
         public readonly string $messageText,
         public readonly int $version,
+        #[Ulid]
+        public readonly string $writerId,
     ) {}
 
     /**
@@ -37,8 +39,16 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
         string $messageId,
         string $messageText,
         int $version,
+        string $writerId,
     ): self {
-        return new self($agentActorId, $inboxId, $messageId, $messageText, $version);
+        return new self(
+            $agentActorId,
+            $inboxId,
+            $messageId,
+            $messageText,
+            $version,
+            $writerId,
+        );
     }
 
     /**
@@ -66,6 +76,15 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     public function text(): string
     {
         return __('agents.prompts.new_message', ['message' => $this->messageText]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writerIds(): array
+    {
+        return [$this->writerId];
     }
 
     /**

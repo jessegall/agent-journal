@@ -48,6 +48,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  int  $version
      * @param  bool  $requestsAnswer
      * @param  bool  $isImportant
+     * @param  bool  $isNarration
      * @param  Option<int>  $repliesByOthersCount
      * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
@@ -74,6 +75,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly int $version,
         public readonly bool $requestsAnswer,
         public readonly bool $isImportant,
+        public readonly bool $isNarration,
         public readonly Option $repliesByOthersCount,
         #[RelatedResourceOf(AwaitedReader::class)]
         public readonly Option $awaitedReaders,

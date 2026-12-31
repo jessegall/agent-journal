@@ -24,7 +24,7 @@ final class NotificationShowPageTest extends EngineTestCase
         $notification = $this->notificationFor($this->actor()->actorId());
 
         $this->get("/notifications/{$notification->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
+            ->component('notifications/Index')
             ->where('selectedKey', $notification->id)
             ->where('detail.component.path', 'components/reader/RecordReader')
             ->where('reader.meta', __('notifications.from_notification.with_meta', ['number' => $notification->number]))

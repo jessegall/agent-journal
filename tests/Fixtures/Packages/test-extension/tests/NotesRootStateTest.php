@@ -30,7 +30,7 @@ final class NotesRootStateTest extends EngineTestCase
         $this->assertSame(['push', '*', 'main'], $rules[0]->refusedCommands[0]->words);
     }
 
-    public function test_the_agent_of_a_new_note_hears_once_that_it_is_kept(): void
+    public function test_the_agent_of_a_new_note_is_told_once_that_it_is_kept(): void
     {
         $held = [];
         Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {

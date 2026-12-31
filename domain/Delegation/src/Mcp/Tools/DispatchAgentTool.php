@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Mcp\Tools;
 
 use App\Engine\Options\Option;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Attributes\UseWords;
@@ -25,6 +26,7 @@ use Override;
 #[RequiresSkill('subagents')]
 #[UseWords('delegation.mcp.tools.dispatch.done')]
 #[Description('delegation.mcp.tools.dispatch.description')]
+#[MostQueries(81, 'it makes an agent, its inbox, its copy, its first run and its wait, and says when it waits for a place', alike: 5)]
 final class DispatchAgentTool extends CommandTool implements AddsRemark, KeepsAnswer
 {
     protected string $command = DispatchAgentCommand::class;

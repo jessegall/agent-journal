@@ -22,7 +22,7 @@ final class ExtensionFieldData extends JournalData
      * @param  string  $reviewLabel
      * @param  string  $againLabel
      * @param  string  $likeLabel
-     * @param  list<string>  $examples
+     * @param  string  $example
      */
     public function __construct(
         public readonly string $fetchUrl,
@@ -33,6 +33,6 @@ final class ExtensionFieldData extends JournalData
         public readonly string $reviewLabel,
         public readonly string $againLabel,
         public readonly string $likeLabel,
-        public readonly array $examples,
+        public readonly string $example,
     ) {}
 }

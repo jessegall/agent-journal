@@ -254,18 +254,17 @@ final class DockItem extends RootModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
-     * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
-     * or would push out a pinned or waiting card.
+     * Whether an offered record may be docked quietly: never when it was docked in the inbox before or belongs to
+     * another chat.
      */
-    public static function isOfferedIn(
+    public static function mayBeOfferedIn(
         string $inboxId,
         RecordReference $record,
-        DockSpace $space,
         DockRestriction $dockRestriction,
     ): bool {
         $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
 
-        return ! $isDocked && $dockRestriction->allows($inboxId) && $space->isAvailable();
+        return ! $isDocked && $dockRestriction->allows($inboxId);
     }
 
     // ----------[ Getters ]----------

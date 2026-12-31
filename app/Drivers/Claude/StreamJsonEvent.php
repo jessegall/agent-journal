@@ -8,8 +8,10 @@ use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\ProviderTrouble;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 
 /**
@@ -118,6 +120,30 @@ final readonly class StreamJsonEvent
         'seven_day' => 10080,
     ];
 
+    /**
+     * The subtype of an event that says a request failed and is tried again.
+     */
+    private const string RETRY = 'api_retry';
+
+    /**
+     * What went wrong with a request.
+     */
+    private const string REQUEST_ERROR = 'error';
+
+    /**
+     * The words of Claude Code for what goes wrong at the provider and passes by itself.
+     */
+    private const array TROUBLES = [
+        'overloaded' => ProviderTrouble::Overloaded,
+        'server_error' => ProviderTrouble::Unreachable,
+        'unknown' => ProviderTrouble::Unreachable,
+    ];
+
+    /**
+     * The word for too many requests, which on a request that is not tried again means that the usage is up.
+     */
+    private const string RATE_LIMIT = 'rate_limit';
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -173,6 +199,97 @@ final readonly class StreamJsonEvent
         }
 
         return $this->is($type);
+    }
+
+    /**
+     * Why the provider refused a request that Claude Code tries again; none for any other event.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function refusal(): Option
+    {
+        if (! $this->isRetry()) {
+            return new None();
+        }
+
+        if ($this->line->isTextAt(self::RATE_LIMIT, self::REQUEST_ERROR)) {
+            return new Some(ProviderTrouble::TooManyRequests);
+        }
+
+        return $this->trouble();
+    }
+
+    /**
+     * Whether the event says that Claude Code sends a request again.
+     */
+    private function isRetry(): bool
+    {
+        return $this->is(StreamJsonEventType::System) && $this->line->isTextAt(self::RETRY, 'subtype');
+    }
+
+    /**
+     * What of the provider made Claude Code give up, in the message it writes in the place of an answer; none for a message
+     * of the agent.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function lastRefusal(): Option
+    {
+        return Option::when($this->isAssistant(), $this->trouble(...))->flatMap(
+            static fn (Option $trouble): Option => $trouble,
+        );
+    }
+
+    /**
+     * Whether the agent answers: it thinks, writes or uses a tool.
+     */
+    public function isAnswer(): bool
+    {
+        return $this->is(StreamJsonEventType::Stream) || $this->isMessage();
+    }
+
+    /**
+     * Whether the event holds what is not to be done twice: words of the agent or a tool.
+     */
+    public function isWork(): bool
+    {
+        if ($this->startedText()->select(DriverTextType::Reply)->isDefined()) {
+            return true;
+        }
+
+        return $this->isMessage() && array_any(
+            $this->line->entries(self::MESSAGE, self::CONTENT),
+            static fn (JsonLine $block): bool => ! $block->isTextAt(self::THINKING_BLOCK, self::TYPE),
+        );
+    }
+
+    /**
+     * Whether the event gives the agent what a tool answered, after which the provider is to answer again.
+     */
+    public function isToolEnd(): bool
+    {
+        return $this->is(StreamJsonEventType::User) && array_any(
+            $this->line->entries(self::MESSAGE, self::CONTENT),
+            static fn (JsonLine $block): bool => $block->isTextAt('tool_result', self::TYPE),
+        );
+    }
+
+    /**
+     * Whether the event is a message of the agent itself, and not why it has none.
+     */
+    private function isMessage(): bool
+    {
+        return $this->isAssistant() && $this->line->text(self::REQUEST_ERROR)->isEmpty();
+    }
+
+    /**
+     * What is wrong with the provider by the word of the event.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    private function trouble(): Option
+    {
+        return $this->line->text(self::REQUEST_ERROR)->flatMap(Option::fromArraysValue(self::TROUBLES, ?));
     }
 
     /**

@@ -13,7 +13,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 final readonly class AccountAudienceLine
 {
     /**
-     * Everyone, the viewer alone, or the names of those who may; a viewer it was shared with reads by whom.
+     * Everyone, the viewer alone or how many users may; a viewer it was shared with reads by whom.
      *
      * @param  Account  $account
      * @param  Actor  $viewer
@@ -22,6 +22,10 @@ final readonly class AccountAudienceLine
      */
     public static function of(Account $account, Actor $viewer, array $userNames): string
     {
+        if ($account->isLocal() && $account->isOwnedBy($viewer)) {
+            return __('agents.account.audience.you');
+        }
+
         if ($account->is_for_everyone) {
             return __('agents.account.audience.everyone');
         }
@@ -30,8 +34,8 @@ final readonly class AccountAudienceLine
             return __('agents.account.audience.shared_by', ['name' => $userNames[$account->owner_actor_id] ?? '']);
         }
 
-        $names = array_intersect_key($userNames, array_flip($account->user_ids));
+        $others = count(array_intersect_key($userNames, array_flip($account->user_ids)));
 
-        return implode(', ', [__('agents.account.audience.you'), ...array_values($names)]);
+        return trans_choice('agents.account.audience.users', $others + 1);
     }
 }

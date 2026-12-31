@@ -32,4 +32,12 @@ return [
     'github_api.mutation_refused' => 'The journal does not pass this on to GitHub: :names. An agent works on issues and pull requests there. Ask your user to do this.',
     'github_api.unreadable' => 'The journal could not read this GraphQL request whole, so nothing was sent. Write its changes out, without a fragment in them, and give long texts as variables, never between three quotes.',
     'github_api.unknown_caller' => 'The journal does not know this session, so nothing was sent to GitHub.',
+
+    // ----------[ Before Action ]----------
+
+    'before_action' => 'before :action of :service',
+
+    // ----------[ Before Integration ]----------
+
+    'before_integration' => 'before :service',
 ];

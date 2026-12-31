@@ -1,6 +1,46 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import connect9bcf81 from './connect'
 /**
+* @see \Domain\Projects\Http\Controllers\FinishProjectSetupController::__invoke
+* @route '/setup/finish'
+*/
+export const finish = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: finish.url(options),
+    method: 'get',
+})
+
+finish.definition = {
+    methods: ["get","head"],
+    url: '/setup/finish',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\FinishProjectSetupController::__invoke
+* @route '/setup/finish'
+*/
+finish.url = (options?: RouteQueryOptions) => {
+    return finish.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\FinishProjectSetupController::__invoke
+* @route '/setup/finish'
+*/
+finish.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: finish.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\FinishProjectSetupController::__invoke
+* @route '/setup/finish'
+*/
+finish.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: finish.url(options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\Setup\OpenSetupController::__invoke
 * @route '/setup/open/{code}'
 */
@@ -489,86 +529,6 @@ connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
-    method: 'get',
-})
-
-connected.definition = {
-    methods: ["get","head"],
-    url: '/setup/connected',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.url = (options?: RouteQueryOptions) => {
-    return connected.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: connected.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-export const ready = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ready.url(options),
-    method: 'get',
-})
-
-ready.definition = {
-    methods: ["get","head"],
-    url: '/setup/ready',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.url = (options?: RouteQueryOptions) => {
-    return ready.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ready.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ready.url(options),
-    method: 'head',
-})
-
 const setup = {
     code: Object.assign(code, code),
     name: Object.assign(name, name),
@@ -580,8 +540,6 @@ const setup = {
     done: Object.assign(done, done),
     accounts: Object.assign(accounts, accounts),
     connect: Object.assign(connect, connect9bcf81),
-    connected: Object.assign(connected, connected),
-    ready: Object.assign(ready, ready),
 }
 
 export default setup

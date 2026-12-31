@@ -6,6 +6,7 @@ namespace Domain\Questions\Mcp\Tools;
 
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -35,6 +36,9 @@ final class CreateQuestionTool extends CommandTool
                 ->max(20)
                 ->description(__('questions.mcp.tools.create.choices.description')),
             'takesSeveral' => $schema->boolean()->description(__('questions.mcp.tools.create.several.description')),
+            'answerer' => $schema->string()
+                ->enum(QuestionAnswerer::class)
+                ->description(__('questions.mcp.tools.create.answerer.description')),
         ];
     }
 }

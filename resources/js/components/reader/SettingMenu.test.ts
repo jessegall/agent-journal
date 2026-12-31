@@ -34,7 +34,7 @@ describe("SettingMenu", () => {
         await button.trigger("click");
         await view.findAll('[role="menuitemradio"]')[1]!.trigger("click");
 
-        expect(choose).toHaveBeenCalledWith(setting.choices[1]!.action);
+        expect(choose).toHaveBeenCalledWith(setting.choices[1]!.action, undefined, setting.title);
     });
 
     it("turns a switch with the choice that is not the value now", async () => {
@@ -47,6 +47,6 @@ describe("SettingMenu", () => {
 
         await button.trigger("click");
 
-        expect(choose).toHaveBeenCalledWith(choices[1]!.action);
+        expect(choose).toHaveBeenCalledWith(choices[1]!.action, undefined, "Takes new tasks");
     });
 });

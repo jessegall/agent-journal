@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Books\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Models\BookPage;
@@ -45,11 +46,7 @@ final class BookPageReadingData extends JournalData
      */
     public static function ofText(BookPage $page, int $revision): self
     {
-        return self::from([
-            ...self::factsOf($page),
-            'revision' => $revision,
-            'text' => $page->body,
-        ]);
+        return self::reading($page, $revision, $page->body);
     }
 
     /**
@@ -57,27 +54,29 @@ final class BookPageReadingData extends JournalData
      */
     public static function ofRevisions(BookPage $page, int $revision): self
     {
-        return self::from([
-            ...self::factsOf($page),
-            'revision' => $revision,
-            'revisions' => $page->newestRevisions(),
-        ]);
+        return self::reading($page, $revision, new None(), $page->newestRevisions());
     }
 
     /**
-     * Which page it is, where it stands and how far it is.
+     * Which page it is, where it stands and how far it is, with what was read of it.
      *
      * @param  BookPage  $page
-     * @return array<string, mixed>
+     * @param  int  $revision
+     * @param  Option<string>  $text
+     * @param  iterable<mixed>  $revisions
+     * @return self
      */
-    private static function factsOf(BookPage $page): array
+    private static function reading(BookPage $page, int $revision, Option $text, iterable $revisions = []): self
     {
-        return [
+        return self::from([
             'id' => $page->id,
             'bookId' => $page->book_id,
             'chapter' => $page->chapter->title,
             'title' => $page->title,
             'status' => $page->status,
-        ];
+            'revision' => $revision,
+            'text' => $text,
+            'revisions' => $revisions,
+        ]);
     }
 }

@@ -50,6 +50,25 @@ final readonly class PinnedSkillReader
     }
 
     /**
+     * The skills the journal ships that the agent does not have to read: those its profile or its rights leave out, and
+     * the one on the journal for an agent that has that text in its own instructions file.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function leftOutKeysOf(string $actorId): array
+    {
+        $actor = $this->actors->actorOf($actorId);
+        $refused = $this->refusedKeys->refusedKeysFor($actor);
+
+        if ($this->journalSkill->isRequiredOf($actor)) {
+            return $refused;
+        }
+
+        return [...$refused, JournalSkill::KEY];
+    }
+
+    /**
      * The required skills in the agent's version in use, and those the journal ships, each without its texts; every
      * required skill when it has none in use. The states of one walk read them once.
      *
@@ -107,25 +126,6 @@ final readonly class PinnedSkillReader
         $skills = Skill::offeredQuery()->readable()->whereKey($added)->oldestNumberFirst();
 
         return $skills->get(self::NAMING_COLUMNS)->values()->all();
-    }
-
-    /**
-     * The skills the journal ships that the agent does not have to read: those its profile or its rights leave out, and
-     * the one on the journal for an agent that has that text in its own instructions file.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    private function leftOutKeysOf(string $actorId): array
-    {
-        $actor = $this->actors->actorOf($actorId);
-        $refused = $this->refusedKeys->refusedKeysFor($actor);
-
-        if ($this->journalSkill->isRequiredOf($actor)) {
-            return $refused;
-        }
-
-        return [...$refused, JournalSkill::KEY];
     }
 
     /**

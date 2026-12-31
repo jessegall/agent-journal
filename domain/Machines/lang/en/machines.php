@@ -13,7 +13,7 @@ return [
 
     // ----------[ Allowed ]----------
 
-    'allowed' => ':places at once · :memory each · :disk disk',
+    'allowed' => ':places · :memory each · :disk disk',
 
     // ----------[ Already Connected ]----------
 
@@ -26,6 +26,10 @@ return [
     // ----------[ Cannot Update ]----------
 
     'cannot_update' => 'Cannot be updated · Connect it again',
+
+    // ----------[ Clock Wrong ]----------
+
+    'clock_wrong' => 'Clock is wrong',
 
     // ----------[ Command Path ]----------
 
@@ -41,7 +45,7 @@ return [
 
     // ----------[ Confirm Stop ]----------
 
-    'confirm_stop' => 'Stop this right?',
+    'confirm_stop' => 'Remove this permission?',
 
     // ----------[ Connect ]----------
 
@@ -77,6 +81,7 @@ return [
     'frontend.from' => 'From :address',
     'frontend.runs_processes' => 'Runs processes',
     'frontend.hosts_agents' => 'Hosts agents',
+    'frontend.no_answer' => 'No answer? Get a new command',
     'frontend.on' => 'On',
     'frontend.off' => 'Off',
     'frontend.since' => 'Since :time',
@@ -112,7 +117,7 @@ return [
 
     // ----------[ Key Taken ]----------
 
-    'key_taken' => 'Key in use · Get a new line',
+    'key_taken' => 'Key in use · Get a new command',
 
     // ----------[ Keys Not Made ]----------
 
@@ -144,7 +149,15 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.machines.description' => 'List the machines your user connected, their connection state and drivers.',
+    'mcp.machines.description' => 'List your user’s machines: id, connection state, drivers and whether each runs processes.',
+
+    // ----------[ More Room ]----------
+
+    'more_room' => 'Asks for more · :places agents · :memory each · :disk disk',
+
+    // ----------[ More Room Allow ]----------
+
+    'more_room_allow' => 'Allow',
 
     // ----------[ Name Taken ]----------
 
@@ -165,6 +178,10 @@ return [
     // ----------[ Network Local ]----------
 
     'network_local' => 'On',
+
+    // ----------[ Network Needs Docker ]----------
+
+    'network_needs_docker' => 'Closed · Needs OrbStack 2.3 or newer, or Docker Desktop. Opens by itself after the update',
 
     // ----------[ Network Off ]----------
 
@@ -206,6 +223,14 @@ return [
 
     'own_machine' => 'This is my machine',
 
+    // ----------[ Personal Places ]----------
+
+    'personal_places' => ':places of :approved · Personal machine',
+
+    // ----------[ Places ]----------
+
+    'places' => ':places agents',
+
     // ----------[ Program ]----------
 
     'program.failed' => 'Couldn’t get the program',
@@ -217,7 +242,7 @@ return [
 
     // ----------[ Request Changed ]----------
 
-    'request_changed' => 'Another machine asked · Get a new line',
+    'request_changed' => 'Another machine asked · Get a new command',
 
     // ----------[ Required Tools ]----------
 
@@ -231,21 +256,109 @@ return [
 
     'retry' => 'Try again',
 
+    // ----------[ Room Changed ]----------
+
+    'room_changed' => 'What it asks changed · Look again',
+
     // ----------[ Room Line ]----------
 
     'room_line' => ':agents of :limit agents · :memory free',
 
     // ----------[ Room Line Waiting ]----------
 
-    'room_line_waiting' => ':agents of :limit agents · :memory free · :waiting processes queued',
+    'room_line_waiting' => ':agents of :limit agents · :memory free · :waiting queued',
+
+    // ----------[ Script Cancelled ]----------
+
+    'script_cancelled' => 'Not connected',
 
     // ----------[ Script Changed ]----------
 
-    'script_changed' => 'The download does not match · Get a new line',
+    'script_changed' => 'The program doesn’t match',
 
-    // ----------[ Script No Code ]----------
+    // ----------[ Script Connected ]----------
 
-    'script_no_code' => 'Copy the whole line again',
+    'script_connected' => 'Connected · Runs processes',
+
+    // ----------[ Script Continue ]----------
+
+    'script_continue' => 'Continue',
+
+    // ----------[ Script Expired ]----------
+
+    'script_expired' => 'Command expired',
+
+    // ----------[ Script Failed ]----------
+
+    'script_failed' => 'Couldn’t connect',
+
+    // ----------[ Script Hint New ]----------
+
+    'script_hint_new' => 'Get a new command: in the journal, Settings, Machines, Connect machine',
+
+    // ----------[ Script Hint Retry ]----------
+
+    'script_hint_retry' => 'Check the network of this machine',
+
+    // ----------[ Script Jq ]----------
+
+    'script_jq' => 'These screens need jq. Getting it first.',
+
+    // ----------[ Script Jq Missing ]----------
+
+    'script_jq_missing' => 'Install jq, then run the command again',
+
+    // ----------[ Script Line ]----------
+
+    'script_line' => 'This machine will run processes for the journal at :address.',
+
+    // ----------[ Script Disk ]----------
+
+    'script_disk' => 'Disk space',
+
+    // ----------[ Script Memory ]----------
+
+    'script_memory' => 'Memory for each',
+
+    // ----------[ Script Name ]----------
+
+    'script_name' => 'Name',
+
+    // ----------[ Script No ]----------
+
+    'script_no' => 'No',
+
+    // ----------[ Script Places ]----------
+
+    'script_places' => 'Processes at once',
+
+    // ----------[ Script Starts At Login ]----------
+
+    'script_starts_at_login' => 'Starts at login',
+
+    // ----------[ Script Step Check ]----------
+
+    'script_step_check' => 'Check',
+
+    // ----------[ Script Step Connect ]----------
+
+    'script_step_connect' => 'Connect',
+
+    // ----------[ Script Step Program ]----------
+
+    'script_step_program' => 'Download',
+
+    // ----------[ Script Step Ready ]----------
+
+    'script_step_ready' => 'Prepare',
+
+    // ----------[ Script Terminal ]----------
+
+    'script_terminal' => 'Run this command in a terminal',
+
+    // ----------[ Script Title ]----------
+
+    'script_title' => 'Connect this machine',
 
     // ----------[ Script Unreachable ]----------
 
@@ -254,6 +367,14 @@ return [
     // ----------[ Script Unsupported ]----------
 
     'script_unsupported' => 'This system is not supported',
+
+    // ----------[ Script Used ]----------
+
+    'script_used' => 'Command already used',
+
+    // ----------[ Script Yes ]----------
+
+    'script_yes' => 'Yes',
 
     // ----------[ Service Down ]----------
 
@@ -269,7 +390,7 @@ return [
 
     // ----------[ Stop ]----------
 
-    'stop' => 'Stop',
+    'stop' => 'Remove',
 
     // ----------[ Title ]----------
 

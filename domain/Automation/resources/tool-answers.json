@@ -617,8 +617,79 @@
                         ]
                     }
                 },
-                "lastRun": [],
-                "lastCheck": [],
+                "lastRun": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "cause": {
+                            "type": "string",
+                            "enum": [
+                                "time",
+                                "run_now",
+                                "said",
+                                "event",
+                                "check"
+                            ]
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": [
+                                "waiting",
+                                "succeeded",
+                                "failed",
+                                "cancelled",
+                                "stopped",
+                                "skipped"
+                            ]
+                        },
+                        "scheduledAt": {
+                            "type": "string"
+                        },
+                        "reason": [],
+                        "receipt": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "cause",
+                        "status",
+                        "scheduledAt",
+                        "receipt"
+                    ]
+                },
+                "lastCheck": {
+                    "type": "object",
+                    "properties": {
+                        "at": {
+                            "type": "string"
+                        },
+                        "status": {
+                            "type": "string"
+                        },
+                        "exitCode": {
+                            "type": "integer"
+                        },
+                        "reason": {
+                            "type": "string"
+                        },
+                        "output": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "at",
+                        "status",
+                        "exitCode",
+                        "reason",
+                        "output"
+                    ]
+                },
                 "isCheckRunning": {
                     "type": "boolean"
                 },

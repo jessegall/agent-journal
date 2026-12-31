@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\EffortLevel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 
 /**
  * The models of a provider, how hard each can think and how much it remembers before it is compacted.
@@ -126,6 +127,41 @@ abstract readonly class ProviderModels
             $other->cheapest()->key() => $this->cheapest(),
             default => $this->everyday(),
         };
+    }
+
+    /**
+     * The other models of the provider to go on with when this one does not answer: those less strong, the strongest
+     * first, and then the stronger ones, the least strong first.
+     *
+     * @param  DriverModel  $model
+     * @param  Settings  $settings
+     * @return list<DriverModel>
+     */
+    final public function besides(DriverModel $model, Settings $settings): array
+    {
+        $strengthOf = static fn (DriverModel $one): array => [$one->reach($settings), $one->level($settings)];
+        $isStronger = static fn (DriverModel $one): bool => $strengthOf($one) > $strengthOf($model);
+
+        [$stronger, $weaker] = collect($this->all())
+            ->keyBy(static fn (DriverModel $one): string => $one->key())
+            ->except($model->key())
+            ->sortBy($strengthOf)
+            ->partition($isStronger)
+            ->all();
+
+        return [...$weaker->reverse()->values()->all(), ...$stronger->values()->all()];
+    }
+
+    /**
+     * The names of the other models to go on with when this one does not answer, in that order.
+     *
+     * @param  DriverModel  $model
+     * @param  Settings  $settings
+     * @return list<string>
+     */
+    final public function keysBesides(DriverModel $model, Settings $settings): array
+    {
+        return array_map(static fn (DriverModel $one): string => $one->key(), $this->besides($model, $settings));
     }
 
     /**

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Skills\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Skills\Resources\SkillResource;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -13,12 +16,21 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class SkillReadingData extends CommandData
 {
+    /**
+     * @param  string  $id
+     * @param  int  $number
+     * @param  string  $name
+     * @param  string  $body
+     * @param  Option<string>  $reason  what asked for the reading; none when nothing did
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly int $number,
         public readonly string $name,
         public readonly string $body,
+        #[Hidden]
+        public readonly Option $reason = new None(),
     ) {}
 
     /**
@@ -30,25 +42,31 @@ final class SkillReadingData extends CommandData
     }
 
     /**
+     * The same reading, asked for by what the reason says.
+     *
+     * @param  Option<string>  $reason
+     * @return self
+     */
+    public function because(Option $reason): self
+    {
+        return clone ($this, ['reason' => $reason]);
+    }
+
+    /**
+     * The name of the skill with why it was read, as the chat shows it.
+     */
+    public function shownName(): string
+    {
+        return $this->reason
+            ->map(fn (string $reason): string => "{$this->name} · {$reason}")
+            ->getOrElse($this->name);
+    }
+
+    /**
      * The skill with the body the agent was given.
      */
     public static function of(SkillResource $skill, string $body): self
     {
         return self::new($skill->id, $skill->number, $skill->name, $body);
-    }
-
-    /**
-     * The reading as the values a chat mark keeps of it.
-     *
-     * @return array{id: string, number: int, name: string, body: string}
-     */
-    public function toPayload(): array
-    {
-        return [
-            'id' => $this->id,
-            'number' => $this->number,
-            'name' => $this->name,
-            'body' => $this->body,
-        ];
     }
 }

@@ -25,6 +25,17 @@ final readonly class EventSourceRegistry
     public function __construct(private Journal $journal) {}
 
     /**
+     * Whether a domain gives the facts of the event.
+     *
+     * @param  class-string<BusMessage>  $event
+     * @return bool
+     */
+    public function hasSource(string $event): bool
+    {
+        return array_key_exists($event, $this->classes());
+    }
+
+    /**
      * Whether the source supplies original words that may set something off.
      */
     public function carriesWords(BusMessage $event): bool

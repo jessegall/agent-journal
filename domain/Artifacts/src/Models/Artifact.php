@@ -404,6 +404,21 @@ final class Artifact extends RootModel implements
     }
 
     /**
+     * The version of the number that can be played; a design system has none.
+     *
+     * @param  int  $number
+     * @return Option<ArtifactVersion>
+     */
+    public function playableVersion(int $number): Option
+    {
+        if ($this->type->is(ArtifactType::System)) {
+            return new None();
+        }
+
+        return $this->versionNumbered($number);
+    }
+
+    /**
      * The design system version it is made with as one text; none for one without.
      *
      * @return Option<string>

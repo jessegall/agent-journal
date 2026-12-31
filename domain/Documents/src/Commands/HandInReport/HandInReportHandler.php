@@ -13,7 +13,9 @@ use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Data\HandInReportData;
 use Domain\Documents\Enums\DocumentType;
+use Domain\Documents\Jobs\DockNewDocument;
 use Domain\Documents\Models\Document;
+use Generator;
 
 #[Handles(HandInReportCommand::class)]
 final readonly class HandInReportHandler extends CommandHandler
@@ -25,12 +27,12 @@ final readonly class HandInReportHandler extends CommandHandler
     ) {}
 
     /**
-     * Creates the report and names it in one line in the chat its writer works for, as the answer on the work it was
-     * given there.
+     * Creates what is handed in and names it in one line in the chat its writer works for, as the answer on the work
+     * it was given there. A document of its own gets its card in the chat of the user.
      */
-    public function handle(Actor $actor, HandInReportData $data): Document
+    public function handle(Actor $actor, HandInReportData $data): Generator
     {
-        $report = Document::create($actor, DocumentType::Report, $data->document());
+        $report = Document::create($actor, $data->type, $data->document());
 
         foreach ($this->run->origin() as $origin) {
             foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
@@ -38,6 +40,10 @@ final readonly class HandInReportHandler extends CommandHandler
 
                 $this->inboxes->send($inboxId, self::lineOf($report, $data), $answeredId);
             }
+        }
+
+        if ($data->type->is(DocumentType::Document)) {
+            yield new DockNewDocument($report->id);
         }
 
         return $report;

@@ -54,7 +54,7 @@ final readonly class ToolCommandInput implements CommandInput
     #[Override]
     public function dataOf(string $class): Data
     {
-        return $class::from($this->request);
+        return $class::from(new Request($this->resolvedDataArguments($class, $this->request->all())));
     }
 
     /**
@@ -72,6 +72,12 @@ final readonly class ToolCommandInput implements CommandInput
         $arguments = $this->request->all();
 
         foreach ($parameters as $parameter) {
+            foreach ($parameter->typeAssignableTo(Data::class) as $data) {
+                $arguments = $this->resolvedDataArguments($data, $arguments);
+
+                continue 2;
+            }
+
             $argument = CommandBuilder::argumentOf($parameter->name());
 
             if (! array_key_exists($argument, $arguments) || $this->idReaderOf($parameter, $argument)->isEmpty()) {
@@ -82,6 +88,67 @@ final readonly class ToolCommandInput implements CommandInput
         }
 
         return $arguments;
+    }
+
+    /**
+     * The arguments with each record id in a value of the Data resolved.
+     *
+     * @param  class-string<Data>  $class
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    private function resolvedDataArguments(string $class, array $arguments): array
+    {
+        $properties = Reflector::of($class)->constructor()
+            ->map(static fn (ReflectedMethod $constructor): array => $constructor->parameters())
+            ->getOrElse([]);
+
+        foreach ($properties as $property) {
+            $name = $property->name();
+
+            if (array_key_exists($name, $arguments)) {
+                $arguments[$name] = $this->dataValueOf($property, $arguments[$name]);
+            }
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * A value of a Data with its record ids read as a command's, and a type:id under the name of a record type without
+     * its type.
+     */
+    private function dataValueOf(ReflectedParameter $property, mixed $value): mixed
+    {
+        $name = $property->name();
+
+        foreach ($this->idReaderOf($property, CommandBuilder::argumentOf($name)) as $idOf) {
+            return self::idsIn($value, $idOf);
+        }
+
+        foreach ($this->types->findClassOf(Str::singular($name)) as $class) {
+            return self::idsIn($value, $this->referencedIdOf($class, ?));
+        }
+
+        return $value;
+    }
+
+    /**
+     * The id of a text that writes a reference type:id; any other value, such as a name, stays as it was sent.
+     *
+     * @param  class-string<DomainModel>  $class
+     * @param  string|int  $given
+     * @return string|int
+     */
+    private function referencedIdOf(string $class, string|int $given): string|int
+    {
+        foreach (RecordReference::findInText((string) $given) as $reference) {
+            if ($this->types->findClassOf($reference->type)->isDefined() && Str::isUlid($reference->id)) {
+                return $this->recordIdOf($class, $given);
+            }
+        }
+
+        return $given;
     }
 
     /**
@@ -155,7 +222,7 @@ final readonly class ToolCommandInput implements CommandInput
      * The id of what the agent named, or of each in a list; a value that is no text or number stays as it was sent.
      *
      * @param  mixed  $given
-     * @param  Closure(string|int): string  $idOf
+     * @param  Closure(string|int): (string|int)  $idOf
      * @return mixed
      */
     private static function idsIn(mixed $given, Closure $idOf): mixed

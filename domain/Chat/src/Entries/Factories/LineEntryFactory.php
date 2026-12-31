@@ -56,8 +56,7 @@ final readonly class LineEntryFactory implements MarkEntryFactory
         $resource = $mark->asResource();
         $address = $this->addressOf($mark);
 
-        $entry = ChatMarkEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        $entry = ChatMarkEntryData::from($this->authors->headOf($mark), [
             'text' => $this->summaries->title($mark->text(), $mark->calledTool()),
             'isByViewer' => $this->authors->isViewer($mark->actor_id),
             'icon' => $mark->shownIcon(),

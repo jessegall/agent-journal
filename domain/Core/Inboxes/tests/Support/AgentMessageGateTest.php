@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Support;
 
-use App\Mcp\JournalServer;
 use App\Engine\Options\Some;
+use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -49,11 +49,14 @@ final class AgentMessageGateTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $inbox = $this->inboxWith($agent);
+
         $this->guardMessagesWith(new RefusingGuard([$inbox->id]));
+
         $command = new CreateMessageCommand($inbox->id, CreateMessageData::new('Hello'));
 
         try {
             $this->asActor($agent, fn () => $this->dispatch($command));
+
             $this->fail('The message was saved.');
         } catch (InboxRefused $refused) {
             $this->assertSame(RefusingGuard::REASON, $refused->getMessage());
@@ -65,6 +68,7 @@ final class AgentMessageGateTest extends EngineTestCase
         $this->assertSame($inbox->id, $this->refusals[0]->inboxId->get());
         $this->assertSame(RefusingGuard::REASON, $this->refusals[0]->reason);
         $this->assertSame('Hello', $this->refusals[0]->body->get());
+        $this->assertSame([$agent->actorId()], $this->refusals[0]->memberIds);
         $this->assertFalse($this->refusals[0]->isAnswered);
     }
 
@@ -74,7 +78,9 @@ final class AgentMessageGateTest extends EngineTestCase
         $agent = $this->agentActor();
         $inbox = $this->inboxWith($user, $agent);
         $guard = new RefusingGuard([$inbox->id]);
+
         $this->guardMessagesWith($guard);
+
         $inboxes = $this->domain(InboxesApi::class);
         $journal = new Some(MessageGuarding::JournalWords);
 
@@ -90,6 +96,7 @@ final class AgentMessageGateTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $inbox = $this->inboxWith($agent);
+
         $this->guardMessagesWith(new RefusingGuard([$inbox->id]));
 
         $this->asActor($agent, function () use ($inbox): void {
@@ -109,19 +116,39 @@ final class AgentMessageGateTest extends EngineTestCase
         $other = $this->agentActor();
         $inbox = $this->inboxWith($agent);
         $guard = new RefusingGuard();
+
         $this->guardMessagesWith($guard);
 
         $this->asActor($agent, function () use ($inbox, $other): void {
-            JournalServer::tool(CreateInboxTool::class, ['label' => 'Aside', 'members' => [$other->actorId()]])
+            JournalServer::tool(CreateInboxTool::class, [
+                'label' => 'Aside',
+                'members' => [$other->actorId()],
+            ])
                 ->assertHasErrors([RefusingGuard::REASON]);
-            JournalServer::tool(AddInboxMemberTool::class, ['inbox' => $inbox->id, 'member' => $other->actorId()])
+
+            JournalServer::tool(AddInboxMemberTool::class, [
+                'inbox' => $inbox->id,
+                'member' => $other->actorId(),
+            ])
                 ->assertHasErrors([RefusingGuard::REASON]);
-            JournalServer::tool(CreateMessageTool::class, ['to' => $other->actorId(), 'body' => 'Hello'])
+
+            JournalServer::tool(CreateMessageTool::class, [
+                'to' => $other->actorId(),
+                'body' => 'Hello',
+            ])
                 ->assertHasErrors([RefusingGuard::REASON]);
         });
 
         $this->assertSame(["open {$agent->actorId()}", "add {$agent->actorId()} {$inbox->id} {$other->actorId()}",
             "open {$agent->actorId()}"], $guard->asked);
+
+        $pair = [$agent->actorId(), $other->actorId()];
+        $first = $this->refusals[2];
+
+        $this->assertSame($pair, $first->memberIds);
+        $this->assertSame('Hello', $first->body->get());
+        $this->assertTrue($first->inboxId->isEmpty());
+        $this->assertSame($pair, $this->refusals[1]->memberIds);
         $this->assertDatabaseCount('inboxes', 1);
         $this->assertDatabaseCount('messages', 0);
     }

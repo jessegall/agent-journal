@@ -6,11 +6,14 @@ namespace Tests\Http;
 
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RequestFactoryResetController::class)]
 final class RequestFactoryResetControllerTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
+
     public function test_a_factory_reset_asks_for_the_password_and_has_no_other_address(): void
     {
         $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
@@ -21,16 +24,18 @@ final class RequestFactoryResetControllerTest extends EngineTestCase
         ]);
 
         $this->actingOwner();
-        $this->withExceptionHandling();
+        $this->openBrowser();
 
         $this->post('/actions/RequestFactoryResetCommand')->assertNotFound();
         $this->post('/actions/RequestUninstallCommand', ['removesDocker' => '1'])->assertNotFound();
-        $this->post(route('settings.factory-reset'), ['password' => 'wrong'])->assertSessionHasErrors('password');
-        $this->post(route('settings.factory-reset'), ['password' => ['wrong']])->assertSessionHasErrors('password');
+
+        $question = $this->post(route('settings.factory-reset'));
+
+        $this->confirmPassword($question, 'wrong')->assertJsonValidationErrorFor('password');
 
         $this->assertSame([], glob("{$folder}/*") ?: []);
 
-        $this->post(route('settings.factory-reset'), ['password' => 'secret-words'])
+        $this->confirmPassword($question)
             ->assertRedirect()
             ->assertCookie(config('session.cookie').'-setup_code', 'the-code');
 

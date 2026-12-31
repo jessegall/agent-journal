@@ -18,19 +18,23 @@ Artisan::command('journal:running-work', function (RunningWorkReader $reader): v
     }
 })->purpose('Print the work going on now that an update waits for, one line each');
 
-Artisan::command('journal:check-release', function (ReleaseValidatorReader $validators): int {
+Artisan::command('journal:check-release {--agent-images}', function (ReleaseValidatorReader $validators): int {
     $problems = $validators->problems();
 
     foreach ($problems as $problem) {
         $this->line($problem);
     }
 
-    if ($problems === []) {
-        return 0;
+    if ($problems !== []) {
+        return 1;
     }
 
-    return 1;
-})->purpose('Print each fault the release ships, one line each, and fail when there is one');
+    if ($this->option('agent-images')) {
+        return $this->call('agent-images:ready');
+    }
+
+    return 0;
+})->purpose('Print each fault the release ships and fail on one; with the option also make its agent images');
 
 Artisan::command('journal:hand-over', function (UpdateHold $hold): void {
     $hold->handOver();

@@ -55,6 +55,7 @@ final readonly class WriteShownTextHandler extends CommandHandler
             $command->writtenAt,
             isGrowing: true,
             writtenForActorId: $command->writtenForActorId,
+            isNarration: $command->isNarration,
         );
 
         $send = $this->inboxes->send($command->inboxId, $command->text, copy: new Some($copy), ...);

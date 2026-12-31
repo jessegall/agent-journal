@@ -1,0 +1,41 @@
+{
+  "never": [
+    "do you want to", "sign in", "select login method", "paste code", "api key", "trust this folder",
+    "bypass permissions mode", "claude desktop"
+  ],
+  "dialogs": [
+    {"name": "Onboarding", "when": "start", "handled": "off", "by": "hasCompletedOnboarding",
+      "in": "resources/terminal-drivers/claude/claude-state.jq", "recording": "claude-onboarding"},
+    {"name": "Folder trust", "when": "start", "handled": "off", "by": "hasTrustDialogAccepted",
+      "in": "resources/terminal-drivers/claude/claude-state.jq", "recording": "claude-folder-trust"},
+    {"name": "Bypass permissions warning", "when": "start", "handled": "off", "by": "skipDangerousModePermissionPrompt",
+      "in": "resources/terminal-drivers/claude/claude-settings.json", "recording": "claude-bypass-warning"},
+    {"name": "Switch model", "when": "halfway", "handled": "off", "by": "PreModelSwitch",
+      "in": "resources/terminal-drivers/claude/claude-settings.json", "recording": "claude-switch-model",
+      "asks": "switch model your next response will be slower and use more tokens this conversation is cached for the current model switching to means the full history gets re read yes switch to no go back",
+      "choose": "yes switch to"},
+    {"name": "Change effort level", "when": "halfway", "handled": "answered", "recording": "claude-effort",
+      "asks": "change effort level your next response will be slower and use more tokens this conversation is cached for the current effort level switching to means the full history gets re read yes switch to no go back",
+      "choose": "yes switch to"},
+    {"name": "Development channel", "when": "start", "handled": "answered", "recording": "claude-development-channel",
+      "asks": "warning loading development channels is for local channel development only do not use this option to run channels you have downloaded off the internet please use channels to run a list of approved channels i am using this for local development exit",
+      "choose": "i am using this for local development"},
+    {"name": "Session of another account", "when": "resume", "handled": "off", "by": "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG",
+      "in": "resources/terminal-drivers/claude/lib/drivers/claude.sh",
+      "asks": "this session belongs to another account exit claude code change login copy to and continue",
+      "choose": "copy to and continue"},
+    {"name": "Copy of a session", "when": "resume", "handled": "answered",
+      "asks": "copy this session to go back continue", "choose": "continue"},
+    {"name": "Resume from summary", "when": "resume", "handled": "off", "by": "resumeReturnDismissed",
+      "in": "resources/terminal-drivers/claude/claude-state.jq",
+      "asks": "resume from summary resume full session", "choose": "resume full session"},
+    {"name": "Feedback survey", "when": "halfway", "handled": "off", "by": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY",
+      "in": "resources/terminal-drivers/claude/lib/drivers/claude.sh"},
+    {"name": "Settings error", "when": "start", "handled": "person", "recording": "claude-settings-error"},
+    {"name": "Login", "when": "start", "handled": "person"},
+    {"name": "New terms", "when": "start", "handled": "person"},
+    {"name": "Usage limit", "when": "halfway", "handled": "person"},
+    {"name": "API key in the environment", "when": "start", "handled": "person"},
+    {"name": "Files imported from outside the project", "when": "start", "handled": "person"}
+  ]
+}

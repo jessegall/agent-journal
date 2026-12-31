@@ -1,0 +1,33 @@
+import { journalEcho } from "@shared/echo";
+import { opensOverPage, tellAround } from "@shared/overlay";
+import { closeWhenLedAway } from "./overlayVisits";
+
+/** What handles Escape itself while it is there, so the key is not the frame's. */
+const HOLDS_ESCAPE = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-holds-escape]';
+
+/**
+ * What the page in the frame over another page does by itself: Escape closes it, and its connection is closed with it.
+ * A page it may not show, loaded whole, is handed to the page around it.
+ */
+export function startOverlayFrame(): () => void {
+    // Runs before anything on the page closes by the same key, while that still stands.
+    const hear = (event: KeyboardEvent): void => {
+        if (event.key === "Escape" && !event.defaultPrevented && document.querySelector(HOLDS_ESCAPE) === null) {
+            tellAround({ overlay: "close" });
+        }
+    };
+    const leave = (): void => journalEcho().disconnect();
+    const stopWatching = closeWhenLedAway();
+    const { pathname, search, href } = window.location;
+
+    if (!opensOverPage(href)) tellAround({ overlay: "go", href: pathname + search, isOwnPage: false });
+
+    window.addEventListener("keydown", hear, true);
+    window.addEventListener("pagehide", leave);
+
+    return () => {
+        stopWatching();
+        window.removeEventListener("keydown", hear, true);
+        window.removeEventListener("pagehide", leave);
+    };
+}

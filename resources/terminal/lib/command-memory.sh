@@ -8,6 +8,8 @@ MEMORY_SECONDS=15
 STEADY_SECONDS=60
 # The kilobytes a share of memory may move by, beside a sixteenth, while the command takes no more.
 STEADY_KILOBYTES=4096
+# The kilobytes a share moves by when another program ends, which is no reason to write the most down again.
+DRIFT_KILOBYTES=512
 
 # Programs that do the work of others and may run already, so no mark says whose work it is. Each line holds the words of
 # the one that asks for the work and, behind a tab, the words of the one that does it.
@@ -182,7 +184,7 @@ record_memory() {
     [ "${look#* }" != built ] || : > "$4.built"
     [ ! -f "$4" ] || read -r most state < "$4" || :
     new_state=$state
-    if [ "${look%% *}" -gt "$most" ]; then
+    if [ ! -f "$4" ] || [ "${look%% *}" -gt "$((most + DRIFT_KILOBYTES))" ]; then
         new_state=${look#* }
         most=${look%% *}
     elif [ ! -f "$4.built" ] || [ "$state" = yes ]; then

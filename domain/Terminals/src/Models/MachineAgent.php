@@ -17,6 +17,7 @@ use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Events\MachineRunChanged;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Resources\MachineAgentResource;
+use Domain\Terminals\Support\MachineStartCheck;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -182,8 +183,10 @@ final class MachineAgent extends RootModel
     /**
      * Keeps one move pending while the current launcher finishes its work.
      */
-    public function requestMove(MachineMoveData $move): void
+    public function requestMove(MachineMoveData $move, MachineContract $destination, TerminalChat $chat): void
     {
+        new MachineStartCheck()->assertMayStart($destination, $chat->owner_id);
+
         $this->assertMovable();
 
         $this->move = $move->startingFrom($this->state);
@@ -216,8 +219,10 @@ final class MachineAgent extends RootModel
     /**
      * Forgets that the pending move was not possible.
      */
-    public function acceptMove(): void
+    public function acceptMove(MachineContract $destination, TerminalChat $chat): void
     {
+        new MachineStartCheck()->assertMayStart($destination, $chat->owner_id);
+
         foreach ($this->move as $move) {
             $this->move = $move->accepted();
 

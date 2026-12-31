@@ -1,5 +1,5 @@
-import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, PanelListData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatNotePage = {
 record: RecordReaderData,
 recordSettings: ReaderSettingData[],
@@ -11,10 +11,12 @@ recordComments: ReaderAdditionData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -41,10 +43,12 @@ items: PanelListData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -114,6 +118,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type NotePanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -145,6 +150,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type NoteReaderData = {
 readonly title: string,

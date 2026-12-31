@@ -14,7 +14,7 @@ use Domain\Plugins\Dto\PluginUpdate;
 use Domain\Plugins\Resources\PluginReleaseResource;
 
 /**
- * An owner stages a release of a plugin from a shipped package, an imported folder or a Git commit, to review and
+ * An owner stages a release of a plugin from the included list, an imported folder or a Git commit, to review and
  * approve; nothing is on yet.
  *
  * @extends Command<PluginReleaseResource>

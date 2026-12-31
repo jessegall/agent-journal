@@ -53,6 +53,17 @@ final class ArtifactTest extends EngineTestCase
         }
     }
 
+    public function test_its_menu_opens_its_page_of_its_own(): void
+    {
+        $this->actor();
+
+        $artifact = Artifact::query()->findOrFail($this->artifactOf($this->agentActor())->id);
+        $page = $artifact->recordActions()->actions[0];
+
+        $this->assertTrue($page->opensOwnPage);
+        $this->assertSame(route('artifacts.show', $artifact->id), $page->href->get());
+    }
+
     public function test_its_user_still_reads_it_once_its_agent_is_gone(): void
     {
         $user = $this->actor();

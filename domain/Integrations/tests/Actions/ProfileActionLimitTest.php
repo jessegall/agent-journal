@@ -74,7 +74,7 @@ final class ProfileActionLimitTest extends EngineTestCase
     {
         $reader = $this->createStub(AgentAccessReader::class);
 
-        $reader->method('accessOf')->willReturn(new AgentAccess($profiles, $isOnProfile));
+        $reader->method('lineAccessOf')->willReturn(new AgentAccess($profiles, $isOnProfile));
 
         $kept = new ProfileActionLimit($reader)->keep(
             'the agent',

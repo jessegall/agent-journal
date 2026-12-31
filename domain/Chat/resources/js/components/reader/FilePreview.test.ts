@@ -19,13 +19,13 @@ describe("FilePreview", () => {
         expect(view.get("[data-file-preview-markdown] h1").text()).toBe("Release notes");
     });
 
-    it("draws code as numbered lines under its language", () => {
+    it("draws code as a whole file under its language", async () => {
         const view = mount(FilePreview, {
             props: { preview: filePreview({ type: "code", text: "<?php\necho 1;", language: "PHP" }) },
         });
 
-        expect(view.findAll("[data-code-line]")).toHaveLength(2);
-        expect(view.get("code").element.textContent).toBe("<?php\necho 1;");
+        await vi.waitFor(() => expect(view.findAll(".cm-line")).toHaveLength(2));
+        expect(view.findAll(".cm-line").map((line) => line.text())).toEqual(["<?php", "echo 1;"]);
         expect(view.get("[data-caption]").text()).toContain("PHP");
     });
 

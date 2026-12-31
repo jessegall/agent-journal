@@ -272,10 +272,12 @@ final class WalkResult
         match ($rule->type) {
             ToolRuleType::Allow => $this->addResponse(StateResponse::allow()),
             // The walk leaves a rule about the only allowed commands out for a line that keeps to them.
-            ToolRuleType::Deny, ToolRuleType::AllowedCommands => $this->addResponse(StateResponse::deny($text->get())),
+            ToolRuleType::Deny, ToolRuleType::AllowedCommands => $this->addResponse($rule->sharedFor($call)
+                ->map(StateResponse::denyTogether(...))
+                ->getOrCall(static fn (): StateResponse => StateResponse::deny($text->get()))),
             ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
-            // The state finds these out itself.
+            // The state finds these out itself; the walk reads a line for its refused commands.
             ToolRuleType::ShellLine, ToolRuleType::StaysInFolder, ToolRuleType::OnlyReads,
             ToolRuleType::FolderPending, ToolRuleType::RefusedCommands => null,
         };

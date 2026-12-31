@@ -82,6 +82,9 @@ final readonly class ExtensionLook
                 madeFor: $facts->madeFor,
                 readAccountId: $readAccountId,
                 readActorId: $readAccountId->map(static fn (): string => $actorId),
+                followedBranch: $link->revision
+                    ->filter(static fn (RepositoryRevision $found): bool => $found->type === RevisionType::Branch)
+                    ->map(static fn (RepositoryRevision $found): string => $found->name),
             ),
         );
     }

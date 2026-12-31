@@ -114,16 +114,15 @@ enum CodeLanguage: string
     }
 
     /**
-     * What the language of the file extension is called; the extension itself for an unknown one, empty without one.
+     * What the language of the file extension is called; the extension itself for an unknown one, none without one.
      *
      * @param  Option<string>  $language
-     * @return string
+     * @return Option<string>
      */
-    public static function labelOfExtension(Option $language = new None()): string
+    public static function labelOfExtension(Option $language = new None()): Option
     {
         return $language->flatMap(self::ofExtension(...))
             ->map(static fn (self $known): string => $known->label())
-            ->orElse($language)
-            ->getOrElse('');
+            ->orElse($language);
     }
 }

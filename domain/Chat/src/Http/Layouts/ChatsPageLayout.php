@@ -226,6 +226,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         $item = ChatListItemData::from([
             'key' => $record->id,
             'label' => $record->label,
+            'isNaming' => $record->isNaming(),
             'count' => $record->unreadCount(),
             'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,

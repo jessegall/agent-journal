@@ -51,7 +51,7 @@ spec:
     - from:
         - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: {{ . }}}}
           podSelector: {matchLabels: {{ $.Values.network.controllerPods | toJson }}}
-      ports: [{protocol: TCP, port: 54708}]
+      ports: [{protocol: TCP, port: 54708}, {protocol: TCP, port: 54710}]
 {{- end }}
 {{- if or .Values.webNodePort (and .Values.ingress.host (not .Values.network.controllerNamespace)) }}
 ---
@@ -64,7 +64,7 @@ spec:
   policyTypes: [Ingress]
   ingress:
     - from: [{ipBlock: {cidr: 0.0.0.0/0}}]
-      ports: [{protocol: TCP, port: 54708}]
+      ports: [{protocol: TCP, port: 54708}, {protocol: TCP, port: 54710}]
 {{- end }}
 {{- if .Values.ingress.host }}
 ---

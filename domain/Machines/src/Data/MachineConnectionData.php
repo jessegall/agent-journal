@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\IntegerType;
@@ -28,6 +29,9 @@ final class MachineConnectionData extends CommandData
      * @param  int  $diskBytes
      * @param  Option<string>  $updateRefused
      * @param  bool  $hasYes
+     * @param  Option<int>  $clock  the time on the machine
+     * @param  Option<bool>  $attended  whether somebody works there, from protocol 2 on
+     * @param  Option<bool>  $byItself  whether tests nobody named it for may come, from protocol 2 on
      */
     public function __construct(
         #[In('front', 'network')]
@@ -51,5 +55,9 @@ final class MachineConnectionData extends CommandData
         #[Max(200)]
         public readonly Option $updateRefused,
         public readonly bool $hasYes,
+        #[IntegerType, Min(0)]
+        public readonly Option $clock = new None(),
+        public readonly Option $attended = new None(),
+        public readonly Option $byItself = new None(),
     ) {}
 }

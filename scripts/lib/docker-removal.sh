@@ -45,10 +45,11 @@ list_docker_contents() {
         docker image ls -q --no-trunc
 }
 
-# The images of the journal: those built for the project, and those the services of this folder use, downloaded ones too.
+# The images of the journal: those built for the project, those a release published, and those the services of this folder use, downloaded ones too.
 list_journal_images() {
     local names
     docker image ls -q --no-trunc --filter "label=com.docker.compose.project=$1" || return 1
+    docker image ls -q --no-trunc --filter label=journal.image=ready-made || return 1
     names=$(docker compose config --images) || return 1
     # shellcheck disable=SC2046
     docker image inspect -f '{{.Id}}' $(printf '%s\n' "$names" | sort -u) 2> /dev/null || :

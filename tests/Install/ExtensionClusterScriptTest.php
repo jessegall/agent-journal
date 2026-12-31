@@ -50,10 +50,18 @@ final class ExtensionClusterScriptTest extends EngineTestCase
             *' exec deployment/app '*'about --only=environment --json') echo '{"environment":{"maintenance_mode":false}}' ;;
             *' exec -i journal-0 '*'journal:extension-files '*) cat "$HOME/handed-over" ;;
             *' exec -i postgres-0 -- psql '*'SELECT count(*)'*) echo "$(cat "$HOME/loaded" 2> /dev/null || echo 0)" ;;
+            *' exec -i postgres-0 -- psql '*'SELECT tablename'*)
+                [ ! -f "$HOME/breaks-listing" ] || { rm "$HOME/breaks-listing"; exit 1; }
+                cat "$HOME/kept-tables" 2> /dev/null || : ;;
             *' exec -i postgres-0 -- psql '*' -c '*) ;;
             *' exec -i postgres-0 -- env PGOPTIONS='* | *' exec -i postgres-0 -- psql '*)
                 echo "-- $*" >> "$HOME/statements.sql"
-                cat >> "$HOME/statements.sql"
+                cat > "$HOME/statement"
+                cat "$HOME/statement" >> "$HOME/statements.sql"
+                ! grep -q '^LOCK TABLE ' "$HOME/statement" || echo 'tables locked' >> "$HOME/calls"
+                ! grep -q '^GRANT SELECT, INSERT' "$HOME/statement" || for failing in "$HOME"/breaks-grant*; do
+                    [ ! -f "$failing" ] || { rm "$failing"; exit 1; }
+                done
                 [ ! -f "$HOME/breaks-load" ] || case "$*" in *journal_extension_load*) exit 3 ;; esac ;;
             *' exec postgres-0 '*'pg_dump '*) echo 'a dump of the database' ;;
             *' exec -i postgres-0 -- pg_dump '*) echo 'the database of the shell' ;;
@@ -68,7 +76,8 @@ final class ExtensionClusterScriptTest extends EngineTestCase
             history | get) exit 0 ;;
         esac
         echo "helm $*" >> "$HOME/calls"
-        [ "$1" != rollback ] || printf '%s' "$RUNNING" > "$HOME/running-app"
+        case "$*" in *stage=beside*) cp "$HOME/running-app" "$HOME/running-before" ;; esac
+        [ "$1" != rollback ] || cp "$HOME/running-before" "$HOME/running-app"
         while [ $# -gt 0 ]; do
             [ "$1" != --values ] || { cp "$2" "$HOME/values.json" && jq -j .images.app "$2" > "$HOME/running-app"; }
             [ "$1" != stage=beside ] || [ ! -f "$HOME/breaks-start" ] || exit 1
@@ -84,8 +93,16 @@ final class ExtensionClusterScriptTest extends EngineTestCase
         #!/bin/sh
         echo "k3s $*" >> "$HOME/calls"
         case "$*" in
-            'ctr task rm -f journal-extension-check') touch "$HOME/removed"; exit 0 ;;
-            'ctr task ls') printf 'TASK    PID    STATUS\njournal-extension-db    4321    RUNNING\n'; exit 0 ;;
+            'ctr task rm -f journal-extension-check')
+                [ ! -f "$HOME/refuses-removal" ] || { rm "$HOME/refuses-removal"; exit 1; }
+                touch "$HOME/removed"; exit 0 ;;
+            'ctr task rm -f journal-extension-db') rm -f "$HOME/copy-runs"; exit 0 ;;
+            'ctr task ls')
+                echo 'TASK    PID    STATUS'
+                [ ! -f "$HOME/copy-runs" ] || echo 'journal-extension-db    4321    RUNNING'
+                [ ! -f "$HOME/check-runs" ] || [ -f "$HOME/removed" ] || echo 'journal-extension-check    4322    RUNNING'
+                exit 0 ;;
+            'ctr run --detach '*) touch "$HOME/copy-runs" ;;
             'ctr images '*) exit 0 ;;
             'ctr run '* | 'ctr task exec '*)
                 [ -z "$(cat)" ] || echo 'input lost' >> "$HOME/calls"
@@ -305,7 +322,7 @@ final class ExtensionClusterScriptTest extends EngineTestCase
     public function test_stop_during_the_build_ends_it_and_puts_everything_back(): void
     {
         File::put("{$this->docker->home}/on-build", <<<'SH'
-            echo yes > "$HOME/journal/.update/requests/extension-stop"
+            echo "$JOURNAL_EXTENSION_CHANGE_ID" > "$HOME/journal/.update/requests/extension-stop"
             sleep 30
             SH);
 
@@ -320,7 +337,8 @@ final class ExtensionClusterScriptTest extends EngineTestCase
         File::put("{$this->docker->home}/on-check", <<<'SH'
             trap '' TERM
             rm -f "$HOME/removed"
-            echo yes > "$HOME/journal/.update/requests/extension-stop"
+            touch "$HOME/check-runs" "$HOME/refuses-removal"
+            echo "$JOURNAL_EXTENSION_CHANGE_ID" > "$HOME/journal/.update/requests/extension-stop"
             until [ -f "$HOME/removed" ]; do sleep 0.02; done
             exit 137
             SH);
@@ -406,6 +424,122 @@ final class ExtensionClusterScriptTest extends EngineTestCase
         $this->assertNothingChanged();
     }
 
+    public function test_an_update_with_new_tables_takes_what_was_written_during_the_first_try_along(): void
+    {
+        $this->extensionIsInstalled();
+        File::put("{$this->docker->home}/kept-tables", "box_labels\n");
+
+        $run = $this->change();
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertInOrder([
+            'pg_dump -U postgres -d journal',
+            'journal:install-extension-tables',
+            'php artisan down',
+            'pg_dump -U postgres -d journal',
+            'journal:install-extension-tables',
+            'stage=beside',
+            'php artisan up',
+        ], $this->calls());
+
+        $statements = File::get("{$this->docker->home}/statements.sql");
+
+        $this->assertInOrder([
+            'LOCK TABLE public.box_labels IN ACCESS EXCLUSIVE MODE;',
+            'REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.box_labels FROM "journal";',
+            'CREATE TABLE public.box_labels ();',
+            'GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public TO "journal";',
+        ], $statements);
+    }
+
+    public function test_a_listing_that_fails_where_the_writers_stop_ends_the_update_before_a_second_backup(): void
+    {
+        $this->extensionIsInstalled();
+        File::put("{$this->docker->home}/kept-tables", "box_labels\n");
+        File::put("{$this->docker->home}/breaks-listing", '');
+
+        $this->assertFalse($this->change()->hasSucceeded());
+
+        $calls = $this->calls();
+        $statements = File::get("{$this->docker->home}/statements.sql");
+
+        $this->assertSame('busy', $this->noted('reason'));
+        $this->assertSame('yes', $this->noted('back'));
+        // One backup dumps twice.
+        $this->assertSame(2, substr_count($calls, 'pg_dump -U postgres -d journal'));
+        $this->assertStringNotContainsString('stage=beside', $calls);
+        $this->assertInOrder(['php artisan down', 'php artisan up'], $calls);
+        $this->assertStringNotContainsString('journal_extension_load', $statements);
+        $this->assertStringNotContainsString('DROP TABLE', $statements);
+        $this->assertStringContainsString('GRANT SELECT, INSERT', $statements);
+        $this->assertDirectoryDoesNotExist("{$this->folder}/.update/work");
+    }
+
+    public function test_the_second_backup_is_made_only_once_the_tables_are_locked(): void
+    {
+        $this->extensionIsInstalled();
+        File::put("{$this->docker->home}/kept-tables", "box_labels\n");
+
+        $this->assertTrue($this->change()->hasSucceeded());
+        $this->assertInOrder(
+            ['php artisan down', 'tables locked', 'pg_dump -U postgres -d journal', 'stage=beside'],
+            $this->calls(),
+        );
+    }
+
+    public function test_an_update_whose_tables_are_all_new_locks_none_and_goes_on(): void
+    {
+        $this->extensionIsInstalled();
+
+        $run = $this->change();
+        $calls = $this->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertSame(4, substr_count($calls, 'pg_dump -U postgres -d journal'));
+        $this->assertStringNotContainsString('tables locked', $calls);
+        $this->assertStringContainsString('stage=beside', $calls);
+    }
+
+    public function test_a_journal_that_does_not_open_after_the_switch_keeps_the_change_until_it_does(): void
+    {
+        $this->extensionIsInstalled();
+        File::put("{$this->docker->home}/kept-tables", "box_labels\n");
+        File::put("{$this->docker->home}/breaks-grant-first", '');
+
+        $this->assertFalse($this->change()->hasSucceeded());
+        $this->assertSame('release', $this->noted('reason'));
+        $this->assertFileExists("{$this->folder}/.update/work/held");
+
+        File::put("{$this->docker->home}/breaks-grant-second", '');
+
+        $this->assertFalse($this->change('recover')->hasSucceeded());
+        $this->assertSame('release', $this->noted('reason'));
+        $this->assertFileExists("{$this->folder}/.update/work/held");
+
+        $run = $this->change('recover');
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertDirectoryDoesNotExist("{$this->folder}/.update/work");
+        $this->assertSame(1, substr_count($this->calls(), 'psql -q -X -v ON_ERROR_STOP=1 --single-transaction -U journal_extension_load'));
+    }
+
+    public function test_an_update_that_does_not_start_opens_the_tables_and_the_journal_again(): void
+    {
+        $this->extensionIsInstalled();
+        File::put("{$this->docker->home}/kept-tables", "box_labels\n");
+        File::put("{$this->docker->home}/breaks-start", '');
+        File::put("{$this->docker->home}/loaded", '1');
+
+        $this->assertFalse($this->change()->hasSucceeded());
+        $this->assertSame('yes', $this->noted('back'));
+        $this->assertInOrder(['php artisan down', 'helm rollback', 'php artisan up'], $this->calls());
+        $this->assertInOrder(
+            ['REVOKE INSERT', 'DROP TABLE IF EXISTS public.box_labels', 'SET SCHEMA public', 'GRANT SELECT, INSERT'],
+            File::get("{$this->docker->home}/statements.sql"),
+        );
+        $this->assertDirectoryDoesNotExist("{$this->folder}/.update/work");
+    }
+
     public function test_an_uninstall_takes_the_extension_out_first_and_keeps_its_data(): void
     {
         $this->extensionIsInstalled();
@@ -471,12 +605,12 @@ final class ExtensionClusterScriptTest extends EngineTestCase
     {
         return $this->docker->run("{$this->folder}/update.sh", [
             'JOURNAL_EXTENSION_CHANGE' => $change,
+            'JOURNAL_EXTENSION_CHANGE_ID' => '01mb0k8fad4barghyk0b5rgach',
             'JOURNAL_EXTENSION_BEAT' => '0.05',
             'JOURNAL_BUILD_STORE' => "{$this->docker->home}/store",
             'JOURNAL_CONTROL_GROUPS' => "{$this->docker->home}/groups",
             'JOURNAL_K3S_DATA' => $this->docker->home,
             'JOURNAL_MEMORY_FACTS' => "{$this->docker->home}/memory",
-            'RUNNING' => self::RUNNING,
             'MIGRATION' => self::MIGRATION,
         ]);
     }
@@ -510,6 +644,7 @@ final class ExtensionClusterScriptTest extends EngineTestCase
         File::put("{$this->folder}/extensions/".self::PACKAGE.'/composer.json', '{"name": "'.self::PACKAGE.'"}');
         File::put("{$this->folder}/extensions/installed.json", '{"extensions":[{"package":"'.self::PACKAGE.'"}]}');
         File::put("{$this->docker->home}/running-app", $this->newImage());
+        File::put("{$this->folder}/.installed-extensions", "installed\n");
     }
 
     /**

@@ -7,12 +7,14 @@ namespace Domain\Terminals\Runners;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\HostStartDriver;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
@@ -30,6 +32,7 @@ use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\LocalAgentLauncher;
+use Domain\Terminals\Support\RefusedTools;
 use Generator;
 use Illuminate\Support\Str;
 use Override;
@@ -48,6 +51,8 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         private ProjectsApi $projects,
         private DriverRunStore $runs,
         private ChatAgentReader $chatAgents,
+        private RefusedTools $refused,
+        private AgentsApi $agents,
     ) {}
 
     /**
@@ -119,6 +124,9 @@ final readonly class HeadlessStartDriver implements HostStartDriver
     public function start(PreparedAgentStart $plan, StartedAgent $subject): Generator
     {
         $runId = $this->runId($subject, $plan);
+        $chat = TerminalChat::query()->forRun($runId)->firstOrFail();
+
+        $this->agents->recordStartStep($subject->agent->actorId, $chat->inbox_id, StartStep::StartDriver);
 
         yield new PublishAgentFilesCommand([$subject->agent->actorId]);
 
@@ -241,11 +249,18 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             $provider,
             $chat->is_in_copy,
             $executionHost,
+            $place->tokenHash,
         );
+
+        $sessionRunId = $chat->sessionRunId();
 
         $chat->startAgain($opened->run);
 
-        $this->launcher->launch($chat, $opened, $provider, $project, new Some($place->lastRunId));
+        if ($chat->runs_without_terminal && ! $chat->skips_permissions) {
+            $this->refused->watch($opened->run->id, $chat->id, $provider->toolsRefusedWithoutTerminal());
+        }
+
+        $this->launcher->launch($chat, $opened, $provider, $project, new Some($sessionRunId));
 
         return $opened->run->id;
     }

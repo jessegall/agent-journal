@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import ReportAge from "@components/feedback/ReportAge.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import UsageLimits from "@components/feedback/UsageLimits.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import IconTile from "@components/icon/IconTile.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
 import { provideMenuCapability } from "@shared/menuActions";
 import { splitMark } from "@shared/menuTarget";
 import { useMenuTarget } from "@shared/useContextMenu";
-import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
+import { useNow } from "@shared/useNow";
 import { accountCard } from "../../menuActions";
-import AccountAgents from "./AccountAgents.vue";
-import CardFact from "@components/display/CardFact.vue";
+import AccountAtWork from "./AccountAtWork.vue";
+import AccountAudience from "./AccountAudience.vue";
 import AccountName from "./AccountName.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
 /**
- * The account's limits, agents and usage, with name and sharing controls for its owner.
+ * An account's limits or what keeps it from being used, the agents at work on it and who may use it.
  */
 
 // ----------[ Setup ]----------
@@ -32,6 +34,8 @@ const name = useTemplateRef<InstanceType<typeof AccountName>>("name");
 
 // ----------[ Composables ]----------
 
+const now = useNow();
+
 const cardMenu = useMenuTarget(() => ({
     ...splitMark(props.account.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(accountCard, { rename: () => void name.value?.rename() })],
@@ -39,7 +43,7 @@ const cardMenu = useMenuTarget(() => ({
 
 // ----------[ Computed ]----------
 
-const sharing = computed(() => props.account.sharing);
+const isBusy = computed(() => props.account.busy !== null && new Date(props.account.busy.until) > now.value);
 </script>
 
 <template>
@@ -50,49 +54,45 @@ const sharing = computed(() => props.account.sharing);
         :data-context-menu="cardMenu.mark"
         data-account-card
     >
-        <header class="flex min-w-0 items-center gap-2.5">
-            <IconTile><DriverMark :mark="account.mark" /></IconTile>
+        <header class="flex min-w-0 items-start gap-2.5">
             <AccountName ref="name" :account="account">
+                <template #mark><DriverMark :mark="account.mark" class="mr-1 flex-none" /></template>
                 <template v-if="account.contextMenu">
-                    <ItemMenuButton class="relative" :mark="cardMenu.mark" :subject="account.name" />
+                    <ItemMenuButton class="relative ml-auto" :mark="cardMenu.mark" :subject="account.name" />
+                </template>
+                <template #aside>
+                    <template v-if="isBusy && account.busy">
+                        <StateBadge :label="account.busy.label" tone="warn" class="flex-none" />
+                    </template>
+                    <template v-else-if="account.accountLimits && !account.signIn">
+                        <ReportAge :reported-at="account.accountLimits.reportedAt" />
+                    </template>
                 </template>
             </AccountName>
-            <span class="flex-none self-start pt-1.25 text-small text-text-3">{{ account.state }}</span>
         </header>
         <div class="min-w-0">
-            <template v-if="account.accountLimits">
-                <UsageLimits :usage="account.accountLimits" />
+            <template v-if="account.signIn">
+                <div class="flex min-w-0 items-center justify-between gap-2" data-account-sign-in>
+                    <StateBadge
+                        :label="account.signIn.label"
+                        :tone="account.signIn.tone"
+                        :spins="account.signIn.tone === 'busy'"
+                    />
+                    <template v-if="account.signIn.action">
+                        <PageActionButton :action="account.signIn.action" />
+                    </template>
+                </div>
+            </template>
+            <template v-else-if="account.accountLimits">
+                <UsageLimits :usage="account.accountLimits" hides-report-age />
             </template>
             <template v-else>
                 <p class="m-0 text-small text-text-3">{{ translate("agents.frontend.account_card.no_limits") }}</p>
             </template>
         </div>
-        <div class="grid content-start border-t border-line pt-2">
-            <AccountAgents :agents="account.agents" :mark="account.mark" />
-            <CardFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
-                {{ account.models }}
-            </CardFact>
-            <CardFact :label="translate('agents.frontend.account_card.this_week')">
-                {{ account.weeklyTokens }}
-            </CardFact>
-            <template v-if="!sharing">
-                <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
-                    {{ account.audience }}
-                </CardFact>
-            </template>
-            <template v-if="sharing">
-                <div class="mt-2 grid gap-1 border-t border-line pt-2" data-account-sharing>
-                    <ReaderSettingSelect :setting="sharing.everyone" data-account-everyone />
-                    <template v-if="!sharing.isForEveryone">
-                        <template
-                            v-for="user in sharing.users"
-                            :key="user.choices[0].action.href ?? user.title"
-                        >
-                            <ReaderSettingSelect :setting="user" data-account-user />
-                        </template>
-                    </template>
-                </div>
-            </template>
+        <div class="grid content-start gap-2 border-t border-line pt-3">
+            <AccountAtWork :agents="account.agents" />
+            <AccountAudience :audience="account.audience" :sharing="account.sharing" />
         </div>
     </article>
 </template>

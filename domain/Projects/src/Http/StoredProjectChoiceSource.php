@@ -30,6 +30,7 @@ use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
+use Domain\Projects\Http\Support\ProjectImportReader;
 use Domain\Projects\Support\FolderAgentReader;
 use Domain\Projects\Support\RepositoryHostReader;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         private LocalChatStart $localChat,
         private FolderAgentReader $folderAgents,
         private RepositoryHostReader $hosts,
+        private ProjectImportReader $imports,
     ) {}
 
     /**
@@ -125,14 +127,14 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $unreadyProjects = Project::query()
             ->unlinkedWithoutReadySource()
-            ->with('runningOperations')
+            ->with(['runningOperations', 'lastFill'])
             ->inPartsById()
             ->all();
 
         $readyChoices = array_map($this->choiceOf(?, $locks), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);
 
-        $unreadyChoices = array_map(self::unreadyChoiceOf(...), $unreadyProjects);
+        $unreadyChoices = array_map($this->unreadyChoiceOf(...), $unreadyProjects);
 
         $choices = [...$readyChoices, ...$localChoices, ...$unreadyChoices];
 
@@ -274,12 +276,12 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     /**
      * The project whose files are not ready as a choice that cannot be used yet, with whether they are being prepared.
      */
-    private static function unreadyChoiceOf(Project $project): ProjectChoiceData
+    private function unreadyChoiceOf(Project $project): ProjectChoiceData
     {
         $line = self::unreadyLineOf($project);
         $option = self::optionOf($project, $line, true, Icon::Project);
 
-        return ProjectChoiceData::withFolders($option, []);
+        return ProjectChoiceData::unready($option, $this->imports->retryOf($project));
     }
 
     /**
@@ -287,6 +289,10 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function unreadyLineOf(Project $project): string
     {
+        if ($project->lastFill?->hasFailed() === true) {
+            return __('projects.choices.copy_failed_line');
+        }
+
         if ($project->runningOperations->isNotEmpty()) {
             return __('projects.choices.preparing_line');
         }

@@ -23,12 +23,14 @@ use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Chat\Contracts\ChatHeaderSource;
 use Domain\Chat\Contracts\MessageExtension;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatNoticeData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
+use Domain\Chat\Data\ChatMessageSearchData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\MessageExtensionData;
@@ -40,6 +42,7 @@ use Domain\Chat\Http\Menus\ChatCardActions;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
+use Domain\Chat\Http\Resolvers\ChatMessageSearchResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentReader;
@@ -144,6 +147,12 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     public OptionalProp|ChatSwitcherData $chatSwitcher;
 
     /**
+     * The messages that hold the words searched for in the chat, read only when the viewer searches.
+     */
+    #[DataResolver(ChatMessageSearchResolver::class)]
+    public OptionalProp|ChatMessageSearchData $messageSearch;
+
+    /**
      * What is pinned at the top of the chat, read again when something is pinned or closed, or what a pin opens changes.
      *
      * @var LiveProp|list<ChatPinData>
@@ -195,6 +204,18 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             $this->childCards->badgeSignalsOf(ChatCard::class),
             $this->chatRequest->place(),
         );
+    }
+
+    /**
+     * The buttons other domains add to the header, each leading to a page about the chat.
+     *
+     * @var ClosureLazy|list<PageActionData>
+     */
+    #[Computed]
+    #[DataCollectionOf(PageActionData::class)]
+    #[TypeScriptType('list<'.PageActionData::class.'>')]
+    public ClosureLazy|array $headerActions {
+        get => DataResolver::lazyReadOf($this->headerActionsOfChat(...));
     }
 
     /**
@@ -369,6 +390,22 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
         }
 
         return $offers;
+    }
+
+    /**
+     * The button of each other domain that has a page about the chat.
+     *
+     * @return list<PageActionData>
+     */
+    private function headerActionsOfChat(): array
+    {
+        $actions = [];
+
+        foreach ($this->journal->extensions()->implementing(ChatHeaderSource::class)->make() as $source) {
+            array_push($actions, ...$source->actionIn($this->chatRequest->record()));
+        }
+
+        return $actions;
     }
 
     /**

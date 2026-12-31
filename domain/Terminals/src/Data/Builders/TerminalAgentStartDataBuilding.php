@@ -165,6 +165,17 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the other models set.
+     *
+     * @param  Option<string>|string  $otherModels
+     * @return self
+     */
+    public function otherModels(mixed $otherModels): self
+    {
+        return $this->with('otherModels', $otherModels);
+    }
+
+    /**
      * The TerminalAgentStartData of the values set; refused while a required value is missing.
      *
      * @return TerminalAgentStartData

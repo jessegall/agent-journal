@@ -992,8 +992,8 @@ trait MakesRecordsInRareStates
         ]);
 
         $this->noteInput('plugin_releases_create', [
-            'source' => 'shipped',
-            'location' => 'code-commandments',
+            'source' => 'folder',
+            'location' => 'line-counter',
         ]);
 
         $this->noteInput('plugin_releases_approve', [
@@ -1040,10 +1040,6 @@ trait MakesRecordsInRareStates
         ));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
-
-        $this->noteInput('DeleteTerminalChatCommand', [
-            'target' => TerminalChat::query()->forRun($run->id)->firstOrFail()->id,
-        ]);
     }
 
     /**

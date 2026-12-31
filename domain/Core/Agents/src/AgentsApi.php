@@ -10,13 +10,17 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Enums\StoppedWork;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
+use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Commands\ResumeWaitingDelivery\ResumeWaitingDeliveryCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
@@ -26,11 +30,13 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CleanUpAgentData;
+use Domain\Core\Agents\Data\MoveBusyTurnData;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Models\Agent;
@@ -154,9 +160,18 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function stop(string $agentId): void
+    public function stop(string $agentId, StoppedWork $work = StoppedWork::Ended): void
     {
-        $this->commands->dispatch(new StopAgentCommand($agentId));
+        $this->commands->dispatch(new StopAgentCommand($agentId, $work));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tryStartAgain(string $actorId, string $inboxId): bool
+    {
+        return $this->commands->dispatch(new ResumeWaitingDeliveryCommand($actorId, $inboxId));
     }
 
     /**
@@ -289,5 +304,28 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $observation = StartObservation::failed($failure, []);
 
         $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordStartStep(string $actorId, string $inboxId, StartStep $step): void
+    {
+        $observation = StartObservation::running([$step]);
+
+        $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function moveBusyTurn(string $agentId, string $inboxId, string $model, string $next): void
+    {
+        $own = UsedChoiceData::ofAgent($this->findOrFailById($agentId));
+        $data = new MoveBusyTurnData($inboxId, $own->onModel($model), $own->onModel($next));
+
+        $this->commands->dispatch(new MoveBusyTurnCommand($agentId, $data));
     }
 }

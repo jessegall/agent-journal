@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Concerns\CleansUpCopy;
+use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -41,6 +42,15 @@ abstract readonly class NativeDriver implements Contracts\NativeDriver
     public static function processLauncher(): string
     {
         return TerminalProcessLauncher::class;
+    }
+
+    #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting(
+            withoutLimits: new Some('A native agent works inside the turn of the driver it runs in, which reports for both.'),
+            withoutTokens: new Some('A native agent works inside the turn of the driver it runs in, which reports for both.'),
+        );
     }
 
     /**

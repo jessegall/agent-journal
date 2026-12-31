@@ -16,6 +16,8 @@ enum HealthMeasure: string
     use ComparesSelf;
     case Rounds = 'rounds';
     case StoppedServices = 'stopped-services';
+    case AgentImages = 'agent-images';
+    case ToolkitImages = 'toolkit-images';
     case Memory = 'memory';
     case ServiceMemory = 'service-memory';
     case Blocked = 'blocked';
@@ -46,6 +48,8 @@ enum HealthMeasure: string
         return match ($this) {
             self::Rounds => __('core.engine.health.measure.rounds'),
             self::StoppedServices => __('core.engine.health.measure.stopped_services'),
+            self::AgentImages => __('core.engine.health.measure.agent_images'),
+            self::ToolkitImages => __('core.engine.health.measure.toolkit_images'),
             self::Memory => __('core.engine.health.measure.memory'),
             self::ServiceMemory => __('core.engine.health.measure.service_memory'),
             self::Blocked => __('core.engine.health.measure.blocked'),
@@ -76,6 +80,8 @@ enum HealthMeasure: string
         return match ($this) {
             self::Rounds => __('core.engine.health.alert.rounds'),
             self::StoppedServices => __('core.engine.health.alert.stopped_services'),
+            self::AgentImages => __('core.engine.health.alert.agent_images'),
+            self::ToolkitImages => __('core.engine.health.alert.toolkit_images'),
             self::Memory => __('core.engine.health.alert.memory'),
             self::ServiceMemory => __('core.engine.health.alert.service_memory'),
             self::Blocked => __('core.engine.health.alert.blocked'),
@@ -119,7 +125,8 @@ enum HealthMeasure: string
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
             self::Queue, self::LeftCommands, self::SetAsideHooks, self::SecondJournal, self::DockerPriority,
-            self::ServiceMemory, self::StoppedServices => HealthUnit::Count,
+            self::ServiceMemory, self::StoppedServices,
+            self::AgentImages, self::ToolkitImages => HealthUnit::Count,
         };
     }
 

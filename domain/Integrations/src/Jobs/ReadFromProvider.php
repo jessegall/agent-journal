@@ -11,12 +11,11 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Git\RepositoryAddress;
 use Domain\Integrations\Commands\NoteProviderRead\NoteProviderReadCommand;
 use Domain\Integrations\Contracts\RepositoryListReader;
-use Domain\Integrations\Data\RepositoryBranchData;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ProviderRead;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ProviderReadCache;
-use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -46,14 +45,13 @@ final class ReadFromProvider implements Job, ShouldQueue
         UserAccess $access,
         ProviderReadCache $reads,
         VersionControlFinder $services,
-        RepositoryPreviewReader $previews,
         CommandBus $commands,
     ): void {
         foreach (IntegrationAccount::findById($this->accountId) as $account) {
             $permit = $access->permitFor($actors->actorOf($this->actorId), $account);
 
             try {
-                $value = $this->valueFrom($permit, $services, $previews);
+                $value = $this->valueFrom($permit, $services);
 
                 $reads->keep($this->read, $permit, $this->subject, $value);
             } catch (DomainRefusal $refusal) {
@@ -69,21 +67,16 @@ final class ReadFromProvider implements Job, ShouldQueue
     /**
      * What the service gives, as plain values.
      */
-    private function valueFrom(
-        KeyPermit $permit,
-        VersionControlFinder $services,
-        RepositoryPreviewReader $previews,
-    ): mixed {
+    private function valueFrom(KeyPermit $permit, VersionControlFinder $services): mixed
+    {
         return match ($this->read) {
-            ProviderRead::Listing => self::listingOf($permit, $services),
+            ProviderRead::Listing => array_map(
+                static fn (ListedRepositoryData $repository): array => $repository->toArray(),
+                self::listingOf($permit, $services),
+            ),
             ProviderRead::Rights => RepositoryAddress::typed($this->subject)
                 ->flatMap($services->get($permit->provider)->rightsOf($permit, ?))
                 ->isDefined(),
-            ProviderRead::Preview => $previews->previewOf($permit, $this->subject)->toArray(),
-            ProviderRead::Branches => array_map(
-                static fn (RepositoryBranchData $branch): array => $branch->toArray(),
-                $previews->branchesOf($permit, $this->subject),
-            ),
         };
     }
 
@@ -92,7 +85,7 @@ final class ReadFromProvider implements Job, ShouldQueue
      *
      * @param  KeyPermit  $permit
      * @param  VersionControlFinder  $services
-     * @return list<array<string, mixed>>
+     * @return list<ListedRepositoryData>
      */
     private static function listingOf(KeyPermit $permit, VersionControlFinder $services): array
     {

@@ -46,6 +46,15 @@ final readonly class TerminalChatMachines implements ChatMachineSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function connectHref(): string
+    {
+        return route('settings.machines');
+    }
+
+    /**
      * The machine with the programs it has, and its state when that keeps it from taking a chat.
      */
     private static function offerOf(MachineContract $machine): ChatMachineData

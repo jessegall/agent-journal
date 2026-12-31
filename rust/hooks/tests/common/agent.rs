@@ -38,11 +38,27 @@ impl Agent {
         agent
     }
 
+    /// Has the program answer this run by itself also while it has no card that holds.
+    pub async fn guard(&self) {
+        let run_id = &self.run_id;
+        let php = db::connection(super::PHP).unwrap();
+
+        db::query!(php, "UPDATE driver_runs SET is_guarded = true, working_folder = '/work/app' WHERE id = {run_id}")
+            .update()
+            .await
+            .unwrap();
+    }
+
     /// Gives the agent a card with the rules of one state.
     pub async fn prepare(&self, rules: Value, is_stale: bool) {
+        self.prepare_for(&self.run_id, rules, is_stale).await;
+    }
+
+    /// Gives the agent a card that was written for the run.
+    pub async fn prepare_for(&self, run_id: &str, rules: Value, is_stale: bool) {
         let id = str::ulid().to_string().to_lowercase();
         let actor_id = &self.actor_id;
-        let card = json!({ "runId": self.run_id, "frames": [{ "rules": rules }], "journalToolTypes": [] }).to_string();
+        let card = json!({ "runId": run_id, "frames": [{ "rules": rules }], "journalToolTypes": [] }).to_string();
 
         let php = db::connection(super::PHP).unwrap();
 
@@ -55,6 +71,20 @@ impl Agent {
         .insert()
         .await
         .unwrap();
+    }
+
+    /// Puts on the card what a refusal says while PHP has yet to handle what could lift it.
+    pub async fn says_while_behind(&self, rules: Value, sentence: &str) {
+        self.prepare(rules.clone(), false).await;
+
+        let actor_id = &self.actor_id;
+        let card = json!({
+            "runId": self.run_id, "frames": [{ "rules": rules }], "journalToolTypes": [], "catchingUp": sentence,
+        })
+        .to_string();
+        let php = db::connection(super::PHP).unwrap();
+
+        db::query!(php, "UPDATE tool_cards SET card = {card} WHERE actor_id = {actor_id}").update().await.unwrap();
     }
 
     /// Sends a hook about an edit of the agent under the name.
@@ -127,6 +157,7 @@ pub fn rule(effect: &str, text: Option<&str>) -> Value {
             "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
         },
         "text": text,
-        "key": text.map(|_| "text-1"),
+        // As PHP writes it: only a text has a key, and a refusal that lifts once something is read.
+        "key": text.filter(|_| effect == "text").map(|_| "text-1"),
     }])
 }

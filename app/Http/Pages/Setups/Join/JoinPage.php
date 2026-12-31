@@ -14,7 +14,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Support\JoinLink;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -31,8 +30,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/join/{user}', 'join', ['guest', 'signed:relative', JoinGuard::class])]
 final class JoinPage extends SetupStepPageLayout
 {
-    #[Hidden, FromContainer(Request::class)]
-    public Request $visit;
+    #[Hidden, FromContainer(JoinPageRequest::class)]
+    public JoinPageRequest $asked;
 
     #[Hidden, FromContainer(JoinLink::class)]
     public JoinLink $links;
@@ -112,9 +111,6 @@ final class JoinPage extends SetupStepPageLayout
      */
     private function user(): User
     {
-        $route = $this->visit->route();
-        $userId = (string) $route?->originalParameter('user');
-
-        return User::query()->findOrFail($userId);
+        return User::query()->findOrFail($this->asked->userId());
     }
 }

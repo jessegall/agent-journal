@@ -106,6 +106,20 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 			header_up -Authorization
 		}
 	}
+	# The program that reads a linked folder, let in by the key the journal gave its start alone.
+	route /folder-files {
+		# Under another name this is as any other address of the journal.
+		@wrong_files_name not host {$JOURNAL_HOST}
+		respond @wrong_files_name 421
+		@other_files not method GET
+		respond @other_files 404
+		reverse_proxy connections:54713 {
+			stream_close_delay 5m
+			header_up -Cookie
+			header_up -Journal-Door
+			header_up -Journal-Caller
+		}
+	}
 }
 
 # While the connection service does not answer, /connect is an address that does not exist.
@@ -129,7 +143,7 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 	@unsized {
 		method POST PUT PATCH DELETE
 		not header Content-Length *
-		not path /plugins/*/checks/*/files /file-edits
+		not path /plugins/*/checks/*/files /plugins/*/copies/*/files /file-edits
 		not path /view*
 	}
 	request_body @unsized {
@@ -138,7 +152,7 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 	@large {
 		not {
 			not header_regexp Content-Length ^[0-9]{7,}$
-			not path /plugins/*/checks/*/files
+			not path /plugins/*/checks/*/files /plugins/*/copies/*/files
 		}
 		not path /file-edits /connect
 		not path /view*
@@ -169,6 +183,10 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
+
+	# The address of the editor names the files somebody reads.
+	@read_files path_regexp ^/(projects|chats)/[^/]+/code(/|$)
+	log_skip @read_files
 
 	# At a domain the cluster serves, a visitor who came over plain HTTP goes on over HTTPS, where signing in works.
 	@plain header X-Forwarded-Proto {$JOURNAL_REDIRECTED_SCHEME}
@@ -204,11 +222,16 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 	# Only a push of Git and a file of a release are larger than the rest, and they have a limit too, also when they do not
 	# say their length. Caddy decides on this before it rewrites an address, so the names of GitHub stand here themselves.
 	@small {
-		not path /git/github/* /git/server/* /file-edits /artifacts/design-systems /artifacts/design-systems/check
+		not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files /plugins/*/copies/*/files /file-edits /artifacts/design-systems /artifacts/design-systems/check
 		not host api.github.com uploads.github.com
 	}
 	request_body @small {
 		max_size 8MiB
+	}
+	# The files of a message and of a plugin.
+	@files path /chats /chats/*/messages /plugins/*/checks/*/files /plugins/*/copies/*/files
+	request_body @files {
+		max_size 220MiB
 	}
 	request_body /file-edits {
 		max_size 16MiB
@@ -298,6 +321,31 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 		reverse_proxy 127.0.0.1:54708 {
 			import forwarded
 		}
+	}
+}
+
+# The door of Play, at the second domain the owner named: these addresses and nothing else, and no cookie in or out.
+# Without that domain it answers nothing.
+:54710 {
+	import no_worker
+	log_skip
+	@unnamed expression `'{$JOURNAL_PLAY_AUTHORITY}' == ''`
+	respond @unnamed 404
+	@other not path /play /play/screen /play/probe/open /play/probe/walled /play/probe/ping
+	respond @other 404
+	request_header -Cookie
+	request_header -Authorization
+	header -Set-Cookie
+	request_body {
+		max_size 4KiB
+	}
+	import visitors
+	reverse_proxy app:54706 {
+		import canonical
+		header_up Host {$JOURNAL_PLAY_AUTHORITY}
+		header_up X-Forwarded-Host {$JOURNAL_PLAY_AUTHORITY}
+		header_up X-Forwarded-Proto https
+		import app_transport
 	}
 }
 

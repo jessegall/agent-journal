@@ -29,6 +29,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
         'agents',
         'chats',
         'docker',
+        'tests',
         'backups',
         'momentsTitle',
         'factsTitle',
@@ -132,6 +133,17 @@ final class ProjectPageDataBuilding extends ValueBuilding
     public function docker(ProjectSectionData|Optional $docker): self
     {
         return $this->with('docker', $docker);
+    }
+
+    /**
+     * The builder with the tests set.
+     *
+     * @param  (ProjectSectionData | Optional)  $tests
+     * @return self
+     */
+    public function tests(ProjectSectionData|Optional $tests): self
+    {
+        return $this->with('tests', $tests);
     }
 
     /**

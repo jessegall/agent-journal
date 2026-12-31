@@ -17,30 +17,42 @@ read_copy() {
     COPY_HEAD=$(run_git_in "$1" rev-parse --verify --quiet HEAD) &&
         run_git_in "$1" status --porcelain --no-renames --untracked-files=all -z > "$output" &&
         COPY_COMMITS=$(print_unmerged "$1" "$2") || status=1
-    COPY_FILES=$(tr '\0' '\n' < "$output" | cut -c 4-)
+    COPY_FILES=
+    [ ! -s "$output" ] || COPY_FILES=$(tr '\0' '\n' < "$output" | cut -c 4-)
     rm -f -- "$output"
     [ "$status" -ne 0 ] || [ -z "$COPY_FILES" ] || ! holds_no_work "$1" || COPY_FILES=
     return "$status"
 }
 
 # Whether the loose files of the copy are nothing of its own: it was never checked out and is still empty, as after a
-# start that broke off, or its files stand as in a commit it came from. holds_no_work <copy>
+# start that broke off, or its files and what is staged each stand as in a commit it came from. holds_no_work <copy>
 holds_no_work() {
     local index folder status=0
     [ -n "$(run_git_in "$1" ls-files | head -n 1)" ] ||
         [ -n "$(find "$1" -mindepth 1 -maxdepth 1 ! -name .git -print | head -n 1)" ] || return 0
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     index=$(run_git_in "$1" rev-parse --absolute-git-dir)/index
-    # The index of the copy saves reading each unchanged file again; one that never got its files is made from HEAD.
-    if [ -n "$(run_git_in "$1" ls-files | head -n 1)" ]; then
-        cp "$index" "$folder/index" || status=1
-    else
-        GIT_INDEX_FILE="$folder/index" run_git_in "$1" read-tree HEAD || status=1
+    stage_working_files "$1" "$folder/working" &&
+        stands_in_history "$1" "$(GIT_INDEX_FILE="$folder/working" run_git_in "$1" write-tree)" || status=1
+    # A copy that never got its files has no index, so nothing is staged in it.
+    if [ "$status" -eq 0 ] && [ -f "$index" ]; then
+        cp -p "$index" "$folder/staged" &&
+            stands_in_history "$1" "$(GIT_INDEX_FILE="$folder/staged" run_git_in "$1" write-tree)" || status=1
     fi
-    [ "$status" -eq 0 ] && GIT_INDEX_FILE="$folder/index" run_git_in "$1" add --all &&
-        stands_in_history "$1" "$(GIT_INDEX_FILE="$folder/index" run_git_in "$1" write-tree)" || status=1
     rm -rf -- "$folder"
     return "$status"
+}
+
+# Stages the working files of the copy in the index at the path and leaves its own as it is: stage_working_files <copy> <path>
+stage_working_files() {
+    # Its own index saves reading each unchanged file again and names what was added though git ignores it; one that
+    # never got its files is made from HEAD. The copy keeps the time of the index, by which git tells what changed.
+    if [ -n "$(run_git_in "$1" ls-files | head -n 1)" ]; then
+        cp -p "$(run_git_in "$1" rev-parse --absolute-git-dir)/index" "$2" || return 1
+    else
+        GIT_INDEX_FILE="$2" run_git_in "$1" read-tree HEAD || return 1
+    fi
+    GIT_INDEX_FILE="$2" run_git_in "$1" add --all
 }
 
 # Whether one of the last commits the copy stands on has exactly these files: stands_in_history <copy> <tree>
@@ -105,25 +117,47 @@ is_plain_merge() {
 
 # The project folder the copy was made from.
 print_project_of() {
-    run_git_in "$1" worktree list --porcelain | sed -n '1s/^worktree //p' | grep .
+    local listed newline='
+'
+    listed=$(run_git_in "$1" worktree list --porcelain)
+    listed=${listed%%"$newline"*}
+    case "$listed" in 'worktree '?*) printf '%s\n' "${listed#worktree }" ;; *) return 1 ;; esac
 }
 
 # Keeps the loose files of the copy as a patch that names the commit it stands on, and prints its path; prints nothing
-# when there are none. Fails when they could not be kept.
+# when there are none. What is staged and differs from the files gets a patch of its own beside it. Fails when either could
+# not be kept.
 #   keep_changes <copy> <branch> <folder of the patches>
 keep_changes() {
-    local file index status=0
+    local file staged folder status=0
     [ -n "$COPY_FILES" ] || return 0
     file="$3/$(printf '%s' "$2" | tr / -)-$(printf '%s' "$COPY_HEAD" | cut -c 1-12).patch"
-    mkdir -p "$3" && chmod 700 "$3" && index=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
+    staged="${file%.patch}-staged.patch"
+    mkdir -p "$3" && chmod 700 "$3" && folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
+    keep_staged_changes "$1" "$folder/staged" "$staged" || status=1
     {
         printf 'The loose files of %s, on commit %s\n\n' "$2" "$COPY_HEAD"
-        GIT_INDEX_FILE="$index/index" run_git_in "$1" read-tree HEAD &&
-            GIT_INDEX_FILE="$index/index" run_git_in "$1" add --all &&
-            GIT_INDEX_FILE="$index/index" run_git_in "$1" diff --cached --binary --no-ext-diff --no-textconv HEAD
+        [ ! -f "$staged" ] || printf 'What was staged for a commit is in %s\n\n' "$staged"
+        stage_working_files "$1" "$folder/working" &&
+            GIT_INDEX_FILE="$folder/working" run_git_in "$1" diff --cached --binary --no-ext-diff --no-textconv HEAD
     } > "$file" || status=1
-    rm -rf -- "$index"
+    rm -rf -- "$folder"
     [ "$status" -eq 0 ] && printf '%s\n' "$file"
+}
+
+# Writes what is staged in the copy as a patch, when some files hold something else by now. A file in a conflict has
+# nothing staged: what it conflicts with is in commits, and the file itself is with the loose files.
+#   keep_staged_changes <copy> <path for a copy of the index> <patch>
+keep_staged_changes() {
+    local index
+    rm -f -- "$3"
+    index=$(run_git_in "$1" rev-parse --absolute-git-dir)/index
+    [ -f "$index" ] || return 0
+    cp -p "$index" "$2" || return 1
+    ! GIT_INDEX_FILE="$2" run_git_in "$1" diff --quiet --no-ext-diff --no-textconv --diff-filter=u || return 0
+    GIT_INDEX_FILE="$2" run_git_in "$1" diff --cached --binary --no-ext-diff --no-textconv --diff-filter=u HEAD > "$3" ||
+        return 1
+    [ -s "$3" ] || rm -f -- "$3"
 }
 
 # Removes the patches of copies that were removed long ago: remove_old_changes <folder of the patches>

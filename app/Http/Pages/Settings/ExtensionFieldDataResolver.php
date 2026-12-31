@@ -32,11 +32,7 @@ final readonly class ExtensionFieldDataResolver implements PageResolver
             'reviewLabel' => __('core.pages.settings.extensions.review'),
             'againLabel' => __('core.pages.settings.extensions.try_again'),
             'likeLabel' => __('core.pages.settings.extensions.like'),
-            'examples' => [
-                'wren/ticket-board',
-                'https://github.com/wren/ticket-board',
-                'git@github.com:wren/ticket-board.git',
-            ],
+            'example' => 'github.com/tasty-tools/recipes',
         ]);
     }
 }

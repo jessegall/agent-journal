@@ -9,9 +9,9 @@ declare(strict_types=1);
  * subagent SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and
  * has no work to wake the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers
  * every report of a process with the status SEGMENT_STATUS names when it is set; with IS_BUSY it takes no first report.
- * A waiter that can take a line gets WAKE_LINE alongside its first start, which keeps its place with KEEPS_PLACE. With one place for a process, it gives the
- * start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every secret
- * is the-value.
+ * A waiter that can take a line gets WAKE_LINE alongside its first start, which keeps its place with KEEPS_PLACE. With one
+ * place for a process, it gives the start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first
+ * answer was lost. A sign that waits for a menu gets what the file MENU_ANSWER_FILE names holds. Every secret is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
@@ -19,15 +19,24 @@ $line = [
     'query' => $_SERVER['QUERY_STRING'] ?? '',
     'authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '',
     'body' => file_get_contents('php://input'),
+    'menuWaits' => $_SERVER['HTTP_JOURNAL_MENU_WAITS'] ?? '',
     'questionEnded' => $_SERVER['HTTP_JOURNAL_QUESTION_ENDED'] ?? '',
     'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',
     'live' => $_SERVER['HTTP_JOURNAL_LIVE_PROCESSES'] ?? '',
     'commands' => $_SERVER['HTTP_JOURNAL_LIVE_COMMANDS'] ?? '',
     'memory' => $_SERVER['HTTP_JOURNAL_MEMORY'] ?? '',
-    'needsRestart' => $_SERVER['HTTP_JOURNAL_NEEDS_RESTART'] ?? '',
 ];
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
+
+if ($line['menuWaits'] !== '') {
+    $answer = trim((string) file_get_contents((string) getenv('MENU_ANSWER_FILE')));
+
+    header("Journal-Menu-Choice: {$line['menuWaits']} {$answer}");
+    http_response_code(204);
+
+    return;
+}
 
 $signal = getenv('SIGNAL_REVISION_FILE');
 

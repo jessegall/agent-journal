@@ -21,7 +21,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 
 /**
  * Reads the automations of one page as its list shows them, with the chats they name looked up together.
@@ -32,7 +32,7 @@ final readonly class AutomationListItemReader
         private AutomationHomePages $places,
         private ActorNameReader $names,
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private CheckDisplay $checks,
     ) {}
 

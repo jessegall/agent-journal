@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How many agents are on an account, with the names of those at work now.
+ * The agents at work on an account, with their number in words for a card that names them in a menu.
  */
 #[TypeScript]
 final class AccountAgentsData extends JournalData
@@ -27,29 +27,16 @@ final class AccountAgentsData extends JournalData
     ) {}
 
     /**
-     * The agents on one account, of which some are at work.
+     * The agents at work on one account.
      *
-     * @param  int  $count
      * @param  Collection<int, Agent>  $working
      * @return self
      */
-    public static function ofAgents(int $count, Collection $working): self
+    public static function ofWorking(Collection $working): self
     {
         return self::from([
-            'line' => self::lineOf($count, $working->count()),
+            'line' => trans_choice('agents.accounts.at_work', $working->count()),
             'working' => $working->values()->all(),
         ]);
-    }
-
-    /**
-     * How many agents the account has and how many of them are at work.
-     */
-    private static function lineOf(int $count, int $workingCount): string
-    {
-        if ($count === 0) {
-            return __('agents.accounts.no_agents');
-        }
-
-        return trans_choice('agents.accounts.agents', $workingCount, ['all' => $count]);
     }
 }

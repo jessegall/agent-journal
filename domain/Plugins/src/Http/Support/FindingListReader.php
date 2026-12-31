@@ -202,6 +202,7 @@ final readonly class FindingListReader
             'rule' => $book->nameOf($finding->rule),
             'isListed' => in_array($finding->id, $listed, true),
             'isNew' => $finding->is_new === true,
+            'text' => $finding->text,
         ]);
     }
 

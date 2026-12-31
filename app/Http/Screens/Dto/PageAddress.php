@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Screens\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Pages\PageObject;
@@ -22,6 +23,7 @@ final class PageAddress extends JournalDto
     public function __construct(
         public readonly string $page,
         public readonly array $routeValues = [],
+        #[RawData('the query of the address as the browser sent it')]
         public readonly array $query = [],
     ) {}
 

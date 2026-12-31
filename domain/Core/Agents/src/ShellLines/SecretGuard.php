@@ -40,7 +40,7 @@ final readonly class SecretGuard
             return new None();
         }
 
-        if (! $this->rewriter->isUsedFor($actorId)) {
+        if (! $call->isUnrestricted() || ! $this->rewriter->isUsedFor($actorId)) {
             return new Some(__('agents.prompts.secret_in_process'));
         }
 

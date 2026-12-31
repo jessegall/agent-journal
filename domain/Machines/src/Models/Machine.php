@@ -11,10 +11,12 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Http\Support\SizeWords;
 use Domain\Machines\Data\ApproveMachineData;
+use Domain\Machines\Data\ApproveRoomData;
 use Domain\Machines\Data\ChangeMachineLimitData;
 use Domain\Machines\Data\ConnectMachineData;
 use Domain\Machines\Data\MachineConnectionData;
@@ -80,6 +82,14 @@ use SensitiveParameter;
  * @property ClearableOption<string> $docker
  * @property ClearableOption<string> $update_refused
  * @property int $events_from
+ * @property ClearableOption<int> $approved_places
+ * @property ClearableOption<int> $approved_memory_bytes
+ * @property ClearableOption<int> $approved_disk_bytes
+ * @property bool $is_attended
+ * @property bool $allows_by_itself
+ * @property int $free_memory_bytes
+ * @property int $free_disk_bytes
+ * @property bool $is_clock_off
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -108,6 +118,13 @@ final class Machine extends RootModel implements ApiRecordProvider
     /**
      * The most characters the reason of a refused update has.
      */
+    /**
+     * The most runs a machine that somebody works at has at once.
+     */
+    private const int PERSONAL_PLACES_LIMIT = 2;
+
+    private const int MOST_CLOCK_DIFFERENCE_SECONDS = 120;
+
     private const int REASON_CHARACTERS_LIMIT = 200;
 
     private const int CODE_MINUTES = 5;
@@ -145,6 +162,14 @@ final class Machine extends RootModel implements ApiRecordProvider
         'allowed_places' => Option::NONE,
         'allowed_memory_bytes' => Option::NONE,
         'allowed_disk_bytes' => Option::NONE,
+        'approved_places' => Option::NONE,
+        'approved_memory_bytes' => Option::NONE,
+        'approved_disk_bytes' => Option::NONE,
+        'is_attended' => true,
+        'allows_by_itself' => false,
+        'free_memory_bytes' => 0,
+        'free_disk_bytes' => 0,
+        'is_clock_off' => false,
         'connected_at' => Option::NONE,
         'connected_from' => Option::NONE,
         'connected_door' => Option::NONE,
@@ -179,6 +204,14 @@ final class Machine extends RootModel implements ApiRecordProvider
         'allowed_places',
         'allowed_memory_bytes',
         'allowed_disk_bytes',
+        'approved_places',
+        'approved_memory_bytes',
+        'approved_disk_bytes',
+        'is_attended',
+        'allows_by_itself',
+        'free_memory_bytes',
+        'free_disk_bytes',
+        'is_clock_off',
         'connected_at',
         'connected_from',
         'connected_door',
@@ -201,6 +234,9 @@ final class Machine extends RootModel implements ApiRecordProvider
      * @column allowed_places \App\Engine\Options\ClearableOption<int>
      * @column allowed_memory_bytes \App\Engine\Options\ClearableOption<int>
      * @column allowed_disk_bytes \App\Engine\Options\ClearableOption<int>
+     * @column approved_places \App\Engine\Options\ClearableOption<int>
+     * @column approved_memory_bytes \App\Engine\Options\ClearableOption<int>
+     * @column approved_disk_bytes \App\Engine\Options\ClearableOption<int>
      * @column connected_at \App\Engine\Options\ClearableOption<string>
      * @column connected_from \App\Engine\Options\ClearableOption<string>
      * @column connected_door \App\Engine\Options\ClearableOption<string>
@@ -238,6 +274,14 @@ final class Machine extends RootModel implements ApiRecordProvider
             'allowed_places' => ClearableOption::class,
             'allowed_memory_bytes' => ClearableOption::class,
             'allowed_disk_bytes' => ClearableOption::class,
+            'approved_places' => ClearableOption::class,
+            'approved_memory_bytes' => ClearableOption::class,
+            'approved_disk_bytes' => ClearableOption::class,
+            'is_attended' => 'boolean',
+            'allows_by_itself' => 'boolean',
+            'free_memory_bytes' => 'integer',
+            'free_disk_bytes' => 'integer',
+            'is_clock_off' => 'boolean',
             'connected_at' => ClearableOption::class,
             'connected_from' => ClearableOption::class,
             'connected_door' => ClearableOption::class,
@@ -330,6 +374,9 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->allowed_places = $offer->places->get();
         $this->allowed_memory_bytes = $offer->memory_bytes->get();
         $this->allowed_disk_bytes = $offer->disk_bytes->get();
+        $this->approved_places = $offer->places->get();
+        $this->approved_memory_bytes = $offer->memory_bytes->get();
+        $this->approved_disk_bytes = $offer->disk_bytes->get();
         $this->events_from = 0;
 
         foreach (['connected_at', 'connected_from', 'connected_door', 'gone_at', 'twice_at'] as $column) {
@@ -374,6 +421,9 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->allowed_places = $data->places;
         $this->allowed_memory_bytes = $data->memoryBytes;
         $this->allowed_disk_bytes = $data->diskBytes;
+        $this->is_attended = $data->attended->getOrElse(true);
+        $this->allows_by_itself = $data->byItself->getOrElse(false);
+        $this->is_clock_off = $data->clock->filter(self::isFarOff(...))->isDefined();
 
         $this->gone_at->clear();
         $this->update_refused->clear();
@@ -420,11 +470,41 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->allowed_places = $data->places;
         $this->docker = $data->docker;
 
+        // A program of protocol 1 names what it allows in place of what is free.
+        if ($this->protocol->getOrElse(1) >= 2) {
+            $this->free_memory_bytes = $data->freeMemoryBytes;
+            $this->free_disk_bytes = $data->freeDiskBytes;
+        }
+
         $this->save();
 
         if (! $isSame) {
             $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
         }
+    }
+
+    /**
+     * Raises what was approved to what the machine reports now, refused when it reports something else than its owner saw.
+     */
+    public function approveMoreRoom(Actor $actor, ApproveRoomData $seen): void
+    {
+        $this->assertOwnedBy($actor);
+
+        $isAsShown = $this->allowed_places->select($seen->places)->isDefined()
+            && $this->allowed_memory_bytes->select($seen->memoryBytes)->isDefined()
+            && $this->allowed_disk_bytes->select($seen->diskBytes)->isDefined();
+
+        if (! $isAsShown) {
+            throw MachineRefused::roomChanged();
+        }
+
+        $this->approved_places = $seen->places;
+        $this->approved_memory_bytes = $seen->memoryBytes;
+        $this->approved_disk_bytes = $seen->diskBytes;
+
+        $this->save();
+
+        $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
     }
 
     /**
@@ -464,6 +544,9 @@ final class Machine extends RootModel implements ApiRecordProvider
                 'process_key_digest',
                 'process_meeting_id',
                 'process_allowed_at',
+                'approved_places',
+                'approved_memory_bytes',
+                'approved_disk_bytes',
                 'connected_at',
                 'connected_from',
                 'connected_door',
@@ -658,6 +741,24 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether the machine reports more places, memory or disk than its owner approved.
+     */
+    public function asksMoreRoom(): bool
+    {
+        return $this->allowed_places->getOrElse(0) > $this->approved_places->getOrElse(0)
+            || $this->allowed_memory_bytes->getOrElse(0) > $this->approved_memory_bytes->getOrElse(0)
+            || $this->allowed_disk_bytes->getOrElse(0) > $this->approved_disk_bytes->getOrElse(0);
+    }
+
+    /**
+     * Whether a time told by the machine is more than two minutes from that of the journal.
+     */
+    private static function isFarOff(int $clock): bool
+    {
+        return abs($clock - now()->getTimestamp()) > self::MOST_CLOCK_DIFFERENCE_SECONDS;
+    }
+
+    /**
      * Whether its connection is up, as far as a service heard in the last minutes told.
      */
     public function isConnectedNow(): bool
@@ -677,17 +778,104 @@ final class Machine extends RootModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
-     * How much its owner allows of it, in words; none while nothing is set.
+     * How much the machine may run, in words; none while nothing is set.
      *
      * @return Option<string>
      */
     public function allowedLine(): Option
     {
-        return $this->allowed_places->map(fn (int $places): string => __('machines.allowed', [
-            'places' => $places,
-            'memory' => SizeWords::of($this->allowed_memory_bytes->getOrElse(0)),
-            'disk' => SizeWords::of($this->allowed_disk_bytes->getOrElse(0)),
+        if ($this->is_clock_off) {
+            return new Some(__('machines.clock_wrong'));
+        }
+
+        return $this->allowed_places->map(fn (): string => __('machines.allowed', [
+            'places' => $this->shownPlaces(),
+            'memory' => SizeWords::of($this->grantedMemoryBytes()),
+            'disk' => SizeWords::of($this->grantedDiskBytes()),
         ]));
+    }
+
+    /**
+     * How many runs it may have at once: what was approved, less what it reports, 2 at most on a personal machine and
+     * none while its clock is off.
+     */
+    public function grantedPlaces(): int
+    {
+        if ($this->is_clock_off) {
+            return 0;
+        }
+
+        $places = min($this->approved_places->getOrElse(0), $this->allowed_places->getOrElse(0));
+
+        return $this->is_attended ? min($places, self::PERSONAL_PLACES_LIMIT) : $places;
+    }
+
+    /**
+     * The memory of each run: what was approved, or less when it reports less.
+     */
+    public function grantedMemoryBytes(): int
+    {
+        return min($this->approved_memory_bytes->getOrElse(0), $this->allowed_memory_bytes->getOrElse(0));
+    }
+
+    /**
+     * The disk of its runs: what was approved, or less when it reports less.
+     */
+    public function grantedDiskBytes(): int
+    {
+        return min($this->approved_disk_bytes->getOrElse(0), $this->allowed_disk_bytes->getOrElse(0));
+    }
+
+    /**
+     * The places as the page names them, with those a personal machine leaves unused.
+     */
+    private function shownPlaces(): string
+    {
+        $places = $this->grantedPlaces();
+        // A personal machine keeps to its two places by its own report too, so the line names what was approved.
+        $approved = $this->approved_places->getOrElse(0);
+
+        if ($places === $approved && ! $this->isCappedAsPersonal()) {
+            return __('machines.places', ['places' => $places]);
+        }
+
+        return __('machines.personal_places', ['places' => $places, 'approved' => $approved]);
+    }
+
+    /**
+     * Whether more places were approved than a personal machine uses.
+     */
+    private function isCappedAsPersonal(): bool
+    {
+        return $this->is_attended && $this->approved_places->getOrElse(0) > self::PERSONAL_PLACES_LIMIT;
+    }
+
+    /**
+     * What the machine reports now, as the yes to it names it.
+     *
+     * @return array{places: int, memoryBytes: int, diskBytes: int}
+     */
+    public function reportedGrant(): array
+    {
+        return [
+            'places' => $this->allowed_places->getOrElse(0),
+            'memoryBytes' => $this->allowed_memory_bytes->getOrElse(0),
+            'diskBytes' => $this->allowed_disk_bytes->getOrElse(0),
+        ];
+    }
+
+    /**
+     * The words for what it asks above what was approved.
+     */
+    public function moreRoomLine(): string
+    {
+        $grant = $this->reportedGrant();
+
+        return __('machines.more_room', [
+            'places' => $grant['places'],
+            'memory' => SizeWords::of($grant['memoryBytes']),
+            'disk' => SizeWords::of($grant['diskBytes']),
+        ]);
     }
 
     /**

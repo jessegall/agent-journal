@@ -41,6 +41,7 @@ final class SearchResultData extends JournalData implements Contextual
         public readonly Option $contextMenu,
         public readonly Option $icon = new None(),
         public readonly Option $sort = new None(),
+        public readonly bool $isNaming = false,
     ) {}
 
     /**
@@ -53,6 +54,7 @@ final class SearchResultData extends JournalData implements Contextual
             'title' => SafeMarkdown::plainTextOf($hit->title),
             'line' => $hit->line,
             'address' => $hit->address,
+            'isNaming' => $hit->isNaming,
             'contextMenu' => RecordMenu::referenceTo($hit->record),
             'icon' => $hit->foundAs->map(static fn (FoundAs $found): Icon|ExtensionIcon => $found->icon),
             'sort' => $hit->foundAs->map(static fn (FoundAs $found): string => __(self::wordOf($hit, $found))),

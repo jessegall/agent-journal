@@ -10,6 +10,7 @@ use App\Engine\Extensions\Commands\KeepExtensionData\KeepExtensionDataCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\ExtensionFetchNotes;
 use App\Engine\Extensions\ExtensionList;
+use App\Engine\Extensions\Fit\FitFile;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Git\Dto\RepositoryLink;
 use App\Engine\Options\Some;
@@ -19,7 +20,9 @@ use App\Http\Pages\Settings\ExtensionsSettingsPage;
 use Carbon\CarbonImmutable;
 use Domain\Memory\MemoryDomain;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -48,6 +51,7 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
     public function test_it_lists_what_is_installed_and_leaves_out_what_was_only_looked_at(): void
     {
         $this->actingOwner();
+        $this->reportFolder();
 
         $installed = $this->keptVersion('box-labels');
 
@@ -55,12 +59,13 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
 
         $this->installsList(['box-labels' => $installed]);
 
+        $namesBoxLabelsAlone = $this->namesBoxLabelsAlone(...);
+
         $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', SettingGroup::Extensions->value)
             ->where('sectionComponent.path', 'pages/settings/partials/ExtensionList')
-            ->has('extensions.installed', 1)
-            ->where('extensions.installed.0.name', 'Box Labels')
+            ->where('extensions.installed', $namesBoxLabelsAlone)
             ->has('extensions.kept', 0)
             ->where('extensionFetch', null)
             ->etc());
@@ -135,6 +140,34 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
         $extension = Extension::query()->forPackage("acme/{$key}")->firstOrFail();
 
         $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
+    }
+
+    public function test_a_package_of_composer_that_does_not_fit_is_named_with_what_it_misses_until_it_fits(): void
+    {
+        $this->actingOwner();
+        $this->beforeApplicationDestroyed(static fn (): bool => File::delete(base_path(FitFile::FILE)));
+
+        $verdicts = $this->app->make(FitFile::class);
+        $fault = new Some('NavigationCountSource::countsFor');
+
+        $verdicts->keep('acme/box-labels', 'one', isFromComposer: true, fault: $fault);
+
+        $line = __('core.pages.settings.extensions.status.doesnt_fit', ['missing' => 'NavigationCountSource::countsFor']);
+
+        $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('extensions.installed', 1)
+            ->where('extensions.installed.0.name', 'acme/box-labels')
+            ->where('extensions.installed.0.line', $line)
+            ->where('extensions.installed.0.href', null)
+            ->where('extensions.installed.0.switch', null)
+            ->where('extensions.installed.0.menu', null)
+            ->etc());
+
+        $verdicts->keep('acme/box-labels', 'two', isFromComposer: true);
+
+        $this->get(route('settings.extensions'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('extensions.installed', 0)
+            ->etc());
     }
 
     public function test_previews_never_take_the_place_of_an_installed_or_a_kept_extension(): void
@@ -342,5 +375,18 @@ final class ExtensionsSettingsPageTest extends EngineTestCase
             ->where('extensions.installed.0.switch', null)
             ->where('extensions.installed.0.menu', null)
             ->etc());
+    }
+
+    /**
+     * Whether the list names Box Labels and nothing else; another name shows in the failure.
+     *
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return bool
+     */
+    private function namesBoxLabelsAlone(Collection $rows): bool
+    {
+        $this->assertSame(['Box Labels'], $rows->pluck('name')->all());
+
+        return true;
     }
 }

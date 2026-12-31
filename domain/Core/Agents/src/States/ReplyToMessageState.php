@@ -58,7 +58,7 @@ final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
     public bool $isNamed = false;
 
     /**
-     * Whether a stop that only said there is nothing to add was refused, which happens once.
+     * Whether a stop with only words that there is nothing to add was refused, which happens once.
      */
     public bool $isAskedForWords = false;
 
@@ -109,6 +109,7 @@ final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
     public function onPromptSubmitted(HookCall $call): array
     {
         $this->isAnsweredAtStop = false;
+
         $this->isDone = $this->isTaken
             && ! $this->isCovered
             && ! $this->isGivenBy($call)
@@ -119,9 +120,8 @@ final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
 
     /**
      * Refuses once a stop that would answer the message with words that say nothing.
-     * Keeps the agent working while a user's message that this turn leaves open has no answer; of several only the newest.
-     * One of an agent that needs an answer does so once, and comes back in a turn of its own when the agent stops all
-     * the same. Any other debt to an agent ends with the turn in which its message was taken.
+     * Keeps the agent working while a user's newest open message has no answer, and once for an agent's that needs one,
+     * which else comes back in a turn of its own. Any other debt to an agent ends with the turn that took its message.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -178,8 +178,13 @@ final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
             return [];
         }
 
-        $condition = ToolConditionData::ofJournalTools($this->tools->namesWith(WritesMessage::class))
-            ->onlyGiven([$this->messageId]);
+        $names = $this->tools->namesWith(WritesMessage::class);
+
+        if ($names === []) {
+            return [];
+        }
+
+        $condition = ToolConditionData::ofJournalTools($names)->onlyGiven([$this->messageId]);
 
         return [ToolRuleData::deny($condition, __('agents.prompts.reply_already_given', ['number' => $this->number]))];
     }

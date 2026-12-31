@@ -7,21 +7,25 @@ namespace Tests\Http;
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
 use App\Engine\Extensions\Jobs\ResumeExtensionChange;
+use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Http\Controllers\Settings\RequestExtensionInstallController;
+use App\Http\Support\ExtensionFrames;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(RequestExtensionInstallController::class)]
 final class RequestExtensionInstallControllerTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
     use SeedsExtensions;
     use WritesUpdaterReports;
 
@@ -31,6 +35,12 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
 
         $owner = $this->actingOwner();
         $version = $this->keptVersion('box-labels');
+
+        $name = ExtensionFrames::nameOf(Extension::query()->sole());
+        $action = __('core.pages.settings.extensions.install_title', ['name' => $name]);
+
+        $this->openBrowser();
+        $this->post(route('settings.extensions.install', ['version' => $version->id]))->assertJsonPath('action', $action);
 
         $this->install($version, 'secret-words')->assertRedirect()->assertSessionHasNoErrors();
 
@@ -124,27 +134,10 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->install($version, 'wrong')->assertSessionHasErrors('password');
+        $this->install($version, 'wrong')->assertJsonValidationErrorFor('password');
 
         $this->assertNull(ExtensionVersion::query()->findOrFail($version->id)->approved_at);
         $this->assertFileDoesNotExist(config('journal.updates.folder').'/requests/extension-request');
-    }
-
-    public function test_the_sixth_guess_in_a_minute_is_refused(): void
-    {
-        $this->actingOwner();
-
-        $version = $this->keptVersion('box-labels');
-
-        $this->withExceptionHandling();
-
-        foreach (range(1, 5) as $guess) {
-            $this->install($version, 'wrong');
-        }
-
-        $this->install($version, 'secret-words')->assertSessionHasErrors('password');
-
-        $this->assertNull(ExtensionVersion::query()->findOrFail($version->id)->approved_at);
     }
 
     public function test_one_that_is_not_an_owner_finds_nothing(): void
@@ -155,7 +148,7 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->install($version, 'secret-words')->assertNotFound();
+        $this->post(route('settings.extensions.install', ['version' => $version->id]))->assertNotFound();
     }
 
     public function test_a_post_to_the_actions_route_does_not_find_the_command(): void
@@ -182,12 +175,14 @@ final class RequestExtensionInstallControllerTest extends EngineTestCase
     }
 
     /**
-     * Posts the password for the version.
+     * Installs the version, with the password when it is asked for.
      */
     private function install(ExtensionVersionResource $version, string $password): TestResponse
     {
         $address = route('settings.extensions.install', ['version' => $version->id]);
 
-        return $this->post($address, ['password' => $password]);
+        $this->openBrowser();
+
+        return $this->confirmPassword($this->post($address), $password);
     }
 }

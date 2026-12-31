@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\Concerns\CleansUpContainer;
+use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -118,6 +119,12 @@ final readonly class AppServerDriver implements LaunchableDriver
     public static function settingsNote(): Option
     {
         return None::create();
+    }
+
+    #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting();
     }
 
     /**

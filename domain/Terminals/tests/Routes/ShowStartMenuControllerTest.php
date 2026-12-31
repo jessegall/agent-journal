@@ -170,6 +170,20 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
     }
 
+    public function test_the_start_names_the_models_to_go_on_with_beside_the_chosen_one(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $response = $this->withToken($key)
+            ->getJson('/terminal/menus/v1/start?driver=claude&model=opus')
+            ->assertOk();
+
+        $others = explode(',', $response->json('values.otherModels'));
+
+        $this->assertSame('sonnet', $others[0]);
+        $this->assertNotContains('opus', $others);
+    }
+
     public function test_switched_off_the_driver_gets_no_flag(): void
     {
         $key = $this->linkedFolderKey($this->actor());

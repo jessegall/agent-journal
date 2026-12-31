@@ -34,7 +34,10 @@ final class DashboardDescriptionTest extends EngineTestCase
 
     public function test_a_dashboard_is_made_by_itself_only_when_the_plugin_wants_that(): void
     {
-        $manifest = PluginManifest::fromJson(self::manifestWith([...self::DASHBOARD, 'everyMinutes' => null]));
+        $manifest = PluginManifest::fromJson(self::manifestWith([
+            ...self::DASHBOARD,
+            'everyMinutes' => null,
+        ]));
 
         $this->assertTrue($manifest->dashboard->get()->everyMinutes->isEmpty());
         $this->assertTrue(PluginManifest::fromJson(self::manifestWith(null))->dashboard->isEmpty());
@@ -42,11 +45,17 @@ final class DashboardDescriptionTest extends EngineTestCase
 
     public function test_a_dashboard_reads_the_project_with_the_permission_for_it(): void
     {
-        $declared = [...self::DASHBOARD, 'command' => ['cat', '{project}/coverage.json']];
+        $declared = [
+            ...self::DASHBOARD,
+            'command' => ['cat', '{project}/coverage.json'],
+        ];
 
         $manifest = PluginManifest::fromJson(self::manifestWith($declared, [
             'permissions' => ['dashboard.show', 'project.read'],
-            'checker' => ['key' => 'code-commandments', 'files' => ['**/*.php']],
+            'checker' => [
+                'key' => 'line-counter',
+                'files' => ['**/*.php'],
+            ],
         ]));
 
         $this->assertTrue($manifest->dashboard->get()->readsProject());
@@ -58,18 +67,75 @@ final class DashboardDescriptionTest extends EngineTestCase
     public static function refusedDashboards(): array
     {
         return [
-            'an unknown field' => [[...self::DASHBOARD, 'network' => true], []],
-            'no title' => [[...self::DASHBOARD, 'title' => ' '], []],
-            'a title that is too long' => [[...self::DASHBOARD, 'title' => str_repeat('a', 41)], []],
-            'no command' => [[...self::DASHBOARD, 'command' => []], []],
-            'a program the journal would fill in' => [[...self::DASHBOARD, 'command' => ['{input}']], []],
-            'the list of changes' => [[...self::DASHBOARD, 'command' => ['cat', '{changes}']], []],
-            'every minute' => [[...self::DASHBOARD, 'everyMinutes' => 1], []],
-            'a time as text' => [[...self::DASHBOARD, 'everyMinutes' => '60'], []],
+            'an unknown field' => [
+                [
+                    ...self::DASHBOARD,
+                    'network' => true,
+                ],
+                [],
+            ],
+            'no title' => [
+                [
+                    ...self::DASHBOARD,
+                    'title' => ' ',
+                ],
+                [],
+            ],
+            'a title that is too long' => [
+                [
+                    ...self::DASHBOARD,
+                    'title' => str_repeat('a', 41),
+                ],
+                [],
+            ],
+            'no command' => [
+                [
+                    ...self::DASHBOARD,
+                    'command' => [],
+                ],
+                [],
+            ],
+            'a program the journal would fill in' => [
+                [
+                    ...self::DASHBOARD,
+                    'command' => ['{input}'],
+                ],
+                [],
+            ],
+            'the list of changes' => [
+                [
+                    ...self::DASHBOARD,
+                    'command' => ['cat', '{changes}'],
+                ],
+                [],
+            ],
+            'every minute' => [
+                [
+                    ...self::DASHBOARD,
+                    'everyMinutes' => 1,
+                ],
+                [],
+            ],
+            'a time as text' => [
+                [
+                    ...self::DASHBOARD,
+                    'everyMinutes' => '60',
+                ],
+                [],
+            ],
             'no object' => ['tools/dashboard.sh', []],
-            'the project without its permission' => [[...self::DASHBOARD, 'command' => ['ls', '{project}']], []],
+            'the project without its permission' => [
+                [
+                    ...self::DASHBOARD,
+                    'command' => ['ls', '{project}'],
+                ],
+                [],
+            ],
             'the project without a checker' => [
-                [...self::DASHBOARD, 'command' => ['ls', '{project}']],
+                [
+                    ...self::DASHBOARD,
+                    'command' => ['ls', '{project}'],
+                ],
                 ['permissions' => ['dashboard.show', 'project.read']],
             ],
             'the older format' => [self::DASHBOARD, ['manifestVersion' => 1]],

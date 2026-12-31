@@ -74,7 +74,7 @@ final class SessionStartHandlerTest extends EngineTestCase
         $first = $this->replyTo($run, 'startup', $sending);
         $again = $this->replyTo($run, 'startup', $sending);
 
-        $this->assertSame($first->reply, $again->reply);
+        $this->assertSame($first->reply->toArray(), $again->reply->toArray());
         $this->assertCount(1, $this->announced);
     }
 

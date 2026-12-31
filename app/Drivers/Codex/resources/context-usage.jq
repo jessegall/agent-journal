@@ -1,6 +1,7 @@
 # What Codex reported last among the rollout's last lines; nothing when they hold none of it.
 #   tokens, window: what its context holds since it was compacted (its last turn's total, never the session's running
 #                   total) and the model's window.
+#   compacted: whether it was compacted and told no size since.
 #   model:  the model of its newest turn.
 #   effort: how hard the model of its newest turn thinks.
 #   limits, subscription: the limits of the subscription, with its name.
@@ -10,13 +11,13 @@
 def age: .timestamp? // ""
     | try ((now - (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) * 1000
         - ((capture("\\.(?<part>[0-9]{3})[0-9]*Z$").part | tonumber) // 0) | ceil) catch null;
-# Patch verification errors have no finish hook.
+# Patch verification errors have no finish hook. The call itself may stand among the lines that were read before.
 def failed_patches:
     reduce (.[] | select(.type == "response_item") | .payload | select(.call_id | type == "string")) as $item
         ({patches: {}, failures: []};
-            if $item.type == "custom_tool_call" and $item.name == "apply_patch" then
-                .patches[$item.call_id] = true
-            elif $item.type == "custom_tool_call_output" and .patches[$item.call_id]
+            if $item.type == "custom_tool_call" then
+                .patches[$item.call_id] = ($item.name == "apply_patch")
+            elif $item.type == "custom_tool_call_output" and .patches[$item.call_id] != false
                 and ($item.output | if type == "string" then startswith("apply_patch verification failed: ") else false end)
             then
                 .failures += [{toolName: "apply_patch", callId: $item.call_id, output: $item.output}]
@@ -39,7 +40,7 @@ failed_patches as $failures
     else . end)) as $texts
 | [.[] | select(.type == "response_item") | .payload | select(.type == "message" and .role == "developer")
     | .content[]?.text? | strings | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown
-| (if $tokens == null then {} else {
+| (if $tokens == null then (if $compacted >= 0 then {compacted: true} else {} end) else {
       tokens: $tokens,
       window: $window,
       subscription: $limits.plan_type,
@@ -47,6 +48,7 @@ failed_patches as $failures
           $limits.primary, $limits.secondary
           | select(. != null and .resets_at != null)
           | {window_minutes, used_percent, resets_at}
+              + (if $limits.limit_name == null then {} else {model: $limits.limit_name} end)
       ]
   } end)
   + (if $effort == null then {} else {effort: $effort} end)

@@ -11,6 +11,10 @@ return [
 
     'agent.title' => 'Agent',
 
+    // ----------[ Chat ]----------
+
+    'chat.title' => 'Chat',
+
     // ----------[ Create ]----------
 
     'create' => 'Create note',
@@ -24,6 +28,12 @@ return [
 
     'empty.text' => 'Create one',
     'empty.title' => 'No notes',
+
+    // ----------[ Example ]----------
+
+    'example.hours' => 'Open on Sunday from ten',
+    'example.keys' => 'The spare key hangs in the workshop',
+    'example.paint' => 'The blue of the door is number 5012',
 
     // ----------[ Field ]----------
 
@@ -66,13 +76,29 @@ return [
 
     'note_before_done' => 'Write a note first. The task can be done once there is one.',
 
+    // ----------[ Note Created ]----------
+
+    'note_created' => 'I create a note',
+
+    // ----------[ Note Of Decision ]----------
+
+    'note_of_decision' => ':title: :status, :reason',
+
+    // ----------[ Note Of Agent Waiting ]----------
+
+    'note_of_agent_waiting' => ':name waits for a free place',
+
+    // ----------[ Note Of Branch Move ]----------
+
+    'note_of_branch_move' => ':branch: :outcome',
+
     // ----------[ Note Of Plan ]----------
 
     'note_of_plan' => ':plan, :done of :total done: :tasks',
 
     // ----------[ Note Of Refusal ]----------
 
-    'note_of_refusal' => 'Refused: :reason',
+    'note_of_refusal' => 'Refused: :reason (:words, :readers)',
 
     // ----------[ Plan ]----------
 
@@ -91,7 +117,7 @@ return [
 
     // ----------[ Prompts ]----------
 
-    'prompts.answer_note' => 'Your note asks a question. Write the answer as a note with test_notes_add.',
+    'prompts.question_note' => 'Your note asks a question. Write the answer as a note with test_notes_add.',
     'prompts.note_kept' => 'Your note is kept.',
     'prompts.push_main' => 'Push to a separate branch and open a pull request.',
 
@@ -147,6 +173,9 @@ return [
     'tools.read_agent.agent' => 'The id of the agent.',
     'tools.read_agent.description' => 'Says what an agent did with its tools, one line each, when you may read it.',
     'tools.read_agent.nothing' => 'Nothing to read.',
+    'tools.read_chats.chats' => 'The ids of the chats.',
+    'tools.read_chats.description' => 'Says the newest words of chats you are in, the oldest first.',
+    'tools.read_chats.nothing' => 'Nothing to read.',
     'tools.read_messages.agents' => 'The ids of the agents.',
     'tools.read_messages.asked' => ':agent asked for an answer, replying to :answered',
     'tools.read_messages.description' => 'Says what agents and those that started them wrote each other, one line each, when you may read them.',

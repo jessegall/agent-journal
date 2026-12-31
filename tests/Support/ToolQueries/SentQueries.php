@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\ToolQueries;
 
 use App\Engine\Domains\Events\QueryRemembered;
+use App\Mcp\JournalTool;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
@@ -51,11 +52,11 @@ final class SentQueries
      *
      * @template TAnswer
      *
-     * @param  string  $tool
+     * @param  JournalTool  $tool
      * @param  Closure(): TAnswer  $call
      * @return TAnswer
      */
-    public function during(string $tool, Closure $call): mixed
+    public function during(JournalTool $tool, Closure $call): mixed
     {
         $this->isCalling = true;
         $this->sent = [];

@@ -456,6 +456,9 @@
                 "program"
             ]
         },
+        "stops_read": {
+            "type": "string"
+        },
         "system_log_index": {
             "type": "object",
             "properties": {

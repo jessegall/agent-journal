@@ -16,17 +16,39 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 class FolderWorkRequest extends FormRequest
 {
+    private string $foundProjectId;
+
     /**
      * The hash of the key the machine sent; refused when agents work in no folder with it.
      */
     public function keyDigest(): string
     {
-        $digest = ProjectLink::digestOf((string) $this->bearerToken());
+        $digest = $this->sentDigest();
 
-        if (! Project::query()->linkedByAgentsKeyDigest($digest)->exists()) {
-            throw FolderKeyRefused::unknown();
-        }
+        $this->projectId();
 
         return $digest;
+    }
+
+    /**
+     * The project of the folder the key is for, read once for a request; refused when agents work in no folder with it.
+     */
+    public function projectId(): string
+    {
+        if (! isset($this->foundProjectId)) {
+            $found = Project::query()->linkedByAgentsKeyDigest($this->sentDigest())->value('id');
+
+            $this->foundProjectId = (string) ($found ?? throw FolderKeyRefused::unknown());
+        }
+
+        return $this->foundProjectId;
+    }
+
+    /**
+     * The hash of the key as sent.
+     */
+    private function sentDigest(): string
+    {
+        return ProjectLink::digestOf((string) $this->bearerToken());
     }
 }

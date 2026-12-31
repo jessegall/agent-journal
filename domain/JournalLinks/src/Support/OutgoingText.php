@@ -21,20 +21,20 @@ final class OutgoingText
     ];
 
     /**
-     * The words of the message.
+     * The words of a message.
      */
-    public static function of(MessageContract $message): string
+    public static function of(string $body): string
     {
-        return trim((string) preg_replace(array_keys(self::STAYS), array_values(self::STAYS), $message->body));
+        return trim((string) preg_replace(array_keys(self::STAYS), array_values(self::STAYS), $body));
     }
 
     /**
      * The words of the message with the names of its files, for a journal that takes no files.
      */
-    public static function withFileNames(MessageContract $message): string
+    public static function withFileNames(MessageContract $message, string $body): string
     {
         $names = $message->attachedUploads()->pluck('name')->values()->all();
 
-        return FileNameText::under(self::of($message), $names);
+        return FileNameText::under(self::of($body), $names);
     }
 }

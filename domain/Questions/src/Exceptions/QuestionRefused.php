@@ -52,6 +52,14 @@ final class QuestionRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that answers or changes a question only a user may answer.
+     */
+    public static function userOnly(int $number): self
+    {
+        return new self('question.user_only', __('questions.refused.user_only', ['number' => $number]));
+    }
+
+    /**
      * The refusal for calling a question answered without giving its answer.
      */
     public static function withoutAnswer(int $number): self

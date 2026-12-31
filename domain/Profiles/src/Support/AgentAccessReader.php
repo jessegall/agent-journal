@@ -32,15 +32,30 @@ final readonly class AgentAccessReader implements Contracts\AgentAccessReader
     #[Override]
     public function accessOf(string $actorId): AgentAccess
     {
-        return $this->walk->remember("access:{$actorId}", fn (): AgentAccess => $this->read($actorId));
+        return $this->walk->remember("access:{$actorId}", fn (): AgentAccess => $this->readOf(
+            $actorId,
+            AgentFilters::nativeGiversOf($actorId),
+        ));
     }
 
     /**
-     * What the profiles that hold the agent allow as they stand now.
+     * {@inheritDoc}
      */
-    private function read(string $actorId): AgentAccess
+    #[Override]
+    public function lineAccessOf(string $actorId): AgentAccess
     {
-        $giverIds = $this->agents->findMany(AgentFilters::nativeGiversOf($actorId), new ActorIds());
+        return $this->walk->remember(
+            "line-access:{$actorId}",
+            fn (): AgentAccess => $this->readOf($actorId, AgentFilters::above($actorId)),
+        );
+    }
+
+    /**
+     * What the profile of the agent and those of the agents above it allow as they stand now.
+     */
+    private function readOf(string $actorId, AgentFilters $above): AgentAccess
+    {
+        $giverIds = $this->agents->findMany($above, new ActorIds());
         $profile = $this->profiles->profileOf($actorId);
         $profiles = [...$profile];
 

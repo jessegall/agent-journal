@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PasswordDialog from "@components/dialog/PasswordDialog.vue";
 import SetupColumn from "@components/layout/SetupColumn.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
 import StepBars from "@components/feedback/StepBars.vue";
@@ -83,5 +84,6 @@ provideSetupSubmission(() => ({
                 </SetupStepBody>
             </template>
         </SetupColumn>
+        <PasswordDialog />
     </div>
 </template>

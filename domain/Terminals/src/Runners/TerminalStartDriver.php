@@ -161,6 +161,8 @@ final readonly class TerminalStartDriver implements AgentStartDriver
             $run,
             $place->chat,
             new Some($place->registration),
+            $place->machineMark,
+            $place->machineName,
         );
 
         yield new AddAgentToChosenProfile($agent->actorId, $place->chat->tabChoices);
@@ -191,7 +193,7 @@ final readonly class TerminalStartDriver implements AgentStartDriver
             $chat->is_in_copy,
         );
 
-        $chat->reconnect($run, $place->proof, $place->registration);
+        $chat->reconnect($run, $place->proof, $place->registration, $place->machineMark);
 
         yield new PublishAgentFilesCommand([$chat->agent_actor_id]);
         yield new ResumeAgents($chat->agent_actor_id);

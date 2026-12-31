@@ -39,7 +39,7 @@ enum WaiterHeader: string
     case TakesSettings = 'Journal-Takes-Settings';
 
     /**
-     * A waiter sends this header when the display around its driver can show the question about newer files and tells
+     * A waiter sends this header when the display around its driver can show the question about newer files and reports
      * when it does.
      */
     case TakesUpdateQuestion = 'Journal-Takes-Update-Question';
@@ -73,6 +73,27 @@ enum WaiterHeader: string
      * The bytes one container of the agent may use, which answers the memory of the machine.
      */
     case ContainerMemory = 'Journal-Container-Memory';
+
+    /**
+     * The name the machine of the program gave itself.
+     */
+    case MachineMark = 'Journal-Machine-Mark';
+
+    /**
+     * What the machine of the program calls itself.
+     */
+    case FolderClient = 'Journal-Folder-Client';
+    case MachineName = 'Journal-Machine-Name';
+
+    /**
+     * The answer has the waiter start the agents that wait for its machine.
+     */
+    case WaitingStarts = 'Journal-Waiting-Starts';
+
+    /**
+     * The answer has the program without a window end after its turn.
+     */
+    case Leave = 'Journal-Leave';
 
     /**
      * When the journal started, in seconds, so the machine reports once after each start what still runs on it.

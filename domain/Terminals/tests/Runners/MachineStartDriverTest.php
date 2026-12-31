@@ -9,6 +9,7 @@ use App\Drivers\Codex\RelayDriver;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,6 +26,7 @@ use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\EndLateStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Data\ChangeMachineLimitData;
@@ -160,6 +162,44 @@ final class MachineStartDriverTest extends EngineTestCase
         $this->assertSame(RelayDriver::class, $run->driver);
         $this->assertSame(MachineAgentState::Preparing, $work->state);
         $this->assertStringStartsWith('journal/reader-', $work->start['branch']);
+    }
+
+    public function test_a_machine_start_waits_for_its_machine_and_is_ended_once_it_took_too_long_there(): void
+    {
+        $parent = $this->startedChat();
+        $machine = $this->onlineMachine();
+        $command = $this->startOnMachine($machine, $parent);
+        $started = $this->asActor($parent->actorId, fn () => $this->dispatch($command));
+        $work = MachineAgent::query()->sole();
+        $chat = TerminalChat::query()->forRun($work->run_id)->sole();
+
+        $this->travel(1)->hours();
+
+        $this->app->call([new EndLateStarts(), 'handle']);
+
+        $this->assertTrue($work->refresh()->ended_at->isEmpty());
+        $this->assertNotSame(MachineAgentState::Stopping, $work->state);
+
+        $agents = $this->domain(AgentsApi::class);
+
+        $agents->recordStartStep($started->agent->actorId, $chat->inbox_id, StartStep::StartDriver);
+
+        $this->travel(5)->minutes();
+
+        $this->app->call([new EndLateStarts(), 'handle']);
+
+        $this->assertSame(MachineAgentState::Stopped, $work->refresh()->state);
+        $this->assertTrue($this->app->make(DriverRunStore::class)->findOrFailById($work->run_id)->isEnded);
+
+        $report = $this->machineReading(str_repeat('a', 32));
+
+        $report['running'] = [$work->run_id];
+
+        $reading = MachineReadingData::validateAndCreate($report);
+        $reply = $this->dispatch(new ReportMachineCommand($machine->id, $this->machineKey($machine->id), $reading));
+
+        $this->assertContains($work->run_id, $reply->stops);
+        $this->assertTrue($reply->start->isEmpty());
     }
 
     public function test_another_project_receives_the_branch_from_its_own_copy(): void

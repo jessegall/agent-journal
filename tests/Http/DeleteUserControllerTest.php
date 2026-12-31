@@ -8,11 +8,14 @@ use App\Http\Controllers\Users\DeleteUserController;
 use App\Models\User;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DeleteUserController::class)]
 final class DeleteUserControllerTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
+
     private User $owner;
 
     /**
@@ -48,7 +51,13 @@ final class DeleteUserControllerTest extends EngineTestCase
     {
         $other = $this->newActor();
 
-        $this->post(route('users.delete', $other->id))->assertRedirect();
+        $this->openBrowser();
+
+        $question = $this->post(route('users.delete', $other->id));
+
+        $this->assertNotNull(User::query()->find($other->id));
+
+        $this->confirmPassword($question)->assertRedirect();
 
         $this->assertNull(User::query()->find($other->id));
     }

@@ -4,11 +4,14 @@ use std::io;
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
-use journal_machine::control::{self, Word};
+use journal_machine::control::{self, Told, Word};
 use journal_machine::meeting::{self, Ended, Line, Notice, Running, Window};
+use journal_machine::sense::{Bounded, Senses, Setup};
 use journal_machine::{
-    Allowed, Clock, DockerAt, Folder, Highest, Journal, Keeper, MachineKey, NoStart, Places, Programs, Refused,
+    Allowed, Clock, DockerAt, Folder, FolderFiles, Highest, Journal, Keeper, MachineKey, NoStart, PAUSE_FILE, Places,
+    Programs, QUIET, Refused,
     Sigstore, System, Trial, Unsafe, Update, keep_only, lead_to, now, start_at_login, stop_at_login, system_built_for,
 };
 use seal::{MANIFEST, Manifest, PROGRAMS, Program, SEAL, Trust, Versions};
@@ -17,6 +20,9 @@ use wire::{Digest, Docker, Release, Version};
 
 /// Where the script of a line puts the code, so no list of programs shows it.
 const CODE: &str = "JOURNAL_MACHINE_CODE";
+
+/// The longest pause at the machine, a day.
+const MOST_PAUSE_MINUTES: u64 = 24 * 60;
 
 type Terminal = Window<io::StdinLock<'static>, io::Stdout>;
 
@@ -48,6 +54,13 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
         return Ok(check(rest).await);
     }
 
+    // It opens none of the settings of this machine, so it cannot do what a connected machine does.
+    if let Some((word, rest)) = arguments.split_first()
+        && word == "files"
+    {
+        return Ok(files(rest).await);
+    }
+
     let Some(places) = places() else { return Ok(false) };
     let folder = Folder::open(Folder::place(Some(places.settings.clone()), &places.home))?;
 
@@ -58,11 +71,41 @@ async fn command(window: &mut Terminal, arguments: &[String]) -> Result<bool, Un
         Some((word, [])) if word == "run" => run(window, &places, folder).await,
         Some((word, [])) if word == "status" => status(window, &folder).await,
         Some((word, [])) if word == "allow" => allow(window, &folder).await,
+        Some((word, [minutes])) if word == "pause" => pause(window, &folder, minutes).await,
         Some((word, [])) if word == "remove" => remove(window, &places, folder).await,
         _ => {
             window.say("usage", &[]);
 
             Ok(false)
+        }
+    }
+}
+
+/// Reads one folder for a journal: `files <address> <folder> [private name...]`, with the key on the first line of the
+/// input, so no list of programs shows it.
+async fn files(arguments: &[String]) -> bool {
+    let [journal, folder, private_names @ ..] = arguments else { return false };
+    let mut key = String::new();
+
+    if io::stdin().read_line(&mut key).is_err() || key.trim().is_empty() {
+        return false;
+    }
+
+    let pin = std::env::var("JOURNAL_TLS_PIN").ok().filter(|pin| !pin.is_empty());
+    let served = FolderFiles {
+        journal,
+        folder: Path::new(folder),
+        key: key.trim(),
+        pin: pin.as_deref(),
+        private_names: private_names.to_vec(),
+    };
+
+    match served.serve(QUIET).await {
+        Ok(()) => true,
+        Err(failure) => {
+            eprintln!("journal-machine files: {failure}");
+
+            false
         }
     }
 }
@@ -136,6 +179,7 @@ async fn meet(window: &mut Terminal, places: &Places, folder: Folder, arguments:
     };
     let Some(met) = meeting::meet(window, folder.clone(), line, &Programs, now())? else { return Ok(false) };
     let mut keeper = met.keeper;
+    keeper.sense_with(senses_of(&folder, &met.docker, keeper.allowed()));
     let words = met.words.join(" ");
 
     match met.docker.state().await {
@@ -288,6 +332,8 @@ async fn serve_journal(
     let program = std::env::current_exe().map_err(|_| Unsafe::Broken(folder.path().to_owned()))?;
     let mut keeper = Keeper::new(folder.clone(), journal, key, allowed, Clock::built(), now())?;
 
+    keeper.sense_with(senses_of(&folder, &docker, allowed));
+
     keeper.has_started()?;
 
     if let Some(trial) = tried {
@@ -364,6 +410,48 @@ async fn allow(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> {
 
     folder.served().write_json(Allowed::FILE, &allowed)?;
     control::ask(folder, Word::Allow).await;
+
+    Ok(true)
+}
+
+/// The senses of this machine, which look where the folder lies for its disk.
+fn senses_of(folder: &Folder, docker: &DockerAt, allowed: Allowed) -> Senses {
+    let setup = Setup {
+        is_mac: cfg!(target_os = "macos"),
+        is_unattended: !allowed.attended,
+        root: PathBuf::from("/"),
+        disk_at: folder.path().to_owned(),
+        docker: docker.0.clone(),
+        run_memory_bytes: allowed.memory_bytes,
+        run_disk_bytes: allowed.disk_bytes / u64::from(allowed.places.max(1)),
+    };
+
+    Senses::of(Arc::new(Bounded::default()), &setup)
+}
+
+/// Offers no place for that many minutes, whatever the journal says. What runs goes on.
+async fn pause(window: &mut Terminal, folder: &Folder, minutes: &str) -> Result<bool, Unsafe> {
+    if folder.served().read_json::<Journal>(Journal::FILE)?.is_none() {
+        window.say("not_connected", &[]);
+
+        return Ok(false);
+    }
+
+    let Some(length) = minutes.parse::<u64>().ok().filter(|length| (1..=MOST_PAUSE_MINUTES).contains(length)) else {
+        window.say("usage", &[]);
+
+        return Ok(false);
+    };
+
+    folder.served().write_json(PAUSE_FILE, &(now() + length * 60))?;
+
+    if control::tell(folder, Word::Pause).await == Told::Unanswered {
+        window.say("pause_unanswered", &[]);
+
+        return Ok(false);
+    }
+
+    window.say("paused", &[("number", minutes)]);
 
     Ok(true)
 }

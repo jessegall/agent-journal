@@ -66,6 +66,14 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertSame('1m', $hostConfig['LogConfig']['Config']['max-size']);
     }
 
+    public function test_a_user_is_sent_with_the_container_and_left_out_without_one(): void
+    {
+        $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);
+
+        $this->assertSame('10001:10001', ContainerConfigData::fromStart($start->asUser('10001:10001'))->toArray()['User']);
+        $this->assertArrayNotHasKey('User', ContainerConfigData::fromStart($start)->toArray());
+    }
+
     public function test_a_program_with_a_long_answer_gets_a_larger_bounded_log(): void
     {
         $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);

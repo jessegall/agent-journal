@@ -14,7 +14,9 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
+use Domain\Projects\Commands\RetryProjectRepository\RetryProjectRepositoryCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
+use Domain\Projects\Commands\ChangeProjectTests\ChangeProjectTestsCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -29,6 +31,7 @@ use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectFolder\UnlinkProjectFolderCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\DockerAction;
+use Domain\Projects\Enums\TestsRunOn;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
@@ -260,6 +263,19 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
+     * Making the repository that could not be made once more.
+     */
+    public static function retryRepositoryActionOf(Project $project): PageActionData
+    {
+        return PageActionData::ofCommand(
+            __('projects.reader.notice.try_again'),
+            RetryProjectRepositoryCommand::class,
+            $project->id,
+            ['notice' => __('projects.reader.notice.trying_again')],
+        );
+    }
+
+    /**
      * Cancelling the request for access to a folder.
      */
     public static function cancelActionOf(Project $project, ProjectStorage $storage): PageActionData
@@ -273,6 +289,20 @@ final class ProjectActionsData extends RecordActionsData
                 'notice' => __('projects.actions.access_cancelled'),
             ],
         );
+    }
+
+    /**
+     * Run beside the agent while its tests may go to the owner's machines, and Run on your machines while they may not.
+     */
+    public static function testsSwitchOf(Project $project): PageActionData
+    {
+        $isBeside = $project->tests_run_on->is(TestsRunOn::BesideAgent);
+        $next = $isBeside ? TestsRunOn::YourMachines : TestsRunOn::BesideAgent;
+        $label = $isBeside ? __('projects.tests.use_machines') : __('projects.tests.stay_beside');
+
+        return PageActionData::ofCommand($label, ChangeProjectTestsCommand::class, $project->id, [
+            'runsOn' => $next->value,
+        ]);
     }
 
     /**

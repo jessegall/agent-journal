@@ -2,12 +2,14 @@
 //! without the yes of its owner.
 
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::json;
 use tokio::sync::{oneshot, watch};
 use wire::{Docker, Enroll, Event, Hello, OrderKey, Release, Request, Timestamp, Yes};
 
 use crate::key::FILE as KEY_FILE;
+use crate::sense::{Found, Senses};
 use crate::{
     Against, Allowed, Answer, Call, Clock, Folder, Highest, Journal, Ledger, MachineKey, Offer, Prepared, Refused,
     SocketTransport, Texts, Trial, Unsafe, Update, system_built_for,
@@ -21,6 +23,17 @@ pub struct Enrolling {
     pub name: String,
     /// Takes word that the journal asked, so the words can be shown.
     pub asked: Option<oneshot::Sender<()>>,
+}
+
+/// The file that keeps until when the owner paused the machine.
+pub const PAUSE_FILE: &str = "pause.json";
+
+/// What was last measured of the machine; nothing before a first look, and nothing free counts as none.
+#[derive(Clone, Copy, Debug, Default)]
+struct Readings {
+    is_on_battery: bool,
+    free_memory_bytes: u64,
+    free_disk_bytes: u64,
 }
 
 /// What the program holds while it runs.
@@ -39,6 +52,10 @@ pub struct Keeper {
     docker: Docker,
     started: Timestamp,
     events: watch::Sender<Vec<u8>>,
+    senses: Option<Arc<Mutex<Senses>>>,
+    readings: Readings,
+    paused_until: Timestamp,
+    spoken: u32,
 }
 
 impl Keeper {
@@ -67,6 +84,7 @@ impl Keeper {
             order_key.open_yes(yes.as_bytes(), &journal.meeting, &key.digest(), None).map_err(|_| broken())?;
         }
         let events = watch::Sender::new(Vec::new());
+        let paused_until = served.read_json(PAUSE_FILE)?.unwrap_or_default();
 
         Ok(Self {
             folder,
@@ -83,7 +101,56 @@ impl Keeper {
             docker: Docker::Missing,
             started,
             events,
+            senses: None,
+            readings: Readings::default(),
+            paused_until,
+            spoken: 1,
         })
+    }
+
+    /// Measures the machine with these from now on.
+    pub fn sense_with(&mut self, senses: Senses) {
+        self.senses = Some(Arc::new(Mutex::new(senses)));
+    }
+
+    /// Measures what is free and what it draws from, off the loop. What cannot be told counts as none free.
+    pub(crate) async fn look(&mut self) {
+        let Some(senses) = self.senses.clone() else { return };
+        let looked = tokio::task::spawn_blocking(move || {
+            let senses = senses.lock().unwrap_or_else(PoisonError::into_inner);
+
+            Readings {
+                is_on_battery: senses.power.look() != Found::Free,
+                free_memory_bytes: senses.memory.free_bytes().unwrap_or_default(),
+                free_disk_bytes: senses.disk.free_bytes().unwrap_or_default(),
+            }
+        });
+
+        // A look that fails says nothing: the machine then counts as on battery with nothing free.
+        self.readings = looked.await.unwrap_or(Readings { is_on_battery: true, ..Readings::default() });
+    }
+
+    /// Until when the owner paused the machine; none while it is not paused.
+    pub(crate) fn paused_until(&self) -> Option<Timestamp> {
+        (self.paused_until > 0).then_some(self.paused_until)
+    }
+
+    /// Takes the pause the owner asked for from the folder.
+    pub fn reread_pause(&mut self, now: Timestamp) {
+        if let Ok(Some(until)) = self.folder.served().read_json(PAUSE_FILE) {
+            self.paused_until = until;
+            self.tell_room(0, now);
+        }
+    }
+
+    /// Ends the pause once its time has come.
+    pub(crate) fn end_pause(&mut self, now: Timestamp) {
+        self.paused_until = 0;
+        self.tell_room(0, now);
+    }
+
+    fn places_now(&self, now: Timestamp) -> u16 {
+        self.allowed.places_now(now < self.paused_until, self.readings.is_on_battery)
     }
 
     /// Takes this for the program that runs, in place of what was built into it.
@@ -114,6 +181,11 @@ impl Keeper {
     /// Whether the clock keeps the machine from taking orders.
     pub fn is_clock_wrong(&self, now: Timestamp) -> bool {
         self.clock.is_wrong(now, self.highest.signed_at)
+    }
+
+    /// What the owner allows now.
+    pub fn allowed(&self) -> Allowed {
+        self.allowed
     }
 
     /// Takes what the owner allows now, and says so where the events are read.
@@ -155,7 +227,10 @@ impl Keeper {
         match request {
             Request::Enroll => self.tell_enroll(),
             Request::Yes => self.take_yes(body, now),
-            Request::Hello { .. } => self.tell_hello(now),
+            Request::Hello { protocol, .. } => {
+                self.spoken = protocol.map_or(1, |asked| asked.min(self.release.protocol));
+                self.tell_hello(now)
+            }
             Request::Events { from } => self.open_events(from, now),
             // Checking a program takes its time, so whoever runs the program takes this one itself.
             Request::Program => Answer::empty(404),
@@ -195,7 +270,8 @@ impl Keeper {
             Err(status) => return Answer::empty(status),
         };
 
-        if self.has_yes() {
+        // A yes from before its owner was named is replaced by one that names them.
+        if self.has_yes() && !(yes.owner.is_some() && self.kept_owner().is_none()) {
             return Answer::empty(204);
         }
 
@@ -205,6 +281,13 @@ impl Keeper {
             Ok(()) => Answer::empty(204),
             Err(_) => Answer::empty(500),
         }
+    }
+
+    /// The user the kept yes names; none without a yes, or with one from before protocol 2.
+    fn kept_owner(&self) -> Option<wire::OwnerId> {
+        let yes = self.journal.yes.as_deref()?;
+
+        self.open_yes(yes.as_bytes(), None).ok()?.owner
     }
 
     /// The yes this body holds, or the status it is refused with.
@@ -341,6 +424,9 @@ impl Keeper {
         let release = self.release;
         let Some(system) = system_built_for() else { return Answer::empty(500) };
         let limits = self.allowed.limits();
+        let is_newer = self.spoken >= 2;
+        // A yes without an owner is none from protocol 2 on, so the journal signs it anew.
+        let is_owned = !is_newer || self.kept_owner().is_some();
 
         said(&Hello {
             protocol: release.protocol,
@@ -350,12 +436,14 @@ impl Keeper {
             docker: self.docker,
             clock: now,
             highest_order: 0,
-            meeting: self.has_yes().then(|| self.journal.meeting.clone()),
-            places: limits.places,
+            meeting: (self.has_yes() && is_owned).then(|| self.journal.meeting.clone()),
+            places: self.places_now(now),
             memory_bytes: limits.memory_bytes,
             disk_bytes: limits.disk_bytes,
             update_refused: self.update.refused.map(|refused| Texts::default().of(refused.text(), &[])),
             first: None,
+            attended: is_newer.then_some(self.allowed.attended),
+            by_itself: is_newer.then_some(self.allowed.by_itself),
         })
     }
 
@@ -387,9 +475,9 @@ impl Keeper {
         let room = Event::Room {
             number: ledger.events,
             at: now,
-            places: self.allowed.places,
-            free_memory_bytes: self.allowed.all_memory_bytes(),
-            free_disk_bytes: self.allowed.disk_bytes,
+            places: self.places_now(now),
+            free_memory_bytes: self.free_of(self.readings.free_memory_bytes),
+            free_disk_bytes: self.free_of(self.readings.free_disk_bytes),
             docker: self.docker,
         };
         let Ok(line) = serde_json::to_vec(&room) else { return false };
@@ -397,6 +485,11 @@ impl Keeper {
         self.events.send_replace(line);
 
         true
+    }
+
+    /// A measured amount, which is 0 while Docker cannot be used.
+    fn free_of(&self, measured: u64) -> u64 {
+        if self.docker == Docker::On { measured } else { 0 }
     }
 
     /// What `journal-machine status` is told.

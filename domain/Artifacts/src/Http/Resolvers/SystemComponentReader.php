@@ -8,11 +8,11 @@ use App\Engine\Options\Option;
 use Domain\Artifacts\Enums\DrawingPart;
 use Domain\Artifacts\Http\Data\SystemComponentData;
 use Domain\Artifacts\Http\Data\SystemSiblingData;
-use Domain\Artifacts\Http\Data\SystemTextData;
 use Domain\Artifacts\Http\Data\SystemThemeFrameData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Support\SystemCards;
 use Domain\Artifacts\Support\SystemCatalog;
+use Domain\Artifacts\System\SystemToken;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Str;
 
@@ -32,7 +32,7 @@ final readonly class SystemComponentReader
      */
     public function has(Artifact $system, string $name): bool
     {
-        return isset($this->catalog->of($system, $system->version)['components'][$name]);
+        return isset($this->catalog->of($system, $system->version)->components[$name]);
     }
 
     /**
@@ -41,13 +41,13 @@ final readonly class SystemComponentReader
     public function componentOf(Artifact $system, string $name): SystemComponentData
     {
         $sheet = $this->catalog->of($system, $system->version);
-        $components = $sheet['components'];
+        $components = $sheet->components;
         $component = $components[$name];
-        $group = $this->cards->groupName($component['group']);
+        $group = $this->cards->groupName($component->group);
         $siblings = [];
 
         foreach ($components as $other => $facts) {
-            if ($this->cards->groupName($facts['group']) === $group) {
+            if ($this->cards->groupName($facts->group) === $group) {
                 $href = $this->urls->route('artifacts.component', [$system->id, (string) $other], absolute: false);
 
                 $siblings[] = new SystemSiblingData((string) $other, $href, (string) $other === $name);
@@ -56,21 +56,14 @@ final readonly class SystemComponentReader
 
         return new SystemComponentData(
             $name,
-            Option::fromValue($component['summary'][0] ?? null),
+            $component->summary,
             $group,
             count($siblings),
             $this->urls->route('artifacts.components', $system->id, absolute: false),
             count($components),
             $siblings,
-            $this->framesOf($system, $sheet['themes'], $name, $component['hasPreview']),
-            array_map(
-                static fn (array $section): SystemTextData => new SystemTextData(
-                    $section['title'],
-                    $section['html'],
-                    $section['rows'],
-                ),
-                $this->catalog->sectionsOf($system, $system->version, $name),
-            ),
+            $this->framesOf($system, $sheet->themes, $name, $component->hasPreview),
+            $this->catalog->sectionsOf($system, $system->version, $name),
         );
     }
 
@@ -88,8 +81,10 @@ final readonly class SystemComponentReader
         $screen = Option::fromValue($this->cards->screensOf($system)[$name] ?? null);
         $frames = [];
 
-        foreach (array_slice($themes === [] ? [''] : $themes, 0, 2) as $theme) {
-            $asked = Option::when($theme !== '', static fn (): string => $theme);
+        $everyTheme = $themes === [] ? [SystemToken::EVERY_THEME] : $themes;
+
+        foreach (array_slice($everyTheme, 0, 2) as $theme) {
+            $asked = Option::when($theme !== SystemToken::EVERY_THEME, static fn (): string => $theme);
 
             $frames[] = new SystemThemeFrameData(
                 $theme,

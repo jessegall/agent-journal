@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -42,6 +43,15 @@ final class GithubAccountsDialog extends GithubStepDialog
     protected function stepLine(): string
     {
         return __('integrations.pages.add_project.github_accounts.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function layoutSignals(): array
+    {
+        return [IntegrationAccountEvent::class];
     }
 
     /**

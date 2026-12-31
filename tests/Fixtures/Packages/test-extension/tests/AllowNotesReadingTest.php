@@ -9,9 +9,6 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Contracts\PlansApi;
-use Domain\Plans\Dto\ApprovedAhead;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\AheadApproval;
@@ -58,7 +55,10 @@ final class AllowNotesReadingTest extends EngineTestCase
         $user = $this->actor();
         $note = $this->dispatch(new CreateTestNoteCommand(CreateNoteData::new('Buy milk')));
         $id = $this->dispatch(new AllowNotesReadingCommand(new AllowNotesReadingData($note->id)));
-        $yes = new ApprovedAhead($id, RecordReference::to(Note::class, $note->id));
+        $yes = [
+            'approvalId' => $id,
+            'subject' => RecordReference::to(Note::class, $note->id),
+        ];
 
         $this->actor();
         $stranger = $this->agentActor();
@@ -76,9 +76,12 @@ final class AllowNotesReadingTest extends EngineTestCase
         $this->assertSame(PlanStatus::Approved, $this->write($agent, $yes));
     }
 
-    private function write(Actor $agent, ApprovedAhead $yes): PlanStatus
+    /**
+     * @param  array{approvalId: string, subject: RecordReference}  $yes
+     */
+    private function write(Actor $agent, array $yes): PlanStatus
     {
-        $phases = [new PlannedPhase('Read', 'Read.', [new PlannedTask('Read it', 'Read.')])];
+        $phases = [['title' => 'Read', 'goal' => 'Read.', 'tasks' => [['title' => 'Read it', 'brief' => 'Read.']]]];
         $ahead = new Some($yes);
 
         return $this->domain(PlansApi::class)

@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\SessionRunner;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\Models\AgentStart;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -28,7 +27,6 @@ final readonly class StartRecorder
 {
     public function __construct(
         private CommandBus $commands,
-        private SessionRunner $sessions,
         private StartCauseReader $causes,
     ) {}
 
@@ -52,18 +50,33 @@ final readonly class StartRecorder
     }
 
     /**
-     * The start waits for what is still being made. While its folder is, its image is looked at too, so both are made at
-     * the same time.
+     * The start waits for a free place to run, as every place is taken.
      */
-    public function waitFor(string $actorId, string $inboxId, StartNotReady $refusal): void
+    public function waitForPlace(string $actorId, string $inboxId): void
     {
-        $steps = [$refusal->step()];
+        $this->run($actorId, $inboxId, [StartStep::WaitForPlace]);
+    }
 
-        if ($refusal->step()->isNot(StartStep::BuildImage)) {
-            $steps = [...$steps, ...$this->imageStepOf($actorId)];
-        }
+    /**
+     * The start waits for what is still being made.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  StartNotReady  $refusal
+     * @param  list<StartStep>  $beside  the steps that run at the same time
+     * @return void
+     */
+    public function waitFor(string $actorId, string $inboxId, StartNotReady $refusal, array $beside = []): void
+    {
+        $this->run($actorId, $inboxId, [$refusal->step(), ...$beside], $refusal->holderName());
+    }
 
-        $this->run($actorId, $inboxId, $steps, $refusal->holderName());
+    /**
+     * The turn of the agent waits for the answer of its provider, also one that had nothing to start.
+     */
+    public function waitForProvider(string $actorId, string $inboxId, AgentWaitData $wait): void
+    {
+        $this->record($actorId, $inboxId, StartObservation::waitingForProvider($wait));
     }
 
     /**
@@ -147,6 +160,10 @@ final readonly class StartRecorder
      */
     public function fail(string $actorId, string $inboxId, StartFailureData $failure): void
     {
+        if ($this->hasFailedWith($actorId, $inboxId, $failure)) {
+            return;
+        }
+
         $steps = AgentStart::query()
             ->forActorId($actorId)
             ->inInbox($inboxId)
@@ -162,25 +179,34 @@ final readonly class StartRecorder
     }
 
     /**
-     * The step of the image while it is not built yet; none once it is, or when its build is refused, which the start says
-     * itself once its folder is there.
-     *
-     * @param  string  $actorId
-     * @return list<StartStep>
+     * Refuses to go on once the start has failed, as when it was ended for taking too long.
      */
-    private function imageStepOf(string $actorId): array
+    public function assertNotEnded(string $actorId, string $inboxId): void
     {
-        $agent = Agent::query()->forActorId($actorId)->firstOrFail();
+        $hasFailed = AgentStart::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Failed)
+            ->exists();
 
-        try {
-            $this->sessions->assertImageReady($agent, $agent->driver);
-
-            return [];
-        } catch (StartNotReady $refusal) {
-            return [$refusal->step()];
-        } catch (DomainRefusal) {
-            return [];
+        if ($hasFailed) {
+            throw AgentGone::startEnded();
         }
+    }
+
+    /**
+     * Whether the agent's start for the inbox failed for this reason already, so its failed step stays.
+     */
+    private function hasFailedWith(string $actorId, string $inboxId, StartFailureData $failure): bool
+    {
+        return AgentStart::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Failed)
+            ->option()
+            ->flatMap(static fn (AgentStart $start): Option => $start->failure)
+            ->filter($failure->hasSameReason(...))
+            ->isDefined();
     }
 
     /**

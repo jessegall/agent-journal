@@ -110,6 +110,8 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     /**
      * The accounts Git may sign in with for the remote.
      *
+     * @param  string  $remote
+     * @param  string  $actorId
      * @return list<IntegrationAccount>
      */
     private function reachingAccounts(string $remote, string $actorId): array

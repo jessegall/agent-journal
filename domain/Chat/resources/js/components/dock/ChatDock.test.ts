@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const visit = vi.fn();
@@ -24,26 +25,12 @@ vi.mock("@inertiajs/vue3", () => ({
 
 vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => "div" }));
 
+const { conversationHost } = await import("../../conversationHost");
 const { default: ChatDock } = await import("./ChatDock.vue");
+const { default: DockTopLine } = await import("./DockTopLine.vue");
 
 function action(label: string): DockItemData["pin"] {
-    return {
-        label,
-        icon: null,
-        href: `/actions/${label}`,
-        dialog: null,
-        options: [],
-        isDrafted: false,
-        optionsLabel: null,
-        only: [],
-        method: "post",
-        confirm: null,
-        isDownload: false,
-        isDangerous: false,
-        disabledReason: null,
-        adds: null,
-        key: label.toLowerCase(),
-    };
+    return pageAction({ label, href: `/actions/${label}`, key: label.toLowerCase() });
 }
 
 function item(key: string, isPinned = false): DockItemData {
@@ -83,6 +70,16 @@ const WAITS = {
     memory: null,
 };
 
+function later(key: string, second = 1): DockItemData {
+    return { ...item(key), shownAt: `2026-12-29T00:00:0${second}.000000Z` };
+}
+
+function asking(key: string): DockItemData {
+    const asked = item(key);
+
+    return { ...asked, card: { ...asked.card, value: WAITS } };
+}
+
 function dock(items: DockItemData[], chatKey = "chat-1"): ChatDockData {
     return {
         items,
@@ -101,20 +98,25 @@ describe("ChatDock", () => {
         reload.mockClear();
     });
 
-    it("opens a collapsed dock when the same card is brought to the front", async () => {
-        const old = item("older");
-        const other = item("other");
-        const shown = mount(hosted(ChatDock), { props: { dock: dock([old, other], "redocked-chat") } });
+    it("starts folded in a window over a page, also when a card comes, and stays open once opened there", async () => {
+        const window = { isWindow: true, nameOf: (value: string) => value, holds: () => true };
+        const global = { provide: { [conversationHost as symbol]: window } };
+        const place = { props: { dock: dock([item("a"), item("b")], "window-chat") }, global };
+        const shown = mount(hosted(ChatDock), place);
+        const isOpen = () => shown.get("[data-dock-fold]").attributes("aria-expanded");
 
-        await shown.get("[data-dock-fold]").trigger("click");
-        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("false");
+        expect(isOpen()).toBe("false");
 
-        const moved = { ...old, shownAt: "2026-12-29T00:00:01.000000Z" };
-        await shown.setProps({ dock: dock([other, moved], "redocked-chat") });
+        const late = { ...item("c"), shownAt: "2026-12-29T00:00:01.000000Z" };
+        await shown.setProps({ dock: dock([item("a"), item("b"), late], "window-chat") });
         await flushPromises();
 
-        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
-        expect(shown.findAll("[data-dock-key]").at(-1)?.attributes("data-dock-key")).toBe("older");
+        expect(isOpen()).toBe("false");
+
+        await shown.get("[data-dock-fold]").trigger("click");
+
+        expect(isOpen()).toBe("true");
+        expect(mount(hosted(ChatDock), place).get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
     });
 
     it("loads the counted older cards only when opened and keeps them in the dock", async () => {
@@ -132,7 +134,9 @@ describe("ChatDock", () => {
         await shown.setProps({ overflow: [item("first"), item("second")] });
 
         expect(shown.findAll("[data-dock-key]").map((card) => card.attributes("data-dock-key"))).toEqual([
-            "first", "second", "latest",
+            "first",
+            "second",
+            "latest",
         ]);
 
         await toggle.trigger("click");
@@ -241,14 +245,112 @@ describe("ChatDock", () => {
         shown.unmount();
     });
 
-    it("opens again when a card arrives that it was folded without, and that card arrives collapsed", async () => {
-        const shown = mount(hosted(ChatDock), { props: { dock: dock([item("4"), item("5")], "chat-2") } });
+    describe("when the dock is folded away", () => {
+        const five = ["1", "2", "3", "4", "5"].map((key) => item(key));
+        const view = (chatKey: string, items: DockItemData[]) =>
+            mount(hosted(ChatDock), { props: { dock: dock(items, chatKey) } });
 
-        await shown.get("[data-dock-fold]").trigger("click");
-        await shown.setProps({ dock: dock([item("4"), item("5"), item("6")], "chat-2") });
+        type View = ReturnType<typeof view>;
 
-        expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
-        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("false");
+        async function folded(chatKey: string): Promise<View> {
+            const shown = view(chatKey, five);
+
+            await shown.get("[data-dock-fold]").trigger("click");
+
+            return shown;
+        }
+
+        const isOpen = (shown: View) => shown.get("[data-dock-fold]").attributes("aria-expanded") === "true";
+        const inRow = (shown: View) => shown.findComponent(DockTopLine).props("count");
+        const standing = (shown: View) =>
+            shown.findAll("[data-dock-fresh] [data-dock-key]").map((card) => card.attributes("data-dock-key"));
+        const toggleOf = (shown: View, key: string) => shown.get(`[data-dock-key="${key}"] [data-record-card-toggle]`);
+
+        it("shows a new card alone and open above the row, and adds it to the row once folded", async () => {
+            const shown = await folded("fold-new");
+            const six = [...five, later("6")];
+
+            await shown.setProps({ dock: dock(six, "fold-new") });
+
+            expect([isOpen(shown), inRow(shown), standing(shown)]).toEqual([false, 5, ["6"]]);
+            expect(toggleOf(shown, "6").attributes("aria-expanded")).toBe("true");
+
+            const again = view("fold-new", six);
+
+            expect([isOpen(again), inRow(again), standing(again)]).toEqual([false, 5, ["6"]]);
+
+            await toggleOf(shown, "6").trigger("click");
+
+            expect([isOpen(shown), inRow(shown), standing(shown)]).toEqual([false, 6, []]);
+
+            const reloaded = view("fold-new", six);
+
+            expect([isOpen(reloaded), inRow(reloaded), standing(reloaded)]).toEqual([false, 6, []]);
+        });
+
+        it("keeps each new card standing until it is folded, and opens them all with the row", async () => {
+            const shown = await folded("fold-two");
+
+            await shown.setProps({ dock: dock([...five, later("6"), later("7", 2)], "fold-two") });
+
+            expect([inRow(shown), standing(shown)]).toEqual([5, ["6", "7"]]);
+
+            await toggleOf(shown, "7").trigger("click");
+
+            expect([inRow(shown), standing(shown)]).toEqual([6, ["6"]]);
+
+            await shown.get("[data-dock-fold]").trigger("click");
+
+            expect(isOpen(shown)).toBe(true);
+            expect(shown.findAll("[data-dock-key]")).toHaveLength(7);
+            expect(toggleOf(shown, "6").attributes("aria-expanded")).toBe("true");
+            expect(toggleOf(shown, "7").attributes("aria-expanded")).toBe("false");
+        });
+
+        it("shows a card of the row alone when it is brought to the front", async () => {
+            const shown = await folded("fold-front");
+
+            await shown.setProps({ dock: dock([...five.slice(1), later("1")], "fold-front") });
+
+            expect([isOpen(shown), inRow(shown), standing(shown)]).toEqual([false, 4, ["1"]]);
+        });
+
+        it("counts a card as new each time it asks for an answer", async () => {
+            const shown = await folded("fold-asks");
+            const asks = dock([asking("1"), ...five.slice(1)], "fold-asks");
+
+            await shown.setProps({ dock: asks });
+
+            expect([inRow(shown), standing(shown)]).toEqual([4, ["1"]]);
+
+            await toggleOf(shown, "1").trigger("click");
+
+            expect([inRow(shown), standing(shown)]).toEqual([5, []]);
+
+            await shown.setProps({ dock: dock(five, "fold-asks") });
+            await shown.setProps({ dock: asks });
+
+            expect(standing(shown)).toEqual(["1"]);
+        });
+
+        it("keeps an older card in the row when it comes back into the dock", async () => {
+            const shown = await folded("fold-older");
+
+            await shown.setProps({ dock: dock([item("0"), ...five.slice(1)], "fold-older") });
+
+            expect([inRow(shown), standing(shown)]).toEqual([5, []]);
+        });
+
+        it("follows what another tab folded", async () => {
+            const shown = view("fold-tabs", five);
+            const kept = { "fold-tabs": { at: five[0].shownAt, cards: {}, asking: [] } };
+
+            localStorage.setItem("chat.dock.collapsed-docks", JSON.stringify(kept));
+            window.dispatchEvent(new StorageEvent("storage", { key: "chat.dock.collapsed-docks" }));
+            await flushPromises();
+
+            expect([isOpen(shown), inRow(shown)]).toEqual([false, 5]);
+        });
     });
 
     it("starts with every card collapsed, opens one alone, and remembers it", async () => {

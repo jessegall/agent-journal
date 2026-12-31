@@ -46,13 +46,12 @@ trait SignsTerminals
     }
 
     /**
-     * The headers of a terminal that has the newest files, of which only a new start takes some over.
+     * The headers of an older terminal that has the newest files and still says that it needs a new start.
      *
-     * @param  string  $answer
      * @return array<string, string>
      */
-    private static function waitsForRestart(string $answer = 'always'): array
+    private static function ofAnOlderTerminalThatWaitsForRestart(): array
     {
-        return [TerminalSignRequest::ANSWER_HEADER => $answer, TerminalSignRequest::RESTART_HEADER => 'yes'];
+        return [TerminalSignRequest::ANSWER_HEADER => 'always', 'Journal-Needs-Restart' => 'yes'];
     }
 }

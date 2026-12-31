@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { nextTick, reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ChatAutomationData } from "@generated/types/automation";
@@ -6,8 +7,11 @@ type Options = { onSuccess: () => void; onFinish: () => void };
 
 const sent = vi.fn();
 let finish: () => void = () => {};
+const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 
 vi.mock("@inertiajs/vue3", () => ({
+    http: {},
+    usePage: () => page,
     useForm: () => {
         let values: () => unknown = () => null;
 
@@ -34,6 +38,7 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
+const { shownHint } = await import("@shared/examplePage");
 const { savedValues, useAutomationChange } = await import("./useAutomationChange");
 
 function automationOf(version: number): ChatAutomationData {
@@ -50,7 +55,10 @@ function automationOf(version: number): ChatAutomationData {
     } as unknown as ChatAutomationData;
 }
 
-beforeEach(() => sent.mockClear());
+beforeEach(() => {
+    sent.mockClear();
+    page.props = {};
+});
 
 it("keeps the chats of an automation in what it saves", () => {
     expect(savedValues(automationOf(3))).toEqual({
@@ -83,4 +91,13 @@ it("sends a change made meanwhile with the version the first one gave", async ()
     await nextTick();
 
     expect(sent).toHaveBeenLastCalledWith(expect.objectContaining({ limit: "daily", version: 4 }));
+});
+
+it("sends nothing from an example, and says that it would save", () => {
+    page.props = { example: { closeHref: "/automations", useDialog: null } };
+
+    useAutomationChange(() => automationOf(3)).change({ limit: "daily" });
+
+    expect(sent).not.toHaveBeenCalled();
+    expect(shownHint.value?.text).toBe("Would save");
 });

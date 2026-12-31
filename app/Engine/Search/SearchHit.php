@@ -28,6 +28,7 @@ final readonly class SearchHit
      * @param  Option<string>  $line
      * @param  int  $partCount  how many parts hold the words, such as messages, also those without a place here
      * @param  Option<FoundAs>  $foundAs  what the search shows the record as
+     * @param  bool  $isNaming  whether another title is being made for the record
      */
     public function __construct(
         public RecordReference $record,
@@ -38,6 +39,7 @@ final readonly class SearchHit
         public Option $line = new None(),
         public int $partCount = 0,
         public Option $foundAs = new None(),
+        public bool $isNaming = false,
     ) {}
 
     /**
@@ -109,6 +111,14 @@ final readonly class SearchHit
     public function withFoundAs(Option $foundAs = new None()): self
     {
         return clone ($this, ['foundAs' => $foundAs]);
+    }
+
+    /**
+     * The same hit with whether another title is being made for its record.
+     */
+    public function naming(bool $isNaming): self
+    {
+        return clone ($this, ['isNaming' => $isNaming]);
     }
 
     /**

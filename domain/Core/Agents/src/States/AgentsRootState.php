@@ -22,6 +22,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
@@ -41,6 +42,7 @@ use App\Engine\States\HeldLine;
 use App\Engine\States\StartLine;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\WakeLine;
+use App\Engine\Triggers\Events\WordsShown;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
@@ -71,9 +73,11 @@ use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\LongProcessNoticeReader;
@@ -125,8 +129,10 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly CurrentRun $currentRun,
         private readonly DriverRunStore $runs,
         private readonly ContextSizeReader $sizes,
+        private readonly ShownWordsReader $shownWords,
         private readonly RecordTypeRegistry $recordTypes,
         private readonly ActorNameReader $names,
+        private readonly AgentRunnerResolver $runners,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -217,14 +223,21 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * starts on, and notifies an agent whose copy of the project fell behind.
      *
      * @param  HookCall  $call
-     * @return list<AgentCommand<mixed>|ChildCopyFellBehind|ContextLine>
+     * @return list<AgentCommand<mixed>|ChildCopyFellBehind|ContextLine|WordsShown>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
         $this->asked = $this->askedBy($call);
 
-        return [...$this->settingsChangeOf($call), ...$this->branchChangeOf($call), ...$this->lagChangeOf($call)];
+        $messageIds = MessageTextWriter::messageIdsIn((string) $call->promptText());
+
+        return [
+            ...$this->settingsChangeOf($call),
+            ...$this->branchChangeOf($call),
+            ...$this->lagChangeOf($call),
+            ...$this->shownWords->shownTo($this->actorId, $messageIds),
+        ];
     }
 
     /**
@@ -472,9 +485,14 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
                 'version' => $event->version,
                 'needsOwnTurn' => $needsTurn,
                 'startsAgent' => $event->startsAgent,
+                'writerId' => $event->writerId,
             ]);
 
             yield $this->holding($event->source, $notice);
+
+            if ($this->expectsTurn($event)) {
+                yield $this->untaken($event->source);
+            }
         }
     }
 
@@ -538,7 +556,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Pushes a stop of the agent's turn when the user requested one, and what its next turn is told of that.
+     * Pushes a stop of the agent's turn when the user requested one, and, when the work ended, what its
+     * next turn is told of that.
      *
      * @param  DriverRunStopRequested  $event
      * @return Generator<mixed, ActorState>
@@ -550,7 +569,9 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             return;
         }
 
-        yield $this->states->build(StoppedWorkState::class, ['subject' => $event->subject], $this->actorId);
+        if ($event->work === StoppedWork::Ended) {
+            yield $this->states->build(StoppedWorkState::class, ['subject' => $event->subject], $this->actorId);
+        }
 
         // A run that ended by now has no turn left to stop, and nothing would end the state.
         if ($this->runs->exists(DriverRunFilters::all()->only($event->runId)->open())) {
@@ -675,6 +696,25 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether a turn is to take the notice up: one that starts the agent, or any for an agent in a place of its own,
+     * whose driver is signalled for each.
+     */
+    private function expectsTurn(AgentNoticeHeld $event): bool
+    {
+        return $event->startsAgent || $this->runners->claimingRunnerOf($this->actorId)->isDefined();
+    }
+
+    /**
+     * The state that looks whether the news of the source is taken.
+     */
+    private function untaken(string $source): ActorState
+    {
+        $news = [$source => CarbonImmutable::now()->toIso8601String()];
+
+        return $this->states->build(UntakenNewsState::class, ['news' => $news], $this->actorId);
+    }
 
     /**
      * Who the turn of the prompt is for, when another agent's message started it in one of the agent's chats.

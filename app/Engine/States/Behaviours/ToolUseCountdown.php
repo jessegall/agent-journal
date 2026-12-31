@@ -6,10 +6,13 @@ namespace App\Engine\States\Behaviours;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Behaviour;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\Data\SharedRefusalData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
@@ -22,11 +25,19 @@ use Override;
  */
 final class ToolUseCountdown extends Behaviour implements ToolRuleSource
 {
+    /**
+     * @param  ToolUseCounter  $owner
+     * @param  int  $limit
+     * @param  string  $reason
+     * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those of other rules
+     */
     public function __construct(
         private readonly ToolUseCounter $owner,
         private readonly int $limit,
         private readonly string $reason,
+        private readonly Option $shared = new None(),
     ) {}
+
 
     /**
      * {@inheritDoc}
@@ -40,7 +51,9 @@ final class ToolUseCountdown extends Behaviour implements ToolRuleSource
             return [];
         }
 
-        return [ToolRuleData::deny(ToolConditionData::ofTypes(...ToolType::countedTypes()), $this->reason)];
+        $refusal = ToolRuleData::deny(ToolConditionData::ofTypes(...ToolType::countedTypes()), $this->reason);
+
+        return [$this->shared->map($refusal->sharing(...))->getOrElse($refusal)];
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use App\Http\Screens\CardObject;
 use Attribute;
 use Illuminate\Console;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +48,7 @@ final readonly class ClassTermValidator extends CodeValidator
      * The kinds a class may be, by the class or contract that makes it so.
      */
     private const array TYPES = [
+        'card' => CardObject::class,
         'data' => Data::class,
         'dto' => Dto::class,
         'resource' => Resource::class,
@@ -103,7 +105,7 @@ final readonly class ClassTermValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'class-term:8';
+        return 'class-term:9';
     }
 
     /**
@@ -195,8 +197,11 @@ final readonly class ClassTermValidator extends CodeValidator
             $faults[] = 'hides its kind';
         }
 
+        // A floating card of a page is a Data that is named for what it is.
+        $isCard = $is('card') && $endsIn('Card');
+
         // A node of a stored tree, such as a script's IfNode, is named for its place in the tree.
-        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && ! $endsIn('Node') && ! $endsIn('Dialog') && ! in_array($name, ['PageObject', 'DialogObject'], true)) {
+        if ($is('data') && ! $is('dto') && ! $isCard && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && ! $endsIn('Node') && ! $endsIn('Dialog') && ! in_array($name, ['PageObject', 'DialogObject'], true)) {
             $faults[] = 'a Data class is named Data';
         }
 

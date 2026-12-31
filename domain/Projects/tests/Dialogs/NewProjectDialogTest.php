@@ -7,7 +7,6 @@ namespace Domain\Projects\Tests\Dialogs;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
-use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -28,10 +27,8 @@ final class NewProjectDialogTest extends EngineTestCase
             ->where('dialog.layout.title', __('projects.pages.setups.new.title'))
             ->where('dialog.layout.primary.label', __('projects.pages.setups.new.create_label'))
             ->where('dialog.form.nameLabel', __('projects.pages.setups.new.name_label'))
-            ->where('dialog.createHref', route('projects.new.store'))
-            ->where(
-                'dialog.createdStep.dialog.key', DialogReferenceData::to(ProjectAddedDialog::class)->key,
-            )
+            ->where('dialog.createHref', route('projects.new.store', ['opensChat' => 1]))
+            ->where('dialog.createdStep.href', route('projects.index', absolute: false))
             ->where('dialog.step.path', 'components/setups/NewProjectStep')
             ->missing('dialog.remoteBranches')
             ->etc());

@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Http\Exceptions\RecordHidden;
+use App\Http\Passwords\PasswordRule;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,7 @@ final readonly class PageCommandDispatcher implements Contracts\PageCommandDispa
         private CommandBus $commands,
         private Request $request,
         private PageActionResponder $responder,
+        private PasswordRule $passwords,
     ) {}
 
     /**
@@ -31,6 +33,8 @@ final readonly class PageCommandDispatcher implements Contracts\PageCommandDispa
     #[Override]
     public function dispatch(Command $command): mixed
     {
+        $this->passwords->assertCommandConfirmed($this->request, $command);
+
         try {
             return $this->commands->dispatch($command);
         } catch (ModelNotFoundException|RecordMissing $failure) {

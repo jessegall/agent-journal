@@ -14,6 +14,11 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 interface ProviderImageDescriber
 {
     /**
+     * The label of a built image that holds its contract.
+     */
+    public const string CONTRACT_LABEL = 'journal.agent-contract';
+
+    /**
      * The definition of the provider's image for the machine Docker runs on, its recipe written and its key computed.
      */
     public function definition(AccountProvider $provider): ImageDefinition;
@@ -22,6 +27,12 @@ interface ProviderImageDescriber
      * The version of the driver the provider's image has.
      */
     public function versionOf(AccountProvider $provider): string;
+
+    /**
+     * A mark of everything in the provider's image that the journal talks with, the same while it does not change; the
+     * versions of the system packages are no part of it.
+     */
+    public function contractOf(AccountProvider $provider): string;
 
     /**
      * Puts every file the definition's build needs into its build folder, each checked against its lock.

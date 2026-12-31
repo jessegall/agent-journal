@@ -94,7 +94,7 @@ final class RecordAgentStartTest extends EngineTestCase
     {
         $this->record(StartObservation::running([StartStep::WaitForFolder], holderName: new Some('Ada')));
 
-        $this->assertSame(__('agents.starts.doing.folder_held', ['name' => 'Ada']), $this->lineOfStart());
+        $this->assertSame(__('agents.waits.folder', ['name' => 'Ada']), $this->lineOfStart());
 
         $this->record(StartObservation::running([StartStep::StartDriver]));
 

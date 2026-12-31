@@ -1324,12 +1324,13 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  bool  $hasUser  whether a user reads along in the chat
      * @param  bool  $usesClaude
      */
-    #[TestWith([true, 'I wait for the tests.', []])]
-    #[TestWith([true, 'I wait for the tests.', [], false, true])]
+    #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.'], false, true])]
     #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
     #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.'], true])]
+    #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.']])]
+    #[TestWith([true, 'Done.', []])]
     #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
-    public function test_a_subagent_that_waits_for_a_command_writes_nothing_but_words_with_a_tag(
+    public function test_what_a_subagent_says_while_it_waits_is_narration_but_words_with_a_tag(
         bool $isWaiting,
         string $words,
         array $written,
@@ -1366,11 +1367,30 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->stopWith($chat, str_replace('INBOX', $chat->inbox_id, $words));
 
         $this->assertSame($written, $this->bodiesOfAgentIn($chat));
+
+        $narration = $isWaiting && ! $hasUser && ! str_contains($words, '![reply') ? $written : [];
+        $unread = MessageFilters::inInbox($chat->inbox_id)->unreadBy($parent)->narration();
+
+        $this->assertSame($narration, $this->narrationIn($chat));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMessages($unread));
+    }
+
+    /**
+     * @param  TerminalChat  $chat
+     * @return list<string>
+     */
+    private function narrationIn(TerminalChat $chat): array
+    {
+        return $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($chat->inbox_id)->narration())
+            ->pluck('body')
+            ->values()
+            ->all();
     }
 
     #[TestWith([true])]
     #[TestWith([false])]
-    public function test_of_a_turn_for_another_agent_only_the_closing_words_are_written(bool $usesClaude): void
+    public function test_of_a_turn_for_another_agent_only_the_closing_words_are_written_to_it(bool $usesClaude): void
     {
         Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
@@ -1393,23 +1413,14 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->asActor($child, fn () => $inboxes->read([$chat->inbox_id], [$briefId => $brief->version]));
 
-        $this->hook($chat, 'Stop', [
-            'last_assistant_message' => 'The routes are read.',
-            'journal_texts' => [
-                [
-                    'id' => 'way',
-                    'text' => 'I open the routes.',
-                    'secondsAgo' => 2,
-                ],
-                [
-                    'id' => 'closing',
-                    'text' => 'The routes are read.',
-                    'secondsAgo' => 1,
-                ],
-            ],
-        ]);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
 
-        $this->assertSame(['The routes are read.'], $this->bodiesOfAgentIn($chat));
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('way', 0, 'I open the routes.'));
+
+        $this->hook($chat, 'Stop', ['last_assistant_message' => 'The routes are read.']);
+
+        $this->assertSame(['I open the routes.', 'The routes are read.'], $this->bodiesOfAgentIn($chat));
+        $this->assertSame(['I open the routes.'], $this->narrationIn($chat));
     }
 
     #[TestWith([true])]

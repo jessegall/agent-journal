@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Support;
 
 use App\Engine\Options\Option;
+use Domain\Artifacts\Data\SystemAnswerData;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Models\Artifact;
+use Spatie\LaravelData\Optional;
 
 /**
  * The design system an agent draws with: nothing its files say until a person said yes to it, and after that its values,
@@ -21,7 +23,7 @@ final readonly class SystemAnswer
      * any more.
      *
      * @param  Artifact  $artifact
-     * @return Option<array<string, mixed>>
+     * @return Option<SystemAnswerData>
      */
     public function ofTie(Artifact $artifact): Option
     {
@@ -33,43 +35,50 @@ final readonly class SystemAnswer
     }
 
     /**
-     * @param  SystemInForce  $found
-     * @return array<string, mixed>
+     * What an agent is told of the system that counts.
      */
-    public function of(SystemInForce $found): array
+    public function of(SystemInForce $found): SystemAnswerData
     {
-        $answer = [
-            'id' => $found->system->id,
-            'title' => $found->system->title,
-            'version' => $found->version,
-            'countsBecause' => $this->becausePrompt($found),
-        ];
-
         if (! $found->isApproved) {
-            return [
-                ...$answer,
-                'rules' => $this->notApprovedPrompt(),
-            ];
+            return $this->withoutFiles($found, $this->notApprovedPrompt());
         }
 
-        $answer = [
-            ...$answer,
-            'from' => $this->fromOutsidePrompt(),
-            ...$this->digest->of($found->system, $found->version),
-        ];
+        $digest = $this->digest->of($found->system, $found->version);
+        $rules = $this->digest->rulesOf($found->system, $found->version);
 
-        foreach ($this->digest->rulesOf($found->system, $found->version) as $rules) {
-            return [
-                ...$answer,
-                'rulesNote' => $this->rulesNotePrompt(),
-                'rules' => $rules,
-            ];
-        }
+        $rulesNote = $rules->isDefined() ? $this->rulesNotePrompt() : Optional::create();
 
-        return [
-            ...$answer,
-            'rules' => $this->rulesNotTakenPrompt(),
-        ];
+        return new SystemAnswerData(
+            id: $found->system->id,
+            title: $found->system->title,
+            version: $found->version,
+            countsBecause: $this->becausePrompt($found),
+            from: $this->fromOutsidePrompt(),
+            values: $digest->values,
+            valuesNotGiven: $digest->valuesNotGiven,
+            components: $digest->components,
+            rulesNote: $rulesNote,
+            rules: $rules->getOrCall($this->rulesNotTakenPrompt(...)),
+        );
+    }
+
+    /**
+     * The answer that says nothing the files of the system say.
+     */
+    private function withoutFiles(SystemInForce $found, string $rules): SystemAnswerData
+    {
+        return new SystemAnswerData(
+            id: $found->system->id,
+            title: $found->system->title,
+            version: $found->version,
+            countsBecause: $this->becausePrompt($found),
+            from: Optional::create(),
+            values: Optional::create(),
+            valuesNotGiven: Optional::create(),
+            components: Optional::create(),
+            rulesNote: Optional::create(),
+            rules: $rules,
+        );
     }
 
     /**

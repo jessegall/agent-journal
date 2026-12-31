@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it } from "vitest";
 import type { PageActionData } from "@/generated/types/core";
-import { askedAdditions, chosenAmong, isAsked, isBeingDeleted, rememberAsked } from "./askedActions";
+import { askedAdditions, chosenAmong, isAsked, isRemoved, isTakenOff, rememberAsked } from "./askedActions";
 
 function actionTo(href: string): PageActionData {
     return { label: "Go", href, method: "post", only: [], confirm: null, dialog: null } as unknown as PageActionData;
@@ -32,23 +32,29 @@ it("shows a choice as chosen at once, and the old one again when it did not come
     expect(chosenAmong([low, high])).toBe(low);
 });
 
-it("takes a record away while an action that removes it is on its way, whatever its address is called", () => {
-    const { onFinish } = rememberAsked({ ...actionTo("/actions/ClearShelfCommand/7"), removes: "01ABC" });
+it("takes a thing off the page while its action is on its way, and gives it back when the action fails", () => {
+    const remove = { ...actionTo("/actions/ClearShelfCommand/7"), removes: ["01ABC"] };
+    const { onFinish } = rememberAsked(remove);
 
-    expect(isBeingDeleted("01ABC")).toBe(true);
-    expect(isBeingDeleted("01ABD")).toBe(false);
+    expect(isRemoved("01ABC")).toBe(true);
+    expect(isRemoved("01ABD")).toBe(false);
+    expect(isTakenOff(remove)).toBe(true);
 
     onFinish?.({} as never);
 
-    expect(isBeingDeleted("01ABC")).toBe(false);
+    expect(isRemoved("01ABC")).toBe(false);
 });
 
-it("keeps a record whose other action is on its way, also at the address of a delete", () => {
-    const { onFinish } = rememberAsked(actionTo("/actions/DeleteTaskCommand/01ABC"));
+it("keeps a thing off the page once its action came through, also when an older value still holds it", () => {
+    const close = { ...actionTo("/actions/DeletePin/1"), removes: ["pin:1:100"] };
+    const { onSuccess, onFinish } = rememberAsked(close);
 
-    expect(isBeingDeleted("01ABC")).toBe(false);
-
+    onSuccess?.({} as never);
     onFinish?.({} as never);
+
+    expect(isTakenOff(close)).toBe(true);
+    expect(isTakenOff({ ...close, removes: ["pin:1:200"] })).toBe(false);
+    expect(isTakenOff(actionTo("/actions/DeleteTaskCommand/01ABC"))).toBe(false);
 });
 
 it("shows what an action adds to a list while it is on its way, and no more once answered", () => {

@@ -74,6 +74,11 @@ final class ComponentSectioner extends RefactorTool
                         new ComponentSectioner(),
                         ["{$this->folder}/NoteSearch.vue"],
                     ),
+                    new ToolFixtureCase(
+                        'A type written over several lines stays whole.',
+                        new ComponentSectioner(),
+                        ["{$this->folder}/NoteFilter.vue"],
+                    ),
                 ];
             }
         };

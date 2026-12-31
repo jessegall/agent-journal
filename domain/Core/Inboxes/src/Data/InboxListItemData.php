@@ -18,6 +18,8 @@ final class InboxListItemData extends ListPageItemData
      */
     public static function fromInbox(Inbox $inbox): ListPageItemData
     {
-        return self::of($inbox->id, $inbox->label, Icon::Speech, route('inboxes.show', $inbox->id));
+        $item = self::of($inbox->id, $inbox->label, Icon::Speech, route('inboxes.show', $inbox->id));
+
+        return $item->naming($inbox->isNaming());
     }
 }

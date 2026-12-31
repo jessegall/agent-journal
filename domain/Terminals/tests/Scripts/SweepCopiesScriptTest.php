@@ -208,6 +208,51 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist($changes);
     }
 
+    public function test_work_that_is_only_staged_stays_and_an_agreed_removal_keeps_both_versions(): void
+    {
+        $project = $this->project();
+        $this->commit($project, 'Notes');
+        $alone = $this->copyOf('ada-1');
+        $partly = $this->copyOf('bob-2');
+
+        foreach ([$alone => 'notes', $partly => 'partly'] as $copy => $working) {
+            File::put("{$copy}/notes", "staged\n");
+            $this->git($copy, 'add', 'notes');
+            File::put("{$copy}/notes", $working === 'notes' ? 'Notes' : "working\n");
+        }
+
+        $head = $this->git($alone, 'rev-parse', 'HEAD');
+
+        $this->look(['copyRemovals' => [
+            $this->removalOf('journal/ada-1', $head),
+            $this->removalOf('journal/bob-2', $head),
+        ]]);
+
+        $this->assertDirectoryExists($alone);
+        $this->assertDirectoryExists($partly);
+        $this->assertStringContainsString('fileCount=1', $this->requestsAboutCopies()[1]);
+        $this->assertStringContainsString('fileCount=1', $this->requestsAboutCopies()[2]);
+
+        File::delete("{$this->folder}/requests");
+        $this->look(['copyRemovals' => [
+            CopyRemovalData::byForce('journal/ada-1'),
+            CopyRemovalData::byForce('journal/bob-2'),
+        ]]);
+
+        $this->assertDirectoryDoesNotExist($alone);
+        $this->assertDirectoryDoesNotExist($partly);
+
+        foreach ([
+            $this->stagedChangesFile('ada-1', $head) => "staged\n",
+            $this->stagedChangesFile('bob-2', $head) => "staged\n",
+            $this->changesFile('bob-2', $head) => "working\n",
+        ] as $patch => $content) {
+            $this->git($project, 'apply', $patch);
+            $this->assertSame($content, File::get("{$project}/notes"));
+            $this->git($project, 'checkout', '--', 'notes');
+        }
+    }
+
     public function test_between_two_hourly_rounds_it_reads_and_removes_only_the_copies_the_journal_names(): void
     {
         $this->copyOf('ada-1');
@@ -299,5 +344,13 @@ final class SweepCopiesScriptTest extends EngineTestCase
     private function changesFile(string $agent, string $head): string
     {
         return "{$this->folder}/.local/share/journal/kept-changes/journal-{$agent}-".substr($head, 0, 12).'.patch';
+    }
+
+    /**
+     * The file with what was staged in a copy that was removed.
+     */
+    private function stagedChangesFile(string $agent, string $head): string
+    {
+        return str_replace('.patch', '-staged.patch', $this->changesFile($agent, $head));
     }
 }

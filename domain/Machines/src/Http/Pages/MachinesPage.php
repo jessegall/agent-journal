@@ -72,6 +72,9 @@ final class MachinesPage extends SettingsPageLayout
     #[Hidden, FromContainer(ConnectDoors::class)]
     public ConnectDoors $doors;
 
+    #[Hidden, FromContainer(MachineNetwork::class)]
+    public MachineNetwork $network;
+
     /**
      * @var LiveProp|list<MachineRowData>
      */
@@ -154,22 +157,11 @@ final class MachinesPage extends SettingsPageLayout
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        return self::sectionWith($this->networkSettings());
-    }
-
-    /**
-     * The section of the settings both pages of machines stand in, with the settings it shows.
-     *
-     * @param  list<SettingData>  $settings
-     * @return SettingGroupData
-     */
-    public static function sectionWith(array $settings): SettingGroupData
-    {
         return SettingGroupData::from([
             'key' => 'machines',
             'title' => __('machines.title'),
             'line' => __('machines.line'),
-            'settings' => $settings,
+            'settings' => $this->networkSettings(),
         ]);
     }
 
@@ -241,7 +233,21 @@ final class MachinesPage extends SettingsPageLayout
 
         $settings = $this->settings->ofDomain(new MachinesDomain());
 
-        return array_values(array_filter($settings, $this->isDoorSetting(...)));
+        $doors = array_filter($settings, $this->isDoorSetting(...));
+
+        return array_values(array_map($this->withWhatHoldsIt(...), $doors));
+    }
+
+    /**
+     * The setting, which says so when Docker keeps its door closed.
+     */
+    private function withWhatHoldsIt(SettingData $setting): SettingData
+    {
+        if ($setting->key !== MachineNetwork::SETTING || ! $this->network->isHeldByDocker()) {
+            return $setting;
+        }
+
+        return $setting->withDescription(__('machines.network_needs_docker'));
     }
 
     /**

@@ -80,8 +80,10 @@ end_running() {
 
 # Whether the text is a whole ULID and nothing else.
 is_part_id() {
-    [ "$(printf '%s' "$1" | wc -l | tr -d ' ')" = 0 ] &&
-        printf '%s\n' "$1" | LC_ALL=C grep -Eqi '^[0-7][0-9A-HJKMNP-TV-Z]{25}$'
+    [ "${#1}" -eq 26 ] || return 1
+    case "$1" in [01234567]*) ;; *) return 1 ;; esac
+    # Every letter and digit written out, as a range takes in other letters in some languages.
+    case "$1" in *[!0123456789ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz]*) return 1 ;; esac
 }
 
 # Ends the line of each executor, unless a line holds this script or something above it: then it ends nothing. The shell

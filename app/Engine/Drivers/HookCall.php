@@ -171,6 +171,7 @@ final readonly class HookCall
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      * @param  HookRoom  $room  what the texts of its answer may take together
      * @param  list<BesideTask>  $besideTasks  what the driver runs beside the turn that stops
+     * @param  list<string>  $givenRefusalKeys  of the refusals it was shown with that response
      */
     public function __construct(
         public string $event,
@@ -200,6 +201,7 @@ final readonly class HookCall
         public Option $question = new None(),
         public HookRoom $room = new HookRoom(),
         public array $besideTasks = [],
+        public array $givenRefusalKeys = [],
     ) {}
 
     /**
@@ -268,14 +270,17 @@ final readonly class HookCall
      * @param  list<string>  $textKeys  as the rules of the states named them
      * @param  list<WrappedSegmentData>  $segments
      * @param  HookDecision  $decision
+     * @param  list<string>  $refusalKeys  of the refusals it was shown
      * @return self
      */
     public function withGivenResponse(
         array $textKeys,
         array $segments = [],
         HookDecision $decision = HookDecision::Neutral,
+        array $refusalKeys = [],
     ): self {
         return clone ($this, [
+            'givenRefusalKeys' => $refusalKeys,
             'givenTextKeys' => new Some($textKeys),
             'givenSegments' => $segments,
             'givenDecision' => $decision,
@@ -413,6 +418,20 @@ final readonly class HookCall
     }
 
     /**
+     * The text the tool was given in the field; none when it was given no text there.
+     *
+     * @param  string  $field
+     * @return Option<string>
+     */
+    public function inputText(string $field): Option
+    {
+        return Option::fromArraysValue($this->payload, 'tool_input')
+            ->filter(is_array(...))
+            ->flatMap(Option::fromArraysValue(?, $field))
+            ->filter(is_string(...));
+    }
+
+    /**
      * Whether the call is of a tool of the journal that was given the value, such as the id of the message it opens:
      * alone, with its type before it, as in task:01J..., or in a list.
      */
@@ -479,6 +498,14 @@ final readonly class HookCall
     public function isUnrestricted(): bool
     {
         return ($this->payload[self::PERMISSION_MODE] ?? null) === self::UNRESTRICTED_MODE;
+    }
+
+    /**
+     * Whether the call says how the driver asks for the user's permission.
+     */
+    public function namesPermissionMode(): bool
+    {
+        return isset($this->payload[self::PERMISSION_MODE]);
     }
 
     /**
@@ -857,7 +884,7 @@ final readonly class HookCall
     /**
      * The limits the hook relay read from the driver.
      *
-     * @param  list<array{window_minutes: int, used_percent: float|int, resets_at: int}>  $limits
+     * @param  list<array{window_minutes: int, used_percent: float|int, resets_at: int, model?: string}>  $limits
      * @return list<UsageLimitData>
      */
     private static function usageLimitsOf(array $limits): array
@@ -868,12 +895,14 @@ final readonly class HookCall
     /**
      * One limit the hook relay read from the driver.
      *
-     * @param  array{window_minutes: int, used_percent: float|int, resets_at: int}  $limit
+     * @param  array{window_minutes: int, used_percent: float|int, resets_at: int, model?: string}  $limit
      * @return UsageLimitData
      */
     private static function usageLimitOf(array $limit): UsageLimitData
     {
-        return UsageLimitData::ofReport($limit['window_minutes'], $limit['used_percent'], $limit['resets_at']);
+        $model = Option::fromValue($limit['model'] ?? null);
+
+        return UsageLimitData::ofReport($limit['window_minutes'], $limit['used_percent'], $limit['resets_at'], $model);
     }
 
     /**

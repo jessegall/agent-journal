@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Git;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Git\Dto\FetchedRepository;
 use App\Engine\Git\Dto\FetchRun;
+use App\Engine\Git\Dto\RepositoryRefs;
 use App\Engine\Git\Dto\RepositoryRevision;
 use App\Engine\Git\Dto\RepositoryVersion;
 use App\Engine\Git\Enums\RevisionType;
@@ -17,6 +19,7 @@ use App\Engine\Git\Exceptions\RepositoryRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Str;
 
 /**
  * Reads the versions and the files of a repository for an actor, through a container of its own that mounts nothing and
@@ -29,6 +32,10 @@ final readonly class RepositoryFetcher
     private const string DOCKERFILE = 'app/Engine/Git/resources/git-stage/Dockerfile';
 
     private const int SECONDS_LIMIT = 120;
+
+    private const int REFS_SECONDS_LIMIT = 30;
+
+    private const string REFS_END = "result\trefs\n";
 
     private const int FILES_LIMIT = 2000;
 
@@ -70,13 +77,69 @@ final readonly class RepositoryFetcher
         Option $accountId = new None(),
         Option $run = new None(),
     ): array {
-        $listing = new EnvironmentVariableBag()->with('LIST_TAGS', 'yes');
-        $output = $this->outputOf($address, $actorId, $listing, $accountId, $run);
+        $output = $this->outputOf($address, $actorId, self::tagListing(), accountId: $accountId, run: $run);
 
         if (! TagListing::isWhole($output)) {
             throw RepositoryRefused::unreachable();
         }
 
+        return self::versionsIn($output);
+    }
+
+    /**
+     * The newest commit of the branch, or else of the default one, and the versions, without fetching any file.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @param  Option<string>  $branch
+     * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
+     * @return RepositoryRefs
+     *
+     * @throws RepositoryRefused
+     */
+    public function newestOf(
+        RepositoryAddress $address,
+        string $actorId,
+        Option $branch = new None(),
+        Option $accountId = new None(),
+    ): RepositoryRefs {
+        $ref = $branch->map(static fn (string $name): string => "refs/heads/{$name}")->getOrElse('HEAD');
+        $environment = new EnvironmentVariableBag()->with('LIST_NEWEST', 'yes')->with('BRANCH_REF', $ref);
+        $limit = self::REFS_SECONDS_LIMIT;
+        $output = $this->outputOf($address, $actorId, $environment, seconds: $limit, accountId: $accountId);
+
+        if (! str_ends_with($output, self::REFS_END)) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return new RepositoryRefs(self::commitOf($output, $ref), self::versionsIn($output));
+    }
+
+    /**
+     * The commit the listing gives for exactly that ref.
+     */
+    private static function commitOf(string $output, string $ref): string
+    {
+        $line = array_find(
+            explode("\n", $output),
+            static fn (string $found): bool => str_ends_with($found, "\t{$ref}"),
+        );
+
+        if ($line === null) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return Str::before($line, "\t");
+    }
+
+    /**
+     * The tags of the listing as versions, the highest first.
+     *
+     * @param  string  $output
+     * @return list<RepositoryVersion>
+     */
+    private static function versionsIn(string $output): array
+    {
         $versions = [];
 
         foreach (TagListing::read($output) as $tag => $commit) {
@@ -86,6 +149,30 @@ final readonly class RepositoryFetcher
         usort($versions, static fn (RepositoryVersion $one, RepositoryVersion $other): int => $one->orderWith($other));
 
         return $versions;
+    }
+
+    /**
+     * Whether the versions of the repository can be read with the account.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @param  Option<string>  $accountId  the one account to read with, as RemoteSettingsReader takes it
+     * @param  Option<FetchRun>  $run  none when nothing stops the fetch
+     * @return bool
+     */
+    public function isReadableBy(
+        RepositoryAddress $address,
+        string $actorId,
+        Option $accountId = new None(),
+        Option $run = new None(),
+    ): bool {
+        try {
+            $result = $this->resultOf($address, $actorId, self::tagListing(), accountId: $accountId, run: $run);
+        } catch (RepositoryRefused) {
+            return false;
+        }
+
+        return $result->hasExitedWith(0) && TagListing::isWhole($result->output);
     }
 
     /**
@@ -116,26 +203,68 @@ final readonly class RepositoryFetcher
             $environment = self::environmentFor($wanted, $environment);
         }
 
-        return self::fetchedFrom($this->outputOf($address, $actorId, $environment, $accountId, $run));
+        return self::fetchedFrom($this->outputOf($address, $actorId, $environment, accountId: $accountId, run: $run));
     }
 
     /**
-     * What the container printed about the repository, with the settings Git reads it with for the actor.
+     * The settings of a container that lists the versions.
+     */
+    private static function tagListing(): EnvironmentVariableBag
+    {
+        return new EnvironmentVariableBag()->with('LIST_TAGS', 'yes');
+    }
+
+    /**
+     * What the container printed about the repository.
      *
      * @param  RepositoryAddress  $address
      * @param  string  $actorId
      * @param  EnvironmentVariableBag  $environment
      * @param  Option<string>  $accountId
      * @param  Option<FetchRun>  $run
+     * @param  int  $seconds
      * @return string
+     *
+     * @throws RepositoryRefused
      */
     private function outputOf(
         RepositoryAddress $address,
         string $actorId,
         EnvironmentVariableBag $environment,
+        int $seconds = self::SECONDS_LIMIT,
         Option $accountId = new None(),
         Option $run = new None(),
     ): string {
+        $result = $this->resultOf($address, $actorId, $environment, $seconds, $accountId, $run);
+
+        if (! $result->hasExitedWith(0)) {
+            throw RepositoryRefused::unreachable();
+        }
+
+        return $result->output;
+    }
+
+    /**
+     * How the container that reads the repository ended, with the settings Git reads it with for the actor.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  string  $actorId
+     * @param  EnvironmentVariableBag  $environment
+     * @param  Option<string>  $accountId
+     * @param  Option<FetchRun>  $run
+     * @param  int  $seconds
+     * @return ContainerResult
+     *
+     * @throws RepositoryRefused when the run is stopped already
+     */
+    private function resultOf(
+        RepositoryAddress $address,
+        string $actorId,
+        EnvironmentVariableBag $environment,
+        int $seconds = self::SECONDS_LIMIT,
+        Option $accountId = new None(),
+        Option $run = new None(),
+    ): ContainerResult {
         $settings = $this->remotes->environmentForRemote($address->webAddress(), $actorId, $accountId);
         $given = $environment->with('REPOSITORY', self::cloneAddressOf($address))->merge($settings);
 
@@ -146,19 +275,13 @@ final readonly class RepositoryFetcher
             $start = $start->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
         }
 
-        $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)->builtFrom(self::DOCKERFILE);
+        $container = new ShortLivedContainer($start, $seconds)->builtFrom(self::DOCKERFILE);
 
         foreach ($run as $stoppable) {
             $container = self::stoppable($container, $stoppable);
         }
 
-        $result = $this->containers->run($container);
-
-        if (! $result->hasExitedWith(0)) {
-            throw RepositoryRefused::unreachable();
-        }
-
-        return $result->output;
+        return $this->containers->run($container);
     }
 
     /**

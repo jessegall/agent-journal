@@ -28,6 +28,7 @@ final class SettingGroupData extends JournalData
      * @param  Option<string>  $settingsLabel
      * @param  list<SettingGroupData>  $groups  the groups below its own settings, each under its title and line
      * @param  Option<PageLinkData>  $back
+     * @param  bool  $isHeadless  whether what the section shows carries its own title
      */
     public function __construct(
         public readonly string $key,
@@ -39,6 +40,7 @@ final class SettingGroupData extends JournalData
         #[DataCollectionOf(self::class)]
         public readonly array $groups,
         public readonly Option $back,
+        public readonly bool $isHeadless = false,
     ) {}
 
     /**

@@ -6,17 +6,20 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Screens\Contracts\ChildCardRegistry;
 use App\Http\Screens\Data\ChildCardData;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Layouts\ChatCard;
+use Domain\Chat\Http\Menus\Actions\SearchChatMenuActionData;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPreferences;
@@ -75,6 +78,7 @@ final readonly class ChatMenu implements LazyMenu
 
         if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
+                ...$this->searchOf($chat),
                 $open,
                 $cards,
                 MenuGroupData::ofActions(
@@ -88,6 +92,7 @@ final readonly class ChatMenu implements LazyMenu
         $actions = $this->actionsFor($chat, $isFavorite);
 
         return MenuData::forSubject(self::KEY, $chat->id, [
+            ...$this->searchOf($chat),
             $open,
             $cards,
             MenuGroupData::ofActions(MenuGroupData::RELATED, $actions->actions),
@@ -106,6 +111,24 @@ final readonly class ChatMenu implements LazyMenu
         }
 
         return MenuGroupData::items('open', [OpenChatMenuExtension::itemOf($chat->id)]);
+    }
+
+    /**
+     * Searching in the chat, on the page of the chat itself; none elsewhere.
+     *
+     * @param  InboxContract  $chat
+     * @return list<MenuGroupData>
+     */
+    private function searchOf(InboxContract $chat): array
+    {
+        if ($this->page->route(self::PAGE_CHAT) !== $chat->id) {
+            return [];
+        }
+
+        $action = SearchChatMenuActionData::from();
+        $item = MenuItemData::action('search', __('chat.search.menu_label'), $action, Icon::Search);
+
+        return [MenuGroupData::items('search', [$item->withShortcut('Ctrl+F')])];
     }
 
     /**

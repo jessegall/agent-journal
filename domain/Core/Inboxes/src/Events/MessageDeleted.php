@@ -7,12 +7,13 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * A message was removed.
  */
+use Domain\Core\Inboxes\Contracts\AddressedLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
 
-final readonly class MessageDeleted implements MessageContentEvent, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent, UploadEvent
+final readonly class MessageDeleted implements AddressedLineEvent, MessageContentEvent, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent, UploadEvent
 {
     /**
      * @param  string  $inboxId

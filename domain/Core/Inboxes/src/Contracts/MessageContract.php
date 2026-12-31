@@ -26,6 +26,11 @@ interface MessageContract extends MessageHeader
     public bool $isImportant { get; }
 
     /**
+     * Whether its writer wrote it on the way, to nobody.
+     */
+    public bool $isNarration { get; }
+
+    /**
      * The agent whose message started the turn these words open; none for any other message.
      *
      * @var Option<string>

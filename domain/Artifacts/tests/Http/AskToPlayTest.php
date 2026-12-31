@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Tests\Http;
+
+use Domain\Artifacts\Http\Controllers\AskToPlayController;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactPlayTicket;
+use Domain\Artifacts\Tests\Support\PlaysArtifacts;
+use Domain\Artifacts\Tests\Support\UnreadableArtifacts;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+
+#[TestSubject(AskToPlayController::class)]
+final class AskToPlayTest extends EngineTestCase
+{
+    use PlaysArtifacts;
+    use SeedsAccounts;
+
+    private const string CHROME = '"Chromium";v="153", "Google Chrome";v="153"';
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('artifacts');
+
+        config(['artifacts.play_port' => '54710']);
+
+        $this->withExceptionHandling();
+    }
+
+    public function test_a_press_in_a_new_enough_chromium_gets_a_line_and_then_a_ticket_for_the_door(): void
+    {
+        [, $id] = $this->playableDesign();
+
+        $this->press($id, self::CHROME)->assertRedirect()->assertInertiaFlash('play.ticket', null);
+
+        $this->press($id, self::CHROME)->assertRedirect()->assertInertiaFlash('play.ticket');
+
+        $kept = ArtifactPlayTicket::query()->sole();
+
+        $this->assertSame([self::JOURNAL, self::DOOR], [$kept->journal_origin, $kept->door_origin]);
+    }
+
+    public function test_another_browser_gets_no_ticket(): void
+    {
+        [, $id] = $this->playableDesign();
+
+        $this->press($id, '"Chromium";v="152"')->assertNotFound();
+        $this->press($id, '')->assertNotFound();
+
+        $this->assertSame(0, ArtifactPlayTicket::query()->count());
+    }
+
+    public function test_somebody_who_may_not_read_the_artifact_gets_no_ticket(): void
+    {
+        [, $id] = $this->playableDesign();
+
+        $this->app->make(Gate::class)->policy(Artifact::class, UnreadableArtifacts::class);
+
+        $this->press($id, self::CHROME)->assertNotFound();
+
+        $this->assertSame(0, ArtifactPlayTicket::query()->count());
+    }
+
+    public function test_the_page_offers_play_with_the_door_in_its_policy_or_nothing(): void
+    {
+        [, $id] = $this->playableDesign();
+        $address = self::JOURNAL."/artifacts/{$id}";
+
+        $page = $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)->assertOk()
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown
+                ->where('play.doorAddress', self::DOOR.'/play'));
+
+        $this->assertStringContainsString(
+            "form-action 'self' ".self::DOOR.'/play;',
+            (string) $page->headers->get('Content-Security-Policy'),
+        );
+
+        $this->assertStringContainsString(
+            'frame-src '.self::JOURNAL.'/artifact-screens/ '.self::DOOR.'/play;',
+            (string) $page->headers->get('Content-Security-Policy'),
+        );
+
+        $this->withHeaders(['Sec-CH-UA' => ''])->get($address)->assertInertia(
+            static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null),
+        );
+
+        config(['artifacts.play_port' => null]);
+
+        $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)
+            ->assertHeader('Referrer-Policy', 'same-origin')
+            ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null));
+    }
+
+    /**
+     * @param  string  $artifactId
+     * @param  string  $brands
+     * @return TestResponse
+     */
+    private function press(string $artifactId, string $brands): TestResponse
+    {
+        $version = ['version' => 1];
+
+        return $this->withHeaders([
+            'Sec-CH-UA' => $brands,
+            'Sec-Fetch-Site' => 'same-origin',
+        ])
+            ->post(self::JOURNAL."/artifacts/{$artifactId}/play", $version);
+    }
+}

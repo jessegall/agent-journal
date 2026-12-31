@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Artifacts\Data\SheetComponentData;
 use Domain\Artifacts\Enums\DrawingPart;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Http\Data\ScreenFrameData;
@@ -58,7 +59,7 @@ final readonly class SystemCards
      *
      * @param  Artifact  $system
      * @param  string  $name
-     * @param  array{summary: list<string>, hasPreview: bool}  $component
+     * @param  SheetComponentData  $component
      * @param  array<string, ArtifactScreen>  $screens
      * @param  Option<string>  $theme  appended to the frame's address; the page adds it itself when left out
      * @return SystemCardData
@@ -66,7 +67,7 @@ final readonly class SystemCards
     public function cardOf(
         Artifact $system,
         string $name,
-        array $component,
+        SheetComponentData $component,
         array $screens,
         Option $theme = new None(),
     ): SystemCardData {
@@ -75,9 +76,9 @@ final readonly class SystemCards
         return new SystemCardData(
             $name,
             $this->urls->route('artifacts.component', [$system->id, $name], absolute: false),
-            Option::fromValue($component['summary'][0] ?? null),
+            $component->summary,
             $this->frameOf(DrawingPart::Drawing, $screen, $theme),
-            $this->lineOf($component['hasPreview'], $screen),
+            $this->lineOf($component->hasPreview, $screen),
         );
     }
 
@@ -100,9 +101,11 @@ final readonly class SystemCards
                     $query['theme'] = $name;
                 }
 
-                $address = $this->urls->route('artifacts.screens.show', $shown->id, absolute: false);
-                $made = ltrim($shown->madeQuery(), '?');
-                $full = $address.'?'.implode('&', array_filter([$made, http_build_query($query)]));
+                $full = $this->urls->route(
+                    'artifacts.screens.show',
+                    [$shown->id, ...$shown->madeParts(), ...$query],
+                    absolute: false,
+                );
 
                 return $this->sizedFrame($full, $shown, $part);
             });
@@ -136,14 +139,13 @@ final readonly class SystemCards
 
     /**
      * The name of a group as it is shown: a component without one stands under Other.
+     *
+     * @param  Option<string>  $group
+     * @return string
      */
-    public function groupName(string $group): string
+    public function groupName(Option $group = new None()): string
     {
-        if ($group === '') {
-            return __('artifacts.system.other');
-        }
-
-        return $group;
+        return $group->getOrCall(static fn (): string => __('artifacts.system.other'));
     }
 
     /**

@@ -29,8 +29,11 @@ vi.mock("@inertiajs/vue3", () => ({
         },
         on: () => () => undefined,
     },
+    http: { onRequest: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => undefined }));
 
 const { default: StartedAgentReader } = await import("./StartedAgentReader.vue");
 const { menuHosted } = await import("@shared/testing/pageActionHost");

@@ -178,7 +178,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $agent = $this->agentActor();
         $inboxId = $this->sharedInbox($user, $agent)->id;
         $messageId = $this->domain(InboxesApi::class)->send($inboxId, 'Which port?')->id;
-        $failed = new TurnFailed($this->runOf($agent, $inboxId), new Some('You are out of tokens.'));
+        $failed = new TurnFailed($this->runOf($agent, $inboxId), words: new Some('You are out of tokens.'));
 
         $sessions = $this->createStub(SessionRunner::class);
 
@@ -299,12 +299,13 @@ final class InboxTurnRunnerTest extends EngineTestCase
     /**
      * @param  bool  $isWaiting  whether the child agent waits for a command when its turn ends
      * @param  string  $words  the words it ends its turn with
-     * @param  list<string>  $expected  what the parent finds of them
+     * @param  list<string>  $expected  what stands in the inbox of them
      * @param  string  $driver
      */
-    #[TestWith([true, 'I wait for the tests.', []])]
+    #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.']])]
     #[TestWith([false, 'The routes are fine.', ['The routes are fine.']])]
-    #[TestWith([true, 'I wait for the tests.', [], AppServerDriver::class])]
+    #[TestWith([true, 'I wait for the tests.', ['I wait for the tests.'], AppServerDriver::class])]
+    #[TestWith([true, 'Done.', []])]
     #[TestWith([true, '![reply:inbox=INBOX] The first half is in.', ['The first half is in.']])]
     public function test_the_words_a_child_ends_its_turn_with_are_its_report_unless_it_waits(
         bool $isWaiting,
@@ -314,7 +315,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
     ): void {
         Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
-        [, $child, $inboxId] = $family = $this->assignedFamily();
+        [$parent, $child, $inboxId] = $family = $this->assignedFamily();
 
         if ($isWaiting) {
             $processId = $this->backgroundProcessOf($child, $inboxId, 'the test suite', 'npm test');
@@ -326,6 +327,27 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->endWorkTurnWith($family, str_replace('INBOX', $inboxId, $words), $driver);
 
         $this->assertEqualsCanonicalizing(['Read the routes.', ...$expected], $this->bodiesIn($inboxId));
+
+        $isNarration = $isWaiting && ! str_contains($words, '![reply');
+        $unread = $this->domain(InboxesApi::class)->findMessages(
+            MessageFilters::inInbox($inboxId)->unreadBy($parent)->narration(),
+        );
+
+        $this->assertSame($isNarration ? $expected : [], $this->narrationIn($inboxId));
+        $this->assertCount(0, $unread);
+    }
+
+    /**
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function narrationIn(string $inboxId): array
+    {
+        return $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($inboxId)->narration())
+            ->pluck('body')
+            ->values()
+            ->all();
     }
 
     public function test_a_child_that_waits_still_answers_where_a_user_reads_along(): void

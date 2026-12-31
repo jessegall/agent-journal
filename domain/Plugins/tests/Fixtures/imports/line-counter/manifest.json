@@ -1,0 +1,51 @@
+{
+  "key": "line-counter",
+  "name": "Line Counter",
+  "version": "1.0.0",
+  "manifestVersion": 2,
+  "protocolVersion": 1,
+  "files": [
+    "rules/rules.json",
+    "skills/line-counter-flow.md",
+    "skills/line-counter.md"
+  ],
+  "permissions": [
+    "project.read",
+    "checks.run",
+    "checks.run-image",
+    "skills.publish",
+    "tools.run"
+  ],
+  "checker": {
+    "image": "ghcr.io/acme/line-counter@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "command": ["lines", "scan", "{project}", "--changes={changes}"],
+    "key": "line-counter",
+    "label": "Count lines",
+    "files": ["**/*.php", "**/*.vue", "**/*.ts", "**/*.py", "**/*.go"],
+    "settings": ".line-counter.json",
+    "rules": "rules/rules.json",
+    "detect": ["detect-folders", "--json"],
+    "detect_again": ["detect-folders", "--json", "--fresh"],
+    "detect_label": "Auto detect"
+  },
+  "tools": [
+    {
+      "id": "check",
+      "title": "Count the lines",
+      "description": "Scans the code of the project and gives back each line that is too long. Use it before you call work on code done.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reach": {
+            "type": "string",
+            "description": "changes: only the changed lines. project: the whole project.",
+            "enum": ["changes", "project"],
+            "default": "changes"
+          }
+        }
+      },
+      "runs": "process",
+      "command": ["lines", "scan", "{project}", "--changes={changes}"]
+    }
+  ]
+}

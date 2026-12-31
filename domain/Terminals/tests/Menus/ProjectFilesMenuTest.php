@@ -32,13 +32,18 @@ final class ProjectFilesMenuTest extends EngineTestCase
         $this->assertSame(['folder', 'copy'], array_column($screen->sections[2]->items, 'key'));
         $this->assertSame(['send', 'get', 'page'], array_column($files, 'key'));
 
-        $this->assertSame(
+        $this->assertEquals(
             MenuAction::item('start_transfer', ['direction' => 'send'])->selection(),
             $files[0]->onSelect,
         );
 
-        $this->assertSame(MenuAction::item('start_transfer', ['direction' => 'get'])->selection(), $files[1]->onSelect);
-        $this->assertSame(MenuAction::openPage(route('projects.show', $project->id))->selection(), $files[2]->onSelect);
+        $get = MenuAction::item('start_transfer', ['direction' => 'get']);
+
+        $this->assertEquals($get->selection(), $files[1]->onSelect);
+
+        $open = MenuAction::openPage(route('projects.show', $project->id));
+
+        $this->assertEquals($open->selection(), $files[2]->onSelect);
     }
 
     public function test_the_start_screen_shows_the_state_of_the_copy_beside_the_tab(): void

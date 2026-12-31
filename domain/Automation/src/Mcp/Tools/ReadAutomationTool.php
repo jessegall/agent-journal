@@ -9,7 +9,10 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\JournalTool;
+use Domain\Automation\Data\ActionAnswerData;
+use Domain\Automation\Data\CheckOutcomeData;
 use Domain\Automation\Data\CheckStateData;
+use Domain\Automation\Data\LatestRunData;
 use Domain\Automation\Data\NextTimesData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Mcp\AutomationToolAccess;
@@ -112,57 +115,57 @@ final class ReadAutomationTool extends JournalTool
      *
      * @param  Automation  $automation
      * @param  AutomationToolAccess  $access
-     * @return array<string, mixed>
+     * @return ActionAnswerData
      */
-    private static function actionOf(Automation $automation, AutomationToolAccess $access): array
+    private static function actionOf(Automation $automation, AutomationToolAccess $access): ActionAnswerData
     {
         $key = $automation->action->key;
 
         if ($access->actsInHome($key)) {
-            return [
+            return ActionAnswerData::from([
                 'key' => $key,
                 'input' => $automation->action->input,
-            ];
+            ]);
         }
 
-        return ['key' => $key];
+        return ActionAnswerData::from(['key' => $key]);
     }
 
     /**
      * How the command of a check ended last, with what it printed.
      *
      * @param  CheckStateData  $state
-     * @return array<string, mixed>
+     * @return CheckOutcomeData
      */
-    private static function checkOf(CheckStateData $state): array
+    private static function checkOf(CheckStateData $state): CheckOutcomeData
     {
         $result = $state->result;
 
-        return [
+        return CheckOutcomeData::from([
             'at' => $state->at,
             'status' => $result->status->value,
-            'exitCode' => $result->exitCode->getOrElse(null),
+            'exitCode' => $result->exitCode,
             'reason' => $result->reason,
             'output' => $result->output,
-        ];
+        ]);
     }
 
     /**
      * @param  AutomationRun  $run
      * @param  AutomationToolAccess  $access
-     * @return array<string, mixed>
+     * @return LatestRunData
      */
-    private static function outcomeOf(AutomationRun $run, AutomationToolAccess $access): array
+    private static function outcomeOf(AutomationRun $run, AutomationToolAccess $access): LatestRunData
     {
-        return [
+        $receipt = $run->action_key->filter($access->actsInHome(...))->flatMap(static fn (): Option => $run->receipt);
+
+        return LatestRunData::from([
             'id' => $run->id,
             'cause' => $run->cause->value,
             'status' => $run->status->value,
             'scheduledAt' => $run->scheduled_at->toIso8601String(),
-            'reason' => $run->reason->getOrElse(null),
-            'receipt' => $run->action_key->filter($access->actsInHome(...))
-                ->flatMap(static fn (): Option => $run->receipt)
-                ->getOrElse(null),
-        ];
+            'reason' => $run->reason,
+            'receipt' => $receipt,
+        ]);
     }
 }

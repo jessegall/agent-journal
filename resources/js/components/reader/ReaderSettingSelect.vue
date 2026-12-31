@@ -37,7 +37,7 @@ function choose(label: string): void {
 
     if (choice === undefined) return;
 
-    run(choice.action);
+    run(choice.action, undefined, props.setting.title);
 }
 </script>
 

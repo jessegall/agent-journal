@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
@@ -63,6 +62,30 @@ final class MessageFiltersTest extends EngineTestCase
         );
 
         $this->assertCount(0, $inboxes->findMessages(MessageFilters::all()->only([])));
+    }
+
+    public function test_the_messages_of_several_inboxes_come_by_time_in_one_query(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->actor();
+        $first = $this->inboxWith($writer);
+        $second = $this->inboxWith($writer);
+        $sent = [];
+
+        foreach ([$first, $second, $first, $second, $first] as $number => $inbox) {
+            $this->travel(1)->seconds();
+
+            $sent[] = $inboxes->send($inbox->id, "Message {$number}")->id;
+        }
+
+        $filters = MessageFilters::inInbox([$first->id, $second->id]);
+
+        $queries = $this->queriesOn('messages', function () use ($inboxes, $filters, $sent): void {
+            $this->assertSame(array_slice($sent, 2), $inboxes->findMessages($filters->last(3))->keys()->all());
+        });
+
+        $this->assertCount(1, $queries);
+        $this->assertSame($sent, $inboxes->findMessages($filters)->keys()->all());
     }
 
     public function test_a_message_of_another_inbox_is_not_given_and_stays_unread(): void
@@ -179,9 +202,9 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertStringNotContainsString('body', $queries);
         $this->assertStringNotContainsString('*', $queries);
 
-        $heavy = $filters->withQuoteAndFiles();
+        $heavyFilters = $filters->withQuoteAndFiles();
 
-        $this->assertThrows(static fn () => $inboxes->findMessages($heavy, new MessageHeaders()), InvalidSelection::class);
+        $this->assertThrows(static fn () => $inboxes->findMessages($heavyFilters, new MessageHeaders()), InvalidSelection::class);
     }
 
     public function test_the_writer_does_not_get_a_receipt_for_their_own_message(): void
@@ -229,7 +252,11 @@ final class MessageFiltersTest extends EngineTestCase
         $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$found->id => $found->version]));
 
         $this->assertDatabaseMissing('message_readers', ['message_id' => $question->id]);
-        $this->assertDatabaseHas('message_readers', ['message_id' => $reply->id, 'actor_id' => $reader->actorId()]);
+
+        $this->assertDatabaseHas('message_readers', [
+            'message_id' => $reply->id,
+            'actor_id' => $reader->actorId(),
+        ]);
     }
 
     public function test_what_was_not_selected_fails_when_it_is_read(): void
@@ -310,6 +337,7 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor(), $agent);
         $message = $inboxes->send($inbox->id, 'First');
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
+
         $read = fn (int $version) => $this->asActor(
             $agent,
             static fn () => $inboxes->read($inbox->id, [$message->id => $version]),
@@ -364,12 +392,19 @@ final class MessageFiltersTest extends EngineTestCase
 
         $older = $inboxes->send($first->id, 'Older');
         $newest = $inboxes->send($first->id, 'Newest');
+
         $inboxes->send($first->id, 'Unread');
+
         $written = $this->asActor($reader, fn () => $inboxes->send($second->id, 'Own'));
+
         $inboxes->send($foreign->id, 'Elsewhere');
         $inboxes->send($unopened->id, 'Unopened');
 
-        $versions = [$older->id => $older->version, $newest->id => $newest->version];
+        $versions = [
+            $older->id => $older->version,
+            $newest->id => $newest->version,
+        ];
+
         $this->asActor($reader, fn () => $inboxes->read([$first->id], $versions));
 
         $filters = MessageFilters::all()->newestSeenPerInboxOf($reader)->last(10);
@@ -386,12 +421,13 @@ final class MessageFiltersTest extends EngineTestCase
         $reader = $this->newActor();
 
         $this->travel(1)->seconds();
+
         $inboxes->addMember($inbox->id, $reader->actorId());
 
-        $newestSeen = MessageFilters::inInbox($inbox->id)->newestSeenPerInboxOf($reader)->last(1);
+        $filters = MessageFilters::inInbox($inbox->id)->newestSeenPerInboxOf($reader)->last(1);
 
-        $this->assertFalse($inboxes->messageExists($newestSeen->only($message->id)));
-        $this->assertCount(0, $inboxes->findMessages($newestSeen));
+        $this->assertFalse($inboxes->messageExists($filters->only($message->id)));
+        $this->assertCount(0, $inboxes->findMessages($filters));
     }
 
     public function test_a_reply_to_a_message_of_another_inbox_is_refused_and_null_starts_a_new_thread(): void
@@ -479,16 +515,23 @@ final class MessageFiltersTest extends EngineTestCase
         $untouched = $inboxes->send($inbox->id, 'Untouched');
 
         $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$unread->id => $unread->version]));
+
         $inboxes->addReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
 
         $this->travel(1)->minutes();
+
         $since = now();
 
         $this->dispatch(new UpdateMessageCommand($inbox->id, $edited->id, UpdateMessageData::new('Edited again')));
+
         $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$read->id => $read->version]));
+
         $inboxes->addReaction($inbox->id, $reacted->id, Reaction::cases()[0]);
+
         $answer = $inboxes->send($inbox->id, 'Answer', new Some($answered->id));
+
         $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $unread->id)));
+
         $inboxes->removeReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
 
         $filters = MessageFilters::inInbox($inbox->id)->changedSince($since);
@@ -508,6 +551,7 @@ final class MessageFiltersTest extends EngineTestCase
         $answer = $inboxes->send($inbox->id, 'Answer', new Some($answered->id));
 
         $this->travel(1)->minutes();
+
         $since = now();
 
         $this->dispatch(new DeleteMessageCommand($inbox->id, $answer->id));

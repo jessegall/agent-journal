@@ -88,6 +88,6 @@ final class GithubClientTest extends EngineTestCase
      */
     private function namesFor(string $token): array
     {
-        return array_column($this->app->make(GithubClient::class)->repositoriesOf($token), 'full_name');
+        return array_column($this->app->make(GithubClient::class)->repositoriesOf($token), 'fullName');
     }
 }

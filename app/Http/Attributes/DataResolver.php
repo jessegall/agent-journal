@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -72,6 +73,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     public function __construct(
         public string $resolver,
         public array $reloadSignals = [],
+        #[KeyedByName('the name of each constructor parameter of the resolver')]
         public array $parameters = [],
         public string $group = 'default',
         public Option $reloadPauseMilliseconds = new None(),

@@ -39,7 +39,8 @@ build_cluster_extension() {
         echo "$status" > "$work/build.status"
     } | clean_output
     [ "$(cat "$work/build.status" 2> /dev/null)" = 0 ] || fail_after_stop "$work" build update.extension_build
-    deliver_cluster_images "$context" "$image" || fail_change "$work" build install.cluster_images_unloaded
+    run_in_disk_room "$context" deliver_cluster_images "$context" "$image" ||
+        fail_change "$work" build install.cluster_images_unloaded
 }
 
 # The image of the app that answers now; fails when there is none.
@@ -127,4 +128,35 @@ recover_cluster_change() {
 add_cluster_users() {
     ask_copy "CREATE ROLE \"$(read_database_name)\" NOLOGIN" \
         "GRANT artifact_viewer_owner TO \"$(read_database_owner)\""
+}
+
+# Holds new requests and work, as an update of the journal does. The workers of the runtime pod take no job meanwhile.
+hold_cluster_work() {
+    touch "$1/held"
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan down > /dev/null
+}
+
+# Lets nobody write in the tables the update replaces, once every change that runs in them has ended. A request that
+# began before the hold then fails instead of writing what the new tables would not have: close_running_tables <work>
+close_running_tables() {
+    local names role
+    names=$(list_kept_tables "$1") || return 1
+    printf '%s' "$names" > "$1/change/closing" || return 1
+    [ -s "$1/change/closing" ] || return 0
+    printf '\n' >> "$1/change/closing"
+    names=$(print_qualified "$1/change/closing")
+    role=$(read_database_name)
+    {
+        printf "SET LOCAL lock_timeout = '60s';\n"
+        printf 'LOCK TABLE %s IN ACCESS EXCLUSIVE MODE;\n' "$names"
+        printf 'REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON %s FROM "%s";\n' "$names" "$role"
+    } | run_on_journal
+}
+
+# Gives the journal its rights on its tables again and lets requests and work in.
+release_cluster_work() {
+    printf 'GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public TO "%s";\n' \
+        "$(read_database_name)" | run_on_journal || return 1
+    run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan up > /dev/null || return 1
+    rm -f "$1/held"
 }

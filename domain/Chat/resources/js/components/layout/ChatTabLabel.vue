@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ChatTabData } from "@generated/types/chat";
@@ -25,6 +26,6 @@ defineProps<{
     <template v-if="tab.isPinned">
         <Icon name="pin" size="sm" class="text-text-3 max-[760px]:hidden" />
     </template>
-    <span class="min-w-0 truncate">{{ tab.label }}</span>
+    <span class="min-w-0 truncate"><NamingName :is-naming="tab.isNaming" :name="tab.label" /></span>
     <UnreadBadge :count="tab.count" />
 </template>

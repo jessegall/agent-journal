@@ -7,20 +7,19 @@ namespace Domain\Core\Inboxes\Events;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\AddressedLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageListEvent;
-use Domain\Core\Inboxes\Events\Concerns\ReachesViewersWhole;
+use Override;
 
 /**
  * A message was written in an inbox.
  */
-final readonly class MessageCreated implements ChoosesItsGroups, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent
+final readonly class MessageCreated implements AddressedLineEvent, ChoosesItsGroups, MessageCountEvent, MessageEvent, MessageLineEvent, MessageListEvent
 {
-    use ReachesViewersWhole;
-
     /**
-     * The actors in the inbox but for the writer.
+     * The actors the message is written to: those in the inbox but for the writer, and none for narration.
      *
      * @var list<string>
      */
@@ -36,6 +35,7 @@ final readonly class MessageCreated implements ChoosesItsGroups, MessageCountEve
      * @param  bool  $isByViewer  whether its writer looks at pages
      * @param  Option<string>  $repliesToMessageId  the message it answers; none when it answers none
      * @param  Option<string>  $bulkId  the same for each message of one that went to several agents; none for one alone
+     * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      */
     public function __construct(
         public string $inboxId,
@@ -46,8 +46,22 @@ final readonly class MessageCreated implements ChoosesItsGroups, MessageCountEve
         public string $originalBody,
         public bool $isByViewer = false,
         public Option $repliesToMessageId = new None(),
+        public bool $isNarration = false,
         public Option $bulkId = new None(),
     ) {
-        $this->readerActorIds = array_values(array_diff($memberActorIds, [$writerId]));
+        $this->readerActorIds = $isNarration ? [] : array_values(array_diff($memberActorIds, [$writerId]));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isInGroup(string $group): bool
+    {
+        return match ($group) {
+            AddressedLineEvent::class => ! $this->isNarration,
+            MessageLineEvent::class, MessageListEvent::class => $this->isByViewer,
+            default => true,
+        };
     }
 }

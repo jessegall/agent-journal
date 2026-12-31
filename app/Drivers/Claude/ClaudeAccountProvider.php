@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Drivers\Accounts\Providers\ProviderModels;
@@ -79,6 +80,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the name of the tool')]
     public function toolLabels(): array
     {
         return [

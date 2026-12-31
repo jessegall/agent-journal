@@ -4,7 +4,7 @@ import LoadMoreButton from "@components/button/LoadMoreButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
-import { isBeingDeleted } from "@shared/askedActions";
+import { isRemoved } from "@shared/askedActions";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { showPanelViewOptions } from "@shared/panelViewOptions";
 import { usePanelListPlace } from "@shared/panelListPlace";
@@ -48,7 +48,7 @@ const isResizing = ref(false);
 // ----------[ Composables ]----------
 
 const PLACE = usePanelListPlace();
-const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
+const settled = useSettledItems(() => props.items.filter((item) => !isRemoved(item.key)));
 const { showOlder } = usePanelListPages(() => props.items, PLACE.valueName("items"));
 const { size, parts, options } = usePanelListView(PLACE.name, () => props.items);
 const { isOpen, setOpen } = useGroupFolds(`panel-group.${PLACE.name}`, () => foldingGroups.value);

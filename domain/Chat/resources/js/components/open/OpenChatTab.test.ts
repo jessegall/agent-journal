@@ -1,17 +1,13 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
-import type { OpenChatData } from "@generated/types/chat";
+import { openChat } from "../../testing/chats";
 import OpenChatTab from "./OpenChatTab.vue";
 
-const chat: OpenChatData = {
-    key: "a",
+const chat = openChat({
     label: "Webshop stock",
-    count: 0,
-    newWords: null,
-    contextMenu: null,
     agent: { name: "Wren", mark: { label: "Claude", mark: "claude" }, status: "working", line: "" } as never,
-};
+});
 
 it("shows a dot while the agent works, and how a new message starts in its place", async () => {
     const tab = mount(OpenChatTab, { props: { chat } });

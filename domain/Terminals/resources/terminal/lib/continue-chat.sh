@@ -90,14 +90,52 @@ build_chats_address() {
 # Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
 # shown until Esc. A chat that is gone ends with 4, and shows nothing for a caller that goes on without it.
 request_continuation() {
-    local origin=$1 key=$2 chat=$3 folder=$4 status
-    status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
-        --data-urlencode "machine=$(hostname)" \
-        --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") || status=000
+    local origin=$1 key=$2 chat=$3 folder=$4 status stop=0 asked=no tries=0
+    while :; do
+        status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+            --data-urlencode "machine=$(hostname)" --data-urlencode "stop=$stop" \
+            --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") ||
+            status=000
+        # The agent runs without a window: this terminal waits until that program says it ended.
+        [ "$status" = 202 ] || break
+        if [ "$asked" = no ] && [ "$(jq -r '.working' "$folder/continue.json")" = true ]; then
+            asked=yes
+            ! is_stop_chosen || stop=1
+            print_text launcher.waiting_for_turn >&2
+        fi
+        tries=$((tries + 1))
+        if [ "$stop" = 1 ] && [ "$tries" -gt 15 ]; then
+            print_text launcher.still_working >&2
+            return 1
+        fi
+        sleep 2
+    done
+    if [ "$status" = 200 ] && ! is_earlier_program_gone "$folder"; then
+        print_text launcher.still_working >&2
+        return 1
+    fi
     [ "$status" = 200 ] && return 0
     [ "$status" != 404 ] || [ "${MISSING_CHAT_IS_QUIET:-}" != yes ] || return 4
     show_refusal "$folder/continue.json"
     return 1
+}
+
+# Asks once whether to stop the turn that runs; waiting is the answer without a choice, or without a user.
+is_stop_chosen() {
+    local choice=
+    has_user || return 1
+    print_text launcher.wait_or_stop > /dev/tty
+    read -r choice < /dev/tty || :
+    case "$choice" in s | S) return 0 ;; *) return 1 ;; esac
+}
+
+# Whether no program without a window of the chat's last run lives on this machine, so this one never joins it.
+is_earlier_program_gone() {
+    local previous
+    previous=$(jq -r '.values.previousRun // empty' "$1/continue.json" | tr 'A-Z' 'a-z')
+    case "$previous" in '' | *[!0-9a-z]*) return 0 ;; esac
+    previous="$(print_chats_folder)/$previous"
+    [ ! -e "$previous/headless" ] || ! is_program_alive "$previous"
 }
 
 # Shows the code and where to allow this terminal, and asks the journal every two seconds whether it may go on. Ends
@@ -137,8 +175,8 @@ poll_reconnect() {
     digest=$(sha256_of < "$folder/token")
     while :; do
         sleep 2
-        status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
-            --data-urlencode "secret=$secret" \
+        status=$(print_machine_mark_line "$origin" | send_signed_lines "$key" --max-time 20 --max-filesize 65536 \
+            --header 'Accept: application/json' --data-urlencode "secret=$secret" \
             --data-urlencode "version=$version" --data-urlencode "token_digest=$digest" --output "$folder/run.json" \
             --write-out '%{http_code}' "$origin/terminal/chats/$chat/reconnect") || status=000
         case "$status" in

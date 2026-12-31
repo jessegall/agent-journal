@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Attributes;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Enums\HookType;
 use Attribute;
@@ -20,7 +21,7 @@ final readonly class TriggeredBy
     public array $recipients;
 
     /**
-     * @param  string|HookType  $source  the event class, the command class or the type of hook it stands for
+     * @param  class-string<BusMessage>|HookType  $source  the event class, the command class or the type of hook it stands for
      * @param  string  ...$recipients  the keys of the types of actor, such as Agent
      */
     public function __construct(public string|HookType $source, string ...$recipients)

@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import CallToAction from "@components/button/CallToAction.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
+import SeeExample from "@components/example/SeeExample.vue";
 import WayCards from "@components/list/WayCards.vue";
 import type { ListFrameData, PageActionData, WayData } from "@/generated/types/core";
 
@@ -17,6 +18,7 @@ const props = defineProps<{
     action?: PageActionData;
     ways?: readonly WayData[];
     note?: ListFrameData["note"];
+    exampleHref?: ListFrameData["exampleHref"];
     centred?: boolean;
 }>();
 
@@ -33,6 +35,9 @@ const width = computed(() => ((props.ways?.length ?? 0) > 1 ? "w-full max-w-3xl"
             </template>
             <template v-else-if="action">
                 <CallToAction :action="action" />
+            </template>
+            <template v-if="exampleHref">
+                <div class="mt-2 flex justify-center"><SeeExample :href="exampleHref" /></div>
             </template>
             <template v-if="note">
                 <p class="mt-3 text-small text-text-3" data-list-page-note>{{ note }}</p>

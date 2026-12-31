@@ -4,39 +4,36 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
+use App\Engine\Extensions\Data\ExtensionDomainData;
+use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Data\ExtensionScreenshotData;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
-use App\Engine\Extensions\ExtensionFiles;
 use App\Engine\Extensions\Models\ExtensionVersion;
-use App\Engine\Git\Dto\RemoteAccount;
-use App\Engine\Git\RemoteSettingsReader;
-use App\Engine\Git\RepositoryAddress;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ExtensionFactData;
 use App\Http\Data\ExtensionLookData;
-use App\Http\Data\ExtensionMenuPreviewData;
-use App\Http\Data\ExtensionTextData;
+use App\Http\Data\ExtensionPictureData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\SettingExtensionVersionRequest;
 use App\Http\Support\ExtensionAddsReader;
-use App\Http\Support\ExtensionMenuReader;
-use Illuminate\Support\Str;
+use App\Http\Support\ExtensionFrames;
 use Override;
 
 /**
- * What the version of the address is: where it comes from, whether it fits and what it brings.
+ * What the version of the address is: what it does, what it changes and whether it fits.
  *
  * @implements PageResolver<ExtensionLookData>
  */
 final readonly class ExtensionLookDataResolver implements PageResolver
 {
     public function __construct(
+        private ExtensionList $list,
         private SettingExtensionVersionRequest $request,
-        private CurrentActor $current,
-        private RemoteSettingsReader $remotes,
-        private ExtensionMenuReader $menu,
+        private ExtensionFrames $frames,
         private ExtensionAddsReader $adds,
     ) {}
 
@@ -48,152 +45,154 @@ final readonly class ExtensionLookDataResolver implements PageResolver
     {
         $version = $this->request->version();
         $facts = $version->facts;
-        $address = $version->extension->address;
 
         $refusals = array_map(
             static fn (ExtensionRefusal $refusal): string => $refusal->words(),
             $version->refusalList(),
         );
 
-        $readAs = $this->readerNameOf($version)->map(
-            static fn (string $account): string => __('core.pages.settings.extensions.read_as', [
-                'account' => $account,
-            ]),
-        );
+        $isFitting = $refusals === [];
+        $fitKey = $isFitting ? 'fits' : 'doesnt_fit';
+        $fitText = Option::fromValue(__("core.pages.settings.extensions.{$fitKey}"));
 
-        $fitsText = Option::when($refusals === [], static fn () => __('core.pages.settings.extensions.fits_yes'));
-
-        $menuNote = Option::when(
-            $facts->changesMenu,
-            static fn () => __('core.pages.settings.extensions.changes_menu'),
+        $frame = $this->frames->frameOf(
+            $version->extension,
+            $facts,
+            $isFitting,
+            $this->updateFactsOf($version),
+            Option::fromValue($version),
+            $fitText,
         );
 
         return ExtensionLookData::from([
-            'backLabel' => __('core.engine.settings.group.extensions.label'),
-            'backHref' => route('settings.extensions', absolute: false),
-            'facts' => $this->factsOf($version),
-            'readAs' => $readAs,
-            'connectHref' => $readAs->isDefined() ? $this->remotes->accountsAddress() : new None(),
-            'connectLabel' => __('core.pages.settings.extensions.connect_another'),
-            'fitsLabel' => __('core.pages.settings.extensions.fits'),
-            'fitsText' => $fitsText,
+            'frame' => $frame,
+            'pictures' => self::picturesOf($version, $facts),
+            'previousLabel' => __('core.pages.settings.extensions.pictures.previous'),
+            'nextLabel' => __('core.pages.settings.extensions.pictures.next'),
+            'doesTitle' => __('core.pages.settings.extensions.does'),
+            'does' => self::doesOf($facts),
+            'changesTitle' => __('core.pages.settings.extensions.changes'),
+            'changes' => $this->changesOf($facts),
+            'missingTitle' => __('core.pages.settings.extensions.missing_title'),
             'refusals' => $refusals,
-            'addsTitle' => __('core.pages.settings.extensions.adds'),
-            'adds' => $this->adds->addsOf($facts),
-            'textsTitle' => trans_choice('core.pages.settings.extensions.tells_agents', count($facts->agentTexts)),
-            'texts' => $this->textsOf($version),
-            'menuTitle' => __('core.pages.settings.extensions.menu'),
-            'menu' => $this->menuPreview($facts),
-            'newLabel' => __('core.pages.settings.extensions.new'),
-            'menuNote' => $menuNote,
-            'noteTitle' => __('core.pages.settings.extensions.note_title'),
-            'noteText' => __('core.pages.settings.extensions.note_text', [
-                'owner' => RepositoryAddress::ownerNameOf($address),
-            ]),
-            'cancelLabel' => __('core.frontend.words.cancel'),
-            'installedLabel' => __('core.pages.settings.extensions.installed_already'),
+            'checkAgainLabel' => __('core.pages.settings.extensions.check_again'),
+            'nothingInstalled' => __('core.pages.settings.extensions.nothing_installed'),
+            'fetchUrl' => ReaderActionAddress::withoutRecord(FetchExtensionCommand::class, ReaderActionAddress::QUIET),
+            'link' => $version->extension->address,
+            'warning' => __('core.pages.settings.extensions.warning'),
+            'openLabel' => __('core.pages.settings.extensions.open'),
             'copyLabel' => __('core.pages.settings.extensions.run.copy'),
         ]);
     }
 
     /**
-     * The name of the account that read the version; none for one anybody reads, and for another user's account.
-     *
-     * @return Option<string>
-     */
-    private function readerNameOf(ExtensionVersion $version): Option
-    {
-        $address = $version->extension->address;
-        $accounts = $this->remotes->accountsFor($address, $this->current->actor()->actorId());
-
-        return $version->read_account_id->flatMap(static fn (string $id): Option => Option::fromValue(
-            array_find($accounts, static fn (RemoteAccount $account): bool => $account->id === $id),
-        ))->map(static fn (RemoteAccount $account): string => $account->name);
-    }
-
-    /**
-     * The version, who it says made it and where it comes from.
+     * For an update: the version that runs now, and whether this one changes tables.
      *
      * @param  ExtensionVersion  $version
      * @return list<ExtensionFactData>
      */
-    private function factsOf(ExtensionVersion $version): array
+    private function updateFactsOf(ExtensionVersion $version): array
     {
-        $rows = [ExtensionFactData::from([
-            'label' => __('core.pages.settings.extensions.version'),
-            'value' => $version->version,
-        ])];
+        $running = $this->list->installedAs($version->extension->package)
+            ->flatMap(static fn (InstalledExtension $entry): Option => ExtensionVersion::findById($entry->version))
+            ->filter(static fn (ExtensionVersion $found): bool => $found->id !== $version->id);
 
-        if ($version->facts->authors !== []) {
-            $label = __('core.pages.settings.extensions.made_by');
+        foreach ($running as $current) {
+            $isChanging = array_diff($version->facts->migrations, $current->facts->migrations) !== [];
+            $tables = $isChanging ? 'tables_change' : 'tables_same';
 
-            $rows[] = ExtensionFactData::from([
-                'label' => $label,
-                'value' => implode(', ', $version->facts->authors),
-            ]);
+            return [
+                ExtensionFactData::from([
+                    'label' => __('core.pages.settings.extensions.running'),
+                    'value' => $current->version,
+                ]),
+                ExtensionFactData::from([
+                    'label' => __('core.pages.settings.extensions.tables'),
+                    'value' => __("core.pages.settings.extensions.{$tables}"),
+                ]),
+            ];
         }
 
-        $from = Str::after($version->extension->address, '://');
-
-        $rows[] = ExtensionFactData::from([
-            'label' => __('core.pages.settings.extensions.from'),
-            'value' => $from,
-        ]);
-
-        return $rows;
+        return [];
     }
 
     /**
-     * Each text the version sends every agent, as it stands in its files.
+     * The screenshots of the version, each at the address that serves it.
      *
      * @param  ExtensionVersion  $version
-     * @return list<ExtensionTextData>
+     * @param  ExtensionFacts  $facts
+     * @return list<ExtensionPictureData>
      */
-    private function textsOf(ExtensionVersion $version): array
+    private static function picturesOf(ExtensionVersion $version, ExtensionFacts $facts): array
     {
-        if ($version->facts->agentTexts === []) {
-            return [];
-        }
-
-        $files = ExtensionFiles::unpack($version->files);
+        $count = count($facts->screenshots);
 
         return array_map(
-            static function (string $path) use ($files): ExtensionTextData {
-                $name = self::nameOfText($path);
+            static function (ExtensionScreenshotData $screenshot, int $position) use ($version, $count): ExtensionPictureData {
+                $address = [
+                    'version' => $version->id,
+                    'screenshot' => $screenshot->name,
+                ];
 
-                return ExtensionTextData::from([
-                    'name' => Str::headline($name),
-                    'text' => $files[$path] ?? '',
+                $place = __('core.pages.settings.extensions.pictures.place', [
+                    'number' => $position + 1,
+                    'count' => $count,
                 ]);
+
+                return new ExtensionPictureData(
+                    route('settings.extensions.screenshot', $address, false),
+                    $screenshot->width,
+                    $screenshot->height,
+                    $place,
+                    $screenshot->caption->getOrElse($place),
+                    $screenshot->caption,
+                );
             },
-            $version->facts->agentTexts,
+            $facts->screenshots,
+            array_keys($facts->screenshots),
         );
     }
 
     /**
-     * The menu as it will look, empty without navigation.
+     * What its domains say they do, each once, without what the line under its name says already.
      *
      * @param  ExtensionFacts  $facts
-     * @return list<ExtensionMenuPreviewData>
+     * @return list<string>
      */
-    private function menuPreview(ExtensionFacts $facts): array
+    private static function doesOf(ExtensionFacts $facts): array
     {
-        if ($facts->navigation === []) {
-            return [];
-        }
+        $said = array_merge(...array_map(
+            static fn (ExtensionDomainData $domain): array => [...$domain->description],
+            $facts->domainTexts,
+        ));
 
-        return $this->menu->previewWith($facts->navigation);
+        return array_values(array_diff(array_unique($said), [...$facts->description]));
     }
 
     /**
-     * The name a text goes by, from its path.
+     * How much of each it adds, in words.
+     *
+     * @param  ExtensionFacts  $facts
+     * @return list<string>
      */
-    private static function nameOfText(string $path): string
+    private function changesOf(ExtensionFacts $facts): array
     {
-        if (basename($path) === 'SKILL.md') {
-            return basename(dirname($path));
+        $names = $this->adds->namesOf($facts);
+
+        $counts = [
+            'pages' => count($names['pages'] ?? []),
+            'tools' => count($names['tools'] ?? []),
+            'texts' => count($facts->agentTexts),
+            'switches_off' => count($names['switches_off'] ?? []),
+            'every_page' => count($names['every_page'] ?? []),
+        ];
+
+        $changes = [];
+
+        foreach (array_filter($counts) as $sort => $count) {
+            $changes[] = trans_choice("core.pages.settings.extensions.change.{$sort}", $count);
         }
 
-        return basename($path, '.md');
+        return $changes;
     }
 }

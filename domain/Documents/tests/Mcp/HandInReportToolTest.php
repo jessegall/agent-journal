@@ -22,6 +22,7 @@ final class HandInReportToolTest extends EngineTestCase
             'title' => 'What a hook costs',
             'abstract' => 'Two queries can go.',
             'body' => '# What a hook costs',
+            'type' => 'report',
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('documents', ['title' => 'What a hook costs', 'type' => DocumentType::Report]);

@@ -10,6 +10,7 @@ use App\Engine\Domains\Journal;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\States\ActorState;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
 use Domain\Core\Agents\States\AgentsRootState;
@@ -107,6 +108,21 @@ final class StateTypeRegistryTest extends EngineTestCase
         );
 
         $this->assertCount(0, $agentReads);
+    }
+
+    public function test_a_state_no_domain_lists_is_refused_when_it_is_pushed(): void
+    {
+        $registry = new StateTypeRegistry(
+            $this->journalOf(TestDomain::class),
+            $this->app->make(ReflectorFactory::class),
+        );
+
+        $registry->assertListed($this->app->make(BoxRootState::class));
+
+        $this->expectException(StateRefused::class);
+        $this->expectExceptionMessage('is in no states: list of #[Registers]');
+
+        $registry->assertListed(new class() extends ActorState {});
     }
 
     /**

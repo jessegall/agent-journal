@@ -3,6 +3,7 @@ import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CodeGrid from "@components/display/CodeGrid.vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
+import MachineCommand from "./MachineCommand.vue";
 import type { MachineLinesData } from "@generated/types/machines";
 import { isAsked } from "@shared/askedActions";
 import { usePageError } from "@shared/usePageError";
@@ -20,15 +21,14 @@ const props = defineProps<{
     actions?: PageActionData[];
 }>();
 
-// ----------[ Composables ]----------
-
-const errors = ["machine", "code", "name"].map(usePageError);
+const ERRORS = ["machine", "code", "name"].map(usePageError);
 
 // ----------[ Computed ]----------
 
 const isWaiting = computed(() => (props.actions ?? []).some((action) => isAsked(action)));
 const commands = computed(() => [props.lines.hostsAgents, props.lines.runsProcesses].filter((line) => line !== null));
-const refusal = computed(() => errors.map((error) => error.value).find(Boolean));
+const refusal = computed(() => ERRORS.map((error) => error.value).find(Boolean));
+
 const hasLines = computed(
     () =>
         isWaiting.value ||
@@ -48,22 +48,19 @@ const hasLines = computed(
                 <TerminalCommand pending />
             </template>
             <template v-else>
-                <template v-if="lines.program">
-                    <template v-if="lines.program.retry">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <p class="text-tone-warn">{{ lines.program.text }}</p>
-                            <PageActionButton :action="lines.program.retry" />
-                        </div>
-                    </template>
-                    <template v-else>
-                        <p class="text-text-3">{{ lines.program.text }}</p>
-                        <TerminalCommand pending />
-                    </template>
+                <template v-if="lines.program?.retry">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-tone-warn">{{ lines.program.text }}</p>
+                        <PageActionButton :action="lines.program.retry" />
+                    </div>
+                </template>
+                <template v-else-if="lines.program">
+                    <p class="text-text-3">{{ lines.program.text }}</p>
+                    <TerminalCommand pending />
                 </template>
                 <template v-for="(line, index) in commands" :key="index">
                     <template v-if="line.command">
-                        <p class="text-text-3">{{ translate("machines.frontend.paste") }}</p>
-                        <TerminalCommand :command="line.command" />
+                        <MachineCommand :command="line.command" :has-no-answer-hint="line === lines.runsProcesses" />
                     </template>
                     <template v-else>
                         <p class="text-text-3">{{ line.notice }}</p>

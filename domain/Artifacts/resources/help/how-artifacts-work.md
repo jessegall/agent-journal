@@ -15,7 +15,11 @@ While a screen is made it says **Preparing…**. One that can’t be made says *
 
 The screen stands in a frame that may do nothing, on an address of its own. It cannot run scripts, read your journal or send anything on. In Firefox and Safari the writing of the file is what holds.
 
-**Full screen** shows one screen with nothing of the journal around it. **Exit full screen** or Esc brings you back.
+## Play
+
+**Play** opens a design over the whole window, as something you can use: its buttons lead to other screens and its scripts run. It runs a program an agent wrote, so never enter a password there. It can change what you copied. Never open its links in a new tab, never Alt-click or drag one and never save the page: what you open that way is no longer held back.
+
+It needs Chrome or Edge, and works on your own machine or with a second domain for Play. Elsewhere **Play** shows the still screen in full screen. By itself the playing screen cannot reach your journal or anything else. Its right-click menu, the middle click and clicks with a key held are off. Esc, **Close** or **Stop** brings you back.
 
 ## Versions
 

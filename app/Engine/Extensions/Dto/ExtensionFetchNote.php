@@ -19,19 +19,19 @@ final class ExtensionFetchNote extends JournalDto
      * @param  string  $repository  such as wren/ticket-board
      * @param  string  $host
      * @param  list<string>  $accounts  those tried when nothing was found
+     * @param  list<array{id: string, name: string, login: string}>  $choices  the accounts to choose from
      * @param  Option<string>  $versionId  of what was found
      * @param  Option<string>  $asked  the id the page gave the look
-     * @param  string  $link  as it was asked
-     * @param  list<array{id: string, name: string, login: string}>  $choices  the accounts to choose from
+     * @param  Option<string>  $link  as it was asked
      */
     public function __construct(
         public readonly ExtensionFetchState $state,
         public readonly string $repository,
         public readonly string $host,
         public readonly array $accounts = [],
+        public readonly array $choices = [],
         public readonly Option $versionId = new None(),
         public readonly Option $asked = new None(),
-        public readonly string $link = '',
-        public readonly array $choices = [],
+        public readonly Option $link = new None(),
     ) {}
 }

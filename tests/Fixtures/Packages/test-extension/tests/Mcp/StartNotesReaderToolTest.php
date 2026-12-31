@@ -36,7 +36,7 @@ final class StartNotesReaderToolTest extends EngineTestCase
             static fn (): TestResponse => JournalServer::tool(StartNotesReaderTool::class, $arguments),
         )->assertHasErrors([__('delegation.refused.live_run')]);
 
-        $this->assertSame(0, Agent::query()->whereNotNull('parent_id')->count());
+        $this->assertSame(0, Agent::query()->started()->count());
     }
 
     /**

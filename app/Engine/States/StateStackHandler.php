@@ -471,6 +471,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function frameFor(ActorState $state, Option $parent = new None()): NewFrame
     {
+        $this->types->assertListed($state);
+
         return new NewFrame($this->types->nameOf($state), $this->builder->valuesOf($state), $parent);
     }
 

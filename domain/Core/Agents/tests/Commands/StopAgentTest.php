@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -33,6 +35,22 @@ final class StopAgentTest extends EngineTestCase
         $this->domain(AgentsApi::class)->stop($agent->id);
 
         $this->assertTrue(DriverRun::query()->findOrFail($runId)->is_stop_requested);
+    }
+
+    public function test_a_stop_says_whether_the_work_goes_on_and_an_ended_one_stays_ended(): void
+    {
+        $this->actor();
+
+        [$agent, $runId] = $this->working();
+
+        $this->domain(AgentsApi::class)->stop($agent->id, StoppedWork::Paused);
+
+        $this->assertSame(StoppedWork::Paused, DriverRun::query()->findOrFail($runId)->stopped_work);
+
+        $this->dispatch(new StopDriverRunCommand($runId));
+        $this->domain(AgentsApi::class)->stop($agent->id, StoppedWork::Paused);
+
+        $this->assertSame(StoppedWork::Ended, DriverRun::query()->findOrFail($runId)->stopped_work);
     }
 
     public function test_somebody_who_may_not_stop_the_agent_is_refused(): void

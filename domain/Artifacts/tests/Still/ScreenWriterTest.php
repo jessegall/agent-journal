@@ -195,6 +195,16 @@ final class ScreenWriterTest extends EngineTestCase
         new ScreenWriter($this->shell())->write(new ScreenSource('', 1280, 20_001));
     }
 
+    public function test_the_page_has_no_margin_of_its_own_and_a_margin_of_the_design_wins(): void
+    {
+        $screen = $this->written('<p>a</p>', styles: ['body{margin:20px}']);
+
+        $this->assertStringContainsString(
+            '<style media="all">@layer journal-page{body{margin:0}}</style><style>body{margin:20px}</style>',
+            $screen->html,
+        );
+    }
+
     public function test_the_stylesheets_come_in_their_order_and_a_font_goes_inside(): void
     {
         $screen = $this->written(

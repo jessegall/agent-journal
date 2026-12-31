@@ -76,6 +76,20 @@ final class CreateBoxLabelTest extends EngineTestCase
 }
 ```
 
+### How many queries a tool sends
+
+A call of a tool may send 60 queries, and the same one 4 times: more mostly means that it reads its records one at a
+time. The test of the tool holds it, and names each place that asked. A tool that really needs more, such as one that
+starts an agent, says so itself:
+
+```php
+use App\Mcp\Attributes\MostQueries;
+
+#[MostQueries(79, 'it starts an agent with its inbox and its first run', alike: 5)]
+```
+
+Look for the double reads first. The number may only go down afterwards.
+
 ## Test that one thing leads to another
 
 Give the journal the steps in order and say what holds at the end. Each step runs for real, with all it sets off, before
@@ -84,9 +98,9 @@ the next one. Queued work runs at once in a test. An agent a step makes exists a
 ```php
 $this->journal->dispatched([
     'made' => new CreateBoxLabelCommand(CreateBoxLabelData::new('Winter coats')),
-    'renamed' => fn (array $steps) => new RenameBoxLabelCommand($steps['made']->id, 'Coats'),
+    'renamed' => fn (array $steps) => new UpdateBoxLabelCommand($steps['made']->id, UpdateBoxLabelData::new('Coats')),
 ], function (BoxLabelAssertableJournal $journal): void {
-    $journal->assertBoxWasLabelled('Coats')->assertRaised(BoxLabelRenamed::class, times: 1);
+    $journal->assertBoxWasLabelled('Coats')->assertRaised(BoxLabelUpdated::class, times: 1);
 });
 ```
 
@@ -94,11 +108,11 @@ A step is a command, an event or a closure. The closure gets what the steps befo
 
 | Step | What happens |
 |---|---|
-| `new RenameBoxLabelCommand(…)` | the command runs, as a request would run it |
-| `new BoxLabelRenamed(…)` | the event is sent as the journal sends its own |
+| `new UpdateBoxLabelCommand(…)` | the command runs, as a request would run it |
+| `new BoxLabelUpdated(…)` | the event is sent as the journal sends its own |
 | `new ActingAs($agent, $step)` | somebody else takes the step |
 | `new Refused($step, SomeException::class)` | the step must be refused, and raise nothing |
-| `Passes::minutes(5)` | time passes |
+| `Passes::minutes(5)` | time passes, also in `seconds()` and `days()` |
 | `TurnEnds::of($agent)` | the agent ends its turn |
 
 Let a record of the journal really change, by its command or Api. Give a bare event only for your own subjects, or for
@@ -139,6 +153,66 @@ container.
 
 The journal has `TaskAssertableJournal`, `PlanAssertableJournal`, `QuestionAssertableJournal`, `AgentAssertableJournal` and
 `InboxAssertableJournal`, each in the `tests/Support` folder of its domain.
+
+## Play a real run again
+
+Something goes wrong in your development journal, and you cannot see where? Record it, and play it again as a test.
+
+1. Start the recording, and do in the journal what goes wrong:
+
+   ```sh
+   docker compose exec app php artisan journal:record-events --minutes=10
+   ```
+
+   It restarts the workers and the app at its start and its end, as each program looks for a recording only when it
+   starts. The minutes begin once all of them record, which it says; do nothing before. A turn of an agent that ran
+   already is not in it. Ctrl+C ends it earlier. It works only in a journal in development.
+
+   At the end it starts no new chain and waits up to ten seconds for those that run. One that still runs then, or that
+   queued a job for much later, is cut off: it is named on the screen and in the last line of the file.
+2. It ends with the command that copies the file to your folder. Move it to your `tests` folder.
+3. Play it:
+
+```php
+public function test_a_label_is_printed_once(): void
+{
+    $actor = $this->actor();
+    $run = RecordedRun::fromFile(__DIR__.'/printed-twice.jsonl');
+
+    $this->journal->replayed($run->with([$run->actorIds()[0] => $actor->actorId()]));
+}
+```
+
+**The file holds private texts**, such as messages and what agents do. Look through it before you commit it, and never
+share one of a journal others use. Passwords and keys marked with `#[SensitiveParameter]` are left out, and a step that
+held one cannot be played.
+
+Each line is a command, an event or a refusal: its number, its time, its class, its values, who acted, and as `cause` the
+number of the line it came from. A line without a cause is a step from outside: of a user, a tool or a hook of an agent, or
+the clock. A line of the type `done_again` names a command that met another one: how many `tries` it took, and the lines
+of the tries that were undone, which `replayed()` leaves out.
+
+`replayed()` takes those steps one after another, each as who took it, and lets the time between them pass at once. Then it
+compares what each step led to with the recording, and names each chain that is missing or new:
+
+```text
+Line 3, not raised now: UpdateTaskCommand {…} > TaskEnded {…} > … > CreateTestNoteCommand {…} > NoteCreated {…}
+```
+
+It compares classes, switches, choices such as a status, and how many items a list has. Ids, times, texts and numbers
+differ each time, so it leaves them out. A step that was cut off may lead to
+more than in the recording. A second argument asserts more, as with `dispatched()`.
+
+| You need | Do |
+|---|---|
+| a record from before the recording, such as the user or a task | make it in your test, and name it: `$run->with(['01J…' => $task->id])` |
+| who took the steps | `$run->actorIds()`, the first first |
+| the dates in the steps to be right | `$this->travelTo($run->startedAt())` before you make anything |
+| to compare only your own commands and events | `$this->journal->replayed($run, compared: ['Domain\\BoxLabels\\'])`: beginnings of class names, each of which must be in the recording |
+| the steps themselves | `$run->steps()` |
+
+A record a step makes gets a new id, and the steps after it use that one by themselves. Broadcasts to the page and plain
+Laravel events are not recorded.
 
 ## Test a page
 
@@ -233,7 +307,7 @@ tests. They are traits in `tests/Support` of each domain:
 
 | You need | Use |
 |---|---|
-| an agent | `$this->agentActor()`, without a trait |
+| an agent | `Domain\Core\Agents\Tests\Support\SeedsAccounts`: `$this->agentActor()` |
 | a chat of the user with that agent | `Domain\Core\Inboxes\Tests\Support\SeedsInbox`: `$this->openInbox('Shop', [$agent])` |
 | an account agents run on | `Domain\Core\Agents\Tests\Support\SeedsAccounts`: `$this->codexAccount('Work')` |
 | a plan with phases and tasks | `Domain\Plans\Tests\Support\SeedsPlans`: `$this->plan()`, `phaseOf($plan)`, `taskIn($phase)` |
@@ -320,16 +394,24 @@ declare(strict_types=1);
 namespace Domain\BoxLabels\Tests;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\BoxLabels\Commands\ArchiveBoxLabel\ArchiveBoxLabelCommand;
+use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
+use Domain\BoxLabels\Commands\UpdateBoxLabel\UpdateBoxLabelCommand;
+use Domain\BoxLabels\Data\CreateBoxLabelData;
+use Domain\BoxLabels\Data\UpdateBoxLabelData;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
 use Illuminate\Contracts\Foundation\Application;
 use Tests\Support\Extensions\SeedsExtensionRecords;
 
-final class SeedsArchivedLabel implements SeedsExtensionRecords
+final class SeedsGoneLabel implements SeedsExtensionRecords
 {
     public function seed(Application $app): array
     {
         // Runs while the owner of the journal acts.
-        $app->make(CommandBus::class)->dispatch(new ArchiveBoxLabelCommand(/* … */));
+        $commands = $app->make(CommandBus::class);
+        $label = $commands->dispatch(new CreateBoxLabelCommand(CreateBoxLabelData::new('Old tools')));
+        $gone = UpdateBoxLabelData::new(status: BoxLabelStatus::Gone);
+
+        $commands->dispatch(new UpdateBoxLabelCommand($label->id, $gone));
 
         // A value for each part of an address the walk cannot fill by itself.
         return [];

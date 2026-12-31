@@ -36,6 +36,11 @@ final readonly class NetworkAddress
      */
     private const string OTHER_JOURNAL = 'journal';
 
+    /**
+     * What the host reports in place of an address when its Docker cannot open the pages safely.
+     */
+    private const string UNSAFE_DOCKER = 'docker';
+
     public function __construct(
         private SharedFileReader $shared,
         #[Config('journal.updates.folder')]
@@ -96,6 +101,7 @@ final readonly class NetworkAddress
         return match ($address) {
             self::PORTS_IN_USE => __('core.engine.settings.declaration_registry.engine_settings.network_address_ports'),
             self::OTHER_JOURNAL => __('core.engine.settings.declaration_registry.engine_settings.network_address_journal'),
+            self::UNSAFE_DOCKER => __('core.engine.settings.declaration_registry.engine_settings.network_address_docker'),
             default => __('core.engine.settings.declaration_registry.engine_settings.network_address_description', [
                 'address' => $address,
             ]),
@@ -107,7 +113,7 @@ final readonly class NetworkAddress
      */
     private static function isInTheWay(string $reported): bool
     {
-        return in_array($reported, [self::PORTS_IN_USE, self::OTHER_JOURNAL], true);
+        return in_array($reported, [self::PORTS_IN_USE, self::OTHER_JOURNAL, self::UNSAFE_DOCKER], true);
     }
 
     /**

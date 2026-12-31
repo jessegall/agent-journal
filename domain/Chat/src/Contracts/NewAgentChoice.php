@@ -29,6 +29,13 @@ interface NewAgentChoice
     public function offer(): NewAgentChoiceData;
 
     /**
+     * The event groups after which what there is to choose is read again; none for one that only a new visit reads.
+     *
+     * @return list<class-string>
+     */
+    public function reloadSignals(): array;
+
+    /**
      * The driver, model and effort the option brings; none for one that brings none. An option that is gone is refused.
      *
      * @param  string  $value

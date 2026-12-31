@@ -2,8 +2,8 @@
 import { enableAutoUnmount, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive } from "vue";
-import type { PageActionData } from "@generated/types/core";
 import type { PluginFolderData, PluginFolderOfferData, PluginFoldersData } from "@generated/types/plugins";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 import { translate } from "@shared/translate";
 
@@ -57,23 +57,12 @@ const LISTS: PluginFoldersData = {
 };
 
 /** The button that looks for the folders again, with the words of the plugin. */
-const SEARCH: PageActionData = {
+const SEARCH = pageAction({
     key: "search",
     label: "Auto detect",
-    icon: null,
     href: "/actions/search",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
     confirm: "Replace the folders?",
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    method: "post",
-    adds: null,
-};
+});
 
 const shown = reactive({ folders: LISTS, disabled: false });
 

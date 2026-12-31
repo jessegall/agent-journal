@@ -4,7 +4,7 @@ import { Link } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { FindingGroupData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { barWidth } from "../../composables/findingNumbers";
+import { barWidth } from "@shared/chartScale";
 import FindingBarCounts from "./FindingBarCounts.vue";
 
 /**

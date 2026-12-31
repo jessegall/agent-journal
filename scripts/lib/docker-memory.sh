@@ -41,9 +41,17 @@ report_docker_app() {
         return 0
     fi
     printf 'orbstack\n' > "$1/docker-app"
-    docker ps --format '{{.Label "com.docker.compose.project"}}' 2> /dev/null | sort -u | sed '/^$/d' \
+    docker ps --format '{{.Label "com.docker.compose.project"}}' 2> /dev/null | sort -u | print_filled_lines \
         > "$1/docker-projects.new" || return 0
     mv -f "$1/docker-projects.new" "$1/docker-projects"
+}
+
+# The lines of standard input that hold something.
+print_filled_lines() {
+    local line
+    while IFS= read -r line; do
+        [ -z "$line" ] || printf '%s\n' "$line"
+    done
 }
 
 can_resize_docker() {
@@ -52,7 +60,10 @@ can_resize_docker() {
 
 # The megabytes Docker has now, as its app keeps them.
 read_docker_memory() {
-    orbctl config show 2> /dev/null | sed -n 's/^memory_mib: //p'
+    local name value
+    orbctl config show 2> /dev/null | while read -r name value; do
+        [ "$name" != memory_mib: ] || printf '%s\n' "$value"
+    done
 }
 
 # Gives Docker the memory the journal asked for, or restarts it as asked: agents finish first, then Docker restarts and starts everything that

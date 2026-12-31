@@ -3,10 +3,23 @@
 
 # shellcheck disable=SC1091
 . "$JOURNAL_BUNDLE/lib/texts.sh"
+# A folder in the temporary folder that belongs to this user alone, so nobody else can put a file in it that a screen
+# would act on; a new one when somebody else has the name.
+own_menu_folder() {
+    local folder
+    folder="${TMPDIR:-/tmp}/journal-menu-$(id -u)"
+    mkdir -m 700 "$folder" 2> /dev/null || :
+    if [ -d "$folder" ] && [ ! -L "$folder" ] && [ -O "$folder" ] && chmod 700 "$folder"; then
+        printf '%s\n' "$folder"
+    else
+        mktemp -d "${TMPDIR:-/tmp}/journal-menu.XXXXXXXX"
+    fi
+}
+
 # The script that holds the screen: the first one that loads this library; the steps it runs share its screen.
 JOURNAL_MENU_OWNER=${JOURNAL_MENU_OWNER:-$$}
 # The folder of the files its steps share about the screen: it stays the same when a step keeps a work folder of its own.
-JOURNAL_MENU_FOLDER=${JOURNAL_MENU_FOLDER:-${TMPDIR:-/tmp}}
+JOURNAL_MENU_FOLDER=${JOURNAL_MENU_FOLDER:-$(own_menu_folder)}
 export JOURNAL_MENU_OWNER JOURNAL_MENU_FOLDER
 
 # After this many looks without a key a screen that shows no progress rests: it looks each second in place of ten times.
@@ -104,13 +117,13 @@ print_spinner_file() {
 stop_spinner() {
     local file pid folder
     file=$(print_spinner_file)
-    [ -f "$file" ] || return 0
+    [ -f "$file" ] && [ -O "$file" ] || return 0
     pid=$(sed -n 1p "$file")
     folder=$(sed -n 2p "$file")
     kill "$pid" 2> /dev/null
     wait_for_end "$pid"
     # A spinner stopped before its own clean-up trap was set leaves its folder to the one that stops it.
-    [ -z "$folder" ] || rm -rf -- "$folder"
+    case "$folder" in */journal-spin.*) [ ! -O "$folder" ] || rm -rf -- "$folder" ;; esac
     rm -f -- "$file"
 }
 

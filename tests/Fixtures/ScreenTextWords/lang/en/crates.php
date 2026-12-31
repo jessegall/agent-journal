@@ -12,4 +12,7 @@ return [
     'crate.status' => 'Completed',
     'crate.again' => 'Retry the crate',
     'crate.folder' => 'Workspace',
+    'crate.contents' => 'Its data',
+    'crate.delete' => 'Delete…',
+    'crate.deleting' => 'Deleting…',
 ];

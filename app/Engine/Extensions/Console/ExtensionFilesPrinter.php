@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Extensions\Commands\HandOverExtensionFiles\HandOverExtensionFilesCommand;
 use App\Engine\Extensions\Dto\HandedOverExtension;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Override;
@@ -22,7 +23,7 @@ final class ExtensionFilesPrinter extends Command
     /**
      * {@inheritDoc}
      */
-    protected $signature = 'journal:extension-files {version}';
+    protected $signature = 'journal:extension-files {version} {change?}';
 
     /**
      * Names the command with its text.
@@ -41,7 +42,9 @@ final class ExtensionFilesPrinter extends Command
         $versionId = (string) $this->argument('version');
 
         try {
-            $handed = $commands->dispatch(new HandOverExtensionFilesCommand($versionId, CarbonImmutable::now()));
+            $handed = $commands->dispatch(
+                new HandOverExtensionFilesCommand($versionId, CarbonImmutable::now(), $this->changeId()),
+            );
         } catch (DomainRefusal $refused) {
             $this->error($refused->getMessage());
 
@@ -51,6 +54,18 @@ final class ExtensionFilesPrinter extends Command
         $this->print($handed);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The change the updater named; none for an update that takes the version along.
+     *
+     * @return Option<string>
+     */
+    private function changeId(): Option
+    {
+        $given = $this->argument('change');
+
+        return Option::when(is_string($given), static fn (): string => (string) $given);
     }
 
     /**

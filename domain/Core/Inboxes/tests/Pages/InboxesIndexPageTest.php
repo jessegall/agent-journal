@@ -28,7 +28,7 @@ final class InboxesIndexPageTest extends EngineTestCase
         DB::enableQueryLog();
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
-            ->where('frame.title', 'Inboxes')
+            ->where('frame.title', 'Chats')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.1.key', $viewers->id)

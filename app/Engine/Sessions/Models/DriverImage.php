@@ -50,6 +50,7 @@ use Override;
  * @property-read Collection<int, DriverImageUse> $uses
  * @property-read int|null $uses_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> buildsOf(string $installation, string $machine, string $platform, string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -485,6 +486,26 @@ final class DriverImage extends RootModel
     protected function lastUsedFirst(Builder $query): void
     {
         $query->orderByRaw('coalesce(last_used_at, created_at) desc')->orderByDesc('id');
+    }
+
+    /**
+     * Limits the images to the published builds of one image on an installation's machine and platform.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function buildsOf(
+        Builder $query,
+        string $installation,
+        string $machine,
+        string $platform,
+        string $name,
+    ): void {
+        $query->where('installation', $installation)
+            ->where('machine', $machine)
+            ->where('platform', $platform)
+            ->where('name', $name)
+            ->where('status', DriverImageStatus::Published);
     }
 
     /**

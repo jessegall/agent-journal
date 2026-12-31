@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -48,6 +49,23 @@ final readonly class SocketConnection implements DriverConnection
         }
 
         return new Some(rtrim(implode($pieces), "\n"));
+    }
+
+    #[Override]
+    public function hasLineBefore(CarbonImmutable $moment): bool
+    {
+        $stream = $this->socket->stream();
+
+        // A signal ends the wait early, and then the time that is left is waited for once more.
+        do {
+            $read = [$stream];
+            $write = null;
+            $except = null;
+            $left = max(0, (int) CarbonImmutable::now()->diffInMicroseconds($moment));
+            $ready = @stream_select($read, $write, $except, 0, $left);
+        } while ($ready === false && $moment->isFuture());
+
+        return (int) $ready > 0;
     }
 
     #[Override]

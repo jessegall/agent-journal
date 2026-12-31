@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Git\RemoteSettingsReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reads the repository at a remote address, over the network and with the sign-in of who reads it: its files into a
@@ -20,7 +22,11 @@ final readonly class RemoteRepositoryReader
 
     private const int BRANCHES_SECONDS_LIMIT = 60;
 
-    public function __construct(private TransferContainer $container, private RemoteSettingsReader $remotes) {}
+    public function __construct(
+        private TransferContainer $container,
+        private RemoteSettingsReader $remotes,
+        private LoggerInterface $log,
+    ) {}
 
     /**
      * Whether the volume became a clone of the remote on the branch at the commit, or an empty repository when there is
@@ -56,7 +62,28 @@ final readonly class RemoteRepositoryReader
             }
         }
 
-        return $this->container->runWithNetwork($environment, [$mount], self::CLONE_SECONDS_LIMIT)->hasExitedWith(0);
+        $result = $this->container->runWithNetwork($environment, [$mount], self::CLONE_SECONDS_LIMIT);
+
+        if (! $result->hasExitedWith(0)) {
+            $this->logFailedClone($result);
+        }
+
+        return $result->hasExitedWith(0);
+    }
+
+    /**
+     * Writes the last line of what went wrong in the system log.
+     */
+    private function logFailedClone(ContainerResult $result): void
+    {
+        $said = $result->errors
+            ->map(trim(...))
+            ->filter(filled(...))
+            ->getOrCall(static fn (): string => trim($result->output));
+
+        $lines = explode("\n", $said);
+
+        $this->log->error('A repository could not be made: '.$lines[count($lines) - 1]);
     }
 
     /**

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Enums\Icon;
+use App\Http\Attributes\ChangedBy;
 use App\Http\Data\PageNoticeData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * way to an account when there is none.
  */
 #[TypeScript]
+#[ChangedBy(AccountListEvent::class)]
 final class ChatStartData extends JournalData
 {
     public function __construct(

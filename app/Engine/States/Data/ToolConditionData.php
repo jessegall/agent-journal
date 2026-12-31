@@ -8,7 +8,10 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\ComparablePath;
 use App\Engine\States\Enums\ToolOrigin;
 
 /**
@@ -25,7 +28,13 @@ final class ToolConditionData extends JournalData
      * @param  bool  $isToolSearchLeftOut  whether a tool that only finds other tools is left out
      * @param  array<string, string>  $exceptToolsGiven  by each tool of the journal the field that leaves it out
      * @param  list<string>  $givenValues  what that field has to hold, such as the inbox a message goes to
+     * @param  Option<string>  $inputField  a field of the input the tool was given
+     * @param  Option<string>  $inputPrefix  what the value of that field begins with
+     * @param  list<string>  $inputValues  or the values it is one of
+     * @param  list<string>  $driverTools  full names of tools of a driver
+     * @param  list<string>  $pathEndings  endings, such as .vue, of a file the tool writes
      * @param  list<string>  $onlyGiven  it holds only when a tool of the journal is given one of these
+     * @param  Option<string>  $inputSuffix  what the value that begins with the prefix also ends with
      */
     public function __construct(
         public readonly ToolOrigin $origin = ToolOrigin::Anywhere,
@@ -36,7 +45,13 @@ final class ToolConditionData extends JournalData
         public readonly bool $isToolSearchLeftOut = false,
         public readonly array $exceptToolsGiven = [],
         public readonly array $givenValues = [],
+        public readonly Option $inputField = new None(),
+        public readonly Option $inputPrefix = new None(),
+        public readonly array $inputValues = [],
+        public readonly array $driverTools = [],
+        public readonly array $pathEndings = [],
         public readonly array $onlyGiven = [],
+        public readonly Option $inputSuffix = new None(),
     ) {}
 
     // ----------[ Constructors ]----------
@@ -79,7 +94,66 @@ final class ToolConditionData extends JournalData
         return self::from(['origin' => ToolOrigin::Journal]);
     }
 
+    /**
+     * The condition that holds for these tools of a driver, by their full names.
+     *
+     * @param  non-empty-list<string>  $names
+     * @return self
+     */
+    public static function ofDriverTools(array $names): self
+    {
+        return self::from([
+            'origin' => ToolOrigin::Driver,
+            'driverTools' => $names,
+        ]);
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * The condition for a tool whose field of the input begins with the prefix.
+     */
+    public function withInputBeginning(string $field, string $prefix): self
+    {
+        return clone ($this, [
+            'inputField' => new Some($field),
+            'inputPrefix' => new Some($prefix),
+        ]);
+    }
+
+    /**
+     * The condition for a tool whose field of the input begins with the prefix and ends with the suffix.
+     */
+    public function withInputBetween(string $field, string $prefix, string $suffix): self
+    {
+        return clone ($this->withInputBeginning($field, $prefix), ['inputSuffix' => new Some($suffix)]);
+    }
+
+    /**
+     * The condition for a tool whose field of the input is one of the values.
+     *
+     * @param  string  $field
+     * @param  non-empty-list<string>  $values
+     * @return self
+     */
+    public function withInputAmong(string $field, array $values): self
+    {
+        return clone ($this, [
+            'inputField' => new Some($field),
+            'inputValues' => $values,
+        ]);
+    }
+
+    /**
+     * The condition for a tool that writes a file with one of the endings.
+     *
+     * @param  non-empty-list<string>  $endings  each with its dot
+     * @return self
+     */
+    public function writingEndings(array $endings): self
+    {
+        return clone ($this, ['pathEndings' => $endings]);
+    }
 
     /**
      * The condition for the tools of the driver alone.
@@ -155,9 +229,12 @@ final class ToolConditionData extends JournalData
         return $this->origin->includes($call)
             && $this->includesType($call->toolType)
             && $this->includesJournalTool($call)
+            && $this->includesDriverTool($call)
+            && $this->acceptsInput($call)
             && ! $this->isLeftOut($call)
             && ($this->onlyGiven === [] || array_any($this->onlyGiven, $call->isJournalToolWith(...)))
-            && ($this->folders === [] || $this->fileOutsideIn($call)->isDefined());
+            && ($this->folders === [] || $this->fileOutsideIn($call)->isDefined())
+            && ($this->pathEndings === [] || $this->writesEnding($call));
     }
 
     // ----------[ Getters ]----------
@@ -189,6 +266,74 @@ final class ToolConditionData extends JournalData
     private function includesJournalTool(HookCall $call): bool
     {
         return $this->journalTools === [] || self::isNamedIn($call, $this->journalTools);
+    }
+
+    /**
+     * Whether the condition names no tools of a driver, or the one of the call.
+     */
+    private function includesDriverTool(HookCall $call): bool
+    {
+        if ($this->driverTools === []) {
+            return true;
+        }
+
+        return $call->toolName
+            ->filterNot(JournalTool::isNamed(...))
+            ->filter(in_array(?, $this->driverTools, true))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the field of the input begins with the prefix or is one of the values; a condition without a field accepts
+     * every input.
+     */
+    private function acceptsInput(HookCall $call): bool
+    {
+        if ($this->inputField->isEmpty()) {
+            return $this->inputPrefix->isEmpty() && $this->inputValues === [];
+        }
+
+        return $this->inputField
+            ->flatMap($call->inputText(...))
+            ->filter($this->isListed(...))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the value begins with the prefix, and ends with the suffix if there is one, or is one of the values.
+     */
+    private function isListed(string $value): bool
+    {
+        $begins = $this->inputPrefix
+            ->filter(static fn (string $prefix): bool => strlen($prefix) > 0 && str_starts_with($value, $prefix))
+            ->isDefined();
+
+        $ends = $this->inputSuffix
+            ->filter(static fn (string $suffix): bool => ! str_ends_with($value, $suffix))
+            ->isEmpty();
+
+        return ($begins && $ends) || in_array($value, $this->inputValues, true);
+    }
+
+    /**
+     * Whether the call writes a file whose name has one of the endings.
+     */
+    private function writesEnding(HookCall $call): bool
+    {
+        return $call->toolType->is(ToolType::Write) && array_any($call->targetFiles, $this->hasEnding(...));
+    }
+
+    /**
+     * Whether the name of the file has one of the endings, in any capitals and spellings.
+     */
+    private function hasEnding(string $file): bool
+    {
+        $name = ComparablePath::folded(basename($file));
+
+        return array_any(
+            $this->pathEndings,
+            static fn (string $ending): bool => strlen($ending) > 0 && str_ends_with($name, ComparablePath::folded($ending)),
+        );
     }
 
     /**

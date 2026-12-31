@@ -35,6 +35,7 @@ const project: ProjectChoiceData = {
     createHref: null,
     nameLimit: null,
     menu: null,
+    retry: null,
 };
 
 function terminalWith(projects: unknown[], offersLink = true) {

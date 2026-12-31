@@ -19,13 +19,13 @@ final readonly class WaitingChatReader
     /**
      * Those of the chats that wait: a record docked in them does, or their notice.
      *
-     * @param  list<string>  $inboxIds
+     * @param  array<string, list<string>>  $members  the actors in each of the chats, by its id
      * @return list<string>
      */
-    public function idsAmong(array $inboxIds): array
+    public function idsAmong(array $members): array
     {
         $docked = DockItem::query()
-            ->openInAny($inboxIds)
+            ->openInAny(array_keys($members))
             ->select(['id', 'inbox_id', 'record'])
             ->lazyById(QueryLimit::RECORD_LIMIT)
             ->collect();
@@ -38,7 +38,7 @@ final readonly class WaitingChatReader
         );
 
         $dockedIds = $docked->whereIn('record', $waiting)->pluck('inbox_id')->all();
-        $waitingIds = [...$dockedIds, ...$this->notices->waitingAmong($inboxIds)];
+        $waitingIds = [...$dockedIds, ...$this->notices->waitingAmong($members)];
 
         return array_values(array_unique($waitingIds));
     }

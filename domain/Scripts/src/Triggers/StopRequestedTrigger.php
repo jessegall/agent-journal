@@ -11,7 +11,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\StopPayload;
 use Override;
@@ -19,7 +19,7 @@ use Override;
 /**
  * The hook StopRequested.
  */
-#[TriggeredBy(HookType::StopRequested, 'Agent')]
+#[ScriptBinding('stop.requested', 'Agent')]
 #[WordOf(AgentsDomain::class, HookType::StopRequested->name, StopPayload::class)]
 final readonly class StopRequestedTrigger extends HookTrigger
 {

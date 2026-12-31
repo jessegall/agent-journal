@@ -20,4 +20,9 @@ interface AgentAccessReader
      * What the profiles that hold the agent allow it: its own, and those of the agents above it in the same driver.
      */
     public function accessOf(string $actorId): AgentAccess;
+
+    /**
+     * What the profile of the agent and those of all agents above it allow together.
+     */
+    public function lineAccessOf(string $actorId): AgentAccess;
 }

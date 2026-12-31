@@ -14,7 +14,6 @@ use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Books\Data\CreateBookData;
-use Domain\Books\Jobs\DockNewBook;
 use Domain\Books\Jobs\MarkNewBook;
 use Domain\Books\Models\Book;
 use Domain\Books\Support\BookProjectFinder;
@@ -33,8 +32,7 @@ final readonly class CreateBookHandler extends CommandHandler
     ) {}
 
     /**
-     * Creates the book and hands it to who writes it; an agent is started on it. A book made in a chat is docked and
-     * marked there.
+     * Creates the book and hands it to who writes it; an agent is started on it. A book made in a chat is marked there.
      *
      * @param  Actor  $actor
      * @param  CreateBookData  $data
@@ -58,7 +56,6 @@ final readonly class CreateBookHandler extends CommandHandler
             $this->agents->start($writerId, $actor, $book->prompt());
         }
 
-        yield new DockNewBook($book->id);
         yield new MarkNewBook($book->id, $this->run->origin());
 
         return $book;

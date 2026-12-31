@@ -8,7 +8,6 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Closure;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Data\SkippedRuleData;
@@ -16,10 +15,11 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 /**
  * What a checker found in a snapshot: the outcome, each finding as a rule id and a place, and which rules it checked
- * and skipped and why. A large project is checked in batches, whose reports are joined to one.
+ * and skipped and why.
  */
 final readonly class CheckReport
 {
@@ -32,6 +32,11 @@ final readonly class CheckReport
      * The exit codes that come with a report: a complete one and an incomplete one.
      */
     private const array REPORT_EXIT_CODES = [0, 3];
+
+    /**
+     * The most characters of a scanner's error that are shown as the reason.
+     */
+    private const int REASON_LENGTH_LIMIT = 200;
 
     /**
      * The reason of a check that did not end or begin in time.
@@ -68,67 +73,14 @@ final readonly class CheckReport
     }
 
     /**
-     * The report of a batch of files the check got nothing of: each of them is left out for the reason.
-     *
-     * @param  list<array{path: string, lines?: list<array{int, int}>}>  $files
-     * @param  string  $reason
-     * @return self
-     */
-    public static function withoutFiles(array $files, string $reason): self
-    {
-        $coverage = CheckCoverageData::withoutReport($reason, array_column($files, 'path'));
-
-        return new self(CheckRunState::Incomplete, [], $coverage);
-    }
-
-    /**
-     * One report of all batches. A batch without a report leaves the findings of the others; when no batch has one, only
-     * the reason of the first stays.
-     *
-     * @param  non-empty-list<self>  $batches
-     * @return self
-     */
-    public static function joined(array $batches): self
-    {
-        $reasons = array_map(static fn (self $batch): Option => $batch->reason(), $batches);
-
-        if (array_all($reasons, static fn (Option $reason): bool => $reason->isDefined())) {
-            return self::incomplete($reasons[0]->get());
-        }
-
-        $findings = array_merge(...array_column($batches, 'findings'));
-        $coverage = CheckCoverageData::joined(array_column($batches, 'coverage'));
-
-        return new self(self::stateOf($findings, $coverage->isComplete), $findings, $coverage);
-    }
-
-    /**
      * The same report, with what the checker printed beside it.
+     *
+     * @param  Option<string>  $errors
+     * @return self
      */
-    public function withPrinted(string $errors): self
+    public function withPrinted(Option $errors = new None()): self
     {
         return clone ($this, ['coverage' => $this->coverage->withPrinted($errors)]);
-    }
-
-    /**
-     * The same report without the rules the closure says are off: their findings, and the rules among those that were
-     * checked.
-     *
-     * @param  Closure(string): bool  $isOff
-     * @return self
-     */
-    public function withoutRules(Closure $isOff): self
-    {
-        $rules = [...$this->coverage->checked, ...array_column($this->findings, 'rule')];
-        $offRules = array_values(array_filter($rules, $isOff));
-        $coverage = $this->coverage->withoutRules($offRules);
-
-        $findings = array_values(array_filter(
-            $this->findings,
-            static fn (ReportedFinding $finding): bool => ! in_array($finding->rule, $offRules, true),
-        ));
-
-        return new self(self::stateOf($findings, $coverage->isComplete), $findings, $coverage);
     }
 
     /**
@@ -142,16 +94,6 @@ final readonly class CheckReport
         ));
 
         return new self(self::stateOf($findings, $this->coverage->isComplete), $findings, $this->coverage);
-    }
-
-    /**
-     * The same report, which also says that the project's own settings in the file could not be read and were not followed.
-     */
-    public function withUnreadableSettings(string $file): self
-    {
-        $skipped = SkippedRuleData::ofFile($file, 'config-unreadable');
-
-        return clone ($this, ['coverage' => $this->coverage->withSkipped($skipped)]);
     }
 
     /**
@@ -209,11 +151,34 @@ final readonly class CheckReport
     {
         return match (true) {
             array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => self::fromPrinted($result->output)
-                ->withPrinted($result->errors->getOrElse('')),
+                ->withPrinted($result->errors),
             $result->isOutOfMemory => self::incomplete('checker-out-of-memory'),
             $result->exitCode->isEmpty() => self::incomplete(self::OUT_OF_TIME),
-            default => self::incomplete(PluginCheckRun::CHECKER_FAILED),
+            default => self::incomplete(self::lastErrorOf($result)->getOrElse(PluginCheckRun::CHECKER_FAILED)),
         };
+    }
+
+    /**
+     * The last line the scanner wrote as an error; none when it wrote none.
+     *
+     * @param  ContainerResult  $result
+     * @return Option<string>
+     */
+    private static function lastErrorOf(ContainerResult $result): Option
+    {
+        $lastLine = $result->errors->map(self::lastLineOf(...))->filter(filled(...));
+
+        return $lastLine->map(static fn (string $line): string => Str::limit($line, self::REASON_LENGTH_LIMIT, '…'));
+    }
+
+    /**
+     * The last line of the text, without the spaces around it.
+     */
+    private static function lastLineOf(string $text): string
+    {
+        $lines = explode("\n", trim($text));
+
+        return trim($lines[count($lines) - 1]);
     }
 
     /**

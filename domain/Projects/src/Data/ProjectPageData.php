@@ -43,6 +43,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
      * @param  ProjectSectionData|Optional  $agents
      * @param  ProjectSectionData|Optional  $chats
      * @param  ProjectSectionData|Optional  $docker
+     * @param  ProjectSectionData|Optional  $tests  where its tests run
      * @param  ProjectSectionData|Optional  $backups
      * @param  string  $momentsTitle
      * @param  list<ProjectMomentData>  $moments
@@ -65,6 +66,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
         public readonly ProjectSectionData|Optional $agents,
         public readonly ProjectSectionData|Optional $chats,
         public readonly ProjectSectionData|Optional $docker,
+        public readonly ProjectSectionData|Optional $tests,
         public readonly ProjectSectionData|Optional $backups,
         public readonly string $momentsTitle,
         #[DataCollectionOf(ProjectMomentData::class)]
@@ -102,6 +104,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
             'agents' => self::offeredSection($this->agents, $isOffered),
             'chats' => self::offeredSection($this->chats, $isOffered),
             'docker' => self::offeredSection($this->docker, $isOffered),
+            'tests' => self::offeredSection($this->tests, $isOffered),
             'backups' => self::offeredSection($this->backups, $isOffered),
             'removal' => $this->offeredRemoval($isOffered),
         ]);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -35,6 +36,7 @@ final class CreateDriverRunHookCallData extends JournalDto
         #[Ulid]
         public readonly string|Optional $id,
         public readonly string $event,
+        #[RawData('the hook of a driver as it came in')]
         public readonly array $payload,
         public readonly Option $toolName,
         public readonly ToolType $toolType,

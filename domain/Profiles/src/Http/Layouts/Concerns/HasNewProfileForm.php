@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Layouts\Concerns;
 
 use App\Engine\Data\PageComponentData;
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
@@ -32,7 +33,11 @@ trait HasNewProfileForm
      */
     #[Computed]
     public LiveProp|NewProfileData $newProfile {
-        get => DataResolver::liveReadOf($this->readNewProfile(...), [ProfileEvent::class, ToolkitImageEvent::class]);
+        get => DataResolver::liveReadOf($this->readNewProfile(...), [
+            ToolkitImageEvent::class,
+            AccountEvent::class,
+            ...$this->startSignals(),
+        ]);
     }
 
     /**
@@ -96,6 +101,16 @@ trait HasNewProfileForm
     protected function startsFrom(): Option
     {
         return new None();
+    }
+
+    /**
+     * The changes of profiles the form follows: none for an empty one, which no profile changes.
+     *
+     * @return list<class-string>
+     */
+    private function startSignals(): array
+    {
+        return $this->startsFrom()->map(static fn (): array => [ProfileEvent::class])->getOrElse([]);
     }
 
     /**

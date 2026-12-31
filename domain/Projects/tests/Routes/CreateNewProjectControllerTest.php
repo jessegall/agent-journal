@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Http\Data\DialogReferenceData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
-use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(CreateNewProjectController::class)]
 final class CreateNewProjectControllerTest extends EngineTestCase
 {
@@ -30,7 +33,7 @@ final class CreateNewProjectControllerTest extends EngineTestCase
 
         $response = $this->from(route('projects.index'))->post(route('projects.new.store'), [
             'name' => 'Garden planner',
-            'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+            'nextDialog' => DialogReferenceData::to(NewProjectDialog::class)->key,
         ]);
 
         $project = Project::query()->newestNumberFirst()->option()->get();
@@ -53,7 +56,7 @@ final class CreateNewProjectControllerTest extends EngineTestCase
             'name' => 'Atlas',
             'remote' => 'https://github.com/octo-test/atlas.git',
             'branch' => 'version-6',
-            'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+            'nextDialog' => DialogReferenceData::to(NewProjectDialog::class)->key,
         ]);
 
         $project = Project::query()->newestNumberFirst()->option()->get();
@@ -72,7 +75,7 @@ final class CreateNewProjectControllerTest extends EngineTestCase
             ->post(route('projects.new.store'), [
                 'name' => 'Atlas',
                 'remote' => 'https://github.com/octo-test/atlas.git',
-                'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+                'nextDialog' => DialogReferenceData::to(NewProjectDialog::class)->key,
             ])
             ->assertSessionHasErrors('branch');
 
@@ -106,6 +109,24 @@ final class CreateNewProjectControllerTest extends EngineTestCase
         $this->assertSame(1, Project::query()->count());
     }
 
+    public function test_from_add_project_the_answer_opens_a_new_chat_about_the_project(): void
+    {
+        $this->actor();
+        $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $response = $this->from(route('projects.index'))
+            ->post(route('projects.new.store', ['opensChat' => 1]), [
+                'name' => 'Garden planner',
+                'next' => '/projects',
+            ]);
+
+        $project = Project::query()->firstOrFail();
+
+        $response->assertRedirect(route('chats.new', ['project' => $project->id]));
+    }
+
     public function test_a_blank_name_is_refused_and_no_project_is_made(): void
     {
         $this->actor();
@@ -114,7 +135,7 @@ final class CreateNewProjectControllerTest extends EngineTestCase
             ->from(route('projects.index'))
             ->post(route('projects.new.store'), [
                 'name' => '',
-                'nextDialog' => DialogReferenceData::to(ProjectAddedDialog::class)->key,
+                'nextDialog' => DialogReferenceData::to(NewProjectDialog::class)->key,
             ])
             ->assertRedirect(route('projects.index'))
             ->assertSessionHasErrors('name');

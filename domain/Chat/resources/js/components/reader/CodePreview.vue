@@ -45,10 +45,10 @@ const copyLabel = computed(() =>
             <SecondaryButton size="small" data-code-copy @click="copy(text)">{{ copyLabel }}</SecondaryButton>
         </CaptionBar>
         <CodeLines
-            class="code-lines-divided py-2.5 text-[12px] leading-[1.65] [--code-end:0.75rem] [--number-left:0.75rem]"
+            is-whole
+            :label="fileName ?? heading"
             :code="text"
             :file-name="fileName"
-            :first-line="1"
         />
     </div>
 </template>

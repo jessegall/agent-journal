@@ -1,10 +1,9 @@
 #!/bin/sh
 # Starts the driver of one chat a few times after each other through the launcher, with mocks of the drivers and of the
 # journal's answers. RUNS is a JSON list of the starts: way (new and screen for a choice on the start screen, chat for
-# journal chat <id>, latest for --continue and restart for a terminal that starts again after an update), driver, and
-# words, those typed behind the command. Each start writes the words its driver got to words-<n>.json, what the user
-# read to stderr-<n>, and "yes" to starts-again-<n> when the terminal may start again after an update; every request to
-# the journal is written to requests.
+# journal chat <id> and latest for --continue), driver, and words, those typed behind the command. Each start writes the
+# words its driver got to words-<n>.json and what the user read to stderr-<n>; every request to the journal is written
+# to requests.
 set -u
 
 load_launcher() {
@@ -52,7 +51,6 @@ mock_journal() {
     offer_leftover_logins_removal() { :; }
     fetch_screen() { printf '{"sections":[{"type":"list","items":[{"key":"01chat"}]}]}\n' > "$4"; }
     go_on_with_chat() { print_values; }
-    take_up_chat() { print_values; }
 }
 
 start_one_way() {
@@ -61,7 +59,6 @@ start_one_way() {
     case "$way" in
         chat) main chat 01chat "$@" ;;
         latest) main --continue "$@" ;;
-        restart) JOURNAL_RESTART_CODE=code JOURNAL_TOKEN=token JOURNAL_ORIGIN=http://127.0.0.1:1 main chat 01chat ;;
         *) main "$@" ;;
     esac
 }
@@ -77,7 +74,6 @@ start_each() {
         words=$(printf '%s\n' "$start" | jq -r '.words | @sh')
         eval "set -- $words"
         (start_one_way "$(printf '%s\n' "$start" | jq -r .way)" "$@") 2> "$HOME/stderr-$RUN"
-        [ ! -f "$JOURNAL_SERVER_FOLDER/chats/run$RUN/started-with" ] || printf 'yes\n' > "$HOME/starts-again-$RUN"
         PREVIOUS=run$RUN
         RUN=$((RUN + 1))
     done

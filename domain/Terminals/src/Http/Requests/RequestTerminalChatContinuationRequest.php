@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * A terminal asking to go on with an offline chat of its folder: the name of its machine, and the code it was given when
- * it starts again.
+ * A terminal asking to go on with an offline chat of its folder, with the name of its machine.
  */
 #[Scoped]
 final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
 {
     /**
-     * The machine's name is required, the code is not.
+     * The machine's name is required.
      *
      * @return array<string, list<string>>
      */
@@ -23,7 +21,7 @@ final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
     {
         return [
             'machine' => ['required', 'string', 'max:200'],
-            'restart' => ['nullable', 'string', 'max:64'],
+            'stop' => ['nullable', 'boolean'],
         ];
     }
 
@@ -36,12 +34,10 @@ final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
     }
 
     /**
-     * The code the terminal starts again with; none for one that is opened by its user.
-     *
-     * @return Option<string>
+     * Whether the turn that runs without a terminal is to be stopped rather than waited for.
      */
-    public function restartCode(): Option
+    public function stopsTurn(): bool
     {
-        return Option::fromValue($this->validated('restart'));
+        return $this->boolean('stop');
     }
 }

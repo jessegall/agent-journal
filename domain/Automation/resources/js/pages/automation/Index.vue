@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SeeExample from "@components/example/SeeExample.vue";
 import ListPageEmpty from "@components/list/ListPageEmpty.vue";
 import ListPageLayout from "@layouts/ListPageLayout.vue";
 import type {
@@ -46,7 +47,12 @@ defineOptions({
                         <h2 class="m-0 text-reader font-semibold text-text">
                             {{ translate("automation.frontend.chat.new_title") }}
                         </h2>
-                        <StartFreshButton :start="landing.start" />
+                        <div class="flex items-center gap-2">
+                            <template v-if="frame.exampleHref">
+                                <SeeExample :href="frame.exampleHref" />
+                            </template>
+                            <StartFreshButton :start="landing.start" />
+                        </div>
                     </header>
                     <AutomationStart :start="landing.start" />
                 </div>

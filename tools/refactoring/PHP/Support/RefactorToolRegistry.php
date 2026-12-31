@@ -155,6 +155,7 @@ use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\RepeatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\Models\ResourceParameterWriter;
 use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
+use Tools\Refactoring\PHP\Tools\Models\ResourceStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
 use Tools\Refactoring\PHP\Tools\Models\TimeTextWriter;
@@ -343,6 +344,7 @@ final class RefactorToolRegistry
         'change-events' => ChangeEventWriter::class,
         'resources-from-models' => ModelResourceWriter::class,
         'resource-shapes' => ResourceShapeWriter::class,
+        'resource-stubs' => ResourceStubWriter::class,
         'inverse-relations' => InverseRelationWriter::class,
         'id-relations' => IdRelationWriter::class,
         'link-setters' => LinkSetterWriter::class,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\InstallationName;
@@ -66,7 +67,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * Factory reset: opens the dialog in which the password is typed; everything in the journal is then deleted and it starts
+     * Factory reset: opens the dialog that says what goes. Everything in the journal is then deleted, and it starts
      * again as a new installation.
      */
     private function factoryReset(): DangerActionData
@@ -81,7 +82,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * The dialog of the factory reset: the password typed to confirm.
+     * The dialog of the factory reset, which says what goes.
      */
     private function factoryResetForm(): CreationFormData
     {
@@ -89,16 +90,9 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $submit = __('core.pages.settings.danger.factory_reset.label');
         $address = route('settings.factory-reset');
         $dialog = DialogReferenceData::to(RequestFactoryResetCommand::class);
+        $line = new Some(__('core.pages.settings.danger.factory_reset.line'));
 
-        return CreationFormData::of($dialog, $dialogTitle, [self::passwordField()], $submit, $address);
-    }
-
-    /**
-     * The field for the user's own password.
-     */
-    private static function passwordField(): CreationFieldData
-    {
-        return CreationFieldData::password('password', __('core.pages.settings.danger.password_label'));
+        return CreationFormData::of($dialog, $dialogTitle, [], $submit, $address, $line)->asDangerous();
     }
 
     /**
@@ -129,7 +123,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     }
 
     /**
-     * The dialog of the uninstall: the journal's name and the password typed to confirm, and the switch that removes Docker too, offered
+     * The dialog of the uninstall: the journal's name typed to confirm, and the switch that removes Docker too, offered
      * only while Docker holds nothing but this journal.
      */
     private function uninstallForm(): CreationFormData
@@ -138,7 +132,6 @@ final readonly class DangerSectionDataResolver implements PageResolver
 
         $fields = [
             CreationFieldData::text('name', $nameLabel, $this->journalName->value()),
-            self::passwordField(),
             ...$this->dockerFields(),
         ];
 

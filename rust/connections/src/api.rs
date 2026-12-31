@@ -13,9 +13,10 @@ use serde::Serialize;
 use tokio::net::TcpListener;
 use wire::MachineId;
 
+use crate::folders::{Announced, MOST_QUESTION_BYTES};
 use crate::programs::{Attempt, Check, upload};
 use crate::session::MOST_ORDER_REPLY_BYTES;
-use crate::{Connections, HttpJournal, Hub, Secrets, State, listen};
+use crate::{Connections, Folders, HttpJournal, Hub, Secrets, State, listen};
 
 /// The largest state that is read, in megabytes: 50 machines and their lines are far below it.
 const BODY_MEGABYTES: usize = 1;
@@ -41,6 +42,7 @@ struct Said {
 /// What the addresses work with.
 pub struct Held {
     hub: Arc<Hub>,
+    folders: Arc<Folders>,
     secrets: Secrets,
     programs: PathBuf,
 }
@@ -57,7 +59,8 @@ pub fn serve() -> ApplicationBuilder {
 pub fn program(address: String, secrets: Secrets, command: Option<&str>) -> ApplicationBuilder {
     let hub = Arc::new(Hub::default());
     let service = Connections::new(hub.clone(), HttpJournal::new(address, secrets.clone()));
-    let builder = configure(hub, secrets);
+    let folders = Arc::new(Folders::default());
+    let builder = configure_with_folders(hub, secrets, PathBuf::from("/data/programs"), folders.clone());
 
     if !matches!(command, None | Some("serve")) {
         return builder;
@@ -67,7 +70,7 @@ pub fn program(address: String, secrets: Secrets, command: Option<&str>) -> Appl
         laravel::task::spawn(service.clone().run());
 
         if let Ok(listener) = TcpListener::bind(("0.0.0.0", CONNECT_PORT)).await {
-            laravel::task::spawn(listen(listener, service));
+            laravel::task::spawn(listen(listener, service, folders));
         }
     })
 }
@@ -79,10 +82,25 @@ pub fn configure(hub: Arc<Hub>, secrets: Secrets) -> ApplicationBuilder {
 
 /// The service with an explicit directory for verified program releases.
 pub fn configure_with_programs(hub: Arc<Hub>, secrets: Secrets, programs: PathBuf) -> ApplicationBuilder {
+    configure_with_folders(hub, secrets, programs, Arc::default())
+}
+
+/// The service that also asks these folders on machines about their files.
+pub fn configure_with_folders(
+    hub: Arc<Hub>,
+    secrets: Secrets,
+    programs: PathBuf,
+    folders: Arc<Folders>,
+) -> ApplicationBuilder {
     Application::configure()
         .with_services(move |app| {
             app.singleton(move |_| {
-                let held = Held { hub: hub.clone(), secrets: secrets.clone(), programs: programs.clone() };
+                let held = Held {
+                    hub: hub.clone(),
+                    folders: folders.clone(),
+                    secrets: secrets.clone(),
+                    programs: programs.clone(),
+                };
 
                 async move { Ok(held) }
             });
@@ -103,6 +121,8 @@ fn routes(route: &mut Router) {
     route.put("/state", take_state);
     route.put("/machines/{machine}/yes", pass_yes);
     route.put("/machines/{machine}/program", pass_program);
+    route.put("/folders/{folder}", expect_folder);
+    route.post("/folders/{folder}/ask", ask_folder);
     route.put("/programs/{version}/{file}", take_program_file);
     route.post("/programs/{version}/check", check_program);
     route.delete("/programs/{version}/stage", discard_program);
@@ -167,6 +187,29 @@ async fn pass_on(held: Inject<Held>, request: Request, asked: wire::Request) -> 
     let said = serde_json::to_string(&Said { status: reply.status, reason }).ok().or_abort(502)?;
 
     Ok(([("content-type", "application/json")], said).into_response())
+}
+
+/// `PUT /folders/<folder>`: the program that is started for this folder comes with a key of this digest.
+async fn expect_folder(held: Inject<Held>, request: Request) -> laravel::Result<StatusCode> {
+    let folder = request.route("folder").or_abort(404)?;
+    let body = request.content().filter(|body| body.len() <= MOST_QUESTION_BYTES).or_abort(422)?;
+    let announced: Announced = serde_json::from_slice(body).ok().or_abort(422)?;
+
+    held.folders.expect(folder, announced.key).then_some(()).or_abort(503)?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /folders/<folder>/ask`: the question goes to the program of the folder as it is, and its answer comes back.
+async fn ask_folder(held: Inject<Held>, request: Request) -> laravel::Result<Response> {
+    let folder = request.route("folder").or_abort(404)?;
+    let body = request.content().filter(|body| !body.is_empty()).or_abort(422)?.to_vec();
+
+    (body.len() <= MOST_QUESTION_BYTES).then_some(()).or_abort(413)?;
+
+    let answer = held.folders.ask(folder, body).await.or_abort(503)?;
+
+    Ok(([("content-type", "application/json")], answer).into_response())
 }
 
 fn program_address(path: &str) -> Option<(&str, &str)> {

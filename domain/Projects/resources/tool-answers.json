@@ -348,6 +348,13 @@
                 "shortName": {
                     "type": "string"
                 },
+                "testsRunOn": {
+                    "type": "string",
+                    "enum": [
+                        "your_machines",
+                        "beside_agent"
+                    ]
+                },
                 "folderLocation": {
                     "type": "string"
                 }
@@ -357,7 +364,8 @@
                 "actorId",
                 "number",
                 "isDockerAllowed",
-                "shortName"
+                "shortName",
+                "testsRunOn"
             ]
         },
         "projects_delete": {
@@ -437,6 +445,13 @@
                 "shortName": {
                     "type": "string"
                 },
+                "testsRunOn": {
+                    "type": "string",
+                    "enum": [
+                        "your_machines",
+                        "beside_agent"
+                    ]
+                },
                 "folderLocation": {
                     "type": "string"
                 }
@@ -448,6 +463,7 @@
                 "name",
                 "isDockerAllowed",
                 "shortName",
+                "testsRunOn",
                 "folderLocation"
             ]
         },
@@ -521,6 +537,13 @@
                 "isDockerAllowed": {
                     "type": "boolean"
                 },
+                "testsRunOn": {
+                    "type": "string",
+                    "enum": [
+                        "your_machines",
+                        "beside_agent"
+                    ]
+                },
                 "folderLocation": {
                     "type": "string"
                 }
@@ -530,6 +553,7 @@
                 "actorId",
                 "number",
                 "isDockerAllowed",
+                "testsRunOn",
                 "folderLocation"
             ]
         }

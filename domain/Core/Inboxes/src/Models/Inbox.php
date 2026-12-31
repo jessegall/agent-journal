@@ -93,6 +93,7 @@ use Override;
  * @property ClearableOption<string> $owner_actor_id
  * @property int $label_revision
  * @property list<string> $work_subjects
+ * @property Carbon|null $naming_until
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int|null $awaited_readers_count
  * @property-read Collection<int, InboxMember> $members
@@ -191,6 +192,7 @@ final class Inbox extends RootModel implements
             'owner_actor_id' => ClearableOption::class,
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
+            'naming_until' => 'datetime',
             'last_written_at' => 'datetime',
             'unread_count' => 'integer',
             'work_subjects' => 'array',
@@ -252,6 +254,19 @@ final class Inbox extends RootModel implements
         $this->fillFromData($data);
 
         $this->label_revision++;
+        $this->naming_until = null;
+
+        $this->save();
+
+        $this->raise(new InboxRenamed($this->id));
+    }
+
+    /**
+     * Records that another name is being made for the inbox, until the time at which that is given up.
+     */
+    public function awaitName(Carbon $until): void
+    {
+        $this->naming_until = $until;
 
         $this->save();
 
@@ -707,6 +722,14 @@ final class Inbox extends RootModel implements
         return $this->hasWritingMembershipsOf($actorId);
     }
 
+    /**
+     * Whether another name is being made for it now.
+     */
+    public function isNaming(): bool
+    {
+        return (bool) $this->naming_until?->isFuture();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -715,7 +738,7 @@ final class Inbox extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'inboxes.show', $this->label);
+        return SearchHit::of($this, 'inboxes.show', $this->label)->naming($this->isNaming());
     }
 
     /**
@@ -887,7 +910,7 @@ final class Inbox extends RootModel implements
         Actor $actor,
         CreateMessageData $data,
         MessageOrigin $origin,
-        Option $repliesTo,
+        Option $repliesTo = new None(),
     ): Option {
         $repeat = self::neighboursIn($newest, $origin->writtenAt)->first(
             static fn (Message $message): bool => $message->actor_id === $actor->actorId()
@@ -905,7 +928,7 @@ final class Inbox extends RootModel implements
      * @param  Option<CarbonInterface>  $writtenAt
      * @return Collection<int, Message>
      */
-    private static function neighboursIn(Collection $newest, Option $writtenAt): Collection
+    private static function neighboursIn(Collection $newest, Option $writtenAt = new None()): Collection
     {
         $inChat = $newest->sortByDesc(
             static fn (Message $message): string => ChronologicalPosition::of($message)->toText(),
@@ -915,7 +938,9 @@ final class Inbox extends RootModel implements
             $before = $inChat->search(static fn (Message $message): bool => $message->created_at->lte($moment));
             $from = $before === false ? $inChat->count() - 1 : max($before - 1, 0);
 
-            return $inChat->slice($from, $before === false || $before === 0 ? 1 : 2);
+            $length = $before === false || $before === 0 ? 1 : 2;
+
+            return $inChat->slice($from, $length);
         }
 
         return $inChat->take(1);

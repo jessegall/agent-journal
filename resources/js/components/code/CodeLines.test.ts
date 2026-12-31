@@ -35,6 +35,12 @@ describe("CodeLines", () => {
         expect(view.get("code").element.textContent).toBe("SELECT 1");
     });
 
+    it("shows a mark where a sign turns the direction of the code", () => {
+        const view = mount(CodeLines, { props: { code: "a\u202eb" } });
+
+        expect(view.text()).toBe("a\u2022b");
+    });
+
     it("brings the line to focus on into the middle of its box", async () => {
         const view = mount(CodeLines, { attachTo: document.body, props: { code: "a\nb\nc", firstLine: 1 } });
         const box = view.element as HTMLElement;

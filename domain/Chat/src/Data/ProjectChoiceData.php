@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,6 +30,7 @@ final class ProjectChoiceData extends JournalData
      * @param  Option<string>  $createHref  where a name alone makes a project this way; none for any other choice
      * @param  Option<int>  $nameLimit  the most characters that name holds; none for any other choice
      * @param  Option<MenuReferenceData>  $menu  what can be added this way at once, read when its menu opens
+     * @param  Option<PageActionData>  $retry  tries again what kept the project from being ready; none when nothing did
      */
     public function __construct(
         public readonly CreationOptionData $option,
@@ -39,7 +41,20 @@ final class ProjectChoiceData extends JournalData
         public readonly Option $nameLimit = new None(),
         public readonly Option $menu = new None(),
         public readonly Option $terminalCommand = new None(),
+        public readonly Option $retry = new None(),
     ) {}
+
+    /**
+     * A project that cannot be used yet, with the way to try again when its files did not come.
+     *
+     * @param  CreationOptionData  $option
+     * @param  Option<PageActionData>  $retry
+     * @return self
+     */
+    public static function unready(CreationOptionData $option, Option $retry = new None()): self
+    {
+        return new self($option, new None(), retry: $retry);
+    }
 
     /**
      * A project the work starts in here, in one of the folders.

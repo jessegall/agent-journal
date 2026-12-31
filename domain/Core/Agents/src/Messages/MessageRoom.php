@@ -50,12 +50,20 @@ final readonly class MessageRoom
             return $message->body;
         }
 
-        $start = Str::substr($message->body, 0, self::WORDS_CHARACTER_LIMIT);
+        $start = $this->shownPartOf($message);
 
         return "{$start}…\n\n".__('agents.messages.text.goes_on', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
         ]);
+    }
+
+    /**
+     * The part of the message's words the agent is shown.
+     */
+    public function shownPartOf(MessageContract $message): string
+    {
+        return Str::substr($message->body, 0, self::WORDS_CHARACTER_LIMIT);
     }
 
     /**

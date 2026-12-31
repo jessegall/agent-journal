@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Support\ContractVersion;
 use Illuminate\Contracts\Support\Responsable;
@@ -20,10 +23,14 @@ final class ContractRefused extends HttpException implements Responsable
 {
     /**
      * @param  int  $status
-     * @param  array<string, mixed>  $body
+     * @param  list<int>  $speaks  the versions this journal speaks, for one that shares none
+     * @param  Option<string>  $reason  why an invite or a link is over
      */
-    private function __construct(int $status, private readonly array $body = [])
-    {
+    private function __construct(
+        int $status,
+        private readonly array $speaks = [],
+        private readonly Option $reason = new None(),
+    ) {
         parent::__construct($status);
     }
 
@@ -61,7 +68,7 @@ final class ContractRefused extends HttpException implements Responsable
             return new self(JsonResponse::HTTP_SERVICE_UNAVAILABLE);
         }
 
-        return new self(JsonResponse::HTTP_GONE, ['reason' => Str::afterLast($refused->refusal, '.')]);
+        return new self(JsonResponse::HTTP_GONE, reason: new Some(Str::afterLast($refused->refusal, '.')));
     }
 
     /**
@@ -77,7 +84,7 @@ final class ContractRefused extends HttpException implements Responsable
      */
     public static function noSharedVersion(): self
     {
-        return new self(JsonResponse::HTTP_UPGRADE_REQUIRED, ['speaks' => ContractVersion::SPOKEN]);
+        return new self(JsonResponse::HTTP_UPGRADE_REQUIRED, speaks: ContractVersion::SPOKEN);
     }
 
     /**
@@ -86,6 +93,16 @@ final class ContractRefused extends HttpException implements Responsable
     #[Override]
     public function toResponse($request): JsonResponse
     {
-        return new JsonResponse((object) $this->body, $this->getStatusCode());
+        $body = [];
+
+        foreach ($this->reason as $reason) {
+            $body['reason'] = $reason;
+        }
+
+        if ($this->speaks !== []) {
+            $body['speaks'] = $this->speaks;
+        }
+
+        return new JsonResponse((object) $body, $this->getStatusCode());
     }
 }

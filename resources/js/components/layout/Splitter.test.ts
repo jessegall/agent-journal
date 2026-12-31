@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Splitter from "./Splitter.vue";
 
-function splitter(props: { axis: "x" | "y"; span: number; modelValue: number }) {
+function splitter(props: { axis: "x" | "y"; span: number; modelValue: number; firstRatio?: number }) {
     const view = mount(Splitter, {
         props: {
             ...props,
@@ -75,5 +75,12 @@ describe("Splitter", () => {
 
         await view.get('[role="separator"]').trigger("dblclick");
         expect(view.props("modelValue")).toBe(0.5);
+    });
+
+    it("gives the pane its first size on a double click when it has one", async () => {
+        const view = splitter({ axis: "x", span: 1000, modelValue: 0.6, firstRatio: 0.2 });
+
+        await view.get('[role="separator"]').trigger("dblclick");
+        expect(view.props("modelValue")).toBe(0.2);
     });
 });

@@ -37,6 +37,7 @@ final class LibraryPackage
 
             $own["domain/{$name}/src/{$name}Domain.php"] = "<?php\n\nnamespace Library\\{$name};\n\n"
                 ."use App\\Engine\\Domains\\DependencyDeclaration;\n\nfinal class {$name}Domain\n{\n"
+                ."    public function title(): string\n    {\n        return '{$name}';\n    }\n\n"
                 ."    public function dependencies(): DependencyDeclaration\n    {\n"
                 ."        return new DependencyDeclaration(required: [{$required}]);\n    }\n}\n";
         }

@@ -54,5 +54,17 @@
     "output": "Total:\t0B\n",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "prune",
+      "-f",
+      "--filter",
+      "label=journal.image=ready-made"
+    ],
+    "output": "Total reclaimed space: 0B\n",
+    "error": "",
+    "exit": 0
   }
 ]

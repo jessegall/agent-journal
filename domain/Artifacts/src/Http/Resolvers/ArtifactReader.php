@@ -19,6 +19,7 @@ use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionComma
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Contracts\ArtifactCommentsPlace;
 use Domain\Artifacts\Data\ArtifactIndexData;
+use Domain\Artifacts\Dto\IndexRow;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Http\Data\ArtifactHeadData;
@@ -333,7 +334,11 @@ final readonly class ArtifactReader
      */
     private function frameOf(ArtifactScreen $screen): ScreenFrameData
     {
-        $address = $this->urls->route('artifacts.screens.show', $screen->id, absolute: false).$screen->madeQuery();
+        $address = $this->urls->route(
+            'artifacts.screens.show',
+            [$screen->id, ...$screen->madeParts()],
+            absolute: false,
+        );
 
         return ScreenFrameData::from([
             'address' => $address,
@@ -364,10 +369,10 @@ final readonly class ArtifactReader
             ->map(ArtifactIndexData::rowsOf(...))
             ->getOrElse([]);
 
-        return array_map(function (array $row) use ($artifact, $version, $screens, $numbers): ScreenRowData {
+        return array_map(function (IndexRow $row) use ($artifact, $version, $screens, $numbers): ScreenRowData {
             $entries = [];
 
-            foreach ($row['screens'] as $name) {
+            foreach ($row->screens as $name) {
                 if (! array_key_exists($name, $numbers)) {
                     continue;
                 }
@@ -384,8 +389,8 @@ final readonly class ArtifactReader
             }
 
             return ScreenRowData::from([
-                'title' => $row['title'],
-                'note' => $row['note'],
+                'title' => $row->title,
+                'note' => $row->note,
                 'screens' => $entries,
             ]);
         }, $indexRows);

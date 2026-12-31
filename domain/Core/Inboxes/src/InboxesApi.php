@@ -16,6 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Inboxes\Commands\AwaitInboxName\AwaitInboxNameCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -54,6 +55,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
+use Illuminate\Support\Carbon;
 
 /**
  * The reads and writes of the inboxes for other domains.
@@ -121,6 +123,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void
     {
         $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label), $expectedRevision));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function awaitName(string $inboxId, Carbon $until): void
+    {
+        $this->commands->dispatch(new AwaitInboxNameCommand($inboxId, $until));
     }
 
     /**
@@ -211,7 +222,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files))
             ->withAnswerRequested($sent->requestsAnswer);
 
-        $inboxId = $this->recipients->inboxIdOf($recipient);
+        $inboxId = $this->recipients->inboxIdOf($recipient, body: new Some($body));
 
         $command = $origin
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -232,6 +243,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $sent->key,
                 bulkId: $sent->bulkId,
                 writtenForActorId: $sent->writtenForActorId,
+                isNarration: $sent->isNarration,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));

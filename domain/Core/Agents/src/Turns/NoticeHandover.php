@@ -26,7 +26,7 @@ final readonly class NoticeHandover
 
     /**
      * Hands the notice to the place of its own the agent runs in, and gives whether that is all; an agent without one
-     * still needs a turn. An agent whose turn was stopped waits for the next message, so the notice is held until then;
+     * still needs a turn. An agent whose work a stop ended waits for the next message, so the notice is held until then;
      * one that was deleted gets nothing.
      */
     public function handOver(TextNotice $notice): bool
@@ -61,14 +61,14 @@ final readonly class NoticeHandover
     }
 
     /**
-     * Whether the agent's newest turn in the inbox was stopped and none started since.
+     * Whether a stop ended the agent's work in the inbox and no turn started since.
      */
     private function isStopped(TextNotice $notice): bool
     {
         $filters = InboxSubject::runsOf($notice->agentActorId, $notice->inboxId);
 
         return $this->runs->findFirst($filters)
-            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
+            ->filter(static fn (DriverRunContract $run): bool => $run->waitsForMessage())
             ->isDefined();
     }
 }

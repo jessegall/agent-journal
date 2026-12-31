@@ -26,7 +26,15 @@ function sheet(position: number) {
 function mounted(shownSheet: object) {
     return mount(Show, {
         attachTo: document.body,
-        props: { head: {}, line: { version: 1 }, titleExtensions: [], sheet: shownSheet, system: null, systemHead: null } as never,
+        props: {
+            head: {},
+            line: { version: 1 },
+            titleExtensions: [],
+            sheet: shownSheet,
+            system: null,
+            systemHead: null,
+            play: null,
+        } as never,
         global: {
             stubs: {
                 ArtifactHeader: { template: "<header><slot /></header>" },
@@ -95,7 +103,7 @@ describe("The page of an artifact", () => {
 
     it("uses the arrow keys while the screen fills the window", async () => {
         const shown = mounted(sheet(2));
-        await shown.get("[data-full-screen]").trigger("click");
+        await shown.get("[data-play]").trigger("click");
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
 
         expect(visit).toHaveBeenCalledWith("/artifacts/1/screens/1", { preserveState: true });
@@ -103,11 +111,11 @@ describe("The page of an artifact", () => {
         shown.unmount();
     });
 
-    it("offers full screen only where one screen is open", () => {
-        expect(mounted(sheet(1)).find("header [data-full-screen]").exists()).toBe(true);
+    it("offers Play without a door only where one screen is open, and then fills the window with the still", () => {
+        expect(mounted(sheet(1)).find("header [data-play]").exists()).toBe(true);
         expect(
             mounted({ ...sheet(1), screen: null, rows: [{}] })
-                .find("[data-full-screen]")
+                .find("[data-play]")
                 .exists(),
         ).toBe(false);
     });
@@ -122,7 +130,7 @@ describe("The page of an artifact", () => {
 
     it("stays in full screen on another screen, and goes there without the page being made anew", async () => {
         const shown = mounted(sheet(1));
-        await shown.get("[data-full-screen]").trigger("click");
+        await shown.get("[data-play]").trigger("click");
         await nextTick();
         const stage = shown.get("[data-screen-stage]").element;
 

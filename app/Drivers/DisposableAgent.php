@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
@@ -31,6 +30,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
+use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -124,8 +124,12 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  Option<string>  $userId
      * @return Option<TReply>
      */
-    private function firstReply(string $key, string $prompt, string $reply, Option $userId): Option
-    {
+    private function firstReply(
+        string $key,
+        string $prompt,
+        string $reply,
+        Option $userId = new None(),
+    ): Option {
         $lastStart = CarbonImmutable::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
         $triedIds = $this->attempts->triedAccountIds($key);
 
@@ -161,7 +165,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      *
      * @throws DisposableAgentRefused when no account that may be used can answer
      */
-    private function accountsExcept(array $triedIds, Option $userId): Collection
+    private function accountsExcept(array $triedIds, Option $userId = new None()): Collection
     {
         $accounts = $this->answeringAccounts($userId);
 
@@ -182,7 +186,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  Option<string>  $userId
      * @return Collection<int, Account>
      */
-    private function answeringAccounts(Option $userId): Collection
+    private function answeringAccounts(Option $userId = new None()): Collection
     {
         $preferredId = $this->settings->accountId();
 
@@ -202,7 +206,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  Option<string>  $userId
      * @return ModelQuery<Account>
      */
-    private static function accountsFor(Option $userId): ModelQuery
+    private static function accountsFor(Option $userId = new None()): ModelQuery
     {
         return $userId
             ->map(static fn (string $id): ModelQuery => Account::query()->readyFor($id))

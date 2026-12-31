@@ -7,6 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\ActorIds;
+use Domain\Chat\Dto\ChatMembers;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Cache\CacheManager;
@@ -37,25 +38,27 @@ final readonly class ChatMemberCache
      */
     public function idsOf(string $inboxId): array
     {
-        return $this->membersOf($inboxId)['users'];
+        return $this->membersOf($inboxId)->users;
     }
 
     /**
      * The chat's member and viewer ids, kept while its agent works.
      *
      * @param  string  $inboxId
-     * @return array{actors: list<string>, users: list<string>}
+     * @return ChatMembers
      */
-    public function membersOf(string $inboxId): array
+    public function membersOf(string $inboxId): ChatMembers
     {
         $version = (int) $this->cache->get(self::versionKeyOf($inboxId), 0);
 
         // The list goes with its version, so one read of it is enough for a request or a batch of hooks.
-        return $this->cache->memo()->remember(
+        $actors = $this->cache->memo()->remember(
             "chat-members-and-users:{$inboxId}:{$version}",
             self::KEPT_SECONDS_LIMIT,
-            fn (): array => $this->currentMembersOf($inboxId),
+            fn (): array => get_object_vars($this->currentMembersOf($inboxId)),
         );
+
+        return new ChatMembers(...$actors);
     }
 
     /**
@@ -71,17 +74,14 @@ final readonly class ChatMemberCache
      * Reads the chat's current members and viewer ids without keeping them after a run ends.
      *
      * @param  string  $inboxId
-     * @return array{actors: list<string>, users: list<string>}
+     * @return ChatMembers
      */
-    public function currentMembersOf(string $inboxId): array
+    public function currentMembersOf(string $inboxId): ChatMembers
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-        $users = $this->users->among($memberIds);
+        $actors = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $users = $this->users->among($actors);
 
-        return [
-            'actors' => $memberIds,
-            'users' => array_map(static fn (Actor $user): string => $user->actorId(), $users),
-        ];
+        return new ChatMembers($actors, array_map(static fn (Actor $user): string => $user->actorId(), $users));
     }
 
     /**

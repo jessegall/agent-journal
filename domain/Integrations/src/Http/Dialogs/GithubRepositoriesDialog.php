@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Dialogs;
 
 use App\Http\Attributes\DataResolver;
-use App\Http\Live\LateOptionalValue;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\NextStepData;
-use Domain\Integrations\Data\AccountRepositoryData;
+use App\Http\Live\LateOptionalValue;
+use Illuminate\Http\Request;
+use Inertia\LiveProp;
+use Domain\Integrations\Data\RepositoryCheckData;
+use Domain\Integrations\Data\RepositoryPickData;
+use Domain\Integrations\Data\RepositoryListingData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
@@ -23,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The add project dialog's repository picker, as the setup's: the repositories the account reads, searched by name;
- * choosing one shows what it would clone.
+ * a press on one checks access to it and goes on to a new chat.
  */
 #[TypeScript]
 #[StepComponent('components/setups/GithubRepositoriesStep')]
@@ -34,6 +38,9 @@ final class GithubRepositoriesDialog extends GithubStepDialog
 
     #[Hidden, FromContainer(GithubRepositoriesResolver::class)]
     public GithubRepositoriesResolver $listed;
+
+    #[Hidden, FromContainer(Request::class)]
+    public Request $request;
 
     /**
      * The texts of the search and the list.
@@ -47,24 +54,37 @@ final class GithubRepositoriesDialog extends GithubStepDialog
      * The repositories the account reads, read after the page shows and again once a worker listed them, or why GitHub
      * did not; the note says that the account reads more than are listed.
      *
-     * @var LateOptionalValue|array{
-     *     repositories: list<AccountRepositoryData>,
-     *     isPending: bool,
-     *     failure: string|null,
-     *     note: string|null,
-     * }
+     * @var LateOptionalValue|RepositoryListingData
      */
     #[Computed]
-    public LateOptionalValue|array $listing {
+    public LateOptionalValue|RepositoryListingData $listing {
         get => DataResolver::optionalReadWithLateEvents($this->listed->resolve(...), $this->listed->events(...));
     }
 
     /**
-     * Where choosing a repository shows what it would clone.
+     * What a press on a repository does.
      */
     #[Computed]
-    public NextStepData $previewStep {
-        get => NextStepData::opening(DialogReferenceData::to(GithubRepositoryPreviewDialog::class));
+    public ClosureLazy|RepositoryPickData $picking {
+        get => Lazy::closure(static fn (): RepositoryPickData => RepositoryPickData::withTokenAt(
+            NextStepData::opening(DialogReferenceData::to(GithubTokenDialog::class)),
+        ));
+    }
+
+    /**
+     * How the access check of the chosen repository stands.
+     */
+    #[Computed]
+    public LiveProp|RepositoryCheckData $check {
+        get => DataResolver::liveReadWithLateEvents($this->checkNow(...), $this->setup->checkEvents(...));
+    }
+
+    /**
+     * The repository the dialog was opened on, chosen as it shows; empty for none.
+     */
+    #[Computed]
+    public ClosureLazy|string $asked {
+        get => Lazy::closure(fn (): string => $this->request->string('repository')->toString());
     }
 
     /**
@@ -92,5 +112,17 @@ final class GithubRepositoriesDialog extends GithubStepDialog
     protected function stepBack(): DialogReferenceData
     {
         return DialogReferenceData::to(GithubAccountsDialog::class);
+    }
+
+    /**
+     * The access check, going on to a new chat about the project once it passed.
+     */
+    private function checkNow(): RepositoryCheckData
+    {
+        $passed = $this->setup->importedProjectId()
+            ->map(static fn (string $id): NextStepData => NextStepData::at(route('projects.new_chat', $id)))
+            ->getOrElse(NextStepData::closing());
+
+        return $this->setup->check($passed);
     }
 }

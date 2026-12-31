@@ -46,9 +46,11 @@ final class ScanCache
     private const int WALK_STAMP_SECONDS = 7 * 24 * 3600;
 
     /**
-     * How many files the scans of this process had to parse, for the test that proves unchanged files are skipped.
+     * Each file the scans of this process had to parse, once for each time.
+     *
+     * @var list<string>
      */
-    private static int $parsedFiles = 0;
+    private static array $parsedPaths = [];
 
     /**
      * Each scan's identity, its key with the version of its code, by its class and key.
@@ -328,11 +330,43 @@ final class ScanCache
     }
 
     /**
+     * How many files the scans of this process had to parse, for the test that proves unchanged files are skipped.
+     *
      * @return int
      */
     public static function parsedFiles(): int
     {
-        return self::$parsedFiles;
+        return count(self::$parsedPaths);
+    }
+
+    /**
+     * The files the scans of this process had to parse, a file once for each time.
+     *
+     * @return list<string>
+     */
+    public static function parsedPaths(): array
+    {
+        return self::$parsedPaths;
+    }
+
+    /**
+     * Every file this process read the content of for a scan or a rule.
+     *
+     * @return list<string>
+     */
+    public static function openedPaths(): array
+    {
+        return array_keys(self::$codes);
+    }
+
+    /**
+     * Each file the scans of this process read, with its fingerprint.
+     *
+     * @return array<string, string>
+     */
+    public static function readFiles(): array
+    {
+        return self::$fingerprints;
     }
 
     /**
@@ -711,7 +745,7 @@ final class ScanCache
      * @param  FileScan<mixed>  $scan
      * @return string
      */
-    private static function identityOf(FileScan $scan): string
+    public static function identityOf(FileScan $scan): string
     {
         $memoKey = $scan::class."\0".$scan->key();
 
@@ -796,7 +830,7 @@ final class ScanCache
      */
     private static function parsedFile(string $path, string $code): ParsedFile
     {
-        self::$parsedFiles++;
+        self::$parsedPaths[] = $path;
 
         return ParsedFile::fromCode($path, $code);
     }

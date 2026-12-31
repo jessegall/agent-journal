@@ -103,18 +103,25 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     }
 
     /**
-     * The talk in each chat the agent came from, the oldest first.
+     * The talk in each chat the agent came from, or else in the inbox it shares with its parent, the oldest first.
      *
      * @param  AgentContract  $agent
      * @return list<TalkMessageData>
      */
     private function talkWith(AgentContract $agent): array
     {
+        if (! $this->work->isTalkInChat($agent->id)) {
+            return $this->work->talkWithParentOf($agent);
+        }
+
         $talk = [];
 
         foreach ($this->chatsOf($agent) as $chat) {
             array_push($talk, ...$this->work->talkIn($chat, $agent->id));
         }
+
+        // Each chat gives the same narration, which then stands here once.
+        $talk = array_column($talk, null, 'id');
 
         usort($talk, static fn (TalkMessageData $one, TalkMessageData $other): int => $one->at <=> $other->at);
 
@@ -122,13 +129,17 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     }
 
     /**
-     * The broadcasts of the talk, placed at the chats the viewer may see.
+     * The broadcasts of the talk, placed at the chats the viewer may see or at the inbox shared with the parent.
      *
      * @param  AgentContract  $agent
      * @return list<string>
      */
     private function talkEventsOf(AgentContract $agent): array
     {
+        if (! $this->work->isTalkInChat($agent->id)) {
+            return $this->work->talkEventsWithParentOf($agent);
+        }
+
         $places = array_map(
             static fn (InboxContract $chat): RecordReference => RecordReference::to(Inbox::class, $chat->id),
             $this->chatsOf($agent),

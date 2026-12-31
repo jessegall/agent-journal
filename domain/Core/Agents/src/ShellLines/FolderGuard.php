@@ -16,6 +16,7 @@ use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\LineOutcome;
 use App\Engine\States\Data\FolderReachData;
 use Closure;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
@@ -152,13 +153,17 @@ final readonly class FolderGuard
                 return new Some(__('agents.prompts.write_command_out'));
             }
 
-            $walked = $this->walkedOutside($actorId, $line, $reach);
+            try {
+                $walked = $this->walkedOutside($actorId, $line, $reach);
+                $outside = $walked === [] ? $this->outsideOf($actorId, $line, $reach) : [];
+            } catch (AgentRefused $tooLarge) {
+                return new Some($tooLarge->getMessage());
+            }
 
             if ($walked !== []) {
                 return new Some($this->refusalFor($reach, $walked));
             }
 
-            $outside = $this->outsideOf($actorId, $line, $reach);
 
             if ($outside !== [] && ! $this->isReadAllowedOutside($actorId, $line, $outside)) {
                 return new Some($this->refusalFor($reach, $outside));

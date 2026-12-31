@@ -15,6 +15,7 @@ use App\Engine\Settings\SettingDeclaration;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Machines\Commands\ApproveMachine\ApproveMachineCommand;
+use Domain\Machines\Commands\ApproveMachineRoom\ApproveMachineRoomCommand;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Commands\ConnectMachine\ConnectMachineCommand;
 use Domain\Machines\Commands\EnrollMachine\EnrollMachineCommand;
@@ -46,6 +47,11 @@ use Domain\Machines\Jobs\NoticeSilentService;
 use Domain\Machines\Listeners\TellConnectionsOfSwitches;
 use Domain\Machines\Listeners\WriteMachineNetwork;
 use Domain\Machines\Mcp\Tools\IndexMachinesTool;
+use Domain\Machines\Menus\MachineChoiceMenu;
+use Domain\Machines\Menus\MachineConnectedMenu;
+use Domain\Machines\Menus\MachineInstallMenu;
+use Domain\Machines\Menus\MachineSetupMenu;
+use Domain\Machines\Menus\MachineStopMenu;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Models\MachineLineRequest;
@@ -77,6 +83,7 @@ use Override;
         OfferProcessLineCommand::class,
         EnrollMachineCommand::class,
         ApproveMachineCommand::class,
+        ApproveMachineRoomCommand::class,
         RecordMachineTwiceCommand::class,
         RecordMachineRoomCommand::class,
         RecordMachineGoneCommand::class,
@@ -104,6 +111,11 @@ use Override;
         MachineLogLine::class,
         FetchWantedProgram::class,
         NoticeSilentService::class,
+        MachineChoiceMenu::class,
+        MachineConnectedMenu::class,
+        MachineInstallMenu::class,
+        MachineSetupMenu::class,
+        MachineStopMenu::class,
     ],
 )]
 final readonly class MachinesDomain implements Domain

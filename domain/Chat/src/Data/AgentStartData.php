@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,6 +31,7 @@ final class AgentStartData extends JournalData
      * @param  string  $line  what it does now, in a few words
      * @param  list<AgentStartStepData>  $steps
      * @param  Option<AgentStartFailureData>  $failure
+     * @param  Option<AgentWaitData>  $wait  what it waits for now, and what happens next; none while it goes on
      */
     public function __construct(
         #[Ulid]
@@ -39,5 +44,7 @@ final class AgentStartData extends JournalData
         #[DataCollectionOf(AgentStartStepData::class)]
         public readonly array $steps,
         public readonly Option $failure,
+        #[WithCastAndTransformer(OptionCast::class, AgentWaitData::class)]
+        public readonly Option $wait = new None(),
     ) {}
 }

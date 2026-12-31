@@ -11,11 +11,16 @@ use App\Engine\Sessions\Dto\CreateDriverRunData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\WorkScope;
 use App\Engine\Sessions\RunSubjectReader;
+use Illuminate\Container\Attributes\Config;
 
 #[Handles(CreateDriverRunCommand::class)]
 final readonly class CreateDriverRunHandler extends CommandHandler
 {
-    public function __construct(private RunSubjectReader $subjects) {}
+    public function __construct(
+        private RunSubjectReader $subjects,
+        #[Config('journal.hooks.guards_runs')]
+        private bool $guardsRuns,
+    ) {}
 
     /**
      * Creates the driver run in the period of work that is open for the actor, and ends the runs it still had there.
@@ -40,6 +45,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             folderKey: $command->folderKey,
             addedSubjects: array_values($added),
             executionHost: $command->executionHost,
+            isGuarded: $this->guardsRuns,
         );
 
         return DriverRun::create($actor, WorkScope::openFor($actor, $subject), $data);

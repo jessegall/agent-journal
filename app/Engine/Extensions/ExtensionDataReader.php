@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Extensions;
 
+use App\Engine\Attributes\KeyedByName;
+use App\Engine\Extensions\Dto\ExtensionRelations;
+use App\Engine\Extensions\Dto\ExtensionSize;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Options\Option;
 use Illuminate\Database\DatabaseManager;
@@ -21,8 +24,9 @@ final readonly class ExtensionDataReader
      * The tables and sequences of each extension by its id, with one question however many there are.
      *
      * @param  iterable<Extension>  $extensions
-     * @return array<string, array{tables: list<string>, sequences: list<string>}>
+     * @return array<string, ExtensionRelations>
      */
+    #[KeyedByName('the id of the extension')]
     public function relationsOf(iterable $extensions): array
     {
         $owners = [];
@@ -45,21 +49,27 @@ final readonly class ExtensionDataReader
             array_keys($owners),
         );
 
-        $relations = [];
+        $tables = [];
+        $sequences = [];
 
         foreach ($found as $relation) {
             $owner = $owners[$relation->name];
 
-            $relations[$owner] ??= [
-                'tables' => [],
-                'sequences' => [],
-            ];
+            $tables[$owner] ??= [];
+
+            $sequences[$owner] ??= [];
 
             if (in_array($relation->type, ['r', 'p'], true)) {
-                $relations[$owner]['tables'][] = $relation->name;
+                $tables[$owner][] = $relation->name;
             } elseif ($relation->type === 'S') {
-                $relations[$owner]['sequences'][] = $relation->name;
+                $sequences[$owner][] = $relation->name;
             }
+        }
+
+        $relations = [];
+
+        foreach ($tables as $owner => $names) {
+            $relations[$owner] = new ExtensionRelations($names, $sequences[$owner]);
         }
 
         return $relations;
@@ -83,7 +93,7 @@ final readonly class ExtensionDataReader
         $labels = [];
 
         foreach ($this->relationsOf($extensions) as $id => $relations) {
-            foreach ($relations['tables'] as $table) {
+            foreach ($relations->tables as $table) {
                 $place = count($labels);
 
                 $labels[] = [$id, $this->labelOf($table, $prefixes[$id])];
@@ -111,27 +121,24 @@ final readonly class ExtensionDataReader
      * The bytes and the number of the tables of the extension, their indexes included.
      *
      * @param  Extension  $extension
-     * @return array{bytes: int, tables: int}
+     * @return ExtensionSize
      */
-    public function sizeOf(Extension $extension): array
+    public function sizeOf(Extension $extension): ExtensionSize
     {
         return Option::fromArraysValue($this->relationsOf([$extension]), $extension->id)
-            ->map(static fn (array $found): array => $found['tables'])
+            ->map(static fn (ExtensionRelations $found): array => $found->tables)
             ->filter(static fn (array $tables): bool => $tables !== [])
             ->map($this->sizeOfTables(...))
-            ->getOrElse([
-                'bytes' => 0,
-                'tables' => 0,
-            ]);
+            ->getOrElse(new ExtensionSize());
     }
 
     /**
      * The bytes and the number of the tables, their indexes included.
      *
      * @param  list<string>  $tables
-     * @return array{bytes: int, tables: int}
+     * @return ExtensionSize
      */
-    private function sizeOfTables(array $tables): array
+    private function sizeOfTables(array $tables): ExtensionSize
     {
         $sizes = array_map(
             static fn (string $table): string => "pg_total_relation_size('public.\"{$table}\"')",
@@ -140,10 +147,7 @@ final readonly class ExtensionDataReader
 
         $total = $this->database->connection()->selectOne('SELECT '.implode(' + ', $sizes).' AS bytes');
 
-        return [
-            'bytes' => (int) $total->bytes,
-            'tables' => count($tables),
-        ];
+        return new ExtensionSize((int) $total->bytes, count($tables));
     }
 
     /**

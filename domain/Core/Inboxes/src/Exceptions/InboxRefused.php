@@ -67,6 +67,16 @@ final class InboxRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a recipient who cannot be reached.
+     */
+    public static function recipientUnavailable(string $recipientId): self
+    {
+        return new self('inbox.recipient_unavailable', __('inboxes.inbox_refused.recipient_unavailable', [
+            'recipient_id' => $recipientId,
+        ]));
+    }
+
+    /**
      * Refuses a message that is the tag that calls it important and nothing else.
      */
     public static function markWithoutWords(): self

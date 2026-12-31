@@ -52,15 +52,16 @@ export type ChatEntryPage = Pick<ChatEntryListData, "previousPosition" | "isAtEn
 };
 
 /**
- * The entries with a page of them read anew: what the page holds takes the place of what stood there, and what stood there
- * and is not in the page any more is gone. Null when entries are missing between the two.
+ * The entries with a page of them read anew: what the page holds takes the place of what stood there, and what stood
+ * there and is not in the page any more is gone. Null when entries are missing between the page and the position up to
+ * which the entries are whole.
  */
-export function joinEntries(entries: readonly SavedEntry[], page: ChatEntryPage): SavedEntry[] | null {
-    const last = entries.at(-1);
-
-    const hasGap = last !== undefined && (page.previousPosition ?? "") > last.position;
-
-    if (hasGap) return null;
+export function joinEntries(
+    entries: readonly SavedEntry[],
+    page: ChatEntryPage,
+    wholeUntil: string | undefined = entries.at(-1)?.position,
+): SavedEntry[] | null {
+    if (hasGap(wholeUntil, page.previousPosition)) return null;
 
     const readIds = new Set(page.items.map((entry) => entry.id));
     const kept = entries.filter((entry) => !readIds.has(entry.id) && !isCovered(entry, page));
@@ -71,14 +72,14 @@ export function joinEntries(entries: readonly SavedEntry[], page: ChatEntryPage)
 /**
  * The entries with what changed among the newest ones: a changed entry takes the place of what stood there, a new one
  * comes at its place, and one shown after the previous position that is not kept any more is gone. Null when entries
- * are missing between the two.
+ * are missing between the changes and the position up to which the entries are whole.
  */
-export function joinChanges(entries: readonly SavedEntry[], changes: ChatEntryChangesData): SavedEntry[] | null {
-    const last = entries.at(-1);
-
-    const hasGap = last !== undefined && (changes.previousPosition ?? "") > last.position;
-
-    if (hasGap) return null;
+export function joinChanges(
+    entries: readonly SavedEntry[],
+    changes: ChatEntryChangesData,
+    wholeUntil: string | undefined = entries.at(-1)?.position,
+): SavedEntry[] | null {
+    if (hasGap(wholeUntil, changes.previousPosition)) return null;
 
     const changedIds = new Set(changes.items.map((entry) => entry.id));
     const keptIds = new Set(changes.keptIds);
@@ -171,6 +172,11 @@ export function hasEntryAfter(entries: readonly ChatEntry[], position: string): 
     const last = entries.at(-1);
 
     return last !== undefined && last.position > position;
+}
+
+/** Whether entries are missing between those shown and a page that begins after the position; never with none shown. */
+function hasGap(wholeUntil: string | undefined, previousPosition: string | null): boolean {
+    return wholeUntil !== undefined && (previousPosition ?? "") > wholeUntil;
 }
 
 /** Whether the entry stands after the position; every entry does after none, the start of the chat. */

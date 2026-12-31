@@ -30,6 +30,7 @@ enum ExtensionFailure: string
     case Unsupported = 'unsupported';
     case Delete = 'delete';
     case Unnoted = 'unnoted';
+    case Release = 'release';
 
     /**
      * The failure as the screen says it.

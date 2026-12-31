@@ -101,7 +101,13 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                 />
             </template>
             <template v-else>
-                <RecordCard :card="item.card" :quote="item.quote" @changed="emit('readAgain', item)" />
+                <RecordCard
+                    class="min-h-9.5"
+                    :data-card-place="item.id"
+                    :card="item.card"
+                    :quote="item.quote"
+                    @changed="emit('readAgain', item)"
+                />
             </template>
         </template>
         <template #moment="{ item }">

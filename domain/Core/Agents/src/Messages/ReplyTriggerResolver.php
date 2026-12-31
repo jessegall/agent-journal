@@ -29,19 +29,26 @@ use Illuminate\Support\Collection;
  * starts one as a person or an agent here does, until too many of their messages came in an hour.
  */
 #[Scoped]
-final readonly class ReplyTriggerResolver
+final class ReplyTriggerResolver
 {
     /**
      * How many waiting messages one page reads.
      */
     private const int PAGE_SIZE = 50;
 
+    /**
+     * Whether each actor looked up in this request is a user, by the id of the actor.
+     *
+     * @var array<string, bool>
+     */
+    private array $userLookups = [];
+
     public function __construct(
-        private InboxesApi $inboxes,
-        private AssignmentReader $assignments,
-        private UserReader $users,
-        private ActorOriginReader $origins,
-        private OutsiderTurnLimit $limit,
+        private readonly InboxesApi $inboxes,
+        private readonly AssignmentReader $assignments,
+        private readonly UserReader $users,
+        private readonly ActorOriginReader $origins,
+        private readonly OutsiderTurnLimit $limit,
     ) {}
 
     /**
@@ -66,7 +73,24 @@ final readonly class ReplyTriggerResolver
      */
     public function isUser(string $actorId): bool
     {
-        return ! JournalActor::hasId($actorId) && $this->users->among([$actorId]) !== [];
+        return $this->userLookups[$actorId] ??= ! JournalActor::hasId($actorId) && $this->users->among([$actorId]) !== [];
+    }
+
+    /**
+     * Whether a user wrote one of the messages.
+     *
+     * @param  list<string>  $messageIds
+     * @return bool
+     */
+    public function isAnyFromUser(array $messageIds): bool
+    {
+        if ($messageIds === []) {
+            return false;
+        }
+
+        $messages = $this->inboxes->findMessages(MessageFilters::all()->only($messageIds), new MessageHeaders());
+
+        return array_any(self::writerIdsOf($messages), $this->isUser(...));
     }
 
     /**
@@ -296,7 +320,13 @@ final readonly class ReplyTriggerResolver
      */
     private function userIdsAmong(array $actorIds): array
     {
-        return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($actorIds));
+        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($actorIds));
+
+        foreach ($actorIds as $actorId) {
+            $this->userLookups[$actorId] = in_array($actorId, $userIds, true);
+        }
+
+        return $userIds;
     }
 
     /**

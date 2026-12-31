@@ -12,6 +12,7 @@ use App\Engine\Domains\Journal;
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\SetupClashReader;
+use App\Engine\Options\Option;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\CardObject;
 use App\Http\Screens\PageClashReader;
@@ -29,7 +30,7 @@ final class ExtensionBootCheck extends Command
     /**
      * {@inheritDoc}
      */
-    protected $signature = 'journal:check-extension';
+    protected $signature = 'journal:check-extension {--installing= : the package being installed}';
 
     /**
      * Names the command with its text.
@@ -53,6 +54,7 @@ final class ExtensionBootCheck extends Command
         $pages = $journal->pages();
 
         $problems = [
+            ...$this->unfitOf($extensions, (string) $this->option('installing')),
             ...$this->missingOf($extensions->active()),
             ...$this->otherDomainsOf($extensions->active()),
             ...$clashes->clashesOf([
@@ -76,6 +78,28 @@ final class ExtensionBootCheck extends Command
         }
 
         return self::FAILURE;
+    }
+
+    /**
+     * A line when the package being installed does not fit this version, which an install never takes.
+     *
+     * @param  ExtensionList  $extensions
+     * @param  string  $package
+     * @return list<string>
+     */
+    private function unfitOf(ExtensionList $extensions, string $package): array
+    {
+        $fault = $extensions->installedAs($package)->flatMap(
+            static fn (InstalledExtension $entry): Option => $entry->leftOut,
+        );
+
+        return $fault->map(static fn (string $missing): array => [__(
+            'core.screens.console.extension_boot_check.unfit_of',
+            [
+                'package' => $package,
+                'missing' => $missing,
+            ],
+        )])->getOrElse([]);
     }
 
     /**

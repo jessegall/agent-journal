@@ -22,7 +22,7 @@ final class StopNotesAgentTest extends EngineTestCase
     public function test_a_user_the_agent_does_not_work_for_cannot_stop_it(): void
     {
         $this->actor();
-        $agent = Agent::query()->where('actor_id', $this->agentActor()->actorId())->sole();
+        $agent = Agent::query()->forActorIds([$this->agentActor()->actorId()])->sole();
         $this->current()->actAs($this->newActor());
 
         $this->assertThrows(

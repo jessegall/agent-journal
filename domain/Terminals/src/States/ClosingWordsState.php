@@ -129,22 +129,19 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
 
-            $isWaiting = $questions->isEmpty()
-                && $this->waits->keepsWordsBack($chat->inbox_id, $this->actorId);
+            if ($this->keepsBack($chat, $questions) && ! $this->isTagged($words)) {
+                $narration = $this->waitingWordsIn($chat, $words);
 
-            if ($isWaiting && $this->replies->textOf($words)->replies === []) {
-                $this->writtenWords = new Some($words);
+                $keep = fn (): array => $this->write($words, $this->writeNarration($chat->inbox_id, $narration));
 
-                $this->closeTurn();
+                yield new OnDelivery($keep, otherwise: new Some($keep));
 
                 return;
             }
 
             $subject = InboxSubject::of($chat->inbox_id);
 
-            // Closing words called important are for the user also after an answer sent with a tool.
-            $hasJustAnswered = ! $this->important->isIn($words)
-                && $this->questions->onlyCloseReply($words, $subject, $origin);
+            $hasJustAnswered = $this->onlyCloses($words, $subject, $origin);
 
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
                 $text = __('terminals.prompts.closing_repeats', ['words' => TurnReply::NOTHING_NEW]);
@@ -158,12 +155,15 @@ final class ClosingWordsState extends ActorState
 
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
             $closing = $this->closingWords($words);
-            $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
+            $isReportOnly = $this->isReportOnly($inboxId);
+            $texts = $this->textsIn($inboxId, $chat, $hasJustAnswered, $isReportOnly, $closing);
+
+            $narration = $this->narrationIn($inboxId, $chat, $isReportOnly, $texts);
 
             if ($texts === []) {
-                $this->writtenWords = new Some($words);
+                $keep = fn (): array => $this->write($words, $this->writeNarration($chat->inbox_id, $narration));
 
-                $this->closeTurn();
+                yield new OnDelivery($keep, otherwise: new Some($keep));
 
                 return;
             }
@@ -171,14 +171,20 @@ final class ClosingWordsState extends ActorState
             foreach ($questions as $question) {
                 $answer = $this->answerTo($question, implode("\n\n", $texts));
 
+                if ($narration !== []) {
+                    $keep = fn (): array => $this->write($words, $this->writeNarration($chat->inbox_id, $narration));
+
+                    yield new OnDelivery($keep);
+                }
+
                 yield new OnDelivery(fn (): array => $this->write($words, $answer));
 
                 return;
             }
 
             $writtenAt = $this->beganAtOf(array_last($texts))->orElse($call->writtenAt());
-            $reply = $this->writeOf($chat->inbox_id, $texts, isTurnReply: true, writtenAt: $writtenAt);
-            $message = $this->writeOf($chat->inbox_id, $texts, isTurnReply: false, writtenAt: $writtenAt);
+            $reply = $this->writeOf($chat->inbox_id, $texts, $narration, isTurnReply: true, writtenAt: $writtenAt);
+            $message = $this->writeOf($chat->inbox_id, $texts, $narration, isTurnReply: false, writtenAt: $writtenAt);
 
             yield new OnDelivery(
                 fn (): array => $this->write($words, $reply),
@@ -242,7 +248,20 @@ final class ClosingWordsState extends ActorState
 
         $said = $this->important->without($words);
 
+        // Narration reaches nobody where only another agent reads, so words that repeat it are news there.
+        if (array_any($earlier, self::isNarration(...)) && $this->isReportOnly($chat->inbox_id)) {
+            $earlier = array_filter($earlier, static fn (MessageContract $message): bool => ! $message->isNarration);
+        }
+
         return $this->repeatedWords->isEmpty() && RepeatedWords::areIn($said, self::bodiesOf($earlier));
+    }
+
+    /**
+     * Whether the message is narration.
+     */
+    private static function isNarration(MessageContract $message): bool
+    {
+        return $message->isNarration;
     }
 
     /**
@@ -429,17 +448,49 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
+     * Whether the words stay back while the agent waits for work: it was asked nothing in the chat.
+     *
+     * @param  TerminalChat  $chat
+     * @param  Option<object>  $questions
+     * @return bool
+     */
+    private function keepsBack(TerminalChat $chat, Option $questions = new None()): bool
+    {
+        return $questions->isEmpty() && $this->waits->keepsWordsBack($chat->inbox_id, $this->actorId);
+    }
+
+    /**
+     * Whether the words only close a reply just sent; words called important are for the user also after one.
+     *
+     * @param  string  $words
+     * @param  string  $subject
+     * @param  Option<\App\Engine\Sessions\Dto\RunOrigin>  $origin
+     * @return bool
+     */
+    private function onlyCloses(string $words, string $subject, Option $origin = new None()): bool
+    {
+        return ! $this->important->isIn($words) && $this->questions->onlyCloseReply($words, $subject, $origin);
+    }
+
+    /**
      * What the turn leaves in the inbox: every text of it, or only the closing words where someone of another journal
      * reads along, or where another agent gave the work and no user does; nothing when the agent just answered there, or
      * handed in its work and adds nothing.
      *
      * @param  string  $inboxId
      * @param  TerminalChat  $chat
-     * @param  Option<string>  $closingWords
      * @param  bool  $hasJustAnswered
+     * @param  bool  $isReportOnly
+     * @param  Option<string>  $closingWords
      * @return list<string>
      */
-    private function textsIn(string $inboxId, TerminalChat $chat, Option $closingWords, bool $hasJustAnswered): array
+    private function textsIn(
+        string $inboxId,
+        TerminalChat $chat,
+        bool $hasJustAnswered,
+        bool $isReportOnly,
+        Option $closingWords = new None(),
+    ): array
     {
         if (! $this->outsiders->isIn($inboxId)) {
             // What an agent says on its way to a report is of its own work, not a second answer to who gave it.
@@ -448,11 +499,11 @@ final class ClosingWordsState extends ActorState
             }
 
             // Who gave the work has its news already; only words with a reply command still go out.
-            if ($this->isReportOnly($inboxId) && $this->questions->hasSentIn(InboxSubject::of($inboxId))) {
+            if ($isReportOnly && $this->questions->hasSentIn(InboxSubject::of($inboxId))) {
                 return array_values(array_filter([...$closingWords], $this->isTagged(...)));
             }
 
-            return $this->textsOf($chat, $closingWords, $hasJustAnswered, $this->isReportOnly($inboxId));
+            return $this->textsOf($chat, $hasJustAnswered, $isReportOnly, $closingWords);
         }
 
         if ($hasJustAnswered) {
@@ -502,16 +553,16 @@ final class ClosingWordsState extends ActorState
      * in the chat meanwhile, is left out, and so is a text another holds.
      *
      * @param  TerminalChat  $chat
-     * @param  Option<string>  $closingWords
      * @param  bool  $hasJustAnswered
      * @param  bool  $isReportOnly  whether of the texts before the closing words only those with a reply command go out
+     * @param  Option<string>  $closingWords
      * @return list<string>
      */
     private function textsOf(
         TerminalChat $chat,
-        Option $closingWords,
         bool $hasJustAnswered,
         bool $isReportOnly,
+        Option $closingWords = new None(),
     ): array {
         $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
         $texts = $this->withoutRepeated($shown);
@@ -579,6 +630,63 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
+     * The commands that write only narration, and close the turn.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $narration
+     * @return Generator<int, CreateTerminalMessageCommand>
+     */
+    private function writeNarration(string $inboxId, array $narration): Generator
+    {
+        foreach ($narration as $line) {
+            yield from $this->writeLine($inboxId, $line);
+        }
+
+        $this->closeTurn();
+    }
+
+    /**
+     * What the agent wrote while it waits, its closing words too; nothing where someone of another journal reads along.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $words
+     * @return list<string>
+     */
+    private function waitingWordsIn(TerminalChat $chat, string $words): array
+    {
+        if ($this->outsiders->isIn($chat->inbox_id)) {
+            return [];
+        }
+
+        return $this->textsOf($chat, false, false, $this->closingWords($words));
+    }
+
+    /**
+     * What the agent wrote on the way to what it leaves in the inbox, where only another agent reads.
+     *
+     * @param  string  $inboxId
+     * @param  TerminalChat  $chat
+     * @param  bool  $isReportOnly
+     * @param  list<string>  $report
+     * @return list<string>
+     */
+    private function narrationIn(string $inboxId, TerminalChat $chat, bool $isReportOnly, array $report): array
+    {
+        if ($this->outsiders->isIn($inboxId) || ! $isReportOnly) {
+            return [];
+        }
+
+        $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
+
+        return array_values(array_filter(
+            $this->withoutRepeated($shown),
+            fn (string $text): bool => ! $this->isTagged($text)
+                && ! $this->important->isAlone($text)
+                && ! $this->isAmong($text, $report),
+        ));
+    }
+
+    /**
      * The message of the work the words answer: never one written after them, which the turn was not given.
      *
      * @param  string  $inboxId
@@ -605,6 +713,7 @@ final class ClosingWordsState extends ActorState
      *
      * @param  string  $inboxId
      * @param  non-empty-list<string>  $texts
+     * @param  list<string>  $narration  what goes before them to nobody
      * @param  bool  $isTurnReply
      * @param  Option<CarbonInterface>  $writtenAt  when the agent began the last of them; none when unknown
      * @return Generator<int, CreateTerminalMessageCommand>
@@ -612,6 +721,7 @@ final class ClosingWordsState extends ActorState
     private function writeOf(
         string $inboxId,
         array $texts,
+        array $narration,
         bool $isTurnReply,
         Option $writtenAt = new None(),
     ): Generator {
@@ -620,7 +730,7 @@ final class ClosingWordsState extends ActorState
         $lines = $this->linesIn($texts, $workId);
         $reply = implode("\n\n", array_slice($texts, count($lines)));
 
-        foreach ($lines as $line) {
+        foreach ([...$narration, ...$lines] as $line) {
             yield from $this->writeLine($inboxId, $line);
         }
 
@@ -667,8 +777,12 @@ final class ClosingWordsState extends ActorState
      */
     private function writeLine(string $inboxId, string $line): Generator
     {
+        if (TurnReply::saysNothingNew($line)) {
+            return;
+        }
+
         $writtenAt = $this->beganAtOf($line);
-        $copy = new Some(MessageCopy::placedAt($writtenAt));
+        $copy = new Some(new MessageCopy(writtenAt: $writtenAt, isNarration: ! $this->isTagged($line)));
 
         foreach (self::partsOf($line) as $part) {
             yield new CreateTerminalMessageCommand(

@@ -19,7 +19,10 @@ final class PluginToolDescriptionTest extends EngineTestCase
         'id' => 'count',
         'title' => 'Count words',
         'description' => 'Counts the words of a text.',
-        'input' => ['type' => 'object', 'properties' => ['text' => ['type' => 'string']]],
+        'input' => [
+            'type' => 'object',
+            'properties' => ['text' => ['type' => 'string']],
+        ],
         'runs' => 'now',
         'command' => ['sh', 'tools/count.sh', '{input}'],
     ];
@@ -29,7 +32,10 @@ final class PluginToolDescriptionTest extends EngineTestCase
         'id' => 'explain',
         'input' => [
             'type' => 'object',
-            'properties' => ['places' => ['type' => 'array', 'items' => ['type' => 'string']]],
+            'properties' => ['places' => [
+                'type' => 'array',
+                'items' => ['type' => 'string'],
+            ]],
         ],
         'command' => ['sh', 'tools/explain.sh', '{input}', '{files}'],
         'files' => 'places',
@@ -39,7 +45,7 @@ final class PluginToolDescriptionTest extends EngineTestCase
         ...self::COUNT,
         'id' => 'check',
         'runs' => 'process',
-        'command' => ['commandments', 'check', '{project}'],
+        'command' => ['lines', 'scan', '{project}'],
     ];
 
     private const array READS_NAMED = ['permissions' => ['tools.run', 'project.read-named']];
@@ -58,15 +64,32 @@ final class PluginToolDescriptionTest extends EngineTestCase
         $input = [
             'type' => 'object',
             'properties' => [
-                'paths' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 20],
-                'level' => ['type' => 'string', 'enum' => ['low', 'high'], 'default' => 'low'],
-                'range' => ['type' => 'object', 'properties' => ['from' => ['type' => 'integer', 'minimum' => 1]]],
+                'paths' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'string'],
+                    'maxItems' => 20,
+                ],
+                'level' => [
+                    'type' => 'string',
+                    'enum' => ['low', 'high'],
+                    'default' => 'low',
+                ],
+                'range' => [
+                    'type' => 'object',
+                    'properties' => ['from' => [
+                        'type' => 'integer',
+                        'minimum' => 1,
+                    ]],
+                ],
             ],
             'required' => ['paths'],
             'additionalProperties' => false,
         ];
 
-        $tools = PluginManifest::fromJson(self::manifestWith([[...self::COUNT, 'input' => $input]]))->tools;
+        $tools = PluginManifest::fromJson(self::manifestWith([[
+            ...self::COUNT,
+            'input' => $input,
+        ]]))->tools;
 
         $this->assertSame($input, $tools[0]->input);
     }
@@ -86,35 +109,118 @@ final class PluginToolDescriptionTest extends EngineTestCase
     public static function refusedTools(): array
     {
         return [
-            'an unknown field' => [[[...self::COUNT, 'network' => true]], []],
-            'a name of another shape' => [[[...self::COUNT, 'id' => 'Count Words']], []],
-            'a name that is too long' => [[[...self::COUNT, 'id' => 'a'.str_repeat('b', 39)]], ['key' => 'a-very-long-key']],
-            'no words' => [[[...self::COUNT, 'description' => ' ']], []],
-            'fields that are no object' => [[[...self::COUNT, 'input' => ['type' => 'string']]], []],
+            'an unknown field' => [
+                [[
+                    ...self::COUNT,
+                    'network' => true,
+                ]],
+                [],
+            ],
+            'a name of another shape' => [
+                [[
+                    ...self::COUNT,
+                    'id' => 'Count Words',
+                ]],
+                [],
+            ],
+            'a name that is too long' => [
+                [[
+                    ...self::COUNT,
+                    'id' => 'a'.str_repeat('b', 39),
+                ]],
+                ['key' => 'a-very-long-key'],
+            ],
+            'no words' => [
+                [[
+                    ...self::COUNT,
+                    'description' => ' ',
+                ]],
+                [],
+            ],
+            'fields that are no object' => [
+                [[
+                    ...self::COUNT,
+                    'input' => ['type' => 'string'],
+                ]],
+                [],
+            ],
             'a field with a number as its name' => [[self::withField(['type' => 'string'], '1')], []],
-            'a field that is no schema' => [[self::withField(['type' => 'object', 'properties' => ['deep' => true]])], []],
+            'a field that is no schema' => [
+                [self::withField([
+                    'type' => 'object',
+                    'properties' => ['deep' => true],
+                ])],
+                [],
+            ],
             'a list that does not say what it holds' => [[self::withField(['type' => 'array'])], []],
-            'a list that holds anything' => [[self::withField(['type' => 'array', 'items' => true])], []],
-            'a word of JSON Schema that is not known' => [[self::withField(['type' => 'string', 'pattern' => '('])], []],
-            'no command' => [[[...self::COUNT, 'command' => []]], []],
-            'the project in a tool that runs now' => [[[...self::COUNT, 'command' => ['ls', '{project}']]], []],
-            'a check that reads no project' => [[[...self::PROCESS, 'command' => ['ls']]], []],
+            'a list that holds anything' => [
+                [self::withField([
+                    'type' => 'array',
+                    'items' => true,
+                ])],
+                [],
+            ],
+            'a word of JSON Schema that is not known' => [
+                [self::withField([
+                    'type' => 'string',
+                    'pattern' => '(',
+                ])],
+                [],
+            ],
+            'no command' => [
+                [[
+                    ...self::COUNT,
+                    'command' => [],
+                ]],
+                [],
+            ],
+            'the project in a tool that runs now' => [
+                [[
+                    ...self::COUNT,
+                    'command' => ['ls', '{project}'],
+                ]],
+                [],
+            ],
+            'a check that reads no project' => [
+                [[
+                    ...self::PROCESS,
+                    'command' => ['ls'],
+                ]],
+                [],
+            ],
             'a check without a checker' => [[self::PROCESS], ['checker' => null]],
             'two of one name' => [[self::COUNT, self::COUNT], []],
             'the older format' => [[self::COUNT], ['manifestVersion' => 1]],
             'no permission' => [[self::COUNT], ['permissions' => ['project.read']]],
             'files without their permission' => [[self::EXPLAIN], []],
             'files its command does not take' => [
-                [[...self::EXPLAIN, 'command' => ['sh', '{input}']]],
+                [[
+                    ...self::EXPLAIN,
+                    'command' => ['sh', '{input}'],
+                ]],
                 self::READS_NAMED,
             ],
-            'files no field names' => [[[...self::COUNT, 'command' => ['sh', '{files}']]], self::READS_NAMED],
+            'files no field names' => [
+                [[
+                    ...self::COUNT,
+                    'command' => ['sh', '{files}'],
+                ]],
+                self::READS_NAMED,
+            ],
             'files in a field that is no list' => [
-                [[...self::EXPLAIN, 'input' => self::COUNT['input'], 'files' => 'text']],
+                [[
+                    ...self::EXPLAIN,
+                    'input' => self::COUNT['input'],
+                    'files' => 'text',
+                ]],
                 self::READS_NAMED,
             ],
             'files in a check' => [
-                [[...self::EXPLAIN, 'runs' => 'process', 'command' => ['check', '{project}', '{files}']]],
+                [[
+                    ...self::EXPLAIN,
+                    'runs' => 'process',
+                    'command' => ['check', '{project}', '{files}'],
+                ]],
                 self::READS_NAMED,
             ],
         ];
@@ -143,7 +249,10 @@ final class PluginToolDescriptionTest extends EngineTestCase
     {
         return [
             ...self::COUNT,
-            'input' => ['type' => 'object', 'properties' => [$name => $schema]],
+            'input' => [
+                'type' => 'object',
+                'properties' => [$name => $schema],
+            ],
         ];
     }
 
@@ -162,7 +271,10 @@ final class PluginToolDescriptionTest extends EngineTestCase
             'manifestVersion' => 2,
             'protocolVersion' => 1,
             'permissions' => ['tools.run'],
-            'checker' => ['key' => 'code-commandments', 'files' => ['**/*.php']],
+            'checker' => [
+                'key' => 'line-counter',
+                'files' => ['**/*.php'],
+            ],
             'tools' => $tools,
             ...$fields,
         ]));

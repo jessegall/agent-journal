@@ -46,6 +46,7 @@ final class LocalChatStartData extends NewChatStartSectionData
      * @param  Option<string>  $expiresAt
      * @param  Option<PageActionData>  $renewal
      * @param  Option<string>  $startedChatHref
+     * @param  Option<LinkedFolderData>  $linked  the folder once it is linked, until its chat opens
      */
     public function __construct(
         public readonly bool $canConnect,
@@ -56,6 +57,7 @@ final class LocalChatStartData extends NewChatStartSectionData
         public readonly Option $expiresAt,
         public readonly Option $renewal,
         public readonly Option $startedChatHref,
+        public readonly Option $linked,
     ) {
         $component = PageComponentData::ofPage(self::class, 'components/LocalChatStart');
 

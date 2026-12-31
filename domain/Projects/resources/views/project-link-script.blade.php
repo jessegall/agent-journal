@@ -66,14 +66,13 @@ say() {
 }
 
 is_screen_held() {
-    [ -f "${TMPDIR:-/tmp}/journal-held.$$" ]
+    command -v is_menu_held > /dev/null 2>&1 && is_menu_held
 }
 
 # A link that stops before the journal takes over gives the terminal back.
 release_held_screen() {
     is_screen_held || return 0
-    { printf '\033[?25h\033[?1049l' > /dev/tty; } 2> /dev/null || :
-    rm -f -- "${TMPDIR:-/tmp}/journal-held.$$"
+    { release_menu; } 2> /dev/null || :
 }
 
 # Opens the journal in the folder at once, as the journal command would; a run without a terminal only links. The

@@ -52,6 +52,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
@@ -232,6 +233,22 @@ final class MachineOffer extends RootModel
         return $this->settled_at->isEmpty() && $this->pendingCode()->isOpen();
     }
 
+    /**
+     * Whether a machine already met the journal with this line.
+     */
+    public function isUsed(): bool
+    {
+        return $this->settled_at->isDefined() || $this->key_digest->isDefined();
+    }
+
+    /**
+     * Whether the minutes of this line are over.
+     */
+    public function isExpired(): bool
+    {
+        return $this->code_expires_at->isPast();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -299,6 +316,18 @@ final class MachineOffer extends RootModel
     protected function open(Builder $query): void
     {
         $query->whereNull('settled_at')->where('code_expires_at', '>', now());
+    }
+
+    /**
+     * Limits results to the line that gave out the code.
+     *
+     * @param  Builder<static>  $query
+     * @param  string  $code
+     */
+    #[Scope]
+    protected function forCode(Builder $query, string $code): void
+    {
+        $query->where('code_digest', self::digestOf($code));
     }
 
     /**

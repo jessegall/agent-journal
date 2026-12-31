@@ -184,7 +184,7 @@ final readonly class ReadingText
         $language = self::languageOf($node);
 
         return ReadingCodeData::from([
-            'label' => self::nameOf($node)->getOrElse(CodeLanguage::labelOfExtension($language)),
+            'label' => self::nameOf($node)->orElse(CodeLanguage::labelOfExtension($language)),
             'language' => $language,
             'code' => rtrim($node->getLiteral(), "\n"),
         ]);

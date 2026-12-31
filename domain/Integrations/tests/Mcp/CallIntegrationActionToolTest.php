@@ -86,7 +86,7 @@ final class CallIntegrationActionToolTest extends EngineTestCase
 
         $this->startChat();
 
-        $this->prepare()->assertHasNoErrors()->assertSee('"state":"waiting"');
+        $this->prepare()->assertHasNoErrors()->assertSee(['{"change":"', '","state":"waiting","link":"', '","note":"']);
 
         $change = IntegrationChange::query()->sole();
 
@@ -164,6 +164,7 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         $account = $this->weatherAccount($this->newActor());
 
         $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);
+
         $this->workForOwnerOf($account, $agent);
 
         return [$agent, $account];

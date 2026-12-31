@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Shipping;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Dto\ShippedVersion;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -12,6 +13,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Profiles\Contracts\ProfileSkillReader;
 use Domain\Profiles\Contracts\ShippedProfile;
 use Domain\Profiles\Contracts\ShippedProfileSource;
 use Domain\Profiles\Data\CreateProfileData;
@@ -69,6 +71,7 @@ final readonly class ShippedProfiles
      *
      * @return array<string, CreateProfileData>
      */
+    #[KeyedByName('the key of each shipped profile')]
     public function all(): array
     {
         $providers = $this->providers->all();
@@ -95,6 +98,7 @@ final readonly class ShippedProfiles
                 $second->models()->strong(),
                 'xhigh',
                 ProfileAccessData::ofReader(),
+                skillIds: $this->skillIdsOf('functional-design'),
             ),
             'reviewer' => self::shipped(
                 'reviewer',
@@ -148,6 +152,21 @@ final readonly class ShippedProfiles
     }
 
     /**
+     * The shipped skill its agents read first; none without a domain that has skills.
+     *
+     * @param  string  $key
+     * @return list<string>
+     */
+    private function skillIdsOf(string $key): array
+    {
+        foreach ($this->journal->extensions()->implementing(ProfileSkillReader::class)->make() as $skills) {
+            return $skills->shippedIdsOf($key);
+        }
+
+        return [];
+    }
+
+    /**
      * The profiles other domains ship now.
      *
      * @return list<ShippedProfile>
@@ -169,6 +188,7 @@ final readonly class ShippedProfiles
      * @param  string  $effort
      * @param  ProfileAccessData  $access
      * @param  bool  $isMainAgent
+     * @param  list<string>  $skillIds  the skills its agents read first
      * @return CreateProfileData
      */
     private static function shipped(
@@ -178,6 +198,7 @@ final readonly class ShippedProfiles
         string $effort,
         ProfileAccessData $access = new ProfileAccessData(),
         bool $isMainAgent = false,
+        array $skillIds = [],
     ): CreateProfileData {
         return CreateProfileData::new(
             __(self::LINES."{$text}.name"),
@@ -188,6 +209,7 @@ final readonly class ShippedProfiles
             isMainAgent: $isMainAgent,
             access: $access,
             description: __(self::LINES."{$text}.line"),
+            skillIds: $skillIds,
         );
     }
 }

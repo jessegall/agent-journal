@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Bus\Contracts\BusMessage;
 use Closure;
 use Illuminate\Log\Context\Repository;
@@ -21,7 +22,9 @@ final readonly class KeptMessage
      */
     private function __construct(
         private BusMessage $message,
+        #[KeyedByName('the name of each context value')]
         private array $context,
+        #[KeyedByName('the name of each context value')]
         private array $hiddenContext,
     ) {}
 

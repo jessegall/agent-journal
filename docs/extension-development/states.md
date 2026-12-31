@@ -169,7 +169,7 @@ done. The small extension, not yours, has a root state that does this for a note
 final class NotesRootState extends ActorState implements ToolRuleSource
 {
     /**
-     * @return Generator<mixed, HeldLine|AnswerNoteState>
+     * @return Generator<mixed, HeldLine|QuestionNoteState>
      */
     #[ForActor('actorId')]
     public function onNoteCreated(NoteCreated $event): Generator
@@ -178,18 +178,18 @@ final class NotesRootState extends ActorState implements ToolRuleSource
             yield new HeldLine("note:{$event->noteId}", __('test_extension.prompts.note_kept'));
 
             if ($event->isQuestion) {
-                yield new AnswerNoteState();
+                yield new QuestionNoteState();
             }
         }
     }
 }
 ```
 
-And its `AnswerNoteState`:
+And its `QuestionNoteState`:
 
 ```php
-#[State(AgentActorType::class, 'test-extension.answer-note', uniqueBy: new Some([]))]
-final class AnswerNoteState extends ActorState
+#[State(AgentActorType::class, 'test-extension.question-note', uniqueBy: new Some([]))]
+final class QuestionNoteState extends ActorState
 {
     public bool $isAnswered = false;
 
@@ -205,7 +205,7 @@ final class AnswerNoteState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        yield StateResponse::refuseStop(__('test_extension.prompts.answer_note'));
+        yield StateResponse::refuseStop(__('test_extension.prompts.question_note'));
     }
 
     /**
@@ -247,7 +247,7 @@ $this->journal->dispatched([
 });
 ```
 
-The whole test is [`AnswerNoteStateTest`](../../tests/Fixtures/Packages/test-extension/tests/AnswerNoteStateTest.php).
+The whole test is [`QuestionNoteStateTest`](../../tests/Fixtures/Packages/test-extension/tests/QuestionNoteStateTest.php).
 [How such a test works](testing.md#test-that-one-thing-leads-to-another).
 
 ### Refuse a tool beforehand

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\WebAccessReader;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -27,6 +28,7 @@ final readonly class ChatAgentReader
         private AccountProviderRegistry $providers,
         private WebAccessReader $webAccess,
         private ContextSizeReader $sizes,
+        private Settings $settings,
     ) {}
 
     /**
@@ -73,8 +75,8 @@ final readonly class ChatAgentReader
 
     /**
      * The driver, account, model and effort the conversation's agent runs on, the window it compacts at, 0 for one its
-     * driver finds itself and none while nobody knows it, and its driver's own flags: to skip permission questions and to
-     * go without the web.
+     * driver finds itself and none while nobody knows it, its driver's own flags: to skip permission questions and to
+     * go without the web, and the models to go on with when its own does not answer.
      *
      * @param  TerminalChatResource  $chat
      * @return array<string, string>
@@ -100,6 +102,10 @@ final readonly class ChatAgentReader
         foreach ($provider->webFlagWhen($this->webAccess->allowsWeb($chat->agentActorId)) as $webFlag) {
             $values['webFlag'] = $webFlag;
         }
+
+        $otherModels = $provider->models()->keysBesides($agent->model, $this->settings);
+
+        $values['otherModels'] = implode(',', $otherModels);
 
         return $values;
     }

@@ -12,6 +12,7 @@ use Domain\Machines\Data\MachineConnectionData;
 use Domain\Machines\Http\Pages\MachinePage;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Machines\Tests\Concerns\EnrollsMachines;
+use Domain\Machines\Tests\Concerns\ReachesConnectionService;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -21,6 +22,7 @@ final class MachinePageTest extends EngineTestCase
 {
     use ConnectsMachines;
     use EnrollsMachines;
+    use ReachesConnectionService;
 
     public function test_the_page_shows_both_rights_each_with_its_own_button(): void
     {
@@ -54,6 +56,19 @@ final class MachinePageTest extends EngineTestCase
             ->has('rights.hostsAgents.connect')
             ->has('rights.runsProcesses.connect')
             ->etc());
+    }
+
+    public function test_a_personal_machine_that_allows_three_shows_two_of_three(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machine = $this->processMachine();
+
+        $line = $this->get("/settings/machines/{$machine->id}")->inertiaProps('allowed.allowed');
+
+        $this->assertStringContainsString(__('machines.personal_places', ['places' => 2, 'approved' => 3]), $line);
     }
 
     public function test_a_connected_machine_is_online_at_once_and_gone_after_a_report(): void

@@ -49,6 +49,7 @@ const show = (shown: IntegrationOverviewData) =>
             reader: { title: "Stock", fields: [{}], sections: [{}] } as unknown as RecordReaderData,
             overview: shown,
             chats: null,
+            skills: null,
         },
         global: {
             renderStubDefaultSlot: true,

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Mcp;
 
+use App\Engine\Triggers\Data\TriggerFormData;
+use App\Engine\Triggers\TriggerFormReader;
+use App\Mcp\TriggerRowsSchema;
 use Closure;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ConfiguresAction;
@@ -16,11 +19,12 @@ use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema as JsonSchemaFactory;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\JsonSchema\Types\AnyOfType;
+use Illuminate\JsonSchema\Types\ObjectType;
 use Illuminate\JsonSchema\Types\StringType;
 use Laravel\Mcp\Request;
 
@@ -29,7 +33,12 @@ use Laravel\Mcp\Request;
  */
 final class AutomationToolSchema
 {
-    public function __construct(private readonly ActionRegistry $actions, private readonly TriggerRegistry $triggers) {}
+    public function __construct(
+        private readonly ActionRegistry $actions,
+        private readonly AutomationTriggers $triggers,
+        private readonly TriggerFormReader $forms,
+        private readonly TriggerRowsSchema $rows,
+    ) {}
 
     /**
      * Validates write arguments against the tool's schema before building its command.
@@ -95,7 +104,7 @@ final class AutomationToolSchema
         ])->withoutAdditionalProperties();
 
         $triggers = [$time, $said, $check];
-        $eventKeys = array_keys($this->triggers->labels());
+        $eventKeys = array_values(array_diff($this->triggers->keys(), $this->triggers->agentKeys()));
 
         if ($eventKeys !== []) {
             $triggers[] = $schema->object([
@@ -108,7 +117,7 @@ final class AutomationToolSchema
             ])->withoutAdditionalProperties();
         }
 
-        $trigger = $schema->anyOf($triggers);
+        $trigger = $schema->anyOf([...$triggers, ...$this->agentTriggers($schema)]);
         $action = $this->actionSchema($schema);
 
         return [
@@ -118,6 +127,34 @@ final class AutomationToolSchema
             'action' => $action->required(),
             'integrations' => $schema->object()->description(__('automation.mcp.integrations')),
         ];
+    }
+
+    /**
+     * One shape for each event that happens to an agent, with the values its condition asks.
+     *
+     * @param  JsonSchema  $schema
+     * @return list<ObjectType>
+     */
+    private function agentTriggers(JsonSchema $schema): array
+    {
+        $offered = $this->triggers->agentKeys();
+
+        $forms = array_filter(
+            $this->forms->shapes(),
+            static fn (TriggerFormData $form): bool => in_array($form->key, $offered, true),
+        );
+
+        return array_values(array_map(
+            fn (TriggerFormData $form): ObjectType => $schema->object([
+                'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
+                'key' => $schema->string()->enum([$form->key])->required(),
+                'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
+                'condition' => $schema->object($this->rows->fieldsOf($schema, $form))
+                    ->withoutAdditionalProperties()
+                    ->description($form->label),
+            ])->withoutAdditionalProperties(),
+            $forms,
+        ));
     }
 
     /**

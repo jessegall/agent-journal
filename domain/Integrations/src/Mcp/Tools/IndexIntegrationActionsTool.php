@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Data\OfferedActionData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -41,7 +42,7 @@ final class IndexIntegrationActionsTool extends JournalTool
         return Response::json([
             'external' => true,
             'found' => count($found),
-            'actions' => array_map(static fn (OfferedAction $offer): array => $offer->facts(), $shown),
+            'actions' => array_map(static fn (OfferedAction $offer): OfferedActionData => $offer->facts(), $shown),
         ]);
     }
 

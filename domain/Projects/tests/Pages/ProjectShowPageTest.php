@@ -45,6 +45,7 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorageContents;
 use Domain\Projects\Jobs\MeasureDockerDisk;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
@@ -74,6 +75,39 @@ final class ProjectShowPageTest extends EngineTestCase
     use OpensRecordMenus;
     use SeedsDockerWriters;
     use SeedsTransfers;
+
+    public function test_only_the_owner_gets_the_switch_for_where_the_tests_run(): void
+    {
+        $this->actor();
+
+        $agent = $this->dockerWriter();
+        $projectId = $this->checkoutOf($agent)->project_id;
+        $section = fn (): array => $this->get("/projects/{$projectId}")->inertiaProps('sections.tests');
+
+        $this->assertSame(__('projects.tests.your_machines'), $section()['switch']['word']);
+
+        $this->post($section()['switch']['action']['href'])->assertRedirect();
+
+        $this->assertSame(__('projects.tests.beside_agent'), $section()['switch']['word']);
+
+        $this->actingOwner();
+
+        $this->assertArrayNotHasKey('switch', $section());
+    }
+
+    public function test_the_copy_settings_name_each_linked_machine_with_its_folder(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+        $link = $this->linkOf($project);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('copySettings.folders', [
+                [
+                    'machine' => $link->machine->get(),
+                    'folder' => $link->folder->get(),
+                ],
+            ]));
+    }
 
     public function test_the_menu_of_a_project_without_files_offers_to_give_it_some(): void
     {
@@ -590,6 +624,33 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.notices', fn (Collection $notices): bool => $notices->doesntContain($isFailure)));
+    }
+
+    public function test_a_repository_that_failed_offers_to_try_again(): void
+    {
+        $this->actingOwner();
+
+        $this->agentsDocker();
+
+        Bus::fake([PrepareProjectRepository::class]);
+
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Atlas', true)));
+        $operation = Project::query()->findOrFail($created->id)->allOperations()->sole();
+
+        $this->dispatch(new UpdateStorageOperationCommand(
+            $created->id,
+            $operation->id,
+            UpdateStorageOperationData::failedWith(),
+        ));
+
+        $offersToTryAgain = static fn (array $notice): bool => in_array(
+            __('projects.reader.notice.try_again'),
+            array_column($notice['actions'] ?? [], 'label'),
+            true,
+        );
+
+        $this->get("/projects/{$created->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sections.notices', fn (Collection $notices): bool => $notices->contains($offersToTryAgain)));
     }
 
     public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_the_changes_of_one(): void

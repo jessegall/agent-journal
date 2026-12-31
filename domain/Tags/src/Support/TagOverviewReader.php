@@ -8,10 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Search\SearchHit;
+use Domain\Tags\Data\TaggedRecordData;
+use Domain\Tags\Data\TaggedSortData;
+use Domain\Tags\Data\TagOverviewData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Tag;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reads what one tag gathers as an agent reads it: the total of each sort of record, and a page of the newest.
@@ -41,15 +45,15 @@ final readonly class TagOverviewReader
      * @param  int  $page
      * @param  Actor  $viewer
      * @param  Option<string>  $type  the type to read alone; none for every sort
-     * @return array<string, mixed>
+     * @return TagOverviewData
      */
-    public function overviewOf(string $name, int $page, Actor $viewer, Option $type = new None()): array
+    public function overviewOf(string $name, int $page, Actor $viewer, Option $type = new None()): TagOverviewData
     {
         $tag = Tag::query()->openTo($viewer)->named($name)->option()
             ->getOrCall(static fn (): Tag => throw TagRefused::unknownBeside($name, self::namesLike($name, $viewer)));
 
         $use = $this->uses->useOf([$tag->id], $viewer)[$tag->id] ?? new TagUse($tag->id, []);
-        $groups = [];
+        $types = [];
 
         foreach ($this->typesFor($type) as $taggable) {
             if ($use->countOf($taggable) <= 0) {
@@ -58,19 +62,12 @@ final readonly class TagOverviewReader
 
             $hits = $this->content->hitsOf($tag->id, $taggable, $viewer, self::SHOWN_LIMIT, $page);
 
-            $groups[] = [
-                'type' => $taggable->type,
-                'total' => $use->countOf($taggable),
-                'records' => array_map(self::itemOf(...), $hits),
-            ];
+            $records = array_map(self::itemOf(...), $hits);
+
+            $types[] = new TaggedSortData($taggable->type, $use->countOf($taggable), $records);
         }
 
-        return [
-            'tag' => $tag->name,
-            'total' => $use->total(),
-            'page' => $page,
-            'types' => $groups,
-        ];
+        return new TagOverviewData($tag->name, $use->total(), $page, $types);
     }
 
     /**
@@ -106,14 +103,10 @@ final readonly class TagOverviewReader
      * A record as an agent reads it: its reference, its title and its state.
      *
      * @param  SearchHit  $hit
-     * @return array<string, string>
+     * @return TaggedRecordData
      */
-    private static function itemOf(SearchHit $hit): array
+    private static function itemOf(SearchHit $hit): TaggedRecordData
     {
-        return [
-            'record' => $hit->record->toText(),
-            'title' => $hit->title,
-            ...$hit->line->map(static fn (string $line): array => ['line' => $line])->getOrElse([]),
-        ];
+        return new TaggedRecordData($hit->record->toText(), $hit->title, $hit->line->getOrCall(Optional::create(...)));
     }
 }

@@ -29,9 +29,10 @@ const props = defineProps<{
     content?: UpdateLogData;
 }>();
 
-/** A name of our own starts with a dot, or Echo listens for an event of Laravel. */
 const LOG_SHOWN = ".UpdateLogShown";
 const COMMAND = "./update.sh";
+const CHANNEL = journalEcho().private(`journal.user.${signedInActorId()}`);
+const STOP_FOLLOWING_CONNECTION = journalEcho().connector.onConnectionChange(readWhenBack);
 
 // ----------[ State ]----------
 
@@ -41,8 +42,6 @@ const shown = shallowRef<UpdateLogData | null>(null);
 
 const page = usePage();
 const { elapsed, news } = useUpdatePulse(() => page.props.updateBar);
-const channel = journalEcho().private(`journal.user.${signedInActorId()}`);
-const stopFollowingConnection = journalEcho().connector.onConnectionChange(readWhenBack);
 
 // ----------[ Computed ]----------
 
@@ -57,11 +56,11 @@ watch(status, readAgain);
 
 // ----------[ Lifecycle ]----------
 
-channel.listen(LOG_SHOWN, add);
+CHANNEL.listen(LOG_SHOWN, add);
 
 onBeforeUnmount(() => {
-    channel.stopListening(LOG_SHOWN, add);
-    stopFollowingConnection();
+    CHANNEL.stopListening(LOG_SHOWN, add);
+    STOP_FOLLOWING_CONNECTION();
 });
 
 // ----------[ Methods ]----------
@@ -70,7 +69,6 @@ function take(content: UpdateLogData | undefined): void {
     shown.value = content ?? null;
 }
 
-/** Puts new lines behind those that are there; the lines of a new update take the place of all. */
 function add({ after, lines }: AddedLines): void {
     const log = shown.value;
 

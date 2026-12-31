@@ -14,6 +14,10 @@ spec:
   tls:
     - hosts: [{{ $.Values.ingress.host | quote }}]
       secretName: {{ . | quote }}
+    {{- if $.Values.ingress.playHost }}
+    - hosts: [{{ $.Values.ingress.playHost | quote }}]
+      secretName: {{ printf "%s-play" . | quote }}
+    {{- end }}
   {{- end }}
   rules:
     - host: {{ .Values.ingress.host | quote }}
@@ -25,6 +29,17 @@ spec:
               service:
                 name: web
                 port: {number: 54708}
+    {{- with .Values.ingress.playHost }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /play
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: {number: 54710}
+    {{- end }}
 {{- with .Values.ingress.plainAnnotations }}
 ---
 # Where one Ingress answers over HTTPS alone, this one takes the visitors who come over plain HTTP, whom the front door

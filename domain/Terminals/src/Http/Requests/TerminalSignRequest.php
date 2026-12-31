@@ -6,6 +6,9 @@ namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Dto\TerminalScreen;
+use Domain\Terminals\Enums\MenuHeader;
+use Domain\Terminals\Enums\MenuResult;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Enums\UpdateQuestion;
@@ -39,11 +42,6 @@ final class TerminalSignRequest extends TerminalRequest
     public const string FAILURE_HEADER = 'Journal-Update-Failure';
 
     /**
-     * The header that says the terminal has files only a new start takes over.
-     */
-    public const string RESTART_HEADER = 'Journal-Needs-Restart';
-
-    /**
      * The header that says a question of the driver to its user is no longer open in the terminal, however it ended.
      */
     public const string ENDED_ASKING_HEADER = 'Journal-Question-Ended';
@@ -54,7 +52,7 @@ final class TerminalSignRequest extends TerminalRequest
     public const string SCREEN_QUESTION_HEADER = 'Journal-Screen-Question';
 
     /**
-     * The header that says the terminal tells when it shows the question about newer files.
+     * The header that says the terminal reports when it shows the question about newer files.
      */
     public const string TELLS_QUESTION_HEADER = 'Journal-Tells-Update-Question';
 
@@ -64,7 +62,7 @@ final class TerminalSignRequest extends TerminalRequest
     public const string UPDATE_QUESTION_HEADER = 'Journal-Update-Question';
 
     /**
-     * Whether the terminal tells when it shows the question about newer files.
+     * Whether the terminal reports when it shows the question about newer files.
      */
     public function tellsUpdateQuestion(): bool
     {
@@ -96,6 +94,46 @@ final class TerminalSignRequest extends TerminalRequest
     }
 
     /**
+     * The screen with a menu nobody knows, which a terminal sends as the body of its sign; none in any other sign.
+     *
+     * @return Option<TerminalScreen>
+     */
+    public function screen(): Option
+    {
+        return TerminalScreen::ofSent($this->getContent());
+    }
+
+    /**
+     * The name of the menu the terminal waits for an answer to; none when it waits for none.
+     *
+     * @return Option<string>
+     */
+    public function waitingMenu(): Option
+    {
+        return Option::fromValue($this->header(MenuHeader::Waits->value));
+    }
+
+    /**
+     * What the terminal saw after it pressed the chosen line of a menu; none when it pressed nothing.
+     *
+     * @return Option<MenuResult>
+     */
+    public function menuResult(): Option
+    {
+        $result = Str::after((string) $this->header(MenuHeader::Result->value), ' ');
+
+        return Option::fromValue(MenuResult::tryFrom($result));
+    }
+
+    /**
+     * The name of the menu the result is about.
+     */
+    public function finishedMenu(): string
+    {
+        return Str::before((string) $this->header(MenuHeader::Result->value), ' ');
+    }
+
+    /**
      * Whether the user is done with what the driver asked, as after Escape no hook says so.
      */
     public function endsQuestion(): bool
@@ -118,7 +156,6 @@ final class TerminalSignRequest extends TerminalRequest
     {
         return TerminalUpdateData::from([
             'needsUpdate' => $this->header(self::DIGEST_HEADER) !== $digest,
-            'needsRestart' => $this->hasHeader(self::RESTART_HEADER),
             'canAsk' => $this->hasHeader(__('terminals.requests.sign.question_header')),
             'answer' => UpdateAnswer::tryFrom((string) $this->header(self::ANSWER_HEADER)),
             'failure' => UpdateFailure::tryFrom((string) $this->header(self::FAILURE_HEADER)),

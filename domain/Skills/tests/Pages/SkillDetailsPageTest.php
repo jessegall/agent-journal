@@ -28,8 +28,9 @@ final class SkillDetailsPageTest extends EngineTestCase
         $page = $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('details.0.name', 'description')
             ->where('details.0.value', $skill->description)
-            ->where('details.1.name', 'required')
-            ->where('details.1.value', '0'));
+            ->where('details.1.name', 'agents')
+            ->where('triggers.isAtStart', false)
+            ->where('triggers.rows', []));
 
         $save = $page->inertiaProps('text.saveHref');
 
@@ -95,5 +96,113 @@ final class SkillDetailsPageTest extends EngineTestCase
                 ->where('originals.0.hasNewVersion', true)
                 ->has('originals.0.take')
                 ->has('originals.0.keep')));
+    }
+
+    public function test_a_trigger_is_added_changed_and_removed_on_the_page(): void
+    {
+        $this->actor();
+
+        $this->withExceptionHandling();
+
+        $skill = $this->skill();
+        $href = route('skills.details', $skill->id);
+        $save = $this->get($href)->inertiaProps('triggers.saveHref');
+
+        $row = [
+            'key' => 'message.word',
+            'words' => ['interview'],
+        ];
+
+        $this->from($href)->post($save, [
+            'triggers' => [$row],
+            'triggerVersion' => 1,
+        ]);
+
+        $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('triggers.version', 2)
+            ->where('triggers.rows.0.key', 'message.word')
+            ->where('triggers.rows.0.chips.0.text', 'interview')
+            ->where('triggers.rows.0.isBuiltIn', false)
+            ->missing('triggerForms')
+            ->reloadOnly('triggerForms', static fn (AssertableInertia $read) => $read->has('triggerForms.0.inputs')));
+
+        $this->from($href)->post($save, [
+            'triggers' => [],
+            'triggerVersion' => 1,
+        ])
+            ->assertSessionHasErrors('triggerVersion');
+
+        $this->from($href)->post($save, [
+            'triggers' => [],
+            'triggerVersion' => 2,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame([], Skill::query()->findOrFail($skill->id)->triggers);
+    }
+
+    public function test_a_row_that_does_not_fit_is_refused_with_its_field(): void
+    {
+        $this->actor();
+
+        $this->withExceptionHandling();
+
+        $skill = $this->skill();
+        $href = route('skills.details', $skill->id);
+        $save = $this->get($href)->inertiaProps('triggers.saveHref');
+
+        $row = [
+            'key' => 'message.word',
+            'words' => ['one two three four five six'],
+        ];
+
+        $this->from($href)->post($save, ['triggers' => [$row]])->assertSessionHasErrors('words');
+
+        $this->assertSame([], Skill::query()->findOrFail($skill->id)->triggers);
+    }
+
+    public function test_the_forms_of_typed_words_are_read_when_asked(): void
+    {
+        $this->actor();
+
+        $skill = $this->skill();
+
+        $this->get(route('skills.details', [
+            'skill' => $skill->id,
+            'words' => ['voice memo'],
+        ]))
+            ->assertInertia(static fn (AssertableInertia $page) => $page
+                ->missing('triggerPlurals')
+                ->reloadOnly('triggerPlurals', static fn (AssertableInertia $read) => $read
+                    ->where('triggerPlurals.0.forms', ['voice memo', 'voice memos'])));
+    }
+
+    public function test_a_removed_shipped_trigger_is_shown_and_restored_beside_the_users_own(): void
+    {
+        $this->actingOwner();
+
+        $this->journalSkill();
+
+        $skill = Skill::query()->shippedAs('transcripts')->sole();
+        $href = route('skills.details', $skill->id);
+        $save = $this->get($href)->inertiaProps('triggers.saveHref');
+        $shipped = $this->get($href)->inertiaProps('triggers.rows');
+
+        $own = [
+            'key' => 'message.word',
+            'words' => ['interview'],
+        ];
+
+        $this->assertNull($this->get($href)->inertiaProps('triggers.restoreHref'));
+
+        $this->from($href)->post($save, ['triggers' => [$own]]);
+
+        $restore = $this->get($href)->inertiaProps('triggers.restoreHref');
+        $original = $this->get($href)->inertiaProps('triggers.original');
+
+        $this->assertCount(count($shipped), $original);
+
+        $this->from($href)->post($restore);
+
+        $this->assertCount(count($shipped) + 1, Skill::query()->findOrFail($skill->id)->triggers);
     }
 }

@@ -25,4 +25,16 @@ interface SkillContract extends ApiRecord
      * Whether every agent has to read it.
      */
     public bool $isRequired { get; }
+
+    /**
+     * The rows of when it is read, as they are saved.
+     *
+     * @var list<array<string, mixed>>
+     */
+    public array $triggers { get; }
+
+    /**
+     * Which version of those rows this is.
+     */
+    public int $triggerVersion { get; }
 }

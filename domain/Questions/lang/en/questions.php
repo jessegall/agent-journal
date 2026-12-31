@@ -11,6 +11,10 @@ return [
     'automation.example.decisions.when' => 'Question answered',
     'automation.example.decisions.text' => "Add the question and the answer to the document Decisions.\nWrite the date and why.",
 
+    // ----------[ Overview ]----------
+
+    'overview.awaited' => '- Question :number (question::id), :time, to your user: :title',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Agents ask you to make a decision and wait for your answer.',
@@ -77,6 +81,7 @@ return [
     'mcp.tools.answer.description.answers_an_open' => 'Answers an open question, which ends it.',
     'mcp.tools.answer.description.the_answer' => 'The answer.',
     'mcp.tools.answer.question.description' => 'The id of the question.',
+    'mcp.tools.create.answerer.description' => 'Who may answer. user: no agent can. Use it for what cannot be undone, goes outside, costs money or is a promise.',
     'mcp.tools.create.choices.description' => 'The answers the user can choose, the one you recommend first. They can always answer in their own words instead, so offer no choice such as Other.',
     'mcp.tools.create.context.description' => 'What is decided and why it came up.',
     'mcp.tools.create.description' => 'Creates a question with the next question number.',
@@ -97,6 +102,7 @@ return [
 
     'refused.ended' => 'Question :number is closed and cannot be changed to :status.',
     'refused.for_the_user' => 'Question :number is for the user: they switched off that you answer for your agents. Leave it to them.',
+    'refused.user_only' => 'Only a user answers question :number. Leave it to your user. Only who asked it can withdraw it.',
     'refused.without_answer' => 'Question :number has no answer yet. Write an answer first.',
 
     // ----------[ Status ]----------
@@ -107,9 +113,9 @@ return [
 
     // ----------[ Switch ]----------
 
-    'switch.answers' => 'Answers their questions',
-    'switch.answers_off' => 'Leaves their questions to you',
-    'switch.answers_on' => 'Answers their questions',
+    'switch.answers' => 'Answer subagent questions',
+    'switch.answers_off' => 'Leave subagent questions to you',
+    'switch.answers_on' => 'Answer subagent questions',
 
     // ----------[ Title ]----------
 
@@ -140,4 +146,9 @@ return [
     // ----------[ Search ]----------
 
     'search.question' => 'Question',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.answered' => 'Question answered',
+    'triggers.happenings.created' => 'Question asked',
 ];

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import CopyButton from "@components/button/CopyButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -8,34 +7,29 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ExtensionRunData } from "@/generated/types/core";
 
 /**
- * An install under way, with its six steps and Stop, or one that failed, with why and what is back.
+ * An install or removal under way, with its steps and Stop, or one that failed, with why and what is back.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     run: ExtensionRunData;
-    closeHref: string;
     copyLabel: string;
 }>();
 </script>
 
 <template>
-    <div class="flex max-w-140 flex-col" data-extension-run>
-        <h3 class="m-0 text-empty font-semibold text-text">{{ run.title }}</h3>
-        <p class="mt-1 mb-5 text-field text-text-3" aria-live="polite">{{ run.line }}</p>
-        <template v-if="!run.isFailed">
-            <div class="mb-5 h-0.75 overflow-hidden rounded-full bg-bar-track" role="progressbar">
-                <div
-                    class="h-full origin-left bg-brand transition-transform duration-500 motion-reduce:transition-none"
-                    :style="{ transform: `scaleX(${run.progress})` }"
-                />
-            </div>
-        </template>
-        <ul class="m-0 list-none p-0">
+    <div class="flex flex-col" data-extension-run>
+        <div class="flex items-center gap-3 border-b border-line pb-2">
+            <h3 class="m-0 min-w-0 flex-1 text-body font-semibold text-text">{{ run.title }}</h3>
+            <template v-if="run.time">
+                <span class="text-field text-text-3 tabular-nums">{{ run.time }}</span>
+            </template>
+        </div>
+        <ul class="m-0 list-none border-b border-line px-0 py-2" aria-live="polite">
             <template v-for="step in run.steps" :key="step.name">
                 <li
-                    class="flex items-start gap-3 py-2 text-empty"
+                    class="-ml-7 flex items-start gap-3 py-2 text-empty"
                     :class="{
                         'text-text-4': step.state === 'waiting',
                         'text-text-2': step.state === 'done',
@@ -63,22 +57,11 @@ defineProps<{
                 </li>
             </template>
         </ul>
-        <template v-if="run.report">
-            <pre
-                class="mt-3 mb-0 rounded-field border border-line bg-code-bg px-3.5 py-3 font-mono text-small whitespace-pre-wrap text-text-2"
-                >{{ run.report }}</pre
-            >
-        </template>
-        <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-            <p class="m-0 min-w-0 flex-1 text-field text-text-2">{{ run.footText }}</p>
-            <template v-if="run.isFailed">
-                <Link :href="closeHref" class="flex h-9 items-center px-3 text-body text-text-2 hover:text-text">
-                    {{ run.closeLabel }}
-                </Link>
-            </template>
-            <template v-if="run.stop"><PageActionButton :action="run.stop" /></template>
-            <template v-if="run.retry"><PageActionButton :action="run.retry" /></template>
+        <div class="mt-7 flex flex-wrap items-center gap-2">
+            <template v-if="run.stop"><PageActionButton :action="run.stop" size="large" /></template>
+            <template v-if="run.retry"><PageActionButton :action="run.retry" size="large" is-primary /></template>
             <template v-if="run.report"><CopyButton :text="run.report" :copy-label="copyLabel" /></template>
+            <p class="m-0 ml-2 min-w-0 text-body text-text-2">{{ run.line }} {{ run.footText }}</p>
         </div>
     </div>
 </template>

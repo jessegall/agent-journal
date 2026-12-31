@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Records\RecordReference;
 use App\Mcp\OverviewFieldsReader;
 use Domain\Tasks\Models\Task;
@@ -26,6 +27,7 @@ final readonly class TaskOverviewReader
      * @param  string  $taskId
      * @return array<string, mixed>
      */
+    #[KeyedByName('the name of each part of the overview')]
     public function overviewOf(string $taskId): array
     {
         $task = Task::offeredQuery()->findOrFail($taskId);

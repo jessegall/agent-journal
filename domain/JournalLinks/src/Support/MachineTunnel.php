@@ -30,6 +30,7 @@ final readonly class MachineTunnel
             SettingGroup::Domain,
             SettingType::Switch,
             false,
+            isForUsers: true,
         );
     }
 

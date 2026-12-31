@@ -10,6 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Contracts\ArtifactProjectSource;
+use Domain\Artifacts\Data\SheetColourData;
+use Domain\Artifacts\Data\SheetComponentData;
+use Domain\Artifacts\Data\SheetShadowData;
+use Domain\Artifacts\Data\SystemSheetData;
 use Domain\Artifacts\Dto\SystemStanding;
 use Domain\Artifacts\Http\Data\SystemColourData;
 use Domain\Artifacts\Http\Data\SystemColourGroupData;
@@ -20,7 +24,6 @@ use Domain\Artifacts\Http\Data\SystemLookData;
 use Domain\Artifacts\Http\Data\SystemMeasureData;
 use Domain\Artifacts\Http\Data\SystemOverviewData;
 use Domain\Artifacts\Http\Data\SystemShapeData;
-use Domain\Artifacts\Http\Data\SystemStepData;
 use Domain\Artifacts\Http\Data\SystemStylesData;
 use Domain\Artifacts\Http\Data\SystemTabData;
 use Domain\Artifacts\Http\Data\SystemThemeData;
@@ -33,13 +36,12 @@ use Domain\Artifacts\Support\SystemCards;
 use Domain\Artifacts\Support\SystemCatalog;
 use Domain\Artifacts\Support\SystemStandings;
 use Domain\Artifacts\System\SystemColourReading;
+use Domain\Artifacts\System\SystemToken;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Str;
 
 /**
  * Reads the tabs of a design system, how it looks and its colours, type and shape.
- *
- * @phpstan-import-type SystemSheet from SystemCatalog
  */
 final readonly class SystemReader
 {
@@ -72,8 +74,8 @@ final readonly class SystemReader
     {
         $sheet = $this->catalog->of($system, $system->version);
 
-        $hasStyles = $sheet['colours'] !== [] || $sheet['families'] !== [] || $sheet['styles'] !== []
-            || $sheet['radius'] !== [] || $sheet['shadows'] !== [];
+        $hasStyles = $sheet->colours !== [] || $sheet->families !== [] || $sheet->styles !== []
+            || $sheet->radius !== [] || $sheet->shadows !== [];
 
         $tabs = [$this->tabOf($system, 'overview', 'artifacts.show', $open)];
 
@@ -81,11 +83,11 @@ final readonly class SystemReader
             $tabs[] = $this->tabOf($system, 'styles', 'artifacts.styles', $open);
         }
 
-        if ($sheet['components'] !== []) {
+        if ($sheet->components !== []) {
             $tabs[] = $this->tabOf($system, 'components', 'artifacts.components', $open);
         }
 
-        if ($sheet['rulesTaken']) {
+        if ($sheet->rulesTaken) {
             $asks = $this->standings->of($system, $person)->asks();
 
             $tabs[] = $this->tabOf($system, 'rules', 'artifacts.rules', $open, $asks);
@@ -108,11 +110,11 @@ final readonly class SystemReader
         $sheet = $this->catalog->of($system, $system->version);
         $standing = $this->standings->of($system, $person);
         $looks = $this->looksOf($system, $sheet);
-        $hasComponents = $sheet['components'] !== [];
+        $hasComponents = $sheet->components !== [];
 
         return SystemOverviewData::from([
             'name' => $system->title,
-            'tagline' => $sheet['tagline'][0] ?? null,
+            'tagline' => $sheet->tagline,
             'looks' => $looks,
             'tiles' => $this->tilesWithoutComponents($hasComponents, $sheet),
             'samples' => $this->samplesWithoutComponents($hasComponents, $sheet),
@@ -141,10 +143,10 @@ final readonly class SystemReader
     /**
      * Each theme of the files with the name it is shown by and the colours it stands on.
      *
-     * @param  SystemSheet  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemThemeData>
      */
-    public function themesOf(array $sheet): array
+    public function themesOf(SystemSheetData $sheet): array
     {
         return array_map(function (string $theme) use ($sheet): SystemThemeData {
             $colours = $this->valuesIn($sheet, $theme);
@@ -155,7 +157,7 @@ final readonly class SystemReader
                 'ground' => $this->colourReading->groundOf($colours, $theme),
                 'ink' => $this->colourReading->inkOf($colours, $theme),
             ]);
-        }, $sheet['themes']);
+        }, $sheet->themes);
     }
 
     /**
@@ -179,14 +181,15 @@ final readonly class SystemReader
 
     /**
      * @param  Artifact  $system
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemLookData>
      */
-    private function looksOf(Artifact $system, array $sheet): array
+    private function looksOf(Artifact $system, SystemSheetData $sheet): array
     {
-        $themes = array_slice($sheet['themes'] === [] ? [''] : $sheet['themes'], 0, 2);
+        $everyTheme = $sheet->themes === [] ? [SystemToken::EVERY_THEME] : $sheet->themes;
+        $themes = array_slice($everyTheme, 0, 2);
         $screens = $this->screensOfComponents($sheet, $system);
-        $drawn = $this->drawnNames($sheet['components'], $screens);
+        $drawn = $this->drawnNames($sheet->components, $screens);
         $looks = [];
 
         foreach ($themes as $theme) {
@@ -194,9 +197,9 @@ final readonly class SystemReader
             $drawings = [];
 
             foreach ($drawn as $name) {
-                $asked = Option::when($theme !== '', static fn (): string => $theme);
+                $asked = Option::when($theme !== SystemToken::EVERY_THEME, static fn (): string => $theme);
 
-                $drawings[] = $this->cards->cardOf($system, $name, $sheet['components'][$name], $screens, $asked);
+                $drawings[] = $this->cards->cardOf($system, $name, $sheet->components[$name], $screens, $asked);
             }
 
             $looks[] = SystemLookData::from([
@@ -214,7 +217,7 @@ final readonly class SystemReader
     /**
      * A few components with a drawing, from different groups, the largest drawings first.
      *
-     * @param  array<string, array{group: string, hasPreview: bool}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  array<string, ArtifactScreen>  $screens
      * @return list<string>
      */
@@ -223,12 +226,12 @@ final readonly class SystemReader
         $largest = [];
 
         foreach ($components as $name => $component) {
-            if (! $component['hasPreview']) {
+            if (! $component->hasPreview) {
                 continue;
             }
 
             $height = isset($screens[$name]) ? $screens[$name]->height : 0;
-            $group = $component['group'];
+            $group = $this->cards->groupName($component->group);
 
             if (! isset($largest[$group]) || $height > $largest[$group][1]) {
                 $largest[$group] = [(string) $name, $height];
@@ -241,16 +244,18 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @param  string  $theme
      * @return array<string, string>
      */
-    private function valuesIn(array $sheet, string $theme): array
+    private function valuesIn(SystemSheetData $sheet, string $theme): array
     {
         $values = [];
 
-        foreach ($sheet['colours'] as $colour) {
-            $values[$colour['name']] = $colour['values'][$theme] ?? (string) array_first($colour['values']);
+        foreach ($sheet->colours as $colour) {
+            foreach (Option::fromArraysValue($colour->values, $theme) as $value) {
+                $values[$colour->name] = $value;
+            }
         }
 
         return $values;
@@ -259,12 +264,12 @@ final readonly class SystemReader
     /**
      * The first colours as blocks, each with words that read on it.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemTileData>
      */
-    private function tilesOf(array $sheet): array
+    private function tilesOf(SystemSheetData $sheet): array
     {
-        $colours = $this->valuesIn($sheet, $sheet['themes'][0] ?? '');
+        $colours = $this->valuesIn($sheet, $sheet->themes[0] ?? SystemToken::EVERY_THEME);
         $tiles = [];
 
         foreach (array_slice($colours, 0, self::TILES_LIMIT, true) as $name => $value) {
@@ -281,16 +286,16 @@ final readonly class SystemReader
     /**
      * Pairs of colours that are read together: ink on ground, ground on ink.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemTileData>
      */
-    private function samplesOf(array $sheet): array
+    private function samplesOf(SystemSheetData $sheet): array
     {
-        if ($sheet['colours'] === []) {
+        if ($sheet->colours === []) {
             return [];
         }
 
-        $theme = $sheet['themes'][0] ?? '';
+        $theme = $sheet->themes[0] ?? SystemToken::EVERY_THEME;
         $colours = $this->valuesIn($sheet, $theme);
         $ground = $this->colourReading->groundOf($colours, $theme);
         $ink = $this->colourReading->inkOf($colours, $theme);
@@ -345,33 +350,33 @@ final readonly class SystemReader
     /**
      * What a system without components holds.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemFactData>
      */
-    private function contentsOf(array $sheet): array
+    private function contentsOf(SystemSheetData $sheet): array
     {
         $none = __('artifacts.system.none');
 
         $rules = $this->shownRules($sheet, $none);
 
-        $hasNoType = $sheet['families'] === [] && $sheet['styles'] === [];
+        $hasNoType = $sheet->families === [] && $sheet->styles === [];
         $type = $this->shownType($hasNoType, $none, $sheet);
 
         return [
             SystemFactData::from([
                 'label' => __('artifacts.system.colours'),
                 'value' => $this->shownColours($sheet, $none),
-                'isGood' => $sheet['colours'] !== [],
+                'isGood' => $sheet->colours !== [],
             ]),
             SystemFactData::from([
                 'label' => __('artifacts.system.rules'),
                 'value' => $rules,
-                'isGood' => $sheet['rulesLines'] > 0,
+                'isGood' => $sheet->rulesLines > 0,
             ]),
             SystemFactData::from([
                 'label' => __('artifacts.system.type'),
                 'value' => $type,
-                'isGood' => $sheet['families'] !== [],
+                'isGood' => $sheet->families !== [],
             ]),
             SystemFactData::from([
                 'label' => __('artifacts.system.components'),
@@ -393,7 +398,7 @@ final readonly class SystemReader
         if ($standing->choices === []) {
             return [SystemFactData::from([
                 'label' => __('artifacts.system.not_chosen'),
-                'value' => '',
+                'value' => new None(),
                 'isGood' => false,
             ])];
         }
@@ -440,12 +445,12 @@ final readonly class SystemReader
 
             $uses[] = SystemFactData::from([
                 'label' => $label,
-                'value' => '',
+                'value' => new None(),
                 'isGood' => false,
             ]);
         }
 
-        if ($this->catalog->of($system, $system->version)['rulesTaken']) {
+        if ($this->catalog->of($system, $system->version)->rulesTaken) {
             $uses[] = $this->rulesFactOf($standing);
         }
 
@@ -501,41 +506,32 @@ final readonly class SystemReader
     /**
      * The fonts and sizes of text; none when the files name neither.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @param  int  $limit  the most sizes, the first ones
      * @return Option<SystemTypeData>
      */
-    private function typeOf(array $sheet, int $limit): Option
+    private function typeOf(SystemSheetData $sheet, int $limit): Option
     {
-        if ($sheet['families'] === [] && $sheet['styles'] === []) {
+        if ($sheet->families === [] && $sheet->styles === []) {
             return new None();
         }
 
         $fonts = [];
 
-        foreach ($sheet['families'] as $name => $stack) {
+        foreach ($sheet->families as $name => $stack) {
             $first = trim((string) explode(',', $stack)[0], " \"'");
 
             $fonts[] = SystemFontData::from([
                 'name' => (string) $name,
                 'family' => $first,
                 'stack' => $stack,
-                'hasFile' => $sheet['hasFontFile'],
+                'hasFile' => $sheet->hasFontFile,
             ]);
         }
 
-        $steps = array_map(
-            static fn (array $style): SystemStepData => SystemStepData::from([
-                'name' => $style['name'],
-                'size' => $style['size'],
-                'weight' => $style['weight'],
-                'isMono' => $style['isMono'],
-                'sample' => $style['sample'][0] ?? null,
-            ]),
-            array_slice($sheet['styles'], 0, $limit),
-        );
+        $steps = array_slice($sheet->styles, 0, $limit);
 
-        $weights = array_values(array_unique(array_column($sheet['styles'], 'weight')));
+        $weights = array_values(array_unique(array_column($sheet->styles, 'weight')));
 
         sort($weights);
 
@@ -547,56 +543,41 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return Option<SystemShapeData>
      */
-    private function shapeOf(array $sheet): Option
+    private function shapeOf(SystemSheetData $sheet): Option
     {
-        if ($sheet['radius'] === [] && $sheet['spacing'] === [] && $sheet['shadows'] === []) {
+        if ($sheet->radius === [] && $sheet->spacing === [] && $sheet->shadows === []) {
             return new None();
         }
 
-        $theme = $sheet['themes'][0] ?? '';
+        $theme = $sheet->themes[0] ?? SystemToken::EVERY_THEME;
 
         $shadows = array_map(
-            static fn (array $shadow): SystemMeasureData => SystemMeasureData::from([
-                'name' => $shadow['name'],
-                'value' => $shadow['values'][$theme] ?? (string) array_first($shadow['values']),
+            static fn (SheetShadowData $shadow): SystemMeasureData => SystemMeasureData::from([
+                'name' => $shadow->name,
+                'value' => Option::fromArraysValue($shadow->values, $theme),
             ]),
-            $sheet['shadows'],
+            $sheet->shadows,
         );
 
         return new Some(SystemShapeData::from([
-            'corners' => $this->measuresOf($sheet['radius']),
-            'spaces' => $this->measuresOf($sheet['spacing']),
+            'corners' => $sheet->radius,
+            'spaces' => $sheet->spacing,
             'shadows' => $shadows,
-            'sizes' => $this->measuresOf($sheet['sizes']),
+            'sizes' => $sheet->sizes,
         ]));
     }
 
     /**
-     * @param  list<array{name: string, value: string}>  $measures
-     * @return list<SystemMeasureData>
-     */
-    private function measuresOf(array $measures): array
-    {
-        return array_map(
-            static fn (array $measure): SystemMeasureData => SystemMeasureData::from([
-                'name' => $measure['name'],
-                'value' => $measure['value'],
-            ]),
-            $measures,
-        );
-    }
-
-    /**
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemColourGroupData>
      */
-    private function colourGroupsOf(array $sheet): array
+    private function colourGroupsOf(SystemSheetData $sheet): array
     {
-        $byName = array_column($sheet['colours'], null, 'name');
-        $themes = $sheet['themes'] === [] ? [''] : $sheet['themes'];
+        $byName = array_column($sheet->colours, null, 'name');
+        $themes = $sheet->themes === [] ? [SystemToken::EVERY_THEME] : $sheet->themes;
         $groups = [];
 
         foreach ($this->colourReading->grouped(array_keys($byName)) as $start => $names) {
@@ -617,10 +598,10 @@ final readonly class SystemReader
      * The tiles, for a system without components.
      *
      * @param  bool  $hasComponents
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemTileData>
      */
-    private function tilesWithoutComponents(bool $hasComponents, array $sheet): array
+    private function tilesWithoutComponents(bool $hasComponents, SystemSheetData $sheet): array
     {
         if ($hasComponents) {
             return [];
@@ -633,10 +614,10 @@ final readonly class SystemReader
      * The samples, for a system without components.
      *
      * @param  bool  $hasComponents
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemTileData>
      */
-    private function samplesWithoutComponents(bool $hasComponents, array $sheet): array
+    private function samplesWithoutComponents(bool $hasComponents, SystemSheetData $sheet): array
     {
         if ($hasComponents) {
             return [];
@@ -649,10 +630,10 @@ final readonly class SystemReader
      * The contents, for a system without components.
      *
      * @param  bool  $hasComponents
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return list<SystemFactData>
      */
-    private function contentsWithoutComponents(bool $hasComponents, array $sheet): array
+    private function contentsWithoutComponents(bool $hasComponents, SystemSheetData $sheet): array
     {
         if ($hasComponents) {
             return [];
@@ -664,13 +645,13 @@ final readonly class SystemReader
     /**
      * The screens of a system with components.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @param  Artifact  $system
      * @return array<string, ArtifactScreen>
      */
-    private function screensOfComponents(array $sheet, Artifact $system): array
+    private function screensOfComponents(SystemSheetData $sheet, Artifact $system): array
     {
-        if ($sheet['components'] === []) {
+        if ($sheet->components === []) {
             return [];
         }
 
@@ -680,17 +661,17 @@ final readonly class SystemReader
     /**
      * How many lines the rules have, in words.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @param  string  $none
      * @return string
      */
-    private function shownRules(array $sheet, string $none): string
+    private function shownRules(SystemSheetData $sheet, string $none): string
     {
-        if ($sheet['rulesLines'] <= 0) {
+        if ($sheet->rulesLines <= 0) {
             return $none;
         }
 
-        return trans_choice('artifacts.system.lines', $sheet['rulesLines'], ['count' => $sheet['rulesLines']]);
+        return trans_choice('artifacts.system.lines', $sheet->rulesLines, ['count' => $sheet->rulesLines]);
     }
 
     /**
@@ -698,32 +679,32 @@ final readonly class SystemReader
      *
      * @param  bool  $hasNoType
      * @param  string  $none
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @return string
      */
-    private function shownType(bool $hasNoType, string $none, array $sheet): string
+    private function shownType(bool $hasNoType, string $none, SystemSheetData $sheet): string
     {
         if ($hasNoType) {
             return $none;
         }
 
-        return (string) count($sheet['families']);
+        return (string) count($sheet->families);
     }
 
     /**
      * How many colours there are.
      *
-     * @param  array<string, mixed>  $sheet
+     * @param  SystemSheetData  $sheet
      * @param  string  $none
      * @return string
      */
-    private function shownColours(array $sheet, string $none): string
+    private function shownColours(SystemSheetData $sheet, string $none): string
     {
-        if ($sheet['colours'] === []) {
+        if ($sheet->colours === []) {
             return $none;
         }
 
-        return (string) count($sheet['colours']);
+        return (string) count($sheet->colours);
     }
 
     /**
@@ -731,7 +712,7 @@ final readonly class SystemReader
      */
     private function titleOfGroup(string $start): string
     {
-        if ($start === '') {
+        if ($start === SystemColourReading::REST) {
             return __('artifacts.system.other');
         }
 
@@ -742,7 +723,7 @@ final readonly class SystemReader
      * The colour of the name with its value in each theme.
      *
      * @param  string  $name
-     * @param  array<string, array<string, mixed>>  $byName
+     * @param  array<string, SheetColourData>  $byName
      * @param  list<string>  $themes
      * @return SystemColourData
      */
@@ -753,20 +734,20 @@ final readonly class SystemReader
         return SystemColourData::from([
             'name' => $name,
             'look' => $this->colourReading->lookOf($name),
-            'usage' => $colour['usage'][0] ?? null,
+            'usage' => $colour->usage,
             'values' => array_map(self::valueIn(?, $colour), $themes),
         ]);
     }
 
     /**
-     * The value of the colour in the theme, empty when it has none.
+     * The value of the colour in the theme, when it has one.
      *
      * @param  string  $theme
-     * @param  array<string, mixed>  $colour
-     * @return string
+     * @param  SheetColourData  $colour
+     * @return Option<string>
      */
-    private static function valueIn(string $theme, array $colour): string
+    private static function valueIn(string $theme, SheetColourData $colour): Option
     {
-        return $colour['values'][$theme] ?? '';
+        return Option::fromArraysValue($colour->values, $theme);
     }
 }

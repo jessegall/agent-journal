@@ -24,7 +24,13 @@ name_temporary_folder() {
 
 # The name of the chat's folder; nothing for a chat of an older client.
 read_temporary_name() {
-    LC_ALL=C grep -Ex '[0-9A-Za-z]+' "$1/temporary" 2> /dev/null | head -n 1
+    local line
+    [ -f "$1/temporary" ] || return 0
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in '' | *[!0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz]*) continue ;; esac
+        printf '%s\n' "$line"
+        return 0
+    done 2> /dev/null < "$1/temporary"
 }
 
 # Makes the folder and has every program from here on use it; the file beside it says which journal command does.

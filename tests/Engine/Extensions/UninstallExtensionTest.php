@@ -76,7 +76,7 @@ final class UninstallExtensionTest extends EngineTestCase
         $written = DB::table('boxlabels_labels')->orderBy('id')->get()->all();
 
         $this->dispatch(new UninstallExtensionCommand($extension->id, false, true));
-        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, CarbonImmutable::now()));
+        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, PendingExtensionChange::query()->sole()->id, CarbonImmutable::now()));
 
         $this->installsList([]);
 

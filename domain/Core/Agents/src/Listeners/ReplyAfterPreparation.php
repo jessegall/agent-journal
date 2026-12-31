@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -26,6 +27,7 @@ final readonly class ReplyAfterPreparation
         private ActorResolver $actors,
         private InboxesApi $inboxes,
         private Dispatcher $jobs,
+        private ReplyTriggerResolver $triggers,
     ) {}
 
     /**
@@ -66,9 +68,9 @@ final readonly class ReplyAfterPreparation
             ->last(1);
 
         foreach ($this->inboxes->findMessages($filters, new Ids()) as $messageId) {
-            $this->jobs->dispatch(
-                new ReplyToMessage($start->actor_id, $start->inbox_id, $messageId, isEarly: true),
-            );
+            $reply = new ReplyToMessage($start->actor_id, $start->inbox_id, $messageId, isEarly: true);
+
+            $this->jobs->dispatch($reply->startingFirstWhen($this->triggers->isAnyFromUser([$messageId])));
         }
     }
 }

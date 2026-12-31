@@ -1,13 +1,13 @@
 import { autocompletion } from "@codemirror/autocomplete";
-import { syntaxHighlighting } from "@codemirror/language";
-import { EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView, type ViewUpdate } from "@codemirror/view";
-import { basicSetup } from "codemirror";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { EditorSelection } from "@codemirror/state";
+import type { EditorView } from "@codemirror/view";
+import { computed, ref, shallowRef, watch } from "vue";
+import type { CodePlace } from "@components/code/codePlace";
 import type { ScriptCompilationData } from "@generated/types/scripts";
 import { editorKeys } from "@shared/editorKeys";
-import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../scriptLanguage";
-import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../scriptMarks";
+import { differenceOf } from "@shared/textDifference";
+import { scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../scriptLanguage";
+import { scriptMarks, showChangedLines, showProblems } from "../scriptMarks";
 
 export type ChangedLines = { from: number; to: number };
 
@@ -22,85 +22,92 @@ type ScriptEditorOptions = {
 export type ScriptEditor = ReturnType<typeof useScriptEditor>;
 
 /**
- * The editor a script is typed in, inside the element of `host`: its text, where the cursor stands, and the lines it
- * marks as a problem or as just changed.
+ * What a script adds to the code it is typed in: its words, its keys and its marks, with its text, where the cursor
+ * stands, and the lines marked as a problem or as just changed.
  */
 export function useScriptEditor({ startText, vocabulary, problems, onSave, onChange }: ScriptEditorOptions) {
-    const host = ref<HTMLElement | null>(null);
-    const cursor = ref({ line: 1, column: 1 });
+    const view = shallowRef<EditorView | null>(null);
+    const cursor = ref<CodePlace>({ line: 1, column: 1 });
     const text = ref(startText);
     const isEmpty = computed(() => text.value === "");
-    let view: EditorView | null = null;
+    const extensions = [
+        scriptHighlighting(vocabulary),
+        scriptMarks,
+        autocompletion({ override: [scriptCompletion(vocabulary)], icons: false }),
+        editorKeys(onSave),
+    ];
 
     watch(problems, markProblems);
 
-    onMounted(() => {
-        const state = EditorState.create({
-            doc: startText,
-            extensions: [
-                basicSetup,
-                scriptHighlighting(vocabulary),
-                scriptMarks,
-                syntaxHighlighting(scriptColors),
-                autocompletion({ override: [scriptCompletion(vocabulary)], icons: false }),
-                editorKeys(onSave),
-                EditorView.updateListener.of(follow),
-            ],
-        });
-
-        view = new EditorView({ state, parent: host.value! });
+    function start(opened: EditorView): void {
+        view.value = opened;
         markProblems();
-    });
+    }
 
-    onBeforeUnmount(() => view?.destroy());
+    function follow(typed: string): void {
+        text.value = typed;
+        onChange();
+    }
 
-    function follow(change: ViewUpdate): void {
-        const head = change.state.selection.main.head;
-        const line = change.state.doc.lineAt(head);
-
-        cursor.value = { line: line.number, column: head - line.from + 1 };
-        text.value = change.state.doc.toString();
-
-        if (change.docChanged) onChange();
+    function place(shown: CodePlace): void {
+        cursor.value = shown;
     }
 
     /**
      * Puts the text in the editor, changing only what differs, and gives the lines that changed.
      */
     function replaceText(newText: string): ChangedLines | null {
-        if (view === null) return null;
+        if (view.value === null) {
+            text.value = newText;
 
-        const change = differenceOf(view.state.doc.toString(), newText);
-        view.dispatch({ changes: change });
-        const changedEnd = change.from + change.insert.length;
+            return null;
+        }
 
-        return { from: view.state.doc.lineAt(change.from).number, to: view.state.doc.lineAt(changedEnd).number };
+        const change = differenceOf(view.value.state.doc.toString(), newText);
+        view.value.dispatch({ changes: change });
+
+        const { doc } = view.value.state;
+
+        return { from: doc.lineAt(change.from).number, to: doc.lineAt(change.from + change.insert.length).number };
     }
 
     function markChanged(lines: ChangedLines | null): void {
-        view?.dispatch({ effects: showChangedLines.of(lines) });
+        view.value?.dispatch({ effects: showChangedLines.of(lines) });
     }
 
     function markProblems(): void {
-        view?.dispatch({ effects: showProblems.of(problems()) });
+        view.value?.dispatch({ effects: showProblems.of(problems()) });
     }
 
     function hasLine(line: number): boolean {
-        return view !== null && line >= 1 && line <= view.state.doc.lines;
+        return view.value !== null && line >= 1 && line <= view.value.state.doc.lines;
     }
 
     function goToLine(line: number): void {
-        if (view === null) return;
+        if (view.value === null) return;
 
-        const position = view.state.doc.line(line).from;
-        view.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
-        view.focus();
+        const position = view.value.state.doc.line(line).from;
+        view.value.dispatch({ selection: EditorSelection.cursor(position), scrollIntoView: true });
+        view.value.focus();
     }
 
     function insertAtStart(insert: string): void {
-        view?.dispatch({ changes: { from: 0, insert } });
-        view?.focus();
+        view.value?.dispatch({ changes: { from: 0, insert } });
+        view.value?.focus();
     }
 
-    return { host, cursor, text, isEmpty, replaceText, markChanged, hasLine, goToLine, insertAtStart };
+    return {
+        extensions,
+        start,
+        follow,
+        place,
+        cursor,
+        text,
+        isEmpty,
+        replaceText,
+        markChanged,
+        hasLine,
+        goToLine,
+        insertAtStart,
+    };
 }

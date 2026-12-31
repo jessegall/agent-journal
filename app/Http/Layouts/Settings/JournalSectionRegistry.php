@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -79,6 +80,7 @@ final readonly class JournalSectionRegistry
      *
      * @return array<string, SettingGroup>
      */
+    #[KeyedByName('the name of the route of the section')]
     public function diagnostics(): array
     {
         $processes = ['settings.processes' => SettingGroup::Processes];

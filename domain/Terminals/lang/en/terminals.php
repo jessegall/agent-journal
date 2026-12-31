@@ -10,21 +10,28 @@ return [
     'chat_notice.asking' => 'Terminal update available · Confirm in the terminal',
     'chat_notice.coming' => 'Terminal allowed · Connecting',
     'chat_notice.command' => 'journal chat :chat',
+    'chat_notice.continue_headless' => 'Continue headless',
+    'chat_notice.headless_machine_offline' => 'Machine offline',
+    'chat_notice.headless_off' => 'Work without terminal is off',
+    'chat_notice.headless_own_flags' => 'Needs its terminal',
+    'chat_notice.headless_signed_out' => 'Signed out',
+    'chat_notice.headless_unknown_machine' => 'Open once in a terminal',
+    'chat_notice.starting' => 'Starting without terminal · Or run in the project folder:',
+    'chat_notice.needs_terminal' => 'Needs its terminal for this · Open terminal:',
     'chat_notice.newer_files' => 'Terminal update available',
+    'chat_notice.machine_away' => 'Offline · :machine · Or run in the project folder:',
     'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
+    'chat_notice.open_once' => 'Offline · Open once to work without terminal:',
     'chat_notice.older_files' => 'Terminal is out of date · Close it and run in the project folder:',
     'chat_notice.question' => 'Needs you · :question',
-    'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
-    'chat_notice.a_subagent' => 'a subagent',
-    'chat_notice.restarts_after' => 'Terminal updates after :work is done',
-    'chat_notice.restarts_after_turn' => 'Terminal updates after this turn',
-    'chat_notice.restarts_when_untyped' => 'Terminal updates once nothing is typed in it',
-    'chat_notice.still_downloading' => 'Terminal update is still downloading',
     'chat_notice.update' => 'Update',
     'chat_notice.update_failed' => 'Terminal update failed · :reason · Retrying',
     'chat_notice.updates_command' => 'journal updates',
     'chat_notice.updates_off' => 'Terminal update available · Updates are off in Settings',
+    'chat_notice.start_failed' => 'Offline · Couldn’t start, reported: “:reason” · Run in the project folder:',
     'chat_notice.waiting' => 'Terminal needs approval · :machine',
+    'chat_notice.waits_for_machine' => 'Offline · Waits for its machine · Or run in the project folder:',
+    'chat_notice.without_terminal' => 'Without terminal · Run in the project folder to take over:',
 
     // ----------[ Containers ]----------
 
@@ -48,8 +55,8 @@ return [
 
     // ----------[ Copies ]----------
 
-    'copies.kept' => ':name\'s copy stays: :reasons',
-    'copies.kept_title' => 'A copy stays',
+    'copies.kept' => ':name\'s copy was kept: :reasons',
+    'copies.kept_title' => 'Copy not removed',
     'copies.wished' => 'Its copy goes once its machine looked at it, within minutes. You hear only if something keeps it.',
     'copies.wished_away' => 'Its machine is not connected. The copy goes once it looked at it; you hear only if something keeps it.',
     'copies.wished_away_notice' => 'Waiting for machine',
@@ -85,7 +92,7 @@ return [
     'machines.full' => ':machine is full · :agents of :limit',
     'machines.memory_short' => ':machine is low on memory · :memory free',
     'machines.missing' => 'Machine not found.',
-    'machines.move' => 'Move to…',
+    'machines.move' => 'Move',
     'machines.move_confirm' => 'Move',
     'machines.move_ended' => 'Could not move to :machine after 30 minutes.',
     'machines.move_ended_removed' => 'The move stopped because the destination machine was removed.',
@@ -134,7 +141,7 @@ return [
     'machines.window.stop' => 'Stop',
     'machines.window.stop_agent' => 'Stop this agent?',
     'machines.window.stop_consequence' => 'Agents stop · Their work is kept',
-    'machines.window.stop_title' => 'Stop?',
+    'machines.window.stop_title' => 'Stop Journal Connect?',
     'machines.window.title' => 'Journal Connect',
     'machines.window.update' => 'Update',
     'machines.window.updates' => 'Updates',
@@ -151,6 +158,11 @@ return [
     'mcp.move.message' => 'The id of the user’s message that asks for this move.',
     'mcp.move.saved' => 'Use the last saved work when the old machine is offline, if the user agreed.',
 
+    // ----------[ Menu Mark ]----------
+
+    'menu_mark.pressed' => ':question → :line',
+    'menu_mark.title' => 'Menu answered',
+
     // ----------[ Menus ]----------
 
     'menus.actions.continue_conversation' => 'chats',
@@ -166,8 +178,8 @@ return [
     'menus.choice.available' => 'Available',
     'menus.choice.changed' => 'Choices changed · Review the start screen',
     'menus.choice.current' => 'Current',
-    'menus.choice.driver.hint' => 'Driver opens in this folder',
-    'menus.choice.driver.title' => 'Choose a driver',
+    'menus.choice.driver.hint' => 'Program opens in this folder',
+    'menus.choice.driver.title' => 'Choose a program',
     'menus.choice.effort.hint' => 'Higher effort takes longer',
     'menus.choice.effort.title' => 'Choose an effort',
     'menus.choice.folder.hint' => 'Separate copy from the last commit · Original folder unchanged',
@@ -175,11 +187,10 @@ return [
     'menus.choice.model.hint' => 'Available effort depends on the model',
     'menus.choice.model.title' => 'Choose a model',
     'menus.choice.not_offered' => 'Unavailable · Choose from the list',
-    'menus.choice.skip.hint' => 'On · Driver uses tools without asking',
+    'menus.choice.skip.hint' => 'On · Program uses tools without asking',
     'menus.choice.skip.title' => 'Permissions',
     'menus.choice.wake.hint' => 'How new messages reach every chat with this driver',
     'menus.choice.wake.title' => 'How messages arrive',
-    'menus.connection.connect_another' => 'Connect another project in your browser:',
     'menus.connection.folder' => 'Folder',
     'menus.connection.label' => 'Connection',
     'menus.connection.machine_sign_in' => 'Uses this machine’s sign-in',
@@ -194,7 +205,7 @@ return [
     'menus.journal_offline.retry' => 'Try again',
     'menus.journal_offline.title' => '{state.journal} is offline',
     'menus.journal_offline.unreached' => 'Journal unreachable',
-    'menus.leftover_logins.keep' => 'Keep them',
+    'menus.leftover_logins.keep' => 'Keep',
     'menus.leftover_logins.prompt' => 'Remove these folders?',
     'menus.leftover_logins.remove' => 'Remove',
     'menus.leftover_logins.removed' => 'Earlier chats saved logins here · Removing deletes them',
@@ -223,12 +234,12 @@ return [
     'menus.settings.title' => 'Settings',
     'menus.settings.working' => ':driver is still working',
     'menus.start.account' => 'Account',
-    'menus.start.account_not_usable' => 'Account cannot run this driver · Choose another',
+    'menus.start.account_not_usable' => 'Account cannot run this program · Choose another',
     'menus.start.changed.text' => 'Choices changed · Review and try again',
     'menus.start.changed.title' => 'Choices changed',
     'menus.start.chats' => 'Chats',
     'menus.start.chats_line' => 'Continue a chat',
-    'menus.start.driver' => 'Driver',
+    'menus.start.driver' => 'Program',
     'menus.start.effort' => 'Effort',
     'menus.start.folder' => 'Folder',
     'menus.start.folder_copy' => 'Separate copy',
@@ -237,8 +248,8 @@ return [
     'menus.start.folder_here_line' => 'Works in this folder',
     'menus.start.gone.account' => 'Account unavailable',
     'menus.start.gone.choose_again' => 'First option selected · Choose another if needed',
-    'menus.start.gone.driver' => 'Driver unavailable',
-    'menus.start.gone.model' => 'Model unavailable for this driver',
+    'menus.start.gone.driver' => 'Program unavailable',
+    'menus.start.gone.model' => 'Model unavailable for this program',
     'menus.start.machine_login' => 'Signed in on this machine',
     'menus.start.model' => 'Model',
     'menus.start.name' => 'Name',
@@ -261,13 +272,13 @@ return [
     'menus.transfer.completed.text' => 'Files received',
     'menus.transfer.completed.title' => 'Done',
     'menus.transfer.failed.text' => 'No changes made · Try again',
-    'menus.transfer.failed.title' => 'Your files did not arrive',
+    'menus.transfer.failed.title' => 'Couldn’t copy files',
     'menus.transfer.heading.get' => 'Get files',
-    'menus.transfer.heading.send' => 'Send my files',
+    'menus.transfer.heading.send' => 'Send files',
     'menus.transfer.history.label' => 'Git history',
     'menus.transfer.history.no' => 'Not sent',
     'menus.transfer.history.yes' => 'Sent',
-    'menus.transfer.left_out' => 'Left out',
+    'menus.transfer.left_out' => 'Skipped',
     'menus.transfer.move.get' => '{1} Get 1 file|[2,*] Get :count files',
     'menus.transfer.move.send' => '{1} Send 1 file|[2,*] Send :count files',
     'menus.transfer.moving' => 'Copying your files',
@@ -278,7 +289,6 @@ return [
     'menus.updates.always' => 'Always',
     'menus.updates.ask' => 'Ask each time',
     'menus.updates.explain' => 'Update terminals automatically?',
-    'menus.updates.explain_restart' => 'Restart when needed · Only while the agent is idle',
     'menus.updates.title' => 'Updates',
     'menus.waiting_for_owner.allow' => 'Open the chat and allow the terminal with code :code:',
     'menus.waiting_for_owner.goes_on' => 'Chat resumes here after approval',
@@ -293,10 +303,8 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.account_missing' => 'Connect a :driver account first. The journal cannot use your machine\'s sign-in.',
     'refused.changed' => 'This chat changed · Open it again',
     'refused.not_connected' => 'Terminal not connected · Nothing can start in it',
-    'refused.still_open' => 'Still open in a terminal · Close it there first',
 
     // ----------[ Registration ]----------
 
@@ -306,14 +314,11 @@ return [
 
     'requests.sign.question_header' => 'Journal-Shows-Updates',
 
-    // ----------[ Run Without ]----------
-
-    'run_without.label' => 'Run without terminal',
-    'run_without.question' => 'Run without the terminal? The agent cannot go back to it.',
-    'run_without.still_open' => 'Close the terminal first.',
-
     // ----------[ Settings ]----------
 
+    'settings.menus_kept.description' => 'Menus of Claude Code and Codex the journal answered in a terminal. Older ones are deleted.',
+    'settings.menus_kept.label' => 'Terminal menus kept',
+    'settings.menus_kept.unit' => 'menus',
     'settings.updates_by_themselves.description' => 'Only on machines where you chose Always',
     'settings.updates_by_themselves.label' => 'Update terminals automatically',
 
@@ -351,6 +356,11 @@ return [
     'terminal_texts.launcher.chats_title' => 'Chats',
     'terminal_texts.launcher.continuation_refused' => 'The journal did not let this terminal continue that chat.',
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
+    'terminal_texts.launcher.folder_gone' => 'The folder :folder is gone on this machine',
+    'terminal_texts.launcher.needs_terminal' => 'Needs its terminal for the flags it was started with',
+    'terminal_texts.launcher.still_working' => 'journal: the agent still works without a window. Run the command again.',
+    'terminal_texts.launcher.wait_or_stop' => 'The agent works without a window. Enter: wait · s, Enter: stop and open',
+    'terminal_texts.launcher.waiting_for_turn' => 'journal: opens when the turn ends.',
     'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.gone' => 'this no longer exists',
     'terminal_texts.launcher.help.chat' => 'journal chat <id>       Continue a chat',
@@ -370,7 +380,6 @@ return [
     'terminal_texts.launcher.no_panic' => 'journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"',
     'terminal_texts.launcher.no_run' => 'journal: no chat runs in this folder; start one with journal.',
     'terminal_texts.launcher.not_renewed' => 'journal: the newer journal command could not be installed; the current one still works.',
-    'terminal_texts.launcher.not_started_again' => 'journal: the terminal could not restart. Continue with journal chat :chat',
     'terminal_texts.launcher.nothing_to_continue' => 'journal: no chat of this folder can be continued here, so a new one starts.',
     'terminal_texts.launcher.old_link' => 'This folder was linked with an older journal command: link it again from its project page to install the new one.',
     'terminal_texts.launcher.panic' => 'For your next 10 tool uses the journal blocks nothing. Fix what locked you out.',
@@ -386,8 +395,8 @@ return [
     'terminal_texts.launcher.session_missing' => 'journal: the earlier session is no longer in this folder on this machine. The driver was not started.',
     'terminal_texts.launcher.settings_elsewhere' => ':key cannot open the settings in this terminal. Open them with journal settings in another terminal.',
     'terminal_texts.launcher.signed_out_there' => ':driver isn\'t signed in on :machine. Sign in there, then start again.',
-    'terminal_texts.launcher.starts_again' => 'journal: restarting with the latest update',
     'terminal_texts.launcher.turn_failed' => 'The program stopped with an unknown error.',
+    'terminal_texts.launcher.turn_goes_on' => 'Your provider did not answer, so your turn was cut off. Go on where you stopped, and do nothing twice.',
     'terminal_texts.launcher.unconfigured' => 'journal: the chat configuration could not be written. No driver was started.',
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
     'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',
@@ -407,12 +416,21 @@ return [
     // ----------[ Update Failure ]----------
 
     'update_failure.damaged' => 'Files damaged',
-    'update_failure.refused' => 'Restart not allowed',
     'update_failure.unreached' => 'Journal unreachable',
-    'update_failure.unstarted' => 'Agent did not start',
     'update_failure.unwritten' => 'Files not saved',
 
     // ----------[ Update Offer ]----------
 
     'update_offer.question_header' => 'Journal-Asks-Updates',
+
+    // ----------[ Work Without ]----------
+
+    'work_without.off' => 'Off',
+    'work_without.on' => 'On',
+    'work_without.title' => 'Work without terminal',
+
+    // ----------[ Old Folder Service ]----------
+
+    'old_folder_service.text' => 'Allow it again to work without terminal',
+    'old_folder_service.title' => 'Folder service is out of date',
 ];

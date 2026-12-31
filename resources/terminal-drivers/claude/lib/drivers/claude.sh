@@ -16,11 +16,36 @@ SWITCH_FLAGS="$SWITCH_FLAGS --disable-slash-commands --strict-mcp-config --exclu
 VALUE_FLAGS='--agent --agents --append-system-prompt --debug-file --fallback-model -n --name --plugin-dir --plugin-url'
 VALUE_FLAGS="$VALUE_FLAGS --setting-sources --settings --system-prompt --system-prompt-snapshot"
 VALUE_FLAGS="$VALUE_FLAGS --remote-control-session-name-prefix"
+UNATTENDED_TOOLS='agents_index artifacts_index artifacts_read automation_drafts_index automations_index
+    automations_read book_pages_read books_index books_read comments_index
+    design_systems_index documents_index documents_read help_read instructions_index
+    integration_actions_index integration_actions_read integration_changes_read integration_definitions_read integration_proposals_read
+    integrations_index integrations_read journal_invites_index machines_index memories_index
+    message_reactions_add messages_create messages_index messages_read metrics_read notes_index
+    notes_read overview_read plan_overview plans_index plugin_checks_read
+    plugin_files_index plugin_files_read plugin_releases_read plugin_sources_index plugins_index
+    processes_await processes_index processes_read profiles_index projects_index
+    questions_index script_language_read scripts_read search skills_index
+    skills_read stops_read system_log_index system_log_read tags_index tags_read
+    task_overview tasks_index tool_descriptions_read toolkit_images_index toolkits_index
+    uploads_read'
 LIST_FLAGS='--add-dir --allowedTools --allowed-tools --disallowedTools --disallowed-tools --betas --mcp-config --tools'
 ONCE_FLAGS='-r --resume --from-pr --fork-session --session-id --teleport --cloud --environment --file -w --worktree --tmux'
 ONCE_FLAGS="$ONCE_FLAGS --bg --background -p --print --desktop -h --help -v --version --permission-mode --autocompact"
 ONCE_FLAGS="$ONCE_FLAGS --allow-dangerously-skip-permissions"
 OWN_SETTINGS=
+
+# The lines of the stream that say whether the provider answers, up to where that shows.
+PROVIDER_LINES='^\{"type":"(system","subtype":"api_retry|assistant|user)"'
+
+# Keeps in LINE_SAYS whether the provider refused the turn or the turn worked by now: judge_provider_line <line>
+judge_provider_line() {
+    case $1 in
+        *'"api_retry"') LINE_SAYS=refused ;;
+        '') LINE_SAYS= ;;
+        *) LINE_SAYS=worked ;;
+    esac
+}
 
 prepare_driver() {
     local config=$1 origin=$2
@@ -93,16 +118,20 @@ run_provider() {
     if is_session_resumed "$config"; then
         set -- --resume "$(cat "$config/resumed")" "$@"
     fi
-    # A session another account started goes on under the login of this machine without a question first. The switch is
-    # not in the documentation of Claude, so lib/screens/claude.sh still answers the question when it comes.
-    # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
-    # Only the chat folder's settings load; the project's skills and instructions stand in it. The added prompt
-    # says who writes in the chat, as Claude takes what only a hook says for the word of a stranger.
+    # Another account's session goes on without asking; the table of screens answers it, as the switch is undocumented.
+    # The journal's segment wrapper is on the path, and only the chat folder's settings load. The added prompt says who
+    # writes in the chat, as Claude takes what only a hook says for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
-        CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 \
+        CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
-        --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
+        --effort "$effort" ${START_OTHER_MODELS:+--fallback-model "$START_OTHER_MODELS"} \
+        ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+}
+
+# The tools of the journal that read, search and answer, which a turn that may not skip its questions runs.
+print_unattended_tools() {
+    printf 'mcp__journal__%s ' $UNATTENDED_TOOLS
 }
 
 # One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
@@ -112,7 +141,8 @@ run_turn() {
     local config=$1 model=$2 effort=$3 session=$4
     shift 4
     set_claude_folders
-    [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
+    # Reading in its own folder needs no rule.
+    [ "$#" -gt 0 ] || set -- --allowedTools "$(print_unattended_tools)"
     [ -z "$session" ] || set -- --resume "$session" "$@"
     # A session another account started goes on without the screen that asks, which nobody could answer here.
     [ -z "$session" ] || ! allows_account_switch || set -- --allow-account-switch "$@"
@@ -124,7 +154,8 @@ run_turn() {
     fi
     set -- claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
-        --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
+        --effort "$effort" ${START_OTHER_MODELS:+--fallback-model "$START_OTHER_MODELS"} \
+        ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
     if [ -n "${SUBAGENT_LOGIN:-}" ]; then
         run_with_login "$config" "$@"

@@ -117,30 +117,61 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertEquals([$newer], $log->waitingFor(self::actorId(1), 10));
 
         $log->forget([$newer]);
+
         $this->travel(9)->minutes();
+
         $log->reopenDue();
+
         $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
 
         $this->travel(1)->minutes();
+
         $log->reopenDue();
+
         $this->assertEquals([$failing], $log->waitingFor(self::actorId(1), 10));
+
         $log->countFailure(self::actorId(1));
+
         $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
         $this->assertSame(0, $log->countSetAsideForGood());
 
         $this->travel(59)->minutes();
+
         $log->reopenDue();
+
         $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
 
         $this->travel(1)->minutes();
+
         $log->reopenDue();
+
         $this->assertEquals([$failing], $log->waitingFor(self::actorId(1), 10));
+
         $log->countFailure(self::actorId(1));
 
         $this->travel(2)->hours();
+
         $log->reopenDue();
+
         $this->assertSame([], $log->waitingFor(self::actorId(1), 10));
         $this->assertSame(1, $log->countSetAsideForGood());
+    }
+
+    public function test_the_keys_of_the_refusals_an_agent_was_shown_come_with_its_hook(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $hook = File::json(base_path('tests/Fixtures/Hooks/queued-events.json'))['hook'];
+
+        $payload = json_encode([
+            ...$hook,
+            'refusalKeys' => ['skill-1'],
+        ], JSON_THROW_ON_ERROR);
+
+        $this->seedHookPayload(self::actorId(1), 'hook-1', self::RUN_ID, $payload);
+
+        [$waiting] = $log->waitingFor(self::actorId(1), 1);
+
+        $this->assertSame(['skill-1'], $waiting->refusalKeys);
     }
 
     public function test_a_waiting_hook_and_report_are_read_as_rust_writes_them(): void
@@ -150,6 +181,7 @@ final class HookEventLogTest extends EngineTestCase
         $fixtures = File::json($path);
         $hookPayload = json_encode($fixtures['hook'], JSON_THROW_ON_ERROR);
         $reportPayload = json_encode($fixtures['report'], JSON_THROW_ON_ERROR);
+
         $this->seedHookPayload(self::actorId(1), 'hook-1', self::RUN_ID, $hookPayload);
         $this->seedHookPayload(self::actorId(1), 'hook-2', self::RUN_ID, $reportPayload);
 
@@ -160,7 +192,9 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertSame($fixtures['hook']['response']['shellCommand'], $hook->response->shellCommand->get());
         $this->assertSame($fixtures['hook']['response']['context'], $hook->response->context->get());
         $this->assertSame(['text-1'], $hook->textKeys);
+
         $segmentIds = array_column($hook->segments, 'id');
+
         $this->assertSame(['01MAS000000000000000000001', '01MAS000000000000000000002'], $segmentIds);
         $this->assertSame(['ls -la src', 'cat go.mod'], array_column($hook->segments, 'text'));
         $this->assertSame('ls -la src && cat go.mod', $hook->line->get()->source);
@@ -169,7 +203,9 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertSame(12, $hook->wait->get()->milliseconds);
 
         $this->assertSame(['01JSEGMENT'], $report->report->get()->segmentIds());
+
         $part = $report->report->get()->runs[0];
+
         $this->assertSame(1.5, $part->startedAt);
         $this->assertSame(2.25, $part->stoppedAt->get());
         $this->assertSame(0, $part->exitCode);

@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Data\TurnedOnDraftData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftAssembler;
 use Domain\Automation\Support\EditorAccess;
 
@@ -19,7 +18,6 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
 {
     public function __construct(
         private DraftAssembler $assembler,
-        private DraftAccess $draftAccess,
         private EditorAccess $editorAccess,
     ) {}
 
@@ -31,11 +29,7 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
         AutomationDraft $draft,
         Actor $actor,
     ): TurnedOnDraftData {
-        $draft->assertVersion($command->version);
-
-        $this->draftAccess->assertMayStart($actor, $draft);
-
-        $drafted = $this->assembler->assemble($draft, $actor);
+        $drafted = $this->assembler->assemble($draft, $actor, $command->version);
         $automation = $draft->trial()->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
         $automation->takeDraft($drafted, $this->editorAccess);

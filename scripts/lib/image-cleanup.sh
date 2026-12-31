@@ -4,6 +4,9 @@
 # The gigabytes the build of a new version needs free.
 BUILD_SPACE_NEEDED=3
 
+# The most the build files of a machine with only the journal may hold, the caches of the package managers included.
+BUILD_CACHE_MOST=20GB
+
 # Removes the images of every earlier version and the build files nobody used for the given time.
 clear_old_versions() {
     local project
@@ -11,8 +14,9 @@ clear_old_versions() {
     [ -n "$project" ] || return 0
     remove_stray_containers "$project"
     remove_previous_tags
-    docker image prune -f --filter "label=com.docker.compose.project=$project" > /dev/null 2>&1 || :
+    remove_unnamed_images "$project"
     clear_build_files "$project" "$1"
+    has_build_space || clear_all_build_files "$project"
 }
 
 # Removes the containers that stand in the journal's group while Compose did not start them, such as one made by hand from
@@ -41,12 +45,24 @@ remove_previous_tags() {
     done
 }
 
-# Build files do not say which project made them: beside other projects only those unused for a week go, so a build of
-# another project stays as quick as it was.
+# Removes the layers nobody used for the given time and leaves the caches of the package managers, so the next build
+# compiles only what changed. Build files do not say which project made them: beside other projects only layers unused
+# for a week go, so a build of another project stays as quick as it was: clear_build_files <project> <unused for>
 clear_build_files() {
-    local unused_for=168h
-    ! hold_only_journal "$1" || unused_for=$2
-    docker builder prune -af --filter "until=$unused_for" > /dev/null 2>&1 || :
+    local unused_for=168h most=
+    if hold_only_journal "$1"; then
+        unused_for=$2
+        most=$BUILD_CACHE_MOST
+    fi
+    docker builder prune -af --filter type=regular --filter "until=$unused_for" > /dev/null 2>&1 || :
+    # An older Docker names the most it keeps another way.
+    [ -z "$most" ] || docker builder prune -af --max-used-space "$most" > /dev/null 2>&1 ||
+        docker builder prune -af --keep-storage "$most" > /dev/null 2>&1 || :
+}
+
+# Removes every build file, on a disk too full for a build where only the journal builds.
+clear_all_build_files() {
+    ! hold_only_journal "$1" || docker builder prune -af > /dev/null 2>&1 || :
 }
 
 # Whether the disk Docker builds on has room for a new version; yes as well when that disk cannot be read from here.

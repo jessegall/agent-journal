@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, NativeSubagentData, JournalDto, StartStep, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, StateTone, AccountLoginResource, SetupHeaderData, SetupStepLayoutData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, NativeSubagentData, MessageSender, JournalDto, StartStep, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -7,17 +7,20 @@ export type AccountAgentsData = {
 readonly line: string,
 readonly working: AccountAgentData[],
 };
+export type AccountBusyData = {
+readonly label: string,
+readonly until: string,
+};
 export type AccountCardData = {
 readonly id: string,
 readonly name: string,
 readonly mark: DriverMarkData,
 readonly line: string,
-readonly state: string,
 readonly accountLimits: AccountLimitsData | null,
 readonly agents: AccountAgentsData,
-readonly models: string,
-readonly weeklyTokens: string,
 readonly audience: string,
+readonly signIn: AccountSignInData | null,
+readonly busy: AccountBusyData | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly sharing: AccountSharingData | null,
 readonly renameUrl: string | null,
@@ -39,9 +42,13 @@ accounts: AccountCardData[],
 title: string,
 addAction: PageActionData,
 emptyLine: string,
-addLine: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type AccountSignInData = {
+readonly label: string,
+readonly tone: StateTone,
+readonly action: PageActionData | null,
 };
 export type AccountSignInPage = {
 accountLogins: AccountLoginResource[],
@@ -57,7 +64,6 @@ accounts: AccountCardData[],
 title: string,
 addAction: PageActionData,
 emptyLine: string,
-addLine: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
@@ -66,23 +72,13 @@ accounts: AccountCardData[],
 title: string,
 addAction: PageActionData,
 emptyLine: string,
-addLine: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AccountsSetupPage = {
-skipLabel: string,
-connectedState: string,
-anotherLabel: string,
-continueLabel: string,
 accountLogins: AccountLoginResource[],
 connectedAccounts: ConnectedAccountData[],
 addAccount: AddAccountDialogData,
-connectedLayout: SetupStepLayoutData,
-accounts: {
-name: string,
-driver: string,
-}[],
 nextHref: string,
 header: SetupHeaderData,
 layout: SetupStepLayoutData,
@@ -122,6 +118,8 @@ readonly connectingText: string,
 readonly failedTitle: string,
 readonly tryAgainLabel: string,
 readonly isRenewal: boolean,
+readonly accountId: string | null,
+readonly lastFailure: string | null,
 };
 export type AgentActionsData = {
 readonly actions: PageActionData[],
@@ -185,6 +183,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -206,6 +205,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -348,6 +348,7 @@ readonly steps: StartProgressData[],
 readonly failure: StartFailureData | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly beganAt: string | null,
 };
 export type AgentStartStatus = 'running' | 'finished' | 'failed' | 'abandoned';
 export type AgentStartType = 'journal' | 'native';
@@ -360,6 +361,7 @@ readonly awaited: string | null,
 readonly isStarting: boolean,
 readonly startLine: string | null,
 readonly hasFailedStart: boolean,
+readonly startWait: AgentWaitData | null,
 };
 export type AgentSwitchesData = {
 readonly starting: ReaderSettingData,
@@ -367,6 +369,12 @@ readonly whileStarting: ReaderSettingData[],
 readonly isStarting: boolean,
 readonly apart: ReaderSettingData[],
 };
+export type AgentWaitData = {
+readonly reason: AgentWaitReason,
+readonly next: WaitNext,
+readonly line: string,
+};
+export type AgentWaitReason = 'to_begin' | 'place' | 'folder' | 'provider_busy' | 'provider_unreachable' | 'provider_silent' | 'all_busy';
 export type AgentWorkOutcome = {
 readonly records: Record<string, number>,
 readonly kept: Record<string, string>,
@@ -406,6 +414,14 @@ readonly model?: string,
 readonly effort?: string,
 readonly workspaceMode?: string,
 readonly placement?: string,
+};
+export type AwaitedAnswer = {
+readonly askedAt: string,
+readonly line: string,
+};
+export type AwaitedAnswers = {
+readonly answers: AwaitedAnswer[],
+readonly count: number,
 };
 export type BesideRun = {
 readonly origin: undefined,
@@ -464,12 +480,14 @@ readonly version: number | null,
 readonly needsOwnTurn: boolean,
 readonly heldId: string | null,
 readonly startsAgent: boolean,
+readonly writerId: string | null,
 };
 export type HoldAgentNoticeData = {
 readonly source: string,
 readonly text: string,
 readonly inboxId: string | null,
 readonly version: number | null,
+readonly writerId: string | null,
 };
 export type InboxMessageNotice = {
 readonly agentActorId: string,
@@ -477,6 +495,7 @@ readonly inboxId: string,
 readonly messageId: string,
 readonly messageText: string,
 readonly version: number,
+readonly writerId: string,
 };
 export type JournalReading = {
 readonly line: string,
@@ -491,11 +510,18 @@ export type MainAgentStatus = 'working' | 'idle' | 'offline';
 export type MessageBatch = {
 readonly text: string,
 readonly versions: Record<string, number>,
+readonly writerIds: Record<string, string>,
 };
 export type MessageWriter = {
 readonly name: string,
 readonly label: string,
-readonly isOutside: boolean,
+readonly sender: MessageSender,
+};
+export type MoveBusyTurnData = {
+readonly inboxId: string,
+readonly busy: UsedChoiceData,
+readonly next: UsedChoiceData,
+readonly firstMessageId: string | null,
 };
 export type NativeOccurrenceResource = {
 readonly id: string,
@@ -585,12 +611,14 @@ readonly steps: StartStep[],
 readonly cause: StartCause,
 readonly failure: StartFailureData | null,
 readonly holderName: string | null,
+readonly providerWait: AgentWaitData | null,
 };
 export type StartProgressData = {
 readonly step: StartStep,
 readonly status: StartStepStatus,
 readonly changedAt: string,
 readonly holderName: string | null,
+readonly providerWait: AgentWaitData | null,
 };
 export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
 export type StartedAgent = {
@@ -620,6 +648,11 @@ export type TextNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly notice: string,
+readonly writers: string[],
+};
+export type TomlTable = {
+readonly name: string,
+entries: Record<string, string>,
 };
 export type TurnDeliveryResource = {
 readonly id: string,
@@ -634,6 +667,17 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type TurnDeliveryStatus = 'waiting' | 'sending' | 'accepted';
+export type TurnInInbox = {
+readonly actorId: string,
+readonly inboxId: string,
+readonly prompt: string,
+readonly messageIds: string[],
+readonly isAgain: boolean,
+};
+export type UntakenNews = {
+readonly count: number,
+readonly since: string,
+};
 export type UpdateAgentData = {
 readonly name?: string,
 readonly model?: string,
@@ -648,6 +692,7 @@ readonly provider: string,
 readonly model: string,
 readonly effort: string,
 };
+export type WaitNext = 'starts_by_itself' | 'tries_again' | 'tries_each_half_minute' | 'keeps_waiting';
 export type WorkMessageContent = {
 readonly agentId: string,
 readonly type: WorkMessageType,

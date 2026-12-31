@@ -12,7 +12,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Queues the job of every running operation, and the clean-up of every deleted project that left something behind.
+ * Queues the job of every running operation, the check of every volume that waits for one although making it failed, and
+ * the clean-up of every deleted project that left something behind.
  */
 #[RunEvery(1)]
 final class ResumeStorageWork implements BusMessage, ShouldQueue
@@ -37,6 +38,12 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
             foreach ($project->runningOperations as $operation) {
                 $jobs->dispatch($operation->jobOf($project));
             }
+        }
+
+        $unchecked = Project::query()->havingUncheckedFailedStorage()->oldest('id')->limit(self::ROUND_LIMIT)->get();
+
+        foreach ($unchecked as $project) {
+            $jobs->dispatch(new InspectStorage($project->id));
         }
 
         foreach (ProjectLeftover::query()->uncleaned()->oldest('id')->limit(self::ROUND_LIMIT)->get() as $leftover) {

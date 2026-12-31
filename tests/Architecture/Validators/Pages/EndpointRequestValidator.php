@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Engine\Options\Option;
 use App\Http\Attributes\RecordReader;
+use App\Http\Layouts\Setups\ExtensionSetupStepPageLayout;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildCard;
@@ -38,7 +39,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 /**
  * Requires each HTTP endpoint to own a scoped request from its route family. A page takes that one or a request it
  * extends, so it shares one object with its layout, whose own request may be about another subject, such as the step of
- * a setup.
+ * a setup. A page of an extension's setup belongs to the family of setup steps, whatever its address.
  *
  * @phpstan-type ClassFact array{
  *   kind: 'class', name: string, parent: string, location: string, abstract: bool, scoped: bool,
@@ -64,18 +65,27 @@ final readonly class EndpointRequestValidator extends CodeValidator
         RecordReader::class => 'request',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('routes/web.php'), ...self::domainFolders('routes')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/EndpointSyntax.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -101,6 +111,9 @@ final readonly class EndpointRequestValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -123,6 +136,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
         foreach ($classes as $name => $class) {
             if (in_array(FormRequest::class, iterator_to_array(self::ancestors($name, $classes), false), true)) {
                 $forms[$name] = true;
+
                 $bases[ClassNameText::shortName($name)][] = $name;
             }
         }
@@ -169,6 +183,9 @@ final readonly class EndpointRequestValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -178,6 +195,8 @@ final readonly class EndpointRequestValidator extends CodeValidator
     /**
      * The inheritance, routing and request declarations supplied by one class.
      *
+     * @param  string  $file
+     * @param  Class_  $class
      * @return ClassFact
      */
     private static function classFact(string $file, Class_ $class): array
@@ -222,6 +241,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
     /**
      * The classes the properties of a page take from the container or read their record with.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function takenBy(Class_ $class): array
@@ -256,6 +276,8 @@ final readonly class EndpointRequestValidator extends CodeValidator
      * The literal path or key declared by a route attribute.
      *
      * @param  Option<Attribute>  $attribute
+     * @param  string  $parameter
+     * @return string
      */
     private static function textOf(Option $attribute, string $parameter): string
     {
@@ -276,6 +298,9 @@ final readonly class EndpointRequestValidator extends CodeValidator
     /**
      * The class named by an attribute on a class or a property; none when it names none.
      *
+     * @param  Class_|Property  $holder
+     * @param  string  $attribute
+     * @param  string  $parameter
      * @return Option<string>
      */
     private static function namedClassOf(Class_|Property $holder, string $attribute, string $parameter): Option
@@ -288,6 +313,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
     /**
      * The parents of the declaration, nearest first.
      *
+     * @param  string  $name
      * @param  array<string, ClassFact>  $classes
      * @return Generator<int, string>
      */
@@ -324,11 +350,13 @@ final readonly class EndpointRequestValidator extends CodeValidator
             }
 
             foreach (self::ancestors($name, $classes) as $parent) {
-                if ($parent === PageObject::class || $parent === CardObject::class) {
+                $isSetupStep = $parent === ExtensionSetupStepPageLayout::class;
+
+                if ($isSetupStep || $parent === PageObject::class || $parent === CardObject::class) {
                     yield [
                         'location' => $class['location'],
                         'label' => ClassNameText::shortName($name),
-                        'path' => self::pagePath($name, $classes),
+                        'path' => $isSetupStep ? '/setup' : self::pagePath($name, $classes),
                         'requests' => $class['pageRequest'] === '' ? [] : [$class['pageRequest']],
                         'taken' => $class['taken'],
                     ];
@@ -355,8 +383,10 @@ final readonly class EndpointRequestValidator extends CodeValidator
     /**
      * The address that supplies the page's first path segment.
      *
+     * @param  string  $name
      * @param  array<string, ClassFact>  $classes
      * @param  array<string, true>  $seen
+     * @return string
      */
     private static function pagePath(string $name, array $classes, array $seen = []): string
     {
@@ -376,7 +406,11 @@ final readonly class EndpointRequestValidator extends CodeValidator
             if ($page !== '') {
                 $parent = self::pagePath($page, $classes, $seen);
 
-                return $parent === '' ? '' : rtrim($parent, '/').'/'.$classes[$name]['childPath'];
+                if ($parent === '') {
+                    return '';
+                }
+
+                return rtrim($parent, '/').'/'.$classes[$name]['childPath'];
             }
         }
 
@@ -405,6 +439,9 @@ final readonly class EndpointRequestValidator extends CodeValidator
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -414,6 +451,7 @@ final readonly class EndpointRequestValidator extends CodeValidator
             public function fixtures(): array
             {
                 $shelves = 'tests/Fixtures/EndpointRequestRule/Shelves.php';
+                $setups = 'tests/Fixtures/EndpointRequestRule/SetupSteps.php';
 
                 return [
                     new FixtureCase(
@@ -429,6 +467,11 @@ final readonly class EndpointRequestValidator extends CodeValidator
                             "{$shelves}:52\tPOST /shelves shares its request with ShelfIndexPage.",
                             "{$shelves}:60\tPATCH /shelves/{shelf} needs exactly one concrete form request of its own.",
                         ],
+                    ),
+                    new FixtureCase(
+                        'a setup step of an extension has an address of its own and a request of the setup steps',
+                        [$setups],
+                        ["{$setups}:29\tPrinterSetupPage needs a request that extends SetupStepRequest."],
                     ),
                 ];
             }

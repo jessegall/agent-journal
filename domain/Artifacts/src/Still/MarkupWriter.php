@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Still;
 
 /**
- * Writes elements as text in which `<` stands only where a tag begins.
+ * Writes elements as text in which `<` stands only where a tag begins, a script's own words aside.
  */
 final readonly class MarkupWriter
 {
@@ -55,8 +55,20 @@ final readonly class MarkupWriter
         for ($at = count($parent->children) - 1; $at >= 0; $at--) {
             $child = $parent->children[$at];
 
-            $stack[] = $this->writtenChild($child);
+            $stack[] = is_string($child) ? $this->words($parent, $child) : $child;
         }
+    }
+
+    /**
+     * The words inside an element as they are written: a script stays as it is, all else is escaped.
+     */
+    private function words(StillElement $parent, string $words): string
+    {
+        if (! $parent->isSvg && $parent->name === 'script') {
+            return $words;
+        }
+
+        return htmlspecialchars($words, ENT_NOQUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -90,17 +102,5 @@ final readonly class MarkupWriter
         }
 
         return [];
-    }
-
-    /**
-     * The child as markup.
-     */
-    private function writtenChild(StillElement|string $child): StillElement|string
-    {
-        if (! is_string($child)) {
-            return $child;
-        }
-
-        return htmlspecialchars($child, ENT_NOQUOTES | ENT_HTML5, 'UTF-8');
     }
 }

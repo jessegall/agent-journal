@@ -36,6 +36,7 @@ final class PlanOverviewToolTest extends EngineTestCase
         $plan = $this->dispatch(new CreatePlanCommand(
             CreatePlanData::new(title: 'Ship it', brief: 'Release 6.', messages: [$message->id]),
         ));
+
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
@@ -51,7 +52,21 @@ final class PlanOverviewToolTest extends EngineTestCase
 
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
             $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: $status, outcome: 'Checked.')));
+
+            $lines[] = [
+                'task' => "task:{$task->id}",
+                'number' => $task->number,
+                'title' => $title,
+                'status' => $status->value,
+            ];
         }
+
+        $phases = json_encode([[
+            'title' => 'Build',
+            'goal' => 'It runs.',
+            'progress' => '1 done · 1 testing · 2',
+            'tasks' => $lines,
+        ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         DB::enableQueryLog();
 
@@ -66,6 +81,7 @@ final class PlanOverviewToolTest extends EngineTestCase
                 '"title":"Fix the socket","status":"completed"',
                 '"title":"Ship the fix","status":"testing"',
                 '"title":"Write the notes","status":"cancelled"',
+                "\"phases\":{$phases}",
             ])
             ->assertDontSee('The port is wrong.');
 

@@ -40,7 +40,9 @@ const { outcome, copy } = useCopy();
                       : { color: props.value, background: ground, borderColor: 'transparent' }
             "
         >
-            <template v-if="colour.look === 'word'"><span class="px-1 text-[34px] font-semibold">Aa</span></template>
+            <template v-if="colour.look === 'word'">
+                <span class="px-1 text-[34px] font-semibold">{{ translate("artifacts.frontend.system.specimen") }}</span>
+            </template>
         </span>
         <b class="block truncate font-medium">{{ colour.name }}</b>
         <i class="block truncate font-mono text-meta not-italic opacity-60">

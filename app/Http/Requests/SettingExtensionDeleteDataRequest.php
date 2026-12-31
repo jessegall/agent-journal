@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Http\Contracts\RequiresPassword;
+use App\Http\Support\ExtensionFrames;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
- * The dialog's answer to deleting kept data: whether a backup is made first, and the password.
+ * The dialog's answer to deleting kept data: whether a backup is made first.
  */
 #[Scoped]
-final class SettingExtensionDeleteDataRequest extends PasswordConfirmationRequest
+final class SettingExtensionDeleteDataRequest extends SettingExtensionRequest implements RequiresPassword
 {
     /**
-     * {@inheritDoc}
+     * The rules of what the dialog sends.
+     *
+     * @return array<string, list<mixed>>
      */
-    #[Override]
     public function rules(): array
     {
-        return [
-            ...parent::rules(),
-            'backup' => ['nullable', 'boolean'],
-        ];
+        return ['backup' => ['nullable', 'boolean']];
     }
 
     /**
@@ -31,5 +31,16 @@ final class SettingExtensionDeleteDataRequest extends PasswordConfirmationReques
     public function backsUp(): bool
     {
         return $this->boolean('backup', true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function confirmedAction(): string
+    {
+        $name = ExtensionFrames::nameOf($this->extension());
+
+        return __('core.requests.extension.delete_data', ['name' => $name]);
     }
 }

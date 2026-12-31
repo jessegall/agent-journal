@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Extensions\Commands\LookForNewVersion\LookForNewVersionCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionDataReader;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
-use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,15 +26,18 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Requests\SettingExtensionRequest;
 use App\Http\Support\ExtensionActionsReader;
-use App\Http\Support\ExtensionAddsReader;
+use App\Http\Support\ExtensionFrames;
 use App\Http\Support\ExtensionRunReader;
 use App\Http\Support\ExtensionSetupReader;
 use App\Http\Support\ExtensionSwitchReader;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Carbon;
+use App\Http\Support\ExtensionUpdateReader;
 use Illuminate\Support\Number;
 use Override;
 
 /**
- * The version of the extension of the address that runs, and what it adds.
+ * The version of the extension of the address that runs, its data and what can be done with it.
  *
  * @implements PageResolver<ExtensionDetailData>
  */
@@ -42,12 +46,14 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
     public function __construct(
         private SettingExtensionRequest $request,
         private ExtensionList $list,
-        private ExtensionAddsReader $adds,
+        private ExtensionFrames $frames,
+        private Router $router,
         private ExtensionSwitchReader $switches,
         private ExtensionDataReader $data,
         private ExtensionActionsReader $actions,
         private ExtensionSetupReader $setups,
         private ExtensionRunReader $runs,
+        private ExtensionUpdateReader $updates,
     ) {}
 
     /**
@@ -71,10 +77,6 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
         $facts = $version->map(static fn (ExtensionVersion $found): ExtensionFacts => $found->facts)
             ->getOrElse($extension->installedFacts()->getOrElse(new ExtensionFacts()));
 
-        $owner = RepositoryAddress::read($extension->address)
-            ->map(static fn (RepositoryAddress $found): string => $found->owner)
-            ->getOrElse($extension->package);
-
         $counts = $this->data->countsOf([$extension])[$extension->id] ?? [];
 
         $actions = $this->actions->of(
@@ -90,31 +92,126 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
         $switch = $this->switchOf($extension, $run, $entry);
         $shownActions = $isUnderWay ? ExtensionActionsData::from() : $actions;
 
+        $isInstalled = $entry->isDefined();
+        $isSettled = $isInstalled && ! $isUnderWay;
+        $runs = $isSettled ? $version : new None();
+
         return ExtensionDetailData::from([
-            'versionTitle' => __('core.pages.settings.extensions.version'),
-            'version' => $version->map(static fn (ExtensionVersion $found): string => $found->version),
-            'from' => __('core.pages.settings.extensions.from_owner', ['owner' => $owner]),
-            'addsLabel' => __('core.pages.settings.extensions.it_adds'),
-            'addsSummary' => $this->adds->summaryOf($facts),
-            'adds' => $this->adds->addsOf($facts),
-            'showLabel' => __('core.pages.settings.extensions.show'),
-            'hideLabel' => __('core.pages.settings.extensions.hide'),
+            'frame' => $this->frames->frameOf($extension, $facts, version: $version),
             'switch' => $switch,
             'actions' => $shownActions,
             'notice' => $this->noticeOf($extension),
             'switchWord' => $switch->map(self::wordOf(...)),
+            'openHref' => $this->openHrefOf($facts, $isInstalled, $switch),
+            'openLabel' => __('core.pages.settings.extensions.open'),
+            'installedLine' => $version->flatMap(self::installedLineOf(...)),
             'dataTitle' => __('core.pages.settings.extensions.data_title'),
-            'dataLine' => ExtensionActionsReader::countsLineOf($counts),
-            'sizeLine' => $this->sizeLineOf($extension),
+            'dataLine' => $this->dataLineOf($extension, $counts),
             'uninstallName' => __('core.pages.settings.extensions.uninstall.name'),
             'uninstallLine' => __('core.pages.settings.extensions.uninstall.line'),
-            'isInstalled' => $this->list->installedAs($extension->package)->isDefined(),
+            'isInstalled' => $isInstalled,
             'setup' => $this->setupRowOf($extension, $switch),
             'run' => $run,
             'listHref' => route('settings.extensions', [], false),
             'goneNotice' => $this->goneNoticeOf($extension),
             'copyLabel' => __('core.pages.settings.extensions.run.copy'),
+            'newLine' => $this->newLineOf($extension, $runs),
+            'update' => $this->updates->buttonOf($extension, $runs),
+            'lookNow' => $this->lookNowOf($extension, $isSettled),
         ]);
+    }
+
+    /**
+     * Its first page in the menu; none while it is off or not installed, and for one without such a page.
+     *
+     * @param  ExtensionFacts  $facts
+     * @param  bool  $isInstalled
+     * @param  Option<DomainSwitchData>  $switch
+     * @return Option<string>
+     */
+    private function openHrefOf(ExtensionFacts $facts, bool $isInstalled, Option $switch = new None()): Option
+    {
+        $isOff = $switch->filter(static fn (DomainSwitchData $found): bool => ! $found->isOn)->isDefined();
+
+        if (! $isInstalled || $isOff) {
+            return new None();
+        }
+
+        $row = array_find(
+            $facts->navigation,
+            fn (ExtensionMenuRowData $row): bool => $this->router->has($row->route),
+        );
+
+        return Option::fromValue($row)->map(
+            static fn (ExtensionMenuRowData $found): string => route($found->route, [], false),
+        );
+    }
+
+    /**
+     * How long ago the owner installed it.
+     *
+     * @param  ExtensionVersion  $version
+     * @return Option<string>
+     */
+    private static function installedLineOf(ExtensionVersion $version): Option
+    {
+        return Option::fromValue($version->approved_at)->map(static fn (Carbon $at): string => __(
+            'core.pages.settings.extensions.installed_ago',
+            ['ago' => $at->diffForHumans()],
+        ));
+    }
+
+    /**
+     * The rows of its tables with the room they take.
+     *
+     * @param  Extension  $extension
+     * @param  array<string, int>  $counts
+     * @return string
+     */
+    private function dataLineOf(Extension $extension, array $counts): string
+    {
+        $size = $this->data->sizeOf($extension);
+
+        if ($counts === [] || $size->tables === 0) {
+            return __('core.pages.settings.extensions.data_none');
+        }
+
+        return __('core.pages.settings.extensions.data_line', [
+            'rows' => ExtensionActionsReader::countsLineOf($counts),
+            'size' => Number::fileSize($size->bytes),
+        ]);
+    }
+
+    /**
+     * That a newer version is there, or that a pressed look could not read the repository.
+     *
+     * @param  Extension  $extension
+     * @param  Option<ExtensionVersion>  $running
+     * @return Option<string>
+     */
+    private function newLineOf(Extension $extension, Option $running = new None()): Option
+    {
+        if ($extension->newest_unreachable) {
+            return new Some(__('core.pages.settings.extensions.couldnt_look'));
+        }
+
+        return $this->updates->lineOf($extension, $running);
+    }
+
+    /**
+     * The press that looks for a newer version; none for one that is not installed or is being changed.
+     *
+     * @param  Extension  $extension
+     * @param  bool  $isSettled
+     * @return Option<PageActionData>
+     */
+    private function lookNowOf(Extension $extension, bool $isSettled): Option
+    {
+        return Option::when($isSettled, static fn (): PageActionData => PageActionData::ofCommand(
+            __('core.pages.settings.extensions.look_now'),
+            LookForNewVersionCommand::class,
+            $extension->id,
+        ));
     }
 
     /**
@@ -165,7 +262,7 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
      */
     private function goneNoticeOf(Extension $extension): Option
     {
-        $name = $extension->title->getOrElse($extension->package);
+        $name = ExtensionFrames::nameOf($extension);
 
         return Option::when($this->isGone($extension), static fn (): string => __(
             'core.pages.settings.extensions.removal.deleted',
@@ -194,28 +291,6 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
     }
 
     /**
-     * The room its tables take; none for one without tables.
-     *
-     * @param  Extension  $extension
-     * @return Option<string>
-     */
-    private function sizeLineOf(Extension $extension): Option
-    {
-        ['bytes' => $bytes, 'tables' => $tables] = $this->data->sizeOf($extension);
-
-        if ($tables === 0) {
-            return new None();
-        }
-
-        $values = [
-            'size' => Number::fileSize($bytes),
-            'count' => $tables,
-        ];
-
-        return new Some(trans_choice('core.pages.settings.extensions.data_size', $tables, $values));
-    }
-
-    /**
      * That it is switched off from outside; none otherwise.
      *
      * @param  Extension  $extension
@@ -229,6 +304,17 @@ final readonly class ExtensionDetailDataResolver implements PageResolver, Placed
 
         if ($isOutside) {
             return new Some(__('core.pages.settings.extensions.status.outside'));
+        }
+
+        $fault = $this->list->installedAs($extension->package)->flatMap(
+            static fn (InstalledExtension $entry): Option => $entry->leftOut,
+        );
+
+        if ($fault->isDefined()) {
+            return $fault->map(static fn (string $missing): string => __(
+                'core.pages.settings.extensions.status.doesnt_fit',
+                ['missing' => $missing],
+            ));
         }
 
         // What an installed version declares is noted once the updater reaches the journal with it.

@@ -11,7 +11,10 @@ use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Concerns\StartsFirstForPerson;
+use App\Engine\Sessions\Contracts\TurnForPerson;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Contracts\InboxTurn;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -31,8 +34,10 @@ use Throwable;
  * the message was taken.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(3)]
-final readonly class ReplyToMessage implements Job, ShouldQueue
+final class ReplyToMessage implements InboxTurn, Job, ShouldQueue, TurnForPerson
 {
+    use StartsFirstForPerson;
+
     /**
      * How soon a start that began to wait is tried once more, as what it waits for may be ready since just before.
      */
@@ -47,12 +52,12 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * @param  bool  $isOwed  whether the agent read the message without the answer it needs, so it gets it once more
      */
     public function __construct(
-        public string $actorId,
-        public string $inboxId,
-        public string $messageId,
-        public int $attempt = 0,
-        public bool $isEarly = false,
-        public bool $isOwed = false,
+        public readonly string $actorId,
+        public readonly string $inboxId,
+        public readonly string $messageId,
+        public readonly int $attempt = 0,
+        public readonly bool $isEarly = false,
+        public readonly bool $isOwed = false,
     ) {}
 
     /**
@@ -107,6 +112,10 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         }
 
         try {
+            if (! $this->isRepeated()) {
+                $runner->prepareAgain($this->actorId);
+            }
+
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
             $takenIds = $waiting->idsFor($this);
 

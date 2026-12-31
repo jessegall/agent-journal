@@ -102,9 +102,8 @@ priorityClassName: {{ . | quote }}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
 {{- range $name := .Files.Get "workers.json" | fromJsonArray -}}
 {{- $queue := first (splitList "-" $name) -}}
-{{- $order := list -}}
-{{- if eq $queue "long" }}{{ $order = list "--queue=long,screens" }}{{ end -}}
-{{- $args := concat (list "php" "artisan" "queue:work" $queue) $order (list "--tries=1" "--timeout=1830" "--sleep=1") -}}
+{{- $args := list "php" "-d" "opcache.enable_cli=0" ".docker/app/watch-line.php" $queue -}}
+{{- if eq $queue "long" }}{{ $args = append $args "files" }}{{ end -}}
 {{- $workers = append $workers (dict "name" $name "args" $args) -}}
 {{- end -}}
 {{- $workers | toJson -}}
@@ -140,7 +139,7 @@ priorityClassName: {{ . | quote }}
   # Service while one long job runs.
   livenessProbe:
     exec:
-      command: {{ if has .name (list "queue" "turns" "signal-listener" "background") }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["grep", "-q", "queue:work", "/proc/1/cmdline"]{{ end }}
+      command: {{ if has .name (list "queue" "turns" "signal-listener" "background") }}["php", ".docker/app/worker-health.php", "120"]{{ else }}["sh", "-c", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]{{ end }}
     initialDelaySeconds: 60
     periodSeconds: 30
     failureThreshold: 6

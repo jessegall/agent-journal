@@ -668,7 +668,7 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
     {
         $chat = TerminalChat::query()->forRun($run->id)->sole();
         $log = $this->app->make(TerminalUpdateLog::class);
-        $log->note($run->id, new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true));
+        $log->note($run->id, new TerminalUpdateData(needsUpdate: true, canAsk: true));
         $signals = $this->app->make(DriverWorkSignals::class);
         $name = DriverRun::query()->findOrFail($run->id)->workSignal();
         $before = $signals->offerTo($run->id, $name)->get();

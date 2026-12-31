@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\States;
 
+use App\Drivers\Claude;
+use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -19,7 +21,11 @@ use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\ReadSkills\ReadSkillsCommand;
+use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\ShippedSkillData;
+use Domain\Skills\Guards\SkillGuardReader;
+use Domain\Skills\Models\Skill;
 use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\States\SkillsRootState;
 use Tests\Support\Attributes\TestSubject;
@@ -170,6 +176,169 @@ final class SkillsRootStateTest extends EngineTestCase
         $migration->up();
 
         $this->assertSame(HookDecision::Deny, $this->tool($agent, ToolType::Write));
+    }
+
+    public function test_a_written_file_of_a_kind_waits_for_each_skill_that_asks_for_it_in_one_instruction(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+
+        $vue = $this->guarding('views', [[
+            'key' => 'file.before',
+            'endings' => ['VUE'],
+        ]]);
+
+        $sql = $this->guarding('queries', [[
+            'key' => 'file.before',
+            'endings' => ['.sql', 'vue'],
+        ]]);
+
+        $this->beginSession($agent);
+
+        $claude = $this->claudeWrites($agent, '/work/app/Page.Vue');
+
+        $this->assertSame(HookDecision::Deny, $claude->decision);
+        $this->assertSame(1, substr_count($claude->reason->get(), 'skills_read'));
+        $this->assertStringContainsString($vue, $claude->reason->get());
+        $this->assertStringContainsString($sql, $claude->reason->get());
+        $this->assertStringContainsString('before you write a .vue file', $claude->reason->get());
+        $this->assertSame(HookDecision::Deny, $this->codexPatches($agent, 'db/Seed.SQL')->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->claudeReads($agent, '/work/app/Page.vue')->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->claudeWrites($agent, '/work/app/a.go')->decision);
+
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillsCommand([$vue, $sql])));
+
+        $this->assertNotSame(HookDecision::Deny, $this->claudeWrites($agent, '/work/app/Page.vue')->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->codexPatches($agent, 'db/seed.sql')->decision);
+
+        $this->beginSession($agent, HookType::SessionStarted, 'compact');
+
+        $this->assertSame(HookDecision::Deny, $this->codexPatches($agent, 'a.vue')->decision);
+    }
+
+    public function test_a_command_rule_keeps_its_key_and_a_shown_refusal_asks_for_the_skill(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+
+        $rows = [[
+            'key' => 'command.before',
+            'program' => 'git',
+            'arguments' => ['push'],
+        ]];
+
+        $skill = $this->guarding('releases', $rows);
+
+        $this->beginSession($agent);
+
+        [$guard] = $this->app->make(SkillGuardReader::class)->guardsFor('a', [], []);
+
+        $command = $guard->rules[0]->refusedCommands[0];
+
+        $this->assertSame('git', $command->program);
+        $this->assertSame("reading/{$skill}", $command->key->get());
+        $this->assertSame([$skill], $command->shared->get()->items);
+
+        $call = new HookCall('PreToolUse', [], ToolType::Shell, toolName: new Some('Bash'));
+        $told = $call->withGivenResponse([], [], HookDecision::Deny, ["reading/{$skill}"]);
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $told));
+
+        $frame = ActorFrame::query()->forActor($agent->actorId())->forTypes(['skills.read'])->sole();
+
+        $this->assertSame([$skill], $frame->data['unreadIds']);
+    }
+
+    public function test_a_tool_that_reads_or_answers_is_never_held_back(): void
+    {
+        $this->actor();
+
+        $this->guarding('talking', [
+            [
+                'key' => 'tool.before',
+                'tool' => 'skills_read',
+            ],
+            [
+                'key' => 'tool.before',
+                'tool' => 'messages_create',
+            ],
+            [
+                'key' => 'tool.before',
+                'tool' => 'documents_read',
+            ],
+        ]);
+
+        $this->assertSame([], $this->app->make(SkillGuardReader::class)->guardsFor('a', [], []));
+    }
+
+    /**
+     * The id of a shipped skill that is read on the conditions of the rows.
+     *
+     * @param  string  $key
+     * @param  list<array<string, mixed>>  $rows
+     * @return string
+     */
+    private function guarding(string $key, array $rows): string
+    {
+        $data = CreateSkillData::new(name: $key, description: 'Read first.', body: '# Text');
+
+        $this->dispatch(new WriteShippedSkillCommand(ShippedSkillData::new($key, $data, $rows)));
+
+        return Skill::query()->shippedAs($key)->sole()->id;
+    }
+
+    /**
+     * The answer to Claude writing the file.
+     */
+    private function claudeWrites(Actor $agent, string $file): HookResponse
+    {
+        return $this->claude($agent, 'Write', [
+            'file_path' => $file,
+            'content' => 'a',
+        ]);
+    }
+
+    /**
+     * The answer to Claude reading the file.
+     */
+    private function claudeReads(Actor $agent, string $file): HookResponse
+    {
+        return $this->claude($agent, 'Read', ['file_path' => $file]);
+    }
+
+    /**
+     * The answer to a tool of Claude.
+     *
+     * @param  Actor  $agent
+     * @param  string  $tool
+     * @param  array<string, string>  $input
+     * @return HookResponse
+     */
+    private function claude(Actor $agent, string $tool, array $input): HookResponse
+    {
+        $call = new Claude\HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => $tool,
+            'tool_input' => $input,
+        ]);
+
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+    }
+
+    /**
+     * The answer to Codex patching the file.
+     */
+    private function codexPatches(Actor $agent, string $file): HookResponse
+    {
+        $call = new Codex\HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'apply_patch',
+            'tool_input' => ['command' => "*** Begin Patch\n*** Add File: {$file}\n+a\n*** End Patch"],
+        ]);
+
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 
     /**

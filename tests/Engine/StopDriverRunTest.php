@@ -65,12 +65,12 @@ final class StopDriverRunTest extends EngineTestCase
         $next = $this->turnStartedBy($run->id, HookType::SessionResumed);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new StopDriverRunCommand($run->id, new Some($first))),
+            fn () => $this->dispatch(new StopDriverRunCommand($run->id, turnId: new Some($first))),
             DriverRunRefused::class,
         );
         $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_stop_requested);
 
-        $this->dispatch(new StopDriverRunCommand($run->id, new Some($next)));
+        $this->dispatch(new StopDriverRunCommand($run->id, turnId: new Some($next)));
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_stop_requested);
     }
 

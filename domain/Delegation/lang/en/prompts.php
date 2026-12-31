@@ -10,4 +10,8 @@ return [
     // ----------[ Refused ]----------
 
     'refused.assignment_gone' => 'To start the work again, call agents_dispatch with a new requestKey.',
+
+    // ----------[ Before Dispatch ]----------
+
+    'before_dispatch' => 'before you start work with another agent',
 ];

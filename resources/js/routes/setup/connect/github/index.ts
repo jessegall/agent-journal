@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
-import repositories3afc40 from './repositories'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/github/command'
@@ -120,51 +119,10 @@ repositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/github/connecting'
-*/
-export const connecting = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connecting.url(options),
-    method: 'get',
-})
-
-connecting.definition = {
-    methods: ["get","head"],
-    url: '/setup/github/connecting',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/github/connecting'
-*/
-connecting.url = (options?: RouteQueryOptions) => {
-    return connecting.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/github/connecting'
-*/
-connecting.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connecting.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/github/connecting'
-*/
-connecting.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: connecting.url(options),
-    method: 'head',
-})
-
 const github = {
     command: Object.assign(command, command),
     token: Object.assign(token, token),
-    repositories: Object.assign(repositories, repositories3afc40),
-    connecting: Object.assign(connecting, connecting),
+    repositories: Object.assign(repositories, repositories),
 }
 
 export default github

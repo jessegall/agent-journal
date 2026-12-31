@@ -1,0 +1,251 @@
+{
+    "key": "machine-stop",
+    "title": "{state.title}",
+    "sections": [
+        {
+            "type": "header",
+            "title": "{state.title}",
+            "line": "Connect this machine",
+            "isDone": false
+        },
+        {
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "{state.hint}",
+                "text": null
+            },
+            "role": "danger"
+        },
+        {
+            "type": "list",
+            "key": "machine-stop",
+            "items": [
+                {
+                    "key": "retry",
+                    "label": "Try again",
+                    "line": null,
+                    "mark": null,
+                    "detail": null,
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    },
+                    "showsWith": "retry"
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true,
+            "repeatFor": null,
+            "hasLinesBelow": false
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "Cancel",
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": [],
+    "bindings": [
+        {
+            "key": "↑",
+            "input": [
+                "up"
+            ],
+            "label": "previous",
+            "onSelect": {
+                "type": "previous",
+                "values": []
+            }
+        },
+        {
+            "key": "↓",
+            "input": [
+                "down"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "Tab",
+            "input": [
+                "tab"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "cursor left",
+            "onSelect": {
+                "type": "move_cursor_left",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "cursor right",
+            "onSelect": {
+                "type": "move_cursor_right",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "previous tab",
+            "onSelect": {
+                "type": "previous_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "next tab",
+            "onSelect": {
+                "type": "next_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Space",
+            "input": [
+                "text: "
+            ],
+            "label": "select",
+            "onSelect": {
+                "type": "toggle_option",
+                "values": []
+            }
+        },
+        {
+            "key": "Backspace",
+            "input": [
+                "backspace"
+            ],
+            "label": "delete",
+            "onSelect": {
+                "type": "delete_character",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+U",
+            "input": [
+                "ctrl+u"
+            ],
+            "label": "clear",
+            "onSelect": {
+                "type": "clear_field",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+D",
+            "input": [
+                "ctrl+d"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "F12",
+            "input": [
+                "f12"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "Cancel",
+            "onSelect": {
+                "type": "cancel",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        }
+    ],
+    "waitingText": "Loading"
+}

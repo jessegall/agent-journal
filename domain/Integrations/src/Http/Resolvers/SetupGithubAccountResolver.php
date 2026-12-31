@@ -6,26 +6,19 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\NextStepData;
+use Domain\Integrations\Data\RepositoryCheckData;
 use Domain\Integrations\Data\SetupGithubData;
-use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Enums\ImportCheck;
-use Domain\Integrations\Enums\StepStatus;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Integrations\Support\ImportStatusReader;
-use Domain\Projects\Enums\ImportStatus;
-use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Models\Project;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The GitHub account and the import the setup is connecting, read from the session.
@@ -36,7 +29,6 @@ final readonly class SetupGithubAccountResolver
     public function __construct(
         private Request $request,
         private CurrentActor $current,
-        private ImportStatusReader $statuses,
     ) {}
 
     /**
@@ -89,16 +81,6 @@ final readonly class SetupGithubAccountResolver
     }
 
     /**
-     * The import of the repository the setup chose; not found before one was chosen.
-     */
-    public function import(): RepositoryImport
-    {
-        $importId = $this->kept()->importId->getOrThrow(new NotFoundHttpException());
-
-        return $this->account()->getImport($importId);
-    }
-
-    /**
      * Whether the command ran and connected the setup's account.
      */
     public function isConnected(): bool
@@ -119,77 +101,50 @@ final readonly class SetupGithubAccountResolver
     }
 
     /**
-     * How far the import of the chosen repository came, in the word of the setup's page.
+     * How the access check of the repository last chosen stands, and the step after it once it passed.
      */
-    public function importStatus(): string
+    public function check(NextStepData $passed): RepositoryCheckData
     {
-        $import = $this->import();
+        $none = RepositoryCheckData::from(['nextStep' => $passed]);
 
-        if (! $import->check_status->is(ImportCheck::Passed)) {
-            if ($import->check_status->is(ImportCheck::Checking)) {
-                return 'checking';
-            }
-
-            return 'failed';
-        }
-
-        return match ($this->statusOf($import)) {
-            ImportStatus::Preparing, ImportStatus::Filling => 'cloning',
-            ImportStatus::Filled => 'cloned',
-            ImportStatus::Failed => 'failed',
-        };
+        return $this->chosenImport()->map(static fn (RepositoryImport $import): RepositoryCheckData => RepositoryCheckData::of(
+            $import,
+            $passed,
+        ))->getOrElse($none);
     }
 
     /**
-     * Why the chosen repository did not become a project: the reason of a refused check, or that the copy failed.
+     * The broadcasts after which the access check may have ended.
+     *
+     * @return list<string>
      */
-    public function importFailure(): string
+    public function checkEvents(): array
     {
-        $import = $this->import();
-
-        foreach ($import->refusal as $reason) {
-            return $reason->words($import->repository, $import->branch);
-        }
-
-        return __('integrations.pages.setups.github_connecting.failed_text');
+        return DataResolver::broadcastNamesAt([RepositoryImportEvent::class], []);
     }
 
     /**
-     * Where the step goes once the import has a project: that project, and otherwise the repositories.
+     * The project of the repository last chosen; none until its access check passed.
      *
      * @return Option<string>
      */
     public function importedProjectId(): Option
     {
-        $import = $this->import();
-
-        if ($import->check_status->is(ImportCheck::Passed)) {
-            return new Some($import->project_id->get());
-        }
-
-        return new None();
+        return $this->chosenImport()
+            ->filter(static fn (RepositoryImport $import): bool => $import->check_status->is(ImportCheck::Passed))
+            ->map(static fn (RepositoryImport $import): string => $import->project_id->get());
     }
 
     /**
-     * The broadcasts after which the import of the chosen repository may stand further.
+     * The import of the repository last chosen; none before one was.
      *
-     * @return list<string>
+     * @return Option<RepositoryImport>
      */
-    public function importEvents(): array
+    private function chosenImport(): Option
     {
-        $projects = $this->importedProjectId()
-            ->map(static fn (string $projectId): array => [RecordReference::to(Project::class, $projectId)])
-            ->getOrElse([]);
-
-        return DataResolver::broadcastNamesAt([RepositoryImportEvent::class, ProjectEvent::class], $projects);
-    }
-
-    /**
-     * How far the project of the import keeps that it came.
-     */
-    private function statusOf(RepositoryImport $import): ImportStatus
-    {
-        return $this->statuses->statusOf($import->project_id->get(), $import->fill_operation_id->get());
+        return SetupGithubData::fromSession($this->request->session())
+            ->flatMap(static fn (SetupGithubData $kept): Option => $kept->importId)
+            ->map(fn (string $importId): RepositoryImport => $this->account()->getImport($importId));
     }
 
     /**
@@ -198,76 +153,5 @@ final readonly class SetupGithubAccountResolver
     private function kept(): SetupGithubData
     {
         return SetupGithubData::fromSession($this->request->session())->getOrCall(static fn (): never => abort(404));
-    }
-
-    /**
-     * The steps of the import of the chosen repository, each with where it stands: the folder, then the clone.
-     *
-     * @return list<StepLineData>
-     */
-    public function importSteps(): array
-    {
-        $import = $this->import();
-
-        if (! $import->check_status->is(ImportCheck::Passed)) {
-            return [StepLineData::from([
-                'label' => __('integrations.pages.setups.github_connecting.check_step'),
-                'status' => $import->check_status->is(ImportCheck::Checking) ? StepStatus::Current : StepStatus::Failed,
-            ])];
-        }
-
-        $status = $this->statusOf($import);
-        $folderLabel = __('integrations.pages.setups.github_connecting.folder_step');
-
-        $cloneLabel = __('integrations.pages.setups.github_connecting.clone_step', [
-            'repository' => $import->repository,
-        ]);
-
-        return [
-            StepLineData::from([
-                'label' => $folderLabel,
-                'status' => self::folderStateOf($import, $status),
-            ]),
-            StepLineData::from([
-                'label' => $cloneLabel,
-                'status' => self::cloneStateOf($import, $status),
-            ]),
-        ];
-    }
-
-    /**
-     * Where preparing the import's folder stands: done once the clone started or the import is cloned.
-     */
-    private static function folderStateOf(RepositoryImport $import, ImportStatus $status): StepStatus
-    {
-        if ($import->hasStartedCloning() || $status->is(ImportStatus::Filled)) {
-            return StepStatus::Done;
-        }
-
-        if ($status->is(ImportStatus::Failed)) {
-            return StepStatus::Failed;
-        }
-
-        return StepStatus::Current;
-    }
-
-    /**
-     * Where cloning the repository stands: still to come until its folder is ready.
-     */
-    private static function cloneStateOf(RepositoryImport $import, ImportStatus $status): StepStatus
-    {
-        if ($status->is(ImportStatus::Filled)) {
-            return StepStatus::Done;
-        }
-
-        if (! $import->hasStartedCloning()) {
-            return StepStatus::Waiting;
-        }
-
-        if ($status->is(ImportStatus::Failed)) {
-            return StepStatus::Failed;
-        }
-
-        return StepStatus::Current;
     }
 }

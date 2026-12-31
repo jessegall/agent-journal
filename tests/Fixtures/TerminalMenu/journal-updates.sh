@@ -48,15 +48,6 @@ not_chosen() {
     ! fetch
 }
 
-# Two clients that differ in the file CHANGED alone, which held BEFORE and holds AFTER; the terminal reads start.sh and
-# start.json at its start.
-needs_start() {
-    mkdir -p "$HOME/old" "$HOME/new"
-    printf '%s\n' "$BEFORE" > "$HOME/old/$CHANGED"
-    printf '%s\n' "$AFTER" > "$HOME/new/$CHANGED"
-    ! needs_new_start "$HOME/old" "$HOME/new" 'start.sh start.json' || echo 'asks for a start' >&2
-}
-
 # The yes was for the address before this one.
 other_address() {
     keep_always https://elsewhere.example
@@ -75,6 +66,21 @@ refused() {
     ! fetch && ! fetch && print_update_failure "$ORIGIN" > "$HOME/failure"
 }
 
+# The files came, and then one of them changed there, one is gone and one is new. Prints their digest after the next try,
+# and what a program that runs from the changed file still reads of it.
+changed_since() {
+    local client
+    chosen
+    client=$(print_updates_folder "$ORIGIN")/$DIGEST
+    printf 'changed by hand\n' > "$client/wait-for-work.sh"
+    rm "$client/lib/digest.sh"
+    : > "$client/lib/of-nobody.sh"
+    exec 9< "$client/wait-for-work.sh"
+    fetch
+    print_client_digest "$client" > "$HOME/digest-after"
+    cat <&9 > "$HOME/still-read"
+}
+
 # Three versions one after the other, of which a program still names the first.
 older_ones() {
     local folder
@@ -86,7 +92,9 @@ older_ones() {
         use_client "$folder" "$(name_of "$name")"
     done
     mkdir "$folder/$(name_of d)"
-    ps() { printf '%s\n' "sh $JOURNAL_BUNDLE/wait-for-work.sh" "sh $folder/$(name_of a)/wait-for-work.sh"; }
+    # A name of its own: the function that asks has a folder too, which only some shells pass on as it was.
+    NAMED_CLIENT=$folder/$(name_of a)
+    ps() { printf '%s\n' "sh $JOURNAL_BUNDLE/wait-for-work.sh" "sh $NAMED_CLIENT/wait-for-work.sh"; }
     remove_old_clients "$folder"
 }
 

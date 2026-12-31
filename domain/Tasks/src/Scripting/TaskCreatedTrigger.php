@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\EventValues;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
@@ -24,7 +24,7 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[SourceOf(TaskCreated::class, hasWords: false)]
-#[TriggeredBy(TaskCreated::class, 'Agent', 'User')]
+#[ScriptBinding('tasks.created', 'Agent', 'User')]
 #[WordOf(TasksDomain::class, 'TaskCreated', TaskCreatedPayload::class)]
 final readonly class TaskCreatedTrigger implements EventValues, ScriptTrigger
 {

@@ -19,6 +19,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
 use PhpParser\PrettyPrinter\Standard;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -27,6 +28,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\ResourceProperty;
 use Tests\Architecture\Support\ResourceShapeReader;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
+use Tools\Refactoring\PHP\Support\CodePrinter;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
@@ -206,11 +208,11 @@ final class ResourceShapeWriter extends CodeGenerator
         string $resourceName,
         array $properties,
     ): void {
-        $constructor = $resource->getMethod('__construct');
-
-        if ($constructor === null) {
+        if ($properties === []) {
             return;
         }
+
+        $constructor = $resource->getMethod('__construct') ?? self::addedConstructor($resource);
 
         $existing = [];
 
@@ -254,6 +256,18 @@ final class ResourceShapeWriter extends CodeGenerator
         $this->importAll($file, $resourceName, $properties);
 
         $file->markChanged();
+    }
+
+    /**
+     * Gives a Resource that is still empty the constructor to write the properties in.
+     */
+    private static function addedConstructor(ClassLike $resource): ClassMethod
+    {
+        $constructor = new ClassMethod('__construct', ['flags' => Modifiers::PUBLIC]);
+        $constructor->setAttribute(CodePrinter::PROMOTING, true);
+        $resource->stmts[] = $constructor;
+
+        return $constructor;
     }
 
     /**

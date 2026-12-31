@@ -22,11 +22,22 @@ enum StartStep: string
     case ReadPrompt = 'prompt';
 
     /**
-     * Whether a start can wait for this step before its turn.
+     * Only while the provider keeps the agent waiting for its answer.
+     */
+    case WaitForProvider = 'provider';
+
+    /**
+     * Whether a start goes through this step only when it has to wait for it.
      */
     public function isPreparation(): bool
     {
-        return $this->isOneOf(self::WaitForPlace, self::WaitForFolder, self::CopyProject, self::BuildImage);
+        return $this->isOneOf(
+            self::WaitForPlace,
+            self::WaitForFolder,
+            self::CopyProject,
+            self::BuildImage,
+            self::WaitForProvider,
+        );
     }
 
     /**

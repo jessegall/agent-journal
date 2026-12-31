@@ -56,13 +56,21 @@ final class ReadPluginReleaseToolTest extends EngineTestCase
     {
         $this->owner();
 
-        $release = $this->stageShipped();
-        $named = ['plugin' => $release->pluginId, 'release' => $release->id];
+        $release = $this->stageLineCounter();
+
+        $named = [
+            'plugin' => $release->pluginId,
+            'release' => $release->id,
+        ];
 
         $this->asActor($this->newActor(), static function () use ($named, $release): void {
             JournalServer::tool(ReadPluginReleaseTool::class, $named)
                 ->assertHasErrors([__('plugins.mcp.tools.read_release.missing')]);
-            JournalServer::tool(ApprovePluginReleaseTool::class, [...$named, 'reviewedDigest' => $release->digest])
+
+            JournalServer::tool(ApprovePluginReleaseTool::class, [
+                ...$named,
+                'reviewedDigest' => $release->digest,
+            ])
                 ->assertHasErrors([__('plugins.refused.owner_only')]);
         });
 

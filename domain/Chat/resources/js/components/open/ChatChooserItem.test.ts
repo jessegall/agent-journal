@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { agentStateWords } from "@components/display/agentState";
 import type { ChatTabData, ChatTabStatus } from "@generated/types/chat";
+import { chatTab } from "../../testing/chats";
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { on: () => () => undefined },
@@ -14,26 +15,16 @@ const { default: ChatTabLabel } = await import("../layout/ChatTabLabel.vue");
 
 /** A chat that stands so, whatever its agent does. */
 function chatThatIs(displayStatus: ChatTabStatus): ChatTabData {
-    return {
-        key: "a",
+    return chatTab({
         label: "Garden",
-        href: "/chats/a",
-        closeUrl: "/chats/a/close",
-        moveUrl: null,
-        count: 0,
         isWaiting: displayStatus === "waiting",
         displayStatus,
-        isPinned: false,
-        openedRank: 0,
-        lastWrittenAt: null,
         agent: {
             name: "Ada",
             mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
             status: "working",
         } as ChatTabData["agent"],
-        contextMenu: null,
-        position: null,
-    };
+    });
 }
 
 it.each<ChatTabStatus>(["waiting", "working", "idle", "offline"])(

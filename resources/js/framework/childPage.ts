@@ -3,6 +3,7 @@ import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import { CHILD_PAGE, opensPage } from "@shared/childPage";
+import { isExampleAddress } from "@shared/examplePage";
 import { belongsToTab } from "@shared/tabProps";
 import type { ChildPageData } from "@generated/types/core";
 import { toRaw } from "vue";
@@ -34,6 +35,8 @@ export class ChildPageMiddleware implements RouterMiddleware {
         const shown = shownAddress();
 
         if (!this.isLive() || !opensOtherPage(call, shown)) return next(call);
+
+        if (isExampleAddress(shown) || isExampleAddress(addressOfCall(call))) return openWhole(call, shown, next);
 
         let names: string[] = [];
         let isUnfit = false;
@@ -87,6 +90,16 @@ export class ChildPageMiddleware implements RouterMiddleware {
 
         return kept.filter((name) => beingRead.has(name) || page.props[name] === undefined || !isFollowed(page, name));
     }
+}
+
+/**
+ * Opens an example, or the page it is of, whole: they share no value. The list of an example stays in place as another of
+ * its records opens.
+ */
+function openWhole(call: RouterCall, shown: string, next: NextVisit): void {
+    const preserveState = isExampleAddress(shown) && isExampleAddress(addressOfCall(call));
+
+    next({ href: call.href, options: { ...call.options, preserveState } });
 }
 
 /**

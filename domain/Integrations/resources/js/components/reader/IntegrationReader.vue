@@ -3,6 +3,7 @@ import { computed } from "vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import type { IntegrationShowPage } from "@generated/types/integrations";
 import AccountChats from "./AccountChats.vue";
+import AccountSkills from "./AccountSkills.vue";
 import IntegrationFacts from "./IntegrationFacts.vue";
 import OverviewActions from "./OverviewActions.vue";
 import OverviewCalls from "./OverviewCalls.vue";
@@ -16,7 +17,7 @@ import { partsOf, type RecordParts } from "@components/reader/shownRecord";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<RecordParts & Pick<IntegrationShowPage, "reader" | "overview" | "chats">>();
+const props = defineProps<RecordParts & Pick<IntegrationShowPage, "reader" | "overview" | "chats" | "skills">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -36,6 +37,9 @@ const additions = computed(() => ({ ...props.recordAdditions, fields: [], sectio
                     <IntegrationFacts :overview="overview" :chats="chats" />
                     <template v-if="chats">
                         <AccountChats :chats="chats" />
+                    </template>
+                    <template v-if="skills">
+                        <AccountSkills :skills="skills" />
                     </template>
                     <OverviewActions :overview="overview" />
                     <OverviewHistory :overview="overview" />

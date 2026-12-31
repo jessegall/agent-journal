@@ -8,6 +8,12 @@ use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand
 use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Enums\QuestionAnswerer;
+use Domain\Questions\Models\Question;
+use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
@@ -15,11 +21,11 @@ use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\AnswerUnwritten;
-use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\States\QuestionsRootState;
 use Domain\Questions\Tests\Support\SeedsChildQuestions;
 use Illuminate\Support\Facades\Event;
+use Domain\Questions\Events\QuestionAnswered;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -99,6 +105,63 @@ final class QuestionsRootStateTest extends EngineTestCase
         $this->assertStringContainsString($line, $told);
         $this->assertStringNotContainsString('questions_answer', $told);
         $this->assertStringNotContainsString($line, $this->toldTo($this->parent));
+    }
+
+    public function test_only_a_user_answers_a_question_for_a_user_however_far_below_it_was_asked(): void
+    {
+        $grandchild = $this->childOf($this->child);
+        $stranger = $this->agentActor();
+
+        $question = $this->askedForUserBy($grandchild);
+
+        $this->assertStringContainsString('Only the user can answer it', $this->toldTo($this->child));
+
+        foreach ([$this->child, $this->parent, $grandchild, $stranger] as $agent) {
+            $this->assertThrows(
+                fn () => $this->asActor($agent, fn () => $this->answer($question, 'Yes.')),
+                QuestionRefused::class,
+            );
+        }
+
+        $reworded = UpdateQuestionData::new(title: 'Another one?');
+        $withdrawn = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
+
+        foreach ([[$this->child, $withdrawn], [$grandchild, $reworded]] as [$agent, $data]) {
+            $this->assertThrows(
+                fn () => $this->asActor($agent, fn () => $this->dispatch(new UpdateQuestionCommand($question->id, $data))),
+                QuestionRefused::class,
+            );
+        }
+
+        $answers = [];
+
+        Event::listen(QuestionAnswered::class, static function (QuestionAnswered $event) use (&$answers): void {
+            $answers[] = $event->isAnsweredByUser;
+        });
+
+        $this->answer($question, 'Yes.');
+
+        $this->assertSame([true], $answers);
+    }
+
+    public function test_who_asked_may_withdraw_a_question_for_a_user_which_is_no_answer(): void
+    {
+        $question = $this->askedForUserBy($this->child);
+        $data = UpdateQuestionData::new(status: QuestionStatus::Withdrawn);
+
+        $this->asActor($this->child, fn () => $this->dispatch(new UpdateQuestionCommand($question->id, $data)));
+
+        $this->assertSame(QuestionStatus::Withdrawn, Question::query()->findOrFail($question->id)->status);
+    }
+
+    /**
+     * A question the actor asks that only a user may answer.
+     */
+    private function askedForUserBy(Actor $asker): QuestionResource
+    {
+        $data = CreateQuestionData::new('Release to main?', 'It can not be undone.', answerer: QuestionAnswerer::User);
+
+        return $this->asActor($asker, fn (): QuestionResource => $this->dispatch(new CreateQuestionCommand($data)));
     }
 
     public function test_an_answer_does_not_start_the_parent(): void
@@ -220,7 +283,7 @@ final class QuestionsRootStateTest extends EngineTestCase
             $held[] = [$event->actorId, $event->text];
         });
 
-        event(new AnswerUnwritten($actorId, 'question:1', 'The line.'));
+        event(new AnswerUnwritten($actorId, 'question:1', 'The line.', $actorId));
 
         $this->assertContains([$actorId, 'The line.'], $held);
     }

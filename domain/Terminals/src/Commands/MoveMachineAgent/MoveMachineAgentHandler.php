@@ -22,7 +22,6 @@ use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\MachineMoveAccess;
-use Domain\Terminals\Support\MachineStartCheck;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -34,7 +33,6 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
     public function __construct(
         private MachineMoveAccess $access,
         private MachinesApi $machines,
-        private MachineStartCheck $check,
         private AccountProviderRegistry $providers,
         private AgentsApi $agents,
         private LocalAgentAccountChooser $accounts,
@@ -58,8 +56,6 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
         $other = $this->machines->findFirst($othersFilters);
         $destination = $other->getOrThrow(MachineStartRefused::unknown());
 
-        $this->check->assertMayStart($destination, $source->actorId);
-
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $provider = $this->providers->of($machineAgent->startData()->driver);
 
@@ -71,7 +67,7 @@ final readonly class MoveMachineAgentHandler extends CommandHandler
             'useSavedSnapshot' => $data->useSavedSnapshot,
         ]);
 
-        $machineAgent->requestMove($move);
+        $machineAgent->requestMove($move, $destination, $chat);
 
         $message = __('terminals.machines.move_notice', ['machine' => $data->machine]);
         $key = 'machine-move:'.$machineAgent->id;

@@ -3,10 +3,13 @@ import { Head, usePage } from "@inertiajs/vue3";
 import { computed, useTemplateRef, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import HealthBar from "@components/health/HealthBar.vue";
+import ExampleFrame from "@components/example/ExampleFrame.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
+import PasswordDialog from "@components/dialog/PasswordDialog.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
+import OverlayHost from "@components/overlay/OverlayHost.vue";
 import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
@@ -19,8 +22,9 @@ import { useAppContext } from "@/framework/appContext";
 import { useAppearance } from "@shared/useAppearance";
 import { useCodeTheme } from "@shared/codeTheme";
 import { provideMenuHost } from "@shared/useContextMenu";
+import { isOverlayFrame } from "@shared/overlay";
 import { translate } from "@shared/translate";
-import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
+import type { BreadcrumbData, ExampleFrameData, ListFrameData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -29,6 +33,7 @@ import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 // ----------[ Setup ]----------
 
 const NOT_FOUND = "errors/NotFound";
+const IS_FRAMED = isOverlayFrame();
 
 // ----------[ State ]----------
 
@@ -43,6 +48,7 @@ const page = usePage<{
     hasTopBar?: boolean;
     isFullScreen?: boolean;
     breadcrumbs?: BreadcrumbData[];
+    example?: ExampleFrameData;
 }>();
 
 const { installation } = useAppContext();
@@ -67,7 +73,7 @@ provideMenuHost();
 // ----------[ Methods ]----------
 
 function keepWayBack(): void {
-    if (!page.props.isFullScreen && page.component !== NOT_FOUND)
+    if (!page.props.isFullScreen && !IS_FRAMED && page.component !== NOT_FOUND)
         keepPageBefore({ label: title.value, href: page.url });
 }
 </script>
@@ -88,11 +94,11 @@ function keepWayBack(): void {
             <HealthBar />
             <AppUpdateBar />
             <div class="flex min-h-0 flex-1">
-                <template v-if="!page.props.isFullScreen">
+                <template v-if="!page.props.isFullScreen && !IS_FRAMED">
                     <AppSidebar :shell="page.props.shell" />
                 </template>
                 <div class="relative flex min-w-0 flex-1 flex-col">
-                    <template v-if="page.props.hasTopBar">
+                    <template v-if="page.props.hasTopBar && !IS_FRAMED">
                         <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
                     </template>
                     <main
@@ -100,15 +106,24 @@ function keepWayBack(): void {
                         tabindex="-1"
                         class="outline-none min-h-0 flex-1 overflow-hidden max-[760px]:pb-(--open-chats-height,0px)"
                     >
-                        <slot />
+                        <template v-if="page.props.example">
+                            <ExampleFrame :example="page.props.example"><slot /></ExampleFrame>
+                        </template>
+                        <template v-else><slot /></template>
                         <ContextMenu />
                         <FrameSections />
                     </main>
                 </div>
             </div>
-            <Spotlight :shell="page.props.shell" />
+            <template v-if="!IS_FRAMED">
+                <Spotlight :shell="page.props.shell" />
+            </template>
         </PageActionHost>
-        <KeyboardHelp />
+        <PasswordDialog />
+        <template v-if="!IS_FRAMED">
+            <KeyboardHelp />
+            <OverlayHost />
+        </template>
         <div id="overlay-layer" class="contents"></div>
         <ToastRegion />
     </div>

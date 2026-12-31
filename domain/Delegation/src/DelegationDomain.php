@@ -23,6 +23,7 @@ use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Delegation\Mcp\Tools\DispatchManyAgentsTool;
 use Domain\Delegation\States\DelegationRootState;
 use Domain\Delegation\States\StartChildState;
+use Domain\Delegation\Triggers\BeforeDispatch;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Toolkits\ToolkitsDomain;
@@ -41,6 +42,7 @@ use Override;
         StartAgent::class,
         BranchExample::class,
         StartAgentWaiters::class,
+        BeforeDispatch::class,
     ],
 )]
 final readonly class DelegationDomain implements Domain

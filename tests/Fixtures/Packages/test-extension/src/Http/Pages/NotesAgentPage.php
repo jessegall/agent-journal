@@ -7,6 +7,7 @@ namespace Domain\TestExtension\Http\Pages;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\Contracts\WaitingRecordReader;
 use App\Engine\Records\WaitingRecordFilters;
+use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
@@ -85,7 +86,7 @@ final class NotesAgentPage extends PageObject implements Screen
     #[Computed]
     #[TypeScriptType('list<string>')]
     public LiveProp|array $agentWaiting {
-        get => DataResolver::liveReadWithLateSignals($this->askedByAgent(...), $this->waiting->reloadSignals(...));
+        get => DataResolver::liveReadWithLateSignals($this->requestedByAgent(...), $this->waiting->reloadSignals(...));
     }
 
     /**
@@ -122,6 +123,15 @@ final class NotesAgentPage extends PageObject implements Screen
     public function component(): string
     {
         return 'test-notes/Agent';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function stepsAbove(): array
+    {
+        return [BreadcrumbData::to(__('test_extension.title'), route('test-notes.index'))];
     }
 
     /**
@@ -169,10 +179,10 @@ final class NotesAgentPage extends PageObject implements Screen
      *
      * @return list<string>
      */
-    private function askedByAgent(): array
+    private function requestedByAgent(): array
     {
         $agents = $this->agents->findManyById([$this->request->agentId()]);
-        $actorIds = array_values($agents->map(static fn (AgentContract $agent): string => $agent->actorId)->all());
+        $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
         $filters = WaitingRecordFilters::for($this->current->actor())->askedBy(...$actorIds);
 
         return array_column($this->waiting->findMany($filters), 'title');

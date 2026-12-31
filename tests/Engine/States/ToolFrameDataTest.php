@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Data\FolderReachData;
 use App\Engine\States\Data\RefusedCommandData;
+use App\Engine\States\Data\SharedRefusalData;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
@@ -128,10 +129,51 @@ final class ToolFrameDataTest extends EngineTestCase
                 ToolRuleData::deny($everyTool->ofDriver()->exceptToolSearch(), 'Read first.'),
             ]),
             'a message that is opened' => self::cardOf([ToolRuleData::deny($opened, 'Answer message-1 first.')]),
+            'a refusal that lifts once read' => self::cardOf(
+                [ToolRuleData::denyUntil($everyTool, 'Read first.', 'skill-1')],
+                [ToolRuleData::denyUntil($shell, 'Read it first too.', 'skill-2')],
+                [ToolRuleData::deny($everyTool, 'Read first.')],
+            ),
+            'an input that begins with a value' => self::cardOf([ToolRuleData::deny(
+                ToolConditionData::ofJournalTools(['messages_read'])->withInputBeginning('message', 'message-'),
+                'Read first.',
+            )]),
+            'an input that is one of a set' => self::cardOf([ToolRuleData::deny(
+                $everyTool->withInputAmong('url', ['https://example.com']),
+                'Read first.',
+            )]),
+            'a tool of a driver by name' => self::cardOf([ToolRuleData::deny(
+                ToolConditionData::ofDriverTools(['mcp__other__tasks_index', 'Bash']),
+                'Read first.',
+            )]),
+            'a written file by its ending' => self::cardOf([ToolRuleData::deny(
+                $writes->writingEndings(['.go', '.md']),
+                'Read first.',
+            )]),
+            'a refusal shared by two states' => self::cardOf(
+                [self::waiting($writes, 'a', ['a', 'b'], 'before you use <<tool>>')],
+                [self::waiting($writes, 'c', ['c', 'b'], 'before you write a .go file')],
+            ),
             'only in two folders' => self::cardOf([
                 ToolRuleData::deny($writes->changingOutside(['/work/app', '/work/docs']), '<<file>> is outside your folders.'),
             ]),
         ];
+    }
+
+    /**
+     * A refusal of the tools until the items are read, told as one with the others like it.
+     *
+     * @param  ToolConditionData  $condition
+     * @param  string  $key
+     * @param  list<string>  $items
+     * @param  string  $reason
+     * @return ToolRuleData
+     */
+    private static function waiting(ToolConditionData $condition, string $key, array $items, string $reason): ToolRuleData
+    {
+        $shared = new SharedRefusalData('Read these: <<items>><<reasons>>.', $items, [$reason]);
+
+        return ToolRuleData::deny($condition, '')->heldUntil($key, $shared);
     }
 
     /**
@@ -193,7 +235,12 @@ final class ToolFrameDataTest extends EngineTestCase
     {
         $made = array_map(static fn (array $rules): ToolFrameData => new ToolFrameData($rules), array_values($frames));
 
-        return new ToolCardData('01jzzzzzzzzzzzzzzzzzzzzzzz', $made, refusalsTitle: __('core.prompts.refusals'));
+        return new ToolCardData(
+            '01jzzzzzzzzzzzzzzzzzzzzzzz',
+            $made,
+            refusalsTitle: __('core.prompts.refusals'),
+            catchingUp: __('core.prompts.catching_up'),
+        );
     }
 
     /**
@@ -237,6 +284,7 @@ final class ToolFrameDataTest extends EngineTestCase
                 'reason' => Option::plainValueOf($given->reason),
                 'context' => Option::plainValueOf($given->context),
                 'textKeys' => self::keysIn($card, $given),
+                'refusalKeys' => self::refusalKeysIn($card, $tool, $given),
             ]);
 
         return [
@@ -251,6 +299,38 @@ final class ToolFrameDataTest extends EngineTestCase
             ],
             'response' => Option::plainValueOf($response),
         ];
+    }
+
+    /**
+     * The keys of the refusals that stand in the response.
+     *
+     * @param  ToolCardData  $card
+     * @param  HookCall  $tool
+     * @param  HookResponse  $response
+     * @return list<string>
+     */
+    private static function refusalKeysIn(ToolCardData $card, HookCall $tool, HookResponse $response): array
+    {
+        $reason = $response->reason->getOrElse('');
+        $keys = [];
+
+        foreach ($card->frames as $frame) {
+            foreach ($frame->rules as $rule) {
+                $words = $rule->shared
+                    ->map(static fn (SharedRefusalData $shared): string => $shared->items[0])
+                    ->getOrElse($rule->textFor($tool)->getOrElse(''));
+
+                $isShown = $rule->type->is(ToolRuleType::Deny)
+                    && $rule->appliesTo($tool)
+                    && str_contains($reason, $words);
+
+                if ($isShown) {
+                    array_push($keys, ...$rule->key);
+                }
+            }
+        }
+
+        return array_values(array_unique($keys));
     }
 
     /**

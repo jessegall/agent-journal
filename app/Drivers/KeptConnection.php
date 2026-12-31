@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Drivers\Data\KeptDriverData;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -66,6 +67,15 @@ final class KeptConnection implements DriverConnection
         return $line->filter(static fn (string $said): bool => $said === self::OPEN_LINE)->isDefined()
             ? $this->connection->readLine()
             : $line;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasLineBefore(CarbonImmutable $moment): bool
+    {
+        return $this->connection->hasLineBefore($moment);
     }
 
     /**

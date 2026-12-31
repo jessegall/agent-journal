@@ -18,9 +18,10 @@ use Illuminate\Support\Str;
 trait SealsProgram
 {
     /**
-     * A program whose file for each system says which system it is and writes down how it was started.
+     * A program whose file for each system is the body given, or else says which system it is and writes down how it
+     * was started.
      */
-    protected function sealProgram(string $version = '1.0.0'): SealedProgram
+    protected function sealProgram(string $version = '1.0.0', string $body = ''): SealedProgram
     {
         $folder = sys_get_temp_dir().'/journal-program-'.Str::random(8);
         $files = [];
@@ -33,7 +34,7 @@ trait SealsProgram
 
             $started = "printf '%s\\n' \"\$JOURNAL_MACHINE_CODE\" \"\$@\" > \"\$STARTED\"";
 
-            File::put($file, "#!/bin/sh\n# {$system->value}\n{$started}\n");
+            File::put($file, $body === '' ? "#!/bin/sh\n# {$system->value}\n{$started}\n" : $body);
 
             $files[$system->value] = $file;
             $digests[$system->value] = hash_file('sha256', $file);

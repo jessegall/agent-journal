@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
@@ -14,7 +16,7 @@ use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
-use Domain\Projects\Http\Dialogs\FolderProjectDialog;
+use Domain\Projects\Http\Dialogs\TerminalProjectDialog;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -27,6 +29,7 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(ProjectsIndexPage::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
 {
     use ReadsLiveEvents;
@@ -96,7 +99,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 'landingCards',
                 fn (Collection $ways): bool => $ways->contains(
                     'action.dialog.key',
-                    DialogReferenceData::to(FolderProjectDialog::class)->key,
+                    DialogReferenceData::to(TerminalProjectDialog::class)->key,
                 ),
             )
             ->where('landingCards.0.action.dialog.key', DialogReferenceData::to(NewProjectDialog::class)->key)

@@ -152,10 +152,14 @@ final class FolderSearchTest extends EngineTestCase
 
         $environment = array_first($written)->environment;
 
-        $this->assertStringEndsWith('/.commandments/config.json', $environment->valueOf('WRITE')->get());
+        $this->assertStringEndsWith('/.line-counter.json', $environment->valueOf('WRITE')->get());
 
         $this->assertSame(
-            ['paths' => ['app', 'domain'], 'disable' => ['sins' => ['A']], 'exclude' => ['**/tests']],
+            [
+                'paths' => ['app', 'domain'],
+                'disable' => ['sins' => ['A']],
+                'exclude' => ['**/tests'],
+            ],
             json_decode((string) base64_decode($environment->valueOf('TEXT')->get()), true),
         );
     }
@@ -176,11 +180,13 @@ final class FolderSearchTest extends EngineTestCase
     {
         $this->docker->containerOutputs = [self::captured(), $printed];
 
-        $release = $this->stagedImport('1.0.0', ['project.read', 'checks.run'], [
+        $release = $this->stagedImport('1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
             'checker' => [
-                'key' => 'code-commandments',
+                'image' => self::SCANNER,
+                'command' => ['lines', 'scan', '{project}'],
+                'key' => 'line-counter',
                 'files' => ['**'],
-                'settings' => '.commandments/config.json',
+                'settings' => '.line-counter.json',
                 'detect' => ['detect-folders', '--json'],
                 'detect_again' => ['detect-folders', '--fresh'],
                 'detect_label' => 'Auto detect',

@@ -27,6 +27,7 @@ trait SeedsExtensions
      * @param  ?ExtensionFacts  $facts
      * @param  list<array{type: string, about: string|null}>  $refusals
      * @param  string  $digest
+     * @param  string  $addedBy  the actor who looked at it first
      * @return ExtensionVersionResource
      */
     private function keptVersion(
@@ -34,12 +35,13 @@ trait SeedsExtensions
         ExtensionFacts|null $facts = null,
         array $refusals = [],
         string $digest = 'first',
+        string $addedBy = '01hzzzzzzzzzzzzzzzzzzzzzzz',
     ): ExtensionVersionResource {
         $extension = new CreateExtensionData(
             "acme/{$key}",
             $key,
             "https://github.com/acme/{$key}",
-            '01hzzzzzzzzzzzzzzzzzzzzzzz',
+            $addedBy,
             new Some(Str::headline($key)),
         );
 

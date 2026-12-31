@@ -38,6 +38,8 @@ final readonly class RegisterTerminalSessionCommand extends TerminalCommand impl
      * @param  Option<string>  $accountId
      * @param  Option<string>  $executionHost
      * @param  Option<string>  $linkedFolder
+     * @param  Option<string>  $machineMark
+     * @param  Option<string>  $machineName
      */
     public function __construct(
         #[Target(Project::class)]
@@ -49,5 +51,7 @@ final readonly class RegisterTerminalSessionCommand extends TerminalCommand impl
         public Option $accountId = new None(),
         public Option $executionHost = new None(),
         public Option $linkedFolder = new None(),
+        public Option $machineMark = new None(),
+        public Option $machineName = new None(),
     ) {}
 }

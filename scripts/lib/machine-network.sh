@@ -1,4 +1,5 @@
-# Opens the separate HTTPS port only when the owner chose My network in Settings. It uses ports.sh.
+# Opens the separate HTTPS port only when the owner chose My network in Settings. It uses ports.sh and
+# docker-doors.sh.
 
 # The port machines connect to, and the last one tried while another journal on this machine has those before it.
 FIRST_CONNECT_PORT=54719
@@ -10,9 +11,20 @@ update_machine_network() {
     mode=$(read_taken "$folder" machine-network) || mode=off
 
     if [ "$mode" != network ]; then
+        rm -f "$updates/machine-network-closed"
         close_machine_network "$folder" "$updates"
         return
     fi
+
+    case "$(print_door_answer "$folder")" in
+        silent) return 0 ;;
+        closed)
+            printf 'docker\n' > "$updates/machine-network-closed"
+            close_machine_network "$folder" "$updates"
+            return
+            ;;
+    esac
+    rm -f "$updates/machine-network-closed"
 
     ip=$(machine_network_ip "$folder")
     if [ -z "$ip" ]; then

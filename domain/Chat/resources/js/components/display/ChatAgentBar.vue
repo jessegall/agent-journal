@@ -93,7 +93,12 @@ function queueNew(activities: ChatAgentActivityData[]): void {
 </script>
 
 <template>
-    <div class="flex h-6 min-w-0 flex-1 items-center" data-chat-agent-bar>
+    <div
+        class="flex h-6 min-w-0 flex-1 items-center"
+        :data-waits-for="bar.startWait?.reason"
+        :data-wait-next="bar.startWait?.next"
+        data-chat-agent-bar
+    >
         <AgentStatusLine
             :label="state"
             :tone="isOffline || isLost ? 'waiting' : 'quiet'"

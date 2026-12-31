@@ -38,7 +38,7 @@ final readonly class WorkMessageFilters extends ResourceFilters
      */
     public static function withChildren(string ...$agentIds): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withChildren($agentIds));
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withChildren(array_values($agentIds)));
     }
 
     /**

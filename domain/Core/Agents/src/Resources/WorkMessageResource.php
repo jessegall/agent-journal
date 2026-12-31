@@ -64,6 +64,8 @@ final class WorkMessageResource extends JournalResource
 
     /**
      * The id of the message this one replies to, none when it replies to none; refused unless the filters read it.
+     *
+     * @return Option<string>
      */
     public function repliesToMessageId(): Option
     {

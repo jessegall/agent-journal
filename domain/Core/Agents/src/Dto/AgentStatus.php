@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Enums\RestingStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -23,6 +25,7 @@ final class AgentStatus extends JournalDto
      * @param  bool  $isStarting  whether it starts and does not read its message yet
      * @param  Option<string>  $startLine  what its start does now; none when that is no more than starting
      * @param  bool  $hasFailedStart  whether it could not start and was not tried again
+     * @param  Option<AgentWaitData>  $startWait  what its start waits for, and what happens next; none while it goes on
      */
     public function __construct(
         #[Ulid]
@@ -34,6 +37,7 @@ final class AgentStatus extends JournalDto
         public readonly bool $isStarting,
         public readonly Option $startLine,
         public readonly bool $hasFailedStart,
+        public readonly Option $startWait = new None(),
     ) {}
 
     /**

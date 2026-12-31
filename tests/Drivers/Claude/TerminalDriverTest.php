@@ -125,6 +125,7 @@ final class TerminalDriverTest extends EngineTestCase
         file_put_contents($path, $start."\n".str_replace(self::SESSION, $copy, $rest));
 
         $launcher = RecordedDriver::fromFile($path);
+
         unlink($path);
 
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start(new DriverStartOptions(
@@ -157,12 +158,28 @@ final class TerminalDriverTest extends EngineTestCase
 
     /**
      * @param  array<string, mixed>  $settings
+     * @param  int|null  $size
+     * @param  int  $chosen
      */
-    #[TestWith([['autoCompactWindow' => 600_000], 600_000, 600_000])]
-    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 800_000]]], 800_000, 800_000])]
-    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 'auto']]], null, 0])]
-    #[TestWith([['autoCompactWindow' => 2_000_000], 1_000_000, 2_000_000])]
     #[TestWith([[], null, 0])]
+    #[TestWith([['autoCompactWindow' => 600_000], 600_000, 600_000])]
+    #[TestWith([['autoCompactWindow' => 2_000_000], 1_000_000, 2_000_000])]
+    #[TestWith([
+        [
+            'autoCompactWindow' => 600_000,
+            'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 'auto']],
+        ],
+        null,
+        0,
+    ])]
+    #[TestWith([
+        [
+            'autoCompactWindow' => 600_000,
+            'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 800_000]],
+        ],
+        800_000,
+        800_000,
+    ])]
     public function test_its_status_line_keeps_the_model_the_effort_and_the_size_the_user_chose_for_the_relay(
         array $settings,
         int|null $size,
@@ -176,9 +193,13 @@ final class TerminalDriverTest extends EngineTestCase
         $script = base_path('app/Drivers/Claude/resources/status-line.sh');
 
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/settings.json", json_encode((object) $settings, JSON_THROW_ON_ERROR));
 
-        Process::env(['JOURNAL_CONTEXT_FOLDER' => $folder, 'CLAUDE_CONFIG_DIR' => $folder])->input($input)->run(['sh', $script])->throw();
+        Process::env([
+            'JOURNAL_CONTEXT_FOLDER' => $folder,
+            'CLAUDE_CONFIG_DIR' => $folder,
+        ])->input($input)->run(['sh', $script])->throw();
 
         $actual = File::json("{$folder}/session-1.json");
 

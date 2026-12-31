@@ -48,12 +48,23 @@ final readonly class PrivatePathRule
         '.mozilla',
         'chrome',
         'chromium',
+        'credentials.json',
+        '.mcp.json',
+        '.dev.vars',
+        '.yarnrc.yml',
     ];
 
     /**
      * How a private name begins, whatever comes after it.
      */
-    public const array BEGINNINGS = ['.credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519'];
+    public const array BEGINNINGS = [
+        '.credentials',
+        'id_rsa',
+        'id_dsa',
+        'id_ecdsa',
+        'id_ed25519',
+        '.journal.',
+    ];
 
     /**
      * How the name of a file with a key or a dump of a database ends.
@@ -69,6 +80,13 @@ final readonly class PrivatePathRule
         '.sql.bz2',
         '.sql.zst',
         '.dump.gz',
+        '.tfvars',
+        '.tfstate',
+        '.tfstate.backup',
+        '.jks',
+        '.keystore',
+        '.kdbx',
+        '.ppk',
     ];
 
     /**
@@ -81,6 +99,7 @@ final readonly class PrivatePathRule
         '.config/gh',
         '.config/gcloud',
         '.config/journal',
+        '.claude/settings.local.json',
     ];
 
     /**

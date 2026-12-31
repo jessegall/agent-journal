@@ -34,4 +34,10 @@ interface AgentRunner
      * @return Option<DomainRefusal>
      */
     public function deliver(AgentNotice $notice): Option;
+
+    /**
+     * Ends the agent's program here, whose start did not come through in time, frees what it held and notifies whoever
+     * waits for its work.
+     */
+    public function endLateStart(string $actorId, string $reason): void;
 }

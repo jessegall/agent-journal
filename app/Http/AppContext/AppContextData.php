@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Events\SettingEvent;
 use App\Engine\Updates\Events\UpdateEvent;
+use App\Http\AppContext\Resolvers\ChartReplyResolver;
 use App\Http\AppContext\Resolvers\HealthSummaryResolver;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
@@ -23,6 +24,7 @@ use App\Http\AppContext\Resolvers\SystemDataResolver;
 use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
+use App\Http\Charts\ChartReplyData;
 use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
@@ -141,6 +143,12 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      */
     #[DataResolver(MenuReplyResolver::class)]
     public OptionalProp|MenuReplyData $menuReply;
+
+    /**
+     * The numbers of the chart lines a page asks for, read only when a chart shows.
+     */
+    #[DataResolver(ChartReplyResolver::class)]
+    public OptionalProp|ChartReplyData $chartReply;
 
     /**
      * The context as the props every page shares, each property a top-level prop of its own.

@@ -28,7 +28,7 @@ final class StartWholeRunTest extends EngineTestCase
 
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
-        $this->checkerReports(self::passed());
+        $this->scannerPrints(self::passed());
 
         $runs = Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks();
         $round = fn () => $this->app->call([new WholeRunStarter(), 'handle']);
@@ -44,6 +44,7 @@ final class StartWholeRunTest extends EngineTestCase
         $queries = $this->queriesOn('plugin_check_runs', $round);
 
         $this->assertCount(1, $queries);
+
         $run = $runs->sole();
 
         $this->assertTrue($run->reach->is(RunReach::Project));

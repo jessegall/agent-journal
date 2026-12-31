@@ -9,6 +9,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Contracts\AgentWorkReader;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Support\ReadableAgentWork;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -27,6 +32,7 @@ final class ReadableAgentWorkTest extends EngineTestCase
 {
     use RecordsNativeChildren;
     use SeedsAccounts;
+    use SeedsAssignments;
     use SeedsInbox;
     use SeedsToolCalls;
 
@@ -77,6 +83,32 @@ final class ReadableAgentWorkTest extends EngineTestCase
 
             $this->assertSame(['Read the routes.', 'Which routes?'], array_column($talk, 'text'));
             $this->assertNotSame([], $work->talkEvents($child));
+        });
+    }
+
+    public function test_an_agent_a_started_agent_started_gives_the_talk_in_their_own_inbox(): void
+    {
+        [$user, $child, $agent] = $this->assignedChild();
+        $grandchild = $this->childOf($agent);
+        $work = $this->app->make(AgentWorkReader::class);
+        $stranger = $this->newActor();
+
+        $shared = $this->domain(InboxesApi::class)->findMany(InboxFilters::onlyBetween($agent, $grandchild))->sole();
+        $this->asActor($grandchild, fn (): string => $this->write($shared->id, 'Which tests?'));
+
+        $this->asActor($user, function () use ($work, $child, $grandchild, $shared): void {
+            $this->assertSame(['Read the tests.', 'Which tests?'], array_column($work->talkOf($grandchild->id), 'text'));
+            $this->assertSame(['Read the routes.', 'Which routes?'], array_column($work->talkOf($child), 'text'));
+
+            $inbox = RecordReference::to(Inbox::class, $shared->id);
+            $called = DataResolver::broadcastNamesAt([MessageEvent::class], [$inbox]);
+
+            $this->assertSame([], array_diff($called, $work->talkEvents($grandchild->id)));
+        });
+
+        $this->asActor($stranger, function () use ($work, $grandchild): void {
+            $this->assertSame([], $work->talkOf($grandchild->id));
+            $this->assertSame([], $work->talkEvents($grandchild->id));
         });
     }
 

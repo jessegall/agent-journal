@@ -1,0 +1,117 @@
+name: Journal images
+
+# A release of the images is made on purpose: by a push that changes installer/images-version.json.
+on:
+    push:
+        branches: [version-6]
+        paths:
+            - 'installer/images-version.json'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: journal-images
+    cancel-in-progress: false
+
+jobs:
+    version:
+        runs-on: ubuntu-24.04
+        outputs:
+            build: ${{ steps.version.outputs.build }}
+            version: ${{ steps.version.outputs.version }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+
+            - name: Read the version
+              id: version
+              run: |
+                  # A public repository uses the public Sigstore transparency log.
+                  test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+                  sh .github/scripts/read-images-version.sh "$GITHUB_OUTPUT"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+    build:
+        needs: version
+        if: needs.version.outputs.build == 'true'
+        strategy:
+            matrix:
+                include:
+                    - {runner: ubuntu-24.04, arch: amd64}
+                    - {runner: ubuntu-24.04-arm, arch: arm64}
+        runs-on: ${{ matrix.runner }}
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Sign in to the registry
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+            - name: Build the images from what an installation downloads
+              env:
+                  ARCH: ${{ matrix.arch }}
+                  VERSION: ${{ needs.version.outputs.version }}
+              run: |
+                  docker buildx create --use --driver-opt image=moby/buildkit:v0.26.3@sha256:5601811fde88bb9e8a577bfe804af82bccb712e1cd07ff94663bded5e628cf75
+                  mkdir "$RUNNER_TEMP/release"
+                  git archive HEAD | tar -x -C "$RUNNER_TEMP/release"
+                  sh .github/scripts/build-images.sh "$RUNNER_TEMP/release" "$ARCH" "$VERSION" "images-$ARCH.json"
+
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: images-${{ matrix.arch }}
+                  path: images-${{ matrix.arch }}.json
+                  if-no-files-found: error
+
+    seal:
+        needs: [version, build]
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            VERSION: ${{ needs.version.outputs.version }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  pattern: images-*
+                  merge-multiple: true
+                  path: builds
+
+            - name: Write the list of the images
+              run: |
+                  mkdir release
+                  sh .github/scripts/write-images-manifest.sh "$VERSION" "$GITHUB_SHA" \
+                      builds/images-amd64.json builds/images-arm64.json > release/images.json
+
+            - uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+              id: attestation
+              with:
+                  subject-path: release/images.json
+                  create-storage-record: false
+
+            # A release that stands is never replaced: gh refuses a tag that has one.
+            - name: Publish the sealed list
+              env:
+                  BUNDLE: ${{ steps.attestation.outputs.bundle-path }}
+              run: |
+                  cp "$BUNDLE" release/seal.json
+                  gh release create "images-$VERSION" release/images.json release/seal.json \
+                      --target "$GITHUB_SHA" --latest=false \
+                      --title "Journal images $VERSION" --notes "Sealed list of the images."

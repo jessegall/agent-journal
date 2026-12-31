@@ -7,6 +7,7 @@ namespace Domain\Plans\Data;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Models\Plan;
 
@@ -20,13 +21,21 @@ final class PlanActionsData extends RecordActionsData
      */
     public static function fromPlan(Plan $plan): RecordActionsData
     {
-        $tasks = PageActionData::visit(__('plans.actions.show_tasks'), route('plans.tasks', $plan->id));
+        return self::ofStatus($plan->status, $plan->id);
+    }
 
-        return self::offered(PlanStatusAction::offeredFor($plan->status), $plan->id)
+    /**
+     * The actions of the plan with the id, in the status.
+     */
+    public static function ofStatus(PlanStatus $status, string $planId): RecordActionsData
+    {
+        $tasks = PageActionData::visit(__('plans.actions.show_tasks'), route('plans.tasks', $planId));
+
+        return self::offered(PlanStatusAction::offeredFor($status), $planId)
             ->withAction($tasks)
             ->withDelete(
                 DeletePlanCommand::class,
-                $plan->id,
+                $planId,
                 __('plans.actions.delete_question'),
                 __('plans.actions.deleted'),
             );

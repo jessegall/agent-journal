@@ -122,7 +122,12 @@ function run(item: MenuItemData): void {
         <template v-if="message.writtenFor">
             <WrittenForLine :agent="message.writtenFor" />
         </template>
-        <ChatBubble :is-own="message.isByViewer" :is-person="author.isPerson" class="flex flex-col gap-0.5">
+        <ChatBubble
+            :is-own="message.isByViewer"
+            :is-person="author.isPerson"
+            :is-narration="message.isNarration"
+            class="flex flex-col gap-0.5"
+        >
             <template v-if="message.replyTo && !message.isByViewer">
                 <AnswerLine :message="message.replyTo" :is-new="isNew" />
             </template>

@@ -42,15 +42,18 @@ final class FollowTerminalQuestionTest extends EngineTestCase
         $this->assertTrue($chat->fresh()->open_question->isEmpty());
     }
 
-    #[TestWith(['SessionStart'])]
-    #[TestWith(['UserPromptSubmit'])]
     #[TestWith(['Stop'])]
     #[TestWith(['SessionEnd'])]
+    #[TestWith(['SessionStart'])]
+    #[TestWith(['UserPromptSubmit'])]
     public function test_a_question_ends_when_a_turn_starts_or_ends(string $event): void
     {
         $chat = $this->askingChat();
 
-        $this->callHook($chat->driver_run_id, ['hook_event_name' => $event, 'prompt' => 'Go on']);
+        $this->callHook($chat->driver_run_id, [
+            'hook_event_name' => $event,
+            'prompt' => 'Go on',
+        ]);
 
         $this->assertTrue($chat->fresh()->open_question->isEmpty());
     }

@@ -18,6 +18,6 @@ pub use hello::{Hello, MOST_HELLO_BYTES, System};
 pub use refusal::Refusal;
 pub use release::Release;
 pub use request::{MOST_PROGRAM_BYTES, Request};
-pub use shapes::{Digest, Docker, Limits, MachineId, MeetingId, Timestamp, Version};
+pub use shapes::{Digest, Docker, Limits, MachineId, MeetingId, OwnerId, Timestamp, Version};
 pub use signed::{MOST_TEXT_BYTES, OrderKey, ProgramChoice, Word, Yes};
 pub use words::four_words;

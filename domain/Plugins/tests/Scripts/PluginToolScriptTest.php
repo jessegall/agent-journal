@@ -15,13 +15,16 @@ use Tests\Support\EngineTestCase;
 /**
  * The script that runs a tool of a plugin, for real in a temporary folder.
  */
-#[TestSubject('domain/Plugins/resources/checker/tool.sh')]
+#[TestSubject('domain/Plugins/resources/tool/tool.sh')]
 final class PluginToolScriptTest extends EngineTestCase
 {
-    private const string SCRIPT = 'domain/Plugins/resources/checker/tool.sh';
+    private const string SCRIPT = 'domain/Plugins/resources/tool/tool.sh';
 
     private string $folder;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -32,6 +35,9 @@ final class PluginToolScriptTest extends EngineTestCase
         File::ensureDirectoryExists($this->folder);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -53,7 +59,10 @@ final class PluginToolScriptTest extends EngineTestCase
         $named = self::packed(['src/With space.php' => base64_encode("<?php\n")]);
         $command = ['cat', "{$this->folder}/named/src/With space.php"];
 
-        $result = $this->resultOf($command, ['NAMED_0' => substr($named, 0, 10), 'NAMED_1' => substr($named, 10)]);
+        $result = $this->resultOf($command, [
+            'NAMED_0' => substr($named, 0, 10),
+            'NAMED_1' => substr($named, 10),
+        ]);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("<?php\n", $result->output());

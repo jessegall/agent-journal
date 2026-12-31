@@ -16,8 +16,10 @@ use App\Http\AppContext\JournalPages;
 use App\Http\AppContext\NavigationData;
 use App\Http\AppContext\NavigationGroupData;
 use App\Http\AppContext\NavigationItemData;
+use App\Http\AppContext\NavigationMatch;
 use App\Http\AppContext\NavigationPlaceData;
 use App\Http\AppContext\NavigationReader;
+use App\Http\Examples\ExampleAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\SignalledResolver;
 use App\Http\Support\PageVisibilityReader;
@@ -71,12 +73,9 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
      */
     public function currentKeys(): array
     {
-        $path = '/'.trim($this->request->path(), '/');
+        $path = ExampleAddress::pagePathOf('/'.trim($this->request->path(), '/'));
 
-        return $this->currentKeysIn($this->entries(), $path, [], [
-            'length' => -1,
-            'keys' => [],
-        ])['keys'];
+        return $this->currentKeysIn($this->entries(), $path, [], new NavigationMatch())->keys;
     }
 
     /**
@@ -239,10 +238,10 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
      * @param  list<NavigationEntry>  $entries
      * @param  string  $path
      * @param  list<string>  $parents
-     * @param  array{length: int, keys: list<string>}  $best
-     * @return array{length: int, keys: list<string>}
+     * @param  NavigationMatch  $best
+     * @return NavigationMatch
      */
-    private function currentKeysIn(array $entries, string $path, array $parents, array $best): array
+    private function currentKeysIn(array $entries, string $path, array $parents, NavigationMatch $best): NavigationMatch
     {
         $longest = $best;
 
@@ -262,11 +261,8 @@ final readonly class NavigationDataResolver implements PageResolver, SignalledRe
             foreach ($this->addressesOf($entry) as $written) {
                 $address = rtrim($written, '/');
 
-                if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {
-                    $longest = [
-                        'length' => strlen($address),
-                        'keys' => $keys,
-                    ];
+                if ($this->isUnder($path, $address) && strlen($address) >= $longest->length) {
+                    $longest = new NavigationMatch(strlen($address), $keys);
                 }
             }
 

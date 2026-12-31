@@ -77,6 +77,7 @@ use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\ChatNameSource;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Extensions\NewChatSpotlight;
+use Domain\Chat\Http\Extensions\UntakenNewsChatNotice;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
@@ -142,6 +143,7 @@ use Domain\Chat\Listeners\ShowChatTabCount;
 use Domain\Chat\Listeners\ShowChatTabStanding;
 use Domain\Chat\Listeners\ShowLostSession;
 use Domain\Chat\Listeners\ShowMessageDelivery;
+use Domain\Chat\Listeners\ShowStartedAgentNarration;
 use Domain\Chat\Listeners\ShowStartedAgentStep;
 use Domain\Chat\Listeners\ShowStartedAgentWork;
 use Domain\Chat\Listeners\ShowWorkMessage;
@@ -171,6 +173,7 @@ use Domain\Chat\Support\ChatReplyWriter;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
+use Domain\Core\Agents\Events\BusyTurnMoved;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -184,6 +187,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageGrown;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
+use Domain\Core\Inboxes\Events\MessageTakenOver;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -267,6 +271,7 @@ use Override;
     ],
     extensions: [
         NewChatSpotlight::class,
+        UntakenNewsChatNotice::class,
         ChatMark::class,
         DockItem::class,
         AgentCompactionSetting::class,
@@ -363,6 +368,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             TurnReplyWritten::class => [MarkTurnDone::class],
             WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],
+            BusyTurnMoved::class => [ShowAgentChange::class],
             AgentSessionLost::class => [ShowLostSession::class],
             MessageCreated::class => [
                 NameChatByFirstMessage::class,
@@ -370,8 +376,10 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 PinMessageLinks::class,
                 ShowChatMessage::class,
                 ShowMessageDelivery::class,
+                ShowStartedAgentNarration::class,
             ],
             MessageUpdated::class => [ShowChatMessage::class],
+            MessageTakenOver::class => [ShowChatMessage::class],
             MessageGrown::class => [ShowChatMessage::class],
             MessageCountEvent::class => [ShowChatTabCount::class],
             MessageRead::class => [ShowMessageDelivery::class],

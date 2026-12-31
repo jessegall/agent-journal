@@ -34,7 +34,7 @@ Each extension has a switch in the list. Off, its pages and tools are gone and i
 
 ## Uninstall it
 
-Choose **Uninstall…** in the menu of the extension. You are asked what happens to its data:
+Choose **Uninstall** in the menu of the extension. You are asked what happens to its data:
 
 - **Keep its data:** the extension goes, and everything you made with it waits under **Kept data**.
 - **Delete its data:** it is gone for good. A backup is made first, unless you switch that off.

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 
 /**
@@ -12,5 +14,9 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
  */
 final class OpenedLocalRun extends JournalDto
 {
-    public function __construct(public readonly DriverRunContract $run, public readonly string $token) {}
+    /**
+     * @param  DriverRunContract  $run
+     * @param  Option<string>  $token  none when the program that takes the start made its own
+     */
+    public function __construct(public readonly DriverRunContract $run, public readonly Option $token = new None()) {}
 }

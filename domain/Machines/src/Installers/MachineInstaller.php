@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Installers;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Installers\Contracts\Installer;
 use App\Engine\Installers\Dto\InstallerCode;
@@ -13,7 +14,9 @@ use App\Engine\Options\Some;
 use App\Engine\Updates\NetworkAddress;
 use Domain\Machines\Contracts\MachineWorkerFiles;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Support\MachineAddress;
+use Domain\Machines\Support\ProcessLine;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 
@@ -34,15 +37,29 @@ final readonly class MachineInstaller implements Installer
         private Journal $journal,
         private MachineAddress $address,
         private NetworkAddress $network,
+        private ProcessLine $processLine,
     ) {}
 
     /**
-     * The script with the words the user reads in the terminal and the addresses the machine may use; none while no
-     * domain gives the files of a worker.
+     * The script for Runs processes of the line that gave out the code, else the one that hosts agents with the words
+     * the user reads and the addresses the machine may use; none for another code, and while no domain gives the files
+     * of a worker.
      */
     #[Override]
     public function scriptFor(InstallerCode $code): Option
     {
+        foreach (MachineOffer::query()->forCode($code->code)->option() as $offer) {
+            if ($offer->isUsed()) {
+                return new Some($this->processLine->refusal(__('machines.script_used')));
+            }
+
+            if ($offer->isExpired()) {
+                return new Some($this->processLine->refusal(__('machines.script_expired')));
+            }
+
+            return new Some($this->processLine->withCode($offer->script, $code));
+        }
+
         if (! Machine::query()->withOpenCode($code->code)->exists()) {
             return new None();
         }
@@ -62,6 +79,7 @@ final readonly class MachineInstaller implements Installer
      * @param  InstallerCode  $code
      * @return array<string, string>
      */
+    #[KeyedByName('each mark of the script')]
     private function connectionOf(InstallerCode $code): array
     {
         $site = $this->address->site();
@@ -81,6 +99,7 @@ final readonly class MachineInstaller implements Installer
      * @param  MachineWorkerFiles  $files
      * @return array<string, string>
      */
+    #[KeyedByName('each mark of the script')]
     private function words(MachineWorkerFiles $files): array
     {
         return [

@@ -10,6 +10,7 @@ import { useStepFooter } from "@shared/stepFooter";
 import { translate } from "@shared/translate";
 import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/agents";
 import { useAccountSignIn } from "./useAccountSignIn";
+import AccountCards from "./AccountCards.vue";
 import AccountChoice from "./AccountChoice.vue";
 import AccountConnected from "./AccountConnected.vue";
 import AccountLogin from "./AccountLogin.vue";
@@ -25,6 +26,7 @@ const props = defineProps<{
     dialog: AddAccountDialogData;
     logins: AddAccountDialog["logins"];
     connectedAccounts: AddAccountDialog["connectedAccounts"];
+    asCards?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -85,10 +87,15 @@ watch(isConnected, (connected) => {
 
     reloadProps({ only: ["accounts"] });
 
-    if (props.dialog.isRenewal) emit("done");
+    if (props.dialog.isRenewal || props.asCards) emit("done");
 });
 
 // ----------[ Methods ]----------
+
+function signInWith(value: string): void {
+    provider.value = value;
+    startWithChoice();
+}
 
 function fillName(label: string | undefined): void {
     if (label && !nameForm.label) nameForm.label = label;
@@ -122,7 +129,12 @@ function finish(): void {
                     />
                 </template>
                 <template #choose>
-                    <AccountChoice v-model:provider="provider" :dialog="dialog" @confirm="startWithChoice" />
+                    <template v-if="asCards">
+                        <AccountCards :dialog="dialog" @choose="signInWith" />
+                    </template>
+                    <template v-else>
+                        <AccountChoice v-model:provider="provider" :dialog="dialog" @confirm="startWithChoice" />
+                    </template>
                 </template>
                 <template #login>
                     <AccountLogin
@@ -151,7 +163,7 @@ function finish(): void {
                     <PrimaryButton :pending="nameForm.processing" @click="finish">{{ dialog.doneLabel }}</PrimaryButton>
                 </template>
                 <template #continue>
-                    <PrimaryButton :disabled="!provider" @click="startWithChoice">
+                    <PrimaryButton v-if="!asCards" :disabled="!provider" @click="startWithChoice">
                         {{ dialog.continueLabel }}
                     </PrimaryButton>
                 </template>

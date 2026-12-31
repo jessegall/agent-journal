@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
+use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
@@ -24,7 +25,6 @@ use App\Http\Data\ExtensionStepData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\ExtensionStepState;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
 /**
@@ -164,13 +164,8 @@ final readonly class ExtensionRunReader
             ExtensionStep::cases(),
         );
 
-        $time = $run->flatMap(static fn (ExtensionRun $found): Option => $found->started)->map(
-            static fn (CarbonImmutable $at): string => $at->diffForHumans(null, CarbonInterface::DIFF_ABSOLUTE, true),
-        );
-
-        $line = $time->map(
-            static fn (string $words): string => __('core.pages.settings.extensions.run.running', ['time' => $words]),
-        )->getOrElse(__('core.pages.settings.extensions.run.waiting'));
+        $lineKey = $run->isDefined() ? 'leave' : 'waiting';
+        $time = self::elapsedOf($run);
 
         $canStop = $step
             ->map(static fn (ExtensionStep $found): bool => $found->canStop(ExtensionChange::Install))
@@ -179,17 +174,30 @@ final readonly class ExtensionRunReader
         $stop = $this->stopAction($canStop, $version->id);
 
         return ExtensionRunData::from([
-            'title' => __('core.pages.settings.extensions.run.title', ['name' => self::nameOf($version)]),
-            'line' => $line,
+            'title' => $this->installTitleOf($version),
+            'line' => __("core.pages.settings.extensions.run.{$lineKey}"),
             'isFailed' => false,
-            'progress' => $position->map(static fn (int $at): float => ($at + 0.4) / 6)->getOrElse(0.0),
+            'time' => $time,
             'steps' => $steps,
-            'footText' => __('core.pages.settings.extensions.run.foot'),
+            'footText' => new None(),
             'stop' => $stop,
             'retry' => new None(),
             'report' => new None(),
-            'closeLabel' => __('core.pages.settings.extensions.run.close'),
         ]);
+    }
+
+    /**
+     * That the version is being installed, or that the extension is updated to it when another one runs.
+     */
+    private function installTitleOf(ExtensionVersion $version): string
+    {
+        $isUpdate = $this->list->installedAs($version->extension->package)
+            ->filter(static fn (InstalledExtension $entry): bool => $entry->version !== $version->id)
+            ->isDefined();
+
+        $title = $isUpdate ? 'update_title' : 'title';
+
+        return __("core.pages.settings.extensions.run.{$title}");
     }
 
     /**
@@ -234,29 +242,22 @@ final readonly class ExtensionRunReader
             array_keys($parts),
         );
 
-        $line = $run->flatMap(static fn (ExtensionRun $found): Option => $found->started)
-            ->map(static fn (CarbonImmutable $at): string => __('core.pages.settings.extensions.removal.running', [
-                'time' => $at->diffForHumans(null, CarbonInterface::DIFF_ABSOLUTE, true),
-            ]))
-            ->getOrElse(__('core.pages.settings.extensions.removal.waiting'));
+        $lineKey = $run->isDefined() ? 'run.leave' : 'removal.waiting';
 
         $canStop = $step->map(static fn (ExtensionStep $found): bool => $found->canStop($change))->getOrElse(true);
         $stop = $this->stopAction($canStop, $extension->id);
         $title = $takesOut ? 'title' : 'data_title';
-        $count = count($parts);
-        $footText = Option::when($takesOut, static fn (): string => __('core.pages.settings.extensions.run.foot'));
 
         return ExtensionRunData::from([
-            'title' => __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
-            'line' => $line,
+            'title' => __("core.pages.settings.extensions.removal.{$title}"),
+            'line' => __("core.pages.settings.extensions.{$lineKey}"),
             'isFailed' => false,
-            'progress' => $at->map(static fn (int $place): float => ($place + 0.4) / $count)->getOrElse(0.0),
+            'time' => self::elapsedOf($run),
             'steps' => $steps,
-            'footText' => $footText,
+            'footText' => new None(),
             'stop' => $stop,
             'retry' => new None(),
             'report' => new None(),
-            'closeLabel' => __('core.pages.settings.extensions.run.close'),
         ]);
     }
 
@@ -308,16 +309,15 @@ final readonly class ExtensionRunReader
         $title = $isGone ? 'data_failed_title' : 'failed_title';
 
         return ExtensionRunData::from([
-            'title' => __("core.pages.settings.extensions.removal.{$title}", ['name' => self::titleOf($extension)]),
+            'title' => __("core.pages.settings.extensions.removal.{$title}"),
             'line' => $line,
             'isFailed' => true,
-            'progress' => 0.0,
+            'time' => new None(),
             'steps' => $steps,
             'footText' => new None(),
             'stop' => new None(),
             'retry' => $retry,
             'report' => $run->detail->orElse($note),
-            'closeLabel' => __('core.pages.settings.extensions.run.close'),
         ]);
     }
 
@@ -442,16 +442,45 @@ final readonly class ExtensionRunReader
         );
 
         return ExtensionRunData::from([
-            'title' => __('core.pages.settings.extensions.run.failed_title', ['name' => self::nameOf($version)]),
+            'title' => __('core.pages.settings.extensions.run.failed_title'),
             'line' => $line,
             'isFailed' => true,
-            'progress' => 0.0,
+            'time' => new None(),
             'steps' => $steps,
             'footText' => $footText,
             'stop' => new None(),
             'retry' => $retry,
             'report' => $report,
-            'closeLabel' => __('core.pages.settings.extensions.run.close'),
+        ]);
+    }
+
+    /**
+     * How long the run is under way, in words; none while it waits to start.
+     *
+     * @param  Option<ExtensionRun>  $run
+     * @return Option<string>
+     */
+    private static function elapsedOf(Option $run = new None()): Option
+    {
+        return $run->flatMap(static fn (ExtensionRun $found): Option => $found->started)->map(
+            static fn (CarbonImmutable $at): string => self::wordsOf(
+                (int) $at->diffInSeconds(CarbonImmutable::now(), true),
+            ),
+        );
+    }
+
+    /**
+     * The seconds in words, such as "1 min 40 s".
+     */
+    private static function wordsOf(int $seconds): string
+    {
+        if ($seconds < 60) {
+            return __('core.pages.settings.extensions.run.seconds', ['seconds' => $seconds]);
+        }
+
+        return __('core.pages.settings.extensions.run.minutes', [
+            'minutes' => intdiv($seconds, 60),
+            'seconds' => $seconds % 60,
         ]);
     }
 
@@ -464,12 +493,7 @@ final readonly class ExtensionRunReader
      */
     private static function tookOf(ExtensionRun $run, string $part): Option
     {
-        return $run->secondsOf($part)->map(static fn (int $seconds): string => $seconds < 60
-            ? __('core.pages.settings.extensions.run.seconds', ['seconds' => $seconds])
-            : __('core.pages.settings.extensions.run.minutes', [
-                'minutes' => intdiv($seconds, 60),
-                'seconds' => $seconds % 60,
-            ]));
+        return $run->secondsOf($part)->map(self::wordsOf(...));
     }
 
     /**

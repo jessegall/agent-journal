@@ -27,26 +27,10 @@ final class ChatMarkDetailData extends JournalData
      */
     public static function listOf(array $details): array
     {
-        $labels = array_keys($details);
-        $pairs = array_map(self::pairOf(...), $labels, $details);
-
-        $items = self::collect($pairs);
-
-        return array_values($items);
-    }
-
-    /**
-     * A detail's label and value as the keys Laravel Data reads them by.
-     *
-     * @param  string  $label
-     * @param  string  $value
-     * @return array{label: string, value: string}
-     */
-    private static function pairOf(string $label, string $value): array
-    {
-        return [
-            'label' => $label,
-            'value' => $value,
-        ];
+        return array_map(
+            static fn (string $label, string $value): self => new self($label, $value),
+            array_keys($details),
+            $details,
+        );
     }
 }

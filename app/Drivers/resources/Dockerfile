@@ -33,7 +33,8 @@ COPY journal-provider-attach.sh /usr/local/bin/journal-provider-attach
 RUN chmod 0755 /usr/local/bin/journal-provider-keep /usr/local/bin/journal-provider-attach
 # Every driver's hooks run this script, which relays them to the journal.
 COPY journal-hook.sh /usr/local/bin/journal-hook
-COPY texts.sh signed-request.sh journal-programs.sh /usr/local/share/journal/lib/
+COPY texts.sh signed-request.sh hook-transcript.sh hook-branch.sh hook-answer.sh journal-programs.sh \
+    /usr/local/share/journal/lib/
 COPY texts.tsv /usr/local/share/journal/texts.tsv
 COPY journal-hook-check.sh /usr/local/bin/journal-hook-check
 RUN chmod 0755 /usr/local/bin/journal-hook /usr/local/bin/journal-hook-check

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Profiles\Contracts\ProfileSkillReader;
+use Domain\Profiles\Data\ProfileSkillData;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Models\Profile;
 use Domain\Skills\Contracts\AgentSkillSource;
@@ -75,6 +77,18 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shippedIdsOf(string $key): array
+    {
+        return $this->skills->findMany(SkillFilters::shipped($key))
+            ->map(static fn (SkillContract $skill): string => $skill->id)
+            ->values()
+            ->all();
+    }
+
+    /**
      * The ids of the skills of the profile: those chosen for it, and for a shipped one that may start agents the skill
      * that says how.
      *
@@ -100,10 +114,7 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
             return $profile->skill_ids;
         }
 
-        $starting = $this->skills->findMany(SkillFilters::shipped(self::STARTING_AGENTS))
-            ->map(static fn (SkillContract $skill): string => $skill->id)
-            ->values()
-            ->all();
+        $starting = $this->shippedIdsOf(self::STARTING_AGENTS);
 
         return array_values(array_unique([...$profile->skill_ids, ...$starting]));
     }
@@ -112,15 +123,15 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
      * The skill as a choice.
      *
      * @param  SkillContract  $skill
-     * @return array{value: string, label: string, line: string}
+     * @return ProfileSkillData
      */
-    private static function choiceOf(SkillContract $skill): array
+    private static function choiceOf(SkillContract $skill): ProfileSkillData
     {
-        return [
+        return ProfileSkillData::from([
             'value' => $skill->id,
             'label' => $skill->name,
             'line' => $skill->description,
-        ];
+        ]);
     }
 
     /**
@@ -128,15 +139,17 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
      *
      * @param  string  $id
      * @param  Collection<string, covariant SkillContract>  $selected
-     * @return array{value: string, label: string, line: string}
+     * @return ProfileSkillData
      */
-    private static function selectedChoiceOf(string $id, Collection $selected): array
+    private static function selectedChoiceOf(string $id, Collection $selected): ProfileSkillData
     {
-        return Option::given($selected->get($id))->map(self::choiceOf(...))->getOrElse([
+        $gone = ProfileSkillData::from([
             'value' => $id,
             'label' => __('core.app_context.shell_menu.unavailable'),
-            'line' => '',
+            'line' => new None(),
         ]);
+
+        return Option::given($selected->get($id))->map(self::choiceOf(...))->getOrElse($gone);
     }
 
     /**

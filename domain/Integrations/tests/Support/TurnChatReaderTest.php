@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -19,6 +26,7 @@ use Tests\Support\EngineTestCase;
 final class TurnChatReaderTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsIntegrations;
 
     private Actor $user;
@@ -85,6 +93,61 @@ final class TurnChatReaderTest extends EngineTestCase
         $this->dispatch(new DeleteInboxCommand($this->chatId));
 
         $this->assertChats($this->madeId, [], [$this->chatId, $this->madeId]);
+    }
+
+    public function test_agents_several_starts_below_a_chat_count_for_it_and_one_of_another_line_does_not(): void
+    {
+        $accountId = $this->codexAccount('Line');
+        [$top, $lead, $role, $stranger, $other] = array_map(
+            fn (int $number): AgentResource => $this->agentOn($accountId),
+            range(1, 5),
+        );
+
+        $above = $this->sharedInbox($this->agent, $top);
+        $topChat = $this->openInbox('Ticket', [$this->user, $top])->id;
+        $leadInbox = $this->sharedInbox($top, $lead);
+        $roleInbox = $this->sharedInbox($lead, $role);
+
+        $first = Agent::query()->forActorId($this->agent->actorId())->sole()->asResource();
+
+        $this->assign($first, $top, $above, $above);
+        $this->assign($top, $lead, $leadInbox, $topChat);
+        $this->assign($lead, $role, $roleInbox, $leadInbox);
+        $this->assign($stranger, $other, $this->sharedInbox($stranger, $other), $this->sharedInbox($stranger, $other));
+
+        $this->workInRun($role, $roleInbox);
+        $this->workInRun($other, $this->sharedInbox($stranger, $other));
+
+        $reader = $this->app->make(TurnChatReader::class);
+
+        $this->assertSame([$topChat], $reader->chatsOf($role->actorId())->offeringIds);
+        $this->assertSame([$topChat], $reader->chatsOfWork($role->actorId(), new Some($roleInbox))->offeringIds);
+        $this->assertSame([], $reader->chatsOf($other->actorId())->offeringIds);
+        $this->assertSame([], $reader->chatsOfWork($other->actorId(), new Some($roleInbox))->offeringIds);
+    }
+
+    /**
+     * The id of an inbox the two agents share, with no user in it.
+     */
+    private function sharedInbox(Actor $one, Actor $another): string
+    {
+        return $this->openInbox('Work', [$one, $another])->id;
+    }
+
+    /**
+     * Has the parent start the child in an inbox, in a turn about the origin inbox.
+     */
+    private function assign(AgentResource $parent, AgentResource $child, string $inboxId, string $originId): void
+    {
+        $receipt = AssignmentReceiptData::new(
+            InboxSubject::of($originId),
+            hash('sha256', $child->id),
+            hash('sha256', $parent->id),
+        );
+
+        $command = new AssignAgentCommand($parent->id, $child->id, $inboxId, 'Read the routes.', $receipt);
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
     }
 
     /**

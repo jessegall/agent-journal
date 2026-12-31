@@ -64,7 +64,7 @@ final class NewProjectDialog extends AddProjectStepDialog
      */
     #[Computed]
     public string $createHref {
-        get => route('projects.new.store');
+        get => route('projects.new.store', ['opensChat' => 1]);
     }
 
     /**
@@ -72,7 +72,16 @@ final class NewProjectDialog extends AddProjectStepDialog
      */
     #[Computed]
     public NextStepData $createdStep {
-        get => NextStepData::opening(DialogReferenceData::to(ProjectAddedDialog::class));
+        get => NextStepData::at(route('projects.index', absolute: false));
+    }
+
+    /**
+     * The way back is where the code is.
+     */
+    #[Override]
+    protected function stepBack(): DialogReferenceData
+    {
+        return DialogReferenceData::to(CodeProjectDialog::class);
     }
 
     /**

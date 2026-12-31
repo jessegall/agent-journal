@@ -26,6 +26,10 @@ spec:
     - name: signals
       port: 6379
       targetPort: 6379
+    # Where a playing screen runs, at the second domain.
+    - name: play
+      port: 54710
+      targetPort: 54710
     # What another journal reaches through a tunnel.
     - name: tunnel
       port: 54707

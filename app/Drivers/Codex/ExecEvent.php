@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Enums\ProviderTrouble;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 
 /**
  * One event `codex exec` printed as a JSON line, read through its own methods.
@@ -39,6 +43,29 @@ final readonly class ExecEvent
     private const string INPUT_TOKENS = 'input_tokens';
 
     private const string OUTPUT_TOKENS = 'output_tokens';
+
+    private const string ITEM_STARTED = 'item.started';
+
+    /**
+     * The items in which the agent does nothing yet: its thoughts, and what Codex warns of.
+     */
+    private const array NO_WORK = ['reasoning', self::ERROR];
+
+    /**
+     * What Codex says of a provider without room: `codex exec` gives its words alone, and no code.
+     */
+    private const array BUSY_WORDS = [
+        'overloaded',
+        'at capacity',
+        'high demand',
+        'Too Many Requests',
+        'Service Unavailable',
+    ];
+
+    /**
+     * What Codex says of a connection it makes again.
+     */
+    private const array LOST_WORDS = ['reconnecting', 'stream disconnected', 'error sending request'];
 
     public function __construct(private JsonLine $line) {}
 
@@ -86,6 +113,86 @@ final readonly class ExecEvent
     public function agentText(): Option
     {
         return $this->line->text(self::ITEM, self::TEXT);
+    }
+
+    /**
+     * Why the provider refused a request that Codex tries again; none for any other event.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function refusal(): Option
+    {
+        if (! $this->line->isTextAt(self::ERROR, self::TYPE)) {
+            return new None();
+        }
+
+        return $this->line->text(self::MESSAGE)->flatMap(self::troubleIn(...));
+    }
+
+    /**
+     * What of the provider made the turn fail; none for a turn that failed on something else or did not fail.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function turnTrouble(): Option
+    {
+        if (! $this->isTurnFailed()) {
+            return new None();
+        }
+
+        return $this->failureMessage()->flatMap(self::troubleIn(...));
+    }
+
+    /**
+     * Whether the event holds what is not to be done twice: words of the agent or a tool.
+     */
+    public function isWork(): bool
+    {
+        return $this->isItem() && $this->itemType()->filter(in_array(?, self::NO_WORK, true))->isEmpty();
+    }
+
+    /**
+     * Whether the event shows that the provider answers.
+     */
+    public function isAnswer(): bool
+    {
+        return $this->isItem() && $this->itemType()->select(self::ERROR)->isEmpty();
+    }
+
+    /**
+     * Whether the event is about one item of the turn.
+     */
+    private function isItem(): bool
+    {
+        return $this->line->isTextAt(self::ITEM_STARTED, self::TYPE)
+            || $this->line->isTextAt(self::ITEM_COMPLETED, self::TYPE);
+    }
+
+    /**
+     * What the item is, such as reasoning; none for one that does not say.
+     *
+     * @return Option<string>
+     */
+    private function itemType(): Option
+    {
+        return $this->line->text(self::ITEM, self::TYPE);
+    }
+
+    /**
+     * What the words say is wrong with the provider; none for words about something else.
+     *
+     * @param  string  $words
+     * @return Option<ProviderTrouble>
+     */
+    private static function troubleIn(string $words): Option
+    {
+        if (Str::contains($words, self::BUSY_WORDS, ignoreCase: true)) {
+            return new Some(ProviderTrouble::Overloaded);
+        }
+
+        $isLost = Str::contains($words, self::LOST_WORDS, ignoreCase: true);
+
+        return Option::when($isLost, ProviderTrouble::Unreachable);
     }
 
     /**

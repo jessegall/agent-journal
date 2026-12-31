@@ -37,6 +37,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  Carbon  $updatedAt
      * @param  bool  $isArchived
      * @param  int  $labelRevision
+     * @param  Option<Carbon>  $namingUntil
      * @param  Option<int>  $unreadCount
      * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, InboxMemberResource>>  $members
@@ -54,6 +55,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Carbon $updatedAt,
         public readonly bool $isArchived,
         public readonly int $labelRevision,
+        public readonly Option $namingUntil,
         public readonly Option $unreadCount,
         #[RelatedResourceOf(AwaitedReader::class)]
         public readonly Option $awaitedReaders,
@@ -69,6 +71,15 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Option $uploads,
         public readonly Option $lastWrittenAt,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isNaming(): bool
+    {
+        return $this->namingUntil->filter(static fn (Carbon $until): bool => $until->isFuture())->isDefined();
+    }
 
     /**
      * {@inheritDoc}

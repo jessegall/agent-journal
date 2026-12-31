@@ -11,6 +11,4 @@ enum ProviderRead: string
 {
     case Listing = 'listing';
     case Rights = 'rights';
-    case Preview = 'preview';
-    case Branches = 'branches';
 }

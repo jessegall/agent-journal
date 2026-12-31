@@ -50,4 +50,13 @@ final class MachineRunNotice extends JournalDto implements AgentNotice
     {
         return new None();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writerIds(): array
+    {
+        return [];
+    }
 }

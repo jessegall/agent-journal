@@ -47,6 +47,19 @@ final class TestSubjectGuardTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_an_extension_of_one_domain_needs_no_folder_of_domains(): void
+    {
+        $this->root = dirname(__DIR__, 3).'/storage/framework/testing/'.basename($this->root);
+
+        $this->write('tests/OnlyTest.php', <<<'PHP'
+            <?php
+            #[\Tests\Support\Attributes\TestSubject(\App\Commands\Save::class)]
+            final class OnlyTest extends \Tests\Support\EngineTestCase {}
+            PHP);
+
+        $this->assertSame(0, new TestSubjectGuard($this->root)->verify(isExtension: true));
+    }
+
     public function test_two_classes_naming_one_subject_are_refused_with_both_paths(): void
     {
         $this->write('tests/FirstTest.php', <<<'PHP'

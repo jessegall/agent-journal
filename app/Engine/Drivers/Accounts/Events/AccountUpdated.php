@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 /**
  * An account got a new name.
  */
-readonly class AccountUpdated implements AccountEvent
+readonly class AccountUpdated implements AccountEvent, AccountListEvent
 {
     public function __construct(public string $accountId, public AccountProvider $provider) {}
 }

@@ -46,6 +46,7 @@ use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Data\UsedMemoryData;
+use App\Engine\Shell\Dto\ChosenPlace;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ElapsedTime;
 use App\Engine\Shell\Dto\ProcessLocation;
@@ -61,6 +62,7 @@ use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
+use App\Engine\Shell\Events\ProcessFilesWanted;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessKept;
 use App\Engine\Shell\Events\ProcessMovedUp;
@@ -71,6 +73,7 @@ use App\Engine\Shell\Events\ProcessStopRequested;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Events\ProcessWaitChanged;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Progress\ProcessProgressReader;
@@ -133,10 +136,15 @@ use Override;
  * @property bool $is_end_quoted
  * @property ClearableOption<string> $waiting_since
  * @property ClearableOption<string> $counted_from
+ * @property ClearableOption<string> $place
+ * @property ClearableOption<string> $place_line
+ * @property ClearableOption<string> $files_wanted_at
+ * @property ClearableOption<string> $files_fixed_at
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> besideTheAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
@@ -155,6 +163,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
+ * @method static \App\Engine\Domains\ModelQuery<static> inPlaceLine(string $line)
  * @method static \App\Engine\Domains\ModelQuery<static> inRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
@@ -176,7 +185,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingWithRunsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> queuedBefore(int $order)
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> readyForMachine(string $key, string $machineId)
  * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
  * @method static \App\Engine\Domains\ModelQuery<static> runningBefore(list<string> $hostRunIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
@@ -190,6 +201,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> startingAtOnce()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> takingPlaceOf(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> underReviewNamedBy(list<string> $ids, list<int> $numbers)
@@ -292,6 +304,8 @@ final class Process extends RootModel implements
         'number',
         'exit_code',
         'execution_host',
+        'place',
+        'place_line',
         'working_folder',
         'type',
         'source',
@@ -352,6 +366,10 @@ final class Process extends RootModel implements
      */
     protected $hidden = [
         'execution_host',
+        'place',
+        'place_line',
+        'files_wanted_at',
+        'files_fixed_at',
         'queue_order',
         'is_short',
         'is_external',
@@ -386,6 +404,10 @@ final class Process extends RootModel implements
             'source' => ProcessSource::class,
             'run_id' => ClearableOption::class,
             'execution_host' => ClearableOption::class,
+            'place' => ClearableOption::class,
+            'place_line' => ClearableOption::class,
+            'files_wanted_at' => ClearableOption::class,
+            'files_fixed_at' => ClearableOption::class,
             'journal_work' => ClearableOption::class,
             'work_subject' => ClearableOption::class,
             'added_subjects' => 'array',
@@ -487,9 +509,17 @@ final class Process extends RootModel implements
 
         $process->putInLine();
 
+        foreach ($readiness->place as $place) {
+            $process->goTo($place);
+        }
+
         $process->saveIn($actor, $run);
 
         $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfNative()));
+
+        foreach ($readiness->place as $place) {
+            $process->raise(new ProcessFilesWanted($process->id, $run->id, $place->machineId));
+        }
 
         return $process;
     }
@@ -605,7 +635,7 @@ final class Process extends RootModel implements
         }
 
         if ($isWaiting) {
-            $this->startWait();
+            $this->waiting_since = now()->toIso8601String();
         } else {
             $this->endWait();
         }
@@ -669,11 +699,38 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Changes what the process is for; refuses one that ended.
+     * Records that the files the process runs from on its machine are stored, so it can be given away.
+     */
+    public function fixFiles(): void
+    {
+        $this->assertPending();
+
+        $this->files_fixed_at = now()->toIso8601String();
+
+        $this->save();
+    }
+
+    /**
+     * Ends a process whose machine never ran it, with why.
+     */
+    public function endUnstarted(string $reason): void
+    {
+        $this->assertPending();
+        $this->assertUnstarted();
+
+        $this->output = new Some($reason);
+        $this->exit_code = new Some(StartProcess::NOT_STARTED);
+
+        $this->endAs(ProcessStatus::Finished);
+    }
+
+    /**
+     * Changes what the process is for; refuses one that ended, and one that goes to another machine.
      */
     public function updateWith(UpdateProcessData $data): void
     {
         $this->assertPending();
+        $this->assertTypeChangeable();
 
         $this->fillFromData($data);
         $this->save();
@@ -903,7 +960,7 @@ final class Process extends RootModel implements
      */
     public function runsOnJournalMachine(bool $isOnServer): bool
     {
-        if ($this->execution_host->isDefined()) {
+        if ($this->execution_host->isDefined() || $this->isPlaced()) {
             return false;
         }
 
@@ -915,7 +972,7 @@ final class Process extends RootModel implements
      */
     public function isMachineGone(): bool
     {
-        return ! $this->worksInAgentContainer() && $this->foundRun()
+        return ! $this->isPlaced() && ! $this->worksInAgentContainer() && $this->foundRun()
             ->filter(static fn (DriverRun $run): bool => $run->machineRun()->is_ended)
             ->isDefined();
     }
@@ -1007,6 +1064,7 @@ final class Process extends RootModel implements
     public function needsNoSlot(): bool
     {
         return $this->is_external
+            || $this->isPlaced()
             || $this->stopping()->hasFailed()
             || $this->type->startsAtOnce();
     }
@@ -1033,6 +1091,14 @@ final class Process extends RootModel implements
     public function hasNewReply(): bool
     {
         return $this->review()->hasUnrecordedLook();
+    }
+
+    /**
+     * Whether the process runs on a machine its place gives it, not beside its agent.
+     */
+    public function isPlaced(): bool
+    {
+        return $this->place->isDefined();
     }
 
     /**
@@ -1089,7 +1155,7 @@ final class Process extends RootModel implements
     public function laneBeside(array $shortSlotHolderIds = []): Option
     {
         return Option::when($this->status->isPending(), fn (): ProcessLane => match (true) {
-            $this->is_external => ProcessLane::Elsewhere,
+            $this->is_external, $this->isPlaced() => ProcessLane::Elsewhere,
             $this->needsNoSlot() => ProcessLane::Outside,
             $this->isInShortLane($shortSlotHolderIds) => ProcessLane::Short,
             default => ProcessLane::Long,
@@ -1253,7 +1319,14 @@ final class Process extends RootModel implements
      */
     public function location(): ProcessLocation
     {
-        return new ProcessLocation($this->id, $this->processDriver(), $this->machineActorId(), $this->machineRunId());
+        return new ProcessLocation(
+            $this->id,
+            $this->processDriver(),
+            $this->machineActorId(),
+            $this->machineRunId(),
+            $this->place,
+            Option::when($this->isPlaced(), fn (): string => $this->execution_host->get()),
+        );
     }
 
     /**
@@ -1339,7 +1412,13 @@ final class Process extends RootModel implements
             return 0;
         }
 
-        return self::query()->queuedInBackground()->onExecutionHost($this->execution_host)->aheadOf($this)->count() + 1;
+        $waiting = self::query()->queuedInBackground();
+
+        if ($this->isPlaced()) {
+            return $waiting->inPlaceLine($this->place_line->get())->queuedBefore($this->queue_order)->count() + 1;
+        }
+
+        return $waiting->onExecutionHost($this->execution_host)->aheadOf($this)->count() + 1;
     }
 
     /**
@@ -1364,9 +1443,12 @@ final class Process extends RootModel implements
             ->where('queue_order', '<=', $lastShown)
             ->select('id')
             ->selectRaw(<<<'SQL'
-                case when is_short
-                    then row_number() over (partition by execution_host, is_short order by queue_order, id)
-                    else row_number() over (partition by execution_host order by queue_order, id)
+                case
+                    when place_line is not null
+                    then row_number() over (partition by place_line order by queue_order, id)
+                    when is_short
+                    then row_number() over (partition by execution_host, place_line, is_short order by queue_order, id)
+                    else row_number() over (partition by execution_host, place_line order by queue_order, id)
                 end as position
                 SQL)
             ->toBase();
@@ -1413,6 +1495,26 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Refuses the new type of a process that goes to another machine, as its type decided that it may.
+     */
+    private function assertTypeChangeable(): void
+    {
+        if ($this->isPlaced()) {
+            throw ProcessRefused::typeFixed($this->shownName());
+        }
+    }
+
+    /**
+     * Refuses a process that reported its start.
+     */
+    private function assertUnstarted(): void
+    {
+        if ($this->started_at->isDefined()) {
+            throw ProcessRefused::started($this->shownName());
+        }
+    }
+
+    /**
      * Asserts that the process runs.
      */
     private function assertRunning(): void
@@ -1423,14 +1525,6 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * @return void
-     */
-    private function startWait(): void
-    {
-        $this->waiting_since = now()->toIso8601String();
-    }
 
     /**
      * Ends a wait: the moment the time counts from moves up by as long as it waited.
@@ -1613,6 +1707,19 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Has the new process wait for the machine of its place, which waits for nothing on this one, until its files are
+     * stored.
+     */
+    private function goTo(ChosenPlace $place): void
+    {
+        $this->place = new Some($place->key);
+        $this->place_line = new Some($place->line);
+        $this->execution_host = new Some($place->machineId);
+        $this->files_wanted_at = now()->toIso8601String();
+        $this->is_external = false;
+    }
+
+    /**
      * Saves the new process as one of the actor's run, in its working folder.
      */
     private function saveIn(Actor $actor, DriverRun $run): void
@@ -1622,7 +1729,10 @@ final class Process extends RootModel implements
         $this->setRun($run);
 
         $this->work_subject = new Some($run->subject);
-        $this->execution_host = $run->machineRun()->execution_host;
+
+        if (! $this->isPlaced()) {
+            $this->execution_host = $run->machineRun()->execution_host;
+        }
 
         $this->working_folder = $run->working_folder;
         $this->added_subjects = $run->added_subjects;
@@ -2095,7 +2205,8 @@ final class Process extends RootModel implements
             ->startedByTool()
             ->whereNull('stop_failed_at')
             ->whereNotIn('type', ProcessType::startingAtOnce())
-            ->where('is_external', false);
+            ->where('is_external', false)
+            ->besideTheAgent();
     }
 
     /**
@@ -2107,6 +2218,8 @@ final class Process extends RootModel implements
     #[Scope]
     protected function onExecutionHost(Builder $query, Option $host = new None()): void
     {
+        $query->besideTheAgent();
+
         foreach ($host as $id) {
             $query->where('execution_host', $id);
 
@@ -2223,6 +2336,7 @@ final class Process extends RootModel implements
     {
         $query->inHostRun($runId)->runningInBackground()
             ->startedByTool()
+            ->besideTheAgent()
             ->whereNotIn('id', $liveIds)
             ->where(static fn (Builder $unseen): Builder => $unseen
                 ->whereRaw('coalesce(started_at, created_at) <= ?', [$before])
@@ -2255,6 +2369,67 @@ final class Process extends RootModel implements
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Limits the processes to those without a place of their own, which run beside their agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function besideTheAgent(Builder $query): void
+    {
+        $query->whereNull('place');
+    }
+
+    /**
+     * Limits the processes to those that wait in the line of a place.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $line
+     */
+    #[Scope]
+    protected function inPlaceLine(Builder $query, string $line): void
+    {
+        $query->where('place_line', $line);
+    }
+
+    /**
+     * Limits the processes to those that joined the line before the order number.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $order
+     */
+    #[Scope]
+    protected function queuedBefore(Builder $query, int $order): void
+    {
+        $query->where('queue_order', '<', $order);
+    }
+
+    /**
+     * Limits the processes to those that take a place on a machine of the place now.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function takingPlaceOf(Builder $query, string $key): void
+    {
+        $query->runningInBackground()->where('place', $key)->whereNull('stop_failed_at');
+    }
+
+    /**
+     * Limits the processes to those that wait for the machine and can be given to it, as their files are stored.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $key
+     * @param  string  $machineId
+     */
+    #[Scope]
+    protected function readyForMachine(Builder $query, string $key, string $machineId): void
+    {
+        $query->queuedInBackground()->where('place', $key)->where('execution_host', $machineId)
+            ->whereNotNull('files_fixed_at');
     }
 
     /**

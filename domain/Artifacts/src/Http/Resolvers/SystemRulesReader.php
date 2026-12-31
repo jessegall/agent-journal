@@ -9,9 +9,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\OutlineEntryData;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
+use Domain\Artifacts\Data\SheetComponentData;
+use Domain\Artifacts\Data\SystemSheetData;
 use Domain\Artifacts\Dto\SystemStanding;
 use Domain\Artifacts\Http\Data\RuleLineData;
 use Domain\Artifacts\Http\Data\SystemActionData;
@@ -47,22 +48,13 @@ final readonly class SystemRulesReader
         $base = $this->baseOf($standing);
         $changes = Option::when($base > 0, fn (): SystemChangesData => $this->changesOf($system, $base));
 
-        $outline = array_map(
-            static fn (array $entry): OutlineEntryData => new OutlineEntryData(
-                $entry['level'],
-                $entry['text'],
-                $entry['anchor'],
-            ),
-            $sheet['outline'],
-        );
-
         return new SystemRulesData(
             $this->stateOf($standing),
             $this->noticeOf($standing),
             $this->actionOf($system, $standing),
             $standing->asks(),
-            $sheet['rulesHtml'],
-            $outline,
+            $sheet->rulesHtml,
+            $sheet->outline,
             $changes,
         );
     }
@@ -154,17 +146,11 @@ final readonly class SystemRulesReader
     {
         $before = $this->catalog->of($system, $base);
         $after = $this->catalog->of($system, $system->version);
-        $earlier = Option::fromValue($before['rules'][0] ?? null);
-        $now = Option::fromValue($after['rules'][0] ?? null);
-
-        $lines = array_map(
-            static fn (array $line): RuleLineData => new RuleLineData($line['text'], $line['type'], $line['change']),
-            $this->rulesText->lines($now, $earlier),
-        );
+        $lines = $this->rulesText->lines($after->rules, $before->rules);
 
         $changed = count(array_filter($lines, static fn (RuleLineData $line): bool => $line->change->isDefined()));
         $colours = $this->colourChanges($before, $after);
-        $components = $this->componentChanges($before['components'], $after['components']);
+        $components = $this->componentChanges($before->components, $after->components);
 
         return new SystemChangesData(
             __('artifacts.system.changes_in', ['version' => $system->version]),
@@ -179,26 +165,26 @@ final readonly class SystemRulesReader
     /**
      * The colours that look another way in the first theme.
      *
-     * @param  array<string, mixed>  $before
-     * @param  array<string, mixed>  $after
+     * @param  SystemSheetData  $before
+     * @param  SystemSheetData  $after
      * @return list<SystemColourChangeData>
      */
-    private function colourChanges(array $before, array $after): array
+    private function colourChanges(SystemSheetData $before, SystemSheetData $after): array
     {
         $earlier = [];
 
-        foreach ($before['colours'] as $colour) {
-            $earlier[$colour['name']] = (string) array_first($colour['values']);
+        foreach ($before->colours as $colour) {
+            $earlier[$colour->name] = (string) array_first($colour->values);
         }
 
         $changes = [];
 
-        foreach ($after['colours'] as $colour) {
-            $now = (string) array_first($colour['values']);
-            $was = $earlier[$colour['name']] ?? $now;
+        foreach ($after->colours as $colour) {
+            $now = (string) array_first($colour->values);
+            $was = $earlier[$colour->name] ?? $now;
 
             if ($was !== $now) {
-                $changes[] = new SystemColourChangeData($colour['name'], $was, $now);
+                $changes[] = new SystemColourChangeData($colour->name, $was, $now);
             }
         }
 
@@ -208,8 +194,8 @@ final readonly class SystemRulesReader
     /**
      * The components that are new, gone or have other files.
      *
-     * @param  array<string, array{digest: string}>  $before
-     * @param  array<string, array{digest: string}>  $after
+     * @param  array<string, SheetComponentData>  $before
+     * @param  array<string, SheetComponentData>  $after
      * @return list<SystemFactData>
      */
     private function componentChanges(array $before, array $after): array
@@ -220,14 +206,16 @@ final readonly class SystemRulesReader
             $earlier = $before[$name] ?? null;
 
             if ($earlier === null) {
-                $changes[] = new SystemFactData((string) $name, __('artifacts.system.added'), true);
-            } elseif ($earlier['digest'] !== $component['digest']) {
-                $changes[] = new SystemFactData((string) $name, __('artifacts.system.component_changed'), false);
+                $changes[] = new SystemFactData((string) $name, new Some((string) __('artifacts.system.added')), true);
+            } elseif ($earlier->digest !== $component->digest) {
+                $value = new Some((string) __('artifacts.system.component_changed'));
+
+                $changes[] = new SystemFactData((string) $name, $value, false);
             }
         }
 
         foreach (array_diff_key($before, $after) as $name => $component) {
-            $changes[] = new SystemFactData((string) $name, __('artifacts.system.removed'), false);
+            $changes[] = new SystemFactData((string) $name, new Some((string) __('artifacts.system.removed')), false);
         }
 
         return $changes;

@@ -16,6 +16,7 @@ use App\Http\Controllers\Hooks\RunTextController;
 use App\Http\Controllers\Hooks\ShellLineReportController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
+use App\Http\Controllers\Passwords\ConfirmPasswordController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
 use App\Http\Controllers\Settings\RequestExtensionInstallController;
 use App\Http\Controllers\Settings\RequestExtensionUninstallController;
+use App\Http\Controllers\Settings\ShowExtensionScreenshotController;
 use App\Http\Controllers\Settings\StopExtensionLookupController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use App\Http\Controllers\Settings\RequestUninstallController;
@@ -59,6 +61,7 @@ use App\Http\Middleware\HandleWaitingHooks;
 use App\Http\Middleware\HookTimeRecorder;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\PolledRoute;
+use App\Http\Middleware\RunConfirmedRequest;
 use App\Http\Middleware\SettingGuard;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
@@ -82,36 +85,34 @@ Route::post('/login/code', ConfirmSignInCodeController::class)->middleware([
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('login.code.store');
 
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
+Route::post(RunConfirmedRequest::ADDRESS, ConfirmPasswordController::class)->middleware([
+    'auth',
+    SignInThrottle::class.':password,password',
+])->defaults(SensitiveRoute::DEFAULT, true)->name('password.confirm');
 Route::post('/actions/{command}/{target?}', RunReaderActionController::class)->middleware('auth')->name('actions.run');
 Route::post('/settings/updates/request', RequestUpdateController::class)->middleware(['auth', OwnerGuard::class])->name('settings.updates.request');
-Route::post('/settings/uninstall', RequestUninstallController::class)->middleware([
-    'auth',
-    OwnerGuard::class,
-    SignInThrottle::class.':password,password',
-])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.uninstall');
-Route::post('/settings/factory-reset', RequestFactoryResetController::class)->middleware([
-    'auth',
-    OwnerGuard::class,
-    SignInThrottle::class.':password,password',
-])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
+Route::post('/settings/uninstall', RequestUninstallController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.uninstall');
+Route::post('/settings/factory-reset', RequestFactoryResetController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('settings.factory-reset');
 Route::post('/settings/extensions/stop-look', StopExtensionLookupController::class)
     ->middleware(['auth', OwnerGuard::class])
     ->name('settings.extensions.stop-look');
-Route::post('/settings/extensions/versions/{version}/install', RequestExtensionInstallController::class)->middleware([
-    'auth',
-    OwnerGuard::class,
-    SignInThrottle::class.':password,password',
-])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.install');
-Route::post('/settings/extensions/{extension}/uninstall', RequestExtensionUninstallController::class)->middleware([
-    'auth',
-    OwnerGuard::class,
-    SignInThrottle::class.':password,password',
-])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.uninstall');
-Route::post('/settings/extensions/{extension}/delete-data', RequestExtensionDataDeletionController::class)->middleware([
-    'auth',
-    OwnerGuard::class,
-    SignInThrottle::class.':password,password',
-])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.extensions.delete-data');
+Route::get('/settings/extensions/versions/{version}/screenshots/{screenshot}', ShowExtensionScreenshotController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.extensions.screenshot');
+Route::post('/settings/extensions/versions/{version}/install', RequestExtensionInstallController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.extensions.install');
+Route::post('/settings/extensions/{extension}/uninstall', RequestExtensionUninstallController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.extensions.uninstall');
+Route::post('/settings/extensions/{extension}/delete-data', RequestExtensionDataDeletionController::class)
+    ->middleware(['auth', OwnerGuard::class])
+    ->name('settings.extensions.delete-data');
 Route::post('/users', AddUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.store');
 Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware(['auth', OwnerGuard::class])->name('users.role');
 Route::post('/users/{user}/delete', DeleteUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.delete');

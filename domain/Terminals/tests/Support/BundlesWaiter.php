@@ -68,6 +68,11 @@ trait BundlesWaiter
         File::copy(base_path('domain/Terminals/resources/terminal/lib/headless.sh'), "{$bundle}/lib/headless.sh");
 
         File::copy(
+            base_path('domain/Terminals/resources/terminal/lib/machine-mark.sh'),
+            "{$bundle}/lib/machine-mark.sh",
+        );
+
+        File::copy(
             base_path('domain/Terminals/resources/terminal/lib/journal-updates.sh'),
             "{$bundle}/lib/journal-updates.sh",
         );

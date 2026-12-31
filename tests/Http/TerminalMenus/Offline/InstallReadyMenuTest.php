@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -35,9 +36,9 @@ final class InstallReadyMenuTest extends EngineTestCase
             MenuAction::setValue('build_cache', 'clear')->selection(),
         ];
 
-        $actual = array_map(static fn ($item): array => $item->onSelect, $list->items);
+        $actual = array_map(static fn ($item): MenuSelectionData => $item->onSelect, $list->items);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );
@@ -53,9 +54,9 @@ final class InstallReadyMenuTest extends EngineTestCase
             MenuAction::close()->selection(),
         ];
 
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );
@@ -67,7 +68,7 @@ final class InstallReadyMenuTest extends EngineTestCase
 
         foreach ($this->app->make(InstallReadyMenu::class)->toMenuResponse()->bindings as $binding) {
             foreach ($binding->input as $input) {
-                $actionsByKey[$input] ??= $binding->onSelect['type'];
+                $actionsByKey[$input] ??= $binding->onSelect->type;
             }
         }
 

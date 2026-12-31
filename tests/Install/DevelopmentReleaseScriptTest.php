@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsRunningWorkers;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -18,6 +19,8 @@ use Tests\Support\ShellRun;
 #[TestSubject('scripts/lib/development-release.sh')]
 final class DevelopmentReleaseScriptTest extends EngineTestCase
 {
+    use CountsRunningWorkers;
+
     private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
 
     private const string CANDIDATE = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -137,6 +140,24 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertNotContains($up, $calls);
     }
 
+    public function test_a_worker_of_the_new_release_runs_before_the_old_one_stops(): void
+    {
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+
+        $calls = $this->docker->calls();
+
+        foreach (['background', 'queue', 'signins', 'checks', 'copies', 'images', 'long'] as $service) {
+            $old = "journal-fake-{$service}-1";
+
+            $this->assertContains("stop {$old}", $calls);
+            $this->assertSame(1, $this->fewestRunning($calls, $service, $old), $service);
+        }
+
+        $this->assertEmpty(preg_grep('/--scale (scheduler|signal-listener|turns)=/', $calls));
+    }
+
     public function test_migrations_that_met_a_change_of_the_running_journal_run_again(): void
     {
         $migrate = 'exec '.self::CANDIDATE.' php artisan migrate --force';
@@ -155,9 +176,9 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $target = "{$this->releases}/".self::NEW_COMMIT;
 
         $attempt = "compose --project-directory . -f {$target}/compose.yaml -f {$target}/compose.override.yaml"
-            .' up -d --wait --wait-timeout 60 --no-deps --no-recreate --scale app=2 app';
+            .' up -d --no-deps --no-recreate --scale app=2 app';
 
-        $recorded = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
+        $recorded = 'compose up -d --no-deps --no-recreate --scale app=2 app';
 
         $this->docker->respondOnceAs($this->recording('app-crashed'), $recorded, $attempt);
 
@@ -198,6 +219,18 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
             "(from_the_viewer) {\n\trespond ok\n}\n:80 {\n\timport from_the_viewer\n}\n",
             $run->output,
         );
+    }
+
+    public function test_a_step_that_waits_says_what_it_waits_for(): void
+    {
+        $run = $this->docker->run(base_path('tests/Fixtures/Development/wait-telling.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'UPDATER_BEAT_SECONDS' => '0.1',
+            'UPDATER_TELL_SECONDS' => '0',
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertStringContainsString('update.still_waiting', File::get("{$this->docker->home}/last.log"));
     }
 
     #[TestWith(["FROM caddy:2.12\n", true], 'another base image')]

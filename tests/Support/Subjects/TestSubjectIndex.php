@@ -105,7 +105,8 @@ final class TestSubjectIndex
      */
     public function extensionClasses(): array
     {
-        $domains = DomainFileReader::foldersMatching($this->root.'/domain/*/tests');
+        // A package of one domain has no domain/ folder, so none of these may be there.
+        $domains = glob($this->root.'/domain/*/tests', GLOB_ONLYDIR) ?: [];
 
         return $this->classesIn([$this->root.'/tests', ...$domains]);
     }

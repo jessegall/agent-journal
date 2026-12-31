@@ -79,6 +79,30 @@ take_flags() {
     esac
 }
 
+# Whether the words hold a flag of the user's that may limit what the driver does: any but those never kept, those that
+# only skip the permission questions, and a `-c` with a setting of its own: has_own_flags <words...>
+has_own_flags() {
+    jq -ne --arg once "${ONCE_FLAGS:-}" --arg own "${OWN_SETTINGS:-}" \
+        --arg skip '--dangerously-skip-permissions --dangerously-bypass-approvals-and-sandbox --yolo' '
+        def is_in($names): . as $word | $names | split(" ") | index($word) != null;
+        def name: sub("=.*"; ""; "m");
+        $ARGS.positional as $words
+        | ($words | index("--") // length) as $until
+        | any(range($until); . as $at
+            | $words[$at] as $word
+            | ($word | startswith("-") and . != "-")
+                and ($word | name | is_in($once) or is_in($skip) | not)
+                and ((($word == "-c" or $word == "--config") and ($words[$at + 1] // "" | name | is_in($own))) | not))
+    ' --args -- "$@" > /dev/null
+}
+
+# Notifies the journal that the run of this token starts with such flags, so it is never started without its terminal:
+# report_own_flags
+report_own_flags() {
+    send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --output /dev/null --request POST \
+        "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/flags" || :
+}
+
 quote_words() {
     jq -nr '$ARGS.positional | @sh' --args -- "$@"
 }
@@ -89,11 +113,6 @@ is_setting() {
     case "${1%%=*}" in
         "$1" | '' | *[!0-9A-Za-z._-]*) return 1 ;;
     esac
-}
-
-# Whether the words hold more than the flags a chat keeps, such as a message: holds_more <words...>
-holds_more() {
-    [ "$(print_kept_flags "$@")" != "$(jq -nc '$ARGS.positional' --args -- "$@")" ]
 }
 
 # Says on one line which kept flags the driver starts with; a value can be a key, so only the names stand there:

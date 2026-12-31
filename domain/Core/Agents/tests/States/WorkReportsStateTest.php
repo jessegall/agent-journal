@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -63,6 +64,30 @@ final class WorkReportsStateTest extends EngineTestCase
             'message_id' => $replyId,
             'actor_id' => $parent->actorId(),
         ]);
+    }
+
+    public function test_narration_is_never_quoted_also_from_a_child_of_a_child(): void
+    {
+        [, $child] = $this->assignedFamily();
+
+        $grandchild = $this->childOf($child);
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $inboxes->findFirst(InboxFilters::forActor($grandchild))->get()->id;
+        $copy = new Some(MessageCopy::narration());
+
+        $this->asActor($grandchild, static fn () => $inboxes->send($inboxId, 'I open the routes.', copy: $copy));
+        $this->openRun($child, self::INBOX_ID);
+
+        $words = $this->toolRequestOf($child)->context->getOrElse('');
+
+        $this->assertStringNotContainsString('I open the routes.', $words);
+
+        $this->asActor($grandchild, fn (): string => $this->write($inboxId, self::REPLY));
+
+        $quoted = $this->toolRequestOf($child)->context->getOrElse('');
+
+        $this->assertStringContainsString(self::REPLY, $quoted);
+        $this->assertStringNotContainsString('I open the routes.', $quoted);
     }
 
     public function test_only_a_message_that_answers_the_parent_is_quoted_as_the_answer(): void

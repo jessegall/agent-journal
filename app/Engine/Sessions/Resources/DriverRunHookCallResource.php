@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -59,6 +60,7 @@ final class DriverRunHookCallResource extends JournalResource
         public readonly Option $turnId,
         public readonly int $number,
         public readonly string $event,
+        #[RawData('the hook of a driver as it came in')]
         public readonly array $payload,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

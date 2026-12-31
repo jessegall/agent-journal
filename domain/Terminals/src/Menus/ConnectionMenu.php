@@ -15,8 +15,7 @@ use Domain\Terminals\Dto\StartMenuTabFrame;
 use Override;
 
 /**
- * The connection of a folder on the start screen: the journal and project it belongs to, how each driver signs in, and
- * the ways to connect a project, which open in the browser.
+ * The connection of a folder on the start screen: the journal and project it belongs to, and how each driver signs in.
  */
 #[ChildScreen('connection', self::ROUTE, 'terminals.menus.connection.label', Icon::Terminal, 10)]
 final class ConnectionMenu extends StartMenuTab
@@ -29,12 +28,10 @@ final class ConnectionMenu extends StartMenuTab
     /**
      * @param  StartMenuTabFrame  $frame
      * @param  list<TerminalMenuItemData>  $connectionItems
-     * @param  list<TerminalMenuItemData>  $choiceItems
      */
     public function __construct(
         StartMenuTabFrame $frame,
         public readonly array $connectionItems,
-        public readonly array $choiceItems,
     ) {
         parent::__construct($frame);
     }
@@ -54,10 +51,6 @@ final class ConnectionMenu extends StartMenuTab
     #[Override]
     protected function tabSections(): array
     {
-        return [
-            Menu::report('connected', $this->connectionItems),
-            Menu::note([__('terminals.menus.connection.connect_another')]),
-            Menu::list('connect', $this->choiceItems),
-        ];
+        return [Menu::report('connected', $this->connectionItems)];
     }
 }

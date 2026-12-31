@@ -18,8 +18,8 @@ A plugin is an add-on. You approve each release before it can run, and turn the 
 
 The folders are set for each project, on the page of the plugin for that project, under **Folders**.
 
-- **Checked**: the folders it reads.
-- **Left out**: what it skips in them, such as tests, libraries and generated files. `**/tests` means every folder called tests, and `**/*.test.ts` for every such file.
+- **Included**: the folders it reads.
+- **Excluded**: what it skips in them, such as tests, libraries and generated files. `**/tests` means every folder called tests, and `**/*.test.ts` for every such file.
 
 Some plugins can find these folders and fill in both lists the first time you turn them on. After that, only you, or an agent you ask, can change them.
 

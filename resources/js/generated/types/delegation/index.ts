@@ -1,4 +1,8 @@
 import { WorkspaceMode } from '../projects';
+export type BeforeDispatchConditionData = {
+readonly tool: string | null,
+readonly key: string,
+};
 export type BulkStartOutcome = {
 readonly started: StartedJob[],
 readonly refused: RefusedJob[],
@@ -56,6 +60,9 @@ readonly agentId: string,
 readonly name: string,
 readonly inboxId: string,
 };
+export const beforeDispatchConditionLimits = {
+    "key": 80
+}
 export const dispatchAgentLimits = {
     "role": 120,
     "work": 20000,

@@ -18,6 +18,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -48,6 +49,18 @@ final class ContextReportTest extends EngineTestCase
     private const array SIZED_BY_THEIR_USER = [Claude\TerminalDriver::class];
 
     private string $folder;
+
+    private MockServer|null $mockJournal = null;
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->mockJournal?->stop();
+
+        $this->mockJournal = null;
+
+        parent::tearDown();
+    }
 
     public function test_no_driver_is_added_without_a_case_below(): void
     {
@@ -247,18 +260,11 @@ final class ContextReportTest extends EngineTestCase
     private function relayed(string $reader, string $provider, int $started): array
     {
         $received = "{$this->folder}/received.json";
-        $router = "{$this->folder}/router.php";
 
-        File::put($router, <<<'PHP'
-            <?php
-            file_put_contents(getenv('RECEIVED'), file_get_contents('php://input'));
-            header('Content-Type: application/json');
-            echo '{"exitCode": 0}';
-            PHP);
+        $this->mockJournal ??= $this->startJournal($received);
 
-        $journal = MockServer::start($router, ['RECEIVED' => $received]);
-
-        File::put("{$this->folder}/origin", $journal->address()."\n");
+        File::delete($received);
+        File::put("{$this->folder}/origin", $this->mockJournal->address()."\n");
 
         $payload = json_encode([
             'hook_event_name' => 'PostToolUse',
@@ -281,9 +287,24 @@ final class ContextReportTest extends EngineTestCase
             ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), $provider, 'PostToolUse'])
             ->throw();
 
-        $journal->stop();
-
         return File::json($received);
+    }
+
+    /**
+     * A journal that keeps the payload it gets, and serves every hook of the test.
+     */
+    private function startJournal(string $received): MockServer
+    {
+        $router = "{$this->folder}/router.php";
+
+        File::put($router, <<<'PHP'
+            <?php
+            file_put_contents(getenv('RECEIVED'), file_get_contents('php://input'));
+            header('Content-Type: application/json');
+            echo '{"exitCode": 0}';
+            PHP);
+
+        return MockServer::start($router, ['RECEIVED' => $received]);
     }
 
     /**

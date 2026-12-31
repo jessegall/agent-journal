@@ -441,6 +441,29 @@ async fn one_connection_waits_for_a_line_and_takes_no_place_at_the_door() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_first_other_key_at_a_line_is_told_of_once_and_does_not_wait() {
+    let mut trial = Trial::new();
+
+    trial.tell(1, &[(MACHINE, &Key::new())], true);
+
+    let waiting = trial.connect(&Key::new());
+
+    assert_eq!(trial.reports.recv().await.unwrap()["type"], "enrolled");
+
+    let other = Key::new();
+
+    trial.connect(&other).serving.await.unwrap();
+
+    assert_eq!(trial.reports.recv().await.unwrap()["type"], "enrolled");
+
+    trial.connect(&other).serving.await.unwrap();
+    trial.connect(&Key::new()).serving.await.unwrap();
+
+    assert!(trial.reports.try_recv().is_err());
+    assert!(!waiting.serving.is_finished());
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_line_that_is_taken_back_closes_its_connection_while_another_waits() {
     let mut trial = Trial::new();
     let mut told = state(1, &trial.journal, &[], true);

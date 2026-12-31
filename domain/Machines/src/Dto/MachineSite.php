@@ -18,13 +18,11 @@ final class MachineSite extends JournalDto
      * @param  string  $origin
      * @param  Option<string>  $fallback
      * @param  Option<string>  $pin
-     * @param  Option<string>  $page  where the pages of the journal open on the home network
      */
     public function __construct(
         public readonly string $origin,
         public readonly Option $fallback = new None(),
         public readonly Option $pin = new None(),
-        public readonly Option $page = new None(),
     ) {}
 
     /**
@@ -38,15 +36,29 @@ final class MachineSite extends JournalDto
     }
 
     /**
-     * The line that fetches the script of the code and runs it. On the home network the machine does not know the
-     * certificate of the journal yet, so the script it fetches brings what to expect.
+     * The command that fetches the script of the code at the address of the journal that has the pin, and runs it.
      */
     public function command(#[SensitiveParameter] string $code): string
     {
-        $origin = $this->page->getOrElse($this->fallback->getOrElse($this->origin));
-        $address = $origin.route('installer.show', $code, absolute: false);
-        $options = $this->pin->isEmpty() ? '-fsSL' : '-sk';
+        $origin = $this->fallback->getOrElse($this->origin);
 
-        return "curl {$options} {$address} | sh";
+        return self::fetching($origin.route('installer.show', $code, absolute: false), $this->pin);
+    }
+
+    /**
+     * The command that fetches the script at the address and runs it. With a pin it takes the script of nothing but
+     * the holder of that key, past any proxy, as the certificate is one the machine does not know.
+     *
+     * @param  string  $address
+     * @param  Option<string>  $pin
+     * @return string
+     */
+    public static function fetching(#[SensitiveParameter] string $address, Option $pin = new None()): string
+    {
+        foreach ($pin as $key) {
+            return "curl -q -fsSk --noproxy '*' --pinnedpubkey ".escapeshellarg($key)." {$address} | sh";
+        }
+
+        return "curl -q -fsS {$address} | sh";
     }
 }

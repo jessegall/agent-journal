@@ -19,7 +19,7 @@ final class InstallClusterMenuTest extends EngineTestCase
 
         $this->assertSame('install-cluster', $response->key);
         $this->assertSame(['{state.cluster_line}', '{state.namespace_line}'], $response->sections[1]->lines);
-        $this->assertSame(MenuAction::goOn()->selection(), $choices[0]->onSelect);
-        $this->assertSame(MenuAction::goBack()->selection(), $choices[1]->onSelect);
+        $this->assertEquals(MenuAction::goOn()->selection(), $choices[0]->onSelect);
+        $this->assertEquals(MenuAction::goBack()->selection(), $choices[1]->onSelect);
     }
 }

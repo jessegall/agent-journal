@@ -21,6 +21,7 @@ import type {
 import type { ChildScreenTabData } from "@generated/types/core";
 import { useOpenedMessage } from "@domain/chat/composables/useOpenedMessage";
 import { useTabScroll } from "@domain/chat/composables/useTabScroll";
+import { useTalkArrivals } from "@domain/chat/composables/useTalkArrivals";
 import ChatTerminal from "@domain/chat/components/display/ChatTerminal.vue";
 import StartedAgentActivity from "@domain/chat/components/display/StartedAgentActivity.vue";
 import StartedAgentFiles from "@domain/chat/components/display/StartedAgentFiles.vue";
@@ -62,6 +63,10 @@ const root = useTemplateRef<HTMLElement>("root");
 // ----------[ Composables ]----------
 
 const { visit, tryAgain } = useRecordPageVisit();
+const talk = useTalkArrivals(
+    () => props.child.key,
+    () => props.messages,
+);
 
 // ----------[ Computed ]----------
 
@@ -70,7 +75,7 @@ const askedTab = computed(() => props.tabs.find(({ href }) => pathOf(href) === v
 const active = computed(() => askedTab.value?.key ?? props.activeTab);
 
 const { openedId, litId } = useOpenedMessage(root, () =>
-    active.value === "chat" ? props.messages.map(({ id }) => id) : [],
+    active.value === "chat" ? talk.value.map(({ id }) => id) : [],
 );
 
 // ----------[ Lifecycle ]----------
@@ -79,7 +84,7 @@ useTabScroll(
     root,
     active,
     ["chat", "terminal"],
-    () => (active.value === "chat" ? props.messages.at(-1)?.id : props.commands.at(-1)?.key),
+    () => (active.value === "chat" ? talk.value.at(-1)?.id : props.commands.at(-1)?.key),
     () => active.value === "chat" && openedId.value !== null,
 );
 </script>
@@ -107,8 +112,8 @@ useTabScroll(
                             <template v-if="overview"><StartedAgentOverview :overview="overview" /></template>
                         </template>
                         <template #chat>
-                            <template v-if="messages.length > 0">
-                                <AgentTalk :messages="messages" :lit-id="litId" />
+                            <template v-if="talk.length > 0">
+                                <AgentTalk :messages="talk" :lit-id="litId" />
                             </template>
                             <template v-else>
                                 <EmptyState

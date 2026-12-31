@@ -236,14 +236,14 @@ final class SnapshotScriptTest extends EngineTestCase
     public function test_the_projects_own_settings_go_along_though_git_ignores_them_also_from_a_worktree(): void
     {
         $line = "config\t".base64_encode('{"paths":["app"]}');
-        $settings = ['SETTINGS_FILE' => '.commandments/config.json'];
+        $settings = ['SETTINGS_FILE' => '.line-counter/config.json'];
 
         $this->assertNotContains($line, $this->capture($settings));
 
-        File::ensureDirectoryExists("{$this->root}/checkout/.commandments");
+        File::ensureDirectoryExists("{$this->root}/checkout/.line-counter");
 
-        File::put("{$this->root}/checkout/.commandments/config.json", '{"paths":["app"]}');
-        File::put("{$this->root}/checkout/.git/info/exclude", ".commandments\n");
+        File::put("{$this->root}/checkout/.line-counter/config.json", '{"paths":["app"]}');
+        File::put("{$this->root}/checkout/.git/info/exclude", ".line-counter\n");
 
         $this->assertContains($line, $this->capture($settings));
         $this->assertNotContains($line, $this->capture([]));

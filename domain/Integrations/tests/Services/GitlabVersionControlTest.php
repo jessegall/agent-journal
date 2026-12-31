@@ -26,11 +26,15 @@ final class GitlabVersionControlTest extends EngineTestCase
     use PlaysGitlab;
     use SeedsIntegrations;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->fakeSecrets();
+
         $this->playGitlab();
     }
 
@@ -47,9 +51,9 @@ final class GitlabVersionControlTest extends EngineTestCase
 
     #[TestWith(['a-wrong-key', '', 'key', 'key'])]
     #[TestWith([self::NARROW_KEY, '', 'key', 'scope'])]
+    #[TestWith([self::GITLAB_KEY, 'gitlab', 'server', 'no_address'])]
     #[TestWith([self::GITLAB_KEY, 'git.example.com', 'server', 'no_gitlab'])]
     #[TestWith([self::GITLAB_KEY, 'https://github.com', 'server', 'github'])]
-    #[TestWith([self::GITLAB_KEY, 'gitlab', 'server', 'no_address'])]
     #[TestWith([self::GITLAB_KEY, 'https://gitlab.com/acme/site', 'server', 'no_address'])]
     public function test_what_is_wrong_stands_at_its_field(
         string $key,
@@ -70,8 +74,8 @@ final class GitlabVersionControlTest extends EngineTestCase
     }
 
     #[TestWith(['api', KeyScope::Full])]
-    #[TestWith(['write_repository', KeyScope::Push])]
     #[TestWith(['read_repository', KeyScope::Read])]
+    #[TestWith(['write_repository', KeyScope::Push])]
     public function test_gitlab_says_how_far_a_key_reaches_and_when_it_ends(string $scope, KeyScope $expected): void
     {
         $this->playGitlab($scope);
@@ -96,9 +100,9 @@ final class GitlabVersionControlTest extends EngineTestCase
     {
         $listed = $this->service()->repositoriesOf($this->permit());
 
-        $this->assertSame(['gitlab.com/ada/Garden', 'gitlab.com/acme/web/site'], array_column($listed, 'full_name'));
-        $this->assertSame([true, false], array_column($listed, 'private'));
-        $this->assertSame([true, false], array_column($listed, 'can_push'));
+        $this->assertSame(['gitlab.com/ada/Garden', 'gitlab.com/acme/web/site'], array_column($listed, 'fullName'));
+        $this->assertSame([true, false], array_column($listed, 'isPrivate'));
+        $this->assertSame([true, false], array_column($listed, 'canPush'));
     }
 
     public function test_a_project_is_made_for_the_user_without_a_first_commit(): void
@@ -132,8 +136,8 @@ final class GitlabVersionControlTest extends EngineTestCase
             && $sent['namespace_id'] === self::GROUP_ID);
     }
 
-    #[TestWith([self::READ_GROUP])]
     #[TestWith(['acme/unknown'])]
+    #[TestWith([self::READ_GROUP])]
     public function test_a_group_where_the_user_makes_no_projects_is_refused_at_the_group(string $group): void
     {
         try {
@@ -147,6 +151,9 @@ final class GitlabVersionControlTest extends EngineTestCase
         $this->fail('The project was made.');
     }
 
+    /**
+     * @return GitlabVersionControl
+     */
     private function service(): GitlabVersionControl
     {
         return $this->app->make(GitlabVersionControl::class);
@@ -167,6 +174,9 @@ final class GitlabVersionControlTest extends EngineTestCase
      */
     private static function answers(string $key, string $server): SignInAnswers
     {
-        return new SignInAnswers(['key' => $key, 'server' => $server]);
+        return new SignInAnswers([
+            'key' => $key,
+            'server' => $server,
+        ]);
     }
 }

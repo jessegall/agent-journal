@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
@@ -15,7 +16,8 @@ final class CodexLogin extends JournalDto
     /**
      * @param  array<string, mixed>  $tokens
      */
-    public function __construct(public readonly array $tokens = []) {}
+    public function __construct(#[RawData('the sign-in as Codex writes it')]
+        public readonly array $tokens = []) {}
 
     /**
      * The identity token; none when the file holds none.

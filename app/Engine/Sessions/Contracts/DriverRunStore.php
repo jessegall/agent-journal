@@ -128,6 +128,19 @@ interface DriverRunStore extends ResourceApi
     public function wordsOfRefusedStop(RunOrigin $origin): Option;
 
     /**
+     * Why the journal refused the newest stop of the run it refused; none when it refused none.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<string>
+     */
+    public function newestRefusalOf(RunOrigin $origin): Option;
+
+    /**
+     * How many stops of the run the journal refused since its newest prompt.
+     */
+    public function refusedStopCount(RunOrigin $origin): int;
+
+    /**
      * The prompt that started the newest turn of the run; none when the journal never saw one.
      *
      * @param  RunOrigin  $origin

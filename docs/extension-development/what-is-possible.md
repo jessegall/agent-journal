@@ -12,12 +12,13 @@ write, and where the journal does it itself, so you can read a real example.
 | A page with a list | a class on `ListPageLayout` | `domain/Notes/src/Http/Pages/NotesIndexPage.php` |
 | A page about one record | a page beside the list | `domain/Notes/src/Http/Pages/NoteShowPage.php` |
 | A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Notes/src/NotesDomain.php` |
-| Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php` |
-| A number behind a page of yours in that menu | a `NavigationCountSource`: [A number behind a page](domain-class.md#a-number-behind-a-page) | `tests/Fixtures/Packages/test-extension/src/Http/NoteCounts.php` |
+| Rows of your own records in that menu, each with a number | a `NavigationRowSource`: [Rows of your own records](domain-class.md#rows-of-your-own-records) | `tests/Fixtures/Packages/test-extension/src/Http/NoteTitleSource.php` |
+| A number behind a page of yours in that menu | a `NavigationCountSource`: [A number behind a page](domain-class.md#a-number-behind-a-page) | `tests/Fixtures/Packages/test-extension/src/Http/NoteCounter.php` |
 | A page only some users get | a `PageVisibility`: [Who sees a page](domain-class.md#who-sees-a-page) | `tests/Fixtures/Packages/test-extension/src/Http/NotesVisibility.php` |
 | A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
+| An example of an empty page | a class on `ListPageExample` with `#[ExampleOf]` | `domain/Plans/src/Examples/PlansExample.php` |
 | An item in the menu of a record | a `MenuExtension` with `#[ExtendsMenu]` | `domain/Comments/src/Http/Menus/CommentMenuExtension.php` |
 | Something in the line under the title of a record | a `TitleExtension` with a Vue file | `domain/Tags/src/Http/TagLineExtension.php` |
 | A filter in the lists of other domains | a `ListFilterExtension` | `domain/Tags/src/Http/TagFilterExtension.php` |

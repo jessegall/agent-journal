@@ -11,10 +11,11 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::{Instant, timeout_at};
 
 use crate::http_link::HttpLink;
-use crate::{Connections, Journal, proof};
+use crate::folders::PATH as FOLDER_PATH;
+use crate::{Arrival, Connections, Folders, Journal, Pass, proof};
 
 /// Serves the front doors until the listener is stopped.
-pub async fn listen<J: Journal>(listener: TcpListener, service: Arc<Connections<J>>) {
+pub async fn listen<J: Journal>(listener: TcpListener, service: Arc<Connections<J>>, folders: Arc<Folders>) {
     let upgrading = Arc::new(Semaphore::new(100));
 
     loop {
@@ -27,13 +28,25 @@ pub async fn listen<J: Journal>(listener: TcpListener, service: Arc<Connections<
             }
         };
         let Ok(place) = upgrading.clone().try_acquire_owned() else { continue };
-        let service = service.clone();
 
-        tokio::spawn(accept(stream, service, place));
+        service.start(accept(stream, service.clone(), folders.clone(), place));
     }
 }
 
-async fn accept<J: Journal>(stream: TcpStream, service: Arc<Connections<J>>, place: OwnedSemaphorePermit) {
+/// Who was let in by the headers of the upgrade.
+enum Admitted {
+    /// A machine, which still has to prove its key.
+    Machine(Arrival, Pass),
+    /// The program that reads this folder.
+    Folder(String),
+}
+
+async fn accept<J: Journal>(
+    stream: TcpStream,
+    service: Arc<Connections<J>>,
+    folders: Arc<Folders>,
+    place: OwnedSemaphorePermit,
+) {
     let until = Instant::now() + proof::PATIENCE;
     let mut admitted = None;
     let authorize = |request: &Request, response: Response| {
@@ -44,7 +57,11 @@ async fn accept<J: Journal>(stream: TcpStream, service: Arc<Connections<J>>, pla
             let callers = values(headers, "journal-caller");
 
             if let [host] = hosts.as_slice() {
-                admitted = service.admit(&doors, host, &callers);
+                admitted = service.admit(&doors, host, &callers).map(|(arrival, pass)| Admitted::Machine(arrival, pass));
+            }
+        } else if request.uri().path_and_query().is_some_and(|target| target.as_str() == FOLDER_PATH) {
+            if let [key] = values(request.headers(), "authorization").as_slice() {
+                admitted = key.strip_prefix("Bearer ").and_then(|key| folders.admit(key)).map(Admitted::Folder);
             }
         }
 
@@ -58,7 +75,15 @@ async fn accept<J: Journal>(stream: TcpStream, service: Arc<Connections<J>>, pla
         }
     };
     let Ok(Ok(carrier)) = timeout_at(until, Carrier::accept(stream, authorize)).await else { return };
-    let Some((arrival, pass)) = admitted else { return };
+    let (arrival, pass) = match admitted {
+        Some(Admitted::Machine(arrival, pass)) => (arrival, pass),
+        Some(Admitted::Folder(folder)) => {
+            drop(place);
+
+            return folders.serve(folder, carrier).await;
+        }
+        None => return,
+    };
 
     service
         .meet_before(carrier, arrival, pass, until, |proven| async move {

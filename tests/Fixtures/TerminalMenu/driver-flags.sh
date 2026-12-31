@@ -2,7 +2,8 @@
 # Starts the driver DRIVER (claude by default) through the launcher's run_driver with a mock of it that writes each
 # argument it got on a line of the file args and its context reader in the file reader, given the flags a person typed after journal and the start screen's
 # SKIP_FLAG, WEB_FLAG for an agent that is kept from the web, COMPACT_WINDOW as the size its context is compacted at, and
-# LAST_CHOICE as a line of the settings of the chat's last run with Codex.
+# START_OTHER_MODELS as the models to go on with, and LAST_CHOICE as a line of the settings of the
+# chat's last run with Codex.
 set -u
 
 start_with_flags() {

@@ -15,7 +15,6 @@ main() {
     COMPOSE_FILE=$JOURNAL_PROBE_SOURCE/tests/Fixtures/UpdateHandover/compose.yaml
     export JOURNAL_PROBE_SOURCE JOURNAL_PROBE_IMAGE COMPOSE_PROJECT_NAME COMPOSE_FILE
     . ./scripts/lib/rolling-release.sh
-    . ./scripts/lib/development-release.sh
     trap 'clean_handover_trial "$TRIAL_CONTAINER"' EXIT
 
     docker compose up -d --wait --wait-timeout 30 web app-old || { docker compose logs web; return 1; }
@@ -29,9 +28,9 @@ main() {
     target=$JOURNAL_PROBE_SOURCE
     docker compose exec -T -e JOURNAL_APP_HOST=app-new web caddy adapt \
         --config - --adapter caddyfile --validate < "$target/.docker/web/Caddyfile" >/dev/null
-    point_development_door app-new
+    point_front_door app-new
     docker compose stop app-old
-    point_development_door app
+    point_front_door app
     result=$(docker wait "$TRIAL_CONTAINER")
     summary=$(docker logs "$TRIAL_CONTAINER" | jq -s '
         {requests: length, failures: map(select(.accepted | not)),

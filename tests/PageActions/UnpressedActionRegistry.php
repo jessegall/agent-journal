@@ -30,7 +30,6 @@ final class UnpressedActionRegistry
             'setup.scan.store',
             'setup.security.store',
             'setups.update',
-            'setup.connect.folder.store',
             'setup.connect.local.store',
             'setup.connect.local.destroy',
             'setup.connect.github.account.store',
@@ -235,7 +234,6 @@ final class UnpressedActionRegistry
             'RequestFolderAccessCommand',
             'CancelFolderAccessCommand',
             'AllowTerminalChatContinuationCommand',
-            'DeleteTerminalChatCommand',
             'RefuseTerminalChatContinuationCommand',
             'AskAboutTerminalUpdatesCommand',
         ],
@@ -317,6 +315,7 @@ final class UnpressedActionRegistry
             'TakeBackProfileResetCommand',
             'BringBackProfileCommand',
         ],
+        'It asks for the password first, and then ends the session.' => ['settings.factory-reset'],
         'No page offers it before extensions have their own screens.' => ['FetchExtensionCommand'],
         'No page has a button for it: the dialog of a chat leaves the viewer out.' => ['LeaveInboxCommand'],
         'Its form opens in a dialog the page does not have in its props.' => [

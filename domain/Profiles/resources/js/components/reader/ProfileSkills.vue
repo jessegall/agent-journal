@@ -68,7 +68,7 @@ function remove(id: string): void {
                 <template v-if="reset">
                     <PageActionButton :action="reset" is-quiet data-reset-skills />
                 </template>
-                <Menu :label="word('profile_skills.add')" :width="300" look="small" data-add-skill>
+                <Menu :label="word('profile_skills.add')" :width="300" class="-mr-2.5" look="small" data-add-skill>
                     <template #trigger>
                         <Icon name="plus" :size="13" />
                         {{ word("profile_skills.add") }}

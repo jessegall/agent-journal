@@ -37,7 +37,9 @@ show_start_screen() {
             *) replace_with_offline_screen "$folder" ;;
         esac
     done
-    kill "$refresher" 2> /dev/null
+    kill "$refresher" 2> /dev/null || :
+    # The shell of a Mac says on the terminal that it ended, unless it is waited for.
+    wait "$refresher" 2> /dev/null || :
     if [ -s "$folder/continued" ]; then
         cat "$folder/continued"
         rm -rf -- "$folder"
@@ -207,6 +209,7 @@ load_start_values() {
     START_DRIVER='' START_DRIVER_LABEL='' START_LOGIN_KEY='' START_BRANCH='' START_START_BRANCH='' START_TOKEN=''
     START_SESSION='' START_DELIVERY_METHOD='' START_COMPACT_WINDOW='' START_RESUME='' START_PREVIOUS_RUN=''
     START_MODEL='' START_EFFORT='' START_SKIP_FLAG='' START_WEB_FLAG='' START_FOLDER='' START_EXTRA_FILES=''
+    START_OTHER_MODELS=''
     eval "$(printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | test("^[A-Za-z]+$"))
         | "START_\(.key | gsub("(?<c>[A-Z])"; "_\(.c)") | ascii_upcase)=\(.value // "" | tostring | @sh)"')"
     START_LOADED=$1

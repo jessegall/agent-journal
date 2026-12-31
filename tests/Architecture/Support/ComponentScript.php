@@ -226,7 +226,7 @@ final readonly class ComponentScript
                 default => 0,
             };
 
-            if ($depth === 0 && self::isWhole($code, $token, $tokens[0][$position + 1] ?? '')) {
+            if ($depth === 0 && self::isWhole($code, $token, $tokens[0], $position)) {
                 $statements[] = new ScriptStatement((string) preg_replace(self::DIVIDER, '', $comment), self::withoutComments($code), $line);
 
                 $line += substr_count($code, "\n");
@@ -247,12 +247,36 @@ final readonly class ComponentScript
     }
 
     /**
-     * Whether the code is a whole statement: it ends with a semicolon, or with the block of a function, a choice or a loop.
+     * Whether the code is a whole statement: it ends with a semicolon, or with the block of a function, a choice or a
+     * loop. A type goes on where its next line joins another one to it.
+     *
+     * @param  string  $code
+     * @param  string  $token
+     * @param  list<string>  $tokens
+     * @param  int  $position  where the token stands among them
+     * @return bool
      */
-    private static function isWhole(string $code, string $token, string $next): bool
+    private static function isWhole(string $code, string $token, array $tokens, int $position): bool
     {
         $isBlock = preg_match('/^(?:(?:export )?(?:interface|type)|(?:async )?function|if|for|while)\b/', $code) === 1;
+        $isClosedBlock = $token === '}' && ($tokens[$position + 1] ?? '') === "\n" && $isBlock;
 
-        return $token === ';' || ($token === '}' && $next === "\n" && $isBlock);
+        return $token === ';' || ($isClosedBlock && ! self::joinsOn($tokens, $position + 1));
+    }
+
+    /**
+     * Whether the next word after the line breaks joins another type to the one before it.
+     *
+     * @param  list<string>  $tokens
+     * @param  int  $position
+     * @return bool
+     */
+    private static function joinsOn(array $tokens, int $position): bool
+    {
+        while (trim($tokens[$position] ?? 'end') === '') {
+            $position++;
+        }
+
+        return in_array($tokens[$position] ?? '', ['|', '&'], true);
     }
 }

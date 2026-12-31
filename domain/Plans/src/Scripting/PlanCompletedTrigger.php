@@ -13,7 +13,7 @@ use Domain\Plans\Dto\PlanCompletedPayload;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
@@ -24,7 +24,7 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[SourceOf(PlanCompleted::class, hasWords: false)]
-#[TriggeredBy(PlanCompleted::class, 'Agent', 'User')]
+#[ScriptBinding('plans.completed', 'Agent', 'User')]
 #[WordOf(PlansDomain::class, 'PlanCompleted', PlanCompletedPayload::class)]
 final readonly class PlanCompletedTrigger implements EventValues, ScriptTrigger
 {

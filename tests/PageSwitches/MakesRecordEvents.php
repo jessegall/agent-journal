@@ -429,6 +429,7 @@ trait MakesRecordEvents
             'book' => "book:{$this->book()}",
             'document' => "document:{$this->document()}",
             'memory' => "memory:{$this->memory()}",
+            'metric' => "metric:{$this->metric()}",
             'note' => "note:{$this->note()}",
             'plan' => "plan:{$this->plan()}",
             'question' => "question:{$this->question()}",

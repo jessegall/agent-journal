@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
+use App\Engine\Sessions\FittingImageFinder;
 use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
@@ -25,11 +26,17 @@ use Illuminate\Contracts\Bus\Dispatcher;
  */
 final readonly class VerifiedProgramReader
 {
+    /**
+     * The most earlier builds looked at for one that fits.
+     */
+    private const int LOOKED_AT_LIMIT = 10;
+
     public function __construct(
         private BuildTargetResolver $targets,
         private DriverImageResolver $images,
         private Dispatcher $jobs,
         private ToolkitManifestReader $manifests,
+        private FittingImageFinder $fitting,
     ) {}
 
     /**
@@ -142,7 +149,14 @@ final readonly class VerifiedProgramReader
             throw ToolkitBuildPending::forStart();
         }
 
-        $image = $found->publishedImage()->getOrThrow(ToolkitRefused::buildFailed($found->manifest->chosenLine()));
+        $published = $found->publishedImage();
+
+        if ($published->isEmpty()) {
+            return $this->presentImageOf($selectionDigest, $provider)
+                ->getOrThrow(ToolkitRefused::buildFailed($found->manifest->chosenLine()));
+        }
+
+        $image = $published->get();
 
         if ($this->images->inspect($image->imageDigest)->isEmpty()) {
             $this->jobs->dispatch(new RepairBuild($found->id, $image->imageDigest));
@@ -151,6 +165,34 @@ final readonly class VerifiedProgramReader
         }
 
         return $image;
+    }
+
+    /**
+     * The newest good build of the toolkits on an earlier image of the driver that the journal can still go on with;
+     * none when there is none.
+     *
+     * @param  string  $selectionDigest
+     * @param  AccountProvider  $provider
+     * @return Option<DriverImageData>
+     */
+    public function presentImageOf(string $selectionDigest, AccountProvider $provider): Option
+    {
+        $published = ToolkitBuild::query()->forSelection($selectionDigest)->published();
+        $builds = $published->newestFirst()->limit(self::LOOKED_AT_LIMIT);
+
+        foreach ($builds->get() as $build) {
+            if ($build->target->provider !== $provider->key()) {
+                continue;
+            }
+
+            foreach ($this->availableImageOf($build) as $receipt) {
+                if ($this->fitting->fits($provider, $receipt->imageDigest)) {
+                    return new Some($receipt);
+                }
+            }
+        }
+
+        return new None();
     }
 
     /**

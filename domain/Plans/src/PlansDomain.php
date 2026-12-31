@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
+use Domain\Plans\Triggers\PlanFinished;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -33,6 +34,7 @@ use Domain\Plans\Commands\WithdrawApproval\WithdrawApprovalCommand;
 use Domain\Plans\Commands\WithdrawApprovalsOfRecord\WithdrawApprovalsOfRecordCommand;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Events\PlanTaskRemoved;
+use Domain\Plans\Examples\PlansExample;
 use Domain\Plans\Http\ChatPlanSource;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Http\Pages\ChatPlansPage;
@@ -116,6 +118,8 @@ use Override;
         ChatPlanPage::class,
     ],
     extensions: [
+        PlansExample::class,
+        PlanFinished::class,
         WaitingPlanSource::class,
         PlanTaskGuard::class,
         PlanTaskWaitSource::class,

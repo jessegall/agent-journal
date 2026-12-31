@@ -592,6 +592,8 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $job = $this->sendMessage(self::QUESTION);
 
         $reply = function () use ($job, $toolsAfterReply): void {
+            // The clock of a test stands still, and an answer is written after its turn began.
+            $this->travel(1)->seconds();
             $run = DriverRun::query()->sole();
             $requestId = $this->requestTool($run, ToolType::Journal, 'mcp__journal__messages_create');
 

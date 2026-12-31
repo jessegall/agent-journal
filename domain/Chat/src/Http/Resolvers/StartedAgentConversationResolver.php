@@ -42,6 +42,6 @@ final readonly class StartedAgentConversationResolver implements PageResolver
      */
     public function reloadEvents(): array
     {
-        return $this->work->talkEventsOf($this->child->record(), [$this->chat->place()]);
+        return $this->work->talkTabEventsOf($this->child->record(), [$this->chat->place()]);
     }
 }

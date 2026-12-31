@@ -7,6 +7,7 @@ namespace Domain\Plugins\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -79,6 +80,7 @@ use Override;
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forPlugin(string $pluginId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -516,7 +518,7 @@ final class ProjectPlugin extends ChildModel
 
         return PluginManifest::of($this->release->manifest)->dashboard
             ->flatMap(static fn (DashboardDescription $dashboard): Option => $dashboard->everyMinutes)
-            ->filter(self::isOlderThan(?, $lastTry, $now))
+            ->filter(self::isOlderThan(?, $now, $lastTry))
             ->isDefined();
     }
 
@@ -750,6 +752,18 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Limits the query to the plugin's choices in every project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $pluginId
+     */
+    #[Scope]
+    protected function forPlugin(Builder $query, string $pluginId): void
+    {
+        $query->where('plugin_id', $pluginId);
+    }
+
+    /**
      * Keeps the choices of projects their plugin is on for.
      *
      * @param  Builder<self>  $query
@@ -813,8 +827,7 @@ final class ProjectPlugin extends ChildModel
     #[Scope]
     protected function onUnderGrant(Builder $query, string $pluginId, string $projectId, int $revision): void
     {
-        $query->forProject($projectId)
-            ->where('plugin_id', $pluginId)
+        $query->forPlugin($pluginId)->forProject($projectId)
             ->withGrant($revision)
             ->switchedOn();
     }
@@ -847,11 +860,11 @@ final class ProjectPlugin extends ChildModel
      * Whether the last try is that many minutes ago or longer, or there was none.
      *
      * @param  int  $minutes
-     * @param  Option<CarbonImmutable>  $lastTry
      * @param  CarbonImmutable  $now
+     * @param  Option<CarbonImmutable>  $lastTry
      * @return bool
      */
-    private static function isOlderThan(int $minutes, Option $lastTry, CarbonImmutable $now): bool
+    private static function isOlderThan(int $minutes, CarbonImmutable $now, Option $lastTry = new None()): bool
     {
         return $lastTry
             ->map(static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes))

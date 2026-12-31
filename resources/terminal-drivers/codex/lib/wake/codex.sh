@@ -1,8 +1,5 @@
 # How the waiter reaches Codex: it has no channel, and takes a queued line as a turn of its own.
 
-# The settings Codex reads only at its start, its hooks among them.
-DRIVER_START_SETTINGS='config.toml hooks.json'
-
 is_channel_open() {
     return 1
 }

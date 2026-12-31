@@ -100,6 +100,49 @@ final readonly class ChatEntryReader
     }
 
     /**
+     * The newest messages of the inbox as the viewer sees them, at most this many, the oldest first.
+     *
+     * @param  InboxContract  $inbox
+     * @param  int  $most
+     * @return list<ChatMessageEntryData>
+     */
+    public function newestMessagesIn(InboxContract $inbox, int $most): array
+    {
+        return $this->messagesAs($inbox, MessageFilters::inInbox($inbox->id)->last($most));
+    }
+
+    /**
+     * The newest narration of the inbox as the viewer sees it, at most this many, the oldest first.
+     *
+     * @param  InboxContract  $inbox
+     * @param  int  $most
+     * @return list<ChatMessageEntryData>
+     */
+    public function newestNarrationIn(InboxContract $inbox, int $most): array
+    {
+        return $this->messagesAs($inbox, MessageFilters::inInbox($inbox->id)->narration()->last($most));
+    }
+
+    /**
+     * The messages the filters leave of the inbox, as the viewer sees them.
+     *
+     * @param  InboxContract  $inbox
+     * @param  MessageFilters  $filters
+     * @return list<ChatMessageEntryData>
+     */
+    private function messagesAs(InboxContract $inbox, MessageFilters $filters): array
+    {
+        $records = $this->inboxes->findMessages($filters, new MessageHeaders())->values();
+        $page = new ChatEntryPage($records, new None(), hasNewer: false);
+        $entries = $this->entriesOf($records, $inbox, $page);
+
+        return array_values(array_filter(
+            $entries,
+            static fn (ChatEntryData $entry): bool => $entry instanceof ChatMessageEntryData,
+        ));
+    }
+
+    /**
      * The entry of one message as the viewer sees it; none for one that is deleted.
      *
      * @param  InboxContract  $inbox

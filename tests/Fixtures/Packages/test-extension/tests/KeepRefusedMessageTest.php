@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Tests;
 
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Events\AgentMessageRefused;
 use Domain\TestExtension\Listeners\KeepRefusedMessage;
@@ -38,12 +39,18 @@ final class KeepRefusedMessageTest extends EngineTestCase
     {
         $agent = $this->agentActor();
 
-        $this->asActor($agent, static fn () => event(new AgentMessageRefused($agent->actorId(), 'Not here.')));
-
-        $this->assertSame(
-            __('test_extension.note_of_refusal', ['reason' => 'Not here.']),
-            Note::query()->sole()->title,
+        $refused = new AgentMessageRefused(
+            $agent->actorId(),
+            'Not here.',
+            memberIds: [$agent->actorId()],
+            body: new Some('Hello'),
         );
+
+        $this->asActor($agent, static fn () => event($refused));
+
+        $expected = __('test_extension.note_of_refusal', ['reason' => 'Not here.', 'words' => 'Hello', 'readers' => 1]);
+
+        $this->assertSame($expected, Note::query()->sole()->title);
     }
 
     /**

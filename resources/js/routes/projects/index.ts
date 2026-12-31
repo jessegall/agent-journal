@@ -37,6 +37,70 @@ docker.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Projects\Http\Controllers\OpenProjectChatController::__invoke
+* @route '/projects/{project}/new-chat'
+*/
+export const new_chat = (args: { project: string | { id: string } } | [project: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: new_chat.url(args, options),
+    method: 'get',
+})
+
+new_chat.definition = {
+    methods: ["get","head"],
+    url: '/projects/{project}/new-chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\OpenProjectChatController::__invoke
+* @route '/projects/{project}/new-chat'
+*/
+new_chat.url = (args: { project: string | { id: string } } | [project: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { project: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { project: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            project: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        project: typeof args.project === 'object'
+        ? args.project.id
+        : args.project,
+    }
+
+    return new_chat.definition.url
+            .replace('{project}', parsedArgs.project.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\OpenProjectChatController::__invoke
+* @route '/projects/{project}/new-chat'
+*/
+new_chat.get = (args: { project: string | { id: string } } | [project: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: new_chat.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\OpenProjectChatController::__invoke
+* @route '/projects/{project}/new-chat'
+*/
+new_chat.head = (args: { project: string | { id: string } } | [project: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: new_chat.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @route '/projects/{project}/link'
 */
@@ -113,6 +177,37 @@ linkFolder.url = (options?: RouteQueryOptions) => {
 */
 linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: linkFolder.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\TakeFolderFilesKeyController::__invoke
+* @route '/projects/link/files'
+*/
+export const linkFiles = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: linkFiles.url(options),
+    method: 'post',
+})
+
+linkFiles.definition = {
+    methods: ["post"],
+    url: '/projects/link/files',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\TakeFolderFilesKeyController::__invoke
+* @route '/projects/link/files'
+*/
+linkFiles.url = (options?: RouteQueryOptions) => {
+    return linkFiles.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\TakeFolderFilesKeyController::__invoke
+* @route '/projects/link/files'
+*/
+linkFiles.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: linkFiles.url(options),
     method: 'post',
 })
 
@@ -297,6 +392,7 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 const projects = {
     bundles: Object.assign(bundles, bundles),
     docker: Object.assign(docker, docker),
+    new_chat: Object.assign(new_chat, new_chat),
     new: Object.assign(newMethod, newMethod),
     link: Object.assign(link, link),
     agents: Object.assign(agents, agents),
@@ -304,6 +400,7 @@ const projects = {
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
     linkAgents: Object.assign(linkAgents, linkAgents),
+    linkFiles: Object.assign(linkFiles, linkFiles),
     index: Object.assign(index, index),
     unusedFiles: Object.assign(unusedFiles, unusedFiles),
     deleted: Object.assign(deleted, deleted),

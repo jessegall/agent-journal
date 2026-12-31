@@ -2,6 +2,7 @@
 set -eu
 
 . "$RELEASE/scripts/lib/update-requests.sh"
+. "$RELEASE/scripts/lib/docker-doors.sh"
 . "$RELEASE/scripts/lib/machine-network.sh"
 . "$RELEASE/scripts/lib/network-address.sh"
 . "$RELEASE/scripts/lib/settings.sh"

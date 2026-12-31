@@ -164,7 +164,7 @@ print_app_image() {
     sed -n 's/^app //p' "$1/images"
 }
 
-# Sorts the list of changes into <work>/change/migrations, tables and sequences; fails for a name
+# Sorts the list of changes into <work>/change/migrations, tables, sequences and gones; fails for a name
 # that does not follow from the extension. Refused changes go into <work>/change/refused.
 read_table_list() {
     local work=$1 tab type name
@@ -172,10 +172,11 @@ read_table_list() {
     : > "$work/change/migrations"
     : > "$work/change/tables"
     : > "$work/change/sequences"
+    : > "$work/change/gones"
     : > "$work/change/refused"
     while IFS="$tab" read -r type name; do
         case $type in
-            migration | table | sequence)
+            migration | table | sequence | gone)
                 is_name_of_extension "$work" "$type" "$name" || return 1
                 printf '%s\n' "$name" >> "$work/change/${type}s" ;;
             refused) printf '%s\n' "$name" >> "$work/change/refused" ;;
@@ -183,7 +184,8 @@ read_table_list() {
     done < "$work/changes.log"
 }
 
-# A table or sequence is the key, with _ for -, alone or followed by _; a migration is one of the files handed over.
+# A table or sequence, also one that is gone, is the key, with _ for -, alone or followed by _; a migration is one of
+# the files handed over.
 is_name_of_extension() {
     local work=$1 type=$2 name=$3 prefix
     is_plain_word "$name" || return 1

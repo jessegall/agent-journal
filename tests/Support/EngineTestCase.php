@@ -55,7 +55,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Response;
@@ -71,7 +70,6 @@ use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use LogicException;
 use Override;
-use RuntimeException;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\Extensions\WalkedExtension;
 use Tests\Support\Journal\EventRecorder;
@@ -79,6 +77,7 @@ use Tests\Support\Journal\TestedJournal;
 use Tests\Support\QueryPlans\GrowingTables;
 use Tests\Support\QueryPlans\PlanConnection;
 use Tests\Support\QueryPlans\QueryPlanGuard;
+use Tests\Support\Terminal\MacShell;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\Support\ToolAnswers\ListeningToolCaller;
 use Tests\Support\ToolQueries\SentQueries;
@@ -91,7 +90,7 @@ use Throwable;
 abstract class EngineTestCase extends TestCase
 {
     use ForgetsSharedServices;
-    use RefreshDatabase {
+    use KeepsMigratedDatabase {
         beginDatabaseTransaction as beginLaravelDatabaseTransaction;
     }
     use RunsClockJobsUnattended;
@@ -273,36 +272,6 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Keeps a complete PostgreSQL test database while the migration inputs agree.
-     */
-    protected function migrateDatabases(): void
-    {
-        $database = DB::connection();
-
-        if ($database->getDriverName() !== 'pgsql') {
-            parent::migrateDatabases();
-
-            return;
-        }
-
-        $digest = HookDatabase::migrationDigest($this->app);
-
-        if (HookDatabase::hasMigrationDigest($database, $digest)) {
-            return;
-        }
-
-        HookDatabase::invalidateMigrationDigest($database);
-
-        $result = $this->app->make(Kernel::class)->call('migrate:fresh', $this->migrateFreshUsing());
-
-        if ($result !== 0) {
-            throw new RuntimeException("The test database migration failed with exit code {$result}.");
-        }
-
-        HookDatabase::stampMigrationDigest($database, $digest);
-    }
-
-    /**
      * Prepares the planner while the migrated schema has no open test transaction.
      */
     public function beginDatabaseTransaction(): void
@@ -329,7 +298,17 @@ abstract class EngineTestCase extends TestCase
     protected function invokeTestMethod(string $methodName, array $testArguments): mixed
     {
         try {
-            return parent::invokeTestMethod($methodName, $testArguments);
+            $result = parent::invokeTestMethod($methodName, $testArguments);
+
+            // A script that runs on the machine of a user meets two shells, so each case runs in both.
+            if (MacShell::runs(static::class)) {
+                $this->tearDown();
+                $this->setUp();
+
+                $result = MacShell::during(fn (): mixed => parent::invokeTestMethod($methodName, $testArguments));
+            }
+
+            return $result;
         } catch (Throwable $failure) {
             if (TestAlarm::hasRung()) {
                 TestAlarm::throwTimeout();

@@ -58,7 +58,7 @@ final class SettingsPageTest extends EngineTestCase
             ->where('danger.actions.1.action.isDangerous', true)
             ->where('danger.actions.1.action.dialog.key', DialogReferenceData::to(RequestFactoryResetCommand::class)->key)
             ->where('danger.forms.0.url', route('settings.factory-reset'))
-            ->where('danger.forms.0.fields.0.type', 'password')
+            ->where('danger.forms.0.fields', [])
             ->where('searchLabel', __('core.pages.settings.search_label'))
             ->where('panel.tabs', [])
             ->missing('searchSections')
@@ -318,8 +318,7 @@ final class SettingsPageTest extends EngineTestCase
             ->where('danger.forms.1.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
             ->where('danger.forms.1.url', route('settings.uninstall'))
             ->where('danger.forms.1.fields.0.name', 'name')
-            ->where('danger.forms.1.fields.1.name', 'password')
-            ->has('danger.forms.1.fields', 2)
+            ->has('danger.forms.1.fields', 1)
             ->etc());
 
         mkdir("{$folder}/reports", 0777, true);
@@ -327,7 +326,7 @@ final class SettingsPageTest extends EngineTestCase
         file_put_contents("{$folder}/reports/docker-alone", "yes\n");
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('danger.forms.1.fields.2.name', 'docker')
+            ->where('danger.forms.1.fields.1.name', 'docker')
             ->etc());
     }
 

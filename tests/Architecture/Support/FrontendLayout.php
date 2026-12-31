@@ -10,6 +10,7 @@ use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Frontend\FrontendGlobScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportScan;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScriptImports;
 
 /**
  * Where each Vue file of a script root (the shell's resources/js or an owner's script folder) sits and who imports it:
@@ -19,7 +20,7 @@ final readonly class FrontendLayout
 {
     private const string SHELL = 'resources/js';
 
-    public const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
+    public const string IMPORT = ScriptImports::PATTERN;
 
     /**
      * @param  string  $project

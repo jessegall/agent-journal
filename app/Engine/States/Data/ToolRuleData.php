@@ -50,6 +50,7 @@ final class ToolRuleData extends JournalData
      * @param  Option<LineRefusalsData>  $lineRefusals  why a shell line is refused, for a rule about one
      * @param  list<RefusedCommandData>  $refusedCommands
      * @param  list<string>  $allowedCommands  the only commands a line may run, such as git add
+     * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those of other rules
      */
     public function __construct(
         public readonly ToolRuleType $type,
@@ -63,6 +64,8 @@ final class ToolRuleData extends JournalData
         #[DataCollectionOf(RefusedCommandData::class)]
         public readonly array $refusedCommands = [],
         public readonly array $allowedCommands = [],
+        #[WithCast(OptionCast::class, SharedRefusalData::class)]
+        public readonly Option $shared = new None(),
     ) {}
 
     // ----------[ Constructors ]----------
@@ -81,6 +84,15 @@ final class ToolRuleData extends JournalData
     public static function deny(ToolConditionData $condition, string $reason): self
     {
         return new self(ToolRuleType::Deny, $condition, new Some($reason));
+    }
+
+    /**
+     * The rule that refuses the tools with the reason and a key, which comes back once the agent was told. Such a refusal
+     * is answered at once, whatever PHP still has to handle.
+     */
+    public static function denyUntil(ToolConditionData $condition, string $reason, string $key): self
+    {
+        return new self(ToolRuleType::Deny, $condition, new Some($reason), new Some($key));
     }
 
     /**
@@ -216,6 +228,40 @@ final class ToolRuleData extends JournalData
         return new self(ToolRuleType::FolderPending, $reaching, new Some($reason));
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * The same rule, its refusal told as one with those of the rules that share it.
+     */
+    public function sharing(SharedRefusalData $shared): self
+    {
+        return clone ($this, [
+            'text' => new Some($shared->told()),
+            'shared' => new Some($shared),
+        ]);
+    }
+
+    /**
+     * The same rule, refusing until the agent did what the shared refusal asks; the key comes back once it was told.
+     * Such a refusal is answered at once, whatever PHP still has to handle.
+     */
+    public function heldUntil(string $key, SharedRefusalData $shared): self
+    {
+        $told = $shared->told();
+
+        $commands = array_map(
+            static fn (RefusedCommandData $command): RefusedCommandData => $command->heldUntil($key, $shared),
+            $this->refusedCommands,
+        );
+
+        return clone ($this, [
+            'text' => $this->type->is(ToolRuleType::Deny) ? new Some($told) : $this->text,
+            'key' => new Some($key),
+            'shared' => new Some($shared),
+            'refusedCommands' => $commands,
+        ]);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -229,12 +275,36 @@ final class ToolRuleData extends JournalData
     // ----------[ Getters ]----------
 
     /**
+     * The shared refusal of the rule for the call, with the names of its tool and its file filled in.
+     *
+     * @param  HookCall  $call
+     * @return Option<SharedRefusalData>
+     */
+    public function sharedFor(HookCall $call): Option
+    {
+        return $this->shared->map(fn (SharedRefusalData $shared): SharedRefusalData => $shared->naming($this->namesIn($call)));
+    }
+
+    /**
      * The text of the rule for the call, with the names of its tool and its file filled in; none for a rule without one.
      *
      * @param  HookCall  $call
      * @return Option<string>
      */
     public function textFor(HookCall $call): Option
+    {
+        return $this->text->map(strtr(?, $this->namesIn($call)));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * What stands for each placeholder in a text of the rule, for the call.
+     *
+     * @param  HookCall  $call
+     * @return array<string, string>
+     */
+    private function namesIn(HookCall $call): array
     {
         $names = [];
 
@@ -246,6 +316,6 @@ final class ToolRuleData extends JournalData
             $names[self::FILE] = $file;
         }
 
-        return $this->text->map(strtr(?, $names));
+        return $names;
     }
 }

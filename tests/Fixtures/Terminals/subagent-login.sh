@@ -76,6 +76,7 @@ is_journal_reachable() { return 0; }
 cp "$root/domain/Terminals/resources/terminal/give-way.sh" "$JOURNAL_BUNDLE/"
 . "$root/resources/terminal/lib/copies-folder.sh"
 . "$root/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+. "$root/domain/Terminals/resources/terminal/lib/busy-provider.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 . "$root/resources/terminal-drivers/claude/lib/drivers/claude.sh"
 start_driver() { run_headless claude "$config" haiku low --skip; }

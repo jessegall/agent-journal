@@ -19,9 +19,9 @@ pub enum Event {
         at: Timestamp,
         /// How many run at once.
         places: u16,
-        /// The memory that is free.
+        /// The memory that is free now, measured; 0 without Docker.
         free_memory_bytes: u64,
-        /// The disk that is free.
+        /// The disk that is free now, measured; 0 without Docker.
         free_disk_bytes: u64,
         /// Whether Docker can be used.
         docker: Docker,

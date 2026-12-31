@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\States\WakeLine;
 use Domain\Questions\Data\QuestionChoiceData;
@@ -27,7 +28,9 @@ final readonly class AskedQuestionLines
         foreach (Question::query()->open()->whereKey($questionId)->option() as $question) {
             $line = self::promptFor($question, $names->nameOf($question->actor_id));
 
-            return [WakeLine::about(RecordReference::to(Question::class, $question->id), $line)];
+            $record = RecordReference::to(Question::class, $question->id);
+
+            return [WakeLine::about($record, $line, new Some($question->actor_id))];
         }
 
         return [];
@@ -38,7 +41,9 @@ final readonly class AskedQuestionLines
      */
     private static function promptFor(Question $question, string $askerName): string
     {
-        return __('questions.prompts.asked', [
+        $prompt = $question->isForUserOnly() ? 'asked_user_only' : 'asked';
+
+        return __("questions.prompts.{$prompt}", [
             'name' => $askerName,
             'number' => $question->number,
             'title' => $question->title,

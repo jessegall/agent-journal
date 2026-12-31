@@ -12,6 +12,7 @@ use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachineMark;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -55,7 +56,8 @@ final readonly class ReconnectTerminalChatController
     {
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
-        $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $proof);
+        $machineMark = MachineMark::in($request);
+        $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $proof, $machineMark);
 
         return $this->current->actingAs(
             $request->ownerId(),

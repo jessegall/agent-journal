@@ -4,7 +4,8 @@ import { Link } from "@inertiajs/vue3";
 import type { FindingCodeData, FindingListData, FindingMarkData } from "@generated/types/plugins";
 
 /**
- * The lines of the open file with a finding of the list, each under what it belongs to; the open one stands out.
+ * The lines of the open file with a finding of the list, each with what the check says of it, or else what it belongs to;
+ * the open one stands out.
  */
 
 // ----------[ Setup ]----------
@@ -48,7 +49,7 @@ function nameOf(mark: FindingMarkData): string {
                     >
                         {{ line.line }}
                     </span>
-                    <span class="truncate">{{ nameOf(line) }}</span>
+                    <span class="truncate">{{ line.text || nameOf(line) }}</span>
                 </Link>
             </li>
         </template>

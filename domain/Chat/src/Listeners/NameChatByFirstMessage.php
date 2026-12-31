@@ -4,27 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Options\Some;
-use Domain\Chat\Dto\ChatNameReply;
+use Domain\Chat\Jobs\EndChatNaming;
 use Domain\Chat\Jobs\NameChat;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
- * Gives a chat that started without a name the first words of its first message, and has it named after that message.
+ * Has a chat that started without a name named after its first message, within a minute or else by its first words.
  */
 final readonly class NameChatByFirstMessage
 {
+    /**
+     * How long, in seconds, a chat waits for its name.
+     */
+    private const int NAMING_SECONDS = 60;
+
     public function __construct(
         private InboxesApi $inboxes,
         private Dispatcher $jobs,
     ) {}
 
     /**
-     * Names a chat without a name by its first words and queues a better name; a later message never asks for another one.
+     * Queues the naming of a chat without a name; a later message never asks for another one.
      */
     public function handle(MessageCreated $created): void
     {
@@ -33,32 +38,11 @@ final readonly class NameChatByFirstMessage
         }
 
         foreach ($this->inboxes->findById($created->inboxId)->filter(self::isUnnamed(...)) as $inbox) {
-            $this->nameByFirstWords($inbox, $created->messageId);
+            $until = Carbon::now()->addSeconds(self::NAMING_SECONDS);
 
-            $this->queueBetterName($created);
-        }
-    }
-
-    /**
-     * Names the chat by the first words of the message.
-     */
-    private function nameByFirstWords(InboxContract $inbox, string $messageId): void
-    {
-        $filters = MessageFilters::inInbox($inbox->id)->only([$messageId])->withQuoteAndFiles();
-        $revision = new Some($inbox->labelRevision);
-
-        foreach ($this->inboxes->findMessages($filters) as $message) {
-            $this->inboxes->rename($inbox->id, ChatNameReply::ofFirstWords($message)->name, $revision);
-        }
-    }
-
-    /**
-     * Queues the naming by a disposable agent, which keeps a name given after this one.
-     */
-    private function queueBetterName(MessageCreated $created): void
-    {
-        foreach ($this->inboxes->findById($created->inboxId) as $inbox) {
+            $this->inboxes->awaitName($inbox->id, $until);
             $this->jobs->dispatch(new NameChat($inbox->id, $created->messageId, $inbox->labelRevision));
+            $this->jobs->dispatch((new EndChatNaming($inbox->id, $created->messageId, $inbox->labelRevision))->delay($until));
         }
     }
 
@@ -67,6 +51,6 @@ final readonly class NameChatByFirstMessage
      */
     private static function isUnnamed(InboxContract $inbox): bool
     {
-        return $inbox->label === __('chat.unnamed');
+        return Str::lower($inbox->label) === Str::lower(__('chat.unnamed'));
     }
 }

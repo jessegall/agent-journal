@@ -115,10 +115,13 @@ final readonly class CopyRequester
             'REACH' => RunReach::Project->value,
             'AGAINST' => (string) $scan->head,
             'DIRTY' => implode("\n", $scan->snapshot_dirty ?? []),
-            'SETTINGS_FILE' => PluginManifest::of($plugin->release->manifest)->settingsFile()->getOrElse(''),
             'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
             'CAPTURE' => $this->files->get(base_path(self::CAPTURE_SCRIPT)),
         ];
+
+        foreach (PluginManifest::of($plugin->release->manifest)->settingsFile() as $file) {
+            $values['SETTINGS_FILE'] = $file;
+        }
 
         $lines = array_map(
             static fn (string $name, string $value): string => "{$name}='".str_replace("'", "'\\''", $value)."'",

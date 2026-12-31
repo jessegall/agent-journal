@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use Domain\Chat\Jobs\EndChatNaming;
 use Domain\Chat\Jobs\NameChat;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -90,6 +91,7 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
         $this->inboxes()->send($chatId, self::MESSAGE);
 
         $this->assertSame('The export of invoices crashes when a…', $this->nameOf($chatId));
+        $this->assertFalse($this->isNaming($chatId));
         $this->assertSame([], $this->docker->startedContainers);
 
         Log::shouldHaveReceived('warning')->once();
@@ -151,6 +153,66 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
 
         $this->assertSame(__('chat.unnamed'), $this->nameOf($this->chatId));
         $this->assertSame([], $this->docker->startedContainers);
+    }
+
+    public function test_a_chat_waits_under_its_own_name_until_the_name_is_there(): void
+    {
+        $this->agentRepliesWithAName();
+
+        Queue::fake([NameChat::class, EndChatNaming::class]);
+
+        $this->inboxes()->send($this->chatId, self::MESSAGE);
+
+        $this->assertTrue($this->isNaming($this->chatId));
+        $this->assertSame(__('chat.unnamed'), $this->nameOf($this->chatId));
+
+        $this->app->call([Queue::pushed(NameChat::class)->sole(), 'handle']);
+
+        $this->assertFalse($this->isNaming($this->chatId));
+        $this->assertNotSame(__('chat.unnamed'), $this->nameOf($this->chatId));
+    }
+
+    public function test_a_name_that_never_comes_ends_with_the_first_words_and_a_late_one_is_left_out(): void
+    {
+        $this->agentRepliesWithAName();
+
+        Queue::fake([NameChat::class, EndChatNaming::class]);
+
+        $this->inboxes()->send($this->chatId, self::MESSAGE);
+        $this->app->call([Queue::pushed(EndChatNaming::class)->sole(), 'handle']);
+        $this->app->call([Queue::pushed(NameChat::class)->sole(), 'handle']);
+
+        $this->assertFalse($this->isNaming($this->chatId));
+        $this->assertSame('The export of invoices crashes when a…', $this->nameOf($this->chatId));
+        $this->assertSame([], $this->docker->startedContainers);
+    }
+
+    public function test_a_chat_waits_no_longer_than_a_minute_even_when_no_job_ends_it(): void
+    {
+        Queue::fake([NameChat::class, EndChatNaming::class]);
+
+        $this->inboxes()->send($this->chatId, self::MESSAGE);
+        $this->travel(61)->seconds();
+
+        $this->assertFalse($this->isNaming($this->chatId));
+    }
+
+    public function test_a_chat_its_user_names_waits_no_longer(): void
+    {
+        Queue::fake([NameChat::class, EndChatNaming::class]);
+
+        $this->inboxes()->send($this->chatId, self::MESSAGE);
+        $this->inboxes()->rename($this->chatId, 'Mine');
+
+        $this->assertFalse($this->isNaming($this->chatId));
+    }
+
+    /**
+     * Whether a name is being made for the chat.
+     */
+    private function isNaming(string $chatId): bool
+    {
+        return $this->inboxes()->findOrFailById($chatId)->isNaming();
     }
 
     /**

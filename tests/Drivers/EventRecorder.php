@@ -12,6 +12,7 @@ use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ProviderPatience;
 use Override;
 
 /**
@@ -77,6 +78,22 @@ class EventRecorder implements DriverListener
      * @var list<list<DriverTextType|string>>
      */
     public array $written = [];
+
+    /**
+     * How long the run waits for its provider.
+     */
+    private readonly ProviderPatience $patience;
+
+    public function __construct()
+    {
+        $this->patience = ProviderPatience::unfollowed();
+    }
+
+    #[Override]
+    public function patience(): ProviderPatience
+    {
+        return $this->patience;
+    }
 
     #[Override]
     public function output(DriverOutput $output): void

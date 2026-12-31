@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PageActionData } from "@/generated/types/core";
+import { pageAction } from "@shared/testing/made";
 
 const reload = vi.hoisted(() => vi.fn());
 
@@ -18,23 +19,7 @@ const { useDialog } = await import("./useDialog");
 const component = { owner: null, path: "components/deletion/DeleteDialog" };
 
 function actionOf(dialog: PageActionData["dialog"]): PageActionData {
-    return {
-        label: "Delete",
-        icon: null,
-        href: null,
-        dialog,
-        options: [],
-        isDrafted: false,
-        optionsLabel: null,
-        only: [],
-        method: "get",
-        confirm: null,
-        isDownload: false,
-        isDangerous: true,
-        disabledReason: null,
-        adds: null,
-        key: null,
-    } as PageActionData;
+    return pageAction({ label: "Delete", dialog, method: "get", isDangerous: true });
 }
 
 /** Chooses the action in a menu that stands outside every page. */

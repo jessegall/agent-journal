@@ -23,6 +23,7 @@ use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Drivers\Exceptions\ProviderBusy;
 use App\Engine\Drivers\Exceptions\SessionNotResumed;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Drivers\WebAccessReader;
@@ -47,6 +48,7 @@ use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -89,6 +91,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private GitIdentityReader $gitIdentity,
         private WebAccessReader $webAccess,
         private SessionFetcher $sessions,
+        private Settings $journalSettings,
     ) {}
 
     /**
@@ -174,7 +177,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $folder = $this->installer->folderInUseOf($turn->agent);
         $start = $this->imagedStartOf($turn, $session)->withInstructions($folder);
         $previous = $this->previousImageOf($start, $session);
-        $collector = new TurnCollector($start->compactWindow);
+        $collector = new TurnCollector($start->compactWindow, $turn->delivery->patience);
 
         if ($previous->isDefined()) {
             $start = $start->movingSession();
@@ -185,7 +188,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
                 $refused = $previous->get()->withResumeBlock(ImageResumeBlock::ResumeFailed);
                 $restart = $this->driverStartFor($turn->agent, $turn->settings, $session);
                 $fallback = $this->startOnImage($restart, $refused);
-                $collector = new TurnCollector($start->compactWindow);
+                $collector = new TurnCollector($start->compactWindow, $turn->delivery->patience);
 
                 $this->runTurn($turn, $fallback->withInstructions($folder), $collector);
             }
@@ -313,6 +316,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             hasDriverTools: $settings->hasDriverTools,
             compactWindow: $this->windows->windowFor($provider, $settings->compactWindow),
             hasWebTools: $hasWebTools,
+            otherModels: $provider->models()->keysBesides($settings->model, $this->journalSettings),
         );
     }
 
@@ -483,7 +487,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         if ($endedRun->isActive() && $collector->hasFailed()) {
-            throw new TurnFailed($turn->origin, $collector->finalWords());
+            throw new TurnFailed($turn->origin, $collector->patience()->hasWorked(), $collector->finalWords());
         }
 
         $ended = new EndedTurn(
@@ -558,6 +562,13 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         try {
             $run->send($turn->request->prompt, $turn->delivery());
+        } catch (ProviderBusy $busy) {
+            // A turn that did something already goes on as one that was cut off: it is never made anew.
+            if ($busy->hasWorked) {
+                throw TurnBrokenOff::by($turn->origin, $busy);
+            }
+
+            throw $busy;
         } catch (Throwable $error) {
             if ($collector->isInTurn()) {
                 throw TurnBrokenOff::by($turn->origin, $error);

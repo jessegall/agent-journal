@@ -13,6 +13,7 @@ use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCom
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachineMark;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -45,6 +46,8 @@ final readonly class StartTerminalSessionController
             $request->chosenAccountId($provider),
             $request->executionHost(),
             $request->project()->linkedFolder(),
+            MachineMark::in($request),
+            MachineMark::nameIn($request),
         );
 
         $run = $this->current->actingAs(

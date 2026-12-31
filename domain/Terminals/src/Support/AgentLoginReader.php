@@ -60,6 +60,7 @@ final readonly class AgentLoginReader
         return AgentLoginData::from([
             'refusal' => __('terminals.started_agent.signed_out', $label),
             'token' => $this->logins->setupTokenOf($account->id, $account->provider),
+            'account' => $account->id,
         ]);
     }
 }

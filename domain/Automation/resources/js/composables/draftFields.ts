@@ -1,6 +1,7 @@
 import type {
     AutomationDraftData,
     ChangePermission,
+    ChatAutomationTriggerData,
     Limit,
     RepeatData,
     TriggerType,
@@ -20,6 +21,7 @@ export type DraftTrigger = {
     source?: string;
     key?: string;
     subject?: string;
+    condition?: ChatAutomationTriggerData["condition"];
     target?: string;
     command?: string;
     everyMinutes?: number;

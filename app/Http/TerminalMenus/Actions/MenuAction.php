@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Actions;
 
 use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Keys\MenuKey;
 
@@ -322,15 +323,13 @@ final readonly class MenuAction
 
     /**
      * What the scripts carry out: the name of the action with its values.
-     *
-     * @return array{type: string, values: array<string, string>}
      */
-    public function selection(): array
+    public function selection(): MenuSelectionData
     {
-        return [
+        return MenuSelectionData::from([
             'type' => $this->name,
             'values' => $this->values,
-        ];
+        ]);
     }
 
     /**

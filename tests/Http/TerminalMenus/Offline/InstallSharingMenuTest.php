@@ -26,7 +26,7 @@ final class InstallSharingMenuTest extends EngineTestCase
 
         $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

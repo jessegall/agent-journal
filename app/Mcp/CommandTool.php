@@ -7,10 +7,12 @@ namespace App\Mcp;
 use App\Authorization\CommandAuthorizer;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Attributes\PasswordRequired;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Bus\Exceptions\PasswordOnlyByUser;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\None;
@@ -48,6 +50,8 @@ abstract class CommandTool extends JournalTool
     final public function handle(Request $request, CommandBus $commands): Response
     {
         $command = $this->commandFor($request);
+
+        self::assertNeedsNoPassword($command);
 
         $this->authorize($command);
 
@@ -108,6 +112,16 @@ abstract class CommandTool extends JournalTool
      * Gives back what building the command took, once the command is refused.
      */
     protected function withdraw(Command $command): void {}
+
+    /**
+     * Refuses a command that a user confirms with their password.
+     */
+    private static function assertNeedsNoPassword(Command $command): void
+    {
+        if (Reflector::of($command)->hasAttribute(PasswordRequired::class)) {
+            throw PasswordOnlyByUser::refused();
+        }
+    }
 
     /**
      * Refuses the command unless every policy for it allows it.

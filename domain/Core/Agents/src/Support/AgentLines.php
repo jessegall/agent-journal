@@ -35,7 +35,13 @@ final readonly class AgentLines implements AgentLineKeeper
     #[Override]
     public function commandToWake(string $actorId, WakeLine $line): BusMessage
     {
-        $data = HoldAgentNoticeData::new($line->source, $line->text, $line->inboxId, $line->version);
+        $data = HoldAgentNoticeData::new(
+            $line->source,
+            $line->text,
+            $line->inboxId,
+            $line->version,
+            $line->writerId,
+        );
 
         return new StartWithNoticeCommand($actorId, $data);
     }

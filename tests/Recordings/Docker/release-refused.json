@@ -7,7 +7,8 @@
             "app",
             "php",
             "artisan",
-            "journal:check-release"
+            "journal:check-release",
+            "--agent-images"
         ],
         "output": "Service file The service file broken.json was left out: document, the JSON cannot be read or nests too deep.\n",
         "error": " Container journal-fake-postgres-1  Running\n",

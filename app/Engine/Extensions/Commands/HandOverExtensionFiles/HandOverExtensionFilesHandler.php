@@ -18,15 +18,21 @@ final readonly class HandOverExtensionFilesHandler extends CommandHandler
     public function __construct(private JournalOwners $owners) {}
 
     /**
-     * Uses up the yes and gives what the updater needs.
+     * Uses up the yes and gives what the updater needs; an update that takes the version along names no change.
      */
     public function handle(HandOverExtensionFilesCommand $command, ExtensionVersion $version): HandedOverExtension
     {
+        foreach ($command->changeId as $changeId) {
+            PendingExtensionChange::pickUp($changeId, $version->id, $command->now);
+
+            return $version->handOver($command->now, $this->owners);
+        }
+
         $handed = $version->handOver($command->now, $this->owners);
 
-        $pending = PendingExtensionChange::query()->forTarget($version->id)->first();
+        $waiting = PendingExtensionChange::query()->waiting()->forTarget($version->id)->first();
 
-        foreach (Option::fromValue($pending) as $change) {
+        foreach (Option::fromValue($waiting) as $change) {
             $change->handedOver($command->now);
         }
 

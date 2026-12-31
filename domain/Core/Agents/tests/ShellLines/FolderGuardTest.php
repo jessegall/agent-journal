@@ -173,7 +173,31 @@ final class FolderGuardTest extends EngineTestCase
         $folder = '/Users/ada/project/.journal/localhost/chats/'.strtolower($runId);
 
         $this->assertFalse($this->isFileRefused($child, ToolType::Read, "{$folder}/skills/plans/SKILL.md"));
+        $this->assertFalse($this->isRefused($child, "sed -n '1,240p' {$folder}/skills/plans/SKILL.md"));
         $this->assertTrue($this->isFileRefused($child, ToolType::Read, "{$folder}/token"));
+    }
+
+    public function test_it_reads_the_skills_the_journal_gave_its_session_and_nothing_beside_them(): void
+    {
+        [$child, $runId] = $this->childWithRun();
+
+        $server = '/Users/ada/project/.journal/localhost';
+        $session = "{$server}/session-folders/".strtolower($runId);
+        $skill = "{$session}/skills/inertia/SKILL.md";
+
+        $this->assertFalse($this->isRefused($child, "cat {$skill}"));
+        $this->assertFalse($this->isRefused($child, "sed -n '1,240p' {$skill}"));
+        $this->assertFalse($this->isRefused($child, "cat {$session}/skills/inertia/references/data-and-props.md"));
+        $this->assertFalse($this->isFileRefused($child, ToolType::Read, $skill));
+
+        $this->assertTrue($this->isRefused($child, "touch {$skill}"));
+        $this->assertTrue($this->isRefused($child, "sed -i 's/a/b/' {$skill}"));
+        $this->assertTrue($this->isFileRefused($child, ToolType::Write, $skill));
+        $this->assertTrue($this->isRefused($child, "cat {$session}/CLAUDE.md"));
+        $this->assertTrue($this->isRefused($child, "cat {$session}/skills-other/SKILL.md"));
+        $this->assertTrue($this->isRefused($child, "cat {$session}/skills/../CLAUDE.md"));
+        $this->assertTrue($this->isRefused($child, "cat {$session}/skills/inertia/.env"));
+        $this->assertTrue($this->isRefused($child, "cat {$server}/session-folders/".str_repeat('0', 26).'/skills/a'));
     }
 
     #[TestWith(['cat ~/.ssh/id_rsa; ls *(N)'])]
@@ -185,6 +209,18 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isRefused($child, $command));
         $this->assertTrue($this->isRefused($child, $deep));
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
+    }
+
+    public function test_a_line_that_works_out_to_too_much_is_refused(): void
+    {
+        [$child] = $this->childWithRun();
+        $doubled = 'a=xxxxxxxx; '.str_repeat('a=$a$a; ', 40).'cat $a';
+
+        $call = new HookCall('PreToolUse', ['cwd' => self::FOLDER], ToolType::Shell);
+        $line = $this->app->make(ShellLineReader::class)->read($doubled);
+        $refusal = $this->app->make(FolderGuard::class)->refusalOf($child->actorId(), $call, $line);
+
+        $this->assertSame(__('agents.prompts.too_much_to_check'), $refusal->get());
     }
 
     public function test_a_call_that_names_very_many_files_is_refused(): void

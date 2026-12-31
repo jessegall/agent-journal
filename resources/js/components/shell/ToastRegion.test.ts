@@ -12,6 +12,8 @@ const page = reactive<{ flash: Record<string, unknown>; props: { errors?: Record
 
 type Listener = (event: { detail: Record<string, unknown> }) => void;
 
+const post = vi.hoisted(() => vi.fn());
+
 const listeners: Record<string, Listener> = {};
 
 function listen(name: string, listener: Listener): () => void {
@@ -22,7 +24,7 @@ function listen(name: string, listener: Listener): () => void {
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
-    router: { on: (name: string, listener: Listener) => listen(name, listener) },
+    router: { post, on: (name: string, listener: Listener) => listen(name, listener) },
 }));
 
 /** A visit of the method that came back with the errors. */
@@ -47,6 +49,17 @@ describe("ToastRegion", () => {
         expect(view.get('[role="status"]').text()).toBe("Note 12 created.");
 
         await view.get("[data-toast-countdown]").trigger("animationend");
+        expect(view.find("[data-toast]").exists()).toBe(false);
+    });
+
+    it("offers the action that came with a notice, which is sent once it is pressed", async () => {
+        const view = mount(ToastRegion);
+
+        page.flash = { notice: "3 automations created", noticeId: "3", noticeAction: { label: "Undo", href: "/undo" } };
+        await view.vm.$nextTick();
+        await view.get("[data-toast-action]").trigger("click");
+
+        expect(post).toHaveBeenCalledWith("/undo", {}, { preserveScroll: true, preserveState: true });
         expect(view.find("[data-toast]").exists()).toBe(false);
     });
 

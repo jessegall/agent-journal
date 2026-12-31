@@ -12,5 +12,8 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class ForbidNotesReadingData extends CommandData
 {
-    public function __construct(#[Ulid] public readonly string $approval) {}
+    public function __construct(
+        #[Ulid]
+        public readonly string $approval,
+    ) {}
 }

@@ -50,6 +50,7 @@ final class TakeAgentLoginControllerTest extends EngineTestCase
         $this->assertSame(self::TOKEN, $login->json('token'));
         $this->assertStringContainsString('Work', $login->json('refusal'));
         $this->assertStringContainsString('no-store', (string) $login->headers->get('Cache-Control'));
+        $this->assertSame('no-referrer', $login->headers->get('Referrer-Policy'));
     }
 
     public function test_the_token_of_the_run_alone_which_the_shell_of_the_child_has_gets_nothing(): void

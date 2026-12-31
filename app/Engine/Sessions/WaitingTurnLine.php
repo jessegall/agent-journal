@@ -20,11 +20,20 @@ final readonly class WaitingTurnLine
     private const int RETRY_SECONDS = 2;
 
     /**
-     * Moves the first turn of the agent's line to the turns queue, and forgets the agent once its line is empty.
+     * Moves the first turn of the agent's line to the turns queue, and forgets the agent once its line is empty. While a
+     * person waits for a later turn of that line, the first one is marked too, as it holds that one up.
      */
     private const string MOVE_FIRST = <<<'LUA'
         local turn = redis.call('lpop', KEYS[1])
         if turn then
+            if not string.find(turn, ARGV[2], 1, true) then
+                for _, later in ipairs(redis.call('lrange', KEYS[1], 0, -1)) do
+                    if string.find(later, ARGV[2], 1, true) then
+                        turn = '{' .. ARGV[2] .. ',' .. string.sub(turn, 2)
+                        break
+                    end
+                end
+            end
             redis.call('rpush', KEYS[2], turn)
             redis.call('rpush', KEYS[3], 1)
         end
@@ -85,7 +94,9 @@ final readonly class WaitingTurnLine
 
             $keys = [$line, $main, "{$main}:notify", "{$line}:notify", $this->agentsKey($queue)];
 
-            $queue->getConnection()->command('eval', [self::MOVE_FIRST, [...$keys, $actorId], count($keys)]);
+            $arguments = [...$keys, $actorId, TurnOrder::MARK];
+
+            $queue->getConnection()->command('eval', [self::MOVE_FIRST, $arguments, count($keys)]);
         }
     }
 

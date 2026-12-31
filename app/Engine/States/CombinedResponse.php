@@ -77,11 +77,7 @@ final class CombinedResponse
      */
     public function reason(): Option
     {
-        $reasons = [];
-
-        foreach ($this->shown as $response) {
-            $reasons = [...$reasons, ...$response->reason];
-        }
+        $reasons = $this->shownReasons();
 
         if ($reasons === []) {
             return new None();
@@ -96,6 +92,36 @@ final class CombinedResponse
         $text = implode("\n", $lines);
 
         return new Some($text);
+    }
+
+    /**
+     * The reasons of the shown responses, in their order, with those of one shared refusal told once at the first.
+     *
+     * @return list<string>
+     */
+    private function shownReasons(): array
+    {
+        $reasons = [];
+        $shared = [];
+
+        foreach ($this->shown as $place => $response) {
+            foreach ($response->shared as $refusal) {
+                $at = $shared[$refusal->text][0] ?? $place;
+                $known = $shared[$refusal->text][1] ?? $refusal;
+
+                $shared[$refusal->text] = [$at, $known->joinedWith($refusal)];
+
+                $reasons[$at] = $shared[$refusal->text][1]->told();
+
+                continue 2;
+            }
+
+            foreach ($response->reason as $reason) {
+                $reasons[$place] = $reason;
+            }
+        }
+
+        return array_values($reasons);
     }
 
     /**

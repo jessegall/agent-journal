@@ -292,6 +292,7 @@ final class FrontDoorTest extends EngineTestCase
      */
     private const array PROGRAM_PATHS = [
         '/agent/*',
+        '/folder-files',
         '/git/*',
         '/hooks/*',
         '/line-tokens/*',
@@ -308,8 +309,8 @@ final class FrontDoorTest extends EngineTestCase
         '/terminal/*',
     ];
 
-    #[TestWith([self::CLUSTER, [':54708', ':54707']])]
-    #[TestWith([self::CUSTOM_SERVER, [':54700', ':54707', '{$JOURNAL_SITE}']])]
+    #[TestWith([self::CLUSTER, [':54708', ':54707', ':54710']])]
+    #[TestWith([self::CUSTOM_SERVER, [':54700', ':54707', '{$JOURNAL_SITE}', '(play_door)']])]
     public function test_each_public_port_cuts_off_who_sends_a_form_or_a_file_too_slowly(
         string $file,
         array $publicPorts,
@@ -328,9 +329,14 @@ final class FrontDoorTest extends EngineTestCase
     #[TestWith([self::CLUSTER, ':54707', '/^\s*respond 404$/m'])]
     #[TestWith([self::CLUSTER, ':54700', '/^\s*respond 404$/m'])]
     #[TestWith([self::CUSTOM_SERVER, ':54707', '/^\s*respond 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, ':54707', '/^\s*respond 404$/m'])]
+    #[TestWith([self::CLUSTER, ':54710', '/^\s*respond @other 404$/m'])]
     #[TestWith([self::MACHINES, 'https://:54719', '/^\s*respond 404$/m'])]
     #[TestWith([self::CUSTOM_SERVER, ':54701', '/^\s*respond @other 404$/m'])]
     #[TestWith([self::CUSTOM_SERVER, ':54716', '/^\s*respond @other 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, ':54701', '/^\s*respond @other 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, ':54716', '/^\s*respond @other 404$/m'])]
+    #[TestWith([self::CUSTOM_SERVER, '(play_door)', '/^\s*respond @other 404$/m'])]
     public function test_no_other_door_leads_to_the_screens_of_artifacts(
         string $file,
         string $port,
@@ -345,6 +351,102 @@ final class FrontDoorTest extends EngineTestCase
 
         foreach ($named[1] as $paths) {
             $this->assertFalse(Str::is(explode(' ', $paths), '/artifact-screens/01screen'), $paths);
+        }
+    }
+
+    #[TestWith([self::CLUSTER])]
+    public function test_the_door_of_play_passes_on_its_own_addresses_alone(string $file): void
+    {
+        $this->assertSame('404', $this->answerOf($file, 54710, 'GET', '/login'));
+        $this->assertSame('404', $this->answerOf($file, 54710, 'GET', '/artifacts'));
+        $this->assertNotSame('404', $this->answerOf($file, 54710, 'POST', '/play'));
+        $this->assertNotSame('404', $this->answerOf($file, 54710, 'POST', '/play/screen'));
+    }
+
+    #[TestWith([self::CUSTOM_SERVER, ['(no_worker)', '(app)', '(visitors)', '(play_door)'], 'import play_door'])]
+    #[TestWith([
+        self::CLUSTER,
+        ['(no_worker)', '(forwarded)', '(canonical)', '(app_transport)', '(visitors)'],
+        ':54710',
+    ])]
+    public function test_the_door_of_play_drops_every_cookie_on_the_way_in_and_out(
+        string $file,
+        array $snippets,
+        string $door,
+    ): void {
+        $app = stream_socket_server('tcp://127.0.0.1:0');
+        $free = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($app);
+        $this->assertIsResource($free);
+
+        $appPort = Str::afterLast((string) stream_socket_get_name($app, false), ':');
+        $port = Str::afterLast((string) stream_socket_get_name($free, false), ':');
+
+        fclose($free);
+
+        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
+        $alone = $this->doorAlone($file, $snippets, $door, $port);
+
+        File::put($settings, str_replace(['app:54706', '54706'], ["127.0.0.1:{$appPort}", $appPort], $alone));
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'JOURNAL_APP_HOST' => '127.0.0.1',
+            'JOURNAL_PLAY_AUTHORITY' => 'play.example',
+        ], timeout: 10);
+
+        $caddy->start();
+
+        try {
+            $ready = $caddy->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'));
+
+            $this->assertTrue($ready, $caddy->getErrorOutput());
+
+            $client = new Process([
+                'curl',
+                '--silent',
+                '--include',
+                '--max-time',
+                '5',
+                '-H',
+                'Cookie: test-marker',
+                '-H',
+                'Authorization: Bearer test-marker',
+                '--data',
+                'ticket=fixture',
+                "http://127.0.0.1:{$port}/play",
+            ]);
+
+            $client->start();
+
+            $passed = stream_socket_accept($app, 3);
+
+            $this->assertIsResource($passed, $client->getOutput());
+
+            stream_set_timeout($passed, 3);
+
+            $request = '';
+
+            while (($line = fgets($passed)) !== false && $line !== "\r\n") {
+                $request .= $line;
+            }
+
+            $this->assertStringContainsString('POST /play', $request);
+            $this->assertStringNotContainsString('test-marker', $request);
+
+            fwrite($passed, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nSet-Cookie: fixture=1\r\nConnection: close\r\n\r\nOK");
+
+            fclose($passed);
+
+            $this->assertSame(0, $client->wait());
+            $this->assertStringContainsString('200', $client->getOutput());
+            $this->assertStringNotContainsString('set-cookie', strtolower($client->getOutput()));
+        } finally {
+            $caddy->stop();
+
+            fclose($app);
+
+            File::delete($settings);
         }
     }
 
@@ -427,6 +529,24 @@ final class FrontDoorTest extends EngineTestCase
 
         $this->assertStringContainsString('@connect_line path /install/* /settings/machines/line /machines/connect', $settings);
         $this->assertStringContainsString('log_skip @connect_line', $settings);
+    }
+
+    #[TestWith([self::CLUSTER])]
+    #[TestWith([self::CUSTOM_SERVER])]
+    public function test_the_files_somebody_reads_stay_out_of_the_access_log(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertStringContainsString('log_skip @read_files', $settings);
+        $this->assertSame(1, preg_match('/@read_files path_regexp (\S+)/', $settings, $found));
+
+        foreach (['/projects/1/code', '/projects/1/code/app/Http/Kernel.php', '/chats/1/code/a.php'] as $path) {
+            $this->assertMatchesRegularExpression("~{$found[1]}~", $path);
+        }
+
+        foreach (['/projects/1', '/chats/1/codes', '/tasks/code/1'] as $path) {
+            $this->assertDoesNotMatchRegularExpression("~{$found[1]}~", $path);
+        }
     }
 
     #[TestWith([self::CLUSTER])]
@@ -613,7 +733,7 @@ final class FrontDoorTest extends EngineTestCase
         int $port,
     ): void {
         $large = ['Content-Length' => '20000000'];
-        $proxy = $this->proxyTo($file, $port, 'connections:54713');
+        [$folders, $proxy] = $this->proxiesTo($file, $port, 'connections:54713');
 
         $this->assertSame('connections:54713', $this->answerOf($file, $port, 'GET', '/connect'));
         $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/connect'));
@@ -622,6 +742,11 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertSame(['{http.vars.client_ip}'], $proxy['headers']['request']['set']['Journal-Caller']);
         $this->assertSame(['Cookie', 'Authorization'], $proxy['headers']['request']['delete']);
         $this->assertSame(300_000_000_000, $proxy['stream_close_delay']);
+
+        // The program that reads a linked folder shows its key, and cannot say that it came through a door of machines.
+        $this->assertSame('connections:54713', $this->answerOf($file, $port, 'GET', '/folder-files'));
+        $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/folder-files'));
+        $this->assertSame(['Cookie', 'Journal-Door', 'Journal-Caller'], $folders['headers']['request']['delete']);
     }
 
     #[TestWith([self::CLUSTER, 54700])]
@@ -645,6 +770,7 @@ final class FrontDoorTest extends EngineTestCase
     public function test_no_other_door_of_the_server_leads_to_the_connection_service(string $file, int $port): void
     {
         $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/connect'));
+        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/folder-files'));
     }
 
     public function test_the_connection_service_asks_php_over_a_port_for_it_alone(): void
@@ -804,13 +930,8 @@ final class FrontDoorTest extends EngineTestCase
     /**
      * What the file says between the braces of the block with the name.
      */
-    private static function blockOf(string $name, string $settings): string
-    {
-        return Str::match('/^'.preg_quote($name, '/').' \{\n(.+?)^\}/ms', $settings);
-    }
-
     /**
-     * A settings file with one door of the file alone, at a port of this machine.
+     * A settings file with the door of Play of the file alone, at a port of this machine.
      *
      * @param  string  $file
      * @param  list<string>  $snippets
@@ -830,5 +951,15 @@ final class FrontDoorTest extends EngineTestCase
         $within = str_starts_with($door, 'import ') ? "\t{$door}\n" : self::blockOf($door, $settings);
 
         return "{$alone}http://:{$port} {\n\tbind 127.0.0.1\n{$within}}\n";
+    }
+
+    /**
+     * @param  string  $name
+     * @param  string  $settings
+     * @return string
+     */
+    private static function blockOf(string $name, string $settings): string
+    {
+        return Str::match('/^'.preg_quote($name, '/').' \{\n(.+?)^\}/ms', $settings);
     }
 }

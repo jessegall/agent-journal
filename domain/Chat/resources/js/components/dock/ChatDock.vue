@@ -3,10 +3,10 @@ import { router } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import { isAsked } from "@shared/askedActions";
+import { isTakenOff } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
-import { useDockFolds } from "../../composables/useDockFolds";
+import { openDockCard, useDockFolds, useWindowDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import { useConversationHost } from "../../conversationHost";
 import DockedCard from "./DockedCard.vue";
@@ -18,8 +18,9 @@ import { moveFocusFrom, revealCard, waitsForViewer } from "./dockCards";
 
 /**
  * The cards docked above a chat's message box in one frame, the newest nearest it, with a line on top of several that
- * folds the dock until a new card arrives, open and scrolled to. Cards that are done share one line; one that has a
- * place in the chat is folded and stays apart from that line. It is mounted anew for another chat.
+ * folds them into that line; a card that comes then stands open above it until it is folded too. Cards that are done
+ * share one line; one that has a place in the chat is folded and stays apart from that line. In a window over a page it
+ * starts folded and stays so. It is mounted anew for another chat.
  */
 
 // ----------[ Setup ]----------
@@ -36,41 +37,45 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
+const frame = useTemplateRef<HTMLElement>("frame");
+const fresh = useTemplateRef<HTMLElement>("fresh");
 const isOverflowOpen = ref(false);
 const frontFinishedKey = ref<string>();
 
 // ----------[ Composables ]----------
 
-const folds = useDockFolds();
+const { nameOf, isWindow } = useConversationHost();
+const folds = isWindow ? useWindowDockFolds() : useDockFolds();
 const { isFloating } = useFloatingDockItems();
-const { nameOf } = useConversationHost();
 
 // ----------[ Computed ]----------
 
 const openItems = computed(() => props.dock.items.filter((item) => !isClosing(item)));
 const itemKeys = computed(() => openItems.value.map((item) => item.key));
 const dockedItems = computed(() => openItems.value.filter((item) => !isFloating(item.key)));
-const waitingCount = computed(() => dockedItems.value.filter(waitsForViewer).length);
-const finishedItems = computed(() => dockedItems.value.filter(joinsFinished));
+const rowItems = computed(() => dockedItems.value.filter((item) => folds.isInRow(props.dock.chatKey, item)));
+const hasTopLine = computed(() => dockedItems.value.length > 1);
+const isOpen = computed(() => !hasTopLine.value || rowItems.value.length === 0);
+const listedItems = computed(() => (isOpen.value ? dockedItems.value : rowItems.value));
+const freshItems = computed(() => dockedItems.value.filter((item) => !listedItems.value.includes(item)));
+const waitingCount = computed(() => listedItems.value.filter(waitsForViewer).length);
+const finishedItems = computed(() => listedItems.value.filter(joinsFinished));
 const hasFinishedLine = computed(() => finishedItems.value.length > 1);
 
 const olderItems = computed(() => {
     if (!isOverflowOpen.value || props.dock.overflowCount === 0) return [];
 
     return (props.overflow ?? []).filter(
-        ({ key, close }) => !itemKeys.value.includes(key) && !isFloating(key) && !isAsked(close),
+        ({ key, close }) => !itemKeys.value.includes(key) && !isFloating(key) && !isTakenOff(close),
     );
 });
 const shownItems = computed(() => {
     const visible = hasFinishedLine.value
-        ? dockedItems.value.filter((item) => !joinsFinished(item))
-        : dockedItems.value;
+        ? listedItems.value.filter((item) => !joinsFinished(item))
+        : listedItems.value;
 
     return [...olderItems.value, ...visible];
 });
-
-const hasTopLine = computed(() => dockedItems.value.length > 1);
-const isOpen = computed(() => !hasTopLine.value || !folds.isDockCollapsed(props.dock.chatKey, itemKeys.value));
 
 // ----------[ Watchers ]----------
 
@@ -83,14 +88,20 @@ watch(dockedItems, (items, previous) => {
     if (previousNewest && newest.shownAt <= previousNewest.shownAt) return;
 
     frontFinishedKey.value = newest.isFinished ? newest.key : undefined;
-    folds.openDock(props.dock.chatKey);
-    void nextTick(() => revealOpened(newest.key));
+
+    if (!isWindow) void nextTick(() => revealOpened(newest.key));
 });
+
+watch(
+    () => openItems.value.filter((item) => !waitsForViewer(item)).map((item) => item.key).join(),
+    () => folds.forgetAnswered(props.dock.chatKey, openItems.value),
+    { immediate: true },
+);
 
 // ----------[ Methods ]----------
 
 function isClosing(item: DockItemData): boolean {
-    return isAsked(item.close) || (item.isFinished && isAsked(props.dock.closeFinished));
+    return isTakenOff(item.close);
 }
 
 function joinsFinished(item: DockItemData): boolean {
@@ -98,8 +109,9 @@ function joinsFinished(item: DockItemData): boolean {
 }
 
 function toggle(): void {
-    if (isOpen.value) return folds.collapseDock(props.dock.chatKey, itemKeys.value);
+    if (isOpen.value) return folds.foldDock(props.dock.chatKey, openItems.value);
 
+    freshItems.value.forEach((item) => openDockCard(item.key));
     folds.openDock(props.dock.chatKey);
 }
 
@@ -111,16 +123,24 @@ function toggleOverflow(): void {
     }
 }
 
-function reveal(card: Element | null | undefined): void {
-    if (card && list.value) void revealCard(card, list.value);
+function reveal(card: Element | null | undefined, within = list.value): void {
+    if (card && within) void revealCard(card, within);
+}
+
+function revealFresh(card: Element): void {
+    reveal(card, fresh.value);
+}
+
+function passFreshFocusOn(leaving: Element): void {
+    void passFocusOn(leaving, frame.value);
 }
 
 function revealOpened(key: string): void {
     reveal(list.value?.querySelector(`[data-dock-key="${key}"]`));
 }
 
-async function passFocusOn(leaving: Element): Promise<void> {
-    const isTaken = await moveFocusFrom(leaving, list.value);
+async function passFocusOn(leaving: Element, within = list.value): Promise<void> {
+    const isTaken = await moveFocusFrom(leaving, within);
 
     if (!isTaken) emit("emptied");
 }
@@ -129,13 +149,26 @@ async function passFocusOn(leaving: Element): Promise<void> {
 <template>
     <DockFold class="-mb-1.5" :is-shown="dockedItems.length > 0" @leaving="passFocusOn">
         <section :aria-label="dock.label" data-chat-dock>
-            <div class="@container mb-1.5 overflow-clip rounded-[10px] border border-line bg-bg-2">
+            <div ref="frame" class="@container mb-1.5 overflow-clip rounded-[10px] border border-line bg-bg-2">
+                <DockFold :is-shown="freshItems.length > 0" @leaving="passFreshFocusOn">
+                    <div
+                        ref="fresh"
+                        class="max-h-[50vh] overflow-x-hidden overflow-y-auto border-b border-line"
+                        data-dock-fresh
+                    >
+                        <DockFoldList :items="freshItems" @arrived="revealFresh" @leaving="passFreshFocusOn">
+                            <template #default="{ item }">
+                                <DockedCard :item="item" stands-alone @folded="folds.foldCard(dock.chatKey, item)" />
+                            </template>
+                        </DockFoldList>
+                    </div>
+                </DockFold>
                 <DockFold :is-shown="hasTopLine">
                     <div>
                         <DockTopLine
                             class="border-b"
                             :class="isOpen ? 'border-line' : 'border-transparent'"
-                            :count="dockedItems.length"
+                            :count="listedItems.length"
                             :waiting-count="waitingCount"
                             :is-open="isOpen"
                             @toggle="toggle"

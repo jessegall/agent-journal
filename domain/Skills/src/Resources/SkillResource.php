@@ -47,6 +47,8 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  array<array-key, mixed>  $changedParts
      * @param  array<array-key, mixed>  $replacedParts
      * @param  Option<string>  $removedAt
+     * @param  list<array<string, mixed>>  $triggers
+     * @param  int  $triggerVersion
      * @param  Option<Collection<int, SkillRevisionResource>>  $revisions
      * @param  Option<string>  $shippedDigest
      */
@@ -71,6 +73,8 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly array $changedParts,
         public readonly array $replacedParts,
         public readonly Option $removedAt,
+        public readonly array $triggers,
+        public readonly int $triggerVersion,
         #[RelatedResourceOf(SkillRevision::class)]
         public readonly Option $revisions,
         public readonly Option $shippedDigest,

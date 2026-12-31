@@ -192,7 +192,8 @@ chosen_sessions() {
     START_FOLDER=$HOME/start
     JOURNAL_ORIGIN=http://127.0.0.1:1
     JOURNAL_SCREEN_KEY=key
-    choose_driver_session() { printf '%s\n' "$session"; }
+    # A name of its own: what asks has a session too, which only some shells pass on as it was.
+    choose_driver_session() { printf '%s\n' "$CHOSEN_SESSION"; }
     go_on_with_chat() {
         case "$3" in
             run-gone) return 4 ;;
@@ -201,6 +202,7 @@ chosen_sessions() {
         printf 'chat of %s\n' "$3"
     }
     for session in ran gone open plain; do
+        CHOSEN_SESSION=$session
         rm -rf "$START_FOLDER" && mkdir -p "$START_FOLDER"
         printf '{"values":{"driver":"claude"}}\n' > "$START_FOLDER/screen.json"
         folder=$JOURNAL_SERVER_FOLDER/chats/run-$session/projects/$(printf '%s' "$JOURNAL_PROJECT_ROOT" | tr -c '0-9A-Za-z' '-')

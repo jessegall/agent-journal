@@ -67,6 +67,21 @@ final readonly class ClaudeArgumentBuilder
     }
 
     /**
+     * The models Claude itself goes on with for one turn when its own is overloaded, of which it takes the first three.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    public static function fallbackOf(DriverStartOptions $start): array
+    {
+        if ($start->otherModels === []) {
+            return [];
+        }
+
+        return ['--fallback-model', implode(',', $start->otherModels)];
+    }
+
+    /**
      * The model, the effort when the start names one, the tools it goes without, and the settings.
      *
      * @param  DriverStartOptions  $start

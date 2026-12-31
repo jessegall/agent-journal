@@ -14,6 +14,7 @@ use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -44,6 +45,7 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<MenuReferenceData>  $contextMenu  the chat's menu, which the tab opens on a right click
      * @param  Option<float>  $position  the tab's place within its group, when shown in the tab strip
      * @param  Option<string>  $lastWrittenAt  when something was last written in it; none where only open chats show
+     * @param  bool|Optional  $isNaming  whether another name is being made for the chat
      */
     public function __construct(
         public readonly string $key,
@@ -60,6 +62,7 @@ final class ChatTabData extends JournalData implements Contextual
         public readonly Option $contextMenu,
         public readonly Option $position = new None(),
         public readonly Option $lastWrittenAt = new None(),
+        public readonly bool|Optional $isNaming = new Optional(),
     ) {}
 
     /**
@@ -126,6 +129,7 @@ final class ChatTabData extends JournalData implements Contextual
             $agent,
             $contextMenu,
             $position,
+            isNaming: $inbox->isNaming(),
         );
     }
 }

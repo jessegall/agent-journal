@@ -7,7 +7,6 @@ namespace Domain\Terminals\Tests\Concerns;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -16,11 +15,12 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Support\TerminalSecret;
 
 /**
@@ -35,10 +35,11 @@ trait StartsTerminalChats
     {
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, 'laptop', new Some($code));
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, 'laptop');
+        $allowed = AllowTerminalChatContinuationData::new($issued->command->data->continueCode);
 
         $this->dispatch($issued->command);
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $allowed));
 
         $secret = TerminalSecret::digestOf($issued->secret->getValue());
 
@@ -62,9 +63,16 @@ trait StartsTerminalChats
     /**
      * The run of a new terminal chat whose agent Grace runs Claude.
      */
-    private function startedClaudeChat(bool $isInCopy = false): DriverRunResource
+    private function startedClaudeChat(bool $isInCopy = false, bool $skipsPermissions = false): DriverRunResource
     {
-        return $this->startedChatOn(new ClaudeAccountProvider(), 'haiku', 'a-terminal-token', 'a1b2c3', $isInCopy);
+        return $this->startedChatOn(
+            new ClaudeAccountProvider(),
+            'haiku',
+            'a-terminal-token',
+            'a1b2c3',
+            $isInCopy,
+            $skipsPermissions,
+        );
     }
 
     /**
@@ -74,6 +82,8 @@ trait StartsTerminalChats
      * @param  string  $model
      * @param  string  $token
      * @param  string  $startCode
+     * @param  bool  $isInCopy
+     * @param  bool  $skipsPermissions
      * @return DriverRunResource
      */
     private function startedChatOn(
@@ -82,6 +92,7 @@ trait StartsTerminalChats
         string $token,
         string $startCode,
         bool $isInCopy = false,
+        bool $skipsPermissions = false,
     ): DriverRunResource {
         $this->actor();
 
@@ -91,7 +102,7 @@ trait StartsTerminalChats
 
         $data = TerminalAgentData::new('Grace', $model, 'low');
 
-        $chat = CreateTerminalChatData::new($startCode, isInCopy: $isInCopy);
+        $chat = CreateTerminalChatData::new($startCode, isInCopy: $isInCopy, skipsPermissions: $skipsPermissions);
         $tokenHash = DriverRun::hashOf($token);
 
         return $this->dispatch(new RegisterTerminalSessionCommand($project->id, $data, $tokenHash, $provider, $chat));

@@ -4,83 +4,106 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use PHPUnit\Event\Facade;
+use PHPUnit\Framework\TestCase;
+use PHPUnit\Metadata\Api\DataProvider;
+
 /**
- * The tests an affected run takes of those PHPUnit lists, up to a limit. A method that runs with several sets of data
- * counts as often as it runs.
+ * The tests an affected run takes, up to a limit. A method that runs with several sets of data counts as often as it
+ * runs; PHPUnit's own reader of those sets names them here, without a PHPUnit started for a list.
  */
 final readonly class ListedTests
 {
     /**
-     * A line of the list: the class, the method and what follows it for a set of data, such as #0 or "a name".
-     */
-    private const string LINE = '/^ - (?<class>[\w\\\\]+)::(?<method>\w+)(?<data>#\d+|".*")?$/m';
-
-    /**
-     * @param  list<string>  $patterns  a pattern for each test, nearest first
+     * @param  list<string>  $patterns  a pattern for each test of PHPUnit, nearest first
+     * @param  list<string>  $frontendFiles  the files of tests of the frontend, nearest first
+     * @param  int  $count  how many tests the run takes, those of the frontend included
      * @param  int  $leftOut  the listed tests past the limit
      */
-    private function __construct(public array $patterns, public int $leftOut) {}
+    private function __construct(
+        public array $patterns,
+        public array $frontendFiles,
+        public int $count,
+        public int $leftOut,
+    ) {}
 
     /**
-     * The nearest tests of the selection up to the limit, from what `phpunit --list-tests` printed for it.
+     * The nearest tests of the selection up to the limit.
      *
      * @param  AffectedTestSelection  $selection
-     * @param  string  $listing
      * @param  int  $mostTests
      * @return self
      */
-    public static function nearestOf(AffectedTestSelection $selection, string $listing, int $mostTests): self
+    public static function nearestOf(AffectedTestSelection $selection, int $mostTests): self
     {
-        $listed = self::patternsByMethod($listing);
-        $nearest = [];
+        $patterns = [];
+        $frontendFiles = [];
+        $count = 0;
+        $leftOut = 0;
 
         foreach ($selection->tests as $test) {
-            foreach ($test->methods as $method) {
-                $nearest = [...$nearest, ...$listed["{$test->class}::{$method}"] ?? []];
+            $found = $test->isOfFrontend() ? [] : self::patternsOfAll($test);
+            $size = $test->isOfFrontend() ? count($test->methods) : count($found);
+            $room = max(0, $mostTests - $count);
+            $taken = $test->isOfFrontend() && $size > $room ? 0 : min($size, $room);
+
+            if ($test->isOfFrontend() && $taken > 0) {
+                $frontendFiles[] = $test->file;
             }
+
+            array_push($patterns, ...array_slice($found, 0, $taken));
+
+            $count += $taken;
+            $leftOut += $size - $taken;
         }
 
-        return new self(array_slice($nearest, 0, $mostTests), max(0, count($nearest) - $mostTests));
+        return new self($patterns, $frontendFiles, $count, $leftOut);
     }
 
     /**
-     * How many tests the run takes.
-     */
-    public function count(): int
-    {
-        return count($this->patterns);
-    }
-
-    /**
-     * The PHPUnit name filters that select exactly these tests.
+     * The PHPUnit name filters that select exactly these tests, each with how many it selects.
      *
+     * @return array<string, int>
+     */
+    public function countsByFilter(): array
+    {
+        return NameFilters::counted($this->patterns);
+    }
+
+    /**
+     * The patterns of every method of a test.
+     *
+     * @param  RankedTest  $test
      * @return list<string>
      */
-    public function filters(): array
+    private static function patternsOfAll(RankedTest $test): array
     {
-        return NameFilters::of($this->patterns);
+        return array_merge([], ...array_map(self::patternsOf($test->class, ?), $test->methods));
     }
 
     /**
-     * The pattern of each listed test, by its class and method.
+     * A pattern for each time the method runs: once for each of its sets of data, or once without any.
      *
-     * @param  string  $listing
-     * @return array<string, list<string>>
+     * @param  class-string<TestCase>  $class
+     * @param  non-empty-string  $method
+     * @return list<string>
      */
-    private static function patternsByMethod(string $listing): array
+    private static function patternsOf(string $class, string $method): array
     {
-        preg_match_all(self::LINE, $listing, $lines, PREG_SET_ORDER);
+        $sets = array_keys(new DataProvider(Facade::emitter())->providedData($class, $method) ?? []);
+        $suffixes = $sets === [] ? [''] : array_map(self::suffixOf(...), $sets);
 
-        $patterns = [];
+        return array_map(
+            static fn (string $suffix): string => preg_quote("{$class}::{$method}{$suffix}", '~').'$',
+            $suffixes,
+        );
+    }
 
-        foreach ($lines as $line) {
-            $name = "{$line['class']}::{$line['method']}";
-            $data = $line['data'] ?? '';
-            $suffix = $data === '' ? '' : " with data set {$data}";
-
-            $patterns[$name][] = preg_quote($name.$suffix, '~').'$';
-        }
-
-        return $patterns;
+    /**
+     * What PHPUnit puts behind the name of a test for a set of data: its number, or its name in quotes.
+     */
+    private static function suffixOf(int|string $set): string
+    {
+        return is_int($set) ? " with data set #{$set}" : " with data set \"{$set}\"";
     }
 }

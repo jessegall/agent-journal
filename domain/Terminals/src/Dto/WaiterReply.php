@@ -59,7 +59,10 @@ final class WaiterReply extends JournalDto
      */
     public function withUpdateQuestion(): self
     {
-        $headers = [...$this->headers, __('terminals.update_offer.question_header') => 'yes'];
+        $headers = [
+            ...$this->headers,
+            __('terminals.update_offer.question_header') => 'yes',
+        ];
 
         return new self($this->work, $headers, $this->line);
     }

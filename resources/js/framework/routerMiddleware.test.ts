@@ -1,13 +1,19 @@
-import { beforeEach, expect, test, vi } from "vitest";
-import { router } from "@inertiajs/vue3";
+import { beforeEach, describe, expect, it, test, vi } from "vitest";
+import { http, router } from "@inertiajs/vue3";
 import { useRouterMiddleware, type RouterHandlers, type RouterMiddleware } from "./routerMiddleware";
 
 type Listener = (event: { detail: unknown }) => unknown;
 
 const listeners = vi.hoisted(() => [] as { name: string; listener: Listener }[]);
 const inertiaVisit = vi.hoisted(() => vi.fn());
+const heldClient = vi.hoisted(() => {
+    let client: unknown = { request: async () => undefined };
+
+    return { getClient: () => client, setClient: (next: unknown) => void (client = next) };
+});
 
 vi.mock("@inertiajs/vue3", () => ({
+    http: heldClient,
     router: {
         visit: inertiaVisit,
         on: (name: string, listener: Listener) => {
@@ -95,4 +101,34 @@ test("taking the list off gives Inertia its own visit back", () => {
     router.visit("/there");
 
     expect(inertiaVisit).toHaveBeenCalledExactlyOnceWith("/there");
+});
+
+describe("a middleware that sends", () => {
+    const request = { method: "post", url: "/there" } as const;
+
+    it("stands around each request, and gives its sender the answer", async () => {
+        const client = { request: vi.fn(async () => ({ status: 200, data: "first", headers: {} })) };
+
+        http.setClient(client);
+
+        const remove = useRouterMiddleware([
+            { send: async (sent, next) => ({ ...(await next(sent)), data: "changed" }) },
+            {},
+            { send: (sent, next) => next({ ...sent, url: "/elsewhere" }) },
+        ]);
+
+        await expect(http.getClient().request(request)).resolves.toMatchObject({ data: "changed" });
+        expect(client.request).toHaveBeenCalledExactlyOnceWith({ method: "post", url: "/elsewhere" });
+
+        remove();
+        expect(http.getClient()).toBe(client);
+    });
+
+    it("leaves the client of Inertia alone when none of them sends", () => {
+        const client = http.getClient();
+
+        useRouterMiddleware([naming("a")]);
+
+        expect(http.getClient()).toBe(client);
+    });
 });

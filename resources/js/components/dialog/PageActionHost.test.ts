@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, shallowRef } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
+import { pageAction } from "@shared/testing/made";
 
 const visit = vi.fn();
 let leavePage: () => void = () => undefined;
@@ -35,23 +36,7 @@ const { provideActionScope } = await import("@shared/usePageActions");
 const { default: DangerButton } = await import("@components/button/DangerButton.vue");
 const { default: PrimaryButton } = await import("@components/button/PrimaryButton.vue");
 
-const action: PageActionData = {
-    label: "Delete",
-    icon: null,
-    href: "/notes/1",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "post",
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    adds: null,
-    key: null,
-};
+const action = pageAction({ label: "Delete", href: "/notes/1" });
 
 const scopeForms = shallowRef<CreationFormData[]>([]);
 

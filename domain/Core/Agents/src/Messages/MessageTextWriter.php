@@ -42,6 +42,7 @@ final readonly class MessageTextWriter
         private InboxesApi $inboxes,
         private MessageWriterReader $writers,
         private OwnerInboxReader $ownerInboxes,
+        private ShownWordsReader $shownWords,
     ) {}
 
     /**
@@ -86,6 +87,8 @@ final readonly class MessageTextWriter
             $messages = $messages->intersectByKeys($texts);
         }
 
+        $texts->push(...$this->shownWords->cuesFor($reader->actorId(), $messages, $writers, $room));
+
         $newest = Option::fromValue($messages->last());
 
         if ($newest->filter($this->ownerInboxes->isAnswerOfAgent(?, $reader))->isDefined()
@@ -93,7 +96,10 @@ final readonly class MessageTextWriter
             $texts->push(__('agents.messages.text.for_your_user'));
         }
 
-        return new MessageBatch($texts->implode("\n\n"), $messages->pluck('version', 'id')->all());
+        $versions = $messages->pluck('version', 'id')->all();
+        $writerIds = $messages->pluck('actorId', 'id')->all();
+
+        return new MessageBatch($texts->implode("\n\n"), $versions, $writerIds);
     }
 
     /**
@@ -190,7 +196,7 @@ final readonly class MessageTextWriter
         $files = [];
 
         foreach ($messages as $message) {
-            $isOutside = $writers[$message->actorId]->isOutside;
+            $isOutside = $writers[$message->actorId]->isOutside();
 
             foreach ($message->attachedUploads() as $upload) {
                 if ($isOutside) {
@@ -291,7 +297,7 @@ final readonly class MessageTextWriter
      */
     private static function quoteOf(MessageContract $replied, MessageWriter $writer): string
     {
-        $key = $writer->isOutside ? 'agents.messages.text.quote_outside' : 'agents.messages.text.quote';
+        $key = $writer->isOutside() ? 'agents.messages.text.quote_outside' : 'agents.messages.text.quote';
 
         return __($key, [
             'message' => $replied->id,

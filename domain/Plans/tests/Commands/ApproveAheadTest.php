@@ -30,13 +30,13 @@ final class ApproveAheadTest extends EngineTestCase
 
         $first = $this->yesTo($record);
 
-        $this->assertSame($first->approvalId, $this->yesTo($record)->approvalId);
+        $this->assertSame($first['approvalId'], $this->yesTo($record)['approvalId']);
         $this->assertSame($this->user->actorId(), AheadApproval::query()->sole()->actor_id);
 
         $this->written($this->agent, $first);
         $this->signedIn($this->user);
 
-        $this->assertNotSame($first->approvalId, $this->yesTo($record)->approvalId);
+        $this->assertNotSame($first['approvalId'], $this->yesTo($record)['approvalId']);
     }
 
     public function test_an_agent_cannot_say_yes(): void

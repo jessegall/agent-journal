@@ -25,6 +25,7 @@ use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Dto\ActionForm;
+use Domain\Automation\Dto\AutomationStanding;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
@@ -90,7 +91,7 @@ final readonly class ChatAutomationItemFactory
         $description = Option::fromArraysValue($this->actions, $action->key);
 
         return ChatAutomationData::from([
-            ...$this->standingOf($automation, $automation->title),
+            ...get_object_vars($this->standingOf($automation, $automation->title)),
             'nextAt' => $automation->nextAt->map(self::momentOf(...)),
             'trigger' => $this->triggerOf($automation, $check),
             'when' => $trigger->pageLabel($this->names, $this->events),
@@ -119,7 +120,7 @@ final readonly class ChatAutomationItemFactory
     private function restrictedItem(AutomationContract $automation): ChatAutomationData
     {
         return ChatAutomationData::from([
-            ...$this->standingOf($automation, __('automation.restricted')),
+            ...get_object_vars($this->standingOf($automation, __('automation.restricted'))),
             'trigger' => ['type' => TriggerType::Time],
             'when' => '',
             'actionKey' => '',
@@ -135,9 +136,9 @@ final readonly class ChatAutomationItemFactory
      *
      * @param  AutomationContract  $automation
      * @param  string  $title
-     * @return array<string, mixed>
+     * @return AutomationStanding
      */
-    private function standingOf(AutomationContract $automation, string $title): array
+    private function standingOf(AutomationContract $automation, string $title): AutomationStanding
     {
         $review = Option::fromArraysValue($this->reviews, $automation->id);
 
@@ -148,29 +149,31 @@ final readonly class ChatAutomationItemFactory
             ]),
         );
 
-        return [
-            'id' => $automation->id,
-            'number' => $automation->number,
-            'title' => $title,
-            'status' => $automation->status->label(),
-            'isOn' => $automation->status->is(AutomationStatus::On),
-            'needsSomeone' => $automation->status->is(AutomationStatus::NeedsYou),
-            'version' => $automation->version,
-            'updateHref' => ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
-            'href' => route('automations.show', $automation->id),
-            'delete' => PageActionData::deleteThrough(
-                DeleteAutomationCommand::class,
-                $automation->id,
-                __('automation.chat.delete_question', ['title' => $title]),
-                __('automation.chat.deleted'),
-            ),
-            'hasReview' => $review->isDefined(),
-            'approve' => $review->filter(static fn (ReachReview $one): bool => $one->mayApprove)
+        $delete = PageActionData::deleteThrough(
+            DeleteAutomationCommand::class,
+            $automation->id,
+            __('automation.chat.delete_question', ['title' => $title]),
+            __('automation.chat.deleted'),
+        );
+
+        return new AutomationStanding(
+            $automation->id,
+            $automation->number,
+            $title,
+            $automation->status->label(),
+            $automation->status->is(AutomationStatus::On),
+            $automation->status->is(AutomationStatus::NeedsYou),
+            $automation->version,
+            ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
+            route('automations.show', $automation->id),
+            $delete,
+            $review->isDefined(),
+            $review->filter(static fn (ReachReview $one): bool => $one->mayApprove)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, true)),
-            'decline' => $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
+            $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, false)),
-            'madeBy' => $madeBy,
-        ];
+            $madeBy,
+        );
     }
 
     /**

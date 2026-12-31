@@ -53,7 +53,7 @@ final class StartNotesReaderTest extends EngineTestCase
         $this->startAs($host, $runId, $data);
         $this->startAs($host, $runId, $data);
 
-        $child = Agent::query()->whereNotNull('parent_id')->sole();
+        $child = Agent::query()->started()->sole();
 
         $this->assertSame($host->id, $child->parent_id->get());
         $this->assertSame(__('test_extension.reader.role'), $child->role->get());

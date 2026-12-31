@@ -52,6 +52,7 @@ final class ExtensionAccountLookTest extends EngineTestCase
     public function test_a_public_repository_is_read_as_anyone_without_a_question(): void
     {
         $actorId = $this->userWithAccounts(['Second']);
+
         $this->repositoryOpensTo([RemoteSettingsReader::ANYONE]);
 
         $this->look($actorId);
@@ -65,6 +66,7 @@ final class ExtensionAccountLookTest extends EngineTestCase
     {
         $actorId = $this->userWithAccounts(['First', 'Second']);
         $second = $this->idOfAccount($actorId, 'Second');
+
         $this->repositoryOpensTo([$second]);
 
         $this->look($actorId);
@@ -77,6 +79,7 @@ final class ExtensionAccountLookTest extends EngineTestCase
     {
         $actorId = $this->userWithAccounts(['First', 'Second']);
         $second = $this->idOfAccount($actorId, 'Second');
+
         $this->repositoryOpensTo([$this->idOfAccount($actorId, 'First'), $second]);
 
         $this->look($actorId);
@@ -93,6 +96,7 @@ final class ExtensionAccountLookTest extends EngineTestCase
     public function test_one_that_no_account_can_read_is_not_found_with_those_that_were_tried(): void
     {
         $actorId = $this->userWithAccounts(['First']);
+
         $this->repositoryOpensTo([]);
 
         $this->look($actorId);
@@ -103,6 +107,7 @@ final class ExtensionAccountLookTest extends EngineTestCase
 
     /**
      * @param  list<string>  $names
+     * @return string
      */
     private function userWithAccounts(array $names): string
     {
@@ -150,10 +155,9 @@ final class ExtensionAccountLookTest extends EngineTestCase
 
                 $files = "file\tcomposer.json\t".base64_encode('{}');
 
-                return new ContainerResult(
-                    new Some(0),
-                    "commit\t".str_repeat('a', 40)."\n{$files}\nresult\tstaged\n",
-                );
+                $output = "commit\t".str_repeat('a', 40)."\n{$files}\nresult\tstaged\n";
+
+                return new ContainerResult(new Some(0), $output);
             },
         );
 

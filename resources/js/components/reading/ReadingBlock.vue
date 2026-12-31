@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import CodeExample from "@components/reading/CodeExample.vue";
-import FlowDiagram from "@components/reading/FlowDiagram.vue";
-import { diagramIn } from "@components/reading/flowDiagram";
+import { drawnCodeOf } from "@components/reading/drawnCode";
 import ReadingFold from "@components/reading/ReadingFold.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ReadingBlockData } from "@/generated/types/core";
 
 /**
- * One block of the text that is read: its words, a note that stands apart, a part that folds, a code example or a diagram.
+ * One block of the text that is read: its words, a note that stands apart, a part that folds, a code example, a chart or a diagram.
  */
 
 // ----------[ Setup ]----------
@@ -23,18 +22,18 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-const diagram = computed(() => {
+const drawn = computed(() => {
     const [code, ...others] = props.block.codes;
 
-    return code === undefined || others.length > 0 ? null : diagramIn(code.language, code.code);
+    return code === undefined || others.length > 0 ? null : drawnCodeOf(code.language, code.code);
 });
 </script>
 
 <template>
-    <template v-if="diagram">
-        <FlowDiagram
-            v-bind="$attrs"
-            :diagram="diagram"
+    <template v-if="drawn">
+        <component
+            :is="drawn.is"
+            v-bind="{ ...$attrs, ...drawn.props }"
             class="reading-code mt-12! first:mt-0! max-[760px]:first:mt-1!"
         />
     </template>

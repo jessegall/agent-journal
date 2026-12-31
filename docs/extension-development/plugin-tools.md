@@ -111,7 +111,7 @@ ask for the permission `project.read-named`.
 ```
 
 - `{files}` becomes a folder with those files at their own paths, and nothing else of the project but its set-up files when
-  it has them: `composer.json`, `package.json`, `pyproject.toml`, `go.mod` and `.commandments/config.json`.
+  it has them: `composer.json`, `package.json`, `pyproject.toml`, `go.mod` and the file your `checker` names as `settings`.
 - They come from the copy the newest check of your plugin read, so the tool sees the code that was judged. Without a check
   the agent is told to run one first.
 - At most 5 files of 200 KB. A file that may hold keys, a link and a path outside the project are refused.

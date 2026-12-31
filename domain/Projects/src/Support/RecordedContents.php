@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\ContentsRecord;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\InspectStorageContents;
 use Domain\Projects\Models\ProjectStorage;
@@ -52,6 +54,10 @@ final readonly class RecordedContents
      */
     public function find(ProjectStorage $storage): Option
     {
+        if ($storage->status->is(ProjectStorageStatus::Failed)) {
+            return new Some(self::nothingIn());
+        }
+
         return Option::fromValue($this->cache->get(self::keyOf($storage)))->map(ContentsRecord::fromKept(...));
     }
 
@@ -111,6 +117,16 @@ final readonly class RecordedContents
         $this->cache->forget(self::keyOf($storage));
 
         $this->inspectWhenDue($storage);
+    }
+
+    /**
+     * The record of a volume that could not be made, which holds no files.
+     */
+    private static function nothingIn(): ContentsRecord
+    {
+        $nothing = StorageContentsData::combined([]);
+
+        return ContentsRecord::of($nothing);
     }
 
     /**

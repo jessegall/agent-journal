@@ -19,6 +19,8 @@ final class ArtifactUpgradeTest extends EngineTestCase
 
     public function test_an_upgrade_adds_the_tables_and_numbers_the_first_artifact_one(): void
     {
+        Schema::drop('artifact_play_tickets');
+        Schema::drop('artifact_playings');
         Schema::drop('artifact_link_lease');
         Schema::drop('artifact_links');
         Schema::drop('artifact_release_screens');

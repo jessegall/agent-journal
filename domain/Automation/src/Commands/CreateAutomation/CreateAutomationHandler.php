@@ -15,7 +15,7 @@ use Domain\Automation\Support\EditorAccess;
 use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\ServiceUseEditor;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 
 #[Handles(CreateAutomationCommand::class)]
 final readonly class CreateAutomationHandler extends CommandHandler
@@ -24,7 +24,7 @@ final readonly class CreateAutomationHandler extends CommandHandler
         private ActionRegistry $actions,
         private ReachAccess $reachAccess,
         private EditorAccess $editorAccess,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private ServiceUseEditor $services,
         private AutomationNamer $names,
     ) {}

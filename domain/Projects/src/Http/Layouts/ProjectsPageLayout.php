@@ -21,6 +21,7 @@ use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
+use Domain\Projects\Http\Dialogs\CodeProjectDialog;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Domain\Projects\Models\Project;
@@ -35,7 +36,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<Project>
  */
-#[Dialog(AddProjectDialog::class)]
+#[Dialog(AddProjectDialog::class, CodeProjectDialog::class)]
 abstract class ProjectsPageLayout extends ListPageLayout
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use Domain\Integrations\Support\IntegrationClient;
 
@@ -20,6 +21,7 @@ final class ServiceRequest extends JournalDto
     public function __construct(
         public readonly string $path,
         public readonly int $byteLimit,
+        #[RawData('the query of a request as the agent gave it')]
         public readonly array $query = [],
     ) {}
 

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
+use App\Engine\Bus\EventSourceRegistry;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\Journal;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Triggers\TriggerRegistry;
 use Domain\Scripts\Exceptions\ScriptKeywordRefused;
 use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Tests\Fixtures\EchoKeyword;
@@ -74,6 +76,8 @@ final class ScriptRegistryTest extends EngineTestCase
             new NullLogger(),
         );
 
-        return new ScriptRegistry(new Journal($registry, $this->app->make(ReflectorFactory::class)));
+        $journal = new Journal($registry, $this->app->make(ReflectorFactory::class));
+
+        return new ScriptRegistry($journal, new TriggerRegistry($journal, new EventSourceRegistry($journal)));
     }
 }

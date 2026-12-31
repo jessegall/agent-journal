@@ -18,7 +18,6 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Support\LinkSharer;
-use Domain\Artifacts\Support\ReleaseIntegrity;
 use Domain\Artifacts\Support\ReleaseRules;
 use Generator;
 
@@ -28,7 +27,6 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
     public function __construct(
         private LinkSharer $sharer,
         private ReleaseRules $rules,
-        private ReleaseIntegrity $integrity,
     ) {}
 
     /**
@@ -47,15 +45,13 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler
         $current = ArtifactLink::findById($artifact->id);
 
         foreach ($current->flatMap(
-            fn (ArtifactLink $link): Option => $this->receiptAgain($link, $person, $issue),
+            $this->receiptAgain(?, $person, $issue),
         ) as $receipt) {
             return $receipt;
         }
 
         $rules = $this->rules->number();
         $release = self::approvable($artifact, $person, $issue, $rules);
-
-        $this->integrity->assertIntact($release);
 
         ArtifactLink::issue($artifact, $person, $issue, $release, $rules);
 

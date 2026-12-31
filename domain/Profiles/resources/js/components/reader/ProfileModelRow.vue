@@ -56,7 +56,7 @@ const word = useProfileWords();
             </span>
         </span>
         <div
-            class="flex items-center justify-between gap-2 @max-xl/page:order-3 @max-xl/page:col-span-2 @max-xl/page:pl-7.5"
+            class="flex items-center justify-between gap-2 @xl/page:-ml-2 @max-xl/page:order-3 @max-xl/page:col-span-2 @max-xl/page:pl-7.5"
         >
             <span class="hidden text-text-2 @max-xl/page:block" aria-hidden="true">
                 {{ word("profile_models.model") }}
@@ -69,7 +69,7 @@ const word = useProfileWords();
             />
         </div>
         <div
-            class="flex items-center justify-between gap-2 @max-xl/page:order-4 @max-xl/page:col-span-2 @max-xl/page:pl-7.5"
+            class="flex items-center justify-between gap-2 @xl/page:-ml-2 @max-xl/page:order-4 @max-xl/page:col-span-2 @max-xl/page:pl-7.5"
         >
             <span class="hidden text-text-2 @max-xl/page:block" aria-hidden="true">
                 {{ word("profile_models.effort") }}
@@ -82,9 +82,7 @@ const word = useProfileWords();
             />
         </div>
         <template v-if="hasChoice">
-            <label
-                class="flex min-h-11 items-center justify-end gap-2 pr-2 text-small text-text-3 @max-xl/page:order-2"
-            >
+            <label class="flex min-h-11 items-center justify-end gap-2 text-small text-text-3 @max-xl/page:order-2">
                 <span class="hidden @max-xl/page:inline" :class="{ invisible: !isPreferred }">
                     {{ word("profile_models.preferred") }}
                 </span>

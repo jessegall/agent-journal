@@ -28,7 +28,7 @@ final class OfferProcessLineTest extends EngineTestCase
     use OffersProcessLines;
     use ReportsMachineNetwork;
 
-    public function test_the_line_names_the_digest_of_its_script_and_ends_with_the_code(): void
+    public function test_the_command_fetches_the_script_by_its_code_which_is_not_stored(): void
     {
         $owner = $this->actor();
 
@@ -36,13 +36,9 @@ final class OfferProcessLineTest extends EngineTestCase
 
         [$line, $offer] = $this->offerProcessLine();
         $code = $offer->oneTimeCode()->get();
-        $address = "https://journal.example/install/m/{$offer->id}";
 
-        $this->assertStringContainsString($address, $line);
-        $this->assertStringContainsString(hash('sha256', $offer->script), $line);
-        $this->assertStringEndsWith(" {$code}", $line);
+        $this->assertSame("curl -q -fsS https://journal.example/install/{$code} | sh", $line);
         $this->assertStringNotContainsString($code, $offer->script);
-        $this->assertStringNotContainsString('--pinnedpubkey', $line);
         $this->assertStringContainsString(MachineKeys::query()->sole()->order_key, $offer->script);
         $this->assertSame($owner->actorId(), $offer->actor_id);
         $this->assertTrue($offer->machine_id->isEmpty());
@@ -72,8 +68,11 @@ final class OfferProcessLineTest extends EngineTestCase
 
         [$line, $offer] = $this->offerProcessLine();
 
-        $this->assertStringContainsString("https://192.168.10.2:54719/install/m/{$offer->id}", $line);
-        $this->assertStringContainsString("--pinnedpubkey '{$pin}'", $line);
+        $code = $offer->oneTimeCode()->get();
+
+        $fetches = "curl -q -fsSk --noproxy '*' --pinnedpubkey '{$pin}' https://192.168.10.2:54719";
+
+        $this->assertSame("{$fetches}/install/{$code} | sh", $line);
         $this->assertStringContainsString("'https://Ada.local:54719' 'https://192.168.10.2:54719'", $offer->script);
     }
 

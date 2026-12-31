@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -63,6 +64,9 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  Option<string>  $executionHost
      * @param  bool  $hasFailed
      * @param  Option<string>  $reportedModel
+     * @param  bool  $isGuarded
+     * @param  Option<bool>  $skipsPermissions
+     * @param  StoppedWork  $stoppedWork
      * @param  Option<Collection<int, DriverRunHookCallResource>>  $awaitingNativeRequests
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChanges
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChangesInOrder
@@ -101,6 +105,9 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly Option $executionHost,
         public readonly bool $hasFailed,
         public readonly Option $reportedModel,
+        public readonly bool $isGuarded,
+        public readonly Option $skipsPermissions,
+        public readonly StoppedWork $stoppedWork,
         #[RelatedResourceOf(DriverRunHookCall::class)]
         public readonly Option $awaitingNativeRequests,
         #[RelatedResourceOf(DriverRunFileChange::class)]
@@ -140,6 +147,15 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     public function subjects(): array
     {
         return [$this->subject, ...$this->addedSubjects];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitsForMessage(): bool
+    {
+        return $this->isStopRequested && $this->stoppedWork === StoppedWork::Ended;
     }
 
     /**

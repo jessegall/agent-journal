@@ -22,5 +22,9 @@ final class MachineRoomReportData extends CommandData
         public readonly int $places,
         #[In('on', 'off', 'missing')]
         public readonly string $docker,
+        #[IntegerType, Min(0)]
+        public readonly int $freeMemoryBytes = 0,
+        #[IntegerType, Min(0)]
+        public readonly int $freeDiskBytes = 0,
     ) {}
 }

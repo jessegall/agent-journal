@@ -25,6 +25,27 @@ final class ReadTabControllerTest extends EngineTestCase
         $this->assertEqualsCanonicalizing(['errors', 'openChats'], array_keys($response->json('props')));
     }
 
+    public function test_a_page_kept_apart_reads_it_and_keeps_its_own_version(): void
+    {
+        $this->actor();
+
+        $shown = $this->openWhole(route('settings'));
+        $shown['version'] .= '-apart';
+
+        $response = $this->reload($shown, 'openChats', route('tab.read'))->assertOk();
+
+        $this->assertSame($shown['version'], $response->json('version'));
+    }
+
+    public function test_a_page_of_an_older_version_is_loaded_whole(): void
+    {
+        $this->actor();
+
+        $shown = [...$this->openWhole(route('settings')), 'version' => 'older'];
+
+        $this->reload($shown, 'openChats', route('tab.read'))->assertConflict();
+    }
+
     public function test_a_browser_that_opens_the_address_goes_to_the_first_page(): void
     {
         $this->actor();

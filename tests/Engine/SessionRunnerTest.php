@@ -120,7 +120,7 @@ final class SessionRunnerTest extends AgentContainerTestCase
         $prompt = 'Which fruit word did you reply with first? Reply with that one word only.';
         $reply = $runner->request($actor, $settings, $prompt, PromptDelivery::unfollowed());
 
-        $this->assertSame([StartStep::StartDriver, StartStep::ReadPrompt], $steps);
+        $this->assertSame([StartStep::StartDriver, StartStep::ReadPrompt, StartStep::WaitForProvider], $steps);
         $this->assertSame('apple', $reply->get()->closingWords->get());
         $this->assertCount(1, $this->docker->startedContainers);
         $this->assertSame([], $this->docker->removedContainers);

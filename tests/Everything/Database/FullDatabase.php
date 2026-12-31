@@ -37,8 +37,16 @@ final readonly class FullDatabase
 
     private DatabaseManager $databases;
 
-    public function __construct(private Application $app)
-    {
+    /**
+     * @param  Application  $app
+     * @param  string  $suffix  what stands behind the name of the database of the other tests
+     * @param  string  $madeFrom  what else it is filled from, so a change of that fills it again
+     */
+    public function __construct(
+        private Application $app,
+        private string $suffix = self::SUFFIX,
+        private string $madeFrom = '',
+    ) {
         $this->databases = $app->make(DatabaseManager::class);
     }
 
@@ -49,7 +57,7 @@ final readonly class FullDatabase
     public function open(): void
     {
         $connection = $this->databases->getDefaultConnection();
-        $name = Str::finish($this->connection()->getDatabaseName(), self::SUFFIX);
+        $name = Str::finish($this->connection()->getDatabaseName(), $this->suffix);
 
         $isMade = $this->createWhenMissing($name);
 
@@ -131,7 +139,9 @@ final readonly class FullDatabase
         // What is sealed in the records opens only with the key it was sealed with.
         $key = $this->app->make('config')->get('app.key');
 
-        return hash('sha256', implode("\n", [HookDatabase::migrationDigest($this->app), $key, ...$digests]));
+        $migrations = HookDatabase::migrationDigest($this->app);
+
+        return hash('sha256', implode("\n", [$migrations, $key, $this->madeFrom, ...$digests]));
     }
 
     /**

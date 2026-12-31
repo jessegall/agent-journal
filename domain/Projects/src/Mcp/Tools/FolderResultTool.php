@@ -7,6 +7,7 @@ namespace Domain\Projects\Mcp\Tools;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\UseWords;
 use Domain\Projects\Support\MachineFolder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -20,6 +21,7 @@ use Override;
 #[ToolUse(ToolType::Read)]
 #[UseWords('projects.mcp.tools.folder_result.done')]
 #[Description('projects.mcp.tools.folder_result.description')]
+#[MostQueries(164, 'it looks again and again whether the machine has answered', alike: 81)]
 final class FolderResultTool extends FolderTool
 {
     /**

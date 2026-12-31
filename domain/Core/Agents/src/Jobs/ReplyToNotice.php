@@ -8,11 +8,13 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Contracts\InboxTurn;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Agents\Turns\NoticeHandover;
+use Domain\Core\Agents\Turns\StartRecorder;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -22,9 +24,20 @@ use Illuminate\Queue\Attributes\Tries;
  * Starts a new turn for an agent on a notice, in the inbox the notice is about.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class ReplyToNotice implements BusMessage, ShouldQueue
+final readonly class ReplyToNotice implements BusMessage, InboxTurn, ShouldQueue
 {
-    public function __construct(public string $actorId, public string $inboxId, public string $notice) {}
+    /**
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  string  $notice
+     * @param  list<string>  $writerIds  who wrote the news; empty for the journal's own
+     */
+    public function __construct(
+        public string $actorId,
+        public string $inboxId,
+        public string $notice,
+        public array $writerIds = [],
+    ) {}
 
     /**
      * Runs the agent's turn on the notice and writes its reply in the inbox, unless the agent was stopped, deleted or
@@ -35,12 +48,17 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
         TurnQueue $turns,
         Dispatcher $events,
         NoticeHandover $handover,
+        StartRecorder $starts,
     ): void {
-        $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice);
+        $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice, $this->writerIds);
 
-        if (! $handover->handOver($notice)) {
-            $turns->run($this->actorId, $this, fn () => $this->reply($runner, $events, $notice));
+        if ($handover->handOver($notice)) {
+            $starts->finish($this->actorId, $this->inboxId);
+
+            return;
         }
+
+        $turns->run($this->actorId, $this, fn () => $this->reply($runner, $events, $starts, $notice));
     }
 
     /**
@@ -48,8 +66,12 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
      * refusal. While commands of the agent keep it from starting, the notice is held: it comes with the turn that
      * starts once the last of them ended.
      */
-    private function reply(InboxTurnRunner $runner, Dispatcher $events, TextNotice $notice): void
-    {
+    private function reply(
+        InboxTurnRunner $runner,
+        Dispatcher $events,
+        StartRecorder $starts,
+        TextNotice $notice,
+    ): void {
         if (Agent::query()->forActorId($this->actorId)->doesntExist()) {
             return;
         }
@@ -57,6 +79,8 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (CommandsStillRunning) {
+            $starts->finish($this->actorId, $this->inboxId);
+
             $events->dispatch(AgentWorkArrived::ofNotice($notice));
 
             return;

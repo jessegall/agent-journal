@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -22,6 +23,7 @@ final readonly class MarkContent
      * @param  Option<Icon>  $icon  the icon of the line in place of the action's own; none to keep it
      */
     public function __construct(
+        #[KeyedByName('the name of each fact the mark seals')]
         public array $payload = [],
         public Option $preview = new None(),
         public Option $openedRecord = new None(),

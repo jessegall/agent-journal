@@ -4,16 +4,23 @@ import { translate } from "@shared/translate";
 
 /**
  * The edge between two panes, dragged to change the ratio (0 to 1, the first pane's share); each pane keeps 140 px. The
- * arrows move it 5%, a double click resets it to 50%, and a drag snaps to the middle within 12 px. It is placed in the
- * nearest positioned parent.
+ * arrows move it 5%, a double click gives it its first ratio, half unless the caller says otherwise, and a drag snaps to
+ * the middle within 12 px. It is placed in the nearest positioned parent.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    axis: "x" | "y";
-    span: number;
-}>();
+const props = withDefaults(
+    defineProps<{
+        axis: "x" | "y";
+        span: number;
+        /** The ratio a double click gives it. */
+        firstRatio?: number;
+    }>(),
+    {
+        firstRatio: 0.5,
+    },
+);
 
 const ratio = defineModel<number>({ default: 0.5 });
 
@@ -104,7 +111,7 @@ function step(event: KeyboardEvent): void {
         @pointerup="release"
         @pointercancel="release"
         :data-splitter-snapped="isSnapped || undefined"
-        @dblclick="ratio = MIDDLE"
+        @dblclick="ratio = firstRatio"
         @keydown="step"
     >
         <span

@@ -34,6 +34,17 @@ final readonly class ChatMachineChoices
     }
 
     /**
+     * Where the viewer connects a machine; none while no part of the journal has machines.
+     *
+     * @return Option<string>
+     */
+    public function connectHref(): Option
+    {
+        return Option::fromArraysValue($this->sources(), 0)
+            ->map(static fn (ChatMachineSource $source): string => $source->connectHref());
+    }
+
+    /**
      * The event groups that change the machines or whether they take a chat.
      *
      * @return list<class-string>

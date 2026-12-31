@@ -44,7 +44,7 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
         $this->mock(NotificationsApi::class)
             ->expects('create')
             ->once()
-            ->with('The tunnel is closed', 'Sign-in refused by Tunler', $owner->actorId());
+            ->with('Tunnel closed','Sign-in refused by Tunler', $owner->actorId());
 
         $this->lookEveryMinuteFor(3);
     }

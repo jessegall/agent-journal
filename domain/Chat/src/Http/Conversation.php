@@ -220,11 +220,17 @@ final class Conversation
     }
 
     /**
-     * The menu of the chat's agent, read again when the agent or the chat's members change.
+     * The menu of the chat's agent, read again when the agent or the chat's members change, and after the groups.
+     *
+     * @param  class-string  ...$groups
+     * @return LiveProp
      */
-    public function agentMenu(): LiveProp
+    public function agentMenu(string ...$groups): LiveProp
     {
-        return DataResolver::liveReadWithLateEvents($this->agentMenuOf(...), $this->agentMenuEvents(...));
+        return DataResolver::liveReadWithLateEvents($this->agentMenuOf(...), fn (): array => [
+            ...$this->agentMenuEvents(),
+            ...array_map(DataResolver::broadcastNameOf(...), array_values($groups)),
+        ]);
     }
 
     /**

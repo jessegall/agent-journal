@@ -8,8 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\Contracts\NavigationRowSource;
 use App\Http\Screens\Console\ExtensionBootCheck;
-use Domain\TestExtension\Http\NoteCounts;
-use Domain\TestExtension\Http\NoteTitleRows;
+use Domain\TestExtension\Http\NoteCounter;
+use Domain\TestExtension\Http\NoteTitleSource;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
@@ -45,12 +45,12 @@ final class ExtensionBootCheckTest extends EngineTestCase
 
     public function test_rows_whose_page_with_all_of_them_is_missing_are_named(): void
     {
-        $this->app->instance(NoteTitleRows::class, new class implements NavigationRowSource
+        $this->app->instance(NoteTitleSource::class, new class implements NavigationRowSource
         {
             #[Override]
             public function key(): string
             {
-                return NoteTitleRows::KEY;
+                return NoteTitleSource::KEY;
             }
 
             #[Override]
@@ -78,7 +78,7 @@ final class ExtensionBootCheckTest extends EngineTestCase
 
     public function test_a_number_for_a_page_that_is_missing_is_named(): void
     {
-        $this->app->instance(NoteCounts::class, new class implements NavigationCountSource
+        $this->app->instance(NoteCounter::class, new class implements NavigationCountSource
         {
             #[Override]
             public function routes(): array

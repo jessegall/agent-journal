@@ -41,6 +41,11 @@ final class PlanShowPage extends PlansPageLayout
     use HasRecordReader;
     use SendsRecordParts;
 
+    /**
+     * The path of the plan's own reader.
+     */
+    public const string READER = 'components/reader/PlanReader';
+
     #[Hidden, FromContainer(PlanRequest::class)]
     public PlanRequest $request;
 
@@ -66,7 +71,7 @@ final class PlanShowPage extends PlansPageLayout
     #[Override]
     protected function slotComponent(): Option
     {
-        return self::relativeComponent('components/reader/PlanReader');
+        return self::relativeComponent(self::READER);
     }
 
     /**

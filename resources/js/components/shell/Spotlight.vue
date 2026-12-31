@@ -164,6 +164,7 @@ function openActiveMenu(event: KeyboardEvent): void {
                         <SpotlightItem
                             :id="rowId(index)"
                             :name="row.name"
+                            :is-naming="row.isNaming"
                             :typed="words"
                             :place="row.place"
                             :icon="row.icon"
@@ -181,7 +182,9 @@ function openActiveMenu(event: KeyboardEvent): void {
                         {{ translate("core.frontend.spotlight.open") }}
                     </span>
                     <span class="flex items-center gap-1.5">
-                        <KeyboardKey variant="lined" decorative>Esc</KeyboardKey>
+                        <KeyboardKey variant="lined" decorative>
+                            {{ translate("core.frontend.spotlight.escape") }}
+                        </KeyboardKey>
                         {{ translate("core.frontend.spotlight.close") }}
                     </span>
                 </div>

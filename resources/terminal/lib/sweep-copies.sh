@@ -90,23 +90,38 @@ send_copy() {
     while IFS= read -r name; do
         [ -z "$name" ] || set -- "$@" --data-urlencode "files[]=$name"
     done << NAMES
-$(printf '%s\n' "$COPY_FILES" | head -n "$NAME_LIMIT")
+$(print_first_names "$COPY_FILES")
 NAMES
     while IFS= read -r name; do
         [ -z "$name" ] || set -- "$@" --data-urlencode "commits[]=$name"
     done << NAMES
-$(printf '%s\n' "$COPY_COMMITS" | head -n "$NAME_LIMIT")
+$(print_first_names "$COPY_COMMITS")
 NAMES
     send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 20 --connect-timeout 5 "$@" \
         "$origin/hooks/journal/terminal-commands" > /dev/null 2>&1
 }
 
+# The first names of the lines that are sent: print_first_names <lines>
+print_first_names() {
+    local count=0 line
+    while IFS= read -r line && [ "$count" -lt "$NAME_LIMIT" ]; do
+        printf '%s\n' "$line"
+        count=$((count + 1))
+    done << LINES
+$1
+LINES
+}
+
 count_lines() {
+    local count=0 line
     if [ -n "$1" ]; then
-        printf '%s\n' "$1" | wc -l | tr -d ' '
-    else
-        printf '0'
+        while IFS= read -r line; do
+            count=$((count + 1))
+        done << LINES
+$1
+LINES
     fi
+    printf '%s' "$count"
 }
 
 # remove_copies_on <origin> <branch> <removal of the journal>
@@ -130,7 +145,7 @@ remove_copy() {
     changes=$(keep_changes "$2" "$3" "$CHANGES_FOLDER") || return 0
     git -C "$root" worktree remove --force "$2" 2> /dev/null || return 0
     git -C "$root" branch -D "$3" > /dev/null 2>&1
-    rmdir "$(dirname "$2")" 2> /dev/null
+    rmdir "${2%/*}" 2> /dev/null
     send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 20 --connect-timeout 5 --data "removedCopy=$3" \
         --data-urlencode "changes=$changes" "$1/hooks/journal/terminal-commands" > /dev/null 2>&1
 }

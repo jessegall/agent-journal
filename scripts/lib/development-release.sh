@@ -25,24 +25,20 @@ renew_built_services() {
         esac
     done
     [ "$#" -gt 0 ] || return 0
-    key=$(read_github_key) || key=
-    JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build "$@" || return 1
+    take_ready_images "$checkout" "$@"
+    if [ -n "$UNBUILT" ]; then
+        note_wait "$(print_text update.waits_images services "$UNBUILT")"
+        key=$(read_github_key) || key=
+        # The names of the services are words of their own.
+        # shellcheck disable=SC2086
+        JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build $UNBUILT || return 1
+    fi
     [ -n "$started" ] || return 0
+    note_wait "$(print_text update.waits_services services "${started# }")"
     # The names of the services are words of their own.
     # shellcheck disable=SC2086
     candidate_compose "$checkout" up -d --no-deps --no-build $started
 }
-
-# Whether the running front door can go on in the new checkout: the same base image, and the same journal.definition label
-# in its Dockerfile. Its settings are loaded while it runs. Raise the label when a page needs the new definition of web.
-is_same_front_door() {
-    local new old
-    [ -n "$2" ] || return 1
-    new=$(print_front_door "$1") && old=$(print_front_door "$2") && [ "$new" = "$old" ]
-}
-
-# Prints what a front door has to be made anew for.
-print_front_door() { grep '^FROM \|^LABEL journal.definition=' "$1/.docker/web/Dockerfile"; }
 
 # Compares service names and starts the additions on their candidate definitions, leaving running containers alone. One
 # with an image of its own is left to renew_built_services, which builds that image first.
@@ -65,14 +61,18 @@ start_added_services() {
 has_built_image() { case $1 in web|credentials|hooks|tunnel|artifact-viewer) ;; *) return 1 ;; esac; }
 
 # Reads the previous release's Compose service names with the same project settings.
-previous_services() (
+previous_services() { previous_compose "$1" "$2" config --services; }
+
+# Runs Compose on the definitions of an earlier commit: previous_compose <checkout> <commit> <command...>
+previous_compose() (
     local copies
     copies=$(mktemp -d "${TMPDIR:-/tmp}/journal-compose.XXXXXX") || return 1
     trap 'rm -rf -- "$copies"' 0
     git -C "$1" show "$2:compose.yaml" > "$copies/compose.yaml" || return 1
     git -C "$1" show "$2:compose.override.yaml" > "$copies/compose.override.yaml" 2>/dev/null ||
         printf 'services: {}\n' > "$copies/compose.override.yaml"
-    development_compose "$copies" config --services
+    shift 2
+    development_compose "$copies" "$@"
 )
 
 # Resolves the release's service definitions with the existing project's settings and volume paths.
@@ -161,12 +161,13 @@ prepare_development_viewer() {
 
 # Starts an additional app with the candidate's checkout and waits for that container's health check.
 start_development_app() {
-    local host apps next seconds=${UPDATER_RESTART_SECONDS:-60}
+    local host apps next wanted=1 seconds=${UPDATER_RESTART_SECONDS:-60}
     host=$(app_hostname "$old") || return 1
     point_front_door "$host" || return 1
     touch "$work/pinned" || return 1
-    candidate_compose "$target" up -d --wait --wait-timeout "$seconds" --no-deps --no-recreate --scale app=2 app ||
-        return 1
+    remove_stopped app candidate_compose "$target" || return 1
+    ! docker inspect --format '{{.Id}}' "$old" >/dev/null 2>&1 || wanted=2
+    start_beside app "$wanted" "$old" "$seconds" candidate_compose "$target" || return 1
     apps=$(candidate_compose "$target" ps -q app) || return 1
     next=$(other_app "$old" "$apps") || return 1
     host=$(app_hostname "$next") || return 1
@@ -227,16 +228,17 @@ finish_development_release() {
     local candidate host
     candidate=$(cat "$work/candidate")
     host=$(app_hostname "$candidate") || return 1
-    point_development_door "$host" || return 1
+    point_front_door "$host" "$target/.docker/web" || return 1
     if [ -f "$work/held" ]; then
         docker exec "$old" php artisan journal:hand-over >/dev/null 2>&1 || :
     fi
-    remove_app "$old" || return 1
+    note_wait "$(print_text update.waits_old_app)"
+    remove_container "$old" || return 1
     if [ -f "$work/held" ]; then
         docker exec "$candidate" php artisan up || return 1
         rm -f "$work/held"
     fi
-    point_development_door app || return 1
+    point_front_door app "$target/.docker/web" || return 1
     cp -Rp "$target/.docker/web/." "$releases/.web/" || return 1
     write_development_checkout "$target" "$releases" || return 1
     printf '%s\n' "$commit" > "$updates/development-current.new" || return 1
@@ -246,38 +248,16 @@ finish_development_release() {
     printf '%s\n' "$commit" > "$updates/development-turns"
 }
 
-# Reloads the front door with the candidate's configuration and the selected app address.
-point_development_door() {
-    print_door_settings "$target/.docker/web" |
-        docker compose exec -T -e "JOURNAL_APP_HOST=$1" web caddy reload \
-            --address "unix/$FRONT_DOOR_SOCKET" --config - --adapter caddyfile
-}
-
-# Prints the settings of the front door with each file they import in its place: the running door has only its own files.
-#   print_door_settings <folder of the settings>
-print_door_settings() {
-    local line
-    while IFS= read -r line || [ -n "$line" ]; do
-        case $line in
-            'import '*)
-                if [ -f "$1/${line#import }" ]; then
-                    cat "$1/${line#import }"
-                    continue
-                fi
-                ;;
-        esac
-        printf '%s\n' "$line"
-    done < "$1/Caddyfile"
-}
-
 # Moves the normal workers after pages and tools use the new checkout.
 start_development_workers() {
-    candidate_compose "$target" up -d --no-deps \
-        queue scheduler background signal-listener images copies long checks signins updater || return 1
+    replace_workers "queue scheduler background signal-listener images copies long checks signins updater" \
+        candidate_compose "$target" || return 1
     if ! git diff --quiet "$installed" "$commit" -- composer.lock config/reverb.php routes/channels.php; then
         candidate_compose "$target" up -d --no-deps reverb || return 1
     fi
     start_added_services "$target" "$installed" || return 1
+    remove_gone_services "$(previous_services "$target" "$installed" || :)" \
+        "$(development_compose "$target" config --services || :)" previous_compose "$target" "$installed" || return 1
     # The journal needs the Docker of agents also when it was never started or was stopped; a running one is left.
     candidate_compose "$target" up -d --no-deps --no-recreate --no-build agent-docker || :
     # The new server answers already, so an image that does not build leaves the update standing.
@@ -327,7 +307,7 @@ reject_development_release() {
     if [ -f "$work/pinned" ]; then
         apps=$(docker compose ps -a -q app) || return 1
         for app in $apps; do
-            [ "$app" = "$old" ] || remove_app "$app" || return 1
+            [ "$app" = "$old" ] || remove_container "$app" || return 1
         done
         point_front_door app || return 1
     fi
@@ -348,8 +328,29 @@ release_step() {
     [ ! -s "$work/candidate" ] || report=$(cat "$work/candidate")
     write_status "$updates" "$installed" "$commit" yes running "$step" "$started" "$commit"
     report_development_release "$report"
+    WAIT_NOTE=$work/waits-for
+    : > "$WAIT_NOTE"
     "$@" >> "$updates/last.log" 2>&1 &
-    wait_with_status "$!" "$updates" "$installed" "$commit" yes running "$step" "$started" "$commit"
+    wait_telling "$!" "$step"
+}
+
+# Keeps the status of the step current and prints at least every half minute what it waits for, until its command exits:
+#   wait_telling <process> <step>
+wait_telling() {
+    local process=$1 step=$2 since told now what
+    since=$(date +%s)
+    told=$since
+    while kill -0 "$process" 2> /dev/null; do
+        write_status "$updates" "$installed" "$commit" yes running "$step" "$started" "$commit"
+        now=$(date +%s)
+        if [ $((now - told)) -ge "${UPDATER_TELL_SECONDS:-25}" ]; then
+            what=$(cat "$work/waits-for" 2> /dev/null) || what=
+            print_text update.still_waiting seconds "$((now - since))" what "${what:-$step}" >> "$updates/last.log"
+            told=$now
+        fi
+        sleep "${UPDATER_BEAT_SECONDS:-5}"
+    done
+    wait "$process"
 }
 
 # Notifies open pages of the status that was just written.

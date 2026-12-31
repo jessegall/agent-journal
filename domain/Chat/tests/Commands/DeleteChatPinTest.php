@@ -12,12 +12,14 @@ use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 
 #[TestSubject(DeleteChatPinCommand::class)]
 final class DeleteChatPinTest extends EngineTestCase
 {
     use SeedsChatPins;
     use SeedsDockItems;
+    use SwitchesPages;
 
     public function test_a_closed_pin_is_gone_from_the_chat(): void
     {
@@ -29,6 +31,21 @@ final class DeleteChatPinTest extends EngineTestCase
 
         $this->assertSame([], $this->pinnedTextsIn($chatId));
         $this->assertRaised(ChatPinDeleted::class);
+    }
+
+    public function test_the_page_that_closed_a_pin_gets_the_pins_without_it(): void
+    {
+        $chatId = $this->dockChat();
+        $pin = $this->pin($chatId, 'https://example.com/booking');
+        $shown = $this->openWhole(route('chats.show', $chatId, absolute: false));
+        $this->app->forgetScopedInstances();
+
+        $close = $shown['props']['pins'][0]['close'];
+        $this->assertStringStartsWith("pin:{$pin->id}:", $close['removes'][0]);
+
+        $sent = $this->press($shown, 'post', $close['href'])->assertOk()->json('props');
+
+        $this->assertSame([], $sent['pins']);
     }
 
     public function test_a_pin_of_another_chat_stays(): void

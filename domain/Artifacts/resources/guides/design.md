@@ -32,7 +32,8 @@ Badges everywhere. Round figures nobody measured, stars and quotes nobody gave.
 
 **Draw the hard ones.** Empty, much, broken, loading, and on a phone. That is where a design shows whether it holds.
 
-**It is seen still.** What only appears once a script ran is not there.
+**It is seen still.** What only appears once a script ran is not there. A person may also **play** it, with its
+scripts.
 
 **Make up only what is plainly made up,** and never a result, a customer or a number that looks like a fact.
 
@@ -42,7 +43,12 @@ empty? Repair that, once.
 ## What stays
 
 - Text, tables, fields and SVG. Styles in `style.css`. Fonts as WOFF2 in `fonts/`.
-- No script runs. No link leads anywhere: leave `href` out.
+- No link leads anywhere: leave `href` out.
+- A button or a row that opens another screen names it: `data-screen="done"`, the name in `artifact.json`. Make every
+  way through the design work like that; you write no script for it.
+- A `<script>` in a screen runs only when somebody plays it, the first time its screen is shown. All screens share one
+  page, so give what a script declares at the top a name no other screen uses. Nothing is loaded or sent, and there is
+  no storage.
 - No pictures yet: draw them as SVG.
 - Draw an icon once as a `symbol`, and use it with `<use href="#name">`.
 - Nothing from outside.

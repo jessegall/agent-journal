@@ -1,0 +1,21 @@
+[
+    {
+        "patch": "*** Begin Patch\n *** Add File: /Users/ada/other/added.go\n+package other\n*** End Patch",
+        "files": [
+            "/Users/ada/other/added.go"
+        ]
+    },
+    {
+        "patch": "*** Begin Patch\n\t*** Update File: /Users/ada/other/old.go\n  *** Move to: /Users/ada/other/new.go\n@@\n-a\n+b\n*** End Patch",
+        "files": [
+            "/Users/ada/other/new.go",
+            "/Users/ada/other/old.go"
+        ]
+    },
+    {
+        "patch": "*** Begin Patch\n   *** Delete File: /Users/ada/other/gone.go\n*** End Patch",
+        "files": [
+            "/Users/ada/other/gone.go"
+        ]
+    }
+]

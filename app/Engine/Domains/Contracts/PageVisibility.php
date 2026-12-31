@@ -13,8 +13,8 @@ use App\Engine\Actors\Contracts\Actor;
 interface PageVisibility
 {
     /**
-     * The pages as the viewer sees them; what it takes to answer is read here, once for all pages. Owners are not asked
-     * about.
+     * The pages as the viewer sees them; what it takes to answer is read here, once for all pages. Of an owner only
+     * showsInMenu is asked.
      */
     public function pagesFor(Actor $viewer): ViewerPages;
 }

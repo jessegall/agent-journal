@@ -92,7 +92,7 @@ final class MarkStoppedRunTest extends EngineTestCase
                     $runId,
                     $this->user->actorId(),
                     "inbox:{$this->chatId}",
-                    new Some($turnId),
+                    turnId: new Some($turnId),
                 ),
             );
         }

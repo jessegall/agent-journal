@@ -376,6 +376,33 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
     }
 
+    #[TestWith(["base\n"])]
+    #[TestWith(["working\n"])]
+    public function test_work_that_is_only_staged_is_named_and_stays_as_a_patch_beside_the_loose_files(string $working): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        File::put("{$this->root}/tree/notes.txt", "base\n");
+        $this->commitInTree('Notes');
+        File::put("{$this->root}/tree/notes.txt", "staged\n");
+        Process::path("{$this->root}/tree")->run(['git', 'add', 'notes.txt'])->throw();
+        File::put("{$this->root}/tree/notes.txt", $working);
+
+        $state = $this->runScript('unmerged', self::LOCK_REASON);
+
+        $this->assertStringContainsString("loose notes.txt\n", $state->output(), $state->errorOutput());
+
+        $this->runScript('unregister', self::LOCK_REASON)->throw();
+
+        $staged = File::glob("{$this->root}/project/.git/journal-changes/*-staged.patch");
+
+        $this->assertStringContainsString("+staged\n", File::get($staged[0]));
+
+        $loose = File::get(str_replace('-staged.patch', '.patch', $staged[0]));
+
+        $this->assertSame($working === "working\n", str_contains($loose, "+working\n"));
+    }
+
     public function test_a_worktree_that_goes_starts_no_program_the_repository_names(): void
     {
         $ran = "{$this->root}/ran";
@@ -447,6 +474,15 @@ final class CheckoutScriptTest extends EngineTestCase
 
         $this->assertSame(5, $result->exitCode());
         $this->assertStringContainsString("{$this->root}/tree", $worktrees);
+    }
+
+    /**
+     * Commits all the worktree holds under the subject.
+     */
+    private function commitInTree(string $subject): void
+    {
+        Process::path("{$this->root}/tree")->run(['git', 'add', '--all'])->throw();
+        Process::path("{$this->root}/tree")->run(['git', ...self::AUTHOR, 'commit', '-q', '-m', $subject])->throw();
     }
 
     /**

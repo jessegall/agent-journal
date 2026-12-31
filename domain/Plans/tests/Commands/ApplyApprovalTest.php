@@ -11,9 +11,6 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Contracts\PlansApi;
 use Domain\Plans\Data\UpdatePlanData;
-use Domain\Plans\Dto\ApprovedAhead;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\Support\SeedsApprovals;
@@ -54,7 +51,7 @@ final class ApplyApprovalTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
 
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         $this->assertRefused('approval_withdrawn', fn () => $this->written($this->agent, $yes));
     }
@@ -63,7 +60,10 @@ final class ApplyApprovalTest extends EngineTestCase
     {
         $record = $this->record();
         $yes = $this->yesTo($record);
-        $other = new ApprovedAhead($yes->approvalId, RecordReference::to(Plan::class, $this->written($this->agent)->id));
+        $other = [
+            'approvalId' => $yes['approvalId'],
+            'subject' => RecordReference::to(Plan::class, $this->written($this->agent)->id),
+        ];
 
         $this->signedIn($this->user);
 
@@ -106,7 +106,7 @@ final class ApplyApprovalTest extends EngineTestCase
         $plan = $this->written($this->agent, $yes);
 
         $this->signedIn($this->user);
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         $this->assertWaits($this->grown($plan, $yes, $asPhases));
     }
@@ -184,21 +184,21 @@ final class ApplyApprovalTest extends EngineTestCase
         $this->assertTrue($added->approvedByActorId->isEmpty());
     }
 
-    private function grown(PlanContract $plan, ApprovedAhead $yes, bool $asPhases): PlanContract
+    private function grown(PlanContract $plan, array $yes, bool $asPhases): PlanContract
     {
         return $this->grownById($plan->id, $yes, $asPhases);
     }
 
-    private function grownById(string $planId, ApprovedAhead $yes, bool $asPhases): PlanContract
+    private function grownById(string $planId, array $yes, bool $asPhases): PlanContract
     {
         $this->app['auth']->forgetGuards();
 
         $plans = $this->domain(PlansApi::class);
-        $task = new PlannedTask('Tell it', 'Do it.');
+        $task = ['title' => 'Tell it', 'brief' => 'Do it.'];
         $ahead = Option::fromValue($yes);
 
         if ($asPhases) {
-            $phase = new PlannedPhase('Report', 'It is told.', [$task]);
+            $phase = ['title' => 'Report', 'goal' => 'It is told.', 'tasks' => [$task]];
 
             return $plans->addPhases($planId, 'none', [$phase], ahead: $ahead);
         }

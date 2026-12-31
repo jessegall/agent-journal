@@ -15,3 +15,12 @@ it("shows the line a name has under it", () => {
 
     expect(list.find("li").text()).toContain("Claude · Connected");
 });
+
+it("turns a spinner for a name that is waited for, in place of its tick", () => {
+    const list = mount(TickedList, { props: { items: [{ name: "site" }, { name: "Your chat", isWaiting: true }] } });
+
+    const [done, waited] = list.findAll("li");
+
+    expect(done.find("svg").exists()).toBe(true);
+    expect(waited.find(".text-tone-good").exists()).toBe(false);
+});

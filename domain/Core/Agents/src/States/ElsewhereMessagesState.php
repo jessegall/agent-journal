@@ -11,9 +11,11 @@ use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Attributes\State;
+use App\Engine\Triggers\Events\WordsShown;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Support\ReceivedWork;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -36,11 +38,10 @@ final class ElsewhereMessagesState extends NewMessagesState
         InboxesApi $inboxes,
         MessageTextWriter $writer,
         ActorResolver $actors,
+        ShownWordsReader $shownWords,
     ) {
-        parent::__construct($inboxes, $writer, $actors);
+        parent::__construct($inboxes, $writer, $actors, $shownWords);
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * {@inheritDoc}
@@ -56,7 +57,7 @@ final class ElsewhereMessagesState extends NewMessagesState
      * worked for too, and records that it read those of a user.
      *
      * @param  array<string, int>  $versions
-     * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand>
+     * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand|WordsShown>
      */
     #[Override]
     protected function handOver(array $versions): Generator
@@ -67,6 +68,10 @@ final class ElsewhereMessagesState extends NewMessagesState
             foreach ($this->work->subjectsOf($this->inboxId, array_keys($versions)) as $subject) {
                 yield new AddRunSubjectCommand($run->id, $subject);
             }
+        }
+
+        foreach ($this->shown($versions) as $shown) {
+            yield $shown;
         }
 
         $filters = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));

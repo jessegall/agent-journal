@@ -30,7 +30,7 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
 
     public function __construct(
         private TasksApi $tasks,
-        private TaskPlacesInLine $places,
+        private TaskPlacesInLine $positions,
         private TaskWaitWords $words,
         private CommandBus $commands,
     ) {}
@@ -41,23 +41,26 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
     public function handle(NoteWaitingTasksData $data): void
     {
         $filters = TaskFilters::heldBy($data->agent)->limit(self::TASKS_LIMIT);
-        $places = $this->tasks->findMany($filters, $this->places);
+        $positions = $this->tasks->findMany($filters, $this->positions);
         $words = $this->tasks->findMany($filters, $this->words);
 
         foreach ($this->tasks->findMany($filters) as $id => $task) {
-            $place = Option::fromValue($places->get($id))->map(strval(...))->getOrElse('-');
+            $position = Option::fromValue($positions->get($id))->map(strval(...))->getOrElse('-');
             $why = implode(', ', $words->get($id, []));
-            $line = Str::limit($this->lineOf($task, $place, $why), self::SHOWN_CHARACTERS);
+            $line = Str::limit($this->lineOf($task, $position, $why), self::SHOWN_CHARACTERS);
 
             $this->commands->dispatch(new CreateTestNoteCommand(CreateNoteData::new($line)));
         }
     }
 
-    private function lineOf(TaskContract $task, string $place, string $why): string
+    /**
+     * The words of the note about the task.
+     */
+    private function lineOf(TaskContract $task, string $position, string $why): string
     {
         return __('test_extension.waiting_task', [
             'title' => $task->title,
-            'place' => $place,
+            'place' => $position,
             'why' => $why,
             'since' => $task->waitingSince->getOrElse('-'),
             'ended' => $task->endedAt->getOrElse('-'),

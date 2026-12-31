@@ -1,6 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, toRef, watch } from "vue";
 import { newBrowserKey } from "@shared/browserKey";
+import { ownFile, useOwnFiles } from "@shared/ownFiles";
 import { passesByItself, SEND_AGAIN_PAUSES, sendAfterPause, wasAway } from "@shared/sendAgain";
 import { translate } from "@shared/translate";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
@@ -81,6 +82,8 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
     });
     const body = toRef(form, "body");
     const files = toRef(form, "files");
+
+    useOwnFiles(files);
     const pending = ref<PendingMessage | null>(null);
     const refused = shallowRef<RefusedMessage[]>([]);
     const waiting = shallowRef<SentMessage[]>([]);
@@ -421,7 +424,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
             key: sent.key,
             revision: sent.revision ?? 0,
             body: sent.body,
-            files: sent.files,
+            files: sent.files.map(ownFile),
             repliesToMessageId: sent.replyTo?.id ?? null,
         };
     }

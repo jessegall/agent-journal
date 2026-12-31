@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -38,6 +39,7 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  list<string>  $secretNames  the secrets the command uses
      * @param  Option<string>  $targetName  the project the check runs in, or the agent it runs as
      * @param  bool  $runsAsAgent
+     * @param  array<string, mixed>  $condition  what the event asks besides its key
      */
     public function __construct(
         public readonly TriggerType $type,
@@ -59,6 +61,8 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly array $secretNames = [],
         public readonly Option $targetName = new None(),
         public readonly bool $runsAsAgent = false,
+        #[RawData('the values of the condition of its event, as the form edits them')]
+        public readonly array $condition = [],
     ) {}
 
     /**
@@ -103,6 +107,7 @@ final class ChatAutomationTriggerData extends JournalData
             line: new Some($label),
             eventKey: new Some($event->key),
             subject: $event->subject,
+            condition: $event->condition,
         );
     }
 

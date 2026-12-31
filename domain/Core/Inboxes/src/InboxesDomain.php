@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes;
 
+use Domain\Core\Inboxes\Triggers\MessageAboutToBeWritten;
+use Domain\Core\Inboxes\Triggers\MessageOpened;
+use Domain\Core\Inboxes\Triggers\MessageWritten;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use Domain\Core\Inboxes\Commands\AwaitInboxName\AwaitInboxNameCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -74,6 +78,7 @@ use Override;
         CreateInboxCommand::class,
         OpenDirectInboxCommand::class,
         RenameInboxCommand::class,
+        AwaitInboxNameCommand::class,
         DeleteInboxCommand::class,
         ArchiveInboxCommand::class,
         UnarchiveInboxCommand::class,
@@ -116,6 +121,9 @@ use Override;
     ],
     pages: [InboxesIndexPage::class, InboxShowPage::class],
     extensions: [
+        MessageAboutToBeWritten::class,
+        MessageOpened::class,
+        MessageWritten::class,
         ReadMessageCauses::class,
         UploadContainerExtension::class,
         InboxCommandGuard::class,

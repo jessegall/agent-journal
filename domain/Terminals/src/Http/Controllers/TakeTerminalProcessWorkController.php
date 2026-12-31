@@ -19,11 +19,16 @@ use Domain\Terminals\Support\DriverLineTaker;
 use Domain\Terminals\Support\JournalStartReader;
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Support\LostStarts;
+use Domain\Terminals\Support\MachineMark;
 use Domain\Terminals\Support\MachineMemoryRecorder;
+use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\ProcessWorkTaker;
 use Domain\Terminals\Support\TerminalUpdateOffer;
+use Domain\Terminals\Support\TurnUsageReporter;
+use Domain\Terminals\Support\WaiterMachine;
 use Domain\Terminals\Support\WaiterReportRecorder;
 use Domain\Terminals\Support\WaiterRunReader;
+use Domain\Terminals\Support\WantedStarts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -44,7 +49,11 @@ final readonly class TakeTerminalProcessWorkController
         private LocalAgentQueue $agents,
         private DriverLineTaker $lines,
         private JournalStartReader $start,
+        private WaiterMachine $machines,
+        private WantedStarts $wanted,
         private TerminalUpdateOffer $offers,
+        private TurnUsageReporter $usage,
+        private MachinePresence $presence,
     ) {}
 
     /**
@@ -52,6 +61,8 @@ final readonly class TakeTerminalProcessWorkController
      */
     public function __invoke(TerminalProcessesRequest $request): Response|JsonResponse
     {
+        $this->usage->report(ActAsDriverRun::runOf($request), $request->usageReport());
+
         return $this->takeWork($request);
     }
 
@@ -81,6 +92,19 @@ final readonly class TakeTerminalProcessWorkController
 
         foreach ($signals as $signal) {
             $reply = $reply->with(WaiterHeader::WorkSignal, $signal);
+        }
+
+        if ($this->wanted->isAskedToLeave($run->id)) {
+            $reply = $reply->with(WaiterHeader::Leave, 'yes')->pollSoon();
+        }
+
+        foreach (MachineMark::in($request) as $mark) {
+            $this->machines->keep($run->id, $mark, MachineMark::nameIn($request));
+            $this->presence->note($mark);
+
+            if ($this->wanted->waitOn($mark)) {
+                $reply = $reply->with(WaiterHeader::WaitingStarts, 'yes');
+            }
         }
 
         $isWorking = $this->runs->isWorkingBeside($run, $waiter);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notifications\Http\Layouts;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\Option;
@@ -35,6 +36,18 @@ abstract class NotificationsPageLayout extends ListPageLayout
     final public function title(): string
     {
         return __('notifications.title');
+    }
+
+    #[Override]
+    final public function component(): string
+    {
+        return 'notifications/Index';
+    }
+
+    #[Override]
+    final protected function topComponent(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'components/layout/NotificationAlerts'));
     }
 
     #[Override]

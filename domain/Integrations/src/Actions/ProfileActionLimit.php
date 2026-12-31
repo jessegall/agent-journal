@@ -11,8 +11,8 @@ use Domain\Profiles\ProfilesDomain;
 use Override;
 
 /**
- * Keeps an agent to the actions each profile that holds it names of an integration, its own and those of the agents above
- * it in the same driver. An integration a profile names nothing of is not limited by that profile, and an action that is
+ * Keeps an agent to the actions each profile on its line names of an integration, its own and those of all agents above
+ * it. An integration a profile names nothing of is not limited by that profile, and an action that is
  * named as asking first always waits for the owner of its account.
  */
 #[RequiresOptionalDomain(ProfilesDomain::class)]
@@ -26,7 +26,7 @@ final readonly class ProfileActionLimit implements ActionLimit
     #[Override]
     public function keep(string $actorId, array $offers): array
     {
-        $access = $this->profiles->accessOf($actorId);
+        $access = $this->profiles->lineAccessOf($actorId);
         $reading = $access->grantsOfEach(ReadActionsGrant::KEY);
 
         $limited = $offers;

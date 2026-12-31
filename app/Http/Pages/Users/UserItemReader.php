@@ -32,6 +32,8 @@ final readonly class UserItemReader
         $firstName = $user->first_name ?: $user->name;
         $joinedOn = Option::fromValue($user->joined_at?->isoFormat(__('core.pages.users.joined_format')));
 
+        $canChangeRole = $isOther && ($user->is_owner || $user->hasJoined());
+
         return UserItemData::builder()
             ->id($user->id)
             ->name($user->name)
@@ -42,7 +44,7 @@ final readonly class UserItemReader
             ->joinedOn($joinedOn)
             ->belongings($belongings)
             ->joinHref($this->joinHrefOf($user))
-            ->changeRole(Option::when($isOther, fn () => $this->changeRole($user)))
+            ->changeRole(Option::when($canChangeRole, fn () => $this->changeRole($user)))
             ->delete(Option::when($isOther, fn () => $this->delete($user, $belongings)))
             ->build();
     }

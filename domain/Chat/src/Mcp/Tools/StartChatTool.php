@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -20,6 +21,7 @@ use Override;
 #[Name(StartChatTool::NAME)]
 #[UseWords('chat.mcp.tools.start_chat.done')]
 #[Description('chat.mcp.tools.start_chat.description')]
+#[MostQueries(77, 'it makes an agent with its chat and its first run in one call')]
 final class StartChatTool extends CommandTool
 {
     public const string NAME = 'chats_create';

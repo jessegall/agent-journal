@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Bus\Attributes\PasswordRequired;
 use App\Engine\Settings\InstallationName;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 use Override;
 
 /**
- * The uninstall dialog's answer: the journal's name and the password typed to confirm, and whether Docker goes too.
+ * The uninstall dialog's answer: the journal's name typed to confirm, and whether Docker goes too.
  */
 #[Scoped]
-final class UninstallJournalRequest extends PasswordConfirmationRequest
+#[PasswordRequired('core.pages.settings.danger.uninstall.title')]
+final class UninstallJournalRequest extends SettingRequest
 {
     public function __construct(
         private readonly InstallationName $journalName,
@@ -22,15 +24,13 @@ final class UninstallJournalRequest extends PasswordConfirmationRequest
     }
 
     /**
-     * The name must be the journal's own, and the password the user's.
+     * The name must be the journal's own.
      *
      * @return array<string, mixed>
      */
-    #[Override]
     public function rules(): array
     {
         return [
-            ...parent::rules(),
             'name' => ['required', Rule::in([$this->journalName->value()])],
             'docker' => ['nullable', 'boolean'],
         ];
@@ -47,7 +47,6 @@ final class UninstallJournalRequest extends PasswordConfirmationRequest
         $wrongName = __('core.requests.uninstall_journal.wrong_name');
 
         return [
-            ...parent::messages(),
             'name.in' => $wrongName,
             'name.required' => $wrongName,
         ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalResource;
@@ -39,7 +40,8 @@ final readonly class ToolReceipt
      * @param  array<string, mixed>  $sent  the arguments of the call
      * @param  list<string>  $argumentNames  every argument the tool takes
      */
-    private function __construct(private array $sent, private array $argumentNames) {}
+    private function __construct(#[RawData('the arguments of a tool call as the agent gave them')]
+        private array $sent, private array $argumentNames) {}
 
     /**
      * The receipt of a call of the tool.

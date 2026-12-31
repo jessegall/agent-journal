@@ -15,6 +15,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Core\Agents\Contracts\AgentRunner;
+use Domain\Core\Agents\Contracts\InboxTurn;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\InboxSubject;
@@ -35,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * Starts a turn of an agent for work that is held for it, once it runs no other turn.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class StartWithNotice implements BusMessage, ShouldQueue
+final readonly class StartWithNotice implements BusMessage, InboxTurn, ShouldQueue
 {
     /**
      * How soon to try a notice again after its folder starts being prepared.
@@ -56,8 +57,8 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
     ) {}
 
     /**
-     * Runs the turn, unless the agent was given the work in the meantime or was stopped, as it then waits for the next
-     * message. The work itself comes with the prompt.
+     * Runs the turn, unless the agent was given the work in the meantime or was stopped from it, as it then waits for the
+     * next message. The work itself comes with the prompt.
      */
     public function handle(
         InboxTurnRunner $runner,
@@ -72,6 +73,8 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         LoggerInterface $log,
     ): void {
         if ($this->isStopped($runs)) {
+            $starts->finish($this->actorId, $this->inboxId);
+
             return;
         }
 
@@ -93,10 +96,14 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
 
     /**
      * Has the place the agent runs in take up the work, which starts its program again when that ended.
+     *
+     * @param  AgentRunner  $runner
+     * @param  StartRecorder  $starts
+     * @param  list<string>  $writerIds  who wrote that work; empty for the journal's own
      */
-    private function handTo(AgentRunner $runner, StartRecorder $starts): void
+    private function handTo(AgentRunner $runner, StartRecorder $starts, array $writerIds): void
     {
-        $notice = TextNotice::of($this->actorId, $this->inboxId, self::newsPrompt());
+        $notice = TextNotice::of($this->actorId, $this->inboxId, self::newsPrompt(), $writerIds);
 
         foreach ($runner->deliver($notice) as $refusal) {
             $starts->fail($this->actorId, $this->inboxId, StartFailureData::ofRefusal($refusal));
@@ -105,6 +112,7 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         }
 
         $starts->clearFailure($this->actorId, $this->inboxId);
+        $starts->finish($this->actorId, $this->inboxId);
     }
 
     /**
@@ -118,11 +126,15 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         LoggerInterface $log,
     ): void {
         try {
+            if ($runner->hasFailedStart($this->actorId, $this->inboxId)) {
+                $runner->prepareAgain($this->actorId);
+            }
+
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (StartNotReady $refusal) {
             $log->info("An agent's start waits: {$refusal->getMessage()}", ['agent' => $this->actorId]);
 
-            $starts->waitFor($this->actorId, $this->inboxId, $refusal);
+            $runner->waitFor($this->actorId, $this->inboxId, $refusal);
 
             if (! $this->isRetriedByRound && $refusal->secondsUntilReady()->isDefined()) {
                 $queue = $queues->connection(TurnQueue::CONNECTION);
@@ -148,14 +160,14 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
     }
 
     /**
-     * Whether someone stopped the agent's last turn in the inbox.
+     * Whether someone ended the agent's work by stopping its last turn in the inbox.
      */
     private function isStopped(DriverRunStore $runs): bool
     {
         $filters = InboxSubject::runsOf($this->actorId, $this->inboxId);
 
         return $runs->findFirst($filters)
-            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
+            ->filter(static fn (DriverRunContract $run): bool => $run->waitsForMessage())
             ->isDefined();
     }
 
@@ -190,16 +202,37 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
         $states = $frames->statesLike($actors->actorOf($this->actorId), HeldNoticesState::class);
 
         if (! array_any($states, $this->isHeldIn(...)) || $this->isAgentGone()) {
+            $starts->finish($this->actorId, $this->inboxId);
+
             return;
         }
 
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
-            $this->handTo($claimingRunner, $starts);
+            $this->handTo($claimingRunner, $starts, self::writerIdsOf($states));
 
             return;
         }
 
         $this->start($runner, $queues, $starts, $log);
+    }
+
+    /**
+     * Who wrote the work the states start the agent for; empty when one of it is the journal's own.
+     *
+     * @param  list<ActorState>  $states
+     * @return list<string>
+     */
+    private static function writerIdsOf(array $states): array
+    {
+        $writerIds = [];
+
+        foreach ($states as $state) {
+            if ($state instanceof HeldNoticesState) {
+                $writerIds = [...$writerIds, ...$state->startingWriterIds()];
+            }
+        }
+
+        return $writerIds;
     }
 
     /**

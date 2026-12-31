@@ -40,7 +40,10 @@ trait SeedsImportedReleases
     /**
      * What every imported release says of its checker, unless a test names another.
      */
-    private const array CHECKER = ['key' => 'code-commandments', 'files' => ['**']];
+    private const array CHECKER = [
+        'key' => 'line-counter',
+        'files' => ['**'],
+    ];
 
     protected string $importsRoot;
 
@@ -97,8 +100,11 @@ trait SeedsImportedReleases
     /**
      * The approved release of the version, with the permissions, checks and settings in its manifest.
      *
+     * @param  User  $owner
+     * @param  string  $version
      * @param  list<string>  $permissions
      * @param  array<string, mixed>  $fields  more fields of the manifest, such as checks or settings
+     * @return PluginReleaseResource
      */
     protected function approvedImport(
         User $owner,
@@ -116,8 +122,10 @@ trait SeedsImportedReleases
     /**
      * The release of the version as the acting owner stages it, not yet approved.
      *
+     * @param  string  $version
      * @param  list<string>  $permissions
      * @param  array<string, mixed>  $fields
+     * @return PluginReleaseResource
      */
     protected function stagedImport(
         string $version,
@@ -126,9 +134,9 @@ trait SeedsImportedReleases
     ): PluginReleaseResource {
         $this->importFolder($version, $permissions, $fields);
 
-        $source = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
+        $data = StagePluginReleaseData::new(PluginSourceType::Folder, $version);
 
-        return $this->dispatch(new StagePluginReleaseCommand($source));
+        return $this->dispatch(new StagePluginReleaseCommand($data));
     }
 
     /**

@@ -14,8 +14,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Listeners\ShowAgentChange;
+use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\MoveBusyTurnData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -74,6 +77,23 @@ final class ShowAgentChangeTest extends EngineTestCase
     {
         $this->choose('gpt-6.2-sol', 'high');
 
+        $this->assertNull($this->shownChange());
+    }
+
+    public function test_a_busy_turn_says_in_one_line_what_it_goes_on_with_and_the_choice_of_the_agent_stays(): void
+    {
+        $busy = new UsedChoiceData($this->accountId, 'codex', 'gpt-6.2-sol', 'low');
+        $next = new UsedChoiceData($this->accountId, 'codex', 'gpt-6.1-terra', 'low');
+
+        $move = new MoveBusyTurnData($this->chatId, $busy, $next);
+
+        $this->dispatch(new MoveBusyTurnCommand($this->agent->id, $move));
+
+        $marks = ChatMark::query()->get()->map(static fn (ChatMark $mark): string => json_encode($mark->toArray()));
+
+        $this->assertCount(1, $marks);
+        $this->assertStringContainsString('Sol 6.2 is busy', $marks->sole());
+        $this->assertStringContainsString('Continues with Terra 6.1', $marks->sole());
         $this->assertNull($this->shownChange());
     }
 

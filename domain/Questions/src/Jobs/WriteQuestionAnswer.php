@@ -58,7 +58,7 @@ final readonly class WriteQuestionAnswer implements Job
             $writer = $this->writerFor($chats, $inboxId, $writerId, $isMember);
 
             if ($question->shown_inbox_id->isDefined() || $writer->isEmpty()) {
-                $events->dispatch(new AnswerUnwritten($notice->actorId(), $notice->source(), $notice->text()));
+                $events->dispatch(new AnswerUnwritten($notice->actorId(), $notice->source(), $notice->text(), $writerId));
 
                 continue;
             }

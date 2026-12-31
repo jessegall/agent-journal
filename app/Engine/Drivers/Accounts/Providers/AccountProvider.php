@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Providers;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
@@ -151,16 +152,6 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): ProviderModels;
 
     /**
-     * The models its accounts can run on one line, such as Opus, Sonnet.
-     */
-    final public function modelsLine(): string
-    {
-        $names = array_map(static fn (DriverModel $model): string => $model->label(), $this->models()->all());
-
-        return implode(', ', $names);
-    }
-
-    /**
      * The provider's model of the name; refused when the provider runs no model of that name.
      */
     final public function modelOf(string $name): DriverModel
@@ -194,6 +185,16 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * @return Option<string>
      */
     abstract public function skipPermissionsFlag(): Option;
+
+    /**
+     * The sorts of tools the program refuses without a terminal and without skipped permission questions.
+     *
+     * @return list<ToolType>
+     */
+    public function toolsRefusedWithoutTerminal(): array
+    {
+        return [ToolType::Write, ToolType::Shell, ToolType::Web];
+    }
 
     /**
      * The flag the driver starts with when the user chose to skip its permission prompts; none when they kept them, or

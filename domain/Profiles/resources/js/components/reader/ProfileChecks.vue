@@ -62,7 +62,7 @@ function remove(position: number): void {
             </template>
             <template #aside>
                 <SaveMark :status="status" />
-                <GhostButton size="small" data-add-check @click="entry?.open()">
+                <GhostButton size="small" class="-mr-2.5" data-add-check @click="entry?.open()">
                     <Icon name="plus" :size="13" />
                     {{ word("profile_checks.add") }}
                 </GhostButton>

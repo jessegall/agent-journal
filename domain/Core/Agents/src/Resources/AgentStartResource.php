@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
@@ -33,6 +34,7 @@ final class AgentStartResource extends JournalResource
      * @param  Option<StartFailureData>  $failure
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $beganAt
      */
     public function __construct(
         public readonly string $id,
@@ -45,6 +47,7 @@ final class AgentStartResource extends JournalResource
         public readonly Option $failure,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $beganAt,
     ) {}
 
     /**
@@ -53,6 +56,17 @@ final class AgentStartResource extends JournalResource
     public function isReadingPrompt(): bool
     {
         return array_any($this->steps, static fn (StartProgressData $progress): bool => $progress->isReadingPrompt());
+    }
+
+    /**
+     * Whether the agent waits for a free place to run.
+     */
+    public function waitsForPlace(): bool
+    {
+        return array_any(
+            $this->steps,
+            static fn (StartProgressData $progress): bool => $progress->isRunningAt(StartStep::WaitForPlace),
+        );
     }
 
     /**

@@ -52,8 +52,8 @@ final class MachineSharesTest extends EngineTestCase
         $this->assertSame($commands, $this->app->make(MachineShares::class)->commandsAtOnce()->get());
     }
 
-    #[TestWith([8, 4, 1])]
-    #[TestWith([16, 8, 2])]
+    #[TestWith([8, 4, 3])]
+    #[TestWith([16, 8, 3])]
     #[TestWith([24, 8, 4])]
     #[TestWith([64, 12, 21])]
     #[TestWith([288, 32, 123])]
@@ -130,7 +130,7 @@ final class MachineSharesTest extends EngineTestCase
 
         $this->assertSame(3 * MachineShares::GIGABYTE, $shares->agentBytes()->get());
         $this->assertSame(1, $shares->commandsAtOnce()->get());
-        $this->assertSame(2, $shares->agentsAtOnce());
+        $this->assertSame(3, $shares->agentsAtOnce());
     }
 
     public function test_a_choice_past_what_is_advised_counts_and_docker_never_wants_more_than_the_computer_has(): void

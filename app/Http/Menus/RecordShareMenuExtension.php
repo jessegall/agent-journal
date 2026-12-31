@@ -24,7 +24,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use Override;
 
 /**
- * Adds Share… to the menu of a record that belongs to somebody, and Hand over… when it can go to another.
+ * Adds Share to the menu of a record that belongs to somebody, and Transfer when it can go to another.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 #[Dialog(ShareRecordDialog::class, HandOverRecordDialog::class, HandOverRecordsOfDialog::class)]

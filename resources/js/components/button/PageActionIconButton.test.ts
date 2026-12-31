@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { PageActionData } from "@/generated/types/core";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const visit = vi.fn();
@@ -16,23 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: PageActionIconButton } = await import("./PageActionIconButton.vue");
 
-const pin: PageActionData = {
-    label: "Pin",
-    icon: null,
-    href: "/actions/pin",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "post",
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    adds: null,
-    key: "pin",
-};
+const pin = pageAction({ key: "pin", label: "Pin", href: "/actions/pin" });
 
 describe("PageActionIconButton", () => {
     it("is named by its action and runs it through the page", async () => {

@@ -14,13 +14,23 @@ const channel = vi.hoisted(() => ({
     takeDelivery: (_: unknown): void => undefined,
     takeReceiver: (_: unknown): void => undefined,
     takeMessage: (_: unknown): void => undefined,
+    join: (): void => undefined,
     noteRead: vi.fn(),
     gather: vi.fn(),
+    isLoading: vi.fn(() => false),
 }));
 const requestHandlers: ((config: HttpRequestConfig) => HttpRequestConfig)[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { reload, replaceProp },
+    router: {
+        reload,
+        replaceProp,
+        on: (name: string, listener: EventListener) => {
+            document.addEventListener(`inertia:${name}`, listener);
+
+            return () => document.removeEventListener(`inertia:${name}`, listener);
+        },
+    },
     http: {
         onRequest: (handler: (config: HttpRequestConfig) => HttpRequestConfig) => {
             requestHandlers.push(handler);
@@ -30,12 +40,13 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gather } }));
+vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gather, isLoading: channel.isLoading } }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (event: string, listener: (payload: unknown) => void) => {
         if (event === ".ChatDeliveryShown") channel.takeDelivery = listener;
         else if (event === ".BulkReceiverShown") channel.takeReceiver = listener;
         else if (event === ".ChatMessageShown") channel.takeMessage = listener;
+        else if (event === ".pusher:subscription_succeeded") channel.join = () => listener({});
         else channel.take = listener;
     },
 }));
@@ -44,6 +55,7 @@ vi.mock("./useReadLines", () => ({ useReadLines: () => channel.noteRead }));
 
 const { CHANGE_CURSOR_HEADER, useChatEntries } = await import("./useChatEntries");
 const { conversationHost } = await import("../conversationHost");
+const { turnsOf } = await import("../components/conversation/chatTurns");
 
 function entry(number: number, text = `Entry ${number}`): SavedEntry {
     return { id: `e${number}`, position: `p${number}`, text } as SavedEntry;
@@ -93,16 +105,92 @@ function headersOfRead(only: string): Record<string, unknown> | undefined {
     const config = requestHandlers.reduce((sent, handler) => handler(sent), {
         url: "/chats/c1",
         method: "get",
-        headers: { "X-Inertia-Partial-Data": only },
+        headers: { "X-Inertia": true, "X-Inertia-Partial-Data": only },
     } as HttpRequestConfig);
 
     return config.headers;
 }
 
+/** How many entries a page of the chat holds. */
+const PAGE_SIZE = 25;
+
+/** A chat as the server keeps it: it gives the page of a fresh visit, and what a read brings to an open one. */
+class SavedChat {
+    readonly entries: SavedEntry[] = [];
+
+    write(groupLine: string | null = null): SavedEntry {
+        const number = String(this.entries.length).padStart(4, "0");
+        const written = {
+            id: `e${number}`,
+            position: `p${number}`,
+            type: "mark",
+            actorId: "agent",
+            at: "2026-12-30T10:42:29Z",
+            isBoundary: false,
+            isInline: false,
+            search: null,
+            groupLine,
+        } as unknown as SavedEntry;
+
+        this.entries.push(written);
+
+        return written;
+    }
+
+    writeSteps(count: number): void {
+        for (let step = 0; step < count; step += 1) this.write();
+    }
+
+    visit(): ChatEntryListData {
+        return list(this.newest(), {
+            previousPosition: this.previousPosition(),
+            changeCursor: String(this.entries.length),
+        });
+    }
+
+    /** The answer to a read of the newest entries, which says as the page did how far that holds the chat. */
+    read(): ChatEntryChangesData {
+        const cursor = headersOfRead("newestEntries")?.[CHANGE_CURSOR_HEADER];
+        const held = this.entries.slice(0, Number(cursor ?? 0)).map(({ id }) => id);
+        const newest = this.newest();
+
+        return changes(
+            newest.filter(({ id }) => !held.includes(id)),
+            newest.map(({ id }) => id),
+            { previousPosition: this.previousPosition(), changeCursor: String(this.entries.length) },
+        );
+    }
+
+    private newest(): SavedEntry[] {
+        return this.entries.slice(-PAGE_SIZE);
+    }
+
+    private previousPosition(): string | null {
+        return this.entries.at(-PAGE_SIZE - 1)?.position ?? null;
+    }
+}
+
+/** The ids that stand together in each turn. */
+function groupsIn(entries: readonly SavedEntry[]): string[][] {
+    return turnsOf(entries, new Date("2026-12-30T10:45:00Z")).map(({ marks }) => marks.map(({ id }) => id));
+}
+
+/** Checks that the open page shows what a page loaded fresh shows, with nothing missing above it. */
+function expectSameAsFresh(open: ReturnType<typeof used>, chat: SavedChat): void {
+    const shown = open.shownEntries.value;
+    const first = chat.entries.findIndex(({ id }) => id === shown[0].id);
+
+    expect(groupsIn(shown.slice(-PAGE_SIZE))).toEqual(groupsIn(chat.visit().items));
+    expect(open.ids()).toEqual(chat.entries.slice(first).map(({ id }) => id));
+}
+
+const CREATED = ":count tasks created";
+
 describe("useChatEntries", () => {
     beforeEach(() => {
         requestHandlers.splice(0);
         channel.gather.mockReset();
+        channel.isLoading.mockReset().mockReturnValue(false);
         channel.noteRead.mockReset();
         reload.mockReset();
     });
@@ -378,5 +466,157 @@ describe("useChatEntries", () => {
 
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ data: { entries: "around:p1" } }));
         expect(channel.gather).not.toHaveBeenCalled();
+    });
+
+    describe("beside a page loaded fresh", () => {
+        function openedChat() {
+            const chat = new SavedChat();
+
+            chat.writeSteps(3);
+
+            return { chat, open: used(chat.visit()) };
+        }
+
+        function send(entry: SavedEntry): void {
+            channel.take({ inboxId: "c1", entry });
+        }
+
+        it("shows the same marks and groups after one, two and three marks", () => {
+            const { chat, open } = openedChat();
+
+            for (let mark = 0; mark < 3; mark += 1) {
+                send(chat.write(CREATED));
+                expectSameAsFresh(open, chat);
+            }
+
+            expect(groupsIn(open.shownEntries.value).at(-1)).toHaveLength(3);
+        });
+
+        it.each([1, 2, 3])(
+            "shows %i marks missed while the connection was lost, a step before the read",
+            async (count) => {
+                const { chat, open } = openedChat();
+
+                for (let mark = 0; mark < count; mark += 1) chat.write(CREATED);
+                chat.writeSteps(PAGE_SIZE + 5);
+
+                channel.join();
+                send(chat.write());
+                open.props.newestEntries = chat.read();
+                await nextTick();
+
+                expectSameAsFresh(open, chat);
+            },
+        );
+
+        it.each([1, 2, 3])(
+            "reads %i marks written after the read of a new connection, before it listens",
+            async (count) => {
+                const { chat, open } = openedChat();
+
+                open.props.newestEntries = chat.read();
+                await nextTick();
+                for (let mark = 0; mark < count; mark += 1) chat.write(CREATED);
+                channel.join();
+
+                expect(channel.gather).toHaveBeenCalledWith(["newestEntries"]);
+                open.props.newestEntries = chat.read();
+                await nextTick();
+
+                expectSameAsFresh(open, chat);
+            },
+        );
+
+        it("keeps a mark that came during a read when an action starts before the answer", async () => {
+            const { chat, open } = openedChat();
+            const answer = chat.read();
+
+            channel.isLoading.mockReturnValue(true);
+            send(chat.write(CREATED));
+            headersOfRead(CHANGES);
+            open.props.newestEntries = answer;
+            await nextTick();
+
+            expectSameAsFresh(open, chat);
+        });
+
+        it("shows a line that only a read brings when many steps came while nobody looked at the page", async () => {
+            const { chat, open } = openedChat();
+
+            vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+            chat.write(CREATED);
+            document.dispatchEvent(new CustomEvent("inertia:live", { detail: { props: ["newestEntries"] } }));
+            for (let step = 0; step < PAGE_SIZE + 5; step += 1) send(chat.write());
+            vi.restoreAllMocks();
+            open.props.newestEntries = chat.read();
+            await nextTick();
+
+            expectSameAsFresh(open, chat);
+        });
+
+        it("keeps its place when only steps came since the last read, however many", async () => {
+            const { chat, open } = openedChat();
+
+            channel.join();
+            open.props.newestEntries = chat.read();
+            await nextTick();
+            for (let step = 0; step < PAGE_SIZE + 5; step += 1) send(chat.write());
+            open.props.newestEntries = chat.read();
+            await nextTick();
+
+            expect(open.generation.value).toBe(0);
+            expectSameAsFresh(open, chat);
+        });
+
+        it("asks once for what the agent does too when it listens, also of a reader who is further back", () => {
+            const values = ["agentBar", "agentTurn", "agentText", "agentUsage"];
+
+            used(list([entry(1)], { isAtEnd: false }), null);
+            channel.join();
+
+            expect(channel.gather.mock.calls).toEqual([[values]]);
+        });
+
+        it.each([1, 2, 3])("shows %i marks sent while the page of another chat was on its way", async (count) => {
+            const { chat, open } = openedChat();
+            const other = new SavedChat();
+
+            other.writeSteps(2);
+            channel.take({ inboxId: "c2", entry: other.write() });
+            const page = { ...other.visit(), chatKey: "c2" };
+
+            for (let mark = 0; mark < count; mark += 1) channel.take({ inboxId: "c2", entry: other.write(CREATED) });
+            channel.take({ inboxId: "c3", entry: chat.write() });
+            open.props.entries = page;
+            await nextTick();
+
+            expectSameAsFresh(open, other);
+            expect(channel.gather).not.toHaveBeenCalled();
+            expect(reload).not.toHaveBeenCalled();
+        });
+
+        it("leaves out a line of another chat sent before its page was asked for, as it may be gone", async () => {
+            const { open } = openedChat();
+
+            channel.take({ inboxId: "c2", entry: entry(2) });
+            headersOfRead("agentBar");
+            headersOfRead("");
+            open.props.entries = list([entry(1)], { chatKey: "c2" });
+            await nextTick();
+
+            expect(open.ids()).toEqual(["e1"]);
+        });
+
+        it("counts a message as read that was sent while its chat was opening", async () => {
+            const { open } = openedChat();
+            const message = { ...entry(2), type: "message", isMissed: false } as SavedEntry;
+
+            channel.takeMessage({ inboxId: "c2", entry: message });
+            open.props.entries = list([entry(1)], { chatKey: "c2" });
+            await nextTick();
+
+            expect(open.ids()).toEqual(["e1", "e2"]);
+            expect(channel.noteRead.mock.calls).toEqual([["e2"]]);
+        });
     });
 });

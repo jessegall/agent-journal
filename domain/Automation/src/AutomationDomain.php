@@ -19,6 +19,7 @@ use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftComman
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Commands\CreateExampleAutomations\CreateExampleAutomationsCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
@@ -38,11 +39,13 @@ use Domain\Automation\Commands\StartDueCheck\StartDueCheckCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
+use Domain\Automation\Commands\UndoExampleAutomations\UndoExampleAutomationsCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Events\AutomationDraftChanged;
 use Domain\Automation\Events\AutomationDraftCreated;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
+use Domain\Automation\Examples\AutomationsExample;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Http\AutomationDraftCard;
 use Domain\Automation\Http\AutomationOffer;
@@ -135,6 +138,8 @@ use Override;
         DeleteDraftsInPlaceCommand::class,
         AskForAutomationCommand::class,
         HandAutomationDraftCommand::class,
+        CreateExampleAutomationsCommand::class,
+        UndoExampleAutomationsCommand::class,
     ],
     tools: [
         IndexAutomationsTool::class,
@@ -174,6 +179,7 @@ use Override;
         ChatPlaceAccess::class,
         ChatAutomationPage::class,
         AutomationRunMomentReader::class,
+        AutomationsExample::class,
         AutomationOffer::class,
         AutomationDraftCard::class,
         AutomationMessageMenuExtension::class,

@@ -58,7 +58,7 @@ final readonly class DockItemCardReader
     }
 
     /**
-     * The shown items, each whose card stands in its chat itself with the place it has there.
+     * The shown items, each with the place its record has in its chat.
      *
      * @param  list<DockItem>  $items
      * @param  list<DockItemData>  $shown
@@ -66,13 +66,11 @@ final readonly class DockItemCardReader
      */
     private static function withPositions(array $items, array $shown): array
     {
-        $standing = array_filter($shown, static fn (DockItemData $item): bool => $item->card->standsInChat === true);
-
-        if ($standing === []) {
+        if ($shown === []) {
             return $shown;
         }
 
-        $positions = self::positionsOf(Arr::only(Arr::keyBy($items, 'id'), Arr::pluck($standing, 'key')));
+        $positions = self::positionsOf(Arr::only(Arr::keyBy($items, 'id'), Arr::pluck($shown, 'key')));
 
         return array_map(
             static fn (DockItemData $item): DockItemData => Option::fromArraysValue($positions, $item->key)

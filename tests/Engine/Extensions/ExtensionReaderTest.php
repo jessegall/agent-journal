@@ -8,6 +8,9 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Reading\ExtensionReader;
 use App\Engine\Extensions\Reading\SyntaxFile;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -251,9 +254,19 @@ final class ExtensionReaderTest extends EngineTestCase
         $this->assertSame('journal/test-extension', $facts->package->get());
         $this->assertSame('Test extension', $facts->title->get());
         $this->assertSame('MIT', $facts->license->get());
-        $this->assertSame(['Domain\\Core\\Agents\\AgentsDomain', 'Domain\\Chat\\ChatDomain'], $facts->requiredDomains);
+        $this->assertSame(['Test extension'], array_column($facts->domainTexts, 'title'));
+        $this->assertSame(
+            [AgentsDomain::class, ChatDomain::class, InboxesDomain::class],
+            $facts->requiredDomains,
+        );
         $this->assertContains('Domain\\Scripts\\ScriptsDomain', $facts->disables);
-        $this->assertSame(['test_notes_start_reader', 'test_notes_add', 'test_notes_read_agent'], $facts->tools);
+        $this->assertSame([
+            'test_notes_start_reader',
+            'test_notes_add',
+            'test_notes_read_agent',
+            'test_notes_read_messages',
+            'test_notes_read_chats',
+        ], $facts->tools);
         $this->assertSame(['test-note'], $facts->recordTypes);
         $this->assertCount(2, $facts->states);
 
@@ -290,6 +303,7 @@ final class ExtensionReaderTest extends EngineTestCase
             $reading->facts->domains,
         );
 
+        $this->assertSame(['Shelves', 'Loans'], array_column($reading->facts->domainTexts, 'title'));
         $this->assertSame([], $reading->facts->requiredDomains);
         $this->assertSame(['library_loans', 'library_shelves'], $reading->facts->tables);
         $this->assertSame(['domain/Loans/resources/instructions/loans.md'], $reading->facts->agentTexts);

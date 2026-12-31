@@ -52,6 +52,10 @@ text_value!(
     MeetingId, ID_LETTERS, b'z'
 );
 text_value!(
+    /// The user a machine belongs to, whose projects alone it runs.
+    OwnerId, ID_LETTERS, b'z'
+);
+text_value!(
     /// A SHA-256 written as 64 hex letters.
     Digest, 64, b'f'
 );

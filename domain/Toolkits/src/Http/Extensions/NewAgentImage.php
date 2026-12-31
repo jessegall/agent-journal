@@ -72,6 +72,15 @@ final readonly class NewAgentImage implements NewAgentChoice
      * {@inheritDoc}
      */
     #[Override]
+    public function reloadSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function runsOn(string $value): Option
     {
         return new None();

@@ -24,6 +24,17 @@ required: true
 - Must your user know or decide something, also if they are away? Put `![[Important]]` alone on the line above it, in a
   message, your final answer or between two tools. It stays missed until they see it. Never for progress.
 - Write to another agent with `messages_create` and its id. Set `requestsAnswer` when you need their answer to go on,
-  even on a reply. Answer a request for an answer in its inbox, and pass the answer on to whoever asked for the work.
+  even on a reply: without it an idle agent reads a reply only at its next turn. Answer a request for an answer in its inbox, and pass the answer on to whoever asked for the work.
+- Numbers are easier to see than to read: write a fenced code named `chart`. The first line says the kind and the title,
+  what came out of it. Then a table: the names first, one line for each place. `lines` or `columns` over time, `bars` to
+  compare names, `share` for the parts of a whole. Do the columns count different things, such as seconds and records?
+  Write `lines apart:`. A number that is missing is `-`.
+
+  ```chart
+  lines apart: Records read are back up in 46
+  Update | Queries | Records read | Models loaded
+  45 | 141514 | 616495 | 255470
+  46 | 143258 | 690056 | 265265
+  ```
 - Answer thanks and acknowledgements with a reaction, `message_reactions_add`.
 - As a subagent, read your brief with `messages_index` and `messages_read`, answer it once in that inbox and stop.

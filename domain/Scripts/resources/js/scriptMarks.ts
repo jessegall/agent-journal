@@ -170,14 +170,3 @@ export const scriptMarks: Extension = [
     EditorView.decorations.compute([problems, changedLines, "doc", "selection"], decorationsOf),
     gutterLineClass.compute([problems, changedLines, "doc"], gutterMarksOf),
 ];
-
-/** The smallest part that differs between two texts: from where to where in the old one, and what stands there now. */
-export function differenceOf(before: string, after: string): { from: number; to: number; insert: string } {
-    const shortest = Math.min(before.length, after.length);
-    let start = 0;
-    while (start < shortest && before[start] === after[start]) start++;
-    let end = 0;
-    while (end < shortest - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end++;
-
-    return { from: start, to: before.length - end, insert: after.slice(start, after.length - end) };
-}

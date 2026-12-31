@@ -13,7 +13,7 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Enums\Icon;
 use Domain\TestExtension\Http\NotesNavigation;
-use Domain\TestExtension\Http\NoteTitleRows;
+use Domain\TestExtension\Http\NoteTitleSource;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
@@ -30,6 +30,9 @@ final class NotesNavigationTest extends EngineTestCase
 {
     use MigratesFixtures;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,7 +54,7 @@ final class NotesNavigationTest extends EngineTestCase
 
         $this->assertSame([
             [
-                'key' => NoteTitleRows::KEY,
+                'key' => NoteTitleSource::KEY,
                 'group' => NotesNavigation::HEADING,
                 'holdsRows' => true,
             ],
@@ -106,7 +109,7 @@ final class NotesNavigationTest extends EngineTestCase
         $named = [
             'tasks.index',
             'test-notes.index',
-            NoteTitleRows::KEY,
+            NoteTitleSource::KEY,
             'documents.index',
             'skills.index',
             'instructions.index',

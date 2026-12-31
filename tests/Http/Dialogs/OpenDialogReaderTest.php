@@ -46,7 +46,7 @@ use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
 use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
-use Domain\Projects\Http\Dialogs\FolderProjectDialog;
+use Domain\Projects\Http\Dialogs\NewProjectDialog;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Tags\Http\Dialogs\JoinTagDialog;
 use Domain\Tags\Http\Dialogs\RenameTagDialog;
@@ -126,12 +126,12 @@ final class OpenDialogReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $dialog = DialogReferenceData::to(FolderProjectDialog::class);
+        $dialog = DialogReferenceData::to(NewProjectDialog::class);
 
         $this->assertDialog(route('tasks.index'), $dialog, fn (AssertableInertia $page) => $page
             ->where('dialog.openedAs.key', $dialog->key)
             ->has('dialog.layout')
-            ->missing('dialog.folderListing')
+            ->missing('dialog.remoteBranches')
             ->missing('frame'));
     }
 

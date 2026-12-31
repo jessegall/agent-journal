@@ -3,6 +3,8 @@ Description=Agent Journal work in the folders of this machine
 
 [Service]
 Type=simple
+# A restart leaves the agents it started at work.
+KillMode=process
 Environment="PATH={{path}}" "XDG_DATA_HOME={{data}}"
 ExecStart=/bin/sh "{{scripts}}/folder-work/serve.sh"
 Restart=always

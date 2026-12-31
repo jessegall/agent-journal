@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
+use App\Engine\Options\Some;
 use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\FolderMatchesData;
+use Domain\Projects\Dto\FoundFolders;
 use Domain\Projects\Http\Requests\FolderBrowseRequest;
 use Override;
 
@@ -38,7 +40,7 @@ final readonly class FolderMatchesResolver implements PageResolver
         return FolderMatchesData::from([
             'words' => $words,
             'noMatchText' => $noMatchText,
-            ...$this->foundFor($words),
+            ...get_object_vars($this->foundFor($words)),
         ]);
     }
 
@@ -46,25 +48,19 @@ final readonly class FolderMatchesResolver implements PageResolver
      * The matching folders with the line above them, or why the bridge could not search.
      *
      * @param  string  $words
-     * @return array<string, mixed>
+     * @return FoundFolders
      */
-    private function foundFor(string $words): array
+    private function foundFor(string $words): FoundFolders
     {
-        $home = $this->bridge->homeFolder();
+        $label = $this->bridge->homeFolder();
 
         try {
             $folders = $this->bridge->search($words);
         } catch (SystemBridgeUnreachable $refusal) {
-            return [
-                'label' => $home,
-                'failure' => $refusal->getMessage(),
-            ];
+            return new FoundFolders($label, failure: new Some($refusal->getMessage()));
         }
 
-        return [
-            'label' => self::countLineOf(count($folders), $home),
-            'folders' => $folders,
-        ];
+        return new FoundFolders(self::countLineOf(count($folders), $label), $folders);
     }
 
     /**

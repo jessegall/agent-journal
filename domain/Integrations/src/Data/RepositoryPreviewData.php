@@ -6,7 +6,6 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,39 +42,10 @@ final class RepositoryPreviewData extends JournalData
     }
 
     /**
-     * The branch as the field that chooses one shows it.
-     */
-    public function asBranch(): RepositoryBranchData
-    {
-        return RepositoryBranchData::from([
-            'name' => $this->branch,
-            'commit' => $this->commit,
-        ]);
-    }
-
-    /**
      * The address the repository is cloned from.
      */
     public function remote(): string
     {
         return "https://github.com/{$this->repository}.git";
-    }
-
-    /**
-     * The title of the step that confirms the clone of the repository.
-     */
-    public static function titleOf(string $repository): string
-    {
-        return __('integrations.pages.setups.github_repository_preview.title', ['repository' => $repository]);
-    }
-
-    /**
-     * The button that confirms the clone.
-     */
-    public static function confirmAction(): SetupActionData
-    {
-        return SetupActionData::from([
-            'label' => __('integrations.pages.setups.github_repository_preview.primary.label'),
-        ]);
     }
 }

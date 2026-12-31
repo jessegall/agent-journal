@@ -18,12 +18,14 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(ArtifactSharePage::class)]
 final class ArtifactSharePageTest extends EngineTestCase
 {
     use ReadsListenedEvents;
     use SharesByLink;
+    use WritesUpdaterReports;
 
     private string $artifactId;
 
@@ -189,13 +191,42 @@ final class ArtifactSharePageTest extends EngineTestCase
         $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('review.isOff', true)
             ->where('review.offReason', null)
-            ->has('review.turnOnHref'));
+            ->has('review.turnOn'));
 
         $this->signIn($this->newActor());
 
         $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('review.turnOnHref', null)
+            ->where('review.turnOn', null)
             ->where('review.offReason', __('artifacts.link.refused.owner_only')));
+    }
+
+    public function test_while_the_viewer_is_being_built_it_says_so_and_offers_nothing(): void
+    {
+        $route = route('artifacts.share', [$this->artifactId, 1]);
+
+        $this->makeOwner($this->person);
+        $this->writeReport('building-artifact-viewer', now()->getTimestamp()."\n");
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.turnOn', null)
+            ->where('review.offReason', __('artifacts.link.still_building')));
+
+        $this->travel(3)->hours();
+
+        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.offReason', null)
+            ->has('review.turnOn'));
+    }
+
+    public function test_a_viewer_that_runs_is_offered_whatever_an_install_said(): void
+    {
+        $this->makeOwner($this->person);
+        $this->writeReport('building-artifact-viewer', now()->getTimestamp()."\n");
+        $this->writeServices(['artifact-viewer' => ['1.00%', '10MiB']]);
+
+        $this->get(route('artifacts.share', [$this->artifactId, 1]))->assertInertia(
+            static fn (AssertableInertia $page) => $page->has('review.turnOn'),
+        );
     }
 
     public function test_where_sharing_stands_listens_only_for_the_review(): void

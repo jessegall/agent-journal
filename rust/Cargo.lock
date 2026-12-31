@@ -940,6 +940,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "files"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "paths",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1151,6 +1163,7 @@ version = "0.1.0"
 dependencies = [
  "futures-util",
  "laravel-rust",
+ "paths",
  "serde",
  "serde_json",
  "service",
@@ -2375,6 +2388,7 @@ dependencies = [
  "aws-lc-rs",
  "base64",
  "connections",
+ "files",
  "http",
  "journal-socket",
  "laravel-rust",
@@ -2614,6 +2628,10 @@ dependencies = [
  "smallvec",
  "windows-link 0.2.1",
 ]
+
+[[package]]
+name = "paths"
+version = "0.1.0"
 
 [[package]]
 name = "pem"

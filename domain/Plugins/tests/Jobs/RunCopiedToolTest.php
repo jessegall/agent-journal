@@ -77,7 +77,7 @@ final class RunCopiedToolTest extends EngineTestCase
 
         Event::fake([CopiedToolRan::class]);
 
-        $call = new PendingCopy($release->pluginId, $choice->id, self::IMPORTED_KEY.'_look', [], $agent->actorId(), 'base');
+        $call = new PendingCopy($release->pluginId, $choice->id, self::IMPORTED_KEY.'_look', [], $agent->actorId(), new Some('base'));
 
         $this->app->make(CopyRequests::class)->keep(self::PROCESS, $call);
 

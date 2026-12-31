@@ -8,8 +8,11 @@ use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Terminal\TerminalSession;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[TestSubject('domain/Terminals/resources/terminal/lib/terminal-display.sh')]
@@ -66,6 +69,52 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         $this->assertSame("ended\n", $result->output());
     }
 
+    #[TimeLimit(seconds: 10, reason: 'The driver rests for a few seconds, in which the display would look.')]
+    public function test_a_display_starts_no_program_while_nothing_changes(): void
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/bin");
+
+        foreach (['cat', 'date', 'dd', 'jq', 'ps', 'sleep', 'stty'] as $program) {
+            $found = new ExecutableFinder()->find($program);
+
+            File::put("{$folder}/bin/{$program}", "#!/bin/sh\necho {$program} >> \"\$STARTED\"\nexec {$found} \"\$@\"\n");
+
+            File::chmod("{$folder}/bin/{$program}", 0755);
+        }
+
+        // Bash gives a read a time limit, as the sh of a Mac does.
+        $result = $this->shownDriver('resting-display-driver.sh', 'bash', [
+            'PATH' => "{$folder}/bin:".getenv('PATH'),
+            'STARTED' => "{$folder}/started",
+        ]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertMatchesRegularExpression('/started:\s*$/m', $result->output());
+    }
+
+    #[TestWith(['sh'])]
+    #[TestWith(['bash'])]
+    #[TimeLimit(seconds: 10, reason: 'It starts a terminal and types into it.')]
+    public function test_what_is_typed_reaches_the_driver(string $shell): void
+    {
+        $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
+        $driver = base_path('tests/Fixtures/Terminals/answering-driver.sh');
+        $terminal = new TerminalSession("{$shell} '{$display}' '{$driver}'", ['PATH' => (string) getenv('PATH')]);
+
+        $terminal->waitFor('ready');
+
+        $terminal->press('hello');
+        $terminal->press('enter');
+
+        $terminal->waitFor('got hello');
+
+        $this->assertSame(0, $terminal->waitForExit());
+    }
+
     public function test_the_display_tells_that_it_shows_the_question_and_asks_it_once(): void
     {
         $folder = sys_get_temp_dir().'/display-'.Str::random(8);
@@ -78,6 +127,7 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         File::put("{$lib}/functions.sh", Str::beforeLast(File::get("{$source}/terminal-display.sh"), 'main "$@"'));
         File::copy("{$source}/switch-key.sh", "{$lib}/switch-key.sh");
         File::copy("{$source}/start-screens.sh", "{$lib}/start-screens.sh");
+        File::copy("{$source}/menu-navigator.sh", "{$lib}/menu-navigator.sh");
         File::put("{$folder}/origin", "http://journal.test\n");
         File::put("{$folder}/ask-updates", '');
 
@@ -97,18 +147,23 @@ final class TerminalDisplayScriptTest extends EngineTestCase
 
     /**
      * How a driver of the fixtures ends that the display shows in a terminal.
+     *
+     * @param  string  $driver
+     * @param  string  $shell
+     * @param  array<string, string>  $environment
+     * @return ProcessResult
      */
-    private function shownDriver(string $driver): ProcessResult
+    private function shownDriver(string $driver, string $shell = 'sh', array $environment = []): ProcessResult
     {
         $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
         $executable = base_path("tests/Fixtures/Terminals/{$driver}");
 
-        return Process::timeout(20)->run([
+        return Process::env($environment)->timeout(20)->run([
             'script',
             '--quiet',
             '--return',
             '--command',
-            "stty rows 20 columns 80; sh '{$display}' '{$executable}'",
+            "stty rows 20 columns 80; {$shell} '{$display}' '{$executable}'",
             '/dev/null',
         ]);
     }

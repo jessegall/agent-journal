@@ -405,5 +405,20 @@ final readonly class ScreenList
      */
     public const array CSS_REPEATING_PROPERTIES = ['marker', 'marker-start', 'marker-mid', 'marker-end', 'clip-path'];
 
+    /**
+     * The shape of the names of the attributes that run a script, which only a playing screen keeps.
+     */
+    public const string EVENT_ATTRIBUTE = '/^on[a-z]+$/D';
+
+    /**
+     * The types a script of a playing screen may name beside none: a classic one, never a map, rules or a module.
+     */
+    public const array SCRIPT_TYPES = ['text/javascript'];
+
+    /**
+     * What no script may hold, as it would change where the script ends.
+     */
+    public const string SCRIPT_BREAKERS = '/<!--|<\/?script/i';
+
     public const string FONT_ADDRESS = 'data:font/woff2;base64,';
 }

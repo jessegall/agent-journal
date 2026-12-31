@@ -16,20 +16,33 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class TextNotice extends JournalDto implements AgentNotice
 {
+    /**
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @param  string  $notice
+     * @param  list<string>  $writers
+     */
     private function __construct(
         #[Ulid]
         public readonly string $agentActorId,
         #[Ulid]
         public readonly string $inboxId,
         public readonly string $notice,
+        public readonly array $writers,
     ) {}
 
     /**
      * The notice for the agent in the inbox.
+     *
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @param  string  $notice
+     * @param  list<string>  $writerIds  who wrote the news; empty for the journal's own
+     * @return self
      */
-    public static function of(string $agentActorId, string $inboxId, string $notice): self
+    public static function of(string $agentActorId, string $inboxId, string $notice, array $writerIds = []): self
     {
-        return new self($agentActorId, $inboxId, $notice);
+        return new self($agentActorId, $inboxId, $notice, $writerIds);
     }
 
     /**
@@ -57,6 +70,15 @@ final class TextNotice extends JournalDto implements AgentNotice
     public function text(): string
     {
         return $this->notice;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writerIds(): array
+    {
+        return $this->writers;
     }
 
     /**

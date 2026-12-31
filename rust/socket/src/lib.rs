@@ -2,9 +2,11 @@
 
 mod carrier;
 mod data;
+mod frame;
 
 pub use carrier::Carrier;
 pub use data::{BodyError, read_body, send_body};
+pub use frame::{read_frame, write_frame};
 pub use {bytes, h2, tungstenite};
 
 /// The largest decoded header list at either end of a connection.

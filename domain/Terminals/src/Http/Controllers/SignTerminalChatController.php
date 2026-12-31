@@ -16,7 +16,7 @@ use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\LateUpdateText;
+use Domain\Terminals\Support\MenuNavigator;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Http\Response;
@@ -31,7 +31,7 @@ final readonly class SignTerminalChatController
         private TerminalBundle $bundle,
         private TerminalUpdateOffer $offers,
         private TerminalUpdateLog $terminals,
-        private LateUpdateText $lateText,
+        private MenuNavigator $menus,
     ) {}
 
     /**
@@ -58,6 +58,8 @@ final readonly class SignTerminalChatController
                 $this->commands->dispatch(new RecordTerminalUpdateQuestionCommand($chat->id, $question));
             }
 
+            $headers = $this->menus->headersFor($chat, $run, $request);
+
             if (! $request->namesFiles()) {
                 continue;
             }
@@ -66,15 +68,12 @@ final readonly class SignTerminalChatController
             $digest = $this->bundle->digest();
             $state = $request->updateState($digest);
 
-            if ($state->isBehind() && $this->terminals->isLate($chat->driver_run_id)) {
-                $state = $state->late($this->lateText->of($chat, $state));
-            }
-
             // The offer reads what was asked since the last sign, which this one then replaces.
             $previous = $this->terminals->stateOf($chat->driver_run_id)
                 ->map(static fn (TerminalUpdateData $last): UpdateQuestion => $last->question)
                 ->getOrElse(UpdateQuestion::NotAsked);
-            $headers = $this->offers->headersFor($chat, $state, $digest);
+
+            $headers = [...$headers, ...$this->offers->headersFor($chat, $state, $digest)];
             $isGiven = array_key_exists(__('terminals.update_offer.question_header'), $headers);
             $state = $state->following($previous, $request->tellsUpdateQuestion(), $isGiven);
 

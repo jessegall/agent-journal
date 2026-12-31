@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\States\Contracts\ToolCallerReader;
@@ -23,6 +24,7 @@ final readonly class ToolCardReader
         private ToolCardBuilder $builder,
         private CurrentWalk $walk,
         private StateTypeRegistry $types,
+        private PageMemory $page,
     ) {}
 
     /**
@@ -87,7 +89,10 @@ final readonly class ToolCardReader
 
         $stack = $states->getOrCall(fn (): array => $this->frames->statesOf($actor));
 
-        return $this->walk->goOn(fn (): ToolCardData => $this->builder->cardOf($stack, $caller));
+        // Several states ask about the same records, such as the account of an agent, so they are read once.
+        return $this->walk->goOn(
+            fn (): ToolCardData => $this->page->shared(fn (): ToolCardData => $this->builder->cardOf($stack, $caller)),
+        );
     }
 
     /**

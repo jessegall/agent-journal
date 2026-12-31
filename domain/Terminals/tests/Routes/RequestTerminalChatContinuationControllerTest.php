@@ -12,7 +12,6 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
@@ -185,56 +184,15 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->withToken($secondKey)->postJson($continueAddress, ['machine' => 'laptop'])->assertNotFound();
     }
 
-    public function test_a_terminal_that_starts_again_with_its_code_is_allowed_at_once_and_the_code_works_once(): void
+    public function test_an_older_terminal_that_sends_a_restart_code_waits_for_its_owner(): void
     {
         $key = $this->folderWithClosedChat();
         $chat = self::closedChat();
         $address = route('terminals.chats.continue', $chat->id);
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
 
-        $payload = ['machine' => 'laptop', 'restart' => $code];
-
-        $this->withExceptionHandling();
-
-        $queries = $this->queriesOn('terminal_restart_codes', function () use ($key, $address, $payload): void {
-            $this->withToken($key)->postJson($address, $payload)->assertOk();
-            $this->withToken($key)->postJson($address, $payload)->assertForbidden();
-        });
-
-        $this->assertCount(2, $queries);
-        $this->assertStringStartsWith('delete ', $queries[0]);
-        $this->assertSame($queries[0], $queries[1]);
-        $this->assertTrue(self::closedChat()->is_continue_allowed);
-    }
-
-    public function test_a_wrong_code_and_one_that_ran_out_allow_nothing(): void
-    {
-        $key = $this->folderWithClosedChat();
-        $chat = self::closedChat();
-        $address = route('terminals.chats.continue', $chat->id);
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
-
-        $this->withExceptionHandling();
-        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => 'wrong'])->assertForbidden();
-
-        $this->travel(TerminalChat::CONTINUE_MINUTES + 1)->minutes();
-        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertForbidden();
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => 'code'])->assertOk();
 
         $this->assertFalse(self::closedChat()->is_continue_allowed);
-    }
-
-    public function test_a_code_only_allows_the_chat_it_was_given_for(): void
-    {
-        $key = $this->folderWithClosedChat();
-        $chat = self::closedChat();
-        $this->startAndCloseChat($key, 'another-terminal-token', 'd4e5f6');
-        $other = TerminalChat::query()->withStartCode('d4e5f6')->firstOrFail();
-        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
-        $payload = ['machine' => 'laptop', 'restart' => $code];
-
-        $this->withExceptionHandling();
-        $this->withToken($key)->postJson(route('terminals.chats.continue', $other->id), $payload)->assertForbidden();
-        $this->withToken($key)->postJson(route('terminals.chats.continue', $chat->id), $payload)->assertOk();
     }
 
     /**

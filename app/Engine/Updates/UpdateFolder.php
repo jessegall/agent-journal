@@ -18,6 +18,7 @@ use App\Engine\Updates\Dto\StoppedService;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\ExtensionChange;
 use App\Engine\Updates\Exceptions\UpdateRefused;
+use App\Engine\Updates\Exceptions\UpdateRequestNotWritten;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
@@ -76,6 +77,11 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * How long after its last report the updater counts as not reporting; it reports every 10 seconds.
      */
     private const int SILENT_AFTER_SECONDS = 60;
+
+    /**
+     * How long an install's word that it builds a service holds, as a build that was stopped never takes it back.
+     */
+    private const int BUILDING_SECONDS = 7200;
 
     public function __construct(
         private Filesystem $files,
@@ -239,10 +245,15 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function requestExtensionStop(string $changeId): void
     {
         $path = $this->requestPath('extension-stop');
+        $written = "{$path}.new";
+        $line = Str::lower($changeId).PHP_EOL;
 
         $this->files->ensureDirectoryExists(dirname($path));
 
-        $this->files->put($path, Str::lower($changeId).PHP_EOL);
+        // The updater only ever sees the whole line, and the job that asked is sent again when this fails.
+        if ($this->files->put($written, $line) !== strlen($line) || ! $this->files->move($written, $path)) {
+            throw UpdateRequestNotWritten::named('extension-stop');
+        }
     }
 
     /**
@@ -382,6 +393,21 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         }
 
         return $containers;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isBuilding(string $service): bool
+    {
+        $oldest = CarbonImmutable::now()->subSeconds(self::BUILDING_SECONDS);
+
+        return $this->fileText("building-{$service}")
+            ->map(trim(...))
+            ->map(self::timeOf(...))
+            ->filter(static fn (CarbonImmutable $said): bool => $said->isAfter($oldest))
+            ->isDefined();
     }
 
     /**

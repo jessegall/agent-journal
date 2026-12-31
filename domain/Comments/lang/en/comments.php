@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Comment on tasks, plans and other records',
+    'domain.description' => 'Comment on tasks, plans and more',
     'domain.title' => 'Comments',
 
     // ----------[ Actions ]----------
@@ -116,7 +116,7 @@ return [
     'frontend.text.answer' => 'Reply',
     'frontend.text.before' => 'Previous comment',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
-    'frontend.text.gone' => 'Text no longer in document',
+    'frontend.text.gone' => 'Text deleted',
     'frontend.text.list_gone' => 'Removed text',
     'frontend.text.list_text' => 'On selected text',
     'frontend.text.list_whole' => 'On the whole text',

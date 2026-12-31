@@ -16,8 +16,10 @@ use App\Enums\Icon;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
+use Domain\Artifacts\Commands\AskToPlay\AskToPlayCommand;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
 use Domain\Artifacts\Commands\ChooseProjectDesignSystem\ChooseProjectDesignSystemCommand;
+use Domain\Artifacts\Commands\ClaimPlayingFile\ClaimPlayingFileCommand;
 use Domain\Artifacts\Commands\ClaimStillScreens\ClaimStillScreensCommand;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
@@ -32,6 +34,7 @@ use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
 use Domain\Artifacts\Commands\RelabelArtifactRelease\RelabelArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
@@ -43,6 +46,7 @@ use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
+use Domain\Artifacts\Commands\TakePlayTicket\TakePlayTicketCommand;
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
 use Domain\Artifacts\Data\ArtifactPreviewsPropsData;
@@ -147,6 +151,10 @@ use Override;
         FinishArtifactReleaseCommand::class,
         FailArtifactReleaseCommand::class,
         RelabelArtifactReleaseCommand::class,
+        AskToPlayCommand::class,
+        ClaimPlayingFileCommand::class,
+        RecordPlayingFileCommand::class,
+        TakePlayTicketCommand::class,
     ],
     states: [ArtifactsRootState::class],
     extensions: [

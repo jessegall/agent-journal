@@ -11,11 +11,13 @@ use App\Engine\Options\Option;
 use App\Http\Support\WaitingRequests;
 use Domain\Projects\Contracts\ChecksFolderCommand;
 use Domain\Projects\Data\FolderWorkData;
+use Domain\Projects\Data\FolderWorkReportData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Illuminate\Container\Attributes\Scoped;
+use Spatie\LaravelData\Optional;
 
 /**
  * Runs the commands of an agent in the folder on the user's machine it works in.
@@ -123,22 +125,19 @@ final readonly class MachineFolder
      * What became of the command as an agent reads it, with what it printed.
      *
      * @param  FolderWorkData  $work
-     * @return array{id: string, status: string, exit_code?: int, output?: string, note?: string}
+     * @return FolderWorkReportData
      */
-    public function reportOf(FolderWorkData $work): array
+    public function reportOf(FolderWorkData $work): FolderWorkReportData
     {
-        $exitCode = $work->exitCode->map(static fn (int $code): array => ['exit_code' => $code]);
-        $output = $this->outputOf($work)->map(static fn (string $text): array => ['output' => $text]);
+        $note = Option::when($work->isGitTamed, __('projects.mcp.tools.folder_run.git_tamed'));
 
-        $note = Option::when($work->isGitTamed, ['note' => __('projects.mcp.tools.folder_run.git_tamed')]);
-
-        return [
+        return FolderWorkReportData::from([
             'id' => $work->id,
             'status' => $work->status->value,
-            ...$exitCode->getOrElse([]),
-            ...$output->getOrElse([]),
-            ...$note->getOrElse([]),
-        ];
+            'exitCode' => $work->exitCode->getOrElse(new Optional()),
+            'output' => $this->outputOf($work)->getOrElse(new Optional()),
+            'note' => $note->getOrElse(new Optional()),
+        ]);
     }
 
     /**

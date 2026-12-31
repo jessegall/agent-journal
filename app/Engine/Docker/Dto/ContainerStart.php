@@ -66,6 +66,7 @@ final class ContainerStart extends JournalDto
      * @param  array<string, string>  $annotations  what the container is allowed, which its image can never say itself
      * @param  int  $logMegabytesLimit  the most a bounded log keeps, of which the newest stays
      * @param  array<string, int>  $scratchFolders  the most megabytes of each folder kept in memory, by its path
+     * @param  Option<string>  $user  who the command runs as, or the image's own user when none is given
      */
     public function __construct(
         public readonly string $image,
@@ -86,6 +87,7 @@ final class ContainerStart extends JournalDto
         public readonly array $annotations = [],
         public readonly int $logMegabytesLimit = 1,
         public readonly array $scratchFolders = [],
+        public readonly Option $user = new None(),
     ) {}
 
     /**
@@ -207,6 +209,14 @@ final class ContainerStart extends JournalDto
         ];
 
         return clone ($this, ['labels' => $labels]);
+    }
+
+    /**
+     * The same start run as the user, whatever user its image names.
+     */
+    public function asUser(string $user): self
+    {
+        return clone ($this, ['user' => new Some($user)]);
     }
 
     /**

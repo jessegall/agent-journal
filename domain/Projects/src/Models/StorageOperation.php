@@ -269,6 +269,7 @@ final class StorageOperation extends ChildModel
         match ($this->type) {
             StorageOperationType::Delete => $storage->cancelDeletion($project),
             StorageOperationType::PrepareVolume => $storage->failFills($project, $this->outcome),
+            StorageOperationType::PrepareRepository => $storage->failPreparation($project),
             default => null,
         };
 
@@ -356,6 +357,14 @@ final class StorageOperation extends ChildModel
     public function hasFailed(): bool
     {
         return $this->status->is(StorageOperationStatus::Failed);
+    }
+
+    /**
+     * Whether it was to make the project's repository and failed.
+     */
+    public function hasFailedRepository(): bool
+    {
+        return $this->type->is(StorageOperationType::PrepareRepository) && $this->hasFailed();
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use Domain\Projects\Menus\ConfirmGetMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -26,7 +27,7 @@ final class ConfirmGetMenuTest extends EngineTestCase
         $expected = [['keep', MenuAction::cancel()->selection()], ['move', MenuAction::goOn()->selection()]];
         $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );
@@ -42,9 +43,9 @@ final class ConfirmGetMenuTest extends EngineTestCase
             MenuAction::cancel()->selection(),
         ];
 
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

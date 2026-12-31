@@ -24,7 +24,7 @@ defineProps<{
             message.isOwn
                 ? 'rounded-[10px_4px_10px_10px] bg-(--talk-own)'
                 : 'rounded-[4px_10px_10px_10px] bg-(--talk-other)',
-            { 'agent-talk-lit': isLit },
+            { 'agent-talk-lit': isLit, 'text-text-2': message.isNarration },
         ]"
         :data-message-id="message.id"
         data-agent-talk-bubble

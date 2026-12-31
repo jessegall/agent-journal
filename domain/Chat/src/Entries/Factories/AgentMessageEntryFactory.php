@@ -67,8 +67,7 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
         $shownText = $this->shownTextOf($mark, $message);
         $source = RecordReference::to(Message::class, $message->id);
 
-        return TalkEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return TalkEntryData::from($this->authors->headOf($mark), [
             'actorId' => $message->actorId,
             'author' => $writer,
             'at' => $message->createdAt->toIso8601String(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Recordings\Data\RecordedMessageData;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -23,6 +24,7 @@ use Tests\Support\Journal\ActingAs;
 use Tests\Support\Journal\AssertableJournal;
 use Tests\Support\Journal\Passes;
 use Tests\Support\Journal\QuietProcessLauncher;
+use Tests\Support\Journal\RecordedRun;
 use Tests\Support\Journal\Refused;
 use Tests\Support\Journal\StepFailed;
 use Tests\Support\Journal\TestedJournal;
@@ -134,6 +136,85 @@ final class TestedJournalTest extends EngineTestCase
             \InvalidArgumentException::class,
             '$journal has to be typed as AssertableJournal',
         );
+    }
+
+    public function test_a_recorded_run_is_played_with_the_ids_and_the_time_of_the_test(): void
+    {
+        $recorded = $this->recordedDay();
+        $actor = $this->actor();
+        $before = Carbon::now();
+
+        $run = RecordedRun::ofLines($recorded)->with([$recorded[0]->actorId->get() => $actor->actorId()]);
+
+        $this->journal->replayed($run, function (AssertableJournal $journal): void {
+            $journal->assertRaisedInOrder(TaskCreated::class, TaskEnded::class);
+        });
+
+        $this->assertGreaterThanOrEqual(300, $before->diffInSeconds(Carbon::now()));
+    }
+
+    public function test_a_recorded_run_that_goes_another_way_names_the_chain_that_differs(): void
+    {
+        $recorded = $this->recordedDay();
+        $actor = $this->actor();
+        $isNoEnd = static fn (RecordedMessageData $line): bool => $line->class !== TaskEnded::class;
+        $shorter = array_values(array_filter($recorded, $isNoEnd));
+
+        $run = RecordedRun::ofLines($shorter)->with([$recorded[0]->actorId->get() => $actor->actorId()]);
+
+        $failure = $this->failureOf(fn () => $this->journal->replayed($run));
+
+        $this->assertStringContainsString('raised only now: UpdateTaskCommand', $failure);
+        $this->assertStringContainsString('TaskEnded', $failure);
+        $this->assertStringNotContainsString('not raised now', $failure);
+    }
+
+    public function test_a_step_that_was_cut_off_may_lead_to_more_now(): void
+    {
+        $recorded = $this->recordedDay();
+        $actor = $this->actor();
+        $isNoEnd = static fn (RecordedMessageData $line): bool => $line->class !== TaskEnded::class;
+        $shorter = array_values(array_filter($recorded, $isNoEnd));
+        $steps = RecordedRun::ofLines($shorter)->steps();
+        $last = array_last($steps);
+
+        $end = RecordedMessageData::end(count($recorded) + 1, [$last->number => $last->class]);
+        $run = RecordedRun::ofLines([...$shorter, $end]);
+
+        $this->journal->replayed($run->with([$recorded[0]->actorId->get() => $actor->actorId()]));
+
+        $this->assertSame([$last->number], $run->cutOff);
+    }
+
+    public function test_a_recorded_run_of_somebody_the_test_does_not_know_says_whom_to_name(): void
+    {
+        $recorded = $this->recordedDay();
+        $run = RecordedRun::ofLines($recorded);
+
+        $failure = $this->failureOf(fn () => $this->journal->replayed($run));
+
+        $this->assertStringContainsString($run->actorIds()[0], $failure);
+    }
+
+    /**
+     * A day of somebody who makes a task, tries to change one that is not there, and ends the first five minutes later.
+     *
+     * @return list<RecordedMessageData>
+     */
+    private function recordedDay(): array
+    {
+        $this->actor();
+
+        $lines = $this->journal->recordChains();
+        $task = $this->dispatch($this->creation());
+
+        rescue(fn () => $this->dispatch(new UpdateTaskCommand('01abc', $this->completed())), report: false);
+
+        $this->travel(5)->minutes();
+
+        $this->dispatch(new UpdateTaskCommand($task->id, $this->completed()));
+
+        return $lines->added;
     }
 
     private function creation(): CreateTaskCommand

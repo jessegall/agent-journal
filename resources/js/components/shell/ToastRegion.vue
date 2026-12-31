@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { usePage } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { showInTopLayer } from "@shared/overlayLayer";
-import { dismissToast, showNotice, showToast, shownToasts } from "@shared/toasts";
+import { dismissToast, showNotice, showToast, shownToasts, type ToastAction } from "@shared/toasts";
+import type { PageActionData } from "@/generated/types/core";
 
 /**
  * The corner of the frame where notices stack for a few seconds, above everything else: the one a page action flashed,
@@ -24,7 +25,7 @@ const page = usePage();
 
 watch(
     [() => flashed("notice"), () => flashed("noticeId")],
-    ([text, id]) => typeof text === "string" && text !== "" && showNotice(text, id),
+    ([text, id]) => typeof text === "string" && text !== "" && showNotice(text, id, flashedAction()),
     { immediate: true },
 );
 
@@ -55,6 +56,19 @@ function flashed(name: string): unknown {
     return (page.flash as Record<string, unknown> | undefined)?.[name];
 }
 
+/** The action the notice came with, such as Undo; none for most notices. */
+function flashedAction(): ToastAction | undefined {
+    const action = flashed("noticeAction") as PageActionData | undefined;
+    const href = action?.href;
+
+    if (!action || !href) return undefined;
+
+    return {
+        label: action.label,
+        run: () => router.post(href, {}, { preserveScroll: true, preserveState: true }),
+    };
+}
+
 function showRefusal(errors: Record<string, unknown>): void {
     if (isWrite.value && typeof errors.form === "string") showToast(errors.form, "danger");
 }
@@ -76,7 +90,7 @@ function showRefusal(errors: Record<string, unknown>): void {
             move-class="transition-transform duration-(--duration-pop) ease-journal"
         >
             <template v-for="toast in shownToasts" :key="toast.id">
-                <Toast :text="toast.text" :tone="toast.tone" @close="dismissToast(toast.id)" />
+                <Toast :text="toast.text" :tone="toast.tone" :action="toast.action" @close="dismissToast(toast.id)" />
             </template>
         </TransitionGroup>
     </div>

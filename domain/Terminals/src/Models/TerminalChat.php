@@ -27,6 +27,9 @@ use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
+use Domain\Terminals\Data\SwitchWorkWithoutTerminalData;
+use Domain\Terminals\Data\TerminalMachineData;
+use Domain\Terminals\Data\TerminalStartFailureData;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Dto\TerminalRegistration;
 use Domain\Terminals\Events\TerminalChatConnectionRenewed;
@@ -34,19 +37,22 @@ use Domain\Terminals\Events\TerminalChatContinuationAllowed;
 use Domain\Terminals\Events\TerminalChatContinuationEnded;
 use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Events\TerminalChatCreated;
-use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Events\TerminalCopyRemade;
+use Domain\Terminals\Events\TerminalNeeded;
 use Domain\Terminals\Events\TerminalQuestionEnded;
 use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Events\TerminalSettingsTyped;
+use Domain\Terminals\Events\TerminalStartFailed;
+use Domain\Terminals\Events\TerminalStartWanted;
+use Domain\Terminals\Events\TerminalWantedBack;
+use Domain\Terminals\Events\TerminalWorkWithoutSwitched;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Exceptions\TerminalRegistrationRefused;
 use Domain\Terminals\Models\Concerns\Api\TerminalChatRelationApi;
 use Domain\Terminals\Resources\TerminalChatResource;
-use Domain\Terminals\Support\RestartCodeStore;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -91,6 +97,18 @@ use Override;
  * @property ClearableOption<string> $registered_run_id
  * @property int $copies_remade
  * @property bool $ends_with_report
+ * @property ClearableOption<string> $machine_mark
+ * @property bool $works_without_terminal
+ * @property bool $runs_without_terminal
+ * @property ClearableOption<string> $start_wanted_since
+ * @property ClearableOption<string> $start_failure
+ * @property bool $is_wanted_back
+ * @property bool $is_start_asked
+ * @property ClearableOption<string> $machine_name
+ * @property bool $needs_terminal
+ * @property ClearableOption<string> $start_stopped_since
+ * @property ClearableOption<string> $held_run_id
+ * @property bool $has_own_flags
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -119,10 +137,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
+ * @method static \App\Engine\Domains\ModelQuery<static> onOwnMachine()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
+ * @method static \App\Engine\Domains\ModelQuery<static> wantingStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> wantingStartOn(string $machineDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  * @method static \App\Engine\Domains\ModelQuery<static> withTerminalWindow()
  *
@@ -152,6 +173,17 @@ final class TerminalChat extends RootModel
     public const int CONTINUE_MINUTES = 10;
 
     /**
+     * How long a terminal has to be closed before its agent may start without one, so closing and opening it again
+     * changes nothing.
+     */
+    public const int REOPEN_SECONDS = 60;
+
+    /**
+     * The most characters kept of why an agent could not go on.
+     */
+    private const int FAILURE_LIMIT = 200;
+
+    /**
      * {@inheritDoc}
      */
     protected $attributes = [
@@ -164,6 +196,12 @@ final class TerminalChat extends RootModel
         'copies_remade' => 0,
         'has_terminal_window' => true,
         'ends_with_report' => false,
+        'works_without_terminal' => true,
+        'runs_without_terminal' => false,
+        'is_wanted_back' => false,
+        'is_start_asked' => false,
+        'needs_terminal' => false,
+        'has_own_flags' => false,
     ];
 
     /**
@@ -181,6 +219,15 @@ final class TerminalChat extends RootModel
         'registration_digest',
         'registered_run_id',
         'ends_with_report',
+        'machine_mark',
+        'start_wanted_since',
+        'start_stopped_since',
+        'held_run_id',
+        'start_failure',
+        'is_wanted_back',
+        'is_start_asked',
+        'machine_name',
+        'needs_terminal',
     ];
 
     /**
@@ -197,6 +244,12 @@ final class TerminalChat extends RootModel
      * @column open_question \App\Engine\Options\ClearableOption<string>
      * @column registration_digest \App\Engine\Options\ClearableOption<string>
      * @column registered_run_id \App\Engine\Options\ClearableOption<string>
+     * @column machine_mark \App\Engine\Options\ClearableOption<string>
+     * @column start_wanted_since \App\Engine\Options\ClearableOption<string>
+     * @column start_stopped_since \App\Engine\Options\ClearableOption<string>
+     * @column held_run_id \App\Engine\Options\ClearableOption<string>
+     * @column start_failure \App\Engine\Options\ClearableOption<string>
+     * @column machine_name \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -224,6 +277,18 @@ final class TerminalChat extends RootModel
             'open_question' => ClearableOption::class,
             'registration_digest' => ClearableOption::class,
             'registered_run_id' => ClearableOption::class,
+            'machine_mark' => ClearableOption::class,
+            'works_without_terminal' => 'boolean',
+            'runs_without_terminal' => 'boolean',
+            'start_wanted_since' => ClearableOption::class,
+            'start_stopped_since' => ClearableOption::class,
+            'held_run_id' => ClearableOption::class,
+            'start_failure' => ClearableOption::class,
+            'is_wanted_back' => 'boolean',
+            'is_start_asked' => 'boolean',
+            'machine_name' => ClearableOption::class,
+            'needs_terminal' => 'boolean',
+            'has_own_flags' => 'boolean',
         ];
     }
 
@@ -239,6 +304,8 @@ final class TerminalChat extends RootModel
      * @param  DriverRunContract  $run
      * @param  CreateTerminalChatData  $data
      * @param  Option<TerminalRegistration>  $registration  none for an agent no terminal registered
+     * @param  Option<string>  $machineMark  what names the machine of the terminal; none for an older one
+     * @param  Option<string>  $machineName  what its user calls that machine
      * @return self
      */
     public static function create(
@@ -249,6 +316,8 @@ final class TerminalChat extends RootModel
         DriverRunContract $run,
         CreateTerminalChatData $data,
         Option $registration = new None(),
+        Option $machineMark = new None(),
+        Option $machineName = new None(),
     ): self {
         $chat = new self();
 
@@ -261,6 +330,14 @@ final class TerminalChat extends RootModel
         $chat->driver_run_id = $run->id;
 
         $chat->owner_id = $owner->actorId();
+
+        foreach ($machineMark as $mark) {
+            $chat->machine_mark = new Some($mark);
+        }
+
+        foreach ($machineName as $name) {
+            $chat->machine_name = new Some($name);
+        }
 
         foreach ($registration as $registered) {
             $chat->keepRegistration($registered);
@@ -366,6 +443,7 @@ final class TerminalChat extends RootModel
     public function disconnect(): void
     {
         $this->is_connected = false;
+        $this->is_wanted_back = false;
         $this->offline_since = now()->toIso8601String();
 
         $this->open_question->clear();
@@ -376,26 +454,15 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Waits for the owner to allow a terminal to take up the chat, which is offline, unless it is the one that had it and
-     * starts again. Raises the event for it.
-     *
-     * @param  RequestTerminalChatContinuationData  $data
-     * @param  RestartCodeStore  $restartCodes
-     * @param  Option<string>  $restartDigest
-     * @return void
+     * Waits for the owner to allow a terminal to take up the chat, which is offline. Raises the event for it.
      */
-    public function requestToContinue(
-        RequestTerminalChatContinuationData $data,
-        RestartCodeStore $restartCodes,
-        Option $restartDigest = new None(),
-    ): void {
-        $isContinueAllowed = $restartCodes->take($this->id, $restartDigest);
-
+    public function requestToContinue(RequestTerminalChatContinuationData $data): void
+    {
         $this->assertOffline();
 
         $this->fillFromData($data);
 
-        $this->is_continue_allowed = $isContinueAllowed;
+        $this->is_continue_allowed = false;
         $this->continue_until = now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String();
 
         $this->save();
@@ -462,22 +529,48 @@ final class TerminalChat extends RootModel
     /**
      * Binds the chat to the new run of the terminal that was allowed, the same agent and inbox, and counts a new version.
      * Raises the event for it.
+     *
+     * @param  DriverRunContract  $run
+     * @param  ContinuationProofData  $proof
+     * @param  TerminalRegistration  $registration
+     * @param  Option<string>  $machineMark
+     * @return void
      */
     public function reconnect(
         DriverRunContract $run,
         ContinuationProofData $proof,
         TerminalRegistration $registration,
+        Option $machineMark = new None(),
     ): void {
         $this->assertOffline();
         $this->assertNotRefused($proof);
         $this->assertRequested();
         $this->assertAllowedFor($proof);
 
-        $this->driver_run_id = $run->id;
+        $this->switchRun($run);
 
         $this->keepRegistration($registration);
 
         $this->is_connected = true;
+        $this->runs_without_terminal = false;
+
+        $this->start_wanted_since->clear();
+        $this->start_failure->clear();
+        $this->machine_mark->clear();
+        $this->is_start_asked = false;
+
+        $this->needs_terminal = false;
+        // The terminal reports its flags again for this run.
+        $this->has_own_flags = false;
+
+        // The terminal named its machine when it asked to go on.
+        foreach ($this->continue_machine as $name) {
+            $this->machine_name = new Some($name);
+        }
+
+        foreach ($machineMark as $mark) {
+            $this->machine_mark = new Some($mark);
+        }
 
         $this->forgetTypedSettings();
 
@@ -494,16 +587,25 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Binds the chat of a child agent, whose program ended, to the run it is started again with. Raises the event for
-     * it.
+     * Binds the chat of an agent whose program ended to the run it is started again with. Raises the event for it.
      */
     public function startAgain(DriverRunContract $run): void
     {
         $this->assertOffline();
 
-        $this->driver_run_id = $run->id;
+        // The mode its last run was seen in may only take a permission away: Codex names its freest mode in a sandbox too.
+        foreach ($this->driverRun->skips_permissions as $skips) {
+            $this->skips_permissions = $this->skips_permissions && $skips;
+        }
+
+        $this->switchRun($run);
 
         $this->is_connected = true;
+        $this->runs_without_terminal = $this->parent_actor_id->isEmpty();
+
+        $this->start_wanted_since->clear();
+        $this->start_stopped_since->clear();
+        $this->is_start_asked = false;
 
         $this->forgetTypedSettings();
 
@@ -518,18 +620,201 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Takes the chat out of its terminal, which must be closed. Raises the event for it.
+     * Keeps why the journal would not start the waiting work, which is not asked again. Raises the event for it.
      */
-    #[Override]
-    public function delete(): bool
+    public function refuseStart(TerminalStartFailureData $failure): void
     {
-        $this->assertClosed();
+        if ($this->start_wanted_since->isEmpty()) {
+            return;
+        }
 
-        $deleted = (bool) parent::delete();
+        $this->start_failure = new Some(Str::limit(Str::squish($failure->reason), self::FAILURE_LIMIT));
 
-        $this->raise(new TerminalChatDeleted($this->id, $this->agent_actor_id, $this->inbox_id));
+        $this->start_wanted_since->clear();
+        $this->is_start_asked = false;
 
-        return $deleted;
+        $this->save();
+
+        $this->raise(new TerminalStartFailed($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Forgets that work waits for it to start.
+     */
+    public function forgetWantedStart(): void
+    {
+        $this->start_wanted_since->clear();
+        $this->is_start_asked = false;
+
+        $this->save();
+    }
+
+    /**
+     * Ends the start that waits; only a new message starts it from here on.
+     */
+    public function stopWantedStart(): void
+    {
+        $this->start_wanted_since->clear();
+
+        $this->start_stopped_since = new Some(now()->toIso8601String());
+
+        $this->save();
+    }
+
+    /**
+     * Keeps that work waits for the agent without a terminal, so the next program on its machine may start it; nothing
+     * when it may not go on without one. Raises the event for it.
+     */
+    public function wantStart(): void
+    {
+        $this->start_stopped_since->clear();
+
+        if (! $this->mayWantStart() || $this->start_wanted_since->isDefined()) {
+            return;
+        }
+
+        $this->start_wanted_since = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        $this->raise(new TerminalStartWanted($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Keeps that the owner asked for the agent to go on without a terminal at once on the machine, an earlier failed
+     * start forgotten; refused when it cannot. Raises the event for it.
+     */
+    public function askStartByHand(string $machineDigest): void
+    {
+        $this->machine_mark = new Some($machineDigest);
+        $this->start_failure->clear();
+        $this->start_stopped_since->clear();
+
+        if (! $this->isContinuableByHand() || ! $this->mayStartWithoutTerminal()) {
+            throw TerminalChatRefused::changed();
+        }
+
+        $this->is_start_asked = true;
+        $this->start_wanted_since = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        $this->raise(new TerminalStartWanted($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Whether a start can be wanted without an open terminal.
+     */
+    private function mayWantStart(): bool
+    {
+        return $this->mayStartWithoutTerminal() || $this->waitsForOneOpening();
+    }
+
+    /**
+     * Keeps what names the machine of its terminal, for one that did not say so at its start; nothing once it did.
+     */
+    public function recordMachine(TerminalMachineData $machine): void
+    {
+        if (! $this->is_connected || $this->machine_mark->isDefined()) {
+            return;
+        }
+
+        $this->machine_mark = new Some($machine->machineMark);
+
+        foreach ($machine->machineName as $given) {
+            $this->machine_name = new Some($given);
+        }
+
+        $this->save();
+    }
+
+    /**
+     * Keeps that its user started the driver with flags of their own.
+     */
+    public function noteOwnFlags(): void
+    {
+        $this->has_own_flags = true;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps that the agent without a terminal needed it, which a terminal that opens ends. Raises the event for it.
+     */
+    public function needTerminal(): void
+    {
+        if ($this->needs_terminal) {
+            return;
+        }
+
+        $this->needs_terminal = true;
+
+        $this->save();
+
+        $this->raise(new TerminalNeeded($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Lets its agent work without a terminal, or has its work wait for one. Raises the event for it.
+     */
+    public function switchWorkWithoutTerminal(SwitchWorkWithoutTerminalData $data, AgentContract $agent): void
+    {
+        $this->works_without_terminal = $data->isOn;
+
+        $this->start_failure->clear();
+
+        if (! $data->isOn) {
+            $this->start_wanted_since->clear();
+            $this->is_start_asked = false;
+        }
+
+        $this->save();
+
+        $this->raise(new TerminalWorkWithoutSwitched(
+            $this->id,
+            $this->agent_actor_id,
+            $this->inbox_id,
+            $this->agent_actor_id,
+            $agent->id,
+            $agent->number,
+        ));
+    }
+
+    /**
+     * Keeps that a terminal asks for the chat of an agent that runs without one; nothing otherwise. Raises the event
+     * for it.
+     */
+    public function wantBack(): void
+    {
+        if (! $this->is_connected || ! $this->runs_without_terminal) {
+            return;
+        }
+
+        $this->is_wanted_back = true;
+
+        $this->save();
+
+        $this->raise(new TerminalWantedBack($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Keeps why the agent could not go on without a terminal, after which its work waits for one; nothing for a chat
+     * whose program runs in a terminal. Raises the event for it.
+     */
+    public function recordStartFailure(TerminalStartFailureData $failure): void
+    {
+        if (! $this->runs_without_terminal) {
+            return;
+        }
+
+        $this->start_failure = new Some(Str::limit(Str::squish($failure->reason), self::FAILURE_LIMIT));
+
+        $this->start_wanted_since->clear();
+        $this->is_start_asked = false;
+
+        $this->save();
+
+        $this->raise(new TerminalStartFailed($this->id, $this->agent_actor_id, $this->inbox_id));
     }
 
     // ----------[ Relations ]----------
@@ -577,8 +862,9 @@ final class TerminalChat extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the chat is of a child agent that is offline, with a parent whose terminal can start it. One that is only
-     * quiet may still come back, and a second driver beside it would write in the same folder.
+     * Whether the chat is offline and its agent can start again: beside the terminal of its parent, or for one without
+     * a parent without a terminal. One that is only quiet may still come back, and a second driver beside it would write
+     * in the same folder.
      */
     public function canStartAgain(): bool
     {
@@ -586,9 +872,111 @@ final class TerminalChat extends RootModel
             return false;
         }
 
+        if ($this->parent_actor_id->isEmpty()) {
+            // A terminal that waits for its user's Allow goes first.
+            return $this->mayStartWithoutTerminal() && $this->isLongEnoughClosed() && ! $this->isAskedFor();
+        }
+
         return $this->parent_actor_id
             ->filter(static fn (string $actorId): bool => self::query()->forAgent($actorId)->connected()->exists())
             ->isDefined();
+    }
+
+    /**
+     * Whether the agent of the chat may go on without a terminal once it is offline: a terminal of a user ran it on a
+     * machine that is known, and its switch is on.
+     */
+    public function mayStartWithoutTerminal(): bool
+    {
+        return ! $this->is_connected
+            && $this->works_without_terminal
+            && $this->start_failure->isEmpty()
+            && $this->has_terminal_window
+            && $this->parent_actor_id->isEmpty()
+            && $this->machine_mark->isDefined()
+            && ! $this->worksOnMachine();
+    }
+
+    /**
+     * Whether the chat has been closed for as long as a user needs to open it again. A program without a terminal that
+     * ended is closed at once, and so is one its owner asked to go on.
+     */
+    public function isLongEnoughClosed(): bool
+    {
+        return $this->startsAtOnce() || $this->isOfflineSince(now()->subSeconds(self::REOPEN_SECONDS));
+    }
+
+    /**
+     * Whether its terminal is closed and its owner could have it go on without one: a chat of a terminal of their own,
+     * which no other terminal asks for.
+     */
+    public function isContinuableByHand(): bool
+    {
+        return ! $this->is_connected
+            && $this->parent_actor_id->isEmpty()
+            && $this->has_terminal_window
+            && ! $this->worksOnMachine()
+            && ! $this->isAskedFor();
+    }
+
+    /**
+     * The run whose session the chat goes on from: its run once the driver reported from it, else the last one that did,
+     * so a start that never came up leaves the session where it was.
+     */
+    public function sessionRunId(): string
+    {
+        if ($this->driverRun->skips_permissions->isDefined()) {
+            return $this->driver_run_id;
+        }
+
+        return $this->held_run_id->getOrElse($this->driver_run_id);
+    }
+
+    /**
+     * Whether a terminal asks to take the chat up, and its request is still open.
+     */
+    public function isAskedFor(): bool
+    {
+        return $this->continue_until
+            ->filter(static fn (string $until): bool => Carbon::parse($until)->isFuture())
+            ->isDefined();
+    }
+
+    /**
+     * Whether it runs without a terminal while its program still asks for permissions.
+     */
+    public function asksWithoutTerminal(): bool
+    {
+        return $this->runs_without_terminal && ! $this->skips_permissions;
+    }
+
+    /**
+     * Whether it would work without its terminal once a terminal of this version has opened it, as its machine is not
+     * known yet.
+     */
+    public function waitsForOneOpening(): bool
+    {
+        return ! $this->is_connected
+            && $this->works_without_terminal
+            && $this->has_terminal_window
+            && $this->parent_actor_id->isEmpty()
+            && $this->machine_mark->isEmpty();
+    }
+
+    /**
+     * The time in seconds from which the closed chat may start without a terminal.
+     */
+    public function startableFrom(): int
+    {
+        $closedAt = $this->offline_since
+            ->map(static fn (string $since): int => (int) strtotime($since))
+            ->getOrElse(0);
+
+        if ($this->startsAtOnce()) {
+            return $closedAt;
+        }
+
+        return $closedAt + self::REOPEN_SECONDS;
     }
 
     /**
@@ -817,16 +1205,6 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Refuses to take the chat out of a terminal that still has it open.
-     */
-    private function assertClosed(): void
-    {
-        if ($this->isOpen()) {
-            throw TerminalChatRefused::stillOpen();
-        }
-    }
-
-    /**
      * Refuses when no terminal waits to take up the chat now.
      */
     private function assertRequested(): void
@@ -875,6 +1253,25 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether it needs no time for its user to open the terminal again.
+     */
+    private function startsAtOnce(): bool
+    {
+        return $this->runs_without_terminal || $this->is_start_asked;
+    }
+
+    /**
+     * Binds the chat to another run, keeping which one holds its session.
+     */
+    private function switchRun(DriverRunContract $run): void
+    {
+        $this->held_run_id = new Some($this->sessionRunId());
+        $this->driver_run_id = $run->id;
+
+        $this->unsetRelation('driverRun');
+    }
 
     /**
      * Keeps the registration with the run it gave.
@@ -1022,6 +1419,30 @@ final class TerminalChat extends RootModel
     protected function inInboxes(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
+     * The chats that wait for a program on the machine of the digest to start their agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $machineDigest
+     * @return void
+     */
+    #[Scope]
+    protected function wantingStartOn(Builder $query, string $machineDigest): void
+    {
+        $query->wantingStart()->where('machine_mark', $machineDigest);
+    }
+
+    /**
+     * Limits the chats to the ones work waits for.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function wantingStart(Builder $query): void
+    {
+        $query->whereNotNull('start_wanted_since');
     }
 
     /**
@@ -1230,6 +1651,17 @@ final class TerminalChat extends RootModel
     protected function inLinkedFolder(Builder $query): void
     {
         $query->where('is_in_copy', false);
+    }
+
+    /**
+     * Leaves out the chats whose agent was moved to another machine.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onOwnMachine(Builder $query): void
+    {
+        $query->whereNotIn('id', MachineAgent::query()->select('terminal_chat_id'));
     }
 
     /**

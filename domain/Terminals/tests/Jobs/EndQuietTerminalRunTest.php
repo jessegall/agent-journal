@@ -33,7 +33,7 @@ final class EndQuietTerminalRunTest extends EngineTestCase
         $run = fn () => $this->app->call([new EndQuietTerminalRun(), 'handle']);
         $this->assertCount(1, $this->queriesOn('terminal_chats', $run));
 
-        $due = TerminalChat::query()->goneAt(now(), false)->oldest('id')->limit(100)->select('id');
+        $due = TerminalChat::query()->goneAt(now(), false)->oldest('connected_until')->limit(100)->select('id');
         DB::statement('set local enable_seqscan = off');
         $plan = DB::selectOne('explain (format json) '.$due->toSql(), $due->getBindings());
 

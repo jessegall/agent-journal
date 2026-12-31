@@ -72,6 +72,7 @@ final class RecordedDocker
         'stty',
         'tail',
         'tar',
+        'tee',
         'touch',
         'tr',
         'uname',

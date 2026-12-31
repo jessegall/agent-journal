@@ -17,6 +17,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
+use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\CreateToolkitImageData;
 use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
@@ -69,6 +70,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> chosenSince(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -237,6 +239,27 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $this->build_pins = $manifest->pins();
         $this->build_digest = $manifest->digest;
         $this->status = ImageStatus::Building;
+
+        $this->changed();
+    }
+
+    /**
+     * Says a new build is needed of a ready image, one whose toolkits could not be built on a driver's new image; an image
+     * that is not ready stays as it is.
+     */
+    public function markOutdated(): void
+    {
+        if ($this->status->isNot(ImageStatus::Ready)) {
+            return;
+        }
+
+        $this->build_pins = $this->live_pins;
+
+        foreach ($this->live_digest as $digest) {
+            $this->build_digest = $digest;
+        }
+
+        $this->status = ImageStatus::Failed;
 
         $this->changed();
     }
@@ -618,6 +641,21 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $query->whereHas(
             'choices',
             static fn (Builder $choices): Builder => $choices->where('actor_id', $agentActorId),
+        );
+    }
+
+    /**
+     * Limits the images to those an agent was started on at or after the moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $moment
+     */
+    #[Scope]
+    protected function chosenSince(Builder $query, CarbonImmutable $moment): void
+    {
+        $query->whereHas(
+            'choices',
+            static fn (Builder $choices): Builder => $choices->where('updated_at', '>=', $moment),
         );
     }
 

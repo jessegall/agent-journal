@@ -10,6 +10,7 @@ use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Events\ExtensionLookupEvent;
 use App\Engine\Extensions\Events\ExtensionRecordEvent;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Options\Option;
@@ -17,12 +18,14 @@ use App\Engine\Options\Some;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ExtensionDetailData;
+use App\Http\Data\ExtensionFetchData;
 use App\Http\Layouts\Settings\ExtensionsPageLayout;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Requests\SettingExtensionRequest;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Support\DomainSwitchReader;
+use App\Http\Support\ExtensionFrames;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -30,7 +33,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One extension: its name, what it does and the version that runs.
+ * One extension: what it is, the version that runs and its data.
  */
 #[TypeScript]
 #[PageRequest(SettingExtensionRequest::class)]
@@ -54,6 +57,14 @@ final class ExtensionSettingsPage extends ExtensionsPageLayout
     public LiveProp|ExtensionDetailData $detail;
 
     /**
+     * How the viewer's last look stands, by which the page follows an Update; none when they asked for none lately.
+     *
+     * @var LiveProp|Option<ExtensionFetchData>
+     */
+    #[DataResolver(ExtensionFetchDataResolver::class, reloadSignals: [ExtensionLookupEvent::class])]
+    public LiveProp|Option $extensionFetch;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -63,12 +74,13 @@ final class ExtensionSettingsPage extends ExtensionsPageLayout
 
         return SettingGroupData::from([
             'key' => 'extensions',
-            'title' => $extension->title->getOrElse($extension->package),
+            'title' => ExtensionFrames::nameOf($extension),
             'line' => $extension->installedFacts()
                 ->flatMap(static fn (ExtensionFacts $facts) => $facts->description),
             'settings' => [],
             'groups' => $this->domainGroupsOf($extension),
             'back' => $this->backToList(),
+            'isHeadless' => true,
         ]);
     }
 
@@ -99,15 +111,6 @@ final class ExtensionSettingsPage extends ExtensionsPageLayout
         return array_values(
             array_filter($groups, static fn (SettingGroupData $group): bool => $group->settings !== []),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function sectionHeader(): Option
-    {
-        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/ExtensionHeader'));
     }
 
     /**

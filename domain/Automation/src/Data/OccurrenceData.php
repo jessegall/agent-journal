@@ -83,6 +83,19 @@ final class OccurrenceData extends JournalData
     }
 
     /**
+     * Something that happens to an agent, for an automation of the version that waits for it.
+     *
+     * @param  string  $key
+     * @param  int  $version
+     * @param  Option<ChainData>  $chain
+     * @return self
+     */
+    public static function ofMoment(string $key, int $version, Option $chain = new None()): self
+    {
+        return new self($key, CarbonImmutable::now(), $version, RunCause::Event, $chain);
+    }
+
+    /**
      * The same moment as the end of the chain that led to it, which has one key however long it goes on.
      */
     public function asEndOf(ChainData $chain): self

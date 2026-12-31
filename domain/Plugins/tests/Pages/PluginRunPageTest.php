@@ -7,7 +7,7 @@ namespace Domain\Plugins\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use Domain\Plugins\Data\SkippedRuleData;
-use Domain\Plugins\Enums\WaitReason;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Events\PluginRunEvent;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -329,7 +329,7 @@ final class PluginRunPageTest extends PluginPageTestCase
     {
         $run = $this->checkRunOf($this->choice);
 
-        $run->waitFor(WaitReason::Machine);
+        $run->waitFor(CheckWaitReason::Machine);
 
         $this->assertSame(__('plugins.reasons.no-machine'), $this->reasonShownOf($run));
 
@@ -343,7 +343,7 @@ final class PluginRunPageTest extends PluginPageTestCase
     {
         $run = $this->checkRunOf($this->choice);
 
-        $run->waitFor(WaitReason::Files);
+        $run->waitFor(CheckWaitReason::Files);
 
         $this->seedAsCommand(static fn (): bool => $run->cancel());
 

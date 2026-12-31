@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -21,7 +22,7 @@ final class TerminalMenuItemData extends JournalData
      * @param  Option<string>  $line
      * @param  Option<string>  $mark  a mark, or the screen value that holds one
      * @param  Option<string>  $detail
-     * @param  array<string, mixed>  $onSelect  the action's type and values; empty for a row that only reports
+     * @param  array{}|MenuSelectionData  $onSelect  the action's type and values; empty for a row that only reports
      * @param  Option<string>  $showsWith  the screen value the row shows with, left out while it is empty; none for a row
      *                                     that always shows
      */
@@ -31,8 +32,8 @@ final class TerminalMenuItemData extends JournalData
         public readonly Option $line,
         public readonly Option $mark,
         public readonly Option $detail,
-        public readonly array $onSelect,
-        public readonly Option $showsWith,
+        public readonly array|MenuSelectionData $onSelect = [],
+        public readonly Option $showsWith = new None(),
     ) {}
 
     /**

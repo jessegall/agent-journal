@@ -19,7 +19,7 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
 
     private const string CONNECTION = '/terminal/menus/v1/connection';
 
-    public function test_the_tab_shows_what_the_folder_is_connected_to_and_the_ways_to_connect_a_project(): void
+    public function test_the_tab_shows_what_the_folder_is_connected_to(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
@@ -31,12 +31,9 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
         $this->assertStringContainsString('Journal', $screen->json('sections.0.line'));
         $this->assertSame('/Users/someone/journal', $connected['folder']);
 
-        $actual = array_column($screen->json('sections.4.items'), 'key');
+        $keys = collect($screen->json('sections.*.items.*.key'));
 
-        $this->assertSame(['connect-new', 'connect-folder'], $actual);
-
-        $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.0.onSelect.values.address'));
-        $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.1.onSelect.values.address'));
+        $this->assertEmpty($keys->filter(static fn (string $key): bool => str_starts_with($key, 'connect-')));
     }
 
     public function test_the_tab_shows_only_the_drivers_the_user_has(): void

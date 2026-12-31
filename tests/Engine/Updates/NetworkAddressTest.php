@@ -46,6 +46,7 @@ final class NetworkAddressTest extends EngineTestCase
 
     #[TestWith(['ports'])]
     #[TestWith(['journal'])]
+    #[TestWith(['docker'])]
     public function test_the_switch_says_what_keeps_the_pages_closed(string $reported): void
     {
         $open = $this->declaration()->description;

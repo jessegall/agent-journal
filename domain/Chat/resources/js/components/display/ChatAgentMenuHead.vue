@@ -3,6 +3,7 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
+import { translate } from "@shared/translate";
 import type { AgentSwitchesData } from "@generated/types/agents";
 import type { AgentMenuHeadingData, ChatAgentData } from "@generated/types/chat";
 import { computed } from "vue";
@@ -12,8 +13,8 @@ import ChatAgentHeading from "./ChatAgentHeading.vue";
 import ChatAgentUsage from "./ChatAgentUsage.vue";
 
 /**
- * The head of a chat's agent menu: the agent with its own menu, what other domains say of it, how full it is, and what
- * they let you set.
+ * The head of a chat's agent menu: the agent with its own menu, what other domains say of it, what it may do, how full
+ * it is, and what they let you set.
  */
 
 // ----------[ Setup ]----------
@@ -49,6 +50,9 @@ const usage = computed(givenUsage);
     <template v-for="heading in headings" :key="heading.label">
         <ChatAgentHeading :heading="heading" />
     </template>
+    <template v-if="switches">
+        <AgentSwitches :switches="switches" :label="translate('chat.frontend.agent_menu.permissions')" />
+    </template>
     <template v-if="usage">
         <ChatAgentUsage :context="usage.context" :account-limits="usage.accountLimits" />
     </template>
@@ -58,8 +62,5 @@ const usage = computed(givenUsage);
                 <ReaderSettingSelect :setting="setting" />
             </template>
         </div>
-    </template>
-    <template v-if="switches">
-        <AgentSwitches :switches="switches" />
     </template>
 </template>

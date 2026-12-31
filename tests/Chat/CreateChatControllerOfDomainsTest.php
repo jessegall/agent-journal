@@ -42,9 +42,9 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
     private const string LABEL = 'Fix the login';
 
     /**
-     * The queries of a new chat in a project, which only goes down.
+     * The queries of a new chat in a project, which goes up only for new work.
      */
-    private const int QUERIES = 93;
+    private const int QUERIES = 94;
 
     public function test_a_chat_on_a_machine_uses_its_local_codex_sign_in(): void
     {
@@ -105,7 +105,7 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
 
         $this->get($response->headers->get('Location'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('conversation.mayWrite', true)
-            ->where('layout.tabs.0.label', 'The login drops when the session ends.')
+            ->where('layout.tabs.0.label', __('chat.unnamed'))
             ->has('agentStarts.starts', 1));
 
         $this->assertSame([], $docker->startedContainers);

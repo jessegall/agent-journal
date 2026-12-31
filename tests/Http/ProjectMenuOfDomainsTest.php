@@ -41,7 +41,8 @@ final class ProjectMenuOfDomainsTest extends EngineTestCase
                 static fn (AssertableJson $menu): AssertableJson => $menu
                     ->where('groups.1.items.0.label', __('projects.actions.check_files'))
                     ->where('groups.1.items.1.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-                    ->where('groups.0.items.0.label', __('projects.actions.start_chat'))
+                    ->where('groups.0.items.0.label', __('code.menu.open'))
+                    ->where('groups.0.items.1.label', __('projects.actions.start_chat'))
                     ->where(
                         'groups.1.items',
                         fn (Collection $actions): bool => $actions->doesntContain(

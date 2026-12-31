@@ -13,6 +13,8 @@ use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Machines\Support\ConnectDoors;
+use Domain\Machines\Support\MachineNetwork;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -33,6 +35,22 @@ final class UpdateSettingToolTest extends EngineTestCase
             'value' => 'true',
         ])
             ->assertHasErrors([$refusal->getMessage()]);
+    }
+
+    #[TestWith([MachineNetwork::SETTING, 'network'])]
+    #[TestWith([ConnectDoors::INTERNET, 'off'])]
+    public function test_an_owners_agent_never_changes_a_door_for_machines(string $door, string $value): void
+    {
+        $this->actingOwner();
+
+        $this->asActor($this->agentOfActor(), function () use ($door, $value): void {
+            JournalServer::tool(UpdateSettingTool::class, [
+                'key' => $door,
+                'value' => $value,
+            ])->assertHasErrors([SettingRefused::forUsers($door)->getMessage()]);
+        });
+
+        $this->assertDatabaseMissing('setting_values', ['key' => $door]);
     }
 
     #[TestWith(['memory.review_marks', '5', [5]])]

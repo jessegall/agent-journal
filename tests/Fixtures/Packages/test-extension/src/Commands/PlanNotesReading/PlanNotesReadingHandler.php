@@ -8,8 +8,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Plans\Contracts\PlansApi;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\PlansDomain;
 use Domain\TestExtension\Data\PlanNotesReadingData;
@@ -32,11 +30,13 @@ final readonly class PlanNotesReadingHandler extends CommandHandler
     public function handle(PlanNotesReadingData $data): void
     {
         $titles = Note::query()->latest('id')->limit(self::NOTES_LIMIT)->pluck('title')->all();
-        $phase = new PlannedPhase(
-            __('test_extension.plan.phase'),
-            __('test_extension.plan.goal'),
-            array_values(array_map($this->readingOf(...), $titles)),
-        );
+        $tasks = array_values(array_map($this->readingOf(...), $titles));
+
+        $phase = [
+            'title' => __('test_extension.plan.phase'),
+            'goal' => __('test_extension.plan.goal'),
+            'tasks' => $tasks,
+        ];
 
         $this->plans->write(
             $data->agent,
@@ -48,8 +48,16 @@ final readonly class PlanNotesReadingHandler extends CommandHandler
         );
     }
 
-    private function readingOf(string $title): PlannedTask
+    /**
+     * The task to read the note with the title.
+     *
+     * @return array{title: string, brief: string}
+     */
+    private function readingOf(string $title): array
     {
-        return new PlannedTask(__('test_extension.plan.task', ['title' => $title]), $title);
+        return [
+            'title' => __('test_extension.plan.task', ['title' => $title]),
+            'brief' => $title,
+        ];
     }
 }

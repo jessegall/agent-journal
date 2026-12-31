@@ -5,6 +5,7 @@ import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ChatLayoutData, ChatSwitcherData } from "@generated/types/chat";
 import type { PageActionData, PagePanelData } from "@generated/types/core";
+import { chatTab } from "../testing/chats";
 
 const visit = vi.fn();
 const reload = vi.fn();
@@ -39,22 +40,13 @@ const { default: ChatPageLayout } = await import("./ChatPageLayout.vue");
 const layout: ChatLayoutData = {
     title: "Talk",
     tabs: [
-        {
+        chatTab({
             key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
-            label: "Talk",
             href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
             closeUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/close",
             moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
-            count: 0,
-            isWaiting: false,
-            displayStatus: null,
-            isPinned: false,
-            contextMenu: null,
-            openedRank: 0,
-            lastWrittenAt: null,
             position: 1,
-            agent: null,
-        },
+        }),
     ],
     currentKey: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     tabsLabel: "Open chats",
@@ -68,7 +60,7 @@ const layout: ChatLayoutData = {
     recordAddresses: [],
 };
 
-const notice = { text: "", detail: null, command: null, action: null, refusal: null };
+const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null };
 
 const panel: PagePanelData = {
     key: "chat",
@@ -274,6 +266,14 @@ describe("ChatPageLayout", () => {
 
         expect(page.get("[data-notice-bar] button").text()).toBe("Update");
         expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(false);
+    });
+
+    it("shows why there is no button beside the command", () => {
+        const offline = { ...notice, text: "Offline", command: "journal chat a", blocker: "Machine offline" };
+        const page = mount(hosted(ChatPageLayout), { props: { layout: { ...layout, notice: offline }, panel }, slots });
+
+        expect(page.get("[data-notice-blocker]").text()).toBe("Machine offline");
+        expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(true);
     });
 
     it("shows a waiting terminal with its code, Allow and a quiet Deny", () => {

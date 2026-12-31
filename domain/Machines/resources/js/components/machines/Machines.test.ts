@@ -67,6 +67,11 @@ describe("what waits for a machine", () => {
         expect(part.get("[data-command-text]").text()).toBe(LINE.command);
     });
 
+    it("says what to do when the command for runs doesn’t answer, and not for the one that hosts agents", () => {
+        expect(mountLines({ ...EMPTY, runsProcesses: LINE }).text()).toContain("No answer? Get a new command");
+        expect(mountLines({ ...EMPTY, hostsAgents: LINE }).text()).not.toContain("No answer?");
+    });
+
     it("shows the four words of the machine that asks", () => {
         const request = {
             name: "Tower",

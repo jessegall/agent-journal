@@ -32,6 +32,8 @@ journal as for every check: findings, tasks for them, reviews and numbers.
 | `detect_again` | the same for the button that looks again, `detect` when left out |
 | `detect_label` | the words on that button, at most 30 characters; “Find folders” when left out |
 
+A release with a `checker` and no `image` cannot scan: the journal says the plugin needs an update.
+
 The user sees "Run its own program" with the image before they approve the release. Another image is a new release, which
 they approve again.
 
@@ -55,6 +57,8 @@ Two folders stay from one scan to the next: `/cache`, for what you remember, and
 [tools of the plugin](plugin-tools.md#what-the-command-can-name) see as `{data}`. The variable `REPORT` names a file in
 `/data`. In a scan of the whole project, write your report there as well as printing it, so your tools can read it as
 `{report}`.
+
+Your image runs as the user `10001:10001`, whatever user it names, and both folders belong to that user.
 
 ## Finding the folders
 
@@ -90,7 +94,7 @@ process.stderr.write(`Scanned ${Math.floor((done * 100) / total)}%\n`)
 print(f"Scanned {done}/{total}", file=sys.stderr, flush=True)
 ```
 
-- A percentage, a count such as `214/996`, and the sequence terminals know for it (`ESC ] 9;4;1;21 BEL`) all work.
+- Print a line that starts with `Reading ` as you read and one with `Judging by ` as you judge, and the user sees\n  “Reading · 40%” and then “Reviewing”; reading is then the first half of your percentage.\n- A percentage, a count such as `214/996`, and the sequence terminals know for it (`ESC ] 9;4;1;21 BEL`) all work.
 - The journal looks every few seconds, so a line for each percent is enough.
 - Empty the buffer after each line, as Python only does with `flush=True`. A line without a new line at its end does not
   arrive until the next one.

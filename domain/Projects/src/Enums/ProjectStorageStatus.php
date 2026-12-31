@@ -22,6 +22,7 @@ enum ProjectStorageStatus: string
     case Unlinking = 'unlinking';
     case WaitingForFiles = 'waiting-for-files';
     case Deleting = 'deleting';
+    case Failed = 'failed';
 
     /**
      * The words the project's reader says it with.
@@ -38,17 +39,18 @@ enum ProjectStorageStatus: string
             self::Unlinking => __('projects.storage_status.label.unlinking'),
             self::WaitingForFiles => __('projects.storage_status.label.waiting_for_files'),
             self::Deleting => __('projects.storage_status.label.deleting'),
+            self::Failed => __('projects.storage_status.label.failed'),
         };
     }
 
     /**
-     * The colour of the state: good for files in use, danger for those the owner must give again, else waiting.
+     * The colour of the state: good for files in use, danger for those that failed or must be given again, else waiting.
      */
     public function tone(): StateTone
     {
         return match (true) {
             $this->is(self::Ready) => StateTone::Good,
-            $this->isReconnectable() => StateTone::Danger,
+            $this->isReconnectable(), $this->is(self::Failed) => StateTone::Danger,
             default => StateTone::Waiting,
         };
     }

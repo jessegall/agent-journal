@@ -26,12 +26,15 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
+use App\Engine\Triggers\Events\WordsShown;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
+use Domain\Core\Agents\Messages\MessageRoom;
+use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -86,6 +89,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly DriverWorkSignals $signals,
+        private readonly ShownWordsReader $shownWords,
     ) {}
 
     /**
@@ -159,6 +163,27 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
+     * Who wrote the notices the agent is to be started for; empty when one of them is the journal's own.
+     *
+     * @return list<string>
+     */
+    public function startingWriterIds(): array
+    {
+        $starting = array_intersect_key($this->notices(), array_flip($this->startingSources()));
+        $writerIds = [];
+
+        foreach ($starting as $notice) {
+            if ($notice->writerId->isEmpty()) {
+                return [];
+            }
+
+            $writerIds[] = $notice->writerId->get();
+        }
+
+        return array_values(array_unique($writerIds));
+    }
+
+    /**
      * Gives the agent its held notices with its next tool.
      *
      * @param  ToolCaller  $caller
@@ -191,7 +216,10 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function onEnter(): iterable
     {
-        $this->signals->changedForActor($this->actorId);
+        // A state that only waits for the brief holds nothing for a terminal to collect.
+        if ($this->holdsNotices()) {
+            $this->signals->changedForActor($this->actorId);
+        }
 
         return [];
     }
@@ -225,7 +253,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
 
     /**
      * Starts the driver for the held notices, and again when it did not respond for a while, as the notices stay held
-     * until it does. An agent that was stopped starts only for a message.
+     * until it does. An agent whose work was ended by a stop starts only for a message.
      *
      * @param  HookCall  $call
      * @return list<ContextLine>
@@ -396,7 +424,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
      * Lets go of the notices, with the read of each message one was about. The driver is signalled anew for what is left.
      *
      * @param  array<string, HeldNoticeData>  $notices
-     * @return Generator<mixed, AgentNoticesShown|ReadShownMessagesCommand>
+     * @return Generator<mixed, AgentNoticesShown|ReadShownMessagesCommand|WordsShown>
      */
     private function release(array $notices): Generator
     {
@@ -415,6 +443,13 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
 
         $this->heldNotices = array_diff_key($this->heldNotices, $notices);
         $this->wakeSentAt = new None();
+
+        $messageIds = array_map(strval(...), array_keys($versions));
+        $room = new Some(new MessageRoom());
+
+        foreach ($this->shownWords->shownTo($this->actorId, $messageIds, $room) as $shown) {
+            yield $shown;
+        }
 
         if ($versions !== []) {
             yield new ReadShownMessagesCommand(array_values(array_unique($inboxIds)), $versions);
@@ -475,12 +510,12 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Whether someone stopped the agent's last turn, which holds until its next message.
+     * Whether someone ended the agent's work with a stop, which holds until its next message.
      */
     private function isStopped(): bool
     {
         return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId))
-            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
+            ->filter(static fn (DriverRunContract $run): bool => $run->waitsForMessage())
             ->isDefined();
     }
 

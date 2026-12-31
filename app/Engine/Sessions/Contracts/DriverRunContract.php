@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
@@ -66,6 +67,11 @@ interface DriverRunContract extends ApiRecord
      * Whether someone requested it to stop.
      */
     public bool $isStopRequested { get; }
+
+    /**
+     * What becomes of the work of its stopped turn; it says nothing of a run nobody stopped.
+     */
+    public StoppedWork $stoppedWork { get; }
 
     /**
      * Whether a turn runs now: a headless run until it ends, and a terminal from a prompt until its stop.
@@ -152,6 +158,11 @@ interface DriverRunContract extends ApiRecord
      * @return list<string>
      */
     public function subjects(): array;
+
+    /**
+     * Whether its agent was stopped from the work, so that only a message starts it again.
+     */
+    public function waitsForMessage(): bool;
 
     /**
      * Whether it has not ended and nobody requested it to stop.

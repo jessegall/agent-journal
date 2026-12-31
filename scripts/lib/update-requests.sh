@@ -151,6 +151,9 @@ drop_taken() {
     local folder=$1 reports=$2 name
     shift 2
     for name in "$@"; do
+        # Most rounds there is nothing to forget, and then no program starts.
+        [ -e "$folder/.update/requests/$name" ] || [ -L "$folder/.update/requests/$name" ] ||
+            [ -e "$reports/taken-$name" ] || continue
         rm -f -- "$folder/.update/requests/$name" "$reports/taken-$name"
     done
 }
@@ -165,7 +168,8 @@ write_changed_line() {
 # Readies the folders of a round. Fails while an update runs and the switches of an earlier release are not read yet, as
 # the update can go back to that release: prepare_updater_folders <folder of the journal>
 prepare_updater_folders() {
-    mkdir -p "$1/.update/requests" "$1/storage/installation/reports"
+    [ -d "$1/.update/requests" ] && [ -d "$1/storage/installation/reports" ] ||
+        mkdir -p "$1/.update/requests" "$1/storage/installation/reports"
     adopt_earlier_switches "$1"
 }
 

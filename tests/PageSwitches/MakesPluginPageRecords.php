@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use Domain\Plugins\Tests\Support\ListsIncludedPlugins;
 use Domain\Plugins\Tests\Support\SeedsPluginPages;
 use Override;
 
@@ -12,6 +13,7 @@ use Override;
  */
 trait MakesPluginPageRecords
 {
+    use ListsIncludedPlugins;
     use SeedsPluginPages;
 
     /**
@@ -42,6 +44,7 @@ trait MakesPluginPageRecords
     protected function openJournal(string $address): void
     {
         $this->useSignedInOwner();
+        $this->includes();
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'dashboard.show'], [
             'manifestVersion' => 2,

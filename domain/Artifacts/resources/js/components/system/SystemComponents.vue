@@ -22,7 +22,7 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const words = ref(props.listing.search);
+const words = ref(props.listing.search ?? "");
 const theme = ref(props.listing.themes[0]?.id ?? "");
 
 // ----------[ Computed ]----------
@@ -34,7 +34,7 @@ const openHref = computed(() => props.listing.groups.find((group) => group.isOpe
 
 watch(
     () => props.listing.search,
-    (search) => (words.value = search),
+    (search) => (words.value = search ?? ""),
 );
 
 // ----------[ Methods ]----------
@@ -44,7 +44,7 @@ function search(typed: string): void {
 
     address.search = "";
 
-    if (props.listing.group !== "") address.searchParams.set("group", props.listing.group);
+    if (props.listing.group !== null) address.searchParams.set("group", props.listing.group);
     if (typed.trim() !== "") address.searchParams.set("search", typed.trim());
 
     visit(`${address.pathname}${address.search}`);
@@ -133,7 +133,7 @@ function openGroup(href: string | null): void {
                         }"
                     >
                         <template v-for="card in section.cards" :key="card.name">
-                            <SystemDrawingCard :card="card" :theme="theme" :search="listing.search" />
+                            <SystemDrawingCard :card="card" :theme="theme" :search="listing.search ?? undefined" />
                         </template>
                     </div>
                 </section>

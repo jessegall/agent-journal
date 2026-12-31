@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use Illuminate\Support\Facades\File;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -45,5 +46,25 @@ final class CodexPatchWatcherTest extends EngineTestCase
         $this->assertSame(FileChangeType::Move, $changes[2]->type);
         $this->assertSame('old.md', $changes[2]->movedFromPath()->get());
         $this->assertSame(FileChangeType::Delete, $changes[3]->type);
+    }
+
+    public function test_a_header_with_spaces_before_it_names_its_file(): void
+    {
+        $cases = json_decode(File::get(base_path('tests/Fixtures/ToolCards/patch-headers.json')), true);
+
+        foreach ($cases as $case) {
+            $call = new HookCall('PostToolUse', ['tool_input' => ['command' => $case['patch']]], ToolType::Write, toolName: new Some('apply_patch'), shellCall: None::create(), toolSummary: None::create());
+            $files = [];
+
+            foreach (new CodexPatchWatcher()->changesOf($call) as $change) {
+                $files = [
+                    ...$files,
+                    $change->path,
+                    ...$change->movedFromPath()->map(static fn (string $path): array => [$path])->getOrElse([]),
+                ];
+            }
+
+            $this->assertSame($case['files'], $files);
+        }
     }
 }

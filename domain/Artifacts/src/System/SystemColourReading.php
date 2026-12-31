@@ -16,6 +16,11 @@ final readonly class SystemColourReading
 
     private const array INKS = ['text', 'ink', 'foreground', 'fg'];
 
+    /**
+     * The key of the group of the colours that share their start with no other; no name starts so.
+     */
+    public const string REST = '*';
+
     private const string HEX = '/\A#(?:([0-9a-f]{3})[0-9a-f]?|([0-9a-f]{6})(?:[0-9a-f]{2})?)\z/i';
 
     /**
@@ -35,7 +40,7 @@ final readonly class SystemColourReading
      * which comes last.
      *
      * @param  list<string>  $names
-     * @return array<string, list<string>> the names of each group by its start, the rest under an empty name
+     * @return array<string, list<string>> the names of each group by its start, the rest under REST
      */
     public function grouped(array $names): array
     {
@@ -49,7 +54,7 @@ final readonly class SystemColourReading
         $rest = array_values(array_filter($names, fn (string $name): bool => ! isset($groups[$this->startOf($name)])));
 
         if ($rest !== []) {
-            $groups[''] = $rest;
+            $groups[self::REST] = $rest;
         }
 
         return $groups;
@@ -109,11 +114,9 @@ final readonly class SystemColourReading
             return new None();
         }
 
-        $hex = $found[2] ?? '';
-
-        if ($hex === '') {
-            $hex = $found[1][0].$found[1][0].$found[1][1].$found[1][1].$found[1][2].$found[1][2];
-        }
+        $hex = Option::fromArraysValue($found, 2)->getOrCall(
+            static fn (): string => $found[1][0].$found[1][0].$found[1][1].$found[1][1].$found[1][2].$found[1][2],
+        );
 
         [$red, $green, $blue] = array_map(hexdec(...), str_split($hex, 2));
 

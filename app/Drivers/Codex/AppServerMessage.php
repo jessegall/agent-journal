@@ -10,6 +10,7 @@ use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
+use App\Engine\Drivers\Enums\ProviderTrouble;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -157,9 +158,64 @@ final readonly class AppServerMessage
     private const array LIMIT_NAMES = ['primary', 'secondary'];
 
     /**
+     * The name of the one model the limits count, absent or null for the limits of the whole account.
+     */
+    private const array LIMITS_MODEL = [...self::LIMITS, 'limitName'];
+
+    /**
      * The name of the subscription the limits belong to.
      */
     private const array SUBSCRIPTION = [...self::LIMITS, 'planType'];
+
+    /**
+     * A request to the provider failed.
+     */
+    private const string REQUEST_FAILED = 'error';
+
+    /**
+     * Whether the driver tries the failed request again.
+     */
+    private const array WILL_RETRY = ['params', 'willRetry'];
+
+    /**
+     * What went wrong with a request, as a word or as an object under that word.
+     */
+    private const array REQUEST_ERROR = ['params', 'error', 'codexErrorInfo'];
+
+    /**
+     * What made the turn fail, as a word or as an object under that word.
+     */
+    private const array FAILED_TURN_ERROR = ['params', 'turn', 'error', 'codexErrorInfo'];
+
+    /**
+     * The status the provider answered with, within what went wrong.
+     */
+    private const string HTTP_STATUS = 'httpStatusCode';
+
+    private const string OVERLOADED = 'serverOverloaded';
+
+    /**
+     * The words for a connection to the provider that failed or was lost.
+     */
+    private const array CONNECTION_ERRORS = [
+        'httpConnectionFailed',
+        'responseStreamConnectionFailed',
+        'responseStreamDisconnected',
+        'responseTooManyFailedAttempts',
+        'internalServerError',
+    ];
+
+    private const int TOO_MANY_REQUESTS = 429;
+
+    /**
+     * The statuses with which a provider says that it has no room now.
+     */
+    private const array OVERLOADED_STATUSES = [503, 529];
+
+    /**
+     * The types of an item that say nothing of work: what the agent was asked, and what it thinks.
+     */
+    private const array ITEMS_WITHOUT_WORK = ['userMessage', self::REASONING_ITEM_TYPE];
 
     public function __construct(private JsonLine $line) {}
 
@@ -451,6 +507,102 @@ final readonly class AppServerMessage
     }
 
     /**
+     * Why the provider refused a request that the driver tries again; none for any other message.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function refusal(): Option
+    {
+        // Codex only tries again what passes by itself, also when it does not say what that is.
+        return Option::when($this->isRefusal(), fn (): ProviderTrouble => $this->troubleAt(self::REQUEST_ERROR)
+            ->getOrElse(ProviderTrouble::Unreachable));
+    }
+
+    /**
+     * Whether the provider refused a request that the driver tries again.
+     */
+    private function isRefusal(): bool
+    {
+        return $this->line->isTextAt(self::REQUEST_FAILED, self::METHOD) && $this->line->isTrue(...self::WILL_RETRY);
+    }
+
+    /**
+     * What of the provider made the turn fail; none for a turn that failed on something else or did not fail.
+     *
+     * @return Option<ProviderTrouble>
+     */
+    public function turnTrouble(): Option
+    {
+        if ($this->isTurnSuccessful()) {
+            return new None();
+        }
+
+        return $this->troubleAt(self::FAILED_TURN_ERROR);
+    }
+
+    /**
+     * Whether the message shows that the provider answers: the agent thinks, writes or uses a tool.
+     */
+    public function isAnswer(): bool
+    {
+        return $this->isWork() || $this->startedText()->isDefined() || $this->addedWords()->isDefined();
+    }
+
+    /**
+     * Whether the message starts something that is not to be done twice: words of the agent or a tool.
+     */
+    public function isWork(): bool
+    {
+        return $this->line->isTextAt(self::ITEM_STARTED, self::METHOD)
+            && $this->line->text(...self::ITEM_TYPE)
+                ->filterNot(in_array(?, self::ITEMS_WITHOUT_WORK, true))
+                ->isDefined();
+    }
+
+    /**
+     * Whether the message ends a tool, after which the provider is to answer again.
+     */
+    public function isToolEnd(): bool
+    {
+        return $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
+            && $this->line->text(...self::ITEM_TYPE)
+                ->filterNot(static fn (string $type): bool => in_array(
+                    $type,
+                    [...self::ITEMS_WITHOUT_WORK, self::AGENT_ITEM_TYPE],
+                    true,
+                ))
+                ->isDefined();
+    }
+
+    /**
+     * What of the provider went wrong, at the path; none for what has another cause.
+     *
+     * @param  list<string>  $path
+     * @return Option<ProviderTrouble>
+     */
+    private function troubleAt(array $path): Option
+    {
+        if ($this->line->isTextAt(self::OVERLOADED, ...$path)) {
+            return new Some(ProviderTrouble::Overloaded);
+        }
+
+        $named = [...$this->line->text(...$path), ...$this->line->keys(...$path)];
+        $connectionErrors = array_values(array_intersect($named, self::CONNECTION_ERRORS));
+
+        if ($connectionErrors === []) {
+            return new None();
+        }
+
+        $status = $this->line->number(...$path, ...[$connectionErrors[0], self::HTTP_STATUS]);
+
+        return new Some(match (true) {
+            $status === self::TOO_MANY_REQUESTS => ProviderTrouble::TooManyRequests,
+            in_array($status, self::OVERLOADED_STATUSES, true) => ProviderTrouble::Overloaded,
+            default => ProviderTrouble::Unreachable,
+        });
+    }
+
+    /**
      * Whether the finished turn succeeded.
      */
     public function isTurnSuccessful(): bool
@@ -471,9 +623,11 @@ final readonly class AppServerMessage
         $usedPercent = $this->line->decimal(...$path, ...['usedPercent']);
         $resetsAt = $this->line->number(...$path, ...['resetsAt']);
 
+        $model = $this->line->text(...self::LIMITS_MODEL);
+
         return Option::when(
             $minutes > 0,
-            static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt),
+            static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt, $model),
         );
     }
 

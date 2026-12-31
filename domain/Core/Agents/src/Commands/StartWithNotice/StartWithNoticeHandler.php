@@ -36,6 +36,7 @@ final readonly class StartWithNoticeHandler extends CommandHandler
             startsAgent: true,
             inboxId: $data->inboxId,
             version: $data->version,
+            writerId: $data->writerId,
         );
 
         foreach ($this->ownerInboxes->inboxAwaiting($actor) as $inboxId) {

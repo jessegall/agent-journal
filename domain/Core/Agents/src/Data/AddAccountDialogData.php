@@ -9,6 +9,9 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -56,6 +59,8 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $failedTitle
      * @param  string  $tryAgainLabel
      * @param  bool  $isRenewal  whether it signs in to an account again
+     * @param  Option<string>  $accountId  the account it signs in to again; none for a new one
+     * @param  Option<string>  $lastFailure  why the latest sign-in to that account failed; none when it did not
      */
     public function __construct(
         public readonly string $title,
@@ -86,6 +91,8 @@ final class AddAccountDialogData extends JournalData
         public readonly string $failedTitle,
         public readonly string $tryAgainLabel,
         public readonly bool $isRenewal,
+        public readonly Option $accountId = new None(),
+        public readonly Option $lastFailure = new None(),
     ) {}
 
     /**
@@ -128,13 +135,19 @@ final class AddAccountDialogData extends JournalData
 
     /**
      * The dialog that signs in to the account again, which keeps its name and its agents.
+     *
+     * @param  Account  $account
+     * @param  Option<string>  $lastFailure
+     * @return self
      */
-    public static function ofAccount(Account $account): self
+    public static function ofAccount(Account $account, Option $lastFailure = new None()): self
     {
         return self::offering(__('agents.add_account_dialog.of_account.title', ['label' => $account->label]), [
             $account->provider,
         ])
             ->isRenewal(true)
+            ->accountId(new Some($account->id))
+            ->lastFailure($lastFailure)
             ->build();
     }
 

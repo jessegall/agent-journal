@@ -15,6 +15,7 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Enums\TestsRunOn;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -52,6 +53,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  string  $shortName
      * @param  Option<string>  $branch
      * @param  list<string>  $alsoSend
+     * @param  TestsRunOn  $testsRunOn
      * @param  Option<Collection<int, ProjectBackupResource>>  $backups
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $checkouts
      * @param  Option<Collection<int, FolderDockerResource>>  $dockerStores
@@ -96,6 +98,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly string $shortName,
         public readonly Option $branch,
         public readonly array $alsoSend,
+        public readonly TestsRunOn $testsRunOn,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $backups,
         #[RelatedResourceOf(ProjectCheckout::class)]

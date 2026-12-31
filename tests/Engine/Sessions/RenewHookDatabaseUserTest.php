@@ -49,7 +49,9 @@ final class RenewHookDatabaseUserTest extends EngineTestCase
 
         DB::statement('set local role pg_monitor');
 
-        DB::transaction(static fn (): array|null => event(new MigrationsEnded('up')));
+        $listener = $this->app->make(RenewHookDatabaseUser::class);
+
+        DB::transaction(static fn () => $listener->handle(new MigrationsEnded('up')));
 
         $this->addToAssertionCount(1);
     }

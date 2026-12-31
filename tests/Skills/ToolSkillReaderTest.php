@@ -22,7 +22,9 @@ use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Shipping\ShippedSkillReader;
 use Domain\Skills\Support\ToolSkillReader;
+use Domain\Skills\Words\SkillTriggerIndex;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ToolSkillReader::class)]
@@ -57,11 +59,34 @@ final class ToolSkillReaderTest extends EngineTestCase
         $this->assertStringContainsString($documents, $this->refusalOf($agent, 'documents_create')->get());
     }
 
+    #[WritesRecords('a shipped skill as the version before wrote it, without triggers')]
+    public function test_a_skill_whose_triggers_are_not_shipped_yet_still_holds_back_the_tools_that_require_it(): void
+    {
+        $this->actingOwner();
+
+        $this->app->call([new WriteShippedSkills(), 'handle']);
+
+        $documents = Skill::query()->shippedAs('documents')->sole();
+        $digests = array_diff_key($documents->offered_digests, [Skill::TRIGGERS_PART => true]);
+
+        Skill::query()->whereKey($documents->id)->update([
+            'triggers' => '[]',
+            'offered_digests' => json_encode($digests),
+        ]);
+
+        $index = $this->app->make(SkillTriggerIndex::class);
+
+        $index->forget();
+
+        $this->assertContains('documents_create', $index->guardedFor('a')[$documents->id]['tools']);
+    }
+
     public function test_every_skill_a_tool_requires_ships_with_the_journal(): void
     {
         $classes = $this->app->make(ToolIndex::class)->classes();
         $keys = array_map(static fn (string $class): array => [...RequiresSkill::keyOf($class)], $classes);
         $required = array_merge(...$keys);
+
         $shipped = array_map(
             static fn (ShippedSkillData $skill): string => $skill->key,
             $this->app->make(ShippedSkillReader::class)->all(),
@@ -74,6 +99,8 @@ final class ToolSkillReaderTest extends EngineTestCase
     /**
      * Why the agent may not use the tool of the journal now; none when it may.
      *
+     * @param  Actor  $agent
+     * @param  string  $tool
      * @return Option<string>
      */
     private function refusalOf(Actor $agent, string $tool): Option

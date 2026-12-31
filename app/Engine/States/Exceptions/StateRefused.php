@@ -38,6 +38,16 @@ final class StateRefused extends LogicException
     }
 
     /**
+     * Refuses to push a state that no running domain lists.
+     */
+    public static function unlisted(string $class): self
+    {
+        return new self(
+            "{$class} is in no states: list of #[Registers], so it would never be called. Add it to its domain's list.",
+        );
+    }
+
+    /**
      * Refuses a tool receiver that has not declared its rules.
      */
     public static function missingToolRules(string $class): self

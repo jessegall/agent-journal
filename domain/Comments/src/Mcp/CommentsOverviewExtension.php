@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
 use App\Mcp\Contracts\OverviewExtension;
 use Domain\Comments\Attributes\CommentableRecord;
+use Domain\Comments\Data\CommentReplyData;
+use Domain\Comments\Data\CommentThreadData;
 use Domain\Comments\Models\Comment;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
@@ -34,12 +36,33 @@ final readonly class CommentsOverviewExtension implements OverviewExtension
         $threads = $comments->filter(static fn (Comment $comment): bool => $comment->parent_comment_id->isEmpty());
 
         return [
-            'comments' => $threads->map(static fn (Comment $comment): array => [
-                ...self::linesOf($comment, $names),
-                'isResolved' => $comment->is_resolved,
-                'answers' => self::repliesTo($comment, $comments, $names),
-            ])->values()->all(),
+            'comments' => $threads->map(
+                static fn (Comment $comment): CommentThreadData => self::threadOf($comment, $comments, $names),
+            )->values()->all(),
         ];
+    }
+
+    /**
+     * The comment with its answers.
+     *
+     * @param  Comment  $comment
+     * @param  Collection<int, Comment>  $comments
+     * @param  array<string, string>  $names
+     * @return CommentThreadData
+     */
+    private static function threadOf(Comment $comment, Collection $comments, array $names): CommentThreadData
+    {
+        $said = self::linesOf($comment, $names);
+
+        return new CommentThreadData(
+            $said->comment,
+            $said->from,
+            $said->at,
+            $said->quote,
+            $said->text,
+            $comment->is_resolved,
+            self::repliesTo($comment, $comments, $names),
+        );
     }
 
     /**
@@ -48,7 +71,7 @@ final readonly class CommentsOverviewExtension implements OverviewExtension
      * @param  Comment  $comment
      * @param  Collection<int, Comment>  $comments
      * @param  array<string, string>  $names
-     * @return list<array<string, mixed>>
+     * @return list<CommentReplyData>
      */
     private static function repliesTo(Comment $comment, Collection $comments, array $names): array
     {
@@ -66,16 +89,16 @@ final readonly class CommentsOverviewExtension implements OverviewExtension
      *
      * @param  Comment  $comment
      * @param  array<string, string>  $names
-     * @return array<string, mixed>
+     * @return CommentReplyData
      */
-    private static function linesOf(Comment $comment, array $names): array
+    private static function linesOf(Comment $comment, array $names): CommentReplyData
     {
-        return [
-            'comment' => "comment:{$comment->id}",
-            'from' => $names[$comment->actor_id],
-            'at' => $comment->created_at,
-            'quote' => $comment->quote->getOrElse(null),
-            'text' => $comment->text,
-        ];
+        return new CommentReplyData(
+            "comment:{$comment->id}",
+            $names[$comment->actor_id],
+            $comment->created_at->toJSON(),
+            $comment->quote,
+            $comment->text,
+        );
     }
 }

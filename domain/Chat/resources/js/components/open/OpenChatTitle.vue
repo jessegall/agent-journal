@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import { computed } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import type { OpenChatData } from "@generated/types/chat";
@@ -26,7 +27,8 @@ const agent = computed(() => props.chat?.agent);
             class="truncate text-small font-medium max-[760px]:text-card"
             :class="isInFront ? 'text-text' : 'text-text-2'"
             data-open-chat-name
-            v-text="chat?.label"
-        />
+        >
+            <NamingName :is-naming="Boolean(chat?.isNaming)" :name="chat?.label" />
+        </span>
     </span>
 </template>

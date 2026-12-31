@@ -16,6 +16,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Contracts\TaskStartGuard;
+use Domain\Tasks\Dto\TaskReach;
 use Domain\Tasks\Dto\TaskWaitLine;
 use Domain\Tasks\Dto\TaskWaitTarget;
 use Domain\Tasks\Enums\TaskComplexity;
@@ -293,7 +294,7 @@ final class TaskWaitingReader
      *
      * @param  Collection<int, Task>  $open
      * @param  list<string>  $online
-     * @return list<array{reach: int, projectId: Option<string>}>
+     * @return list<TaskReach>
      */
     private function reachesAmong(Collection $open, array $online): array
     {
@@ -314,10 +315,10 @@ final class TaskWaitingReader
         $working = $this->projects->projectsOf($agents->pluck('actorId')->values()->all());
 
         foreach ($agents as $agent) {
-            $reaches[] = [
-                'reach' => $agent->model->reach($this->settings),
-                'projectId' => Option::fromArraysValue($working, $agent->actorId),
-            ];
+            $reaches[] = new TaskReach(
+                $agent->model->reach($this->settings),
+                Option::fromArraysValue($working, $agent->actorId),
+            );
         }
 
         return $reaches;
@@ -335,7 +336,7 @@ final class TaskWaitingReader
      * Whether the task is nobody's and harder than every model that could take it reaches.
      *
      * @param  Task  $task
-     * @param  list<array{reach: int, projectId: Option<string>}>  $reaches
+     * @param  list<TaskReach>  $reaches
      * @return bool
      */
     private static function isTooHard(Task $task, array $reaches): bool
@@ -346,8 +347,8 @@ final class TaskWaitingReader
 
         $complexity = $task->complexity->getOrElse(TaskComplexity::Normal->value);
 
-        return ! array_any($reaches, static fn (array $one): bool => $one['reach'] >= $complexity
-            && ($task->project_id->isEmpty() || $task->project_id->isSameAs($one['projectId'])));
+        return ! array_any($reaches, static fn (TaskReach $one): bool => $one->reach >= $complexity
+            && ($task->project_id->isEmpty() || $task->project_id->isSameAs($one->projectId)));
     }
 
     /**

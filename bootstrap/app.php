@@ -8,6 +8,7 @@ use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\CloseHiddenPages;
+use App\Http\Middleware\HoldExampleChanges;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepOwnCookies;
@@ -20,6 +21,7 @@ use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\RememberPageQueries;
 use App\Http\Middleware\RequestQueryRecorder;
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use App\Http\Middleware\RunConfirmedRequest;
 use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Middleware\StartSession;
@@ -82,10 +84,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaderMiddleware::class);
         $middleware->append(RequestQueryRecorder::class);
 
+        // Innermost of these, so the request that waited for the password passes the whole router once more.
+        $middleware->append(RunConfirmedRequest::class);
+
         $middleware->web(
             append: [
                 RememberPageQueries::class,
                 ActAsSignedInUser::class,
+                HoldExampleChanges::class,
                 LeaveOutShownItems::class,
                 LimitActionResponse::class,
                 LoadChildPage::class,
@@ -105,6 +111,11 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // The password dialog reads what is wrong itself, in place of the page it stands on.
+        $exceptions->shouldRenderJsonWhen(
+            static fn (Request $request): bool => $request->is(RunConfirmedRequest::ADDRESS) || $request->expectsJson(),
+        );
+
         // A credential, a sign-in code and a message, which may hold one, are never kept in the session to refill a form.
         $exceptions->dontFlash(['token', 'secret', 'code', 'value', 'body', 'key']);
 

@@ -27,10 +27,13 @@ write_project_tool_skills() {
 use_session_folder() {
     local skills
     skills=$(print_session_folder "$1") || return 1
-    skills=$skills/codex-skills
+    skills=$skills/skills
     mkdir -p "$skills" || return 1
-    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$skills" || return 1
-    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$skills" || return 1
+    # A child agent may read what stands here, so it gets no skill that leads out of the project.
+    local within=
+    [ "${JOURNAL_HEADLESS:-}" != yes ] || within=$JOURNAL_PROJECT_ROOT
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$skills" "$within" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$skills" "$within" || return 1
     write_project_tool_skills "$skills" || return 1
     [ ! -L "$1/skills" ] || rm -f -- "$1/skills" || return 1
     ln -s "$skills" "$1/skills"
@@ -48,6 +51,22 @@ LIST_FLAGS=
 ONCE_FLAGS='-i --image -C --cd --worktree --cloud --env -h --help -V --version -s --sandbox -a --ask-for-approval'
 ONCE_FLAGS="$ONCE_FLAGS --approve-for-me --dangerously-bypass-hook-trust"
 OWN_SETTINGS='model model_reasoning_effort approval_policy sandbox_mode model_auto_compact_token_limit'
+
+# The lines of the stream that say whether the provider answers, up to where that shows.
+PROVIDER_LINES='^\{"type":"(error","message":"|turn\.failed","error":\{"message":")[^"]{0,200}'
+PROVIDER_LINES="$PROVIDER_LINES"'|^\{"type":"item\.(started|completed)","item":\{"id":"[^"]*","type":"[a-z_]*"'
+
+# Keeps in LINE_SAYS whether the provider refused the turn or the turn worked by now; blank for a line that says
+# neither, such as a thought, a warning or a limit that is used up: judge_provider_line <line>
+judge_provider_line() {
+    LINE_SAYS=
+    case $1 in
+        '{"type":"item'*'"type":"reasoning"' | '{"type":"item'*'"type":"error"') ;;
+        '{"type":"item'*) LINE_SAYS=worked ;;
+        *econnecting* | *overloaded* | *'at capacity'* | *'high demand'* | *'Too Many Requests'* | \
+            *'Service Unavailable'* | *'stream disconnected'* | *'error sending request'*) LINE_SAYS=refused ;;
+    esac
+}
 
 prepare_driver() {
     local config=$1 origin=$2 transport authentication
@@ -78,6 +97,14 @@ print_mcp_transport() {
     else
         jq -nr --arg url "$1/agent/mcp/v1" '"url = \($url | @json)\nbearer_token_env_var = \"JOURNAL_TOKEN\""'
     fi
+}
+
+# Takes the conversation of an earlier run of the chat that ran without a window, and prints its id; a run in a terminal
+# starts a new one: copy_run_session <config> <earlier chat folder> <folder>
+copy_run_session() {
+    [ -e "$2/headless" ] && [ -s "$2/session" ] && [ -d "$2/sessions" ] || return 1
+    mkdir -p "$1/sessions" && link_files "$2/sessions" "$1/sessions" || return 1
+    head -n 1 "$2/session"
 }
 
 # Writes the settings Codex starts with in the chat folder: those of this run, then those of every chat, as a setting
@@ -169,6 +196,8 @@ wait_for_hashes() {
 run_provider() {
     local config=$1 model=$2 effort=$3 trust
     shift 3
+    # Set when the chat went on without a window meanwhile, whose conversation this one takes over.
+    [ ! -s "$config/resumed" ] || set -- resume "$(cat "$config/resumed")" "$@"
     write_settings "$config" "$effort" workspace-write "${JOURNAL_COMPACT_WINDOW:-}" || return 1
     # The hook relay counts how full the context is from the same size.
     [ "${JOURNAL_COMPACT_WINDOW:-0}" = 0 ] || export JOURNAL_CONTEXT_WINDOW="$JOURNAL_COMPACT_WINDOW"

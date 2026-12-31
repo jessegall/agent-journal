@@ -34,7 +34,9 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
         $this->propose()
             ->assertHasNoErrors()
             ->assertSee('"state":"waiting"')
-            ->assertSee('"signIn":"a token, filled in by the user"')
+            ->assertSee('"signIn":"a token, filled in by the user","needsKey":true,"actions":[{"key":"forecast"')
+            ->assertSee(['{"proposal":"', '","state":"waiting","link":"', '","address":"', ',"signsIn":'])
+            ->assertSee(',"leftOut":[{"key":"upload","reason":')
             ->assertSee('"request":"GET /forecast/{city}","runs":"without asking"')
             ->assertSee('"request":"POST /alerts","runs":"needs the owner\'s approval"')
             ->assertSee('"key":"upload","reason"');
@@ -148,7 +150,11 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
         $this->propose([
             'openapi' => null,
             'mcpUrl' => self::SERVER_URL,
-        ])->assertHasNoErrors()->assertSee(__('integrations.prompts.address_waits'))->assertDontSee('needsKey');
+        ])->assertHasNoErrors()->assertSee([
+            __('integrations.prompts.address_waits'),
+            '","address":"'.self::SERVER_URL.'","note":"',
+        ])
+            ->assertDontSee('needsKey');
 
         $proposal = IntegrationProposal::query()->sole();
 

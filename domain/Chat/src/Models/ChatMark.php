@@ -113,6 +113,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onCardsOf(list<string> $bulkIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> opening(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> standingInChat()
@@ -940,6 +941,18 @@ final class ChatMark extends RootModel implements Prunable
     protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->cards()->where('subject', $record->toText());
+    }
+
+    /**
+     * The lines that open the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function opening(Builder $query, RecordReference $record): void
+    {
+        $query->where('opened_record', $record->toText());
     }
 
     /**

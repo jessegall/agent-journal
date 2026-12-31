@@ -21,6 +21,7 @@ final class ChatNotice extends JournalDto
      * @param  Option<string>  $detail  what the user compares before that, such as a code
      * @param  Option<PageActionData>  $refusal  what the user presses to refuse it
      * @param  bool  $isBusy  whether what the button started is still on its way
+     * @param  Option<string>  $blocker  why a button is not there
      */
     public function __construct(
         public readonly string $text,
@@ -29,5 +30,6 @@ final class ChatNotice extends JournalDto
         public readonly Option $detail = new None(),
         public readonly Option $refusal = new None(),
         public readonly bool $isBusy = false,
+        public readonly Option $blocker = new None(),
     ) {}
 }

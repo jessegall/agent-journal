@@ -12,6 +12,7 @@ use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\IndexTool;
 use Closure;
+use Domain\Artifacts\Dto\ChosenSystem;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Http\Filters\DesignSystemListFilter;
 use Domain\Artifacts\Models\Artifact;
@@ -35,7 +36,7 @@ use Override;
 final class IndexDesignSystemsTool extends IndexTool
 {
     /**
-     * @var list<array{found: SystemInForce, project: Option<string>}>
+     * @var list<ChosenSystem>
      */
     private array $chosen = [];
 
@@ -53,7 +54,7 @@ final class IndexDesignSystemsTool extends IndexTool
     {
         $this->chosen = $this->systems->chosen();
 
-        $ids = array_map(static fn (array $choice): string => $choice['found']->system->id, $this->chosen);
+        $ids = array_map(static fn (ChosenSystem $choice): string => $choice->found->system->id, $this->chosen);
 
         return Artifact::query()->whereKey(array_values(array_unique($ids)))->orderBy('title')->orderBy('id');
     }
@@ -68,22 +69,22 @@ final class IndexDesignSystemsTool extends IndexTool
         $project = $this->folders->projectKeyOf($this->current->actor());
         $ofProject = $project->flatMap($this->chosenFor(...));
         $counting = $ofProject->isDefined() ? $ofProject : $this->chosenForJournal();
-        $countingId = $counting->map(static fn (SystemInForce $found): string => $found->system->id)->getOrElse('');
+        $countingId = $counting->map(static fn (SystemInForce $found): string => $found->system->id);
         $facts = [];
 
         foreach ($records as $record) {
             $choices = array_values(array_filter(
                 $this->chosen,
-                static fn (array $choice): bool => $choice['found']->system->id === $record->getKey(),
+                static fn (ChosenSystem $choice): bool => $choice->found->system->id === $record->getKey(),
             ));
 
-            $first = $choices[0]['found'];
-            $named = $this->namedChoice($record, $countingId, $first, $counting);
+            $first = $choices[0]->found;
+            $named = $this->namedChoice($record, $first, $countingId, $counting);
 
             $facts[$record->getKey()] = [
                 'version' => $named->version,
                 'defaultIn' => $this->placesOf($choices, $names),
-                'countsForYou' => $record->getKey() === $countingId,
+                'countsForYou' => $countingId->isSameAs(new Some($record->getKey())),
                 'rulesApproved' => $named->isApproved,
             ];
         }
@@ -117,7 +118,7 @@ final class IndexDesignSystemsTool extends IndexTool
      */
     private function chosenFor(string $projectKey): Option
     {
-        return $this->firstOf(static fn (Option $project): bool => $project->getOrElse('') === $projectKey);
+        return $this->firstOf(static fn (Option $project): bool => $project->isSameAs(new Some($projectKey)));
     }
 
     /**
@@ -136,15 +137,15 @@ final class IndexDesignSystemsTool extends IndexTool
      */
     private function firstOf(Closure $isThere): Option
     {
-        $choice = array_find($this->chosen, static fn (array $choice): bool => $isThere($choice['project']));
+        $choice = array_find($this->chosen, static fn (ChosenSystem $choice): bool => $isThere($choice->project));
 
-        return $this->foundOf($choice);
+        return $this->foundOf(Option::fromValue($choice));
     }
 
     /**
      * The journal and the projects of the choices.
      *
-     * @param  array<int, array{found: SystemInForce, project: Option<string>}>  $choices
+     * @param  list<ChosenSystem>  $choices
      * @param  array<string, string>  $names
      * @return list<string>
      */
@@ -153,7 +154,7 @@ final class IndexDesignSystemsTool extends IndexTool
         $places = [];
 
         foreach ($choices as $choice) {
-            $places[] = $choice['project']
+            $places[] = $choice->project
                 ->map(static fn (string $key): string => $names[$key] ?? $key)
                 ->getOrCall($this->journalLabel(...));
         }
@@ -175,14 +176,18 @@ final class IndexDesignSystemsTool extends IndexTool
      * The system the record is named by.
      *
      * @param  Model  $record
-     * @param  string  $countingId
+     * @param  Option<string>  $countingId
      * @param  SystemInForce  $first
      * @param  Option<SystemInForce>  $counting
      * @return SystemInForce
      */
-    private function namedChoice(Model $record, string $countingId, SystemInForce $first, Option $counting = new None()): SystemInForce
-    {
-        if ($record->getKey() !== $countingId) {
+    private function namedChoice(
+        Model $record,
+        SystemInForce $first,
+        Option $countingId = new None(),
+        Option $counting = new None(),
+    ): SystemInForce {
+        if (! $countingId->isSameAs(new Some($record->getKey()))) {
             return $first;
         }
 
@@ -192,15 +197,11 @@ final class IndexDesignSystemsTool extends IndexTool
     /**
      * The system of the choice, when there is one.
      *
-     * @param  mixed  $choice
-     * @return Option<mixed>
+     * @param  Option<ChosenSystem>  $choice
+     * @return Option<SystemInForce>
      */
-    private function foundOf(mixed $choice): Option
+    private function foundOf(Option $choice = new None()): Option
     {
-        if ($choice === null) {
-            return new None();
-        }
-
-        return new Some($choice['found']);
+        return $choice->map(static fn (ChosenSystem $chosen): SystemInForce => $chosen->found);
     }
 }

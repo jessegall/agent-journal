@@ -66,6 +66,8 @@ use Domain\Skills\Overview\SkillOverviewSection;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\States\SkillsRootState;
+use Domain\Skills\Words\LookForSkillTriggers;
+use Domain\Skills\Words\SkillMessageCue;
 use Override;
 
 /**
@@ -123,6 +125,8 @@ use Override;
         SkillFileSource::class,
         WriteShippedSkills::class,
         ReplacedSkillPreviewExtension::class,
+        SkillMessageCue::class,
+        LookForSkillTriggers::class,
     ],
 )]
 final readonly class SkillsDomain implements Domain

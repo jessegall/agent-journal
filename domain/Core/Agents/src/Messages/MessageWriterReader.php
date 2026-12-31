@@ -11,6 +11,7 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Options\Option;
+use App\Engine\Triggers\Enums\MessageSender;
 use Domain\Core\Agents\Dto\MessageWriter;
 use Domain\Core\Agents\Models\Agent;
 
@@ -57,7 +58,7 @@ final readonly class MessageWriterReader
      */
     private static function agentOf(string $name): MessageWriter
     {
-        return new MessageWriter($name, OutsideText::nameOf($name));
+        return new MessageWriter($name, OutsideText::nameOf($name), MessageSender::Agent);
     }
 
     /**
@@ -65,7 +66,9 @@ final readonly class MessageWriterReader
      */
     private static function userOf(string $name): MessageWriter
     {
-        return new MessageWriter($name, __('agents.messages.text.user', ['name' => $name]));
+        $label = __('agents.messages.text.user', ['name' => $name]);
+
+        return new MessageWriter($name, $label, MessageSender::User);
     }
 
     /**
@@ -73,7 +76,9 @@ final readonly class MessageWriterReader
      */
     private static function journalOf(string $name): MessageWriter
     {
-        return new MessageWriter($name, __('agents.messages.text.journal', ['name' => $name]));
+        $label = __('agents.messages.text.journal', ['name' => $name]);
+
+        return new MessageWriter($name, $label, MessageSender::Journal);
     }
 
     /**
@@ -91,7 +96,7 @@ final readonly class MessageWriterReader
             ->map(static fn (ActorOrigin $known): string => self::labelOf($safeName, $known))
             ->getOrElse(__('agents.messages.text.unknown_writer', ['name' => $safeName]));
 
-        return new MessageWriter($safeName, $label, isOutside: true);
+        return new MessageWriter($safeName, $label, MessageSender::Outside);
     }
 
     /**

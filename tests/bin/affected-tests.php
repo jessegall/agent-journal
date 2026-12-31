@@ -9,8 +9,11 @@ use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ChangedProofs;
 use Tests\Support\AffectedTests\ChangedSuites;
+use Tests\Support\AffectedTests\CodeReading;
+use Tests\Support\AffectedTests\CodeScan;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\ListedTests;
+use Tests\Support\AffectedTests\MadeDatabase;
 use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\TraitFiles;
 use Tests\Support\AffectedTests\TypeChecks;
@@ -33,6 +36,9 @@ $root = dirname(__DIR__, 2);
 
 require $root.'/vendor/autoload.php';
 require __DIR__.'/test-runs.php';
+
+// A busy machine makes any query slow, and reporting one needs the Redis of the application, which tests do not have.
+putenv('JOURNAL_SLOW_QUERY_MILLISECONDS=0');
 
 // The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database, settings and
 // queue. It is read before the application starts: starting it puts the .env values into the environment, and a run
@@ -145,9 +151,13 @@ if ($files === []) {
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
 // A caller outside the container names the lines too, for a container git cannot read in.
-$changedLines = changedLinesOf($root, $base ?? 'HEAD', $files);
-$environment[ChangedCode::LINES] ??= (string) json_encode($changedLines, JSON_FORCE_OBJECT);
+$environment[ChangedCode::LINES] ??= (string) json_encode(
+    changedLinesOf($root, $base ?? 'HEAD', $files),
+    JSON_FORCE_OBJECT,
+);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
+
+$reading = CodeReading::begin(CodeScan::installed());
 
 if ($takesSuites) {
     $reached = new AffectedTestPicker($root)->testFilesWithin($traced, ChangedSuites::FARTHEST_REACH);
@@ -164,32 +174,33 @@ if ($takesSuites) {
 
     $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
-    exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+    endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
 }
+
+// One PHPUnit runs so few tests: ParaTest, its worker and a database for that worker would take longer than they save.
+// The database is kept between runs, and a test makes it anew when the migrations changed.
+$environment['DB_DATABASE'] = testDatabase();
+$heldDatabase = holdRunDatabases($root, $environment['DB_DATABASE']);
 
 $selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
-    exit(max(checkChangedFileRules($files, $environment, $root), checkTypes($files, $environment, $root)));
+    $rulesExitCode = checkChangedFileRules($files, $environment, $root);
+
+    endCheck($reading, max($rulesExitCode, checkTypes($files, $environment, $root)));
 }
 
-$configuration = configurationFor($root, $selection->files());
-$listing = '';
-
-foreach ($selection->filters() as $filter) {
-    $command = ['php', 'vendor/bin/phpunit', "--configuration={$configuration}", "--filter={$filter}", '--list-tests'];
-    $listing .= run($command, $environment, $root, true);
-}
+$configuration = configurationFor($root, $selection->phpFiles());
 
 // The proofs of changed rules and tools, which run with the code rules, are tests too.
 $proofCount = ChangedProofs::of($files)->count();
-$listed = ListedTests::nearestOf($selection, $listing, AffectedTestPicker::MOST_TEST_METHODS - $proofCount);
+$listed = ListedTests::nearestOf($selection, AffectedTestPicker::MOST_TEST_METHODS - $proofCount);
 
 fwrite(STDOUT, sprintf(
     'Running the %d tests nearest the change, in %d files, reached %d rings out; %d reached tests left out.'."\n",
-    $listed->count() + $proofCount,
+    $listed->count + $proofCount,
     count($selection->files()),
     $selection->farthestStep,
     $selection->leftOut + $listed->leftOut,
@@ -201,21 +212,48 @@ foreach ($selection->trailToTests() as $step) {
     fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
 }
 
-// One PHPUnit runs so few tests: ParaTest, its worker and a database for that worker would take longer than they save.
-// The database is kept between runs, and a test makes it anew when the migrations changed.
-$environment['DB_DATABASE'] = testDatabase();
-$heldDatabase = holdRunDatabases($root, $environment['DB_DATABASE']);
 $exitCode = 0;
 
-foreach ($listed->filters() as $filter) {
-    $command = ['php', 'vendor/bin/phpunit', "--configuration={$configuration}", "--filter={$filter}"];
-    $exitCode = max($exitCode, (int) run($command, $environment, $root, false));
+foreach ($listed->countsByFilter() as $filter => $count) {
+    $arguments = ["--configuration={$configuration}", "--filter={$filter}"];
+    $exitCode = max($exitCode, runTests($arguments, $count, $environment, $root));
 }
 
 @unlink($configuration);
+$exitCode = max($exitCode, runFrontendTests($listed->frontendFiles, $environment, $root));
 $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
-exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+
+/**
+ * Says in one line what the check did and ends it; one that did too much fails with the numbers.
+ */
+function endCheck(CodeReading $reading, int $exitCode): never
+{
+    $work = $reading->end(startedPrograms());
+
+    fwrite(STDOUT, "\n{$work->line()}\n");
+
+    foreach ($work->faults() as $fault) {
+        fwrite(STDERR, "The check does too much work: {$fault}. Find what causes it; never raise the limit for it.\n");
+
+        $exitCode = max(1, $exitCode);
+    }
+
+    exit($exitCode);
+}
+
+/**
+ * How the test database stands now; blank for one that is not there yet.
+ */
+function madeDatabase(string $root, string $name): MadeDatabase
+{
+    try {
+        return MadeDatabase::on(testServer($root, $name));
+    } catch (PDOException) {
+        return new MadeDatabase('', 0);
+    }
+}
 
 /**
  * The command that runs the tests of a configuration over the processes.
@@ -275,14 +313,23 @@ function checkChangedFileRules(array $files, array $environment, string $root): 
 
     fwrite(STDOUT, "\nChecking the code rules on the changed files:\n");
 
-    $filter = '/test_the_changed_files_keep_every_rule'.ChangedProofs::of($files)->filterPart().'/';
+    $proofs = ChangedProofs::of($files);
+    $arguments = [
+        "--filter=/test_the_changed_files_keep_every_rule{$proofs->filterPart()}/",
+        'tests/Architecture/ArchitectureTest.php',
+    ];
 
-    return (int) run(
-        ['php', 'vendor/bin/phpunit', "--filter={$filter}", 'tests/Architecture/ArchitectureTest.php'],
-        $environment,
-        $root,
-        false,
-    );
+    $database = testDatabase();
+    $before = madeDatabase($root, $database);
+    $exitCode = runTests($arguments, $proofs->count() + 1, $environment, $root);
+
+    if (madeDatabase($root, $database)->isMadeAgainSince($before)) {
+        fwrite(STDERR, "The code rules made the test database anew, although its migrations are the same.\n");
+
+        return max(1, $exitCode);
+    }
+
+    return $exitCode;
 }
 
 /**
@@ -320,13 +367,15 @@ function checkTypes(array $files, array $environment, string $root): int
 function changedLinesOf(string $root, string $base, array $files): array
 {
     $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
-    $paths = implode(' ', array_map(escapeshellarg(...), $files));
+    $arguments = escapeshellarg($root).' diff -U0 '.escapeshellarg($base).' --';
+    $lines = [];
     $ranges = [];
     $file = null;
 
-    $arguments = escapeshellarg($root).' diff -U0 '.escapeshellarg($base)." -- {$paths}";
-
-    exec("{$gitCommand} -C {$arguments} 2>/dev/null", $lines);
+    // A command line holds only so many paths, and exec adds to the lines it already has.
+    foreach (array_chunk(array_map(escapeshellarg(...), $files), 500) as $paths) {
+        exec("{$gitCommand} -C {$arguments} ".implode(' ', $paths).' 2>/dev/null', $lines);
+    }
 
     foreach ($lines as $line) {
         if (str_starts_with($line, '+++ ')) {

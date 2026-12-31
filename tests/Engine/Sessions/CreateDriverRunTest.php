@@ -53,6 +53,19 @@ final class CreateDriverRunTest extends EngineTestCase
         $this->assertRaised(DriverRunStarted::class);
     }
 
+    public function test_a_run_is_guarded_only_while_the_switch_is_on(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $guarded = $this->runOf($actorId, 'chat');
+
+        config()->set('journal.hooks.guards_runs', false);
+
+        $open = $this->runOf($actorId, 'other');
+
+        $this->assertTrue(DriverRun::query()->findOrFail($guarded->id)->is_guarded);
+        $this->assertFalse(DriverRun::query()->findOrFail($open->id)->is_guarded);
+    }
+
     public function test_the_runs_of_one_period_share_its_scope_and_a_closed_one_gives_the_next_run_a_new_one(): void
     {
         $actorId = $this->actor()->actorId();
@@ -61,20 +74,21 @@ final class CreateDriverRunTest extends EngineTestCase
         $second = $this->runOf($actorId, 'chat');
         $elsewhere = $this->runOf($actorId, 'other');
 
-        $scopeId = $first->work_scope_id->get();
+        $workScopeId = $first->work_scope_id->get();
 
-        $this->assertSame($scopeId, $second->work_scope_id->get());
-        $this->assertNotSame($scopeId, $elsewhere->work_scope_id->get());
+        $this->assertSame($workScopeId, $second->work_scope_id->get());
+        $this->assertNotSame($workScopeId, $elsewhere->work_scope_id->get());
 
         $this->recordEvents();
-        $this->dispatch(new CloseWorkScopeCommand($scopeId));
-        $this->dispatch(new CloseWorkScopeCommand($scopeId));
+
+        $this->dispatch(new CloseWorkScopeCommand($workScopeId));
+        $this->dispatch(new CloseWorkScopeCommand($workScopeId));
 
         $next = $this->runOf($actorId, 'chat');
 
         $this->assertRaised(WorkScopeClosed::class);
-        $this->assertNotSame($scopeId, $next->work_scope_id->get());
-        $this->assertSame($scopeId, $second->refresh()->work_scope_id->get());
+        $this->assertNotSame($workScopeId, $next->work_scope_id->get());
+        $this->assertSame($workScopeId, $second->refresh()->work_scope_id->get());
     }
 
     public function test_a_new_run_ends_the_one_the_actor_still_had_open_on_the_same_work(): void
@@ -84,6 +98,7 @@ final class CreateDriverRunTest extends EngineTestCase
         $elsewhere = $this->runOf($actorId, 'other');
 
         $this->recordEvents();
+
         $newest = $this->runOf($actorId, 'chat');
 
         $this->assertRaised(DriverRunEnded::class);
@@ -117,6 +132,7 @@ final class CreateDriverRunTest extends EngineTestCase
         $open = $this->runOf($actorId, 'chat');
 
         Schema::table('driver_runs', static fn (Blueprint $table) => $table->dropConstrainedForeignId('work_scope_id'));
+
         Schema::drop('work_scopes');
 
         $migration = require base_path(self::MIGRATION);
@@ -133,6 +149,7 @@ final class CreateDriverRunTest extends EngineTestCase
     private function runOf(string $actorId, string $inboxId): DriverRun
     {
         $tokenHash = DriverRun::hashOf(Str::random());
+
         $created = $this->dispatch(
             new CreateDriverRunCommand($actorId, $inboxId, $tokenHash, StreamJsonDriver::class),
         );

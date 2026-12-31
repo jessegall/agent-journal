@@ -57,7 +57,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                                 <template v-for="colour in group.colours" :key="colour.name">
                                     <SystemSwatch
                                         :colour="colour"
-                                        :value="colour.values[at] ?? colour.values[0]"
+                                        :value="colour.values[at] ?? ''"
                                         :ground="theme?.ground ?? '#ffffff'"
                                     />
                                 </template>
@@ -76,7 +76,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                     <h2 class="m-0 text-stat font-semibold">{{ translate("artifacts.frontend.system.type") }}</h2>
                     <template v-for="font in styles.type.fonts" :key="font.name">
                         <div class="mt-5 text-[96px] leading-none font-semibold" :style="{ fontFamily: font.stack }">
-                            Aa
+                            {{ translate("artifacts.frontend.system.specimen") }}
                         </div>
                         <p class="mt-2.5 flex items-center gap-2 text-editor font-medium">
                             {{ font.family }}
@@ -91,7 +91,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                             <br />
                             abcdefghijklmnopqrstuvwxyz
                             <br />
-                            0123456789 &amp; ? ! @ #
+                            {{ translate("artifacts.frontend.system.figures") }}
                         </p>
                         <p class="mt-3 grid gap-0.5 text-editor" :style="{ fontFamily: font.stack }">
                             <template v-for="weight in styles.type.weights" :key="weight">
@@ -139,7 +139,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                                     <p class="m-0 min-w-0 text-small text-text-3">
                                         <i
                                             class="mb-2 block size-14 border border-border-3 bg-chip"
-                                            :style="{ borderRadius: corner.value }"
+                                            :style="{ borderRadius: corner.value ?? undefined }"
                                         />
                                         <b class="block truncate font-medium text-text">{{ corner.name }}</b>
                                         {{ corner.value }}
@@ -158,7 +158,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                                     <p class="m-0 text-small text-text-3">
                                         <i
                                             class="mb-2 block h-14 rounded-badge bg-text-3"
-                                            :style="{ width: space.value }"
+                                            :style="{ width: space.value ?? undefined }"
                                         />
                                         {{ space.value }}
                                     </p>
@@ -175,7 +175,7 @@ const shownTheme = ref(props.styles.themes[0]?.id ?? "");
                                 <template v-for="shadow in styles.shape.shadows" :key="shadow.name">
                                     <p
                                         class="m-0 flex h-18 w-33 items-center justify-center rounded-card border border-border-2 bg-raised text-small"
-                                        :style="{ boxShadow: shadow.value }"
+                                        :style="{ boxShadow: shadow.value ?? undefined }"
                                     >
                                         {{ shadow.name }}
                                     </p>

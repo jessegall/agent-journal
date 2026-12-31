@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -34,12 +35,20 @@ final class TaskSettings
             return self::lockedPriorityOf($decided);
         }
 
-        $current = TaskPriority::nearestTo($task->priority);
+        return self::prioritiesOf($task->id, $task->priority);
+    }
+
+    /**
+     * The priorities a user chooses from for the task with the id, the one nearest to the given one marked.
+     */
+    public static function prioritiesOf(string $taskId, int $chosen): ReaderSettingData
+    {
+        $current = TaskPriority::nearestTo($chosen);
         $choices = [];
 
         foreach (array_reverse(TaskPriority::cases()) as $priority) {
             $choices[] = self::choiceOf(
-                $task,
+                $taskId,
                 'priority',
                 $priority->value,
                 $priority->label(),
@@ -114,12 +123,24 @@ final class TaskSettings
      */
     public static function complexityOf(Task $task): ReaderSettingData
     {
+        return self::complexitiesOf($task->id, $task->complexity);
+    }
+
+    /**
+     * The complexities a user chooses from for the task with the id, the chosen one marked.
+     *
+     * @param  string  $taskId
+     * @param  Option<int>  $chosen
+     * @return ReaderSettingData
+     */
+    public static function complexitiesOf(string $taskId, Option $chosen): ReaderSettingData
+    {
         $choices = [];
 
         foreach (TaskComplexity::cases() as $complexity) {
             $number = $complexity->value;
-            $isCurrent = $task->complexity->select($number)->isDefined();
-            $choice = self::choiceOf($task, 'complexity', $number, $complexity->label(), $isCurrent);
+            $isCurrent = $chosen->select($number)->isDefined();
+            $choice = self::choiceOf($taskId, 'complexity', $number, $complexity->label(), $isCurrent);
 
             $choices[] = $choice->atLevel($number, new Some($complexity->line()));
         }
@@ -135,13 +156,13 @@ final class TaskSettings
      * A choice that gives the task the value.
      */
     private static function choiceOf(
-        Task $task,
+        string $taskId,
         string $field,
         int $value,
         string $label,
         bool $isCurrent,
     ): ReaderChoiceData {
-        $action = PageActionData::ofCommand($label, UpdateTaskCommand::class, $task->id, [$field => $value]);
+        $action = PageActionData::ofCommand($label, UpdateTaskCommand::class, $taskId, [$field => $value]);
 
         return ReaderChoiceData::ofAction($action, $isCurrent)->atLevel($value);
     }

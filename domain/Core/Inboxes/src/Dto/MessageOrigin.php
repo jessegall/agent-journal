@@ -27,6 +27,7 @@ final class MessageOrigin extends JournalDto
      * @param  MessageGuarding  $guarding  how a refusal of a guard is handled
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn these words open
      * @param  Option<int>  $number  the number the message gets, when the newest of its inbox were read already
+     * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      */
     public function __construct(
         public readonly array $workSubjects = [],
@@ -38,6 +39,7 @@ final class MessageOrigin extends JournalDto
         public readonly MessageGuarding $guarding = MessageGuarding::Noticed,
         public readonly Option $writtenForActorId = new None(),
         public readonly Option $number = new None(),
+        public readonly bool $isNarration = false,
     ) {}
 
     /**

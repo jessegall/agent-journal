@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Http;
 
 use App\Drivers\Contracts\TerminalProcessReports;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Dto\ContainerResult;
-use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -15,18 +16,17 @@ use App\Models\User;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
-use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Data\CheckCoverageData;
-use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Enums\WaitReason;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\ReceivedFileDisk;
+use Domain\Plugins\Support\SnapshotVolume;
+use Domain\Plugins\Tests\Support\ScansWithImage;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -52,6 +52,7 @@ use Tests\Support\EngineTestCase;
 final class TerminalFolderShellTest extends EngineTestCase
 {
     use DispatchesLocalAgents;
+    use ScansWithImage;
     use SeedsImportedReleases;
 
     /**
@@ -111,7 +112,9 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $this->useReports();
 
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
+        $permissions = ['project.read', 'checks.run', 'checks.run-image'];
+
+        $release = $this->approvedImport($this->owner, '1.0.0', $permissions, ['checker' => self::SCANNER_CHECKER]);
 
         $this->pluginId = $release->pluginId;
 
@@ -134,7 +137,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $before = $this->stateOfFolder();
         $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Files], [$run->state, $run->waits_for->get()]);
+        $this->assertSame([CheckRunState::Queued, CheckWaitReason::Files], [$run->state, $run->waits_for->get()]);
 
         $start = $this->takenStarts()[0];
 
@@ -174,14 +177,14 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Machine], [$run->state, $run->waits_for->get()]);
+        $this->assertSame([CheckRunState::Queued, CheckWaitReason::Machine], [$run->state, $run->waits_for->get()]);
 
         $this->connect();
 
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $this->assertSame(WaitReason::Files, $this->storedRun($run->id)->waits_for->get());
+        $this->assertSame(CheckWaitReason::Files,$this->storedRun($run->id)->waits_for->get());
         $this->assertCount(1, $this->takenStarts());
 
     }
@@ -194,7 +197,7 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $run = $this->startRun();
 
-        $this->assertSame(WaitReason::Machine, $run->waits_for->get());
+        $this->assertSame(CheckWaitReason::Machine,$run->waits_for->get());
     }
 
     public function test_no_second_copy_starts_beside_a_running_one_and_one_that_hangs_is_stopped_first(): void
@@ -204,7 +207,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $first = $this->takenStarts()[0]['process'];
         $other = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, WaitReason::Files], [$other->state, $other->waits_for->get()]);
+        $this->assertSame([CheckRunState::Queued, CheckWaitReason::Files], [$other->state, $other->waits_for->get()]);
 
         $this->travel(6)->minutes();
 
@@ -327,36 +330,41 @@ final class TerminalFolderShellTest extends EngineTestCase
     }
 
     /**
-     * A checker that keeps the snapshot it is given, and a container that runs the real script.
+     * Fakes the containers: the one that unpacks runs the real script and its copy is kept, the scanner reports that it
+     * passed.
      */
     private function useReports(): void
     {
-        $reports = $this->createStub(PluginChecker::class);
-
-        $reports->method('key')->willReturn('code-commandments');
-        $reports->method('reportOn')->willReturnCallback($this->reportOn(...));
-
-        $this->app->instance(CodeCommandmentsChecker::class, $reports);
-
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
-        $containers->method('run')->willReturnCallback($this->unpacked(...));
+        $containers->method('run')->willReturnCallback($this->resultOf(...));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
+        $docker = $this->createStub(DockerService::class);
+        $docker->method('inspectVolume')->willReturn(new None());
+
+        $this->app->instance(DockerService::class, $docker);
     }
 
     /**
-     * Keeps the snapshot the checker is given and reports that it passed.
+     * How the container ended.
      */
-    private function reportOn(
-        string $projectId,
-        MountSource $data,
-        CheckerDescription $description,
-        CheckoutSnapshot $snapshot,
-    ): CheckReport {
-        $this->snapshots[] = $snapshot;
+    private function resultOf(ShortLivedContainer $container): ContainerResult
+    {
+        if ($container->start->image === self::SCANNER) {
+            return self::printedResult(new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])));
+        }
 
-        return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
+        // The one that gives a volume to the user of the plugin's containers unpacks nothing.
+        if ($container->start->image === SnapshotVolume::IMAGE) {
+            return new ContainerResult(new Some(0), '');
+        }
+
+        $unpacked = $this->unpacked();
+
+        $this->snapshots[] = CheckoutSnapshot::fromPrinted('copy', $unpacked->output);
+
+        return $unpacked;
     }
 
     /**

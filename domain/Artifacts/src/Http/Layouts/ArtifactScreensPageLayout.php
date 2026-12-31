@@ -13,14 +13,17 @@ use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Events\ArtifactVersionEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Data\ArtifactSheetData;
+use Domain\Artifacts\Http\Data\PlayData;
 use Domain\Artifacts\Http\Data\SystemHeadData;
 use Domain\Artifacts\Http\Data\SystemOverviewData;
+use Domain\Artifacts\Http\Resolvers\PlayReader;
 use Domain\Artifacts\Http\Resolvers\SystemReader;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
@@ -37,6 +40,19 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
             fn (): ArtifactSheetData => $this->reader->sheetOf($this->request),
             $this->sheetSignals(),
         );
+    }
+
+    #[Hidden, FromContainer(PlayReader::class)]
+    public PlayReader $playReader;
+
+    /**
+     * The Play button, for a person who may play what is shown.
+     *
+     * @var ClosureLazy|Option<PlayData>
+     */
+    #[Computed, DiffersPerPage]
+    public ClosureLazy|Option $play {
+        get => Lazy::closure(fn (): Option => $this->playReader->of($this->request->record()));
     }
 
     #[Hidden, FromContainer(SystemReader::class)]

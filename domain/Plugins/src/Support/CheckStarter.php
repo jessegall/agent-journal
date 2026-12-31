@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
@@ -37,6 +38,7 @@ final readonly class CheckStarter
     {
         $choice = $this->choiceFor($ended->plugin_id, $ended->project_id, $actor);
 
+        $this->requireScanner($choice);
         $this->workingFolders->requireFolderOfProject($choice->workingFolder());
 
         return $ended->createSuccessor($choice, $actor->actorId());
@@ -75,12 +77,24 @@ final readonly class CheckStarter
     }
 
     /**
-     * The new run of the actor on the folder the plugin works in.
+     * The new run of the actor on the folder the plugin works in; refused for a release that needs an update to scan.
      */
     private function runOf(ProjectPlugin $plugin, Actor $actor, RunReach $reach): PluginCheckRun
     {
+        $this->requireScanner($plugin);
+
         $this->workingFolders->requireFolderOfProject($plugin->workingFolder());
 
         return PluginCheckRun::createFor($plugin, $actor->actorId(), $reach);
+    }
+
+    /**
+     * Refuses a release that brings no image to scan with.
+     */
+    private function requireScanner(ProjectPlugin $plugin): void
+    {
+        if (PluginManifest::of($plugin->release->manifest)->needsUpdate()) {
+            throw PluginRefused::needsUpdate($plugin->release->version, route('plugins.show', $plugin->plugin_id));
+        }
     }
 }

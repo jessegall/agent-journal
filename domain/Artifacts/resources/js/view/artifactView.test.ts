@@ -6,16 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const page = readFileSync(resolve(".docker/web/artifact-view.html"), "utf8");
 const markup = page.slice(page.indexOf("<header>"), page.indexOf("<script>"));
 const script = page.slice(page.indexOf("<script>") + 8, page.indexOf("</script>"));
-/** The settings of the stand-in browser, which the type of a window does not have. */
-const browser = window as unknown as {
-    happyDOM: { setViewport(size: object): void; settings: { handleDisabledFileLoadingAsSuccess: boolean } };
-};
 const secret = "a".repeat(43);
 const soon = () => new Date(Date.now() + 86_400_000).toISOString();
 
 type Listener = [EventTarget, string, EventListenerOrEventListenerObject];
 
 const listeners: Listener[] = [];
+const browser = window as unknown as {
+    happyDOM: {
+        setViewport: (size: { width: number }) => void;
+        settings: { handleDisabledFileLoadingAsSuccess: boolean };
+    };
+};
 const fetched = vi.fn<(address: string, options: { body: string }) => Promise<unknown>>();
 const submitted: { action: string; ticket: string }[] = [];
 let visibility = "visible";

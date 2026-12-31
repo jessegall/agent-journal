@@ -42,6 +42,7 @@ lib/agent-guides.sh	domain/Projects/resources/checkout/lib/agent-guides.sh
 lib/branch-bundle.sh	domain/Projects/resources/file-transfer/lib/branch-bundle.sh
 lib/bundle-parts.sh	domain/Projects/resources/terminal/lib/bundle-parts.sh
 lib/bundle-work.sh	domain/Projects/resources/terminal/lib/bundle-work.sh
+lib/busy-provider.sh	domain/Terminals/resources/terminal/lib/busy-provider.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
 lib/claude-settings.sh	resources/terminal-drivers/claude/lib/claude-settings.sh
 lib/clean-copy.sh	domain/Terminals/resources/terminal/lib/clean-copy.sh
@@ -63,6 +64,9 @@ lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/extra-files.sh	domain/Projects/resources/checkout/lib/extra-files.sh
 lib/git-folders.sh	domain/Projects/resources/terminal/lib/git-folders.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
+lib/hook-answer.sh	resources/terminal/lib/hook-answer.sh
+lib/hook-branch.sh	resources/terminal/lib/hook-branch.sh
+lib/hook-transcript.sh	resources/terminal/lib/hook-transcript.sh
 lib/installed-programs.sh	domain/Terminals/resources/terminal/lib/installed-programs.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/journal-updates.sh	domain/Terminals/resources/terminal/lib/journal-updates.sh
@@ -71,11 +75,13 @@ lib/link-files.sh	domain/Terminals/resources/terminal/lib/link-files.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
 lib/machine-drivers.sh	domain/Terminals/resources/terminal/lib/machine-drivers.sh
+lib/machine-mark.sh	domain/Terminals/resources/terminal/lib/machine-mark.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
 lib/machine-process.sh	resources/terminal/lib/machine-process.sh
 lib/machine-window.sh	domain/Terminals/resources/terminal/lib/machine-window.sh
 lib/machine-work.sh	domain/Terminals/resources/terminal/lib/machine-work.sh
 lib/mark-line.sh	resources/terminal/lib/mark-line.sh
+lib/menu-navigator.sh	domain/Terminals/resources/terminal/lib/menu-navigator.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/newest-script.sh	domain/Terminals/resources/terminal/lib/newest-script.sh
 lib/plain-settings.sh	domain/Projects/resources/checkout/lib/plain-settings.sh
@@ -91,9 +97,10 @@ lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-too
 lib/run-driver.sh	domain/Terminals/resources/terminal/lib/run-driver.sh
 lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/running-chats.sh	domain/Terminals/resources/terminal/lib/running-chats.sh
+lib/screen-answer.jq	domain/Terminals/resources/terminal/lib/screen-answer.jq
+lib/screen-menu.jq	domain/Terminals/resources/terminal/lib/screen-menu.jq
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/screen-text.jq	domain/Terminals/resources/terminal/lib/screen-text.jq
-lib/screens/claude.sh	resources/terminal-drivers/claude/lib/screens/claude.sh
 lib/session-folder.sh	domain/Terminals/resources/terminal/lib/session-folder.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
@@ -101,7 +108,6 @@ lib/share-sessions.sh	resources/terminal/lib/share-sessions.sh
 lib/show-help.sh	domain/Terminals/resources/terminal/lib/show-help.sh
 lib/sign-ins/codex.sh	resources/terminal-drivers/codex/lib/sign-ins/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
-lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/start-screens.sh	domain/Terminals/resources/terminal/lib/start-screens.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
@@ -161,9 +167,12 @@ screen-offline.jq	domain/Terminals/resources/terminal/screen-offline.jq
 screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
 screen-plain-input.jq	resources/terminal/screen-plain-input.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
+screens/claude.json	domain/Terminals/resources/terminal/screens/claude.json
+screens/codex.json	domain/Terminals/resources/terminal/screens/codex.json
 settings-screen.sh	domain/Terminals/resources/terminal/settings-screen.sh
 skip-flags	domain/Terminals/resources/terminal/skip-flags
 switch-key.sh	domain/Terminals/resources/terminal/switch-key.sh
+take-starts.sh	domain/Terminals/resources/terminal/take-starts.sh
 texts.tsv	resources/terminal/texts.tsv
 transfer/comparing.json	domain/Projects/resources/terminal/transfer/comparing.json
 transfer/confirm-get.json	domain/Projects/resources/terminal/transfer/confirm-get.json

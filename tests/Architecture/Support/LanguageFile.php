@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use PhpParser\ConstExprEvaluator;
 use PhpParser\Node;
@@ -29,8 +28,9 @@ final readonly class LanguageFile
 
     /**
      * @param  array<string, string>  $texts  each text by its whole key
+     * @param  array<string, list<string>>  $lists  each list of words by its whole key
      */
-    public function __construct(public array $texts) {}
+    public function __construct(public array $texts, public array $lists = []) {}
 
     /**
      * The file whose code these statements are, nested or flat.
@@ -46,7 +46,36 @@ final readonly class LanguageFile
             ? new ConstExprEvaluator()->evaluateDirectly($returned->expr)
             : [];
 
-        return new self(array_map(strval(...), Arr::dot(is_array($values) ? $values : [])));
+        return self::ofValues(is_array($values) ? $values : []);
+    }
+
+    /**
+     * The texts and the lists among the values, each by its whole key.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @param  string  $start  what stands before each key
+     * @return self
+     */
+    private static function ofValues(array $values, string $start = ''): self
+    {
+        $texts = [];
+        $lists = [];
+
+        foreach ($values as $name => $value) {
+            $key = $start.$name;
+
+            if (! is_array($value)) {
+                $texts[$key] = (string) $value;
+            } elseif ($value !== [] && array_is_list($value)) {
+                $lists[$key] = array_map(strval(...), $value);
+            } else {
+                $nested = self::ofValues($value, $key.self::DOTTED);
+                $texts = [...$texts, ...$nested->texts];
+                $lists = [...$lists, ...$nested->lists];
+            }
+        }
+
+        return new self($texts, $lists);
     }
 
     /**
@@ -105,7 +134,7 @@ final readonly class LanguageFile
 
         ksort($all);
 
-        return new self($all);
+        return new self($all, $this->lists);
     }
 
     /**
@@ -113,18 +142,19 @@ final readonly class LanguageFile
      */
     public function written(): string
     {
-        $hasSegments = array_any(array_keys($this->texts), str_contains(?, self::DOTTED));
+        $written = $this->lines();
+        $hasSegments = array_any(array_keys($written), str_contains(?, self::DOTTED));
 
         if (! $hasSegments) {
-            $lines = array_map(self::lineOf(...), array_keys($this->texts), $this->texts);
+            $lines = array_values($written);
 
             return "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n".implode("\n", $lines)."\n];\n";
         }
 
         $segments = [];
 
-        foreach ($this->texts as $key => $text) {
-            $segments[Str::before($key, self::DOTTED)][] = self::lineOf($key, $text);
+        foreach ($written as $key => $line) {
+            $segments[Str::before($key, self::DOTTED)][] = $line;
         }
 
         $blocks = [];
@@ -134,6 +164,34 @@ final readonly class LanguageFile
         }
 
         return "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n".implode("\n\n", $blocks)."\n];\n";
+    }
+
+    /**
+     * The line of each text and list by its key; in the order of their keys once there is a list.
+     *
+     * @return array<string, string>
+     */
+    private function lines(): array
+    {
+        $lines = [];
+
+        foreach ($this->texts as $key => $text) {
+            $lines[$key] = self::lineOf($key, $text);
+        }
+
+        if ($this->lists === []) {
+            return $lines;
+        }
+
+        foreach ($this->lists as $key => $words) {
+            $quoted = implode(', ', array_map(self::quoted(...), $words));
+
+            $lines[$key] = '    '.self::quoted($key)." => [{$quoted}],";
+        }
+
+        ksort($lines);
+
+        return $lines;
     }
 
     /**

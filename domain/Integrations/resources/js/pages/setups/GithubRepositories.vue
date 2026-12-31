@@ -15,7 +15,13 @@ defineProps<GithubRepositoriesSetupPage>();
 <template>
     <SetupStepPageLayout :header="header" :layout="layout">
         <template #step>
-            <GithubRepositoriesStep :layout="layout" :picker="picker" :preview-step="previewStep" :listing="listing" />
+            <GithubRepositoriesStep
+                :layout="layout"
+                :picker="picker"
+                :picking="picking"
+                :check="check"
+                :listing="listing"
+            />
         </template>
     </SetupStepPageLayout>
 </template>

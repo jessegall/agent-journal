@@ -172,9 +172,21 @@ final class SeenDocker implements DockerService
     public array $brokenImages = [];
 
     /**
+     * Whether every build fails, as on a machine without a network.
+     */
+    public bool $failsBuilds = false;
+
+    /**
      * @var list<DockerImage>
      */
     public array $builtImages = [];
+
+    /**
+     * The labels each built image has, by its id, as its recipe gives them.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public array $imageLabels = [];
 
     /**
      * The id of each image Docker holds, by its tag; a test may point a tag at other bytes.
@@ -280,9 +292,15 @@ final class SeenDocker implements DockerService
 
         $receive();
 
+        if ($this->failsBuilds) {
+            throw ImageBuildFailed::unfinished($image->name());
+        }
+
         $this->builtImages[] = $image;
 
-        $this->heldImages[$image->name()] = 'sha256:'.hash('sha256', $image->name());
+        $id = 'sha256:'.hash('sha256', $image->name());
+        $this->heldImages[$image->name()] = $id;
+        $this->imageLabels[$id] = [...$this->inheritedLabelsOf($image), ...self::labelsOf($image)];
     }
 
     /**
@@ -293,7 +311,7 @@ final class SeenDocker implements DockerService
     {
         $id = $this->heldImages[$reference] ?? (in_array($reference, $this->heldImages, true) ? $reference : null);
 
-        return Option::fromValue($id)->map(self::inspectionOfImage(...));
+        return Option::fromValue($id)->map($this->inspectionOfImage(...));
     }
 
     /**
@@ -775,15 +793,49 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * The labels of the images the recipe of the image starts from.
+     *
+     * @return array<string, string>
+     */
+    private function inheritedLabelsOf(DockerImage $image): array
+    {
+        $recipe = $image->dockerfile();
+
+        preg_match_all('/^FROM (\S+)/m', is_file($recipe) ? (string) file_get_contents($recipe) : '', $found);
+
+        $labels = [];
+
+        foreach ($found[1] as $reference) {
+            $labels = [...$labels, ...($this->imageLabels[$this->heldImages[$reference] ?? $reference] ?? [])];
+        }
+
+        return $labels;
+    }
+
+    /**
+     * The labels the recipe of the image writes, none for a recipe that is not on disk.
+     *
+     * @return array<string, string>
+     */
+    private static function labelsOf(DockerImage $image): array
+    {
+        $recipe = $image->dockerfile();
+
+        preg_match_all('/^LABEL ([\w.-]+)="([^"]*)"$/m', is_file($recipe) ? (string) file_get_contents($recipe) : '', $found);
+
+        return array_combine($found[1], $found[2]);
+    }
+
+    /**
      * An image of this machine's platform with the id.
      */
-    private static function inspectionOfImage(string $id): ImageInspection
+    private function inspectionOfImage(string $id): ImageInspection
     {
         return ImageInspection::from([
             'Id' => $id,
             'Os' => 'linux',
             'Architecture' => 'arm64',
-            'Config' => [],
+            'Config' => ['Labels' => $this->imageLabels[$id] ?? []],
             'RootFS' => [],
         ]);
     }

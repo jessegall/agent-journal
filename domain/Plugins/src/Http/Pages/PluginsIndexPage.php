@@ -31,6 +31,7 @@ use Domain\Plugins\Http\Requests\PluginIndexRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
 use Domain\Plugins\Http\Support\PluginRowsReader;
 use Domain\Plugins\Models\Plugin;
+use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -87,13 +88,13 @@ final class PluginsIndexPage extends ListPageLayout
     }
 
     /**
-     * The packages the journal ships, offered while there is no plugin.
+     * The plugins the journal includes, offered while there is no plugin; none when their list cannot be read.
      *
-     * @var ClosureLazy|list<PluginOfferData>
+     * @var LiveProp|list<PluginOfferData>
      */
     #[Computed]
-    public ClosureLazy|array $included {
-        get => DataResolver::lazyReadOf(fn (): array => $this->isViewedByOwner() ? $this->offers->included() : []);
+    public LiveProp|array $included {
+        get => DataResolver::liveReadOf($this->readIncluded(...), [PluginEvent::class]);
     }
 
     /**
@@ -110,6 +111,20 @@ final class PluginsIndexPage extends ListPageLayout
     #[Computed]
     public ClosureLazy|string $addHref {
         get => Lazy::closure(fn (): string => route('plugins.add.included'));
+    }
+
+    /**
+     * The included plugins, read only for an owner of a journal that has no plugin yet.
+     *
+     * @return list<PluginOfferData>
+     */
+    private function readIncluded(): array
+    {
+        if (! $this->isViewedByOwner() || Plugin::query()->exists()) {
+            return [];
+        }
+
+        return $this->offers->included()->offers;
     }
 
     /**
@@ -282,6 +297,7 @@ final class PluginsIndexPage extends ListPageLayout
     {
         return $this->owners->includes($this->current->actor());
     }
+
     /**
      * {@inheritDoc}
      */
@@ -290,5 +306,4 @@ final class PluginsIndexPage extends ListPageLayout
     {
         return [PluginEvent::class];
     }
-
 }

@@ -353,7 +353,8 @@ trait PressesPageActions
     private function responseTo(PressedAction $action, array $before): TestResponse
     {
         $cursor = $before['props']['entries']['changeCursor'] ?? null;
-        $headers = array_filter([ChatRequest::CHANGE_CURSOR_HEADER => $cursor]);
+        // A browser says that a press comes from a page of this address, and some addresses take no other.
+        $headers = array_filter([ChatRequest::CHANGE_CURSOR_HEADER => $cursor, 'Sec-Fetch-Site' => 'same-origin']);
 
         if ($action->only !== []) {
             $this->withHeaders($headers);

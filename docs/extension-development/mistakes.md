@@ -106,7 +106,7 @@ the lines to read. **Try again** asks for the password again.
 | Not enough room on the machine | Free disk space on the machine |
 | Not enough free memory on the machine | A cluster needs 4 GB of free memory for the try |
 | Not yet for a journal like this | The journal runs in development, or in a cluster that takes its images from a registry. Use [a copy](install-and-update.md#install-a-copy-of-the-journal) |
-| Its data couldn't be deleted | It is uninstalled, and its data is kept. Choose **Delete…** under **Kept data** again |
+| Its data couldn't be deleted | It is uninstalled, and its data is kept. Choose **Delete** under **Kept data** again |
 
 ## An update fails
 

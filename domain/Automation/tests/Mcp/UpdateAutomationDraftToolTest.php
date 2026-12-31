@@ -43,7 +43,10 @@ final class UpdateAutomationDraftToolTest extends EngineTestCase
             JournalServer::tool(UpdateAutomationDraftTool::class, [
                 'draft' => $draft->id,
                 'action' => self::completeFields()['action'],
-            ])->assertHasNoErrors();
+            ])->assertHasNoErrors()->assertSee([
+                "{\"id\":\"{$draft->id}\",\"version\":2,",
+                '"left":[],"upcomingTriggerTimes":[{',
+            ]);
 
             JournalServer::tool(IndexAutomationDraftsTool::class)
                 ->assertHasNoErrors()

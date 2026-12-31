@@ -19,6 +19,7 @@ main() {
         prepare_viewer_login
         prepare_database
     fi
+    make_agent_images
     build_agent_images
 }
 

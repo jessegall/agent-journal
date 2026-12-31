@@ -21,6 +21,7 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Integrations\States\IntegrationsRootState;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\ProfileActionLimit;
@@ -108,13 +109,12 @@ use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\ListedServicePage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
-use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
-use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Http\ProjectRepositorySource;
+use Domain\Integrations\Http\SkillReadFirstSource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Http\Support\BuiltInProviderSites;
@@ -164,11 +164,13 @@ use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Support\WaitingChangeSource;
 use Domain\Integrations\Support\WaitingProposalSource;
 use Domain\Integrations\Support\WaitingRepositorySource;
+use Domain\Integrations\Triggers\BeforeIntegration;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
+use Domain\Skills\SkillsDomain;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
 use Override;
@@ -275,9 +277,8 @@ use Override;
         GithubCommandSetupPage::class,
         GithubTokenSetupPage::class,
         GithubRepositoriesSetupPage::class,
-        GithubRepositoryPreviewSetupPage::class,
-        GithubConnectingSetupPage::class,
     ],
+    states: [IntegrationsRootState::class],
     extensions: [
         BuiltInServicePlace::class,
         BuiltInProviderSites::class,
@@ -324,6 +325,8 @@ use Override;
         IntegrationProposal::class,
         IntegrationCall::class,
         RepositoryRefusal::class,
+        BeforeIntegration::class,
+        SkillReadFirstSource::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource, SharedPropsProvider
@@ -351,6 +354,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource, Shar
                 ChatDomain::class,
                 JournalLinksDomain::class,
                 NotificationsDomain::class,
+                SkillsDomain::class,
             ],
         );
     }

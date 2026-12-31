@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Queue\Enums\WorkerLine;
 use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Events\ArtifactScreensMade;
@@ -107,13 +108,9 @@ final class MakeStillScreensTest extends EngineTestCase
         $queued->assertPushedTimes(MakeStillScreens::class, 1);
     }
 
-    public function test_the_worker_for_long_jobs_takes_screens_last_in_compose_and_in_the_chart(): void
+    public function test_the_worker_for_long_jobs_takes_screens_last(): void
     {
-        $compose = File::get(base_path('compose.yaml'));
-        $chart = File::get(base_path('installer/helm/journal/templates/_helpers.tpl'));
-
-        $this->assertStringContainsString('"long", "--queue=long,screens"', $compose);
-        $this->assertStringContainsString('list "--queue=long,screens"', $chart);
+        $this->assertSame(['long', 'screens'], WorkerLine::Long->queues());
     }
 
     public function test_two_agents_each_get_their_own_job(): void

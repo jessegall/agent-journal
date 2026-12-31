@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
 use Domain\Artifacts\Dto\ScreenOutcome;
@@ -14,8 +15,10 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Still\LeftOut;
+use Domain\Artifacts\Still\LeftOutNote;
 use Domain\Artifacts\Still\LeftOutReason;
 use Domain\Artifacts\Still\NotShownReason;
+use Domain\Artifacts\Still\ScreenMode;
 use Domain\Artifacts\System\SystemTokens;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -72,10 +75,44 @@ final readonly class StillScreenMaker
             }
 
             return array_map(
-                fn (ArtifactScreen $screen, int $at): ScreenOutcome => $this->outcomeOf($screen, $folder, $at + 1),
+                fn (ArtifactScreen $screen, int $at): ScreenOutcome => $this->outcomeOf(
+                    $screen->id,
+                    $screen->name,
+                    $folder,
+                    $at + 1,
+                ),
                 $screens,
                 array_keys($screens),
             );
+        } finally {
+            $this->files->deleteDirectory($folder);
+        }
+    }
+
+    /**
+     * The one playing file of those screens of the version; the folder of the run goes afterwards, always.
+     *
+     * @param  string  $versionId
+     * @param  string  $playingId
+     * @param  list<ArtifactScreen>  $screens
+     * @return ScreenOutcome
+     */
+    public function playingFile(string $versionId, string $playingId, array $screens): ScreenOutcome
+    {
+        $root = $this->container->root();
+        $run = (string) Str::ulid();
+        $folder = $root.'/'.$run;
+
+        try {
+            $this->prepare($folder, $versionId, $screens);
+
+            $program = new EnvironmentVariableBag()->with('PROGRAM', 'play');
+
+            if (! $this->container->runs($run, [$playingId], $program)) {
+                return new ScreenOutcome($playingId, 0, isRemembered: false, reason: new Some(ScreenFault::NotMade->value));
+            }
+
+            return $this->outcomeOf($playingId, 'play', $folder, 1, ScreenMode::Playing);
         } finally {
             $this->files->deleteDirectory($folder);
         }
@@ -137,6 +174,7 @@ final readonly class StillScreenMaker
 
         foreach ($screens as $screen) {
             $job['screens'][] = [
+                'name' => $screen->name,
                 'file' => $artifact->type->sourceOfScreen($screen->name),
                 'width' => $screen->width,
                 'height' => $screen->height,
@@ -233,13 +271,25 @@ final readonly class StillScreenMaker
 
     /**
      * What became of the screen, read from what the container wrote.
+     *
+     * @param  string  $id
+     * @param  string  $name
+     * @param  string  $folder
+     * @param  int  $number
+     * @param  ScreenMode  $mode
+     * @return ScreenOutcome
      */
-    private function outcomeOf(ArtifactScreen $screen, string $folder, int $number): ScreenOutcome
-    {
+    private function outcomeOf(
+        string $id,
+        string $name,
+        string $folder,
+        int $number,
+        ScreenMode $mode = ScreenMode::Still,
+    ): ScreenOutcome {
         $written = "{$folder}/out/{$number}.json";
 
         if (! $this->container->isPlainFile($written, self::RESULT_LIMIT)) {
-            return $this->failed($screen, ScreenFault::Stopped->value, self::SCREEN_SECONDS * 1000);
+            return $this->failed($id, ScreenFault::Stopped->value, self::SCREEN_SECONDS * 1000);
         }
 
         $result = json_decode($this->files->get($written), true);
@@ -248,40 +298,59 @@ final readonly class StillScreenMaker
         if (is_array($result) && is_string($result['reason'] ?? null)) {
             $reason = NotShownReason::tryFrom($result['reason']);
 
-            return $this->failed($screen, $reason->value ?? ScreenFault::NotChecked->value, $tookMs);
+            return $this->failed($id, $reason->value ?? ScreenFault::NotChecked->value, $tookMs);
         }
 
         $html = "{$folder}/out/{$number}.html";
 
         if (! is_array($result) || ! $this->container->isPlainFile($html, self::FILE_LIMIT)) {
-            return $this->notChecked($screen, $tookMs);
+            return $this->notChecked($id, $tookMs);
         }
 
-        return $this->keptOutcome($screen, $html, $result, $tookMs);
+        return $this->keptOutcome(
+            $id,
+            $name,
+            $html,
+            $result,
+            $tookMs,
+            $mode,
+        );
     }
 
     /**
      * The outcome of a written screen, kept when it is whole and passes the check.
      *
-     * @param  ArtifactScreen  $screen
+     * @param  string  $id
+     * @param  string  $name
      * @param  string  $path
      * @param  array<mixed>  $result
      * @param  int  $tookMs
+     * @param  ScreenMode  $mode
      * @return ScreenOutcome
      */
-    private function keptOutcome(ArtifactScreen $screen, string $path, array $result, int $tookMs): ScreenOutcome
-    {
+    private function keptOutcome(
+        string $id,
+        string $name,
+        string $path,
+        array $result,
+        int $tookMs,
+        ScreenMode $mode,
+    ): ScreenOutcome {
         $content = $this->files->get($path);
-        $held = $this->disk->holdText($content, self::FILE_LIMIT, $screen->name);
+        $held = $this->disk->holdText($content, self::FILE_LIMIT, $name);
 
         $isWhole = isset($result['length'], $result['digest'])
             && $result['length'] === $held->size
             && $result['digest'] === $held->digest;
 
-        if (! $isWhole || ! $this->check->passes($content)) {
+        $passes = $mode === ScreenMode::Playing
+            ? $this->check->passesPlaying($content)
+            : $this->check->passes($content);
+
+        if (! $isWhole || ! $passes) {
             $this->disk->discard($held);
 
-            return $this->notChecked($screen, $tookMs);
+            return $this->notChecked($id, $tookMs);
         }
 
         // Until the outcome is recorded nothing names these bytes, so a lost worker leaves their removal behind.
@@ -290,7 +359,7 @@ final readonly class StillScreenMaker
         $this->disk->keep($held);
 
         return new ScreenOutcome(
-            $screen->id,
+            $id,
             $tookMs,
             fileDigest: new Some($held->digest),
             fileSize: $held->size,
@@ -301,27 +370,36 @@ final readonly class StillScreenMaker
 
     /**
      * The outcome of a screen that did not pass the check.
+     *
+     * @param  string  $id
+     * @param  int  $tookMs
+     * @return ScreenOutcome
      */
-    private function notChecked(ArtifactScreen $screen, int $tookMs): ScreenOutcome
+    private function notChecked(string $id, int $tookMs): ScreenOutcome
     {
-        $this->log->warning("A still screen did not pass the check: {$screen->id}");
+        $this->log->warning("A still screen did not pass the check: {$id}");
 
-        return $this->failed($screen, ScreenFault::NotChecked->value, $tookMs);
+        return $this->failed($id, ScreenFault::NotChecked->value, $tookMs);
     }
 
     /**
      * The outcome of a screen that was not made, with the reason.
+     *
+     * @param  string  $id
+     * @param  string  $reason
+     * @param  int  $tookMs
+     * @return ScreenOutcome
      */
-    private function failed(ArtifactScreen $screen, string $reason, int $tookMs): ScreenOutcome
+    private function failed(string $id, string $reason, int $tookMs): ScreenOutcome
     {
-        return new ScreenOutcome($screen->id, $tookMs, reason: new Some($reason));
+        return new ScreenOutcome($id, $tookMs, reason: new Some($reason));
     }
 
     /**
      * The notes of the result, with only the reasons there are and names cut to their length.
      *
      * @param  mixed  $notes
-     * @return list<array{reason: string, names: list<string>}>
+     * @return list<LeftOutNote>
      */
     private function leftOutOf(mixed $notes): array
     {
@@ -341,13 +419,7 @@ final readonly class StillScreenMaker
             }
         }
 
-        return array_map(
-            static fn ($note): array => [
-                'reason' => $note->reason->value,
-                'names' => $note->names,
-            ],
-            $kept->notes(),
-        );
+        return $kept->notes();
     }
 
     /**

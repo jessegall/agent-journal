@@ -13,9 +13,9 @@ return [
     'account.imports' => 'Imports',
     'account.key' => 'Key',
     'account.proposed' => 'Set up by :agent · Approved by :name',
-    'account.recipient' => 'For',
+    'account.recipient' => 'Recipient',
     'account.set_up' => 'Set up by :name',
-    'account.state' => 'State',
+    'account.state' => 'Status',
     'account.title' => ':service',
     'account.title_with_login' => ':service · :login',
     'account.unavailable' => 'Service unavailable · You can still disconnect',
@@ -118,7 +118,7 @@ return [
     'approve.action' => 'Allow reading',
     'approve.git_line' => 'Git access for projects does not change.',
     'approve.line' => 'Agents and pages can read these :name lists from :host as :login.',
-    'approve.submit' => 'Approve',
+    'approve.submit' => 'Allow',
     'approve.title' => 'Allow reading',
     'approve.token_hint' => 'Paste a token for :login to confirm it is you. It replaces the saved token.',
     'approve.token_label' => 'Token',
@@ -208,7 +208,7 @@ return [
     'chat_panel.label' => 'Integrations',
     'chat_panel.look_up_busy' => 'Still looking. Try again in a moment.',
     'chat_panel.needs_account' => 'Needs :name’s GitHub',
-    'chat_panel.new_ones_too' => 'Includes new ones',
+    'chat_panel.new_ones_too' => 'Includes new repositories',
     'chat_panel.no_repository' => 'No repository yet',
     'chat_panel.of_owner' => 'All :owner repositories',
     'chat_panel.of_user' => ':name’s',
@@ -335,18 +335,18 @@ return [
     'frontend.limit_chats.now' => 'Now',
     'frontend.limit_chats.now_line' => 'All repositories',
     'frontend.limit_chats.submit' => 'Limit :count',
-    'frontend.limit_chats.then' => 'Then',
+    'frontend.limit_chats.then' => 'After',
     'frontend.limit_chats.then_line' => 'Only its project’s repository',
     'frontend.overview.actions' => 'Actions',
     'frontend.overview.address' => 'Address',
     'frontend.overview.all_calls' => 'All',
-    'frontend.overview.asked_for' => 'Asked for',
+    'frontend.overview.asked_for' => 'Access requests',
     'frontend.overview.calls' => 'Calls',
     'frontend.overview.history' => 'History',
     'frontend.overview.new_chats' => 'New chats',
     'frontend.overview.service' => 'Service',
     'frontend.overview.sign_in' => 'Sign-in',
-    'frontend.overview.state' => 'State',
+    'frontend.overview.state' => 'Status',
     'frontend.overview.used_by_others' => 'Used by others',
     'frontend.overview.used_in' => 'Used in',
     'frontend.proposal_reading.address' => 'Address',
@@ -360,6 +360,12 @@ return [
     'frontend.updates.line' => 'Only to fetch new versions of the journal',
     'frontend.updates.question' => 'Use this for updates?',
     'frontend.updates.switch' => 'Use for updates',
+    'frontend.skills.add' => 'Add skill',
+    'frontend.skills.heading' => 'Read first',
+    'frontend.skills.open' => 'Open skill',
+    'frontend.skills.removed' => 'Trigger removed',
+    'frontend.skills.skill' => 'Skill',
+    'frontend.skills.undo' => 'Undo',
 
     // ----------[ Git Relay ]----------
 
@@ -599,24 +605,14 @@ return [
     'pages.setups.github_command.renew_label' => 'New command',
     'pages.setups.github_command.title' => 'GitHub on your machine',
     'pages.setups.github_command.waiting_label' => 'Waiting for command',
-    'pages.setups.github_connecting.check_step' => 'Checking access',
-    'pages.setups.github_connecting.clone_step' => 'Cloning :repository',
-    'pages.setups.github_connecting.continue_label' => 'Continue',
-    'pages.setups.github_connecting.failed_text' => 'Clone failed',
-    'pages.setups.github_connecting.folder_step' => 'Preparing the folder',
-    'pages.setups.github_connecting.title' => 'Connecting',
+    'pages.setups.github_repositories.checking_label' => 'Checking access',
     'pages.setups.github_repositories.cut_off_note' => 'Only the :count most recently updated repositories',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
     'pages.setups.github_repositories.no_match_text' => 'No matching repositories',
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
-    'pages.setups.github_repository_preview.branch_label' => 'Branch',
-    'pages.setups.github_repository_preview.line' => 'The selected branch is cloned into a new project',
-    'pages.setups.github_repository_preview.loading_text' => 'Loading branches…',
-    'pages.setups.github_repository_preview.primary.label' => 'Clone',
-    'pages.setups.github_repository_preview.search_label' => 'Search branches',
-    'pages.setups.github_repository_preview.title' => 'Clone :repository?',
+    'pages.setups.github_repositories.use_token_label' => 'Use a token',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.limit_hint' => 'Limits all agents and this journal. On GitHub, choose Only select repositories.',
     'pages.setups.github_token.limit_label' => 'Create a limited token at GitHub',
@@ -648,7 +644,7 @@ return [
     'project_page.not_at_service' => 'Not on :service',
     'project_page.publishing' => 'Publishing to :service',
     'project_page.way.line' => 'Copy a repository into a new project',
-    'project_page.way.title' => 'On GitHub',
+    'project_page.way.title' => 'From GitHub',
 
     // ----------[ Proposal ]----------
 
@@ -837,7 +833,7 @@ return [
 
     // ----------[ Search ]----------
 
-    'search.account' => 'Connection',
+    'search.account' => 'Integration',
 
     // ----------[ Sections ]----------
 
@@ -853,8 +849,8 @@ return [
     'sentry.line' => 'Agents and automations read its errors',
     'sentry.name' => 'Sentry',
     'sentry.placeholder' => 'https://sentry.example.com',
-    'sentry.question' => 'Where is your Sentry?',
-    'sentry.server.card' => 'Its address and an auth token',
+    'sentry.question' => 'Which Sentry server?',
+    'sentry.server.card' => 'Address and auth token',
     'sentry.server.line' => 'Needs a token with org:read, project:read and event:read',
     'sentry.server.title' => 'Your own server',
     'sentry.submit' => 'Continue',
@@ -915,7 +911,7 @@ return [
 
     'setups.github_option.new_chat_label' => 'From GitHub',
     'setups.github_option.option.line' => 'Copy a repository',
-    'setups.github_option.option.title' => 'On GitHub',
+    'setups.github_option.option.title' => 'GitHub',
 
     // ----------[ Sign In Fields ]----------
 
@@ -985,4 +981,13 @@ return [
     'unavailable_action.path' => 'Has a path the journal cannot fill in.',
     'unavailable_action.sign_in' => 'Needs a sign-in type the journal does not support.',
     'unavailable_action.too_large' => 'Takes too many values.',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.about.account' => 'The id of the account, as integrations_index gives it.',
+    'triggers.about.action' => 'The key of one action of that account; leave out for every action.',
+    'triggers.any_action' => 'Any action',
+    'triggers.before_integration' => 'Before an integration',
+    'triggers.fields.account' => 'Account',
+    'triggers.fields.action' => 'Action',
 ];

@@ -8,8 +8,6 @@ UPDATE_BYTES_LIMIT=8388608
 UPDATE_FILES_LIMIT=1000
 # The minutes before files that could not be fetched are asked for again, and those a fetch may take.
 UPDATE_RETRY_MINUTES=5
-# The display around the driver, for one that cannot go on with newer lines while it runs.
-DISPLAY_FILES='lib/switch-key.sh lib/terminal-display.sh lib/unsent-text.jq'
 
 # The folder of the files of one address: print_updates_folder <origin>
 print_updates_folder() {
@@ -71,7 +69,7 @@ fetch_client() {
     updates_by_itself "$1" && is_client_digest "$digest" || return 1
     ! has_failed_lately "$folder" "$digest" || return 1
     take_update_lock "$folder" || return 1
-    [ -f "$folder/$digest/launcher.sh" ] || reason=$(fetch_files "$2" "$3" "$folder" "$digest" "$5")
+    holds_client "$folder/$digest" "$digest" || reason=$(fetch_files "$2" "$3" "$folder" "$digest" "$5")
     [ -n "$reason" ] || use_client "$folder" "$digest" || reason=unwritten
     if [ -n "$reason" ]; then
         printf '%s %s\n' "$digest" "$reason" > "$folder/failed"
@@ -81,6 +79,12 @@ fetch_client() {
     fi
     rm -rf -- "$folder/lock"
     [ -z "$reason" ]
+}
+
+# Whether the folder holds the very files of the digest, so one that was changed or lost there is fetched again:
+# holds_client <folder> <digest>
+holds_client() {
+    [ -f "$1/launcher.sh" ] && [ "$(print_client_digest "$1")" = "$2" ]
 }
 
 # Why the files with the digest did not come, as one word; nothing when they came or were not tried:
@@ -145,8 +149,24 @@ fetch_files() (
         printf 'damaged\n'
         exit
     fi
-    rm -rf -- "${3:?}/$4"
-    mv "$work/client" "$3/$4" || printf 'unwritten\n'
+    place_client "$work/client" "${3:?}/$4" || printf 'unwritten\n'
+)
+
+# Puts the files in the folder. Terminals run from the files that stand there already, so each is replaced at once and
+# none is missing meanwhile: place_client <new files> <folder>
+place_client() {
+    local name
+    [ -d "$2" ] || { mv "$1" "$2"; return; }
+    print_client_files "$2" | while IFS= read -r name; do
+        [ -f "$1/$name" ] || rm -f -- "$2/$name"
+    done
+    print_client_files "$1" | while IFS= read -r name; do
+        mkdir -p "$2/${name%/*}" && mv -f "$1/$name" "$2/$name" || exit 1
+    done
+}
+
+print_client_files() (
+    cd "$1" && find . -type f
 )
 
 # Files that run on this machine come over HTTPS, or from this machine itself.
@@ -210,71 +230,3 @@ remove_old_clients() {
         rm -rf -- "$folder"
     done
 }
-
-# Whether a new start would give the driver other flags or settings than the client it started with gave it:
-# needs_new_settings <client it started with> <newer client> <driver> <chat folder>
-needs_new_settings() {
-    [ -d "$1" ] && [ -d "$2" ] && [ "$1" != "$2" ] &&
-        [ "$(print_start_settings "$1" "$3" "$4")" != "$(print_start_settings "$2" "$3" "$4")" ]
-}
-
-# The digest of the flags a client would start the driver with and of the settings it would write for it, made in a folder
-# of its own, so nothing of the chat changes. The wake file of the driver names the settings in DRIVER_START_SETTINGS.
-# A client that cannot make them gives its own path, which matches no other: print_start_settings <client> <driver> <chat>
-print_start_settings() (
-    set +u
-    scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-start.XXXXXX") || exit 1
-    trap 'rm -rf -- "$scratch"' EXIT
-    (write_start_settings "$1" "$2" "$3" "$scratch") > "$scratch/rendered" 2> /dev/null ||
-        { printf 'unmade %s\n' "$1"; exit; }
-    # The places that differ between two clients, and the folder made here, are no setting.
-    sed -e "s|${1%/*}/run-newest.sh|RUN_NEWEST|g" -e "s|$1|CLIENT|g" -e "s|$scratch|CHAT|g" "$scratch/rendered" | sha256_of
-)
-
-# Has the files of the driver in the client prepare a chat in the folder, and prints the words it would start the driver
-# with and its settings; no driver starts: write_start_settings <client> <driver> <chat> <folder>
-write_start_settings() {
-    local file
-    [ ! -f "$3/delivery-method" ] || cp "$3/delivery-method" "$4/" || return 1
-    JOURNAL_BUNDLE=$1
-    JOURNAL_SERVER_FOLDER=${3%/chats/*}
-    JOURNAL_TEXTS=
-    . "$1/lib/texts.sh" && . "$1/lib/drivers/$2.sh" || return 1
-    # Nothing starts here: the words are printed, and Codex is asked nothing. The search path is that of whoever asks.
-    run_shown() {
-        local word
-        for word in "$@"; do
-            case "$word" in PATH=*) ;; *) printf '%s\n' "$word" ;; esac
-        done
-    }
-    print_trust_flag() { :; }
-    prepare_driver "$4" "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" > /dev/null || return 1
-    run_provider "$4" model effort || return 1
-    for file in $DRIVER_START_SETTINGS; do
-        [ ! -f "$4/$file" ] || case "$file" in
-            *.json) jq -cS . "$4/$file" ;;
-            *) cat "$4/$file" ;;
-        esac
-    done
-}
-
-# Whether the newer client changes one of the files that only a new start of the terminal takes:
-# needs_new_start <client it started with> <newer client> <files>
-needs_new_start() {
-    [ -d "$1" ] && [ -d "$2" ] && [ "$1" != "$2" ] &&
-        [ "$(print_start_digest "$1" "$3")" != "$(print_start_digest "$2" "$3")" ]
-}
-
-# The digest of what the files do: a comment, an empty line or the layout of a JSON file changes nothing:
-# print_start_digest <client> <files>
-print_start_digest() (
-    cd "$1" || exit 0
-    for file in $2; do
-        [ -f "$file" ] || continue
-        printf '%s\n' "$file"
-        case "$file" in
-            *.json) jq -cS . "$file" ;;
-            *) grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$file" ;;
-        esac
-    done | sha256_of
-)

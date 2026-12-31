@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\IndexTool;
 use Domain\Machines\Mcp\MachineListFilter;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Support\MachineListAccess;
 use Domain\Machines\Support\MachineRoomLoader;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Lists only the machines of the user for whom the actor works.
+ * Lists only the machines of the user for whom the actor works, each with its id and the rights it has.
  *
  * @extends IndexTool<Machine>
  */
@@ -28,6 +29,11 @@ use Override;
 final class IndexMachinesTool extends IndexTool
 {
     protected bool $isNumbered = false;
+
+    /**
+     * Whether the connection service was heard lately, read once for the list.
+     */
+    private bool $isServiceHeard = false;
 
     public function __construct(
         private readonly CurrentActor $current,
@@ -44,7 +50,10 @@ final class IndexMachinesTool extends IndexTool
 
         $this->access->require($actor, $ownerId);
 
-        return Machine::query()->forActorId($ownerId)->connected()->orderBy('name')->orderBy('id')
+        $heard = MachineKeys::kept()->filter(static fn (MachineKeys $keys): bool => $keys->isServiceHeard());
+        $this->isServiceHeard = $heard->isDefined();
+
+        return Machine::query()->forActorId($ownerId)->known()->orderBy('name')->orderBy('id')
             ->afterQuery($this->rooms->load(...));
     }
 
@@ -54,11 +63,29 @@ final class IndexMachinesTool extends IndexTool
         $machine = $record->asResource();
 
         return [
+            'id' => $record->id,
             'name' => $machine->name->get(),
             'status' => $machine->status->value,
             'drivers' => $machine->drivers,
             'room' => $machine->room(),
+            ...$this->processesOf($record),
         ];
+    }
+
+    /**
+     * Whether it may run processes and is connected for that; nothing for a machine without that right.
+     *
+     * @return array{runsProcesses?: array{isOnline: bool}}
+     */
+    private function processesOf(Machine $machine): array
+    {
+        if ($machine->process_key_digest->isEmpty()) {
+            return [];
+        }
+
+        $isOnline = $this->isServiceHeard && $machine->isConnectedToService();
+
+        return ['runsProcesses' => ['isOnline' => $isOnline]];
     }
 
     #[Override]

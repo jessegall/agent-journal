@@ -33,7 +33,7 @@ use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\PluginDataVolume;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\ReceivedFileDisk;
-use Domain\Plugins\Support\WholeProjectChecker;
+use Domain\Plugins\Support\PluginMemoryVolume;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Domain\Tasks\TasksDomain;
@@ -192,7 +192,7 @@ final class DeletePluginTest extends PluginPageTestCase
     private function deleteCheckMemories(SeenDocker $docker, string ...$projectIds): void
     {
         foreach ($projectIds as $projectId) {
-            $name = WholeProjectChecker::memoryOf($projectId)->name;
+            $name = PluginMemoryVolume::of($projectId)->name;
 
             $docker->volumes[] = new VolumeInspection($name, '2026-12-26T20:00:00Z');
 

@@ -23,6 +23,8 @@ final class InTerminal extends JournalDto implements AgentPlace
      * @param  TerminalRegistration  $registration
      * @param  Option<string>  $executionHost
      * @param  Option<string>  $linkedFolder
+     * @param  Option<string>  $machineMark
+     * @param  Option<string>  $machineName
      */
     public function __construct(
         public readonly ProjectContract $project,
@@ -31,5 +33,7 @@ final class InTerminal extends JournalDto implements AgentPlace
         public readonly TerminalRegistration $registration,
         public readonly Option $executionHost = new None(),
         public readonly Option $linkedFolder = new None(),
+        public readonly Option $machineMark = new None(),
+        public readonly Option $machineName = new None(),
     ) {}
 }

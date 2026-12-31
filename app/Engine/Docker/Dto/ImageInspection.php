@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
 use Spatie\LaravelData\Attributes\MapInputName;
 
@@ -30,12 +32,24 @@ final class ImageInspection extends JournalDto
         #[MapInputName('Architecture')]
         public readonly string $architecture,
         #[MapInputName('Config')]
+        #[RawData('as the Docker API answers it')]
         public readonly array $config,
         #[MapInputName('RootFS')]
         public readonly array $rootFs,
         #[MapInputName('RepoTags')]
         public readonly array $repoTags = [],
     ) {}
+
+    /**
+     * The value of the image's label, none when it has no such label.
+     *
+     * @param  string  $name
+     * @return Option<string>
+     */
+    public function label(string $name): Option
+    {
+        return Option::fromValue($this->config['Labels'][$name] ?? null);
+    }
 
     /**
      * The platform the image runs on, such as linux/arm64.

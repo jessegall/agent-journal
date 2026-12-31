@@ -7,6 +7,7 @@ namespace Domain\Machines\Support;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Machines\Commands\ApproveMachineRoom\ApproveMachineRoomCommand;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
@@ -126,11 +127,27 @@ final readonly class MachineRows
         }
 
         $allowed = $machine->allowedLine();
+        $isAsking = $this->visible->isOwn($machine) && $machine->asksMoreRoom();
 
         return MachineAllowedData::from([
             'allowed' => $allowed,
             'walls' => $machine->wallsNotice(),
+            'asks' => Option::when($isAsking, $machine->moreRoomLine(...)),
+            'allow' => Option::when($isAsking, fn (): PageActionData => $this->allowOf($machine)),
         ]);
+    }
+
+    /**
+     * The button that says yes to the room the machine reports now.
+     */
+    private function allowOf(Machine $machine): PageActionData
+    {
+        return PageActionData::ofCommand(
+            __('machines.more_room_allow'),
+            ApproveMachineRoomCommand::class,
+            $machine->id,
+            $machine->reportedGrant(),
+        );
     }
 
     /**

@@ -53,6 +53,13 @@ final class ToolCardBuilderTest extends TestDomainTestCase
         $this->assertSame($isShown, $card->showsLines);
     }
 
+    public function test_the_card_says_what_a_refusal_says_while_hooks_wait(): void
+    {
+        $card = $this->app->make(ToolCardBuilder::class)->cardOf([], ToolCaller::ofRun('run-1'));
+
+        $this->assertSame(__('core.prompts.catching_up'), $card->catchingUp);
+    }
+
     public function test_a_finished_state_says_nothing(): void
     {
         $state = new BoxValidationState();

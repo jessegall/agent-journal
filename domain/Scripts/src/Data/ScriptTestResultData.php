@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
 
@@ -29,6 +30,7 @@ final class ScriptTestResultData extends JournalData
         public readonly array $outputs,
         public readonly array $commands,
         public readonly array $lines,
+        #[KeyedByName('the name the script calls a store')]
         public readonly array $stores,
     ) {}
 }

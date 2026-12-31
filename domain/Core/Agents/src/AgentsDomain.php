@@ -21,6 +21,7 @@ use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\RequestLog\Queries\Events\SlowQueryFound;
 use App\Engine\Sessions\CompactionWindowReader;
+use App\Engine\Sessions\Events\TurnsHeldBack;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -47,12 +48,15 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
+use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
+use Domain\Core\Agents\Commands\NoteUntakenNews\NoteUntakenNewsCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeAgent\ObserveNativeAgentCommand;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentModel\RecordAgentModelCommand;
+use Domain\Core\Agents\Commands\FailLateStart\FailLateStartCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
@@ -62,6 +66,7 @@ use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowC
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\ResumeWaitingDelivery\ResumeWaitingDeliveryCommand;
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
@@ -87,6 +92,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\DoneAgentRetirement;
+use Domain\Core\Agents\Jobs\EndLateStarts;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
@@ -97,6 +103,7 @@ use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Jobs\SendSlowQuerySummary;
 use Domain\Core\Agents\Jobs\StartForHeldNotices;
+use Domain\Core\Agents\Listeners\ShowHeldBackStarts;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeAgent;
@@ -126,6 +133,7 @@ use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\RenewQuestionedCards;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
+use Domain\Core\Agents\Listeners\WatchForFirstAnswer;
 use Domain\Core\Agents\Listeners\WithdrawRepeatedText;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
@@ -142,8 +150,10 @@ use Domain\Core\Agents\Messages\OutsiderTurnLimit;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\AssignedWorkSection;
+use Domain\Core\Agents\Overview\AwaitedAnswerSection;
 use Domain\Core\Agents\Overview\ConversationOverviewSection;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
+use Domain\Core\Agents\Overview\LastSaidSection;
 use Domain\Core\Agents\Overview\StartedAgentSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
@@ -167,6 +177,7 @@ use Domain\Core\Agents\States\StoppedWorkState;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Agents\States\WorkReportsState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentLine;
@@ -175,6 +186,7 @@ use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentUsers;
+use Domain\Core\Agents\Support\AwaitedMessageSource;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
@@ -203,6 +215,7 @@ use Override;
         ObserveNativeAgentCommand::class,
         RecordAgentBranchCommand::class,
         RecordAgentModelCommand::class,
+        NoteUntakenNewsCommand::class,
         RecordCopyLagCommand::class,
         RecordCopySizeCommand::class,
         CleanUpFreeAgentsCommand::class,
@@ -219,14 +232,17 @@ use Override;
         LinkAgentToRecordCommand::class,
         WithdrawAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
+        FailLateStartCommand::class,
         RecordWorkMessageCommand::class,
         RecordTurnDeliveryCommand::class,
         RecordUsedChoiceCommand::class,
+        MoveBusyTurnCommand::class,
         RecordUsedCompactWindowCommand::class,
         ReadShownMessagesCommand::class,
         ReceiveInstructionCommand::class,
         ReportStoppedWorkCommand::class,
         ResumeTurnDeliveryCommand::class,
+        ResumeWaitingDeliveryCommand::class,
         AnswerWaitingMessagesCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
@@ -261,6 +277,7 @@ use Override;
         NoStartsState::class,
         JournalErrorsState::class,
         HeldNoticesState::class,
+        UntakenNewsState::class,
         ScriptPromptState::class,
         SilentAgentsState::class,
         StopTurnState::class,
@@ -292,12 +309,16 @@ use Override;
         NotifyWorkProgress::class,
         SendSlowQuerySummary::class,
         FailEachLostStart::class,
+        EndLateStarts::class,
         StartForHeldNotices::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
         AssignedWorkSection::class,
         StartedAgentSection::class,
         ConversationOverviewSection::class,
+        LastSaidSection::class,
+        AwaitedAnswerSection::class,
+        AwaitedMessageSource::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
@@ -369,10 +390,12 @@ final readonly class AgentsDomain implements Domain
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
+            TurnsHeldBack::class => [ShowHeldBackStarts::class],
             HookCalled::class => [
                 ObserveNativeAgent::class,
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
+                WatchForFirstAnswer::class,
                 ForgetClosingText::class,
                 KeepRefusedText::class,
                 KeepTextBeforePrompt::class,

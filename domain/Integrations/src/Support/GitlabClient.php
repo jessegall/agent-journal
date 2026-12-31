@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\RepositoryListReader;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Dto\ServiceServer;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -111,7 +112,7 @@ final readonly class GitlabClient
      *
      * @param  string  $server
      * @param  string  $key
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @return list<ListedRepositoryData>
      */
     public function projectsOf(string $server, #[SensitiveParameter] string $key): array
     {
@@ -194,7 +195,7 @@ final readonly class GitlabClient
      * @param  string  $server
      * @param  string  $key
      * @param  int  $page
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @return list<ListedRepositoryData>
      */
     private function projectPage(string $server, #[SensitiveParameter] string $key, int $page): array
     {
@@ -219,9 +220,9 @@ final readonly class GitlabClient
      *
      * @param  string  $server
      * @param  mixed  $project
-     * @return array{full_name: string, private: bool, updated_at: string, can_push: bool}
+     * @return ListedRepositoryData
      */
-    private function projectOf(string $server, mixed $project): array
+    private function projectOf(string $server, mixed $project): ListedRepositoryData
     {
         $changedAt = data_get($project, 'last_activity_at');
 
@@ -229,12 +230,12 @@ final readonly class GitlabClient
 
         $path = $this->pathOf($server, $project);
 
-        return [
-            'full_name' => "{$server}/{$path}",
-            'private' => data_get($project, 'visibility') !== self::PUBLIC,
-            'updated_at' => $changedAt,
-            'can_push' => self::canPushTo($project),
-        ];
+        return ListedRepositoryData::from([
+            'fullName' => "{$server}/{$path}",
+            'isPrivate' => data_get($project, 'visibility') !== self::PUBLIC,
+            'updatedAt' => $changedAt,
+            'canPush' => self::canPushTo($project),
+        ]);
     }
 
     /**

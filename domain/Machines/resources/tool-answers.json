@@ -8,11 +8,22 @@
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
                             "name": {
                                 "type": "string"
                             },
                             "status": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "online",
+                                    "offline",
+                                    "duplicate"
+                                ]
                             },
                             "drivers": {
                                 "type": "array",
@@ -42,9 +53,21 @@
                                     "freeMemoryMegabytes",
                                     "waitingProcesses"
                                 ]
+                            },
+                            "runsProcesses": {
+                                "type": "object",
+                                "properties": {
+                                    "isOnline": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "isOnline"
+                                ]
                             }
                         },
                         "required": [
+                            "id",
                             "name",
                             "status",
                             "drivers",

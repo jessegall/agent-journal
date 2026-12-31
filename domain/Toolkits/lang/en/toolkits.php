@@ -53,7 +53,7 @@ return [
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Your toolkits',
-    'empty_notice.title' => 'No toolkits here',
+    'empty_notice.title' => 'No toolkits yet',
 
     // ----------[ Filters ]----------
 
@@ -66,7 +66,7 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.archive.add' => 'Add a program',
-    'frontend.archive.arguments' => 'Check with',
+    'frontend.archive.arguments' => 'Check arguments',
     'frontend.archive.arguments_placeholder' => '--version',
     'frontend.archive.command' => 'Command',
     'frontend.archive.command_placeholder' => 'duckdb',
@@ -105,7 +105,7 @@ return [
     'frontend.image_editor.added' => 'Added',
     'frontend.image_editor.build' => 'Build',
     'frontend.image_editor.building' => 'Building',
-    'frontend.image_editor.catalogue' => 'Catalogue',
+    'frontend.image_editor.catalogue' => 'Catalog',
     'frontend.image_editor.check' => 'Check',
     'frontend.image_editor.check_hint' => 'kubectx --help',
     'frontend.image_editor.custom' => 'Custom',
@@ -155,6 +155,10 @@ return [
     'groups.custom' => 'Custom',
     'groups.databases' => 'Databases',
     'groups.languages' => 'Languages',
+
+    // ----------[ Health ]----------
+
+    'health.needs_build' => 'Needs a new build',
 
     // ----------[ Image States ]----------
 
@@ -265,10 +269,10 @@ return [
     'reader.installed_by' => 'Installed by',
     'reader.installs' => 'Installs',
     'reader.key' => 'Key',
-    'reader.needs' => 'Needs',
-    'reader.needs_nothing' => 'Nothing',
+    'reader.needs' => 'Requires',
+    'reader.needs_nothing' => 'None',
     'reader.platforms' => 'Platforms',
-    'reader.step_tools' => 'Tools it installs',
+    'reader.step_tools' => 'Installs',
     'reader.tools' => 'Tools',
     'reader.version' => 'version :number',
     'reader.versions' => 'Versions',
@@ -375,7 +379,7 @@ return [
     'tool_review.choose_step' => 'Choose an installer',
     'tool_review.command_needed' => 'At least one command required',
     'tool_review.fix' => 'Fix marked fields',
-    'tool_review.gives' => 'Gives :commands',
+    'tool_review.gives' => 'Commands: :commands',
     'tool_review.in_base' => ':name is in the base image · Choose another command',
     'tool_review.name_needed' => 'Tool name required',
     'tool_review.name_taken' => ':name already exists · Choose another name',

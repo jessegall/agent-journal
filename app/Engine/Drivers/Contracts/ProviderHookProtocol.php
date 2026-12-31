@@ -129,6 +129,11 @@ interface ProviderHookProtocol
     public function withShownContext(ScriptReply $reply, HookCall $call, HookResponse $response): ScriptReply;
 
     /**
+     * Gives the reply that keeps the turn going and shows its user only the line.
+     */
+    public function shortStopOf(HookCall $call, string $line): ScriptReply;
+
+    /**
      * Whether the driver runs the shell line a hook answer rewrites in place of the one it requested.
      */
     public static function runsRewrittenShellLines(): bool;

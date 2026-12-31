@@ -53,7 +53,7 @@ final class RequestLiveImageBuildsTest extends EngineTestCase
         $this->passBuild($this->buildsOfImage($image)->first());
         $this->createImage('Never built', ['json-and-yaml']);
 
-        Cache::forget('toolkits.target.claude');
+        Cache::forget('toolkits.targets.claude');
 
         $this->requestBuilds();
 
@@ -83,8 +83,8 @@ final class RequestLiveImageBuildsTest extends EngineTestCase
         $this->buildImage($image);
         $this->passBuild($this->buildsOfImage($image)->first());
 
-        Cache::forget('toolkits.target.claude');
-        Cache::forget('toolkits.target.codex');
+        Cache::forget('toolkits.targets.claude');
+        Cache::forget('toolkits.targets.codex');
 
         // Read once, however many drivers there are.
         $this->assertCount(1, $this->queriesOn('toolkit_images', $this->requestBuilds(...)));

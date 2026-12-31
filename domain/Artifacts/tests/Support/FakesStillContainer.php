@@ -9,6 +9,8 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Release\ReleaseRun;
+use Domain\Artifacts\Still\PlayRun;
+use Domain\Artifacts\Still\PlayShell;
 use Domain\Artifacts\Still\ScreenRun;
 use Domain\Artifacts\Still\ScreenShell;
 use Illuminate\Support\Facades\File;
@@ -50,12 +52,21 @@ trait FakesStillContainer
 
             foreach (range(1, (int) $container->start->environment->valueOf('SCREENS')->get()) as $number) {
                 $shell = new ScreenShell(File::get(__DIR__.'/../../resources/still/shell.html'));
-                $isRelease = $container->start->environment->valueOf('PROGRAM')->getOrElse('') === 'release';
-                $writer = $isRelease ? new ReleaseRun($shell) : new ScreenRun($shell);
-                $page = $writer->run(
-                    static fn (string $file): string => (string) file_get_contents($folder.'/in/'.$file),
-                    $number,
-                );
+                $program = $container->start->environment->valueOf('PROGRAM')->getOrElse('');
+                $contentOf = static fn (string $file): string => (string) file_get_contents($folder.'/in/'.$file);
+
+                if ($program === 'play') {
+                    $playShell = new PlayShell(
+                        File::get(__DIR__.'/../../resources/still/play.html'),
+                        File::get(__DIR__.'/../../resources/still/play.js'),
+                    );
+
+                    $page = new PlayRun($shell, $playShell)->run($contentOf);
+                } else {
+                    $writer = $program === 'release' ? new ReleaseRun($shell) : new ScreenRun($shell);
+                    $page = $writer->run($contentOf, $number);
+                }
+
                 $names = ["{$folder}/out/{$number}.html", "{$folder}/out/{$number}.words"];
 
                 foreach ($page->files as $at => $file) {

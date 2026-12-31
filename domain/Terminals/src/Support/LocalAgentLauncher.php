@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -41,6 +42,7 @@ final readonly class LocalAgentLauncher
         private TerminalRunStarter $runs,
         private LocalAgentQueue $queue,
         private AgentLoginKey $loginKeys,
+        private Settings $settings,
     ) {}
 
     /**
@@ -52,6 +54,7 @@ final readonly class LocalAgentLauncher
      * @param  AccountProvider  $provider
      * @param  bool  $isInCopy
      * @param  Option<string>  $executionHost
+     * @param  Option<string>  $givenHash  the digest of a token the program that takes the start made itself
      * @return OpenedLocalRun
      */
     public function openRun(
@@ -61,9 +64,10 @@ final readonly class LocalAgentLauncher
         AccountProvider $provider,
         bool $isInCopy,
         Option $executionHost = new None(),
+        Option $givenHash = new None(),
     ): OpenedLocalRun {
-        $token = Str::random(self::TOKEN_LENGTH);
-        $tokenHash = DriverRun::hashOf($token);
+        $token = Option::when($givenHash->isEmpty(), Str::random(self::TOKEN_LENGTH));
+        $tokenHash = $givenHash->getOrCall(static fn (): string => DriverRun::hashOf($token->get()));
         $driver = $provider->relayDriver();
 
         $run = $this->runs->start($actorId, $inboxId, $tokenHash, $driver, $project, $isInCopy, $executionHost);
@@ -113,10 +117,12 @@ final readonly class LocalAgentLauncher
         Option $previousRunId = new None(),
     ): TerminalAgentStartData {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agentActorId))->get();
+        $otherModels = $provider->models()->keysBesides($agent->model, $this->settings);
 
         return TerminalAgentStartData::builder()
             ->session(strtolower($start->run->id))
-            ->token($start->token)
+            // The program reads an empty token as: use your own.
+            ->token(implode([...$start->token]))
             ->driver($provider->key())
             ->driverLabel($provider->label())
             ->model($agent->model->key())
@@ -124,8 +130,9 @@ final readonly class LocalAgentLauncher
             ->skipFlag($provider->skipFlagWhen($chat->skipsPermissions))
             ->branch($chat->copyBranch)
             ->startBranch($this->branchOfParent($chat))
-            ->previousRun($previousRunId->map(strtolower(...))->getOrElse(''))
+            ->previousRun(implode([...$previousRunId->map(strtolower(...))]))
             ->loginKey(new Some($this->loginKeys->of($start->run->id)))
+            ->otherModels(Option::fromValue(implode(',', $otherModels)))
             ->build();
     }
 

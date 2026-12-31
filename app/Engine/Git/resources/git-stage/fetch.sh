@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lists the tags of an HTTPS repository or fetches one commit, without hooks, submodules or redirects. It signs in only
+# Lists the tags or the newest refs of an HTTPS repository or fetches one commit, without hooks, submodules or redirects. It signs in only
 # with GIT_CONFIG_*, which may lead Git to the journal's relay. It prints tab-separated tags or a commit with its files,
 # then the result; MODE=tree takes the folders of a package, else what the manifest names.
 set -eu
@@ -20,6 +20,10 @@ main() {
     cd "$WORK"
     if [ "${LIST_TAGS:-}" = yes ]; then
         list_tags
+        return
+    fi
+    if [ "${LIST_NEWEST:-}" = yes ]; then
+        list_newest
         return
     fi
     git_plainly init --quiet
@@ -109,7 +113,7 @@ is_kept() {
     case "$1" in
         domain/*/tests | domain/*/tests/*) return 1 ;;
         composer.json | src | src/* | domain | domain/* | lang | lang/* | config | config/* | database | database/*) return 0 ;;
-        resources | resources/* | routes | routes/* | replaces | replaces/*) return 0 ;;
+        resources | resources/* | routes | routes/* | replaces | replaces/* | screenshots/*) return 0 ;;
         */*) return 1 ;;
         README* | CHANGELOG* | LICENSE*) return 0 ;;
     esac
@@ -121,6 +125,15 @@ list_tags() {
     {
         if git_plainly ls-remote --tags -- "$REPOSITORY" 2> /dev/null; then
             printf 'result\ttags\n'
+        fi
+    } | head -c 1048576
+}
+
+# Reads the commit of BRANCH_REF, or else of the default branch, with every tag, in one question to the server.
+list_newest() {
+    {
+        if git_plainly ls-remote -- "$REPOSITORY" "${BRANCH_REF:-HEAD}" 'refs/tags/*' 2> /dev/null; then
+            printf 'result\trefs\n'
         fi
     } | head -c 1048576
 }

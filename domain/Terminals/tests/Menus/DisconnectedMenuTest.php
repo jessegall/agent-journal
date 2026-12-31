@@ -24,10 +24,10 @@ final class DisconnectedMenuTest extends EngineTestCase
         $list = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[2];
         $actual = array_map(static fn ($item): string => $item->key, $list->items);
 
-        $this->assertSame(['reconnect', 'without_journal'], $actual);
+        $this->assertEquals(['reconnect', 'without_journal'], $actual);
 
-        $this->assertSame(MenuAction::tryAgain()->selection(), $list->items[0]->onSelect);
-        $this->assertSame('work_without_journal', $list->items[1]->onSelect['type']);
+        $this->assertEquals(MenuAction::tryAgain()->selection(), $list->items[0]->onSelect);
+        $this->assertSame('work_without_journal', $list->items[1]->onSelect->type);
     }
 
     public function test_the_notice_describes_the_disconnection(): void
@@ -40,7 +40,7 @@ final class DisconnectedMenuTest extends EngineTestCase
     public function test_the_keys_go_on_without_the_journal_and_quit(): void
     {
         $keys = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[3];
-        $actual = array_map(static fn ($key): string => $key->onSelect['type'], $keys->keys);
+        $actual = array_map(static fn ($key): string => $key->onSelect->type, $keys->keys);
 
         $this->assertSame(
             ['work_without_journal', 'quit'],

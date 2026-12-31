@@ -14,10 +14,8 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Integrations\Http\Dialogs\GithubAccountsDialog;
 use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
-use Domain\Integrations\Http\Dialogs\GithubConnectingDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
-use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
 use Domain\Integrations\Http\Dialogs\GithubTokenDialog;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -33,8 +31,6 @@ use Override;
     GithubCommandDialog::class,
     GithubTokenDialog::class,
     GithubRepositoriesDialog::class,
-    GithubRepositoryPreviewDialog::class,
-    GithubConnectingDialog::class,
 )]
 final readonly class GithubSetupOption extends SetupOption
 {
@@ -81,9 +77,9 @@ final readonly class GithubSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
-    protected function setupRoute(): string
+    protected function setupRoute(): Option
     {
-        return 'setup.connect.github';
+        return new Some('setup.connect.github');
     }
 
     /**

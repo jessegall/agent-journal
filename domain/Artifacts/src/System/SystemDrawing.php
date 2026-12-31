@@ -48,12 +48,12 @@ final readonly class SystemDrawing
         }
 
         $pane = $this->paneOf($body, $theme);
-        $scope = $pane ?? $body;
+        $scope = $pane->getOrElse($body);
         $subject = $this->subjectOf($part, $scope);
 
         $this->removeFrom($subject, $part);
 
-        $kept = $this->wrapped($document, $pane, $subject);
+        $kept = $this->wrapped($document, $subject, $pane);
 
         $body->replaceChildren(...$kept);
 
@@ -75,19 +75,19 @@ final readonly class SystemDrawing
      *
      * @param  Element  $body
      * @param  Option<string>  $theme
-     * @return Element|null
+     * @return Option<Element>
      */
-    private function paneOf(Element $body, Option $theme = new None()): Element|null
+    private function paneOf(Element $body, Option $theme = new None()): Option
     {
         foreach ($theme as $name) {
-            $asked = $body->querySelector("[data-theme=\"{$name}\"]");
+            $asked = Option::fromValue($body->querySelector("[data-theme=\"{$name}\"]"));
 
-            if ($asked !== null) {
+            if ($asked->isDefined()) {
                 return $asked;
             }
         }
 
-        return $body->querySelector('[data-theme]');
+        return Option::fromValue($body->querySelector('[data-theme]'));
     }
 
     /**
@@ -122,28 +122,28 @@ final readonly class SystemDrawing
      * What the body holds: the subject, inside a copy of its pane when there is one.
      *
      * @param  HTMLDocument  $document
-     * @param  Element|null  $pane
      * @param  Element  $subject
+     * @param  Option<Element>  $pane
      * @return list<Node>
      */
-    private function wrapped(HTMLDocument $document, Element|null $pane, Element $subject): array
+    private function wrapped(HTMLDocument $document, Element $subject, Option $pane = new None()): array
     {
         $isWholeBody = $subject === $document->body;
-        $isWholePane = $pane !== null && $subject === $pane;
+        $isWholePane = $pane->filter(static fn (Element $found): bool => $subject === $found)->isDefined();
         $content = $this->contentOf($isWholeBody, $isWholePane, $subject);
 
-        if ($pane === null) {
-            return array_values($content);
+        foreach ($pane as $found) {
+            /**
+             * @var Element $wrapper
+             */
+            $wrapper = $found->cloneNode(false);
+
+            $wrapper->append(...$content);
+
+            return [$wrapper];
         }
 
-        /**
-         * @var Element $wrapper
-         */
-        $wrapper = $pane->cloneNode(false);
-
-        $wrapper->append(...$content);
-
-        return [$wrapper];
+        return array_values($content);
     }
 
     /**

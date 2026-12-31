@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Machine\MachineShares;
+use App\Engine\Queue\LineCounter;
+use App\Engine\Queue\StartedWorkers;
+use App\Engine\Sessions\Events\TurnsHeldBack;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Shell\FreeMemoryReader;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue;
-use Illuminate\Process;
 use Illuminate\Queue\LuaScripts;
 use Illuminate\Queue\RedisQueue;
 use Illuminate\Support\Sleep;
@@ -52,24 +55,18 @@ final class TurnDispatcher
     private const int ROUNDS_BETWEEN_LOOKS = 20;
 
     /**
-     * The workers started that may still run.
-     *
-     * @var list<TurnWorker>
-     */
-    private array $workers = [];
-
-    /**
      * How many rounds have run.
      */
     private int $round = 0;
 
     /**
-     * How many turns stand as taken although their worker was killed; the next dispatcher puts those back in line.
+     * How many turns stood in line without a place at the last look.
      */
-    private int $lostTurns = 0;
+    private int $heldBack = 0;
 
     public function __construct(
-        private readonly Process\Factory $processes,
+        private readonly StartedWorkers $workers,
+        private readonly LineCounter $counter,
         private readonly Queue\Factory $queues,
         private readonly SettingDeclarationRegistry $declarations,
         private readonly Settings $settings,
@@ -77,19 +74,22 @@ final class TurnDispatcher
         private readonly WaitingTurnLine $waiting,
         private readonly TurnLock $lock,
         private readonly FreeMemoryReader $memory,
+        private readonly HeldTurns $held,
+        private readonly TurnOrder $order,
+        private readonly Dispatcher $events,
     ) {}
 
     /**
      * Forgets the workers that ended, then starts one worker for each turn ready now that no worker is on its way for,
      * while fewer than the allowed number run and no update is requested or runs; what a worker prints goes to
-     * the output handler.
+     * the output handler. The turns a person waits for stand in front.
      *
      * @param  callable(string, string): void  $writeOutput
      */
     public function dispatch(callable $writeOutput): void
     {
         $this->round++;
-        $this->workers = $this->runningWorkers();
+        $this->workers->countRunning();
 
         if ($this->isHeldByUpdate()) {
             return;
@@ -98,9 +98,16 @@ final class TurnDispatcher
         $this->moveWaitingTurns();
 
         // The workers first: one that takes its turn between the two looks is then counted twice, and never missed.
-        $onTheirWay = $this->workersOnTheirWay();
+        $onTheirWay = $this->workers->countFree($this->counter->countTaken(TurnQueue::CONNECTION));
+        $ready = $this->counter->countReady(TurnQueue::CONNECTION);
 
-        $this->startWorkers($this->readyTurns() - $onTheirWay, $writeOutput);
+        if ($ready > 1) {
+            $this->order->putPeopleFirst();
+        }
+
+        $waiting = $ready - $onTheirWay;
+
+        $this->tellHeldBack($waiting - $this->startWorkers($waiting, $writeOutput));
     }
 
     /**
@@ -109,7 +116,7 @@ final class TurnDispatcher
      */
     private function moveWaitingTurns(): void
     {
-        if ($this->round % self::ROUNDS_BETWEEN_LOOKS !== 1) {
+        if (! $this->isLookRound()) {
             return;
         }
 
@@ -122,28 +129,51 @@ final class TurnDispatcher
 
     /**
      * Starts a worker for each of the ready turns, up to the number that may run at once and while the machine has memory
-     * for one more. The first always starts, so a full machine still works through its line.
+     * for one more. The first always starts, so a full machine still works through its line. A turn that only waits for its
+     * provider takes no place.
      *
      * @param  int  $ready
      * @param  callable(string, string): void  $writeOutput
+     * @return int how many it started
      */
-    private function startWorkers(int $ready, callable $writeOutput): void
+    private function startWorkers(int $ready, callable $writeOutput): int
     {
         if ($ready < 1) {
-            return;
+            return 0;
         }
 
         $most = $this->mostAtOnce();
+        $held = $this->held->count();
+        $started = 0;
 
-        for ($started = 0; $started < $ready && count($this->workers) < $most; $started++) {
-            if (! $this->hasCapacityForAgent()) {
-                return;
-            }
+        while ($started < $ready && $this->workers->count() - $held < $most && $this->hasCapacityForAgent($held)) {
+            $this->workers->start(self::WORKER_COMMAND, $writeOutput);
 
-            $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
-
-            $this->workers[] = new TurnWorker($process, CarbonImmutable::now());
+            $started++;
         }
+
+        return $started;
+    }
+
+    /**
+     * Reports that turns stand in line without a place: at once when there are more of them, and every few seconds while
+     * some do, as others may stand there by then.
+     */
+    private function tellHeldBack(int $count): void
+    {
+        if ($count > $this->heldBack || ($count > 0 && $this->isLookRound())) {
+            $this->events->dispatch(new TurnsHeldBack($count));
+        }
+
+        $this->heldBack = max(0, $count);
+    }
+
+    /**
+     * Whether this round looks at what no event reports.
+     */
+    private function isLookRound(): bool
+    {
+        return $this->round % self::ROUNDS_BETWEEN_LOOKS === 1;
     }
 
     /**
@@ -185,7 +215,7 @@ final class TurnDispatcher
      */
     public function hasRunningWorkers(): bool
     {
-        return array_any($this->workers, self::isRunning(...));
+        return $this->workers->countRunning() > 0;
     }
 
     /**
@@ -196,25 +226,11 @@ final class TurnDispatcher
     {
         $end = CarbonImmutable::now()->addSeconds(self::GRACE_SECONDS);
 
-        while ($this->runningWorkers() !== [] && $end->isFuture()) {
+        while ($this->hasRunningWorkers() && $end->isFuture()) {
             Sleep::for(self::LOOK_MILLISECONDS)->milliseconds();
         }
 
-        foreach ($this->runningWorkers() as $worker) {
-            $worker->breakOff();
-        }
-
-        $this->workers = [];
-    }
-
-    /**
-     * The workers that did not end yet.
-     *
-     * @return list<TurnWorker>
-     */
-    private function runningWorkers(): array
-    {
-        return array_values(array_filter($this->workers, self::isRunning(...)));
+        $this->workers->breakOff();
     }
 
     /**
@@ -226,55 +242,15 @@ final class TurnDispatcher
     }
 
     /**
-     * How many turns wait on the turns queue to run now, those whose delay is over included; a turn still delayed or taken
-     * by a worker is left out.
+     * Whether the machine has memory for one more agent beside those that just started; always for the only one. The
+     * turns that only wait for their provider do not count as work.
      */
-    private function readyTurns(): int
+    private function hasCapacityForAgent(int $held): bool
     {
-        $queue = $this->queues->connection(TurnQueue::CONNECTION);
-
-        if ($queue instanceof RedisQueue) {
-            $line = $queue->getQueue(null);
-
-            $queue->migrateExpiredJobs("{$line}:delayed", $line);
-        }
-
-        return $queue->pendingSize();
-    }
-
-    /**
-     * How many running workers took no turn yet, as they still start.
-     */
-    private function workersOnTheirWay(): int
-    {
-        $running = count($this->workers);
-        $taken = $this->queues->connection(TurnQueue::CONNECTION)->reservedSize();
-
-        // No more are lost than are taken, as a claim that was cleared later is not there any more.
-        $this->lostTurns = min($taken, max($this->lostTurns, $taken - $running));
-
-        return $running - ($taken - $this->lostTurns);
-    }
-
-    /**
-     * Whether the machine has memory for one more agent beside those that just started; always for the only one.
-     */
-    private function hasCapacityForAgent(): bool
-    {
-        if ($this->workers === []) {
+        if ($this->workers->count() === 0) {
             return true;
         }
 
-        $growing = array_filter($this->workers, static fn (TurnWorker $worker): bool => $worker->isGrowing());
-
-        return $this->memory->hasCapacityFor((count($growing) + 1) * MachineShares::STARTING_AGENT_BYTES);
-    }
-
-    /**
-     * Whether the worker still runs.
-     */
-    private static function isRunning(TurnWorker $worker): bool
-    {
-        return $worker->isRunning();
+        return $this->memory->hasCapacityForAgent($this->workers->count() - $held, $this->workers->countGrowing());
     }
 }

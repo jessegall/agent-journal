@@ -13,6 +13,7 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\DockedRecordMarker;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Agents\Contracts\UserChats;
@@ -27,10 +28,12 @@ final readonly class DockIfRoomHandler extends CommandHandler
         private RecordCardRegistry $cards,
         private ProcessReader $processes,
         private UserChats $chats,
+        private DockedRecordMarker $marker,
     ) {}
 
     /**
-     * Docks the record when it fits quietly, and gives back the new card, or none.
+     * Puts a record offered for the first time in the chat, docks it when it fits quietly, and gives back the new card,
+     * or none.
      *
      * @param  DockIfRoomCommand  $command
      * @param  InboxContract  $inbox
@@ -42,7 +45,13 @@ final readonly class DockIfRoomHandler extends CommandHandler
         $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));
         $dockRestriction = $this->restrictionOf($this->cards, $this->processes, $this->chats, $record);
 
-        if (! DockItem::isOfferedIn($command->inboxId, $record, $space, $dockRestriction)) {
+        if (! DockItem::mayBeOfferedIn($command->inboxId, $record, $dockRestriction)) {
+            return None::create();
+        }
+
+        $this->marker->mark($inbox, $record);
+
+        if (! $space->isAvailable()) {
             return None::create();
         }
 

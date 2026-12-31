@@ -56,7 +56,7 @@ final class UpdatesMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), '{state.journal}'),
-            Menu::lead([$this->text('explain'), $this->text('explain_restart')]),
+            Menu::lead([$this->text('explain')]),
             // The first one is chosen by an Enter that was meant for the driver.
             Menu::list('answers', [$this->answerItem(UpdateAnswer::Ask), $this->answerItem(UpdateAnswer::Always)]),
             Menu::choiceKeys(),

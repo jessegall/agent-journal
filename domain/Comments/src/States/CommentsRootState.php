@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -57,6 +58,7 @@ final class CommentsRootState extends ActorState
                 $notice->text(),
                 $notice->messageInboxId(),
                 $notice->messageVersion(),
+                new Some($comment->actor_id),
             );
         }
     }

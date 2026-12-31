@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\CommandData;
 
 /**
@@ -19,6 +20,7 @@ final class ToolRefusalData extends CommandData
     public function __construct(
         public readonly string $toolName,
         public readonly string $reason,
+        #[RawData('what the driver said of the call, as it came in')]
         public readonly array $callMeta = [],
     ) {}
 

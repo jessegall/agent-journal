@@ -19,8 +19,8 @@ use Illuminate\Container\Attributes\Scoped;
 interface UserChats
 {
     /**
-     * The inbox itself when a user is in it, or else the chat of the user the agent's work began in; none for work that
-     * began with no user.
+     * The inbox itself when a user is in it, or else the chat of a user the agent's work began in, however many agents
+     * stand in between; none for work that began with no user.
      *
      * @param  string  $actorId  the agent
      * @param  Option<string>  $inboxId  the inbox the agent works in

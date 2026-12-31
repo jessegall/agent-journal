@@ -50,6 +50,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Tell an agent something, hold it back, make it wait or wake it | 9. Agents, “States drive an agent's behaviour”: always a state |
 | Change an agent, its state or where it runs | 9. Agents |
 | Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
+| Let an action ask for the password first | 10a. An action that asks for the password |
 | Change a setting, menu or text | 12. Screens · 13. Words |
 | Build or change a piece drawn on a screen: code, a path, output, a bar, a status, a count or a button, or write Vue | 12a. Screen pieces · 17. Code style |
 | Fix a finding, apply a repeated change or run a command | 14. Rules and tools · 15. Commands |
@@ -94,7 +95,7 @@ exercise several unrelated domains in the shared `tests/` folder.
 
 ## 3. Decide whether to change an Api or filter
 
-Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its methods is one of two things: a general find, which takes filters and a format or an id (`findMany`, `findFirst`, `exists`, `findById`), or a whole action, which dispatches one command and asks nothing else. A filter says which records, a format says how much of each, and both fix their own columns and conditions. The caller gives values, never a column, a relation, an operator or a closure. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
+Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its methods is one of two things: a general find, which takes filters and a format or an id (`findMany`, `findFirst`, `exists`, `findById`), or a whole action, which dispatches one command and asks nothing else. A filter says which records, a format says how much of each, and both fix their own columns and conditions. The caller gives values, never a column, a relation, an operator or a closure. A filter for a certain kind of record is made and offered only by the domain of that record, also in an extension; the general ones stand in `app/Engine`. Do you need another condition? Ask for a filter there (rung 4 below), and never write one for the records of another domain. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
 
 **Choice for each proposed operation**
 
@@ -129,6 +130,7 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 6. Let a tool that only reads say who may use it too. One that reads a record declares `#[Policy(…, Authorize::Read)]`, as `ReadPluginReleaseTool` does. A list has no record to ask about: its query selects the rows its actor may see, and counts only those. A summary that leaves out what the actor may not see is itself readable, as in `ReadAutomationTool`.
 7. A record belongs to the agent that made it: that agent, the agents above it and, for a record of a user, the agents of that user change and delete it. The agents below it find and change it as their own, and never delete it. Every other agent reads it, and is told whose it is. Memories, tasks and profiles are not passed down like that: a memory is personal, a task is given, and a profile says what an agent may do.
 8. Give the policy of such a record `OwnedRecordPolicy` as its base, as `DocumentPolicy` does. A model with a tool and no policy says why with `#[WithoutPolicy('…')]`.
+9. Let an action that takes away more than one person can bring back, or that runs somebody else’s code, ask for the password first: section 10a.
 
 ## 5. Add and name a class
 
@@ -212,6 +214,8 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 Fields that belong together are a typed class: never read a property of ours by a key written in the code. Data from
 outside stays in the class that takes it in, marked `#[RawData('…')]`, and only that class reads it by key.
+A map whose keys are names from the data, such as an actor id, is marked `#[KeyedByName('…')]` with what the keys are.
+A map with a few known keys is no such map: it becomes a class.
 
 ## 8. Change a table
 
@@ -302,6 +306,15 @@ what it needs. So the agent gets one fixed line that sends it to its overview, a
 | **The journal**: what the journal is, and a few lines on each small part | at the same moments, as a skill | a file in `resources/instructions` |
 | **A required skill**: how a large part works, such as tasks | at the same moments | `resources/skills/<name>/SKILL.md` with `required: true` |
 | **The skill of a tool**: how a part works that not every agent uses | before the first use of a tool that makes or changes something there | `#[RequiresSkill('<name>')]` on the tool or its base class; `SkillsRootState` adds the skill to what the agent has to read |
+| **A skill with triggers** | once since the start or last compaction, when one of its conditions is met | a `Trigger` with `#[TriggeredOn]` in `extensions`; `#[TriggerInput]` on its condition gives the form on the page and the schema of `skills_create`. Built-in words are a `triggerWords` language key |
+
+Skills, automations and scripts use one set of triggers. An automation waits for a `RoutedTrigger`, or for what happens
+to an agent of its chat; a script word is bound to a trigger with `#[ScriptBinding]`. Never list them a second time.
+
+A message counts only when it is shown to the agent. Words match whole and with their plurals, in all installed
+languages together. A condition before a tool stands on the card that Rust answers from. A trigger an agent set holds
+for that agent until a user shares it. Only `SkillsRootState` adds the skills to read, and reading, searching and
+answering stay free.
 
 **Do all of these**
 
@@ -414,6 +427,24 @@ final class NotesIndexPage extends NotesPageLayout {}
 Preview repeated edits with `php tools/refactor endpoint-requests notes`. Test each affected verb and denied request.
 Check that validation and record lookup run once when the page, layout and resolver use the same request.
 
+## 10a. An action that asks for the password
+
+An action asks for the password when it takes away more than one person can bring back, such as the whole journal or an extension with its data, or when it runs somebody else’s code, such as installing an extension. An ordinary delete only asks to confirm. The journal then keeps the request, asks in its one dialog, and runs it once the password is right. The page, the form and the button know nothing of it.
+
+**Choice.** The first yes counts. All of them do the same.
+
+1. **Is it a command a page runs by its name?** Mark the command beside its `#[PageCommand]`: `#[PasswordRequired('plugins.actions.approve')]`. The key names the action in the dialog.
+2. **Does the dialog name what was sent, such as “Uninstall Ticket Board”?** Let the form request implement `RequiresPassword` and give the name in `confirmedAction()`.
+3. **Has the endpoint a form request?** Mark it: `#[PasswordRequired('core.pages.settings.danger.factory_reset.title')]`.
+4. **Otherwise** give the route the middleware: `->middleware(RequirePassword::named('teams.actions.close'))`.
+
+**Do all of these**
+
+1. Never check a password or put a password field in a form yourself. `OwnPasswordCheckValidator` refuses it, also in an extension; signing in and choosing a first password are its only exceptions. A mark anywhere else does nothing, which `PasswordMarkValidator` refuses.
+2. Check what may be refused in the policy and the rules, not in the handler: those come before the password.
+3. Only a request that changes something can ask, and none with files. An agent never gets through.
+4. Test it with `ConfirmsPasswords`: `confirmPassword($this->post(…))`.
+
 ## 11. Build a page or tab
 
 **Do all of these**
@@ -493,7 +524,7 @@ A screen piece is one component that draws something the reader looks at or uses
 
 | Job | The piece | Path | Status |
 |---|---|---|---|
-| Code to read, in the chosen theme: numbered, marked, added and removed lines | `CodeLines` | `resources/js/components/code/CodeLines.vue` | One piece; only it and `RichText` colour code |
+| All code, in the chosen theme: numbered, marked, added and removed lines; `is-whole` for a whole file and `is-editable` to type in it | `CodeLines` | `resources/js/components/code/CodeLines.vue` | One piece; `CodeFile` under it is for it alone, and only it and `RichText` colour code |
 | A code block of a text, with its language, colours and Copy | `CodeBlock` | `resources/js/components/reader/CodeBlock.vue` | One piece, built on `CodeLines` |
 | Codes to keep, two to a row | `CodeGrid` | `resources/js/components/display/CodeGrid.vue` | One piece |
 | A card that folds to one line, with slots for what a place adds to it | `FoldingCard` | `resources/js/components/display/FoldingCard.vue` | One piece; `CollapsibleRecordCard` in `domain/Chat` and `ProcessPanelCard` wrap it |
@@ -529,9 +560,29 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 **Choice for each text**
 
 1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. How a domain works goes to every agent in one of two ways. A few lines are a section in the skill “The journal”: put them in the owner’s `resources/instructions`. A large subject, such as tasks or messages, is a skill of its own in `resources/skills/<name>/SKILL.md`, with `required: true` when each agent has to read it at every start. Never put either in the overview. Keep each domain’s text about its own tools. Use `InstructionFilter` to limit who reads them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/skills/processes/SKILL.md`.
-2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next.
-3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” (“Needs answer” for a question) or “Running · 5 min”. Use verbs for actions and nouns for labels. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
+2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next, as “Write to an agent” below says.
+3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” (“Needs answer” for a question) or “Running · 5 min”. Use verbs for actions and nouns for labels. A label is
+   never half a sentence such as “It adds” or “Its data”: say “Changes” or “Data”. A button has no three dots; only
+   work that goes on has them, as in “Loading…”. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
 4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.
+
+**Write to an agent.** Every text an agent gets follows this: the overview, a notice, a refusal, a prompt, a skill, an
+instruction, and the description of a tool or a field. An agent reads it many times a day, and a cheap model has to
+understand it at once.
+
+1. Start with what the agent has to do or know. The reason comes after it, in a few words, or stays out.
+2. Write short sentences in plain, everyday English, the way you would say it to a colleague. No jargon, no names of internals, no
+   roundabout phrases.
+3. Name exactly what is meant: the tool, the record with its id, and when it applies.
+4. Leave out every word that can go without losing something. A detail the agent needs always stays.
+5. When you shorten a text, its meaning stays the same: every condition, tool and value of the old one stands in the new one.
+6. Read it once as an agent that knows nothing yet. Would you know what to do next? Otherwise write it again.
+
+| Write | Not |
+|---|---|
+| Your task is in message 01J…, in inbox 01K…. | Your work is in inbox 01K…, its newest part in message 01J…. |
+| You can no longer see your task? Read it again with `messages_read`: 01J…. | Its words are in 01J…. Unless you have them in front of you, as you do not after a compaction, read them before you go on. |
+| One open task has no assignee. | Nobody has one open task. |
 
 **One name for each thing on a screen.** Use the first word everywhere, also in the help, and none of those after it.
 
@@ -543,7 +594,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 | Docker | server, container, runs in the journal |
 | Separate copy | worktree, checkout, workspace |
 | Subagent, Main agent | child, parent, family, delegation |
-| Assignee, Unassigned, Assign to… | who has it, holder, anyone, give to |
+| Assignee, Unassigned, Assign | who has it, holder, anyone, give to |
 | Needs you; Needs answer for a question | waiting for you, waiting for a user |
 | Done, Mark done | completed, finished, ended |
 | Hand-in, Hand-ins; Report only for an artifact | report, for what an agent hands in to another agent |
@@ -723,6 +774,13 @@ $this->journal
 
 Forty agents can work at the same moment, and each sends a hook for every tool. What costs little once is done forty times a second. So count the **work**: queries, rows, files read, programs started, requests, containers and bytes. Never count seconds, as a busy machine makes them different every time.
 
+**What a number may do.** The aim is no waste, not the lowest number.
+
+1. What the journal did before costs no more than it did in the version before.
+2. Something new may cost what it needs. Its number goes up in the same commit, and the commit says what the new work is.
+3. Never cut a corner for a number: no check of access left out, no value shown that may be stale, no error kept quiet, no
+   feature made smaller, no query hidden in another place. When the right way costs a query, it costs a query.
+
 **The ladder.** Go down it for everything you add or change that runs at a tool, a message, a page, an event or a clock. At a yes, do what stands there, then go on with the next step.
 
 1. **Does an agent wait for the answer, as at `PreToolUse` and `PostToolUse`?**
@@ -733,38 +791,61 @@ Forty agents can work at the same moment, and each sends a hook for every tool. 
    - Do: take the paths from the tool call itself: the edit the driver reports, or the files the command names. Read those and no others.
 3. **Does it take a lock, or make somebody wait?**
    - Never: `lockForUpdate()`, `Cache::lock()`, an advisory lock or `sleep()`; an HTTP request, Git or Docker inside a transaction or a web request.
-   - Do: just write. Postgres locks the record during that one write, and the bus does a command again that met another. What waits for something outside is a queued job, sent after the commit.
+   - Do: just write. Postgres locks the record during that one write, and the bus does a command again that met another. What waits for something outside, and may wait itself, is a queued job, sent after the commit.
    - A machine or terminal asking for work gets the work already available and an immediate reply. Count the reply in
      terminal request times, including machine reports whose contents stay out of the request log.
-4. **Does an open page show it?**
+4. **Does it have to arrive at once**, such as a message, a turn, the end of a process, or word from one container to another?
+   - Never: a Laravel queue. Its worker does one thing at a time and is a whole PHP program that waits.
+   - Do: a dispatcher, as “What a dispatcher is” below says. A person's work goes first.
+   - A queue is for work that runs long or may wait, such as downloading an archive, an image or a backup.
+5. **Does an open page show it?**
    - Never: an event that makes the page fetch a value the server just worked out.
    - Do: send the value itself along: a class that extends `LiveValueShown`, or one row as `StartedAgentRowShown`. The page fetches only when a record was added or removed, or when the value is over `BYTES_LIMIT`.
-5. **Does it run every second or every minute?**
+6. **Does it run every second or every minute?**
    - Never: `usePoll`, `setInterval` or a `#[RunEvery]` that goes over all records to see whether something changed.
    - Do: let the event of the change start it. Can only a clock know, as with something that expires? Begin with one query on an index for the rows that are due, and stop when there are none.
-6. **Did one record change, and do you work out a whole list?**
+7. **Did one record change, and do you work out a whole list?**
    - Never: reading three hundred agents because one of them took a step.
    - Do: put the id in the event. Read, work out and send that one record.
-7. **Does it ask the database?**
+8. **Does it ask the database?**
    - Never: a query inside a loop, `get()` without a limit, a filter or an order without an index, or whole rows to count them.
    - Do: collect the ids and ask once with `whereIn`, load relations with `with()`, end a list with `limit()`, count with `count()`, and add the index in the same change.
-8. **Does another class in the same request, job or batch read this too?**
+9. **Does another class in the same request, job or batch read this too?**
    - Never: finding the same agent, run or profile twice.
    - Do: hand the record on as an argument. Is it read by every request and changed now and then, such as the members of a chat? Keep it in Laravel's cache with `remember()`, and let the event that changes it make it stale, as `ChatMemberCache` does.
    - Do: mark a readonly service that three classes ask for with `#[Scoped]` (`php tools/refactor shared-services`), and let a program that loops call `SharedServices::forget()` between two pieces of work.
-9. **Does it start a program or a container?** Count them. In a script each `grep`, `sed`, `cut`, `jq` and `$(…)` is a program. In PHP each `ShortLivedContainerRunner::run()` is a container, with a disk and a network of its own.
+10. **Does it start a program or a container?** Count them. In a script each `grep`, `sed`, `cut`, `jq` and `$(…)` is a program. In PHP each `ShortLivedContainerRunner::run()` is a container, with a disk and a network of its own.
    - Never: a program for each line of a file, a loop with `sleep 1`, or a container for each file you read.
    - Do in a script: `while read`, `case` and `${name#prefix}` of the shell itself, and one `jq` that gives all fields in one go.
    - Do with containers: one container whose script makes the folder, writes the settings, reads the files and prints every answer. What is the same for all agents on one commit is made once and shared.
-10. **Does it write, to the database or to the disk?**
+11. **Does it write, to the database or to the disk?**
     - Never: a row for each event that nobody opens, an update that changes nothing, two transactions for one action, or a copy of files that stay as they are.
     - Do: one transaction for one action, a write only when the value differs, a number in one row in place of a row each time, and one clean copy that is shared, with only the changed files beside it.
 
 **Do all of these**
 
-1. Prove it with a count in a test: `queriesOn()` of `CountsDatabaseQueries` for queries, the requests of an open page for a change, the containers of a job. A number such as `MOST_QUERIES` only goes down.
+1. Prove it with a count in a test: `queriesOn()` of `CountsDatabaseQueries` for queries, the requests of an open page for a change, the containers of a job. A number such as `MOST_QUERIES`
+   goes up only for new work the commit names, never to let a waste through.
 2. Is something slow? Find the work that causes it and take that away. Never answer it with fewer agents, a longer time limit or more waiting.
 3. A repair of performance brings its guard in the same change. Can no test hold it? Say so in the commit message.
+
+### What a dispatcher is
+
+A dispatcher sees that something should happen and tells the one that does it. Then it lets go. It is small, and it does
+nothing else. `TurnDispatcher` is one.
+
+| A dispatcher | It never |
+|---|---|
+| looks whether there is something to hand out, with one bounded look for all of it | reads a record for each thing, opens a file, or asks Git, Docker or another server |
+| tells the one that does the work | does the work itself, or waits for its end |
+| hands out one thing and gives the others their turn | goes through a long list while another waits |
+| signals directly | dispatches a job, or puts something on a Laravel queue: the work would stand in a line again |
+
+**Choice: is it a dispatcher?** The first yes counts.
+
+1. **Is it the work itself?** Then it is none. Work that runs long or may wait is a job on a Laravel queue, and a handler or a listener starts that job.
+2. **Does it follow a write of your own domain?** Keep it in the handler or a state, as section 5 says.
+3. **Must something start the moment it is there, whoever made it?** Write a dispatcher. Its name ends in `Dispatcher`.
 
 **What was taken away, and must never come back**
 
@@ -778,6 +859,7 @@ Forty agents can work at the same moment, and each sends a hook for every tool. 
 | A list read every record there ever was | the limit of 500 records in `QueryLimit`, `ScopeIndexValidator` |
 | Looking whether a container is well started PHP each time | `ServiceHealthTest`, `MOST_LOOKS` |
 | Tables that grow by themselves kept every row | `GrowingTableValidator` |
+| Each affected check read the tree of every file one by one and made its database anew | the work line of `affected-tests.php` with `CheckWork`, `CodeReadingTest`, `MadeDatabase` |
 
 ## 19. An extension
 

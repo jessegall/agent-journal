@@ -16,7 +16,8 @@ use Symfony\Component\Console\Input\StreamableInputInterface;
 
 /**
  * Compares a copy of the database with its snapshot from before an extension migrated it, and lists what came into
- * being. It refuses what changes anything that is not of the extension. It runs in the image without the extension.
+ * being and which of its own tables are gone. It refuses what changes anything that is not of the extension.
+ * It runs in the image without the extension.
  */
 final class ExtensionCopyComparer extends Command
 {
@@ -69,6 +70,7 @@ final class ExtensionCopyComparer extends Command
             'migration' => array_values(array_diff($after->migrations, $before->migrations)),
             'table' => $change->tables(),
             'sequence' => $change->sequences(),
+            'gone' => $change->gone(),
         ];
 
         foreach ($new as $type => $names) {

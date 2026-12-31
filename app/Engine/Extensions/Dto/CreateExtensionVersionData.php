@@ -24,6 +24,7 @@ final class CreateExtensionVersionData extends JournalDto
      * @param  Option<string>  $madeFor
      * @param  Option<string>  $readAccountId  the account that read the files; none for one anybody reads
      * @param  Option<string>  $readActorId  whose account that is
+     * @param  Option<string>  $followedBranch  the branch it was fetched from, none for a release or the default one
      */
     public function __construct(
         public readonly string $commit,
@@ -35,5 +36,6 @@ final class CreateExtensionVersionData extends JournalDto
         public readonly Option $madeFor = new None(),
         public readonly Option $readAccountId = new None(),
         public readonly Option $readActorId = new None(),
+        public readonly Option $followedBranch = new None(),
     ) {}
 }

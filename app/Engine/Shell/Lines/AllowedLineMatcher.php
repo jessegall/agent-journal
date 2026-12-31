@@ -247,6 +247,7 @@ final readonly class AllowedLineMatcher
     }
 
     /**
+     * @param  string  $word
      * @return bool
      */
     private function isProgramOption(string $word): bool
@@ -330,6 +331,7 @@ final readonly class AllowedLineMatcher
     }
 
     /**
+     * @param  Argument  $argument
      * @return bool
      */
     private function isQuoted(Argument $argument): bool

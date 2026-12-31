@@ -19,6 +19,7 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
      * @param  bool  $startsAgent  whether the agent is to be started for it
      * @param  Option<string>  $inboxId  the inbox of the message the notice is about; none for other work
      * @param  Option<int>  $version  the version of that message the text holds; none for other work
+     * @param  Option<string>  $writerId  who wrote what the text holds; none for the journal's own words
      */
     public function __construct(
         public string $actorId,
@@ -27,5 +28,6 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
         public bool $startsAgent = false,
         public Option $inboxId = new None(),
         public Option $version = new None(),
+        public Option $writerId = new None(),
     ) {}
 }

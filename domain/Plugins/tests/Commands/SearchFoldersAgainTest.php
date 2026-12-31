@@ -46,16 +46,20 @@ final class SearchFoldersAgainTest extends EngineTestCase
         $this->beforeApplicationDestroyed($this->forgetImportedReleases(...));
 
         $this->docker = new SeenDocker();
+
         $this->docker->containerOutputs = [self::CAPTURED_FILES, '{"paths": ["app"], "exclude": []}'];
 
         $this->app->instance(DockerService::class, $this->docker);
+
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
 
-        $release = $this->stagedImport('1.0.0', ['project.read', 'checks.run'], [
+        $release = $this->stagedImport('1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
             'checker' => [
-                'key' => 'code-commandments',
+                'image' => self::SCANNER,
+                'command' => ['lines', 'scan', '{project}'],
+                'key' => 'line-counter',
                 'files' => ['**'],
-                'settings' => '.commandments/config.json',
+                'settings' => '.line-counter.json',
                 'detect' => ['detect-folders', '--json'],
                 'detect_again' => ['detect-folders', '--fresh'],
                 'detect_label' => 'Auto detect',

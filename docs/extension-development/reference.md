@@ -30,14 +30,15 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 
 | You want | Contract | An example |
 |---|---|---|
+| an example of a page | [`PageExample`](../../app/Http/Examples/Contracts/PageExample.php) | [`PlansExample`](../../domain/Plans/src/Examples/PlansExample.php) |
 | items in a menu that is already there | [`MenuExtension`](../../app/Http/Menus/Contracts/MenuExtension.php) | [`CommentMenuExtension`](../../domain/Comments/src/Http/Menus/CommentMenuExtension.php) |
 | a menu of your own | [`LazyMenu`](../../app/Http/Menus/Contracts/LazyMenu.php) | [`RecordMenu`](../../app/Http/Menus/RecordMenu.php) |
 | a part of the page of any record, such as below its text | [`ReaderExtension`](../../app/Http/Pages/Contracts/ReaderExtension.php) | [`CommentsReaderExtension`](../../domain/Comments/src/Http/CommentsReaderExtension.php) |
 | a card on the first page of another domain | [`LandingWay`](../../app/Http/Layouts/Contracts/LandingWay.php) | [`NewChatLandingWay`](../../domain/Chat/src/Http/Ways/NewChatLandingWay.php) |
 | decide the menu at the left: its order, its groups and what leaves it | [`NavigationExtension`](../../app/Engine/Domains/Contracts/NavigationExtension.php) | [`NavigationOrder`](../../app/Engine/Domains/NavigationOrder.php) |
-| rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleRows`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleRows.php) |
-| rows added above and under the rows of another, with a number | [`NavigationRowAddition`](../../app/Engine/Domains/Contracts/NavigationRowAddition.php) | [`LoanRows`](../../tests/Fixtures/Packages/test-library/domain/Loans/src/Http/LoanRows.php) |
-| a number behind a page in that menu | [`NavigationCountSource`](../../app/Engine/Domains/Contracts/NavigationCountSource.php) | [`NoteCounts`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteCounts.php) |
+| rows of your own records in that menu | [`NavigationRowSource`](../../app/Engine/Domains/Contracts/NavigationRowSource.php) | [`NoteTitleSource`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteTitleSource.php) |
+| rows added above and under the rows of another, with a number | [`NavigationRowAddition`](../../app/Engine/Domains/Contracts/NavigationRowAddition.php) | [`LoanNavigationExtension`](../../tests/Fixtures/Packages/test-library/domain/Loans/src/Http/LoanNavigationExtension.php) |
+| a number behind a page in that menu | [`NavigationCountSource`](../../app/Engine/Domains/Contracts/NavigationCountSource.php) | [`NoteCounter`](../../tests/Fixtures/Packages/test-extension/src/Http/NoteCounter.php) |
 | who sees which page | [`PageVisibility`](../../app/Engine/Domains/Contracts/PageVisibility.php) | [`NotesVisibility`](../../tests/Fixtures/Packages/test-extension/src/Http/NotesVisibility.php) |
 | a part of the page of a project | [`ProjectPagePart`](../../domain/Projects/src/Contracts/ProjectPagePart.php) | [`ProjectTasksPart`](../../domain/Tasks/src/Http/Extensions/ProjectTasksPart.php) |
 | something in the preview of instructions | [`InstructionPreviewExtension`](../../app/Http/Pages/Contracts/InstructionPreviewExtension.php) | [`ReplacedSkillPreviewExtension`](../../domain/Skills/src/Instructions/ReplacedSkillPreviewExtension.php) |
@@ -59,13 +60,14 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 | You want | Contract | An example |
 |---|---|---|
 | something an automation can do | [`Action`](../../domain/Automation/src/Contracts/Action.php) | [`MakeTask`](../../domain/Tasks/src/Automation/MakeTask.php) |
-| something an automation can wait for | [`Trigger`](../../domain/Automation/src/Contracts/Trigger.php) | [`CompletedTrigger`](../../domain/Tasks/src/Automation/CompletedTrigger.php) |
+| something an automation can wait for, in a record | [`RoutedTrigger`](../../app/Engine/Triggers/Contracts/RoutedTrigger.php) | [`LinkedTaskCompleted`](../../domain/Tasks/src/Triggers/LinkedTaskCompleted.php) |
+| something that happens to an agent, for a skill or an automation | [`ActorTrigger`](../../app/Engine/Triggers/Contracts/ActorTrigger.php) | [`TaskGiven`](../../domain/Tasks/src/Triggers/TaskGiven.php) |
 
 ### Scripts
 
 | You want | Contract | An example |
 |---|---|---|
-| an event a script can wait for | [`ScriptTrigger`](../../domain/Scripts/src/Contracts/ScriptTrigger.php) | [`TaskCreatedTrigger`](../../domain/Tasks/src/Scripting/TaskCreatedTrigger.php) |
+| an event a script can wait for | [`ScriptTrigger`](../../domain/Scripts/src/Contracts/ScriptTrigger.php), bound with `#[ScriptBinding]` to a [`Trigger`](../../app/Engine/Triggers/Contracts/Trigger.php) | [`TaskCreatedTrigger`](../../domain/Tasks/src/Scripting/TaskCreatedTrigger.php) and [`TaskMade`](../../domain/Tasks/src/Triggers/TaskMade.php) |
 | a command a script may run | [`DispatchableCommand`](../../domain/Scripts/src/Contracts/DispatchableCommand.php) | [`CreateMessageDispatch`](../../domain/Scripts/src/Dispatches/CreateMessageDispatch.php) |
 | for whom a script runs | [`ScriptScope`](../../domain/Scripts/src/Contracts/ScriptScope.php) | [`AgentScope`](../../domain/Scripts/src/Scopes/AgentScope.php) |
 | a way to compare two values | [`ScriptComparison`](../../domain/Scripts/src/Contracts/ScriptComparison.php) | [`EqualityComparison`](../../domain/Scripts/src/Comparisons/EqualityComparison.php) |

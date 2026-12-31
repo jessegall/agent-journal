@@ -19,6 +19,7 @@ use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
+use App\Engine\Extensions\Models\PendingExtensionChange;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -186,7 +187,7 @@ final class DeleteExtensionDataTest extends EngineTestCase
         $this->actingOwner();
         $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
         $this->dispatch(new DeleteKeptDataCommand($extension->id, false));
-        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, CarbonImmutable::now()));
+        $this->handOverRemoval($extension);
         $this->dispatch(new KeepExtensionDataCommand($extension->id, CarbonImmutable::now()));
 
         $this->assertTrue($extension->refresh()->hasKeptData());
@@ -254,7 +255,17 @@ final class DeleteExtensionDataTest extends EngineTestCase
     private function deleteKept(Extension $extension): void
     {
         $this->dispatch(new DeleteKeptDataCommand($extension->id, false));
-        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, CarbonImmutable::now()));
+        $this->handOverRemoval($extension);
         $this->dispatch(new DeleteExtensionDataCommand($extension->id));
+    }
+
+    /**
+     * Has the updater take over the removal that was approved last.
+     */
+    private function handOverRemoval(Extension $extension): void
+    {
+        $changeId = PendingExtensionChange::query()->sole()->id;
+
+        $this->dispatch(new HandOverExtensionRemovalCommand($extension->id, $changeId, CarbonImmutable::now()));
     }
 }

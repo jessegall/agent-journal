@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,11 +14,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ExtensionSetupFrameData extends JournalData
 {
+    /**
+     * @param  string  $pathLabel
+     * @param  string  $pathHref
+     * @param  string  $here
+     * @param  Option<string>  $stepWord
+     * @param  string  $laterLabel
+     */
     public function __construct(
         public readonly string $pathLabel,
         public readonly string $pathHref,
         public readonly string $here,
-        public readonly string $stepWord,
+        public readonly Option $stepWord,
         public readonly string $laterLabel,
     ) {}
 }

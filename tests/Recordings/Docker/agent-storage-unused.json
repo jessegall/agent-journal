@@ -1,0 +1,46 @@
+[
+    {
+        "arguments": [
+            "volume",
+            "inspect",
+            "--format",
+            "{{.Name}}",
+            "journal-journal_agent-docker-data"
+        ],
+        "output": "journal-journal_agent-docker-data\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "ps",
+            "--all",
+            "--filter",
+            "volume=journal-journal_agent-docker-data",
+            "--format",
+            "{{.Image}}"
+        ],
+        "output": "docker:28-dind-rootless\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--user",
+            "0",
+            "--entrypoint",
+            "ls",
+            "--volume",
+            "journal-journal_agent-docker-data:/data:ro",
+            "docker:28-dind-rootless",
+            "/data/volumes"
+        ],
+        "output": "metadata.db\n",
+        "error": "",
+        "exit": 0
+    }
+]

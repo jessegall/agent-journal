@@ -63,6 +63,7 @@ return [
     'mcp.tools.hand_in_report.description' => 'Hands in your work as a hand-in, which the user sees under Hand-ins. The agent that gave it gets one line with the title and the summary, and reads the rest when it needs it.',
     'mcp.tools.hand_in_report.done' => 'Handed in its work',
     'mcp.tools.hand_in_report.title.description' => 'The title, in one line.',
+    'mcp.tools.hand_in_report.type.description' => 'document for what the user comes back to, such as a design, a guide or a decision: it gets its card in the chat. report for what you found or did.',
     'mcp.tools.update.abstract.description' => 'What it says, in one line.',
     'mcp.tools.update.body.description' => 'The whole text, in Markdown.',
     'mcp.tools.update.description' => 'Changes a document; what is left out stays.',

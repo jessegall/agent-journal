@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ReportedContainer;
+use App\Http\Data\PageActionData;
 use App\Http\Support\OwnerCheck;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Dto\ReleaseScreen;
@@ -74,19 +75,19 @@ final readonly class ReviewReader
 
         return ArtifactReviewData::from([
             'address' => $address,
-            'link' => $open->flatMap(fn (ArtifactLink $link): Option => $this->stateOf($link, $address)),
+            'link' => $open->flatMap($this->stateOf(?, $address)),
             'generation' => $link->map(static fn (ArtifactLink $link): int => $link->generation)->getOrElse(0),
             'version' => $version,
-            'prepareHref' => $this->urls->route('artifacts.releases.create', $artifact->id),
+            'prepare' => $this->prepareAction($artifact, ['version' => $version]),
             'issueHref' => $this->urls->route('artifacts.links.issue', $artifact->id),
             'endHref' => $this->urls->route('artifacts.links.end', $artifact->id),
-            'copy' => $this->releaseOf($artifact)->map($this->reviewDataOf(...)),
+            'copy' => $this->releaseOf($artifact)->map($this->reviewDataOf(?, $artifact, $version)),
             'limitResetsAt' => $release->flatMap($this->limitOf(...)),
             'isEndedByUpdate' => $link->flatMap(static fn (ArtifactLink $link): Option => $link->end_reason)
                 ->filter(static fn (LinkEndReason $reason): bool => $reason === LinkEndReason::Updated)
                 ->isDefined(),
             'isOff' => $isOff,
-            'turnOnHref' => $this->turnOnHref($artifact, $isOff && $offReason->isEmpty()),
+            'turnOn' => $this->turnOnAction($artifact, $isOff && $offReason->isEmpty()),
             'offReason' => $offReason,
             'tunnelAllowance' => $this->tunnelAllowance(),
         ]);
@@ -105,7 +106,8 @@ final readonly class ReviewReader
     }
 
     /**
-     * Why whoever looks cannot turn links on: the program that shows them does not run, or they are no owner.
+     * Why whoever looks cannot turn links on: the program that shows them is being built or does not run, or they are
+     * no owner.
      *
      * @return Option<string>
      */
@@ -113,6 +115,10 @@ final readonly class ReviewReader
     {
         $containers = $this->folder->containers();
         $isRunning = array_any($containers, static fn (ReportedContainer $container): bool => $container->runs(self::VIEWER));
+
+        if (! $isRunning && $this->folder->isBuilding(self::VIEWER)) {
+            return new Some(__('artifacts.link.still_building'));
+        }
 
         if ($containers !== [] && ! $isRunning) {
             return new Some(__('artifacts.link.not_running'));
@@ -126,19 +132,39 @@ final readonly class ReviewReader
     }
 
     /**
-     * Where links are turned on, when whoever looks can.
+     * The press that turns links on, when whoever looks can.
      *
      * @param  Artifact  $artifact
      * @param  bool  $isOffered
-     * @return Option<string>
+     * @return Option<PageActionData>
      */
-    private function turnOnHref(Artifact $artifact, bool $isOffered): Option
+    private function turnOnAction(Artifact $artifact, bool $isOffered): Option
     {
         if (! $isOffered) {
             return new None();
         }
 
-        return new Some($this->urls->route('artifacts.links.turn_on', $artifact->id));
+        $href = $this->urls->route('artifacts.links.turn_on', $artifact->id);
+
+        // Turning links on changes a setting, which the review does not listen for, so the press asks for it.
+        return new Some(PageActionData::post(__('artifacts.frontend.review.turn_on'), $href, ['review']));
+    }
+
+    /**
+     * The press that starts a review.
+     *
+     * @param  Artifact  $artifact
+     * @param  array<string, int|string>  $values  the version, and the review it takes the place of
+     * @return PageActionData
+     */
+    private function prepareAction(Artifact $artifact, array $values): PageActionData
+    {
+        $href = $this->urls->route('artifacts.releases.create', [
+            'artifact' => $artifact->id,
+            ...$values,
+        ]);
+
+        return PageActionData::post(__('artifacts.frontend.review.start'), $href);
     }
 
     /**
@@ -169,13 +195,9 @@ final readonly class ReviewReader
      */
     private function limitOf(string $releaseId): Option
     {
-        $summary = $this->disks->disk('artifact-viewer')->get('summary');
-        $limits = $this->limitsOf($summary);
-        $until = $limits[$releaseId] ?? 0;
-        $now = Carbon::now()->timestamp;
-        $reset = $this->resetAt($until, $now);
-
-        return Option::fromValue($reset);
+        return Option::fromArraysValue($this->limits(), $releaseId)
+            ->filter(self::isAhead(...))
+            ->map(self::timeOf(...));
     }
 
     /**
@@ -227,7 +249,7 @@ final readonly class ReviewReader
     /**
      * The review as the page shows it; the files of another person's review are not included.
      */
-    private function reviewDataOf(ArtifactRelease $release): ReleaseReviewData
+    private function reviewDataOf(ArtifactRelease $release, Artifact $artifact, int $version): ReleaseReviewData
     {
         $isMine = $this->isMine($release);
 
@@ -236,6 +258,7 @@ final readonly class ReviewReader
             'version' => $release->version,
             'origin' => $release->origin,
             'isMine' => $isMine,
+            'discard' => $this->prepareAction($artifact, ['version' => $version, 'replaces' => $release->id]),
             'state' => $release->state,
             'fault' => $release->fault->map(static fn ($fault): string => $fault->label()),
             'title' => $release->title,
@@ -286,26 +309,34 @@ final readonly class ReviewReader
     }
 
     /**
-     * The limits the summary gives.
+     * When each limited copy starts again, as the summary gives them.
+     *
+     * @return array<array-key, mixed>
      */
-    private function limitsOf(mixed $summary): mixed
+    private function limits(): array
     {
+        $summary = $this->disks->disk('artifact-viewer')->get('summary');
+
         if (! is_string($summary)) {
             return [];
         }
 
-        return json_decode($summary, true);
+        return (array) json_decode($summary, true);
     }
 
     /**
-     * When the limit starts again, when that is ahead.
+     * Whether a limit starts again later than now.
      */
-    private function resetAt(mixed $until, int|float|string $now): mixed
+    private static function isAhead(mixed $until): bool
     {
-        if (! is_int($until) || $until <= $now) {
-            return null;
-        }
+        return is_int($until) && $until > Carbon::now()->timestamp;
+    }
 
+    /**
+     * The time as the page reads it.
+     */
+    private static function timeOf(int $until): string
+    {
         return Carbon::createFromTimestampUTC($until)->toIso8601String();
     }
 
@@ -318,7 +349,7 @@ final readonly class ReviewReader
             'position' => $screen->position,
             'caption' => $screen->caption,
             'words' => $this->disk->words($releaseId, $screen->position)
-                ->map(static fn (string $words): array => json_decode($words, true))
+                ->map(json_decode(?, true))
                 ->getOrElse([]),
         ]);
     }

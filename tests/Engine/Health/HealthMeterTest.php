@@ -69,6 +69,9 @@ final class HealthMeterTest extends EngineTestCase
         Exceptions::fake();
         Process::fake();
 
+        // Tests run every queue at once, and only the queues workers take from are measured.
+        config(['queue.connections.redis.driver' => 'redis']);
+
         $this->mock(Factory::class)->shouldReceive('connection')->andThrow(new RuntimeException('No answer'));
 
         $this->app->make(HealthMeter::class)->run();

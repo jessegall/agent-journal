@@ -10,6 +10,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\Builders\ChatAgentBarDataBuilder;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -38,6 +39,7 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $branch  the Git branch the agent works on; none outside Git
      * @param  Option<AgentChangeData>  $change  the change of the agent its next turn runs on; none when it goes on as it was
      * @param  Option<ChatRunMomentData>  $moment  how far the chat's runs were; none for a chat without one
+     * @param  Option<AgentWaitData>  $startWait  what that start waits for, and what happens next; none while it goes on
      */
     public function __construct(
         public readonly string $restingLabel,
@@ -56,5 +58,7 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $change,
         #[WithCastAndTransformer(OptionCast::class, ChatRunMomentData::class)]
         public readonly Option $moment = new None(),
+        #[WithCastAndTransformer(OptionCast::class, AgentWaitData::class)]
+        public readonly Option $startWait = new None(),
     ) {}
 }

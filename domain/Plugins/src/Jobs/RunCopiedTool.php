@@ -7,7 +7,6 @@ namespace Domain\Plugins\Jobs;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Dto\MountSource;
-use App\Engine\Options\Some;
 use Domain\Plugins\Dto\PendingCopy;
 use Domain\Plugins\Events\CopiedToolRan;
 use Domain\Plugins\Models\Plugin;
@@ -44,7 +43,7 @@ final class RunCopiedTool implements BusMessage, ShouldQueue
         SnapshotVolume $volume,
     ): void {
         foreach ($requests->take($this->processId) as $call) {
-            $snapshot = $snapshots->snapshotFor($this->processId, new Some($call->baseFolder));
+            $snapshot = $snapshots->snapshotFor($this->processId, $call->baseFolder);
             $text = self::unreadablePrompt();
             $choice = self::choiceOf($call);
 

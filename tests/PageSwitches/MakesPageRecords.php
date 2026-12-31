@@ -21,6 +21,7 @@ use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Help\HelpFronts;
+use Carbon\CarbonImmutable;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -61,6 +62,10 @@ use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Metrics\Commands\StoreMetricPoints\StoreMetricPointsCommand;
+use Domain\Metrics\Dto\MetricBatch;
+use Domain\Metrics\Dto\MetricLabels;
+use Domain\Metrics\Dto\PointDraft;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
@@ -222,6 +227,7 @@ trait MakesPageRecords
             'chats/{inbox}/notes/{record}', 'notes/{note}' => $this->note(),
             'chats/{inbox}/plans/{record}', 'plans/{plan}' => $this->plan(),
             'chats/{inbox}/questions/{record}', 'questions/{question}' => $this->question(),
+            'metrics/{metric}' => $this->metric(),
             'tags/{tag}' => $this->tag(),
             'chats/{inbox}/tasks/{record}', 'tasks/{task}' => $this->task(),
             'comments/{comment}' => $this->comment(),
@@ -631,6 +637,17 @@ trait MakesPageRecords
         $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
 
         return $this->dispatch(new CreateCommentCommand($data))->id;
+    }
+
+    /**
+     * A metric of the viewer with one number, by its id.
+     */
+    private function metric(): string
+    {
+        $point = new PointDraft((string) $this->made, CarbonImmutable::now(), false, MetricLabels::sorted([]));
+        $batch = new MetricBatch("Visitors {$this->made}", [$point]);
+
+        return $this->dispatch(new StoreMetricPointsCommand($batch))->metricId;
     }
 
     /**

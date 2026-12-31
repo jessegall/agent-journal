@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
@@ -20,17 +21,19 @@ use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Support\NetworkVisit;
+use Domain\Chat\Data\AgentAccountChoiceData;
 use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatMachineData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\NewAgentChoiceData;
 use Domain\Chat\Data\NewChatEntryData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatProjectsData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\NewChatStartSectionData;
-use Domain\Chat\Data\NewChatTerminalData;
+use App\Http\Data\TerminalProgramData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
@@ -38,7 +41,7 @@ use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatTabReader;
-use Domain\Chat\Support\ElsewhereCard;
+use App\Http\Support\ElsewhereCard;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -141,6 +144,26 @@ final class ChatNewPage extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|NewChatFormData $form {
         get => Lazy::closure($this->formOf(...));
+    }
+
+    /**
+     * The accounts the chat can run on, read again when one is added, renamed or removed.
+     *
+     * @var LiveProp|list<AgentAccountChoiceData>
+     */
+    #[Computed]
+    public LiveProp|array $accountOptions {
+        get => DataResolver::liveReadOf($this->accountsOf(...), [AccountListEvent::class]);
+    }
+
+    /**
+     * What other domains let the user choose for the agent, such as a profile, read again as each of them says.
+     *
+     * @var LiveProp|list<NewAgentChoiceData>
+     */
+    #[Computed]
+    public LiveProp|array $choiceOptions {
+        get => DataResolver::liveReadWithLateSignals($this->choices->offers(...), $this->choices->reloadSignals(...));
     }
 
     /**
@@ -263,6 +286,26 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The accounts the viewer may run an agent of this journal on.
+     *
+     * @return list<AgentAccountChoiceData>
+     */
+    private function accountsOf(): array
+    {
+        return array_values($this->readyAccounts()->map(AgentAccountChoiceData::fromAccount(...))->all());
+    }
+
+    /**
+     * The logins the journal holds that the viewer may use.
+     *
+     * @return Collection<string, covariant AccountContract>
+     */
+    private function readyAccounts(): Collection
+    {
+        return $this->accounts->findMany(AccountFilters::readyFor($this->current->actor()->actorId()));
+    }
+
+    /**
      * The projects, with the repository each opens.
      */
     private function projectsOf(): NewChatProjectsData
@@ -281,13 +324,9 @@ final class ChatNewPage extends PageObject implements Screen
     private function formOf(): NewChatFormData
     {
         $projects = $this->projectList();
-        $accounts = $this->accounts->findMany(AccountFilters::readyFor($this->current->actor()->actorId()));
-
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
-            ->accounts($accounts->values()->all())
-            ->choices($this->choices->offers())
-            ->start($this->startOf($projects, $accounts))
+            ->start($this->startOf($projects, $this->readyAccounts()))
             ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
@@ -295,6 +334,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->asksWhere($this->asksWhere($projects))
             ->terminals($this->terminals())
             ->offersLink(! $this->visit->isFromNetwork())
+            ->connectMachineHref($this->machines->connectHref())
             ->build();
     }
 
@@ -325,11 +365,11 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The programs a chat can start with in the user's own terminal.
      *
-     * @return list<NewChatTerminalData>
+     * @return list<TerminalProgramData>
      */
     private function terminals(): array
     {
-        return array_map(NewChatTerminalData::ofProvider(...), $this->providers->all());
+        return array_map(TerminalProgramData::ofProvider(...), $this->providers->all());
     }
 
     /**

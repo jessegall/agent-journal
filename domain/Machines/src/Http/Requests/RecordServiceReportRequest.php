@@ -101,6 +101,9 @@ final class RecordServiceReportRequest extends ConnectionServiceRequest
             'diskBytes' => $this->input('hello.disk_bytes'),
             'updateRefused' => $refused,
             'hasYes' => is_string($meeting) && filled($meeting),
+            'clock' => $this->input('hello.clock'),
+            'attended' => $this->input('hello.attended'),
+            'byItself' => $this->input('hello.by_itself'),
         ]);
     }
 
@@ -124,6 +127,8 @@ final class RecordServiceReportRequest extends ConnectionServiceRequest
             'number' => $this->input('event.number'),
             'places' => $this->input('event.places'),
             'docker' => $this->input('event.docker'),
+            'freeMemoryBytes' => $this->input('event.free_memory_bytes', 0),
+            'freeDiskBytes' => $this->input('event.free_disk_bytes', 0),
         ]);
     }
 }

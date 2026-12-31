@@ -11,8 +11,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Contracts\PlansApi;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
@@ -140,7 +138,7 @@ final class WritePlanTest extends EngineTestCase
                 title: 'Ship it',
                 brief: 'Release 6.',
                 projectId: 'no such project',
-                phases: [new PlannedPhase('Build', 'It runs.', [new PlannedTask('Wire it', 'Do it.')])],
+                phases: [['title' => 'Build', 'goal' => 'It runs.', 'tasks' => [['title' => 'Wire it', 'brief' => 'Do it.']]]],
             );
 
             $this->fail('The plan was written.');
@@ -162,7 +160,7 @@ final class WritePlanTest extends EngineTestCase
         $added = $this->domain(PlansApi::class)->addPhases(
             $plan->id,
             'none',
-            [new PlannedPhase('Report', 'It is told.', [new PlannedTask('Tell it', 'Do it.')])],
+            [['title' => 'Report', 'goal' => 'It is told.', 'tasks' => [['title' => 'Tell it', 'brief' => 'Do it.']]]],
             PlanApproval::OfSignedInUser,
         );
 
@@ -181,7 +179,7 @@ final class WritePlanTest extends EngineTestCase
             $plan->id,
             $phase->id,
             'none',
-            [new PlannedTask('Tell it', 'Do it.')],
+            [['title' => 'Tell it', 'brief' => 'Do it.']],
             PlanApproval::OfSignedInUser,
         );
 
@@ -198,8 +196,8 @@ final class WritePlanTest extends EngineTestCase
             brief: 'Release 6.',
             projectId: 'none',
             phases: [
-                new PlannedPhase('Build', 'It runs.', [new PlannedTask('Wire it', 'Do it.')]),
-                new PlannedPhase('Release', 'It is out.', [new PlannedTask('Ship it', 'Do it.')]),
+                ['title' => 'Build', 'goal' => 'It runs.', 'tasks' => [['title' => 'Wire it', 'brief' => 'Do it.']]],
+                ['title' => 'Release', 'goal' => 'It is out.', 'tasks' => [['title' => 'Ship it', 'brief' => 'Do it.']]],
             ],
             approval: $approval,
         );

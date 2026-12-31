@@ -6,6 +6,12 @@
                 "Read notes.txt"
             ]
         },
+        "test_notes_read_chats": {
+            "type": "string",
+            "examples": [
+                "Nothing to read."
+            ]
+        },
         "test_notes_read_messages": {
             "type": "string",
             "examples": [

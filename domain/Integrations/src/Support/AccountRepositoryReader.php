@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\AccountRepositoryData;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ProviderRead;
 use Illuminate\Container\Attributes\Scoped;
@@ -36,7 +37,11 @@ final readonly class AccountRepositoryReader
     {
         foreach ($this->serviceOf($permit) as $service) {
             return $this->reads->get(ProviderRead::Listing, $permit)->map(
-                static fn (array $listed): array => self::named(array_values($listed), $service, $words),
+                static fn (array $listed): array => self::named(
+                    array_map(ListedRepositoryData::from(...), array_values($listed)),
+                    $service,
+                    $words,
+                ),
             );
         }
 
@@ -74,7 +79,7 @@ final readonly class AccountRepositoryReader
     /**
      * The listed repositories whose names hold the words.
      *
-     * @param  list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>  $listed
+     * @param  list<ListedRepositoryData>  $listed
      * @param  RepositoryListReader  $service
      * @param  Option<string>  $words
      * @return list<AccountRepositoryData>
@@ -89,13 +94,13 @@ final readonly class AccountRepositoryReader
     /**
      * Whether a repository's full name holds the words, in any case; every repository for no words.
      *
-     * @param  array{full_name: string}  $repository
+     * @param  ListedRepositoryData  $repository
      * @param  Option<string>  $words
      * @return bool
      */
-    private static function nameHolds(array $repository, Option $words = new None()): bool
+    private static function nameHolds(ListedRepositoryData $repository, Option $words = new None()): bool
     {
-        $name = mb_strtolower($repository['full_name']);
+        $name = mb_strtolower($repository->fullName);
 
         return $words->map(mb_strtolower(...))->map(str_contains($name, ?))->getOrElse(true);
     }

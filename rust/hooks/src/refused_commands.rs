@@ -7,6 +7,7 @@ use shell::{Argument, Dialect, Outcome, Rules, Segment, ShellLine};
 
 use crate::plain_line::is_plain;
 use crate::push::{Push, push_to};
+use crate::shared::Shared;
 
 /// What stands after the reason of a push that names no branch.
 const NAME_THE_BRANCH: &str = "This line does not name the branch it pushes: name it, as in git push origin my-branch.";
@@ -14,6 +15,11 @@ const NAME_THE_BRANCH: &str = "This line does not name the branch it pushes: nam
 /// The refusal of a line with a command inside it that cannot be read.
 pub(crate) const WRITE_IT_OUT: &str =
     "The Journal could not read the command that a shell in this line runs. Write that command out in full.";
+
+#[cfg(test)]
+tokio::task_local! {
+    pub(crate) static READS: std::cell::Cell<usize>;
+}
 
 /// How deep a shell inside a shell is still read.
 const MAX_SHELLS: usize = 3;
@@ -27,6 +33,10 @@ pub(crate) struct RefusedCommand {
     option: Option<String>,
     option_value: Option<String>,
     operand_contains: Option<String>,
+    #[serde(default)]
+    key: Option<String>,
+    #[serde(default)]
+    shared: Option<Shared>,
 }
 
 pub(crate) struct WrittenCommand {
@@ -34,6 +44,13 @@ pub(crate) struct WrittenCommand {
     arguments: Vec<Option<String>>,
     operands: Vec<Option<String>>,
     options: Vec<(String, Option<String>)>,
+}
+
+/// Why a line is refused, with what its rule gave.
+pub(crate) struct Refused {
+    pub(crate) text: String,
+    pub(crate) key: Option<String>,
+    pub(crate) shared: Option<Shared>,
 }
 
 /// The commands a line runs, and whether a shell in it runs something that could not be read.
@@ -49,15 +66,21 @@ pub(crate) struct WrittenLine {
 
 impl WrittenLine {
     /// Why the rules refuse the line; nothing for one they let through.
-    pub(crate) fn refusals(&self, rules: &[RefusedCommand]) -> Vec<String> {
-        let mut refusals: Vec<String> =
-            rules.iter().filter_map(|rule| self.commands.iter().find_map(|command| rule.refusal_of(command))).collect();
+    pub(crate) fn refusals(&self, rules: &[RefusedCommand]) -> Vec<Refused> {
+        let refusal = |rule: &RefusedCommand| {
+            self.commands.iter().find_map(|command| rule.refusal_of(command)).map(|text| Refused {
+                text,
+                key: rule.key.clone(),
+                shared: rule.shared.clone(),
+            })
+        };
+        let mut refusals: Vec<_> = rules.iter().filter_map(refusal).collect();
 
         // Of a line that is not read whole, only one that names a program of a rule has to be written out.
         let is_named = rules.iter().any(|rule| self.left_unread.iter().any(|text| names(text, &rule.program)));
 
         if (self.is_partly_unread || is_named) && !rules.is_empty() {
-            refusals.push(WRITE_IT_OUT.to_owned());
+            refusals.push(Refused { text: WRITE_IT_OUT.to_owned(), key: None, shared: None });
         }
 
         refusals
@@ -83,6 +106,11 @@ impl WrittenCommand {
 }
 
 impl RefusedCommand {
+    /// Whether a trigger made the rule.
+    pub(crate) fn is_keyed(&self) -> bool {
+        self.key.is_some()
+    }
+
     /// The reason to refuse the command; none when the rule lets it through.
     fn refusal_of(&self, command: &WrittenCommand) -> Option<String> {
         // A Mac runs a program in any capitals.
@@ -131,6 +159,9 @@ impl RefusedCommand {
 
 /// Each written command, with the commands of literal shell arguments and wrappers included.
 pub(crate) fn written_commands(source: &str, rules: &Rules) -> WrittenLine {
+    #[cfg(test)]
+    let _ = READS.try_with(|count| count.set(count.get() + 1));
+
     let mut found = WrittenLine::default();
     collect(source, rules, 0, &mut found);
     found
@@ -172,10 +203,16 @@ fn collect(source: &str, rules: &Rules, depth: usize, found: &mut WrittenLine) {
         let mut words = segment.program.iter().chain(&segment.arguments).skip(behind.start);
         let Some(program) = words.next().and_then(Argument::literal) else { continue };
         let program = String::from_utf8_lossy(&program);
-        let arguments =
+        let arguments: Vec<_> =
             words.map(|argument| argument.literal().map(|word| String::from_utf8_lossy(&word).into_owned())).collect();
 
-        inspect(basename(&program), arguments, rules, depth, found);
+        let name = basename(&program);
+
+        if is_shell(name) && is_piped_into(source, segment.span.start) && reads_its_input(&arguments) {
+            found.is_partly_unread = true;
+        }
+
+        inspect(name, arguments, rules, depth, found);
     }
 }
 
@@ -207,7 +244,15 @@ fn written_word(argument: &Argument<'_>) -> Option<String> {
 }
 
 fn inspect(program: &str, arguments: Vec<Option<String>>, rules: &Rules, depth: usize, found: &mut WrittenLine) {
-    if matches!(program, "sh" | "bash" | "dash" | "zsh") {
+    if program == "eval" {
+        // It runs its words joined into one line.
+        match arguments.iter().cloned().collect::<Option<Vec<_>>>() {
+            Some(words) if depth < MAX_SHELLS => collect(&words.join(" "), rules, depth + 1, found),
+            _ => found.is_partly_unread = true,
+        }
+    }
+
+    if is_shell(program) {
         match shell_source(&arguments) {
             Some(Some(source)) if depth < MAX_SHELLS => collect(source, rules, depth + 1, found),
             Some(_) => found.is_partly_unread = true,
@@ -216,6 +261,48 @@ fn inspect(program: &str, arguments: Vec<Option<String>>, rules: &Rules, depth: 
     }
 
     found.commands.push(WrittenCommand::from_words(program.to_owned(), arguments, rules));
+}
+
+fn is_shell(program: &str) -> bool {
+    matches!(program, "sh" | "bash" | "dash" | "zsh")
+}
+
+/// Whether a pipe leads into the command that starts there.
+fn is_piped_into(source: &str, start: usize) -> bool {
+    let before = source.get(..start).unwrap_or_default().trim_end();
+
+    before.ends_with("|&") || (before.ends_with('|') && !before.ends_with("||"))
+}
+
+/// Whether a shell takes the line it runs from its input: it is given neither a line nor a script, or is told to.
+fn reads_its_input(arguments: &[Option<String>]) -> bool {
+    let mut arguments = arguments.iter();
+
+    while let Some(argument) = arguments.next() {
+        match argument.as_deref() {
+            Some("-" | "--") => {}
+            Some("--rcfile" | "--init-file") => {
+                arguments.next();
+            }
+            Some(long) if long.starts_with("--") => {}
+            Some(flags) if flags.len() > 1 && (flags.starts_with('-') || flags.starts_with('+')) => {
+                if flags.contains('c') {
+                    return false;
+                }
+
+                if flags.starts_with('-') && flags.contains('s') {
+                    return true;
+                }
+
+                if flags.ends_with(['o', 'O']) {
+                    arguments.next();
+                }
+            }
+            operand => return operand == Some("/dev/stdin"),
+        }
+    }
+
+    true
 }
 
 /// Whether a word of the text is the program, with or without its folder, in any capitals.

@@ -7,6 +7,7 @@ namespace Acme\TestLibrary\Shelves\Models;
 use Acme\TestLibrary\Shelves\Data\CreateShelfData;
 use Acme\TestLibrary\Shelves\Data\ShelfListItemData;
 use Acme\TestLibrary\Shelves\Events\ShelfCreated;
+use Acme\TestLibrary\Shelves\Events\ShelfDeleted;
 use Acme\TestLibrary\Shelves\Events\ShelfEvent;
 use Acme\TestLibrary\Shelves\Resources\ShelfResource;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
@@ -36,6 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> passingOver(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -61,6 +63,21 @@ final class Shelf extends RootModel implements ListedRecord
         $shelf->raise(new ShelfCreated($shelf->id));
 
         return $shelf;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Deletes the shelf.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $isDeleted = (bool) parent::delete();
+
+        $this->raise(new ShelfDeleted($this->id));
+
+        return $isDeleted;
     }
 
     // ----------[ Getters ]----------
@@ -94,5 +111,17 @@ final class Shelf extends RootModel implements ListedRecord
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
+    }
+
+    /**
+     * Leaves out this many from the start.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function passingOver(Builder $query, int $count): void
+    {
+        $query->offset($count);
     }
 }

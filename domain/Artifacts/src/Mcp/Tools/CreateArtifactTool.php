@@ -13,6 +13,7 @@ use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\ArtifactIndexData;
+use Domain\Artifacts\Data\SystemAnswerData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Resources\ArtifactResource;
@@ -65,9 +66,9 @@ final class CreateArtifactTool extends CommandTool
      * nothing for a report that asked for none.
      *
      * @param  ArtifactResource  $result
-     * @return array<string, mixed>|string
+     * @return SystemAnswerData|string
      */
-    private function systemOf(ArtifactResource $result): array|string
+    private function systemOf(ArtifactResource $result): SystemAnswerData|string
     {
         $artifact = Artifact::query()->findOrFail($result->id);
 

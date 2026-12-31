@@ -7,6 +7,7 @@ mod api;
 mod arrival;
 mod connections;
 mod door;
+mod folders;
 mod gate;
 mod http_link;
 mod hub;
@@ -21,10 +22,11 @@ mod state;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub use api::{configure, configure_with_programs, program, serve};
+pub use api::{configure, configure_with_folders, configure_with_programs, program, serve};
 pub use arrival::{Arrival, Caller, Door};
 pub use connections::Connections;
 pub use door::listen;
+pub use folders::Folders;
 pub use gate::{Gate, Pass};
 pub use hub::Hub;
 pub use journal::{Answered, Away, HttpJournal, Journal};

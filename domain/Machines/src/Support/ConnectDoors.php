@@ -49,6 +49,7 @@ final readonly class ConnectDoors
             SettingType::Choice,
             self::ON,
             choices: self::choices(...),
+            isForUsers: true,
         );
     }
 

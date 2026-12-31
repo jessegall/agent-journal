@@ -16,6 +16,7 @@ const COMMANDS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Engine/
 const PATHS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/paths.json");
 const RULES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/shell/classification-rules.json");
 const PRIVATE_NAMES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/private-names.json");
+const PATCH_HEADERS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/Fixtures/ToolCards/patch-headers.json");
 const FOLDER: &str = "/Users/ada/copies/builder/project";
 
 /// Where the agent of the kept paths may go.
@@ -334,6 +335,32 @@ fn the_saved_output_of_a_run_is_told_apart() {
     assert!(outside.named.is_empty());
 }
 
+#[test]
+fn the_skills_of_a_session_are_told_apart_and_only_for_reading() {
+    let session = "/Users/ada/app/.journal/localhost/session-folders/01mas77avnvekewp2ap3tvqpt7";
+    let outside = |name: &str, kind: &str, path: &str, only_reads: bool| {
+        let tool: ToolUse = serde_json::from_value(
+            json!({ "name": name, "type": kind, "folder": FOLDER, "input": { "file_path": path } }),
+        )
+        .unwrap();
+
+        reach(false).outside_of(&tool, only_reads).unwrap()
+    };
+    let skill = format!("{session}/skills/inertia/SKILL.md");
+
+    assert_eq!(
+        outside("Read", "read", &skill, true).outputs,
+        [(skill.clone(), "01mas77avnvekewp2ap3tvqpt7".to_owned())]
+    );
+    assert_eq!(outside("Write", "write", &skill, false).named, std::slice::from_ref(&skill));
+
+    for beside in ["CLAUDE.md", "skills-other/SKILL.md", "skills/../CLAUDE.md", "skills/inertia/.env"] {
+        let path = format!("{session}/{beside}");
+
+        assert!(outside("Read", "read", &path, true).outputs.is_empty(), "{beside}");
+    }
+}
+
 /// PHP holds its lists against the same file (Domain\Core\Agents\Tests\Support\PrivatePathRuleTest).
 #[test]
 fn the_private_names_are_those_of_php() {
@@ -350,6 +377,24 @@ fn the_private_names_are_those_of_php() {
 
     for (list, names) in here {
         assert_eq!(kept[list], names, "{list}");
+    }
+}
+
+#[test]
+fn a_patch_header_with_spaces_before_it_names_its_file() {
+    let cases: Vec<Value> = serde_json::from_str(&fs::read_to_string(PATCH_HEADERS).unwrap()).unwrap();
+
+    for case in cases {
+        let input = json!({ "command": case["patch"] });
+        let tool = json!({ "name": "apply_patch", "type": "write", "folder": FOLDER, "input": input });
+        let tool: ToolUse = serde_json::from_value(tool).unwrap();
+        let mut named = reach(false).outside_of(&tool, false).unwrap().named;
+        let mut expected: Vec<String> = serde_json::from_value(case["files"].clone()).unwrap();
+
+        named.sort();
+        expected.sort();
+
+        assert_eq!(named, expected, "{}", case["patch"]);
     }
 }
 

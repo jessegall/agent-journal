@@ -16,7 +16,7 @@ final class PluginPackageTest extends EngineTestCase
 {
     public function test_a_whole_package_is_read_and_another_copy_has_another_digest(): void
     {
-        $folder = $this->packageWith(['skills/commandments.md', 'rules/rules.json'], ['project.read']);
+        $folder = $this->packageWith(['skills/lines.md', 'rules/rules.json'], ['project.read']);
         $disk = new Filesystem();
 
         $package = PluginPackage::of($folder, $disk);
@@ -24,7 +24,7 @@ final class PluginPackageTest extends EngineTestCase
 
         file_put_contents("{$folder}/rules/rules.json", '{"changed": true}');
 
-        $this->assertSame(['skills/commandments.md', 'rules/rules.json'], $package->manifest->files);
+        $this->assertSame(['skills/lines.md', 'rules/rules.json'], $package->manifest->files);
         $this->assertStringStartsWith('sha256:', $digest);
         $this->assertNotSame($digest, $package->digest($disk));
     }

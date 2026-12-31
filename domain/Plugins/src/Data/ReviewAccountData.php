@@ -6,6 +6,8 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
+use App\Http\Attributes\ChangedBy;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * An account a review can run on, with its models and efforts and those it starts with.
  */
 #[TypeScript]
+#[ChangedBy(AccountListEvent::class)]
 final class ReviewAccountData extends JournalData
 {
     /**

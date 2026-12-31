@@ -175,7 +175,7 @@ final readonly class ShownTextKeeper
             return $reply->text();
         }
 
-        foreach ($lines as $line) {
+        foreach (array_filter($lines, static fn (string $line): bool => ! TurnReply::saysNothingNew($line)) as $line) {
             $writtenAt = $this->log->writtenAtOf($reply->origin, $line);
             $key = new Some($this->log->sendKeyOf($reply->origin, $line));
 
@@ -187,6 +187,7 @@ final readonly class ShownTextKeeper
                     $line,
                     $writtenAt,
                     $key,
+                    isNarration: true,
                 ),
             );
         }

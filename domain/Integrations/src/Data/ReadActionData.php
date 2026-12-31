@@ -167,18 +167,18 @@ final class ReadActionData extends JournalData
     /**
      * The action as the agent that proposed it reads it.
      *
-     * @return array<string, mixed>
+     * @return ProposalActionData
      */
-    public function facts(): array
+    public function facts(): ProposalActionData
     {
         $runs = $this->runsAtOnce() ? 'at_once' : 'asks_owner';
 
-        return [
+        return ProposalActionData::from([
             'key' => $this->key,
             'request' => $this->detail,
             'runs' => __("integrations.proposal.{$runs}"),
             'signsIn' => $this->signIns !== [],
-        ];
+        ]);
     }
 
     /**

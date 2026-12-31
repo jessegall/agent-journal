@@ -116,12 +116,20 @@ hook.settings_open	The settings are open. Press :key to come back.
 hook.settings_opening	The settings are opening.
 hook.settings_other_terminal	Open the settings with journal settings in another terminal.
 hook.settings_start	Start this driver with journal :driver to open Settings.
+images.building_instead	The ready-made images could not be used. Building them instead.
+images.built_elsewhere	Built on the other machine: :name
+images.other_machine_differs	The image of :name did not arrive as it was built, so it is built here.
+images.other_machine_failed	The other machine did not build every image, so the rest is built here.
+images.taken_ready	Took ready images instead of building: :names
+images.without_ngrok	ngrok could not be downloaded. The journal starts without it, and the next update tries again.
+install.agent_images_failed	The agent images could not be made: :problems
 install.buildkit_changed	The BuildKit download does not match the published file.
 install.buildkit_none	BuildKit has no version for this processor: :processor
 install.buildkit_not_started	BuildKit did not start.
 install.certificate_late	No certificate yet, so your browser shows a warning. Check again soon.
 install.certificate_limit	Let's Encrypt limit reached. Your browser shows a warning until :time.
 install.certificate_refused	The certificate of your domain was refused, so your browser warns: :reason
+install.cluster_agent_images_failed	The agent images could not be made. Run the install again.
 install.cluster_folder_taken	:folder is not empty. Set JOURNAL_FOLDER to a free folder and run again.
 install.cluster_images_unbuilt	The journal's images could not be built.
 install.cluster_images_unloaded	The cluster cannot get the images. Set JOURNAL_IMAGE_REGISTRY to a registry.
@@ -168,6 +176,7 @@ install.no_updater	Automatic updates are not available yet. Run ./update.sh in :
 install.nothing_changed	Nothing was changed.
 install.nothing_more	Stopped here. Run the install command again to continue.
 install.open_setup	Open :address to create the first user.
+install.play_domain	JOURNAL_PLAY_DOMAIN is the journal's own domain. Give Play another one, or none.
 install.port_taken	Port :port is taken. Set another with APP_PORT=<port>.
 install.replace_deletes	Replacing :folder deletes all agent work there, even unpushed work:
 install.replace_question	Delete all of it? Type yes:
@@ -179,6 +188,8 @@ install.step_database	Starting
 install.step_downloading	Building
 install.step_installing	Installing
 install.step_preparing	Preparing
+install.viewer_building	Your journal is open. Now building the viewer of shared artifacts.
+install.viewer_later	The viewer of shared artifacts is not built yet. The next update builds it.
 install.viewer_no_login	The viewer of shared artifacts got no login in the database.
 install.viewer_not_prepared	The viewer of shared artifacts could not be set up. Check that you can write here.
 installation.no_range	No network addresses left. Remove a Docker network you no longer use.
@@ -191,6 +202,7 @@ launcher.chats_title	Chats
 launcher.continuation_refused	The journal did not let this terminal continue that chat.
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
+launcher.folder_gone	The folder :folder is gone on this machine
 launcher.gone	this no longer exists
 launcher.help.chat	journal chat <id>       Continue a chat
 launcher.help.driver	journal <driver>        Start a chat with that driver, such as claude or codex
@@ -203,13 +215,13 @@ launcher.help.words	Any other words go to the driver, such as --chrome.
 launcher.install_with	Install :program: :command
 launcher.kept_flags	Flags: :flags
 launcher.login_unsent	The journal did not send the sign-in of its account.
+launcher.needs_terminal	Needs its terminal for the flags it was started with
 launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
 launcher.no_program	journal: no program that runs agents is installed on this machine.
 launcher.no_run	journal: no chat runs in this folder; start one with journal.
 launcher.not_installed	journal: :program is not installed on this machine.
 launcher.not_renewed	journal: the newer journal command could not be installed; the current one still works.
-launcher.not_started_again	journal: the terminal could not restart. Continue with journal chat :chat
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.panic	For your next 10 tool uses the journal blocks nothing. Fix what locked you out.
@@ -225,13 +237,16 @@ launcher.screen_unsent	the journal did not send its screen
 launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
 launcher.signed_out_there	:driver isn't signed in on :machine. Sign in there, then start again.
-launcher.starts_again	journal: restarting with the latest update
+launcher.still_working	journal: the agent still works without a window. Run the command again.
 launcher.turn_failed	The program stopped with an unknown error.
+launcher.turn_goes_on	Your provider did not answer, so your turn was cut off. Go on where you stopped, and do nothing twice.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
 launcher.unreached	journal: the journal at :address could not be reached (:reason); nothing was started.
 launcher.unregistered	journal: the journal could not create this chat; nothing was started.
 launcher.version	journal :version
+launcher.wait_or_stop	The agent works without a window. Enter: wait · s, Enter: stop and open
+launcher.waiting_for_turn	journal: opens when the turn ends.
 menu.address_elsewhere	The journal is only reachable here. Keep localhost and change the port.
 menu.address_not_here	:host does not point to this server. Use its IP address or domain.
 menu.address_server	Give the address of this server, not localhost.
@@ -335,6 +350,7 @@ tools.usage_journal_tools_start	Usage: journal tools start send|get.
 transfer.failed_title	Files not moved
 transfer.stopping	Stopping the transfer.
 transfer.unmoved	Your files could not be moved.
+update.agent_images_failed	The agent images could not be made, so nothing changed: :problems
 update.already_newest	Already at the newest commit: :commit
 update.app_ready	The new server is ready
 update.app_unhealthy	The new version did not start correctly.
@@ -369,12 +385,13 @@ update.extension_digest	Files received, digest :digest
 update.extension_done	The extension is installed.
 update.extension_failed	Installing failed: :reason
 update.extension_files	What came over is not a plain set of files.
-update.extension_interrupted	The install was cut off.
+update.extension_holding	Its tables change, so new work waits for a moment.
+update.extension_interrupted	The install was interrupted.
 update.extension_kept_unnoted	The journal could not note that its data is kept. The data is still there.
 update.extension_list	The list of its tables could not be kept yet. It is tried again.
 update.extension_load	Its tables could not be put in the database.
 update.extension_memory	Not enough free memory on this machine: a try needs 4 GB.
-update.extension_no_try	The try could not run.
+update.extension_no_try	The test couldn’t run.
 update.extension_not_back	Not everything is back. The lines above say what is not.
 update.extension_page	A page fails with this extension.
 update.extension_ran_back	The journal is back as it was. The extension did run for a moment. If you don't trust it, change your keys.
@@ -392,7 +409,9 @@ update.github_needed	The repository of the journal is private, so nothing change
 update.holding	Pausing new work while the journal updates
 update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
+update.making_agent_images	Making the agent images
 update.migration_failed	The migration failed. The database backup is in :folder.
+update.new_not_healthy	The new containers of :service did not become healthy.
 update.no_answer	The journal's app did not answer for a minute.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
 update.no_space	Only :free GB free, the update needs :needed GB. Free up space and try again.
@@ -415,6 +434,7 @@ update.services_not_restarted	The old services could not be restarted: run docke
 update.services_not_started	The services did not start.
 update.session_domain	SESSION_DOMAIN in .env must be empty. Empty it and update again.
 update.shared_folders_failed	Could not create the journal's folders.
+update.still_waiting	Still waiting after :seconds s for :what
 update.stray_container_removed	Removed container :name, which is not part of the journal.
 update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
@@ -422,6 +442,12 @@ update.updating	Updating :installed to :tip
 update.usage	Use: ./update.sh [--without-asking]. With --without-asking the update does not ask whether work is running, and agents at work lose what they are doing.
 update.viewer_no_login	The viewer of shared artifacts got no login in the database.
 update.viewer_not_prepared	The viewer of shared artifacts could not be set up.
+update.waits_images	these images to be built: :services
+update.waits_new_worker	a new :service to be healthy
+update.waits_old_app	the old server to finish its requests
+update.waits_old_worker	the old :service to finish its job
+update.waits_other_machine	the other machine to build: :services
+update.waits_services	these services to start: :services
 update.without_asking	To update anyway: ./update.sh --without-asking. Agents at work lose what they are doing.
 update.without_asking_now	Updating without asking about running work. Agents at work lose what they are doing.
 update.work_runs	Nothing changed: work is still running (:answer). Update again when done.

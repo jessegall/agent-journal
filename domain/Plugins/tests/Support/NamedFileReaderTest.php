@@ -23,11 +23,14 @@ final class NamedFileReaderTest extends PluginPageTestCase
 
         $this->runWithFindings($choice);
 
-        $this->containerReads(implode("\n", [base64_encode("<?php\n"), '', base64_encode('{}'), '', '', '', '']));
+        $this->containerReads(implode("\n", [base64_encode("<?php\n"), base64_encode('{}'), '', '', '', '']));
 
         $files = $this->filesFor($choice, [['file' => 'src/Order.php'], 'src/Order.php']);
 
-        $this->assertSame(['src/Order.php' => "<?php\n", 'composer.json' => '{}'], $files);
+        $this->assertSame([
+            'src/Order.php' => "<?php\n",
+            'composer.json' => '{}',
+        ], $files);
     }
 
     /**
@@ -84,7 +87,10 @@ final class NamedFileReaderTest extends PluginPageTestCase
             'description' => 'Explains a finding.',
             'input' => [
                 'type' => 'object',
-                'properties' => ['places' => ['type' => 'array', 'items' => ['type' => 'string']]],
+                'properties' => ['places' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'string'],
+                ]],
             ],
             'files' => 'places',
             'runs' => 'now',

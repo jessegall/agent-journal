@@ -19,6 +19,8 @@ viewerBuild: ""
 # How many agents' turns run side by side; the dispatcher starts each at once as a process of its own.
 turnWorkers: 6
 hookWorkers: 6
+# The program for hooks answers the tools of new runs by itself, also while their rules are being made.
+guardedRuns: true
 storageClass: ""
 nodeSelector:
   kubernetes.io/os: linux
@@ -62,6 +64,8 @@ webNodePort: ""
 ingress:
   className: ""
   host: ""
+  # A second domain for Play, not a name under the first one; without it there is no Play.
+  playHost: ""
   tlsSecret: ""
   # What the cluster's Ingress controller or cert-manager reads, such as who fetches the domain's certificate.
   annotations: {}

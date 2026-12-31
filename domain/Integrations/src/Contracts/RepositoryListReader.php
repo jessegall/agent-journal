@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Contracts;
 
 use App\Enums\Icon;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Dto\KeyPermit;
 
 /**
@@ -27,7 +28,7 @@ interface RepositoryListReader extends VersionControl
      * them. Each is named as a user reads it, with its server when that is not GitHub.
      *
      * @param  KeyPermit  $permit
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @return list<ListedRepositoryData>
      */
     public function repositoriesOf(KeyPermit $permit): array;
 }

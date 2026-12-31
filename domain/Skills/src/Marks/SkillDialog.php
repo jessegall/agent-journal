@@ -60,7 +60,7 @@ final readonly class SkillDialog implements MarkDialog
 
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 
-        return MarkDialogData::content($mark, $component, SkillMarkData::ofBody($body), self::inspectOf($id, $number));
+        return MarkDialogData::content($mark, $component, SkillMarkData::ofBody($body, Option::fromArraysValue($payload, 'reason')), self::inspectOf($id, $number));
     }
 
     /**

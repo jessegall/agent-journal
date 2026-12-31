@@ -5,9 +5,50 @@
 remember_run() (
     umask 077
     printf '%s' "$2" > "$1/token"
+    # Kept after the run ends, so the agent starts again where its session is.
+    printf '%s\n' "$JOURNAL_PROJECT_ROOT" > "$1/folder"
     jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg driver "$3" --arg started "$(date '+%H:%M')" \
-        '{folder: $folder, pid: $pid, driver: $driver, started: $started}' > "$1/running.json"
+        --arg born "$(print_born "$$")" \
+        '{folder: $folder, pid: $pid, driver: $driver, started: $started, born: $born}' > "$1/running.json"
 )
+
+# When the program of the number started, as the system says it; nothing when none runs under it.
+print_born() {
+    local stat
+    # Linux says it in a file, which a container without ps has too.
+    if { read -r stat < "/proc/$1/stat"; } 2> /dev/null; then
+        # shellcheck disable=SC2086
+        set -- ${stat##*) }
+        printf '%s' "${20}"
+        return
+    fi
+    LC_ALL=C ps -o lstart= -p "$1" 2> /dev/null
+}
+
+# Whether the program of the chat folder's run still lives, such as one of a laptop that only went quiet.
+is_program_alive() {
+    local pid born now
+    # A turn has a process group of its own, which goes on when its launcher is killed.
+    ! is_turn_alive "$1" || return 0
+    [ -f "$1/running.json" ] || return 1
+    pid=$(jq -r '.pid // empty' "$1/running.json" 2> /dev/null)
+    case "$pid" in '' | *[!0-9]*) return 1 ;; esac
+    kill -0 "$pid" 2> /dev/null || return 1
+    born=$(jq -r '.born // empty' "$1/running.json" 2> /dev/null)
+    now=$(print_born "$pid")
+    [ -z "$born" ] || [ -z "$now" ] || [ "$born" = "$now" ]
+}
+
+# Whether the process group of the chat folder's turn lives. Once the machine gave its number to another program, that
+# one started at another time.
+is_turn_alive() {
+    local group born now
+    { read -r group born < "$1/turn-group"; } 2> /dev/null || return 1
+    case "$group" in '' | *[!0-9]*) return 1 ;; esac
+    kill -0 "-$group" 2> /dev/null || return 1
+    now=$(print_born "$group")
+    [ -z "$born" ] || [ -z "$now" ] || [ "$born" = "$now" ]
+}
 
 # A driver with a sign-in in the chat folder takes it out with the run; one it cannot bring to the user stays there.
 forget_run() {

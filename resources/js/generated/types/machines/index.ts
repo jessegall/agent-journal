@@ -2,6 +2,11 @@ import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentDa
 export type ApproveMachineData = {
 readonly key: string,
 };
+export type ApproveRoomData = {
+readonly places: number,
+readonly memoryBytes: number,
+readonly diskBytes: number,
+};
 export type ChangeMachineLimitData = {
 readonly agentsAtOnce: number,
 };
@@ -33,6 +38,8 @@ readonly pin: string | null,
 export type MachineAllowedData = {
 readonly allowed: string | null,
 readonly walls: string | null,
+readonly asks: string | null,
+readonly allow: PageActionData | null,
 };
 export type MachineConnectionData = {
 readonly door: string,
@@ -46,6 +53,9 @@ readonly memoryBytes: number,
 readonly diskBytes: number,
 readonly updateRefused: string | null,
 readonly hasYes: boolean,
+readonly clock: number | null,
+readonly attended: boolean | null,
+readonly byItself: boolean | null,
 };
 export type MachineGoneData = {
 readonly at: number,
@@ -210,6 +220,8 @@ export type MachineRoomReportData = {
 readonly number: number,
 readonly places: number,
 readonly docker: string,
+readonly freeMemoryBytes: number,
+readonly freeDiskBytes: number,
 };
 export type MachineRowData = {
 readonly id: string,
@@ -221,7 +233,6 @@ export type MachineSite = {
 readonly origin: string,
 readonly fallback: string | null,
 readonly pin: string | null,
-readonly page: string | null,
 };
 export type MachineStateData = {
 readonly workerId: string,
@@ -292,6 +303,21 @@ export type ProgramRefusedData = {
 readonly reason: string,
 };
 export type ProgramSystem = 'mac-arm' | 'mac-intel' | 'linux-arm' | 'linux-intel';
+export type ProgramTextsData = {
+readonly askLogin: string,
+readonly otherJournal: string,
+readonly invalid: string,
+readonly compare: string,
+readonly press: string,
+readonly connected: string,
+readonly keepOpen: string,
+readonly started: string,
+readonly lineExpired: string,
+readonly unreachable: string,
+readonly clockWrong: string,
+readonly dockerMissing: string,
+readonly dockerOff: string,
+};
 export type ProgramWaitData = {
 readonly text: string,
 readonly retry: PageActionData | null,
@@ -344,7 +370,11 @@ readonly machine: string,
 readonly meeting: string,
 readonly key: string,
 readonly signed_at: number,
+readonly owner?: string,
 };
+export const approveRoomLimits = {
+    "places": 65535
+}
 export const changeMachineLimitLimits = {
     "agentsAtOnce": 100
 }

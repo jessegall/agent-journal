@@ -7,8 +7,10 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::changes::{Changes, is_temporary};
 use crate::hook::Event;
-use crate::reach::{Reach, Unchecked};
+use crate::places::folded;
+use crate::reach::{MOST_PATCH_FILES, Reach, Unchecked, files_of};
 use crate::refused_commands::{RefusedCommand, WRITE_IT_OUT, WrittenLine, written_commands};
+use crate::shared::Shared;
 use crate::shell_line::{LineAnswer, LineFault, RULES};
 use crate::tool::{ToolType, ToolUse};
 
@@ -49,6 +51,9 @@ pub struct Card {
     /// What stands above the refusals when there is more than one.
     #[serde(default)]
     refusals_title: String,
+    /// What a refusal says while PHP has yet to handle what could lift it; empty on a card of before this was there.
+    #[serde(default)]
+    catching_up: String,
 }
 
 /// The rules of one state.
@@ -65,6 +70,9 @@ struct Rule {
     condition: Condition,
     text: Option<String>,
     key: Option<String>,
+    /// For a refusal told as one with those of other rules; none on a card of before this was there.
+    #[serde(default)]
+    shared: Option<Shared>,
     /// Where the agent may go, for a rule that keeps it in its folder.
     #[serde(default)]
     reach: Option<Reach>,
@@ -131,6 +139,22 @@ struct Condition {
     except_tools_given: HashMap<String, String>,
     /// What that field has to hold, such as the inbox a message goes to.
     given_values: Vec<String>,
+    /// The field of the input the rule reads; a card without it looks at no input.
+    #[serde(default)]
+    input_field: Option<String>,
+    #[serde(default)]
+    input_prefix: Option<String>,
+    #[serde(default)]
+    input_values: Vec<String>,
+    /// What a value that begins with the prefix also ends with.
+    #[serde(default)]
+    input_suffix: Option<String>,
+    /// The full names of tools of a driver the rule is about.
+    #[serde(default)]
+    driver_tools: Vec<String>,
+    /// The endings, such as .vue, of a path the tool writes, as names are compared.
+    #[serde(default, deserialize_with = "folded_names")]
+    path_endings: Vec<String>,
     /// It holds only for a tool of the journal that is given one of these; none on a card of before this was there.
     #[serde(default)]
     only_given: Vec<String>,
@@ -159,6 +183,15 @@ pub enum Decision {
     Stop,
 }
 
+impl Card {
+    /// The refusal that asks to try again, in place of one that waiting hooks of the agent may still lift.
+    pub fn catching_up(&self) -> Option<Response> {
+        let reason = Some(self.catching_up.clone()).filter(|text| !text.is_empty())?;
+
+        Some(Response { decision: Decision::Deny, reason: Some(reason), ..Response::default() })
+    }
+}
+
 /// What an agent gets back for a tool.
 #[derive(Debug, Default, Eq, PartialEq)]
 pub struct Response {
@@ -170,15 +203,21 @@ pub struct Response {
     pub lines: Vec<String>,
     /// The keys of the texts among those lines, which their states let go of once the agent has them.
     pub text_keys: Vec<String>,
+    /// The keys of the refusals that are shown, which tell their states that the agent was told.
+    pub refusal_keys: Vec<String>,
+    /// Whether one of the refusals holds whatever PHP still has to handle.
+    pub is_lasting: bool,
 }
 
 /// What the states say about the tool, gathered from the top state down.
 #[derive(Default)]
 struct Gathered {
     decision: Decision,
-    refusals: Vec<String>,
+    refusals: Vec<Told>,
     lines: Vec<String>,
     text_keys: Vec<String>,
+    refusal_keys: Vec<String>,
+    is_lasting: bool,
 }
 
 /// What was found out about a tool before the rules decide.
@@ -196,8 +235,39 @@ pub struct Findings<'found> {
 #[derive(Default)]
 struct FrameAnswer {
     decision: Decision,
-    refusals: Vec<String>,
+    refusals: Vec<Refusal>,
     stop: Option<String>,
+}
+
+/// Why a tool is refused.
+struct Refusal {
+    told: Told,
+    key: Option<String>,
+    /// Whether nothing the agent did before can lift it: the line itself is at fault, or it breaks a fixed rule.
+    is_lasting: bool,
+}
+
+/// The words of a refusal as they are shown.
+struct Told {
+    text: String,
+    shared: Option<Shared>,
+}
+
+impl From<String> for Told {
+    fn from(text: String) -> Self {
+        Self { text, shared: None }
+    }
+}
+
+impl FrameAnswer {
+    fn refuse(&mut self, text: String, key: Option<String>, is_lasting: bool) {
+        self.refuse_shared(text, key, is_lasting, None);
+    }
+
+    fn refuse_shared(&mut self, text: String, key: Option<String>, is_lasting: bool, shared: Option<Shared>) {
+        self.decision = Decision::Deny;
+        self.refusals.push(Refusal { told: Told { text, shared }, key, is_lasting });
+    }
 }
 
 impl Card {
@@ -235,6 +305,19 @@ impl Card {
         Some(gathered.into_response(&self.refusals_title))
     }
 
+    /// The card without the refusals a trigger made, which may never hold reading or answering.
+    pub fn without_triggers(mut self) -> Self {
+        for frame in &mut self.frames {
+            frame.rules.retain(|rule| !(rule.effect == Effect::Deny && rule.key.is_some()));
+
+            for rule in &mut frame.rules {
+                rule.refused_commands.retain(|command| !command.is_keyed());
+            }
+        }
+
+        self
+    }
+
     /// Where the agent may go with the tool; none for an agent that may go anywhere.
     pub fn reach_for(&self, tool: &ToolUse) -> Option<&Reach> {
         let rules = self.frames.iter().flat_map(|frame| &frame.rules);
@@ -252,7 +335,9 @@ impl Gathered {
 
         if let Some(reason) = answer.stop {
             self.decision = Decision::Stop;
-            self.refusals = vec![reason];
+            self.refusals = vec![reason.into()];
+            self.refusal_keys.clear();
+            self.is_lasting = false;
 
             return;
         }
@@ -262,9 +347,36 @@ impl Gathered {
         }
 
         for refusal in answer.refusals {
-            if !self.refusals.contains(&refusal) {
-                self.refusals.push(refusal);
+            self.is_lasting |= refusal.is_lasting || refusal.key.is_some();
+
+            if let Some(key) = refusal.key
+                && !self.refusal_keys.contains(&key)
+            {
+                self.refusal_keys.push(key);
             }
+
+            self.tell(refusal.told);
+        }
+    }
+
+    /// Adds the words once; those of one shared refusal are told as one, where the first of them stands.
+    fn tell(&mut self, told: Told) {
+        if let Some(shared) = &told.shared {
+            let same =
+                self.refusals.iter_mut().find(|kept| kept.shared.as_ref().is_some_and(|kept| kept.is_of(shared)));
+
+            if let Some(kept) = same
+                && let Some(known) = &mut kept.shared
+            {
+                known.add(shared);
+                kept.text = known.told();
+
+                return;
+            }
+        }
+
+        if !self.refusals.iter().any(|kept| kept.text == told.text) {
+            self.refusals.push(told);
         }
     }
 
@@ -274,17 +386,19 @@ impl Gathered {
             reason: joined(&self.refusals, title),
             lines: self.lines,
             text_keys: self.text_keys,
+            refusal_keys: self.refusal_keys,
+            is_lasting: self.is_lasting,
         }
     }
 }
 
 /// The refusals as one text: a single one as it is, and more as a numbered list below the title.
-fn joined(refusals: &[String], title: &str) -> Option<String> {
+fn joined(refusals: &[Told], title: &str) -> Option<String> {
     match refusals {
         [] => None,
-        [only] => Some(only.clone()),
+        [only] => Some(only.text.clone()),
         several => {
-            let list = several.iter().enumerate().map(|(place, text)| format!("{}. {text}", place + 1));
+            let list = several.iter().enumerate().map(|(place, told)| format!("{}. {}", place + 1, told.text));
 
             Some(std::iter::once(title.to_owned()).chain(list).collect::<Vec<_>>().join("\n"))
         }
@@ -310,15 +424,15 @@ impl Rule {
                 .map_or_else(WrittenLine::default, |(rules, source)| written_commands(source, rules))
         });
 
-        let mut refusals = commands.refusals(&self.refused_commands);
-
-        if self.effect == Effect::AllowedCommands && !commands.keeps_to(&self.allowed_commands) {
-            refusals.extend(self.text.clone());
+        for refused in commands.refusals(&self.refused_commands) {
+            answer.refuse_shared(refused.text, refused.key, false, refused.shared);
         }
 
-        for refusal in refusals {
-            answer.decision = Decision::Deny;
-            answer.refusals.push(refusal);
+        if self.effect == Effect::AllowedCommands
+            && !commands.keeps_to(&self.allowed_commands)
+            && let Some(text) = &self.text
+        {
+            answer.refuse(text.clone(), None, false);
         }
     }
 
@@ -338,8 +452,7 @@ impl Rule {
                 let refusal = findings.line?.fault.and_then(|fault| self.line_refusals.as_ref()?.text_of(fault));
 
                 if let Some(text) = refusal {
-                    answer.decision = Decision::Deny;
-                    answer.refusals.push(text.to_owned());
+                    answer.refuse(text.to_owned(), None, true);
                 }
             }
             // Once it is done, where it went was decided before.
@@ -351,8 +464,7 @@ impl Rule {
                         Unchecked::Unread => WRITE_IT_OUT,
                     };
 
-                    answer.decision = Decision::Deny;
-                    answer.refusals.push(why.to_owned());
+                    answer.refuse(why.to_owned(), None, true);
 
                     return Some(());
                 }
@@ -364,8 +476,7 @@ impl Rule {
                     let shown: Vec<_> = paths.iter().map(|path| shortened(path)).collect();
                     let text = self.text_for(tool)?.replace(FOLDER, folder).replace(PATHS, &shown.join(", "));
 
-                    answer.decision = Decision::Deny;
-                    answer.refusals.push(text);
+                    answer.refuse(text, None, false);
                 }
             }
             Effect::OnlyReads => {
@@ -375,8 +486,7 @@ impl Rule {
                 };
 
                 if changes_files {
-                    answer.decision = Decision::Deny;
-                    answer.refusals.push(self.text_for(tool)?);
+                    answer.refuse(self.text_for(tool)?, None, true);
                 }
             }
             Effect::Text => {
@@ -384,10 +494,7 @@ impl Rule {
                 gathered.text_keys.extend(self.key.clone());
             }
             Effect::Allow => answer.decision = answer.decision.max(Decision::Allow),
-            Effect::Deny => {
-                answer.decision = Decision::Deny;
-                answer.refusals.push(self.text_for(tool)?);
-            }
+            Effect::Deny => answer.refuse_shared(self.text_for(tool)?, self.key.clone(), false, self.shared_for(tool)),
             Effect::Stop => {
                 let reason = self.text_for(tool)?;
 
@@ -397,13 +504,22 @@ impl Rule {
                 let only_reads = findings.line.is_some_and(|line| line.running.is_read_only);
 
                 if event == Event::ToolRequested && !only_reads && !Reach::stays_in_current_folder(tool) {
-                    answer.decision = Decision::Deny;
-                    answer.refusals.push(self.text_for(tool)?);
+                    answer.refuse(self.text_for(tool)?, None, false);
                 }
             }
         }
 
         Some(())
+    }
+
+    /// The shared refusal with the name of the tool filled in.
+    fn shared_for(&self, tool: &ToolUse) -> Option<Shared> {
+        let shared = self.shared.clone()?;
+
+        Some(match tool.shown_name() {
+            Some(name) => shared.naming(TOOL_NAME, name),
+            None => shared,
+        })
     }
 
     /// The text with the names of the tool and the file filled in.
@@ -428,14 +544,50 @@ impl Condition {
         self.origin.includes(tool)
             && (self.types.is_empty() || self.types.contains(&tool.sort))
             && (self.journal_tools.is_empty() || is_named_in(tool, &self.journal_tools))
+            && (self.driver_tools.is_empty() || self.is_driver_tool(tool))
+            && self.accepts_input(tool)
             && !self.leaves_out(tool)
             && (self.only_given.is_empty() || self.only_given.iter().any(|id| tool.is_journal_tool_with(id)))
             && (self.folders.is_empty() || self.is_unsure_of(tool) || self.file_outside(tool).is_some())
+            && (self.path_endings.is_empty() || self.is_unsure_of(tool) || self.writes_ending(tool))
     }
 
-    /// Whether the rule looks at the files of the tool, and only PHP can tell which those are.
+    /// Whether the rule looks at the files of the tool, and it cannot be told here which those are.
     fn is_unsure_of(&self, tool: &ToolUse) -> bool {
-        !self.folders.is_empty() && tool.target_files.is_none()
+        (!self.folders.is_empty() && tool.target_files.is_none())
+            || (!self.path_endings.is_empty() && written_paths(tool).is_none())
+    }
+
+    fn is_driver_tool(&self, tool: &ToolUse) -> bool {
+        let is_listed = |name: &str| self.driver_tools.iter().any(|listed| listed == name);
+
+        tool.journal_name().is_none() && tool.name.as_deref().is_some_and(is_listed)
+    }
+
+    /// Whether the field of the input begins with the prefix, and ends with the suffix if there is one, or is one of
+    /// the values.
+    fn accepts_input(&self, tool: &ToolUse) -> bool {
+        let Some(field) = &self.input_field else {
+            return self.input_prefix.is_none() && self.input_values.is_empty();
+        };
+        let Some(value) = tool.input.get(field).and_then(serde_json::Value::as_str) else {
+            return false;
+        };
+        let begins = self.input_prefix.as_deref().is_some_and(|start| !start.is_empty() && value.starts_with(start));
+        let ends = self.input_suffix.as_deref().is_none_or(|end| value.ends_with(end));
+
+        (begins && ends) || self.input_values.iter().any(|listed| listed == value)
+    }
+
+    /// Whether the tool writes a file whose name has one of the endings, in any capitals.
+    fn writes_ending(&self, tool: &ToolUse) -> bool {
+        let ends = |path: &str| {
+            let name = folded(path.rsplit('/').next().unwrap_or_default());
+
+            self.path_endings.iter().any(|ending| !ending.is_empty() && name.ends_with(ending.as_str()))
+        };
+
+        written_paths(tool).unwrap_or_default().into_iter().any(ends)
     }
 
     fn leaves_out(&self, tool: &ToolUse) -> bool {
@@ -493,8 +645,29 @@ fn writes_lasting_file(tool: &ToolUse) -> bool {
     files.is_empty() || !files.iter().all(|file| is_temporary(file))
 }
 
+/// The paths a tool writes, those of a patch included; none when it writes and does not say which.
+fn written_paths(tool: &ToolUse) -> Option<Vec<&str>> {
+    if tool.sort != ToolType::Write || tool.journal_name().is_some() {
+        return Some(Vec::new());
+    }
+
+    if let Some(files) = &tool.target_files {
+        return Some(files.iter().map(String::as_str).collect());
+    }
+
+    let patched = files_of(tool);
+
+    // A patch of more files than one call may change is not told here.
+    (!patched.is_empty() && patched.len() <= MOST_PATCH_FILES).then_some(patched)
+}
+
 fn is_named_in(tool: &ToolUse, names: &[String]) -> bool {
     tool.journal_name().is_some_and(|name| names.iter().any(|listed| listed == name))
+}
+
+/// Names as they are compared, made so once when the card is read.
+fn folded_names<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
+    Ok(Vec::<String>::deserialize(deserializer)?.iter().map(|name| folded(name)).collect())
 }
 
 /// A map, which PHP writes as an empty list when nothing is in it.
@@ -514,4 +687,93 @@ where
         Written::Map(entries) => entries,
         Written::Empty(_) => HashMap::new(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use std::cell::Cell;
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::refused_commands::READS;
+
+    #[test]
+    fn an_ending_counts_in_any_capitals_and_commands_share_one_refusal() {
+        let condition = |endings: &[&str]| {
+            json!({
+                "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [], "folders": [],
+                "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [], "pathEndings": endings,
+            })
+        };
+        let shared =
+            |item: &str| json!({ "text": "Read: <<items>><<reasons>>.", "items": [item], "reasons": ["first"] });
+        let command = |program: &str| json!({ "program": program, "words": [], "reason": program, "key": program, "shared": shared(program) });
+        let rules = json!([
+            { "type": "refused_commands", "condition": condition(&[]), "refusedCommands": [command("git"), command("gh")] },
+        ]);
+        let written = json!([{ "type": "deny", "condition": condition(&[".VUE"]), "text": "No.", "key": null }]);
+        let card = |rules| -> Card {
+            serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": rules }] })).unwrap()
+        };
+        let answer = |card: &Card, tool| {
+            let tool = serde_json::from_value(tool).unwrap();
+
+            card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap()
+        };
+        let line = json!({ "name": "Bash", "type": "shell", "input": { "command": "git push && gh pr" } });
+        let file = json!({ "name": "Write", "type": "write", "targetFiles": ["/work/app/Page.vue"] });
+
+        let refused = answer(&card(rules), line);
+
+        assert_eq!(refused.reason.as_deref(), Some("Read: git, gh (first)."));
+        assert_eq!(refused.refusal_keys, ["git", "gh"]);
+        assert_eq!(answer(&card(written), file).decision, Decision::Deny);
+    }
+
+    #[test]
+    fn a_field_with_a_prefix_and_a_suffix_has_to_have_both() {
+        let condition = json!({
+            "origin": "journal", "types": [], "journalTools": ["integration_actions_call"], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
+            "inputField": "action", "inputPrefix": "acct/", "inputSuffix": "/send",
+        });
+        let rules = json!([{ "type": "deny", "condition": condition, "text": "No.", "key": null }]);
+        let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": rules }] })).unwrap();
+        let answer = |action: &str| {
+            let name = "mcp__journal__integration_actions_call";
+            let tool = json!({ "name": name, "type": "journal", "input": { "action": action } });
+            let tool = serde_json::from_value(tool).unwrap();
+
+            card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision
+        };
+
+        assert_eq!(answer("acct/3/send"), Decision::Deny);
+        assert_eq!(answer("acct/3/read"), Decision::Neutral);
+        assert_eq!(answer("other/3/send"), Decision::Neutral);
+    }
+
+    #[test]
+    fn many_rules_read_the_line_once() {
+        let condition = json!({
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [], "folders": [],
+            "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
+        });
+        let command = |program| json!({ "program": program, "words": [], "reason": program });
+        let rule = |program| json!({ "type": "refused_commands", "condition": condition, "refusedCommands": [command(program)] });
+        let frames = json!([{ "rules": [rule("git"), rule("gh")] }, { "rules": [rule("make")] }]);
+        let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": frames })).unwrap();
+        let tool = json!({ "name": "Bash", "type": "shell", "input": { "command": "git push && gh pr && make" } });
+        let tool = serde_json::from_value(tool).unwrap();
+
+        let reads = READS.sync_scope(Cell::new(0), || {
+            card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap();
+
+            READS.with(Cell::get)
+        });
+
+        assert_eq!(reads, 1);
+    }
 }

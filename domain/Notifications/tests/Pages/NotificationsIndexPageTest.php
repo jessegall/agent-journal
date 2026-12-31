@@ -24,7 +24,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
         $newest = $this->notificationFor($actor->actorId());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
+            ->component('notifications/Index')
             ->where('frame.title', 'Notifications')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

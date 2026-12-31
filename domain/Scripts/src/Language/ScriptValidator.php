@@ -14,7 +14,6 @@ use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Enums\HookType;
-use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Enums\ScriptGrammarWord;
@@ -655,12 +654,11 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $trigger = $handler->trigger->get();
-        $declaration = TriggeredBy::of($trigger->trigger);
-        $source = $declaration->source;
+        $source = $trigger->source;
         $sourceName = is_string($source) ? $source : $source->name;
         $scopeTypes = $script->scopeNameOf($handler)->flatMap($this->typesOfScope(...))->getOrElse([]);
 
-        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, $declaration->recipients)];
+        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, $trigger->recipients)];
         $this->valuesName = new Some($handler->valuesName);
         $this->isBeforeCommand = Reflector::isStrictSubtype($sourceName, Command::class);
         $this->observesTool = in_array($source, [HookType::ToolRequested, HookType::ToolFinished], true);

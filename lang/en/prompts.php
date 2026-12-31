@@ -3,6 +3,30 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Before Command ]----------
+
+    'before_command' => 'before you run :command',
+
+    // ----------[ Before File ]----------
+
+    'before_file' => 'before you write a :endings file',
+
+    // ----------[ Before Mcp Tool ]----------
+
+    'before_mcp_tool' => 'before you use :tool of the :server server',
+
+    // ----------[ Before Tool ]----------
+
+    'before_tool' => 'before you use :tool',
+
+    // ----------[ Message Shown ]----------
+
+    'message_shown' => 'a message you were shown',
+
+    // ----------[ Or ]----------
+
+    'or' => ' or ',
+
     // ----------[ Disposable Agent ]----------
 
     'disposable_agent' => 'Reply to the question with JSON in its reply schema, and nothing else.',
@@ -15,6 +39,10 @@ return [
     // ----------[ Refused Call ]----------
 
     'refused_call' => 'You may not use this tool now.',
+
+    // ----------[ Catching Up ]----------
+
+    'catching_up' => 'The Journal is catching up with what you did before: try again in a moment.',
 
     // ----------[ Refusals ]----------
 

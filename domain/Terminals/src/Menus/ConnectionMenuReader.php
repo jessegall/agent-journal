@@ -8,23 +8,18 @@ use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Http\Pages\Setups\Data\SetupOptionData;
-use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Terminals\Dto\StartSelection;
 
 /**
- * Reads the connection tab of a folder: what the folder is connected to, how each driver signs in, and the ways the
- * enabled domains offer to connect a project.
+ * Reads the connection tab of a folder: what the folder is connected to and how each driver signs in.
  */
 final readonly class ConnectionMenuReader
 {
     public function __construct(
         private StartMenuTabReader $tabs,
         private PresentProviders $providers,
-        private SetupOptionReader $options,
         private AccountsApi $accounts,
     ) {}
 
@@ -34,10 +29,8 @@ final readonly class ConnectionMenuReader
     public function connectionMenuOf(ProjectContract $project, StartSelection $selection): ConnectionMenu
     {
         $frame = $this->tabs->frameOf($project, $selection);
-        $connectionItems = $this->connectionItemsOf($project);
-        $choiceItems = array_map(self::choiceItemOf(...), $this->options->options());
 
-        return new ConnectionMenu($frame, $connectionItems, $choiceItems);
+        return new ConnectionMenu($frame, $this->connectionItemsOf($project));
     }
 
     /**
@@ -82,16 +75,5 @@ final readonly class ConnectionMenuReader
         }
 
         return $driverItem->withLine(__('terminals.menus.connection.machine_sign_in'));
-    }
-
-    /**
-     * A way to connect a project as an item that opens its page.
-     */
-    private static function choiceItemOf(SetupOptionData $option): TerminalMenuItemData
-    {
-        $address = url($option->href->get());
-        $page = MenuAction::openPage($address);
-
-        return TerminalMenuItemData::of("connect-{$option->choice}", $option->title)->onSelect($page);
     }
 }

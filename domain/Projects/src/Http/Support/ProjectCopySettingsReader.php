@@ -14,6 +14,7 @@ use App\Http\Actions\PageActionAccess;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
+use Domain\Projects\Data\CopyFolderData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectCopySettingsData;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -87,13 +88,13 @@ final readonly class ProjectCopySettingsReader
      * The machine name and its recorded folder.
      *
      * @param  ProjectLink  $link
-     * @return array{machine: string, folder: string}
+     * @return CopyFolderData
      */
-    private static function folderOf(ProjectLink $link): array
+    private static function folderOf(ProjectLink $link): CopyFolderData
     {
-        return [
+        return CopyFolderData::from([
             'machine' => $link->machine->get(),
             'folder' => $link->folder->get(),
-        ];
+        ]);
     }
 }

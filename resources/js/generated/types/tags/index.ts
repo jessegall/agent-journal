@@ -75,6 +75,13 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
+};
+export type TagOverviewData = {
+readonly tag: string,
+readonly total: number,
+readonly page: number,
+readonly types: TaggedSortData[],
 };
 export type TagReaderData = {
 readonly title: string,
@@ -142,6 +149,11 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type TaggedRecordData = {
+readonly record: string,
+readonly title: string,
+readonly line?: string,
+};
 export type TaggedRecordResource = {
 readonly id: string,
 readonly tagId: string,
@@ -150,6 +162,11 @@ readonly recordId: string,
 readonly recordType: string,
 readonly createdAt: string,
 readonly root: TagResource | null,
+};
+export type TaggedSortData = {
+readonly type: string,
+readonly total: number,
+readonly records: TaggedRecordData[],
 };
 export type TagsIndexPage = {
 results: ListResultsData,

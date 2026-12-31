@@ -9,7 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
-use Domain\Chat\Data\NewChatElsewhereData;
+use App\Http\Data\ElsewhereCardData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 
@@ -33,28 +33,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function name(mixed $name): self
     {
         return $this->with('name', $name);
-    }
-
-    /**
-     * The builder with the accounts set.
-     *
-     * @param  array<mixed>  $accounts
-     * @return self
-     */
-    public function accounts(array $accounts): self
-    {
-        return $this->with('accounts', $accounts);
-    }
-
-    /**
-     * The builder with the choices set.
-     *
-     * @param  array<mixed>  $choices
-     * @return self
-     */
-    public function choices(array $choices): self
-    {
-        return $this->with('choices', $choices);
     }
 
     /**
@@ -104,10 +82,10 @@ final class NewChatFormDataBuilding extends ValueBuilding
     /**
      * The builder with the elsewhere set.
      *
-     * @param  NewChatElsewhereData  $elsewhere
+     * @param  ElsewhereCardData  $elsewhere
      * @return self
      */
-    public function elsewhere(NewChatElsewhereData $elsewhere): self
+    public function elsewhere(ElsewhereCardData $elsewhere): self
     {
         return $this->with('elsewhere', $elsewhere);
     }
@@ -143,6 +121,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function offersLink(bool $offersLink): self
     {
         return $this->with('offersLink', $offersLink);
+    }
+
+    /**
+     * The builder with the connect machine href set.
+     *
+     * @param  Option<string>|string  $connectMachineHref
+     * @return self
+     */
+    public function connectMachineHref(mixed $connectMachineHref): self
+    {
+        return $this->with('connectMachineHref', $connectMachineHref);
     }
 
     /**

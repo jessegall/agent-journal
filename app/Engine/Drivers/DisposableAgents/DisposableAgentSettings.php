@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\DisposableAgents;
 
-use App\Engine\Drivers\Accounts\PresentProviders;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\PresentProviders;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -58,6 +59,7 @@ final readonly class DisposableAgentSettings
                 __('core.engine.drivers.disposable_agents.settings.account'),
                 __('core.engine.drivers.disposable_agents.settings.account_line'),
                 self::accounts(...),
+                [AccountListEvent::class],
             ),
             self::settingOf(
                 self::MODEL,
@@ -115,10 +117,16 @@ final readonly class DisposableAgentSettings
      * @param  string  $label
      * @param  string  $line
      * @param  Closure(): list<SettingChoiceData>  $choices
+     * @param  list<class-string>  $reloadSignals
      * @return SettingDeclaration
      */
-    private static function settingOf(string $key, string $label, string $line, Closure $choices): SettingDeclaration
-    {
+    private static function settingOf(
+        string $key,
+        string $label,
+        string $line,
+        Closure $choices,
+        array $reloadSignals = [],
+    ): SettingDeclaration {
         return new SettingDeclaration(
             $key,
             $label,
@@ -127,6 +135,7 @@ final readonly class DisposableAgentSettings
             SettingType::Choice,
             self::AUTOMATIC,
             choices: $choices,
+            reloadSignals: $reloadSignals,
         );
     }
 

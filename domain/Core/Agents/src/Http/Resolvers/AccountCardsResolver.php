@@ -8,13 +8,17 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Data\AccountSharingData;
+use Domain\Core\Agents\Data\AccountSignInData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AccountAudienceLine;
 use Illuminate\Support\Collection;
@@ -26,7 +30,7 @@ use Override;
  * @implements PageResolver<list<AccountCardData>>
  */
 #[ReadsWholeTable(
-    'it counts the agents of every account that can still work, by their runs and the last message of their work',
+    'it reads the agents at work on every account, by their runs and the last message of their work',
     ['agents', 'driver_runs', 'messages'],
 )]
 final readonly class AccountCardsResolver implements PageResolver
@@ -35,6 +39,7 @@ final readonly class AccountCardsResolver implements PageResolver
         private DriverRegistry $drivers,
         private CurrentActor $current,
         private UserReader $users,
+        private LoginFileWriter $logins,
     ) {}
 
     /**
@@ -45,7 +50,6 @@ final readonly class AccountCardsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $agentCounts = Agent::query()->listed()->ableToWork()->countedByAccount()->pluck('agent_count', 'account_id');
         $working = Agent::query()->listed()->working()->get()->groupBy('account_id');
         $cards = [];
 
@@ -57,11 +61,17 @@ final readonly class AccountCardsResolver implements PageResolver
 
         $accounts = Account::query()->allowedFor($viewer->actorId())->newestFirst()->get();
 
-        foreach ($accounts->reverse() as $account) {
-            $count = (int) $agentCounts->get($account->id, 0);
-            $agents = AccountAgentsData::ofAgents($count, $working->get($account->id, new Collection()));
+        $accountIds = $accounts->map(static fn (Account $account): string => $account->id)->values()->all();
 
-            $cards[] = $this->cardOf($account, $agents, $viewer, $userNames);
+        $signIns = AccountLogin::query()->latestRenewalOf($accountIds)->get()->keyBy(
+            static fn (AccountLogin $login): string => $login->account_id->get(),
+        );
+
+        foreach ($accounts->reverse() as $account) {
+            $agents = AccountAgentsData::ofWorking($working->get($account->id, new Collection()));
+            $latest = Option::fromValue($signIns->get($account->id));
+
+            $cards[] = $this->cardOf($account, $agents, $viewer, $userNames, $latest);
         }
 
         return $cards;
@@ -74,6 +84,7 @@ final readonly class AccountCardsResolver implements PageResolver
      * @param  AccountAgentsData  $agents
      * @param  Actor  $viewer
      * @param  array<string, string>  $userNames
+     * @param  Option<AccountLogin>  $latest  the latest sign-in to the account again
      * @return AccountCardData
      */
     private function cardOf(
@@ -81,6 +92,7 @@ final readonly class AccountCardsResolver implements PageResolver
         AccountAgentsData $agents,
         Actor $viewer,
         array $userNames,
+        Option $latest = new None(),
     ): AccountCardData {
         $mark = $this->drivers->markOf($account->provider->agentDriver());
         $audience = AccountAudienceLine::of($account, $viewer, $userNames);
@@ -91,6 +103,11 @@ final readonly class AccountCardsResolver implements PageResolver
             static fn (): AccountSharingData => AccountSharingReader::forAccount($account, $userNames),
         );
 
+        $signIn = Option::when(
+            $this->isSignedOut($account),
+            static fn (): AccountSignInData => AccountSignInData::ofSignedOut($account->id, $latest, $isOwn),
+        );
+
         return AccountCardData::fromAccount(
             $account,
             $mark,
@@ -98,6 +115,18 @@ final readonly class AccountCardsResolver implements PageResolver
             $audience,
             $isOwn,
             $sharing,
+            $signIn,
         );
+    }
+
+    /**
+     * Whether the journal holds the account's sign-in no longer.
+     *
+     * @param  Account  $account
+     * @return bool
+     */
+    private function isSignedOut(Account $account): bool
+    {
+        return ! $account->isLocal() && ! $this->logins->hasLogin($account->id, $account->provider);
     }
 }

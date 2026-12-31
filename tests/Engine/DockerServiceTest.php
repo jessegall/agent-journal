@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use PharData;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
@@ -290,7 +291,7 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame([], File::directories("{$storage}/framework/docker-contexts"));
     }
 
-    public function test_a_build_uses_the_newer_builder_and_keeps_its_cache_within_the_limit(): void
+    public function test_a_build_uses_the_newer_builder_and_keeps_its_layers_within_the_limit_and_its_compiled_libraries(): void
     {
         Http::fake([
             'docker/build*' => Http::response($this->recording('build-succeeded.jsonl')),
@@ -301,6 +302,7 @@ final class DockerServiceTest extends EngineTestCase
 
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build?') && ! str_contains($request->url(), 'version=2'));
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
+        Http::assertSent(static fn (Request $request): bool => str_contains(urldecode($request->url()), '{"type":["regular"]}'));
     }
 
     public function test_a_build_takes_along_the_files_of_the_journal_its_dockerfile_shares(): void
@@ -308,19 +310,27 @@ final class DockerServiceTest extends EngineTestCase
         $context = '';
 
         Http::fake([
+            'docker/build/prune*' => Http::response([]),
             'docker/images/*' => Http::response($this->recording('image-found.json')),
             'docker/build?*' => function (Request $request) use (&$context): PromiseInterface {
                 $context = $request->body();
 
                 return Http::response($this->recording('build-succeeded.jsonl'));
             },
-            'docker/build/prune*' => Http::response(),
         ]);
 
-        $this->docker()->buildImage(new DockerImage('journal-test', base_path('domain/Artifacts/still.Dockerfile')));
+        $folder = sys_get_temp_dir().'/shared-build-'.Str::random(8);
 
-        $this->assertStringContainsString('shared/app/Engine/Options/Option.php', $context);
-        $this->assertStringContainsString('shared/vendor/phpoption/phpoption/src/PhpOption/Option.php', $context);
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/Dockerfile", "FROM scratch\n# Shares: app/Engine/Options/Some.php\nCOPY shared /\n");
+
+        $this->docker()->buildImage(new DockerImage('journal-test', "{$folder}/Dockerfile"));
+
+        File::deleteDirectory($folder);
+
+        $this->assertStringContainsString('shared/app/Engine/Options/Some.php', $context);
+        $this->assertStringContainsString('final class Some extends Option', $context);
     }
 
     public function test_a_build_asks_docker_to_remove_the_containers_of_its_steps_also_when_it_fails(): void
@@ -411,6 +421,47 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame(3, $this->countBuilds());
 
         File::deleteDirectory($folder);
+    }
+
+    public function test_the_files_of_a_build_are_packed_readable_by_everybody(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-image-'.Str::random(8);
+        $archive = "{$folder}.tar";
+
+        File::ensureDirectoryExists("{$folder}/lib");
+
+        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder) && File::delete($archive));
+
+        $modes = ['Dockerfile' => 0o600, 'lib/paths.sh' => 0o600, 'start.sh' => 0o700, 'open.sh' => 0o644];
+
+        foreach ($modes as $name => $mode) {
+            File::put("{$folder}/{$name}", "FROM alpine:3.21\n");
+
+            File::chmod("{$folder}/{$name}", $mode);
+        }
+
+        Http::fake([
+            'docker/build?*' => function (Request $request) use ($archive): PromiseInterface {
+                File::put($archive, $request->body());
+
+                return Http::response($this->recording('build-succeeded.jsonl'));
+            },
+            'docker/build/prune*' => Http::response([]),
+            'docker/images/*' => Http::response($this->recording('image-found.json')),
+        ]);
+
+        $this->docker()->buildWithOutput(
+            new DockerImage('journal-record-ok:1', "{$folder}/Dockerfile"),
+            $this->deadline(),
+            static function (): void {},
+        );
+
+        $packed = new PharData($archive);
+
+        $this->assertSame(0o644, $packed['Dockerfile']->getPerms() & 0o777);
+        $this->assertSame(0o644, $packed['lib/paths.sh']->getPerms() & 0o777);
+        $this->assertSame(0o755, $packed['start.sh']->getPerms() & 0o777);
+        $this->assertSame(0o644, $packed['open.sh']->getPerms() & 0o777);
     }
 
     public function test_a_replaced_build_that_has_another_name_stays(): void

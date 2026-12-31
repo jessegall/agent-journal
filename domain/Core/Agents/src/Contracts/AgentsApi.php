@@ -11,9 +11,11 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Enums\StoppedWork;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
@@ -108,9 +110,16 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
-     * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it.
+     * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it. Paused work may
+     * start the agent again, ended work waits until it is asked for.
      */
-    public function stop(string $agentId): void;
+    public function stop(string $agentId, StoppedWork $work = StoppedWork::Ended): void;
+
+    /**
+     * Tries again what waits for the agent in the chat after a start that failed, as the Try again button there does,
+     * and gives whether anything waited; refused for who may not write in the chat.
+     */
+    public function tryStartAgain(string $actorId, string $inboxId): bool;
 
     /**
      * Cleans up after a child agent as the journal does, when these loose files may be lost.
@@ -205,4 +214,15 @@ interface AgentsApi extends ResourceApi
      * Shows in the inbox why the agent could not go on there, until it starts again.
      */
     public function reportFailedStart(string $actorId, string $inboxId, string $reason): void;
+
+    /**
+     * Shows in the inbox that the start of the agent is at this step now; its time to begin runs once no step is a wait.
+     */
+    public function recordStartStep(string $actorId, string $inboxId, StartStep $step): void;
+
+    /**
+     * Says that one turn of the agent goes on with another model of its account, as its provider does not answer; what the
+     * agent itself is set to stays.
+     */
+    public function moveBusyTurn(string $agentId, string $inboxId, string $model, string $next): void;
 }

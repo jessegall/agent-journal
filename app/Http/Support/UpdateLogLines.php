@@ -12,12 +12,17 @@ final readonly class UpdateLogLines
     /**
      * Each line of the log; none for an empty log.
      *
+     * @param  string  $log
      * @return list<string>
      */
     public static function of(string $log): array
     {
         $text = rtrim($log);
 
-        return $text === '' ? [] : explode("\n", $text);
+        if (blank($text)) {
+            return [];
+        }
+
+        return explode("\n", $text);
     }
 }

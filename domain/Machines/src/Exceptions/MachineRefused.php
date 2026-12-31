@@ -45,6 +45,14 @@ final class MachineRefused extends DomainRefusal
     }
 
     /**
+     * The machine reports another room than the one the yes was for.
+     */
+    public static function roomChanged(): self
+    {
+        return new self('room_changed', __('machines.room_changed'), 'machine');
+    }
+
+    /**
      * Another machine has this key.
      */
     public static function keyTaken(): self

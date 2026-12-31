@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import type { DockItemData } from "@generated/types/chat";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const visit = vi.fn();
@@ -19,23 +20,7 @@ vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => "div" }));
 const { default: DockedCard } = await import("./DockedCard.vue");
 
 function action(label: string): DockItemData["pin"] {
-    return {
-        label,
-        icon: null,
-        href: `/actions/${label}`,
-        dialog: null,
-        options: [],
-        isDrafted: false,
-        optionsLabel: null,
-        only: [],
-        method: "post",
-        confirm: null,
-        isDownload: false,
-        isDangerous: false,
-        disabledReason: null,
-        adds: null,
-        key: label.toLowerCase(),
-    };
+    return pageAction({ label, href: `/actions/${label}`, key: label.toLowerCase() });
 }
 
 function item(key: string, isPinned = false): DockItemData {

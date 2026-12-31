@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { PANEL_LIST_PLACE, type PanelListPlace } from "@shared/panelListPlace";
+import { panelItem } from "@shared/testing/made";
 import { panelHosted, panelViewOptions } from "@shared/testing/panelHost";
 
 let url = "/list";
@@ -25,37 +26,14 @@ const STARTED: ListItemGroupData = { key: "started", label: "Started", position:
 const COMPLETED: ListItemGroupData = { key: "completed", label: "Completed", position: 1, isFolded: true };
 
 function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
-    return {
-        focus: null,
+    return panelItem({
         key,
         label: key,
-        line: null,
         href: `/list/${key}`,
         icon: "todos",
-        iconStatus: null,
-        iconStatusLabel: null,
-        driverMark: null,
-        detail: null,
-        tag: null,
-        isUnread: false,
-        lineType: null,
-        section: null,
-        ownerGroup: null,
-        sharedWith: null,
-        image: null,
-        contextMenu: null,
-        actions: [],
         group,
-        note: null,
-        settings: [],
-        number: null,
-        mark: null,
-        aside: null,
-        noteLine: null,
-        version: null,
         hasEnded: group?.isFolded === true,
-        noteTime: null,
-    };
+    });
 }
 
 function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][number] {

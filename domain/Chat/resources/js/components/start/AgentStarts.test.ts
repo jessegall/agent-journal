@@ -22,12 +22,13 @@ function start(id: string, given: Partial<AgentStartData> = {}): AgentStartData 
         line: "Making its container",
         steps: [],
         failure: null,
+        wait: null,
         ...given,
     };
 }
 
 function startsOf(...starts: AgentStartData[]): AgentStartsData {
-    return { title: "Getting ready", readyTitle: null, description: "Only the first time", starts };
+    return { title: "Getting ready", readyTitle: null, description: "Only the first time", place: null, starts };
 }
 
 function areDetailsHidden(view: ReturnType<typeof shallowMount>): boolean {
@@ -52,6 +53,23 @@ it("shows the steps at once after a reload halfway, and says aloud what happens"
     expect(areDetailsHidden(view)).toBe(false);
     expect(view.get("[role=status]").text()).toContain("Making its container");
     view.unmount();
+});
+
+it("says what an agent waits for and marks it, alone and in a group", () => {
+    const wait = {
+        reason: "provider_busy" as const,
+        next: "tries_again" as const,
+        line: "Sol 6.2 is busy · Trying again",
+    };
+    const waiting = start("Ada", { secondsRunning: 90, wait });
+
+    const alone = mount(AgentStarts, { props: { starts: startsOf(waiting) } });
+    const group = mount(AgentStarts, { props: { starts: startsOf(waiting, start("Grace")) } });
+
+    expect(alone.get("[data-waits-for=provider_busy]").text()).toBe(wait.line);
+    expect(group.findAll("[data-waits-for]")).toHaveLength(1);
+    alone.unmount();
+    group.unmount();
 });
 
 it("updates the minutes of a running step", async () => {

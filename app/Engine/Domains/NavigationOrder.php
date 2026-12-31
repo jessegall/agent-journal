@@ -30,21 +30,21 @@ final readonly class NavigationOrder implements NavigationExtension
      */
     private static function compareEntries(NavigationEntry $first, NavigationEntry $second): int
     {
-        return self::positionOf($first) <=> self::positionOf($second);
+        return self::positionOf($first)->compareTo(self::positionOf($second));
     }
 
     /**
      * Where an entry stands: its section's order, then its place within the section.
      *
      * @param  NavigationEntry  $entry
-     * @return array{0: int, 1: int}
+     * @return NavigationPosition
      */
-    private static function positionOf(NavigationEntry $entry): array
+    private static function positionOf(NavigationEntry $entry): NavigationPosition
     {
         if ($entry instanceof NavigationItem) {
-            return [$entry->section->order(), $entry->position];
+            return new NavigationPosition($entry->section->order(), $entry->position);
         }
 
-        return [PHP_INT_MAX, 0];
+        return new NavigationPosition(PHP_INT_MAX, 0);
     }
 }

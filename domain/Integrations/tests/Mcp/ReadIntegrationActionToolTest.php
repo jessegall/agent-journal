@@ -27,12 +27,15 @@ final class ReadIntegrationActionToolTest extends EngineTestCase
         $forecast = $this->nameOf($account, 'forecast');
 
         $this->offer($agent, reads: [$forecast]);
+
         $this->workForOwnerOf($account, $agent);
 
         $this->asActor($agent, function () use ($account, $forecast): void {
             JournalServer::tool(ReadIntegrationActionTool::class, ['action' => $forecast])
                 ->assertHasNoErrors()
                 ->assertSee('"required":["city"]')
+                ->assertSee("{\"external\":true,\"action\":\"{$forecast}\",\"service\":\"Weather\",\"label\":")
+                ->assertSee(',"needsApproval":false,"input":{"type":"object"')
                 ->assertDontSee(self::WEATHER_KEY);
 
             foreach ([$this->nameOf($account, 'createAlert'), "{$account->id}/2/forecast", 'nothing'] as $other) {

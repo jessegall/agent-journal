@@ -23,19 +23,22 @@ final readonly class StopAgentHandler extends CommandHandler
     /**
      * Requests a stop of each turn the agent works on; the agent keeps its tasks.
      *
+     * @param  StopAgentCommand  $command
      * @param  Actor  $actor
      * @param  Agent  $agent
      * @return Generator<int, StopDriverRunCommand, mixed, void>
      */
-    public function handle(Actor $actor, Agent $agent): Generator
+    public function handle(StopAgentCommand $command, Actor $actor, Agent $agent): Generator
     {
         $open = $this->runs->findMany(DriverRunFilters::byActors($agent->actor_id)->open());
 
         $this->access->requireStop($actor, $agent->actor_id, $open);
 
+        $agent->noteStopRequested();
+
         foreach ($open as $run) {
-            if ($run->isInTurn && ! $run->isStopRequested) {
-                yield new StopDriverRunCommand($run->id);
+            if ($run->isInTurn && ! $run->waitsForMessage()) {
+                yield new StopDriverRunCommand($run->id, $command->work);
             }
         }
     }

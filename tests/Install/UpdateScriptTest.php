@@ -7,9 +7,11 @@ namespace Tests\Install;
 use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsRunningWorkers;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ShellRun;
@@ -21,6 +23,9 @@ use Tests\Support\ShellRun;
 #[TestSubject('update.sh')]
 final class UpdateScriptTest extends EngineTestCase
 {
+    use CountsRunningWorkers;
+    use NamesReleaseImages;
+
     /**
      * The bit of a file's mode that lets every user read it.
      */
@@ -70,7 +75,7 @@ final class UpdateScriptTest extends EngineTestCase
     /**
      * The sample compose check release.
      */
-    private const string RELEASE_CHECK = 'compose run --rm app php artisan journal:check-release';
+    private const string RELEASE_CHECK = 'compose run --rm app php artisan journal:check-release --agent-images';
 
     private const string RUNNING_UPDATE = 'Another update is running';
 
@@ -90,7 +95,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string APP_RESTARTED = 'compose restart --no-deps app';
 
-    private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
+    private const string ROLL_APP = 'compose up -d --no-deps --no-recreate --scale app=2 app';
 
     private const string DATABASE_BACK = 'The database was restored to how it was before the update.';
 
@@ -105,11 +110,9 @@ final class UpdateScriptTest extends EngineTestCase
     private const string PIN_APP = 'compose exec -T -e JOURNAL_APP_HOST=';
 
     private const string RELOAD_APP = ' web caddy reload --address unix//run/journal-caddy.sock'
-        .' --config /etc/caddy/Caddyfile --adapter caddyfile';
+        .' --config - --adapter caddyfile';
 
     private const string NEW_APP_UNHEALTHY = 'The new version did not start correctly.';
-
-    private const string DROP_NEW_APP = 'compose up -d --no-deps --no-recreate --scale app=1 app';
 
     private RecordedDocker|null $docker = null;
 
@@ -172,6 +175,20 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_an_update_keeps_the_websocket_key_an_installation_has(): void
+    {
+        $this->installation();
+
+        $file = $this->folder().'/.env';
+        $own = str_replace('REVERB_APP_KEY=journal6', 'REVERB_APP_KEY=own-key', (string) file_get_contents($file));
+        file_put_contents($file, $own);
+
+        $this->callsOfUpdate();
+
+        $this->assertStringContainsString("\nREVERB_APP_KEY=own-key\n", (string) file_get_contents($file));
+        $this->assertStringContainsString("\nVITE_REVERB_APP_KEY=own-key\n", (string) file_get_contents($file));
+    }
+
     public function test_the_releases_of_plugins_are_copied_before_the_app_is_replaced(): void
     {
         $this->installation();
@@ -198,7 +215,8 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains('image rm journal-fake-app:previous', $calls);
         $this->assertContains('image rm journal-fake-web:previous', $calls);
         $this->assertContains(self::IMAGE_PRUNE, $calls);
-        $this->assertContains('builder prune -af --filter until=1h', $calls);
+        $this->assertContains('image prune -f --filter label=journal.image=ready-made', $calls);
+        $this->assertContains('builder prune -af --filter type=regular --filter until=1h', $calls);
     }
 
     public function test_an_update_removes_the_containers_in_its_group_that_are_no_service_of_the_journal(): void
@@ -214,7 +232,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation('old-versions-cleared', 'uninstall-shared');
 
-        $this->assertContains('builder prune -af --filter until=168h', $this->callsOfUpdate());
+        $this->assertContains('builder prune -af --filter type=regular --filter until=168h', $this->callsOfUpdate());
     }
 
     public function test_a_disk_without_room_is_cleared_first_and_then_refused_before_anything_changes(): void
@@ -554,6 +572,28 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('broken.json', $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+
+        $calls = array_slice($this->docker()->calls(), $before);
+
+        $this->assertContains(self::RELEASE_CHECK, $calls);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+        $this->assertNotContains(self::NEW_RELEASE_MIGRATE, $calls);
+    }
+
+    public function test_agent_images_that_cannot_be_made_stop_the_update_while_the_old_one_serves(): void
+    {
+        $this->installation('agent-images-refused');
+
+        $before = count($this->docker()->calls());
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('journal-image:claude', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
 
@@ -980,6 +1020,108 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains('compose up -d --no-deps --no-recreate agent-docker', $calls);
     }
 
+    public function test_a_rolling_update_replaces_the_workers_without_a_moment_without_one(): void
+    {
+        $this->installation('rolling-release');
+
+        $docker = $this->docker();
+
+        $docker->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $calls = $docker->calls();
+
+        foreach (['background', 'queue'] as $service) {
+            $old = "journal-fake-{$service}-1";
+
+            $this->assertContains("stop {$old}", $calls);
+            $this->assertSame(1, $this->fewestRunning($calls, $service, $old), $service);
+        }
+
+        $this->assertContains('compose up -d --no-deps scheduler', $calls);
+    }
+
+    public function test_new_settings_of_the_front_door_load_into_the_one_that_runs(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+
+        $this->repository()->write('.docker/web/Caddyfile', ":54700 {\n}\n");
+        $this->repository()->write('.docker/web/artifact-view.html', "after\n");
+
+        $calls = $this->callsOfRollingUpdate();
+
+        $this->assertContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
+        $this->assertContains('compose cp .docker/web/artifact-view.html web:/srv/artifact-view/artifact-view.html', $calls);
+        $this->assertEmpty(preg_grep('/^compose up .* web$/', $calls));
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+    }
+
+    public function test_a_front_door_on_another_base_is_made_anew_after_the_new_app_and_nothing_holds(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+
+        $this->repository()->write('.docker/web/Dockerfile', "FROM caddy:2.12\n");
+
+        $calls = $this->callsOfRollingUpdate();
+
+        $made = array_search('compose up -d --no-deps --wait --wait-timeout 600 web', $calls, true);
+
+        $this->assertIsInt($made);
+        $this->assertGreaterThan(array_search(self::ROLL_APP, $calls, true), $made);
+        $this->assertGreaterThan($made, array_search('stop '.self::OLD_APP, $calls, true));
+        $this->assertContains('compose up -d --no-deps --force-recreate signals', $calls);
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+    }
+
+    #[TestWith(['hooks'], 'the program for hooks')]
+    #[TestWith(['tunnel'], 'the tunnel')]
+    #[TestWith(['artifact-viewer'], 'the viewer')]
+    public function test_a_changed_service_beside_the_app_runs_twice_before_the_old_one_stops(string $service): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+
+        $look = "compose --project-directory . -f @ANY@ config --hash {$service}";
+
+        $this->docker()->respondOnceFrom($this->recording('definition-before'), $look);
+        $this->docker()->respond(explode(' ', $look), "{$service} after\n");
+
+        $this->publishWebChange();
+
+        $calls = $this->callsOfRollingUpdate();
+
+        $doubled = array_search(
+            "compose up -d --no-deps --no-recreate --scale {$service}=2 {$service}",
+            $calls,
+            true,
+        );
+
+        $this->assertIsInt($doubled);
+        $this->assertGreaterThan($doubled, array_search("stop journal-fake-{$service}-1", $calls, true));
+        $this->assertNotContains(self::MAINTENANCE_ON, $calls);
+    }
+
+    public function test_a_changed_server_of_the_live_connection_is_made_anew_and_never_doubled(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+
+        $look = 'compose --project-directory . -f @ANY@ config --hash reverb';
+
+        $this->docker()->respondOnceFrom($this->recording('definition-before'), $look);
+        $this->docker()->respond(explode(' ', $look), "reverb after\n");
+
+        $this->publishWebChange();
+
+        $calls = $this->callsOfRollingUpdate();
+
+        $this->assertContains('compose up -d --no-deps reverb', $calls);
+        $this->assertEmpty(preg_grep('/--scale reverb=/', $calls));
+    }
+
     public function test_an_interruption_after_rolling_cutover_finishes_the_committed_release(): void
     {
         $this->installation('rolling-release');
@@ -1156,7 +1298,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::NEW_APP_UNHEALTHY, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertContains(self::DROP_NEW_APP, $this->docker()->calls());
+        $this->assertContains('rm '.str_repeat('b', 64), $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
         $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
     }
@@ -1296,6 +1438,46 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_an_update_downloads_the_images_its_release_names_and_builds_none(): void
+    {
+        $run = $this->updateToNamedImages(pullExit: 0);
+        $calls = $this->docker()->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertCount(2, preg_grep('~^pull ghcr\.io/jessegall/agent-journal-(app|web)@sha256:~', $calls));
+        $this->assertCount(2, preg_grep('~^tag ghcr\.io/\S+ journal-fake-(app|web)$~', $calls));
+        $this->assertCount(1, array_keys($calls, self::COMPOSE_BUILD, true), 'Only the install built.');
+    }
+
+    public function test_an_update_builds_the_images_when_one_cannot_be_downloaded(): void
+    {
+        $run = $this->updateToNamedImages(pullExit: 1);
+        $calls = $this->docker()->calls();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertCount(2, array_keys($calls, self::COMPOSE_BUILD, true), 'The install and the update built.');
+        $this->assertSame([], preg_grep('~^tag ghcr\.io/~', $calls));
+        $this->assertStringContainsString($this->terminalText('images.building_instead'), $run->errorOutput);
+    }
+
+    /**
+     * Installs, then updates to a release that names its images, whose downloads end with the given exit code.
+     */
+    private function updateToNamedImages(int $pullExit): ShellRun
+    {
+        $this->installation();
+        $this->docker()->respond(['info', '--format', '{{.Architecture}}'], "x86_64\n");
+        $this->docker()->respond(['pull', '@ANY@'], exit: $pullExit);
+        $this->docker()->respond(['tag', '@ANY@', '@ANY@']);
+
+        $compose = dirname(__DIR__).'/Fixtures/Install/compose.yaml';
+
+        $this->nameReleaseImages($this->repository(), $this->docker()->home, $compose);
+        $this->publishWebChange();
+
+        return $this->update();
+    }
+
     /**
      * Installs the fixture release with install.sh; the given recordings change the answers of the update after it.
      */
@@ -1323,7 +1505,10 @@ final class UpdateScriptTest extends EngineTestCase
             ])
             ->addFixture('compose.yaml', 'compose.yaml')
             ->addFixture('services', 'services')
-            ->write('services/web/old.txt', "old\n");
+            ->write('services/web/old.txt', "old\n")
+            ->write('.docker/web/Dockerfile', "FROM caddy:2.11\n")
+            ->write('.docker/web/Caddyfile', ":54700\n")
+            ->write('.docker/web/artifact-view.html', "before\n");
 
         $this->installedCommit = $this->repository->publish();
 
@@ -1351,6 +1536,24 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
         return array_slice($this->docker()->calls(), $before);
+    }
+
+    /**
+     * Updates an installation that can roll to what was published and gives all calls to Docker.
+     *
+     * @return list<string>
+     */
+    private function callsOfRollingUpdate(): array
+    {
+        $this->docker()->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+
+        $this->repository()->publish();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        return $this->docker()->calls();
     }
 
     /**

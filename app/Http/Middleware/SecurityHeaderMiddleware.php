@@ -27,6 +27,11 @@ final readonly class SecurityHeaderMiddleware
      */
     private const string FRAMES = 'security.frames';
 
+    /**
+     * The request attribute that holds where a form of the page may also be sent.
+     */
+    private const string FORMS = 'security.forms';
+
     public function __construct(
         private Vite $vite,
         private Filesystem $files,
@@ -39,6 +44,14 @@ final readonly class SecurityHeaderMiddleware
     public static function frameOnly(Request $request, string $source): void
     {
         $request->attributes->set(self::FRAMES, $source);
+    }
+
+    /**
+     * Lets a form of the page of the request be sent to the address beside the journal's own.
+     */
+    public static function alsoSendFormsTo(Request $request, string $address): void
+    {
+        $request->attributes->set(self::FORMS, $address);
     }
 
     /**
@@ -90,6 +103,7 @@ final readonly class SecurityHeaderMiddleware
         $host = $request->getHttpHost();
         $frames = $request->attributes->get(self::FRAMES, implode(' ', ["'self'", 'blob:']));
         $journal = implode(' ', ["'self'", ...$this->developmentSources()]);
+        $forms = implode(' ', ["'self'", ...(array) $request->attributes->get(self::FORMS, [])]);
 
         return implode('; ', [
             "default-src {$journal}",
@@ -102,7 +116,7 @@ final readonly class SecurityHeaderMiddleware
             "frame-src {$frames}",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            "form-action {$forms}",
             "frame-ancestors 'self'",
         ]);
     }

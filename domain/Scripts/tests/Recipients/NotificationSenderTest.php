@@ -77,7 +77,7 @@ final class NotificationSenderTest extends EngineTestCase
         $this->assertSame(self::URGENT_SCRIPT, $notifications[0]->title);
     }
 
-    #[TimeLimit(seconds: 10, reason: 'Two agents and their scripts write twenty messages before the chain stops.')]
+    #[TimeLimit(seconds: 10, reason: 'Two agents and their scripts write ten messages before the chain stops.')]
     public function test_two_scripts_in_a_loop_stop_after_ten_and_the_writer_is_notified_once(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -95,7 +95,8 @@ final class NotificationSenderTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->send($inbox->id, 'start');
 
-        $this->assertCount(1 + ScriptChain::LIMIT * 2, $this->messagesIn($inbox->id));
+        // The second agent's same ping stands once, so one chain of the two runs.
+        $this->assertCount(1 + ScriptChain::LIMIT, $this->messagesIn($inbox->id));
         $this->assertCount(1, $this->notificationTextsFor($writer->actorId()));
     }
 

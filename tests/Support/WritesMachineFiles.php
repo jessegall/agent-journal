@@ -15,12 +15,18 @@ trait WritesMachineFiles
     /**
      * Writes what the system tells about a machine with this memory, in gigabytes, and has the journal read it.
      */
-    private function writeMachine(int $total, float $available, int $cores = 8): void
+    private function writeMachine(int $total, float $available, int $cores = 8, float $freeSwap = 0): void
     {
         $folder = $this->machineFolder();
         $totalKilobytes = $total * 1024 ** 2;
         $availableKilobytes = (int) ($available * 1024 ** 2);
-        $lines = ["MemTotal: {$totalKilobytes} kB", "MemAvailable: {$availableKilobytes} kB"];
+        $freeSwapKilobytes = (int) ($freeSwap * 1024 ** 2);
+
+        $lines = [
+            "MemTotal: {$totalKilobytes} kB",
+            "MemAvailable: {$availableKilobytes} kB",
+            "SwapFree: {$freeSwapKilobytes} kB",
+        ];
 
         File::put("{$folder}/meminfo", implode("\n", $lines)."\n");
         File::put("{$folder}/cpuinfo", str_repeat("processor\t: 0\n", $cores));

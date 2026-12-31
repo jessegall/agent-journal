@@ -46,6 +46,7 @@ use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;
 use Domain\Skills\Data\SkillReaderData;
 use Domain\Skills\Data\UpdateSkillData;
+use Domain\Skills\Dto\SavedTrigger;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillDrafted;
@@ -61,8 +62,11 @@ use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\Shipping\ShippedSkillReader;
 use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\Support\SkillFolderName;
+use Domain\Skills\Support\SkillTriggerRows;
+use Domain\Skills\Words\SkillTriggerIndex;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,7 +76,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Override;
+use Spatie\LaravelData\Optional;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -101,6 +107,8 @@ use Symfony\Component\Yaml\Yaml;
  * @property array<array-key, mixed> $changed_parts
  * @property array<array-key, mixed> $replaced_parts
  * @property ClearableOption<string> $removed_at
+ * @property list<array<string, mixed>> $triggers
+ * @property int $trigger_version
  * @property-read Collection<int, SkillRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
@@ -139,8 +147,8 @@ use Symfony\Component\Yaml\Yaml;
 #[Table('skills')]
 #[SequenceNumber('number')]
 #[ReloadSignal(SkillEvent::class)]
-#[FoundAs(Icon::Book, 'skills.search.skill')]
 #[Searchable('name', 'description', 'body')]
+#[FoundAs(Icon::Book, 'skills.search.skill')]
 #[TextColumns('name', 'body', 'description')]
 #[Mentionable(['skill'], [
     'number' => ColumnMatch::Number,
@@ -185,6 +193,11 @@ final class Skill extends RootModel implements
      */
     public const string REQUIRED_PART = 'required';
 
+    /**
+     * The part that holds when a shipped skill is read.
+     */
+    public const string TRIGGERS_PART = 'triggers';
+
     protected const string WORDS_COLUMN = 'name';
 
     /**
@@ -195,10 +208,13 @@ final class Skill extends RootModel implements
     protected $attributes = [
         'is_required' => false,
         'text_version' => 1,
+        'triggers' => '[]',
+        'trigger_version' => 1,
     ];
 
     /**
      * @column folder_name string
+     * @column triggers list<array<string, mixed>>
      *
      * @return array<string, string>
      */
@@ -209,7 +225,20 @@ final class Skill extends RootModel implements
             'is_required' => 'boolean',
             'text_actor_id' => ClearableOption::class,
             'drafter_id' => ClearableOption::class,
+            'triggers' => 'array',
+            'trigger_version' => 'integer',
         ];
+    }
+
+    /**
+     * Has the words of the skills read anew once a change of a skill is saved.
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::saved(self::forgetWords(...));
+
+        self::deleted(self::forgetWords(...));
     }
 
     // ----------[ Constructors ]----------
@@ -227,6 +256,8 @@ final class Skill extends RootModel implements
         $skill = new self();
 
         $skill->fillFromData($data);
+
+        $skill->triggers = self::triggerRows()->replaced($actor, [], $data->triggers);
 
         $skill->setActor($actor);
         $skill->setFolder();
@@ -274,6 +305,7 @@ final class Skill extends RootModel implements
         $skill->setActor($actor);
 
         $skill->shipped_key = $data->key;
+        $skill->triggers = $data->triggers;
 
         $skill->setFolder();
 
@@ -296,6 +328,7 @@ final class Skill extends RootModel implements
         return new ShippedVersion($data->key, [
             self::TEXT_PART => self::partOfText($data->skill->name, $data->skill->description, $data->skill->body),
             self::REQUIRED_PART => ShippedText::of($data->skill->isRequired),
+            self::TRIGGERS_PART => ShippedText::of($data->triggers),
         ]);
     }
 
@@ -329,7 +362,16 @@ final class Skill extends RootModel implements
     {
         $this->assertUserChanges($actor);
 
+        $own = self::triggerRows()->ownRowsOf($this->triggers);
+
         $this->resetToShipped(self::versionOf($data), $given->parts);
+
+        // The rows that are not the journal's stay, after those it ships.
+        if ($given->holds(self::TRIGGERS_PART)) {
+            $shipped = array_filter($this->triggers, static fn (array $row): bool => ! in_array($row, $own));
+
+            $this->triggers = [...array_values($shipped), ...$own];
+        }
 
         $this->keepShippedChange($actor);
     }
@@ -438,6 +480,18 @@ final class Skill extends RootModel implements
 
         $this->fillFromData($data);
 
+        // The list of conditions is saved when one is sent, and refused when somebody changed it since.
+        if (! $data->triggers instanceof Optional) {
+            $this->assertNewestTriggers($data->triggerVersion);
+
+            $rows = self::triggerRows()->replaced($actor, $this->triggers, $data->triggers, $this->shippedTriggers());
+
+            if ($rows != $this->triggers) {
+                $this->triggers = $rows;
+                $this->trigger_version++;
+            }
+        }
+
         if (! $this->isDraft()) {
             $this->setFolder();
         }
@@ -527,6 +581,7 @@ final class Skill extends RootModel implements
         return [
             self::TEXT_PART => self::partOfText($this->name, $this->description, $this->body),
             self::REQUIRED_PART => ShippedText::of($this->is_required),
+            self::TRIGGERS_PART => ShippedText::of($this->triggers),
         ];
     }
 
@@ -544,6 +599,13 @@ final class Skill extends RootModel implements
             return;
         }
 
+        if ($given->part === self::TRIGGERS_PART) {
+            $this->triggers = json_decode($value, true, flags: JSON_THROW_ON_ERROR);
+            $this->trigger_version++;
+
+            return;
+        }
+
         $facts = Yaml::parse(SkillFileSource::frontMatterIn($value));
 
         $this->name = $facts['name'];
@@ -553,6 +615,16 @@ final class Skill extends RootModel implements
         $this->setFolder();
 
         $this->trackText();
+    }
+
+    /**
+     * When to read it, in the order chosen on the skill.
+     *
+     * @return list<SavedTrigger>
+     */
+    public function savedTriggers(): array
+    {
+        return self::triggerRows()->read($this->triggers);
     }
 
     /**
@@ -603,6 +675,16 @@ final class Skill extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a list written on triggers somebody changed since; one without a version is always taken.
+     */
+    private function assertNewestTriggers(int|Optional $writtenOn): void
+    {
+        if (! $writtenOn instanceof Optional && $writtenOn !== $this->trigger_version) {
+            throw ValidationException::withMessages(['triggerVersion' => __('skills.refused.triggers_changed')]);
+        }
+    }
+
+    /**
      * Refuses a folder another skill has.
      */
     private function assertFolderFree(string $folder): void
@@ -615,6 +697,28 @@ final class Skill extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The rows this version ships the skill with; none for one the journal does not ship.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function shippedTriggers(): array
+    {
+        foreach (app(ShippedSkillReader::class)->of($this) as $shipped) {
+            return $shipped->triggers;
+        }
+
+        return [];
+    }
+
+    /**
+     * What reads and writes the rows of the conditions.
+     */
+    private static function triggerRows(): SkillTriggerRows
+    {
+        return app(SkillTriggerRows::class);
+    }
 
     /**
      * Saves a change to the parts of a shipped skill as a version of its own, so the text it had stays in the history.
@@ -717,5 +821,13 @@ final class Skill extends RootModel implements
     protected function readable(Builder $query): void
     {
         $query->whereNot('description', self::EMPTY_TEXT);
+    }
+
+    /**
+     * Forgets the index of the words of the skills after the change committed.
+     */
+    private static function forgetWords(self $skill): void
+    {
+        $skill->getConnection()->afterCommit(app(SkillTriggerIndex::class)->forget(...));
     }
 }

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
+use Domain\Integrations\Data\OfferedActionData;
 use Domain\Integrations\Support\OutsideText;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -76,16 +77,16 @@ final class OfferedAction extends JournalDto
      * The action as an agent finds it, without anything of its request: its name, what the service calls it, and whether
      * its owner allows each request.
      *
-     * @return array<string, mixed>
+     * @return OfferedActionData
      */
-    public function facts(): array
+    public function facts(): OfferedActionData
     {
-        return [
+        return OfferedActionData::from([
             'action' => $this->reference(),
             'service' => $this->service,
             'label' => $this->action->label,
             'description' => $this->action->description->getOrElse($this->action->label),
             'needsApproval' => $this->needsApproval,
-        ];
+        ]);
     }
 }

@@ -26,20 +26,20 @@ final class AccountRepositoryData extends JournalData
      * A repository as its service lists it: its full name, whether it is private, when it was updated and whether the
      * account may write to it.
      *
-     * @param  array{full_name: string, private: bool, updated_at: string, can_push: bool}  $repository
+     * @param  ListedRepositoryData  $repository
      * @param  Icon  $publicIcon  the mark of one everybody reads
      * @return self
      */
-    public static function listed(array $repository, Icon $publicIcon): self
+    public static function listed(ListedRepositoryData $repository, Icon $publicIcon): self
     {
         $updated = __('integrations.account_repository.listed.updated', [
-            'ago' => Carbon::parse($repository['updated_at'])->ago(),
+            'ago' => Carbon::parse($repository->updatedAt)->ago(),
         ]);
 
-        $line = self::lineOf($repository['private'], $updated);
-        $icon = $repository['private'] ? Icon::Lock : $publicIcon;
+        $line = self::lineOf($repository->isPrivate, $updated);
+        $icon = $repository->isPrivate ? Icon::Lock : $publicIcon;
 
-        return new self($repository['full_name'], $line, $icon, ! $repository['can_push']);
+        return new self($repository->fullName, $line, $icon, ! $repository->canPush);
     }
 
     /**

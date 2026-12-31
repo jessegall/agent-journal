@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Exceptions\ProviderBusy;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -32,12 +33,17 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Dto\OnServer;
+use Domain\Core\Agents\Dto\TurnInInbox;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Exceptions\NoProviderAnswers;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
+use Domain\Core\Agents\Jobs\TryTurnAgain;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Messages\AssignmentReader;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentStartsReader;
@@ -51,6 +57,7 @@ use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -58,6 +65,11 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class InboxTurnRunner
 {
+    /**
+     * How soon a turn goes on after its provider stopped answering in the middle of it, in seconds.
+     */
+    private const int RESUME_SECONDS = 5;
+
     public function __construct(
         private SessionRunner $sessions,
         private ActorResolver $actors,
@@ -77,6 +89,10 @@ final readonly class InboxTurnRunner
         private TurnWork $work,
         private GitServerReader $gitServers,
         private UsedUpAccountSwitcher $switcher,
+        private MissingImageReader $images,
+        private PatientTurnRunner $patient,
+        private Dispatcher $jobs,
+        private ReplyTriggerResolver $triggers,
     ) {}
 
     /**
@@ -96,6 +112,14 @@ final readonly class InboxTurnRunner
     }
 
     /**
+     * Has the agent's folder that could not be made, made once more, so a turn waits for it instead of giving up.
+     */
+    public function prepareAgain(string $actorId): void
+    {
+        $this->folders->prepareAgain($this->actors->actorOf($actorId));
+    }
+
+    /**
      * Writes why the turn cannot start or stopped as the agent's reply in the inbox.
      */
     public function refuse(string $actorId, string $inboxId, DomainRefusal $refusal): void
@@ -106,11 +130,15 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * Notes that the turn starts once what the refusal is about is ready.
+     * Notes that the turn starts once what the refusal is about is ready. While its folder is made, its image is looked at
+     * too, so both are made at the same time.
      */
     public function waitFor(string $actorId, string $inboxId, StartNotReady $refusal): void
     {
-        $this->starts->waitFor($actorId, $inboxId, $refusal);
+        $isAboutImage = $refusal->step()->is(StartStep::BuildImage);
+        $beside = $isAboutImage ? [] : $this->images->stepsOf($actorId);
+
+        $this->starts->waitFor($actorId, $inboxId, $refusal, $beside);
     }
 
     /**
@@ -166,11 +194,16 @@ final readonly class InboxTurnRunner
             return;
         }
 
+        // The writer read this reason already and gets no second notice, so the start says that the reply failed.
+        if ($isKnown) {
+            $this->starts->fail($actorId, $inboxId, $failure);
+
+            return;
+        }
+
         $this->starts->finish($actorId, $inboxId);
 
-        if (! $isKnown) {
-            $this->writeNotice($inboxId, $failure->reason);
-        }
+        $this->writeNotice($inboxId, $failure->reason);
     }
 
     /**
@@ -184,6 +217,7 @@ final readonly class InboxTurnRunner
      * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id; none for a turn
      *                                        about something else, whose reply is a message on its own
      * @param  bool  $goesOn  whether it goes on with the turn before, which one without messages always does
+     * @param  bool  $isAgain  whether no provider answered the turn before
      */
     public function run(
         string $actorId,
@@ -192,10 +226,13 @@ final readonly class InboxTurnRunner
         string $prompt,
         array $versions,
         bool $goesOn = false,
+        bool $isAgain = false,
     ): void {
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
         $delivery = $this->deliveryOf($actorId, $inboxId, $settings, $versions);
+        $repeated = $this->deliveryOf($actorId, $inboxId, $settings, []);
+        $turn = new TurnInInbox($actorId, $inboxId, $prompt, array_keys($versions), $isAgain);
         $beganAt = CarbonImmutable::now();
 
         try {
@@ -204,8 +241,15 @@ final readonly class InboxTurnRunner
             );
 
             $reaching = $counted->reaching($this->gitServers->serversFor($actorId, $counted));
-            $reply = $this->sessions->request($actor, $reaching, $prompt, $delivery);
+            $reply = $this->patient->request($actor, $turn, $reaching, $delivery, $repeated);
         } catch (AgentGone) {
+            return;
+        } catch (NoProviderAnswers) {
+            $isForPerson = $this->triggers->isAnyFromUser($turn->messageIds);
+            $again = new TryTurnAgain($turn)->startingFirstWhen($isForPerson);
+
+            $this->jobs->dispatch($again->delay(TryTurnAgain::SECONDS_BETWEEN));
+
             return;
         } catch (TurnBrokenOff $broken) {
             report($broken);
@@ -213,6 +257,11 @@ final readonly class InboxTurnRunner
             $this->texts->keep($broken->origin);
 
             $this->starts->finish($actorId, $inboxId);
+
+            // Its provider did not answer any more, which passes within seconds: no need to wait for the next round.
+            if ($broken->getPrevious() instanceof ProviderBusy) {
+                $this->jobs->dispatch(new ResumeCutOffTurn($broken->origin->runId)->delay(self::RESUME_SECONDS));
+            }
 
             return;
         } catch (TurnFailed $failed) {
@@ -241,8 +290,10 @@ final readonly class InboxTurnRunner
 
             $reply = $whole->withoutNothingNew();
 
-            // What a child agent says while it waits is no report, so only words with a reply command go out.
+            // What a child agent says while it waits is no report, so without a reply command it is narration.
             if ($isWaiting && ! $this->texts->isAddressed($reply)) {
+                $this->keepNarration($inboxId, $reply);
+
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -271,9 +322,7 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            $hasMoreToSay = $whole->hasClosingWords() || $this->texts->isAddressed($reply);
-
-            if (! $hasMoreToSay && $this->hasAnswered($inboxId, $actor, $beganAt, $newestId)) {
+            if (! $this->hasMoreToSay($whole, $reply) && $this->hasAnswered($inboxId, $actor, $beganAt, $newestId)) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -294,6 +343,29 @@ final readonly class InboxTurnRunner
 
             $this->texts->withdraw($reply->origin);
         }
+    }
+
+    /**
+     * Whether the turn closed with words of its own, or its reply names who it is for.
+     */
+    private function hasMoreToSay(TurnReply $whole, TurnReply $reply): bool
+    {
+        return $whole->hasClosingWords() || $this->texts->isAddressed($reply);
+    }
+
+    /**
+     * Writes what the reply says as narration, unless someone of another journal reads along or it says nothing.
+     */
+    private function keepNarration(string $inboxId, TurnReply $reply): void
+    {
+        if ($reply->hasNothingNew() || $this->outsiders->isIn($inboxId)) {
+            return;
+        }
+
+        $words = $this->texts->keepLines($inboxId, $reply);
+        $copy = new Some(MessageCopy::narration($this->texts->writtenAtOf($reply)));
+
+        HeldBackMessages::unlessHeldBack($this->inboxes->send($inboxId, self::bodyOf($words), copy: $copy, ...));
     }
 
     /**
@@ -501,6 +573,8 @@ final readonly class InboxTurnRunner
                 $this->recordChoice($actorId, $inboxId, $settings);
 
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
+
+                $this->starts->assertNotEnded($actorId, $inboxId);
             });
         }
 
@@ -516,6 +590,8 @@ final readonly class InboxTurnRunner
                 $this->record($actorId, $inboxId, $sendingObservation);
 
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
+
+                $this->starts->assertNotEnded($actorId, $inboxId);
             },
             function () use ($actorId, $inboxId, $settings, $acceptedObservation, $versions, $messageIds): void {
                 $this->record($actorId, $inboxId, $acceptedObservation, $versions);
@@ -536,7 +612,7 @@ final readonly class InboxTurnRunner
     private static function assertStillThere(string $actorId): void
     {
         if (Agent::query()->forActorId($actorId)->doesntExist()) {
-            throw new AgentGone($actorId);
+            throw AgentGone::deleted($actorId);
         }
     }
 

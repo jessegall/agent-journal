@@ -5,15 +5,15 @@ import CountBadge from "@components/display/CountBadge.vue";
 import Popover from "@components/menu/Popover.vue";
 import SidebarRow from "@components/shell/SidebarRow.vue";
 import NotificationList from "../components/layout/NotificationList.vue";
+import { useBellEntries } from "../composables/useBellEntries";
 import { ANCHOR_GAP } from "@shared/fixedPosition";
-import { useHealth } from "@shared/health";
 import { showToast } from "@shared/toasts";
 import { translate } from "@shared/translate";
 import type { NotificationBellPropsData } from "@generated/types/notifications";
 
 /**
  * Notifications as the first row of the sidebar: how many are unread, together with the alerts on the journal's health,
- * and the newest ones in a panel beside it. One that arrives while the page is open also shows as a toast.
+ * and those alerts and the newest ones in a panel beside it. One that arrives while the page is open also shows as a toast.
  */
 
 // ----------[ Setup ]----------
@@ -34,28 +34,24 @@ const seenKeys = new Set<string>();
 // ----------[ Composables ]----------
 
 const page = usePage<NotificationBellPropsData>();
-const health = useHealth();
+const { alerts, notifications, unread, count } = useBellEntries();
 
 // ----------[ Computed ]----------
 
 const bell = computed(() => page.props.notificationBell);
-const unread = computed(() => page.props.unreadNotifications);
-const recent = computed(() => page.props.recentNotificationItems);
-const alertCount = computed(() => health.value?.alerts.length ?? 0);
-const count = computed(() => unread.value + alertCount.value);
 const isCurrent = computed(() => page.props.navigationCurrent.includes(NOTIFICATIONS_ROUTE));
 
 const label = computed(() => {
     const unreadWords = unread.value === 0 ? null : `${unread.value} ${bell.value.unreadLabel}`;
-    const alertWords =
-        alertCount.value === 0 ? null : translate("core.frontend.shell.health.over_count", { count: alertCount.value });
+    const over = alerts.value.length;
+    const alertWords = over === 0 ? null : translate("core.frontend.shell.health.over_count", { count: over });
 
     return [bell.value.label, unreadWords, alertWords].filter(Boolean).join(", ");
 });
 
 // ----------[ Watchers ]----------
 
-watch(recent, (items) => {
+watch(notifications, (items) => {
     for (const item of items) {
         if (!seenKeys.has(item.key)) showToast(item.label, "info");
         seenKeys.add(item.key);
@@ -64,7 +60,7 @@ watch(recent, (items) => {
 
 // ----------[ Lifecycle ]----------
 
-recent.value.forEach((item) => seenKeys.add(item.key));
+notifications.value.forEach((item) => seenKeys.add(item.key));
 
 // ----------[ Methods ]----------
 
@@ -97,6 +93,6 @@ function openBeside(event: MouseEvent): void {
                 />
             </SidebarRow>
         </template>
-        <NotificationList v-model:is-open="isOpen" :recent="recent" :bell="bell" />
+        <NotificationList v-model:is-open="isOpen" :bell="bell" />
     </Popover>
 </template>

@@ -164,6 +164,18 @@ remove_k3s_container() {
     run_ctr container rm "$name"
 }
 
+# Whether a container of a try still runs; k3s that does not say so, as while it restarts, counts as yes.
+has_try_containers() {
+    local names prefix
+    prefix=$(print_try_name '')
+    if [ "$TRIES_IN_K3S" = yes ]; then
+        names=$(run_ctr task ls) || return 0
+    else
+        names=$(docker ps --format '{{.Names}}' 2> /dev/null) || return 1
+    fi
+    printf '%s\n' "$names" | grep -q -e "^${prefix}check" -e "^${prefix}app" -e "^${prefix}db"
+}
+
 # Makes the group with its limits; fails when the machine takes none.
 limit_try_group() {
     local root=

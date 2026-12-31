@@ -10,4 +10,10 @@ return [
     // The bytes the viewer sends through a tunnel in 30 days, as compose gives them to it; a link gets a quarter.
     'tunnel_period_bytes' => (int) env('JOURNAL_ARTIFACT_PERIOD_BYTES', 750_000_000),
 
+    // Where a screen is played: the port of the door beside the journal on its own machine, and the second domain of a
+    // journal that serves its own domain. Without them there is no Play.
+    'play_port' => env('JOURNAL_PLAY_PORT'),
+    'play_domain' => env('JOURNAL_PLAY_DOMAIN'),
+    'journal_domain' => env('JOURNAL_DOMAIN'),
+
 ];

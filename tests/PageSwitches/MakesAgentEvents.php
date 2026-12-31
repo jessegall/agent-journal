@@ -41,15 +41,20 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\States\Contracts\KnownFrameReader;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -57,12 +62,13 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\LookForUntakenNews;
+use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
@@ -184,6 +190,66 @@ trait MakesAgentEvents
 
             yield 'an agent goes on with another account';
         }
+    }
+
+    /**
+     * An agent that is connected and takes none of its news for too long.
+     *
+     * @param  PageEvent  $event
+     * @return Generator<int, string>
+     */
+    private function untakenNewsEvents(PageEvent $event): Generator
+    {
+        $actorId = $this->agentActorIdOf($event);
+        $data = HoldAgentNoticeData::new('notice:1', 'Something waits for you.');
+
+        $this->dispatch(new StartWithNoticeCommand($actorId, $data));
+        $this->travel(11)->minutes();
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+
+        // The queue of a test runs a look at once, too early to count, so the one that is pending is run again.
+        foreach ($this->pendingLooksOf($actorId) as $look) {
+            $this->app->call([$look, 'handle']);
+        }
+
+        yield 'an agent takes no news';
+
+        // Taken back again, so the events that follow find the agent as they did before.
+        foreach ($this->untakenStatesOf($actorId) as $state) {
+            $this->dispatch(new WithdrawAgentNoticeCommand($actorId, array_keys($state->news)));
+        }
+
+        yield 'an agent takes its news again';
+    }
+
+    /**
+     * The looks at untaken news the agent of the actor waits for.
+     *
+     * @return list<LookForUntakenNews>
+     */
+    private function pendingLooksOf(string $actorId): array
+    {
+        $looks = [];
+
+        foreach ($this->untakenStatesOf($actorId) as $state) {
+            foreach ($state->lookAt as $dueAt) {
+                $looks[] = new LookForUntakenNews($actorId, CarbonImmutable::parse($dueAt));
+            }
+        }
+
+        return $looks;
+    }
+
+    /**
+     * The states that keep the news the agent of the actor has not taken.
+     *
+     * @return list<UntakenNewsState>
+     */
+    private function untakenStatesOf(string $actorId): array
+    {
+        $frames = $this->app->make(KnownFrameReader::class)->statesLikeEach([$actorId], UntakenNewsState::class);
+
+        return array_merge([], ...array_values($frames));
     }
 
     /**
@@ -671,13 +737,6 @@ trait MakesAgentEvents
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         yield 'a terminal is closed';
-
-        // A chat of a terminal is only taken over by the journal with an account of its own.
-        $this->heldAccount(new ClaudeAccountProvider(), "Claude {$this->made}");
-
-        $this->dispatch(new DeleteTerminalChatCommand($chat->id));
-
-        yield 'a chat of a terminal is deleted';
     }
 
     /**
@@ -713,5 +772,14 @@ trait MakesAgentEvents
         $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(5000)));
 
         yield 'an account is used';
+
+        // The first account of the driver a profile prefers changes what the profile runs on.
+        $this->profile();
+
+        yield 'a profile that prefers another driver is made';
+
+        $this->heldAccount(new ClaudeAccountProvider(), 'Spare Claude');
+
+        yield 'an account of the preferred driver is made';
     }
 }

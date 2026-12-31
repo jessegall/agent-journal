@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use Tests\Support\ScanCache\ScanCache;
+
 /**
  * Picks the tests a change can break from the code's syntax trees: the classes the changed files declare, then the
  * files that name them, outwards one ring at a time, also through interfaces, handlers, listeners, bindings, route
@@ -22,9 +24,19 @@ final readonly class AffectedTestPicker
     private const int FARTHEST_REACH = 3;
 
     /**
-     * The folders whose PHP files are read.
+     * The folders whose PHP files and scripts are read.
      */
-    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'routes', 'tests'];
+    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'resources/js', 'routes', 'tests'];
+
+    /**
+     * The folders of scripts that are generated from the PHP.
+     */
+    private const array GENERATED_FOLDERS = [
+        'resources/js/actions/',
+        'resources/js/generated/',
+        'resources/js/routes/',
+        'resources/js/wayfinder/',
+    ];
 
     /**
      * The test files every affected run takes whole, since they judge the build and the code base itself.
@@ -40,6 +52,7 @@ final readonly class AffectedTestPicker
     private const array SEPARATE_RUN_FOLDERS = [
         'tests/Architecture/',
         'tests/Everything/',
+        'tests/Extension/',
         'tests/Fixtures/',
         'tests/Recordings/',
         'tests/Screens/',
@@ -57,9 +70,8 @@ final readonly class AffectedTestPicker
 
     /**
      * @param  string  $root  the project root the changed files are relative to
-     * @param  CodeScan  $scan
      */
-    public function __construct(private string $root, private CodeScan $scan = new CodeScan()) {}
+    public function __construct(private string $root) {}
 
     /**
      * The test files and methods a change reaches, nearest first.
@@ -70,7 +82,7 @@ final readonly class AffectedTestPicker
      */
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {
-        $index = CodeIndex::of($this->factsByFile());
+        $index = CodeIndex::of($this->factsByFile(), FrontendModules::of($this->root));
         $changedFiles = $this->filesBehind($index, $changedFiles);
         $alwaysRun = array_filter($index->tests, $this->isAlwaysRun(?), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
@@ -92,13 +104,12 @@ final readonly class AffectedTestPicker
         while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < $mostMethods) {
             $step++;
             $users = array_values(array_diff($index->usersOf($classes), $reached));
+            $namesByUser = $index->namesByUser($classes);
 
             $reached = [...$reached, ...$users];
 
             foreach ($users as $user) {
-                $via = array_values(
-                    array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)),
-                );
+                $via = $namesByUser[$user];
 
                 $from = array_values(
                     array_unique(
@@ -126,7 +137,7 @@ final readonly class AffectedTestPicker
     }
 
     /**
-     * Every test file within the steps of the change, sorted; the ones every run takes among them.
+     * Every PHP test file within the steps of the change, sorted; the ones every run takes among them.
      *
      * @param  list<string>  $changedFiles  paths relative to the project root
      * @param  int  $steps
@@ -134,7 +145,7 @@ final readonly class AffectedTestPicker
      */
     public function testFilesWithin(array $changedFiles, int $steps): array
     {
-        $index = CodeIndex::of($this->factsByFile());
+        $index = CodeIndex::of($this->factsByFile(), FrontendModules::of($this->root));
         $changedFiles = $this->filesBehind($index, $changedFiles);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
         $classes = $index->startingClassesOf($changedFiles, $reached, $this->root);
@@ -150,7 +161,7 @@ final readonly class AffectedTestPicker
             ...array_keys(array_filter($index->tests, $this->isAlwaysRun(?), ARRAY_FILTER_USE_KEY)),
         ];
 
-        $tests = array_values(array_unique($tests));
+        $tests = array_values(array_unique(array_filter($tests, str_ends_with(?, '.php'))));
 
         sort($tests);
 
@@ -265,7 +276,7 @@ final readonly class AffectedTestPicker
     {
         $found = [];
 
-        foreach (CodeIndex::of($this->factsByFile())->tests as $facts) {
+        foreach (CodeIndex::of($this->factsByFile(), FrontendModules::of($this->root))->tests as $facts) {
             $class = $facts->declares[0] ?? '';
 
             if (in_array($class, $classes, true)) {
@@ -277,13 +288,14 @@ final readonly class AffectedTestPicker
     }
 
     /**
-     * Each PHP file of the code folders, by its path relative to the root, with its facts.
+     * Each PHP file and script of the code folders, by its path relative to the root, with its facts; only a file whose facts are
+     * not kept yet is parsed.
      *
      * @return array<string, FileSummary>
      */
     private function factsByFile(): array
     {
-        $facts = [];
+        $paths = [];
 
         foreach (self::CODE_FOLDERS as $folder) {
             $folderPath = "{$this->root}/{$folder}";
@@ -299,18 +311,22 @@ final readonly class AffectedTestPicker
             foreach ($files as $file) {
                 $path = substr($file->getPathname(), strlen($this->root) + 1);
 
-                if ($file->getExtension() !== 'php' || array_any(
-                    self::SEPARATE_RUN_FOLDERS,
+                $isRead = $file->getExtension() === 'php' || FrontendModules::isScript($path);
+
+                if (! $isRead || array_any(
+                    [...self::SEPARATE_RUN_FOLDERS, ...self::GENERATED_FOLDERS],
                     str_starts_with($path, ?),
                 )) {
                     continue;
                 }
 
-                $facts[$path] = $this->scan->of($file->getPathname(), (string) file_get_contents($file->getPathname()));
+                $paths[$path] = $file->getPathname();
             }
         }
 
-        return $facts;
+        $found = ScanCache::findingsByFile(CodeScan::installed(), array_values($paths));
+
+        return array_map(static fn (string $path): FileSummary => $found[$path][0], $paths);
     }
 
     /**
@@ -325,11 +341,12 @@ final readonly class AffectedTestPicker
     private function rankedAmong(array $paths, int $step, array $classes, array $tests): array
     {
         $ranked = [];
+        $isInRing = array_fill_keys($classes, true);
 
         foreach ($paths as $path) {
             if (isset($tests[$path])) {
                 $class = $tests[$path]->declares[0] ?? '';
-                $connections = count(array_intersect($tests[$path]->names, $classes));
+                $connections = count(array_intersect_key(array_flip($tests[$path]->names), $isInRing));
 
                 $ranked[] = new RankedTest(
                     file: $path,

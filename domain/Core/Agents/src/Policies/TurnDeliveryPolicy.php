@@ -21,6 +21,14 @@ final readonly class TurnDeliveryPolicy
      */
     public function update(Actor $actor, TurnDelivery $delivery): bool
     {
-        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($delivery->inbox_id));
+        return $this->resumeIn($actor, $delivery->inbox_id);
+    }
+
+    /**
+     * Whether the actor may start again what waits in the chat.
+     */
+    public function resumeIn(Actor $actor, string $inboxId): bool
+    {
+        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($inboxId));
     }
 }

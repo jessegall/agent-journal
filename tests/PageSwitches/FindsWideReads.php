@@ -27,7 +27,6 @@ trait FindsWideReads
         'sections',
         'messageExtensions',
         'recentNotificationItems',
-        'unreadNotifications',
     ];
 
     /**

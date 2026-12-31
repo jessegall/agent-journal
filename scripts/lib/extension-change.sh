@@ -113,7 +113,8 @@ take_out_extension() {
 fetch_removal() {
     local work=$1 id=$2 data=$3 tab name value
     check_stop "$work"
-    run_try "$work/removal" 4000 run_in_app php artisan journal:extension-removal "$id" < /dev/null || {
+    run_try "$work/removal" 4000 run_in_app php artisan journal:extension-removal "$id" \
+        "${JOURNAL_EXTENSION_CHANGE_ID:-}" < /dev/null || {
         print_log "$work/removal" >&2 || :
         refuse_change "$work" refused update.extension_refused
     }
@@ -197,11 +198,59 @@ install_extension() {
     make_backup "$work" "$folder/backups" "$installed"
     mark_change "$lock" try
     try_on_copy "$work" "$version" "$BACKUP_FILE"
+    ! changes_running_tables "$work" || try_again_held "$folder" "$work" "$lock" "$installed" "$version"
     mark_change "$lock" tables
     make_real_tables "$work" "$version"
     mark_change "$lock" switch
     switch_over "$work" "$installed"
     finish_change "$folder" "$work"
+}
+
+# Whether an update has migrations, so tables that the running version writes in are replaced.
+changes_running_tables() {
+    [ -f "$1/change/update" ] && [ -s "$1/change/migrations" ]
+}
+
+# The one difference of such an update: new work waits, everything that writes stops, and the try is made once more on a
+# backup of that moment, so what was written since the first one is in the new tables too.
+try_again_held() {
+    local folder=$1 work=$2 lock=$3 installed=$4 version=$5
+    print_text update.extension_holding
+    note_change reason busy
+    ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail_change "$work" busy update.work_started
+    if runs_in_cluster .; then
+        hold_cluster_work "$work" || fail_change "$work" busy update.not_stopped
+    else
+        hold_new_work "$work"
+    fi
+    ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || fail_change "$work" busy update.work_started
+    stop_change_writers "$work" || fail_change "$work" busy update.not_stopped
+    mark_change "$lock" backup
+    check_stop "$work"
+    make_backup "$work" "$folder/backups" "$installed"
+    mark_change "$lock" try
+    try_on_copy "$work" "$version" "$BACKUP_FILE"
+}
+
+stop_change_writers() {
+    if runs_in_cluster .; then
+        close_running_tables "$1"
+    else
+        stop_writers
+    fi
+}
+
+# Starts what was stopped and lets new work in again.
+release_held_journal() {
+    [ -f "$1/held" ] || return 0
+    if runs_in_cluster .; then
+        release_cluster_work "$1"
+        return
+    fi
+    docker compose up -d --remove-orphans > /dev/null 2>&1 || return 1
+    shared_maintenance up || return 1
+    release_new_work || is_without_asking || return 1
+    rm -f "$1/held"
 }
 
 make_backup() {
@@ -247,8 +296,19 @@ roll_change() {
     start_rolling_release "$work" "$installed"
 }
 
+# A change that took over stays, with all a recovery needs, until the journal takes work again.
+keep_for_release() {
+    : > "$1/change/unreleased"
+    note_change reason release
+    print_text update.services_not_restarted >&2
+}
+
 finish_change() {
-    drop_replaced_tables "$2" || :
+    release_held_journal "$2" || {
+        keep_for_release "$2"
+        exit 1
+    }
+    drop_answered_tables "$2"
     if runs_in_cluster "$1"; then
         finish_cluster_change "$2"
     else
@@ -258,6 +318,12 @@ finish_change() {
     clear_old_dumps "$1/backups"
     clear_work "$2"
     print_text "${3:-update.extension_done}"
+}
+
+# The tables of before go only once the new version answered; until then they can still be found.
+drop_answered_tables() {
+    [ -s "$1/change/kept" ] || [ -f "$1/change/update" ] || return 0
+    ! journal_answers || drop_replaced_tables "$1" || :
 }
 
 # Takes the files over and writes them aside; nothing of the installation changes yet.
@@ -270,7 +336,7 @@ fetch_extension() {
     }
     unpack_extension_files "$work" || refuse_change "$work" files update.extension_files
     note_change subject "$(cat "$work/key")"
-    ! is_installed_extension "$(cat "$work/package")" || refuse_change "$work" unsupported update.extension_unsupported
+    ! is_installed_extension "$(cat "$work/package")" || : > "$work/change/update"
 }
 
 make_change_space() {
@@ -326,7 +392,7 @@ check_extension() {
     # shellcheck disable=SC2086
     if ! run_try "$work/check.log" "$MOST_TRY_BYTES" try_docker run --rm --network none --name "$(print_try_name check)" \
         $TRY_LIMITS $TRY_RIGHTS -e JOURNAL_WITHOUT_DATABASE=yes -e "APP_KEY=base64:$(random_base64 32)" \
-        "$image" php artisan journal:check-extension; then
+        "$image" php artisan journal:check-extension --installing "$(cat "$work/package")"; then
         print_log "$work/check.log"
         fail_unrun_try "$work" "$work/check.log"
         note_change detail "$(grep -m 1 . "$work/check.log" || :)"
@@ -394,6 +460,8 @@ abort_change() {
     restore_change_images "$work" || back=
     undo_extension_tables "$work" || back=
     restore_extensions "$work" || back=
+    # A journal whose tables are not back stays closed to new work.
+    [ -z "$back" ] || release_held_journal "$work" || back=
     [ -z "$back" ] || journal_answers || back=
     report_back "$back"
     [ -z "$back" ] || drop_change_leftovers "$work"
@@ -460,7 +528,11 @@ recover_extension_change() {
             PATH=$(add_tools "$(provide_jq "$work")")
             finish_removal "$work"
         else
-            drop_replaced_tables "$work" || :
+            release_held_journal "$work" || {
+                keep_for_release "$work"
+                return 1
+            }
+            drop_answered_tables "$work"
             keep_extension_list "$work" "$(cat "$work/change/version")" || print_text update.extension_list >&2
         fi
         return 0
@@ -514,9 +586,11 @@ note_time() {
     note_change times "${times:+$times,}$1:$(date +%s)"
 }
 
-# The Stop button of the journal's page, taken by the updater.
+# The Stop button of the journal's page, taken by the updater: it names the change it stops, on a line of its own.
 is_stopped() {
-    [ -f .update/requests/extension-stop ]
+    local asked
+    [ -n "${JOURNAL_EXTENSION_CHANGE_ID:-}" ] && [ -f .update/requests/extension-stop ] || return 1
+    IFS= read -r asked < .update/requests/extension-stop && [ "$asked" = "$JOURNAL_EXTENSION_CHANGE_ID" ]
 }
 
 check_stop() {
@@ -578,13 +652,13 @@ is_step_over() {
 }
 
 # Ends a step with what it runs. The container of a try hangs under Docker or k3s and not under its client, and its first
-# program need not listen to a request to stop, so it is taken away until the client is gone: end_step <process> <seconds>
+# program need not listen to a request to stop, so it is taken away until both are gone: end_step <process> <seconds>
 end_step() {
     local looks=0
     stop_process_tree "$1"
     while :; do
         remove_try_containers
-        kill -0 "$1" 2> /dev/null || break
+        kill -0 "$1" 2> /dev/null || has_try_containers || break
         [ "$looks" -lt "$MOST_END_LOOKS" ] || stop_at_once "$1"
         [ "$looks" -le "$MOST_END_LOOKS" ] || return 0
         looks=$((looks + 1))

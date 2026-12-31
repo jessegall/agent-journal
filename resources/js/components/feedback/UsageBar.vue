@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import { resetWords } from "@shared/usageTime";
 import { useNow } from "@shared/useNow";
-import { translate } from "@shared/translate";
 
 /**
  * How much of something is used: its name, when it starts again, the percent and a bar, yellow from 75 percent and red once
@@ -34,14 +33,7 @@ const now = useNow();
 
 const isFull = computed(() => props.percent >= 100);
 const isHigh = computed(() => props.percent >= WARNING_PERCENT && !isFull.value);
-
-const detail = computed(() => {
-    if (props.resetsAt === undefined) return "";
-
-    const reset = resetWords(props.resetsAt, now.value);
-
-    return isFull.value ? translate("core.frontend.usage.limit_reached", { reset }) : reset;
-});
+const detail = computed(() => (props.resetsAt === undefined ? "" : resetWords(props.resetsAt, now.value)));
 
 const barColour = computed(() => {
     if (isFull.value) return "bg-danger-fill";

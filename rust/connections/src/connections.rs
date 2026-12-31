@@ -68,6 +68,11 @@ impl<J: Journal> Connections<J> {
         })
     }
 
+    /// Starts a task that can ask the journal, such as the one that serves a visitor of the door.
+    pub(crate) fn start(&self, task: impl Future<Output = ()> + Send + 'static) {
+        self.journal.spawn(task);
+    }
+
     /// Asks PHP for its state until it gave it with the journal's key, and from then on says now and then that the
     /// service is there. A machine that PHP holds for connected and that is not back in a minute is gone.
     pub async fn run(self: Arc<Self>) {

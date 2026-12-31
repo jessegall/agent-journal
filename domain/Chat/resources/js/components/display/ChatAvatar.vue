@@ -6,9 +6,9 @@ import MarkFrame from "@components/icon/MarkFrame.vue";
 import type { ChatAuthorData } from "@generated/types/chat";
 
 /**
- * The author of a chat entry: an agent is a rounded square holding its driver's mark, a user a circle with their
- * initials. An agent of another journal has the mark of any agent. The square is 16 px with an 11 px mark; the circle is 18 px, so two wide letters fit, and takes the same
- * room beside the name that says who it is.
+ * The author of a chat entry: an agent is a rounded square of 16 px holding its driver's mark, a user a circle of 18 px
+ * with their initials, which takes the same room. Both start where the text does, as the conversation cuts off what
+ * stands left of it.
  */
 
 // ----------[ Setup ]----------
@@ -32,7 +32,7 @@ defineProps<{
     <template v-else>
         <InitialsAvatar
             :initials="author.initials"
-            class="-mx-px size-4.5 bg-chip text-[9px] font-semibold text-text-2"
+            class="-mr-0.5 size-4.5 bg-chip text-[9px] font-semibold text-text-2"
         />
     </template>
 </template>

@@ -7,6 +7,7 @@ namespace Domain\Machines\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Machines\Contracts\FolderConnections;
 use Domain\Machines\Data\ServiceStateData;
 use Domain\Machines\Dto\ProgramAnswer;
 use Domain\Machines\Dto\SignedText;
@@ -15,14 +16,21 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Override;
+use SensitiveParameter;
 use Throwable;
 
 /**
  * The connection service, as PHP asks it.
  */
-final readonly class ConnectionService
+final readonly class ConnectionService implements FolderConnections
 {
     private const int SECONDS_LIMIT = 10;
+
+    /**
+     * What the service answers while nobody it could ask is connected.
+     */
+    private const int NOT_CONNECTED = 503;
 
     /**
      * A program takes its time to travel and to be checked on the machine.
@@ -90,6 +98,30 @@ final readonly class ConnectionService
         $response->throw();
 
         return new Some(new ProgramAnswer((int) $response->json('status'), (string) $response->json('reason')));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function expectFolder(string $folderId, #[SensitiveParameter] string $key): bool
+    {
+        return $this->request()->put("/folders/{$folderId}", ['key' => hash('sha256', $key)])->successful();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function askFolder(string $folderId, array $question): Option
+    {
+        $response = $this->request()->post("/folders/{$folderId}/ask", $question);
+
+        if ($response->status() === self::NOT_CONNECTED) {
+            return new None();
+        }
+
+        return new Some($response->throw()->body());
     }
 
     /**

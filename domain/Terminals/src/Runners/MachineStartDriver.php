@@ -6,10 +6,13 @@ namespace Domain\Terminals\Runners;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentStartDriver;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
@@ -17,6 +20,7 @@ use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Machines\Contracts\MachineContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Enums\BundleSource;
@@ -51,6 +55,8 @@ final readonly class MachineStartDriver implements AgentStartDriver
         private LocalAgentAccountChooser $accounts,
         private MachineCopyStarter $copies,
         private ChatAgentReader $chatAgents,
+        private AgentsApi $agents,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -103,6 +109,12 @@ final readonly class MachineStartDriver implements AgentStartDriver
     public function start(PreparedAgentStart $plan, StartedAgent $subject): Generator
     {
         $runId = $this->preparedRunId($subject, $plan);
+        $inboxId = $this->runs->findOrFailById($runId)->subject;
+
+        // Its files are copied and the machine takes it when it is there and has room: a wait, no start yet.
+        foreach (InboxSubject::inboxIdOf($inboxId) as $conversationId) {
+            $this->agents->recordStartStep($subject->agent->actorId, $conversationId, StartStep::CopyProject);
+        }
 
         yield new PublishAgentFilesCommand([$subject->agent->actorId]);
 

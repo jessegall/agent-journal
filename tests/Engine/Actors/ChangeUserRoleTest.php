@@ -41,11 +41,13 @@ final class ChangeUserRoleTest extends EngineTestCase
     {
         $user = $this->add('grace@example.com');
 
-        $this->as($this->owner, new ChangeUserRoleCommand($user->id, true));
+        $this->assertRefused(fn () => $this->as($this->owner, new ChangeUserRoleCommand($user->id, true)));
+
+        $this->dispatch(new JoinAsUserCommand($user->id, 'My-own-words-1'));
 
         $this->assertRefused(fn () => $this->as($this->owner, new ChangeUserRoleCommand($this->owner->id, false)));
 
-        $this->dispatch(new JoinAsUserCommand($user->id, 'My-own-words-1'));
+        $this->as($this->owner, new ChangeUserRoleCommand($user->id, true));
         $this->as($this->owner, new ChangeUserRoleCommand($this->owner->id, false));
 
         $this->assertFalse($this->owner->refresh()->is_owner);

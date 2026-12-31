@@ -1,5 +1,5 @@
 import { ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, CreationOptionData, DialogReferenceData, PageComponentData, SettingData, DriverMarkData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -43,10 +43,12 @@ recordComments: ReaderAdditionData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -73,10 +75,12 @@ items: PanelListData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -122,6 +126,26 @@ readonly line: string,
 readonly decider: string,
 readonly address: string,
 };
+export type ExampleTask = {
+readonly key: string,
+readonly number: number,
+readonly status: TaskStatus,
+readonly holder: string | null,
+readonly addedAt: string,
+readonly changedAt: string,
+readonly needsUser: boolean,
+readonly waitsForNumber: number | null,
+readonly logs: ExampleTaskLog[],
+};
+export type ExampleTaskLog = {
+readonly key: string,
+readonly writtenAt: string,
+readonly isImportant: boolean,
+};
+export type GivenTaskFacts = {
+readonly words: undefined,
+readonly actorId: string,
+};
 export type HolderChoices = {
 readonly options: CreationOptionData[],
 readonly hasMore: boolean,
@@ -130,6 +154,10 @@ export type IdleAgent = {
 readonly actorId: string,
 readonly reach: number,
 readonly projectId: string | null,
+};
+export type LinkedTaskCompletedConditionData = {
+readonly subject: string | null,
+readonly key: string,
 };
 export type MakeTaskData = {
 readonly title: string,
@@ -218,12 +246,22 @@ export type TaskCheckOutcome = {
 readonly isPassing: boolean,
 readonly problem: string | null,
 };
+export type TaskCompletedConditionData = {
+readonly key: string,
+};
+export type TaskCompletedFacts = {
+readonly actorId: string,
+};
 export type TaskComplexity = 1 | 2 | 3 | 4 | 5;
 export type TaskCreatedPayload = {
 readonly number: number,
 readonly title: string,
 readonly authorId: string,
 readonly status: string,
+};
+export type TaskGivenConditionData = {
+readonly words: string[],
+readonly key: string,
 };
 export type TaskGroup = {
 readonly name: string,
@@ -250,6 +288,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -297,6 +336,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
@@ -502,8 +542,19 @@ export const createTaskLimits = {
     "holder": 191,
     "project": 191
 }
+export const linkedTaskCompletedConditionLimits = {
+    "subject": 100,
+    "key": 80
+}
 export const moveTaskLimits = {
     "project": 191
+}
+export const taskCompletedConditionLimits = {
+    "key": 80
+}
+export const taskGivenConditionLimits = {
+    "words": 64,
+    "key": 80
 }
 export const updateTaskLimits = {
     "title": 200

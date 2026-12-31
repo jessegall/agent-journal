@@ -27,6 +27,8 @@ final readonly class NotesVisibility implements PageVisibility
     #[Override]
     public function pagesFor(Actor $viewer): ViewerPages
     {
-        return new NotesViewerPages(Note::query()->forActor($viewer)->where('title', self::FOCUS)->exists());
+        $isFocused = Note::query()->forActor($viewer)->titled(self::FOCUS)->exists();
+
+        return new NotesPageFilter($isFocused);
     }
 }

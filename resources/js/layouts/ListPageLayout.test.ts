@@ -6,6 +6,7 @@ import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
 import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData, WayData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
+import { listRow, pageAction } from "@shared/testing/made";
 import { rememberAsked } from "@shared/askedActions";
 
 const visits: string[] = [];
@@ -36,28 +37,8 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: ListPage } = await import("./ListPageLayout.vue");
 
 const rows: ListPageItemData[] = [
-    {
-        key: "agent",
-        image: null,
-        label: "Agent",
-        line: "Talks with you",
-        href: "/agents/first",
-        icon: "agents",
-        iconStatus: null,
-        iconStatusLabel: null,
-        driverMark: null,
-        detail: null,
-        tag: null,
-        isUnread: false,
-        lineType: null,
-        section: null,
-        ownerGroup: null,
-        sharedWith: null,
-        contextMenu: null,
-        actions: [],
-    },
-    {
-        image: null,
+    listRow({ key: "agent", label: "Agent", line: "Talks with you", href: "/agents/first", icon: "agents" }),
+    listRow({
         key: "child",
         label: "StartedAgent",
         line: "Reads only",
@@ -65,17 +46,7 @@ const rows: ListPageItemData[] = [
         icon: "agents",
         iconStatus: "failed",
         iconStatusLabel: "Failed",
-        driverMark: null,
-        detail: null,
-        tag: null,
-        isUnread: false,
-        lineType: null,
-        section: null,
-        ownerGroup: null,
-        sharedWith: null,
-        contextMenu: null,
-        actions: [],
-    },
+    }),
 ];
 
 const notices = {
@@ -98,63 +69,17 @@ describe("ListPageLayout", () => {
             items: [...rows],
             selectedKey: "child",
             actions: {
-                primary: {
+                primary: pageAction({
                     label: "Add agent",
-                    icon: null,
-                    href: null,
                     dialog: { key: "agent", recordId: null, component: null },
-                    options: [
-                        {
-                            label: "Write it yourself",
-                            icon: null,
-                            href: "/agents/new",
-                            dialog: null,
-                            options: [],
-                            isDrafted: false,
-                            optionsLabel: null,
-                            only: [],
-                            method: "get" as const,
-                            confirm: null,
-                            isDownload: false,
-                            isDangerous: false,
-                            disabledReason: null,
-                            adds: null,
-                            key: null,
-                        },
-                    ],
-                    isDrafted: false,
+                    options: [pageAction({ label: "Write it yourself", href: "/agents/new", method: "get" })],
                     optionsLabel: "More ways to add an agent",
-                    only: [],
-                    method: "get" as const,
-                    confirm: null,
-                    isDownload: false,
-                    isDangerous: false,
-                    disabledReason: null,
-                    adds: null,
-                    key: null,
-                },
+                    method: "get",
+                }),
                 secondary: [],
                 menu: {
                     label: "More actions",
-                    actions: [
-                        {
-                            label: "Export",
-                            icon: null,
-                            href: "/agents/export",
-                            dialog: null,
-                            options: [],
-                            isDrafted: false,
-                            optionsLabel: null,
-                            only: [],
-                            method: "get" as const,
-                            confirm: null,
-                            isDownload: false,
-                            isDangerous: false,
-                            disabledReason: null,
-                            adds: null,
-                            key: null,
-                        },
-                    ],
+                    actions: [pageAction({ label: "Export", href: "/agents/export", method: "get" })],
                 },
             },
             filters: FILTERS,
@@ -178,40 +103,14 @@ describe("ListPageLayout", () => {
     });
 
     it("draws only the empty state with the page's action while the list holds nothing at all", () => {
-        const option = {
-            label: "Write it yourself",
-            icon: null,
-            href: "/agents/new",
-            dialog: null,
-            options: [],
-            isDrafted: false,
-            optionsLabel: null,
-            only: [],
-            method: "get" as const,
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: null,
-        };
-        const primary = {
+        const option = pageAction({ label: "Write it yourself", href: "/agents/new", method: "get" });
+        const primary = pageAction({
             label: "Add agent",
-            icon: null,
             href: "/agents/new",
-            dialog: null,
             options: [option],
-            isDrafted: false,
             optionsLabel: "More ways",
-            only: [],
-            method: "get" as const,
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: null,
-        };
+            method: "get",
+        });
         const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: true }];
         const view = mount(hosted(ListPage), {
@@ -317,7 +216,7 @@ describe("ListPageLayout", () => {
         await vi.dynamicImportSettled();
         await flushPromises();
 
-        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: "agent" };
+        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: ["agent"] };
         const { onFinish } = rememberAsked(deleting as unknown as PageActionData);
         await nextTick();
 
@@ -332,7 +231,7 @@ describe("ListPageLayout", () => {
         const pageProps = { landing: { ...landing, line: "3 to review" }, cards: [] };
         const list = { ...notices, items: [...rows] };
         const opened = { ...listPageLayout({ ...list, slotComponent, selectedKey: "agent" }), pageProps };
-        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: "agent" };
+        const deleting = { label: "Delete", href: "/actions/ClearRowCommand", method: "post", removes: ["agent"] };
         const fromList = mount(hosted(ListPage), { props: { ...listPageLayout({ ...list, landing }), pageProps } });
         const direct = mount(hosted(ListPage), { props: opened });
 
@@ -384,23 +283,7 @@ describe("ListPageLayout", () => {
     });
 
     it("leads the empty state's call to action with a plus when the action brings no icon", () => {
-        const primary = {
-            label: "Add agent",
-            icon: null,
-            href: "/agents/new",
-            dialog: null,
-            options: [],
-            isDrafted: false,
-            optionsLabel: null,
-            only: [],
-            method: "get" as const,
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: null,
-        };
+        const primary = pageAction({ label: "Add agent", href: "/agents/new", method: "get" });
         const actions = { primary, secondary: [] };
         const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
@@ -442,23 +325,11 @@ describe("ListPageLayout", () => {
     });
 
     it("opens the creation form an action names, and closes it on cancel", async () => {
-        const action = {
+        const action = pageAction({
             label: "New note",
-            icon: null,
-            href: null,
             dialog: { key: "notes.create", recordId: null, component: null },
-            options: [],
-            isDrafted: false,
-            optionsLabel: null,
-            only: [],
-            method: "get" as const,
-            confirm: null,
-            isDownload: false,
-            isDangerous: false,
-            disabledReason: null,
-            adds: null,
-            key: null,
-        };
+            method: "get",
+        });
         const form: CreationFormData = {
             dialog: { key: "notes.create", recordId: null, component: null },
             title: "New note",

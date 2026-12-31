@@ -37,9 +37,20 @@ final readonly class OwnerInboxReader
      */
     public function inboxOf(string $agentActorId): Option
     {
-        $agent = $this->actors->actorOf($agentActorId);
+        return $this->inboxSharedBy($this->actors->actorOf($agentActorId));
+    }
 
-        return Agent::ownerIdOf($agentActorId)
+    /**
+     * The active inbox the actor shares with its owner; none for an actor without an owner or such an inbox.
+     *
+     * @param  Actor  $agent
+     * @return Option<string>
+     */
+    private function inboxSharedBy(Actor $agent): Option
+    {
+        $ownerId = $agent instanceof Agent ? $agent->owner_actor_id : Agent::ownerIdOf($agent->actorId());
+
+        return $ownerId
             ->map($this->actors->actorOf(...))
             ->map(static fn (Actor $owner): InboxFilters => InboxFilters::forActor($agent)->alsoWith($owner))
             ->map(static fn (InboxFilters $filters): InboxFilters => $filters->matching(ArchiveFilter::Active))
@@ -96,7 +107,7 @@ final readonly class OwnerInboxReader
      */
     public function inboxAwaiting(Actor $agent): Option
     {
-        $inbox = $this->inboxOf($agent->actorId());
+        $inbox = $this->inboxSharedBy($agent);
 
         if ($inbox->isDefined()) {
             return $inbox;

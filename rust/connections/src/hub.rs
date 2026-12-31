@@ -1,6 +1,6 @@
 //! What the service knows: the state PHP told, and the connections that are open.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::num::NonZeroU64;
 use std::sync::{Arc, Mutex};
 
@@ -75,7 +75,23 @@ struct Inner {
     key: Option<Arc<CertifiedKey>>,
     connections: HashMap<u64, Entry>,
     number: u64,
-    waiting: HashSet<String>,
+    waiting: HashMap<String, Held>,
+}
+
+/// Who waits at a line: the digest of its key, and whether another key that came after it was told of.
+struct Held {
+    key: Digest,
+    told_of_another: bool,
+}
+
+/// What a machine that gave the code of a line finds there.
+pub(crate) enum LinePlace {
+    /// Nobody waited, so it does.
+    Free(Waiting),
+    /// Another machine waits, and this is the first other one, which PHP is told of.
+    Another,
+    /// Nothing for it, and nothing to tell.
+    Closed,
 }
 
 /// The one place of a line for a machine that waits for its yes, given back when it is dropped.
@@ -243,11 +259,24 @@ impl Hub {
         self.read(|state| state.line_at(meeting, now()).is_some()).unwrap_or(false)
     }
 
-    /// Takes the place of the line for one connection; none while another one has it.
-    pub(crate) fn wait_at(self: &Arc<Self>, meeting: &MeetingId) -> Option<Waiting> {
-        let is_free = held(&self.inner).waiting.insert(meeting.as_str().to_owned());
+    /// The place of the line for the machine of this key.
+    pub(crate) fn wait_at(self: &Arc<Self>, meeting: &MeetingId, key: &Digest) -> LinePlace {
+        let mut inner = held(&self.inner);
 
-        is_free.then(|| Waiting { hub: self.clone(), meeting: meeting.clone() })
+        match inner.waiting.get_mut(meeting.as_str()) {
+            None => {
+                inner.waiting.insert(meeting.as_str().to_owned(), Held { key: key.clone(), told_of_another: false });
+                drop(inner);
+
+                LinePlace::Free(Waiting { hub: self.clone(), meeting: meeting.clone() })
+            }
+            Some(first) if first.key != *key && !first.told_of_another => {
+                first.told_of_another = true;
+
+                LinePlace::Another
+            }
+            Some(_) => LinePlace::Closed,
+        }
     }
 
     /// Asks a connected machine something for PHP; none when it is not connected or does not answer.

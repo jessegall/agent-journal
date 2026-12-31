@@ -58,6 +58,16 @@ impl Signer {
 
         self.sign("yes", &text)
     }
+
+    /// A yes of protocol 2, which names the owner of the machine.
+    pub fn owned_yes(&self, key: &Digest, meeting: &str, signed_at: u64) -> Vec<u8> {
+        let text = format!(
+            r#"{{"machine":"{MACHINE}","owner":"{MACHINE}","meeting":"{meeting}","key":"{}","signed_at":{signed_at}}}"#,
+            key.as_str()
+        );
+
+        self.sign("yes", &text)
+    }
 }
 
 pub fn journal(signer: &Signer) -> Journal {

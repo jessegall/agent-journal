@@ -11,11 +11,10 @@ use App\Engine\Bus\Contracts\RecoverableJob;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Bus\EventSourceRegistry;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
-use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -31,7 +30,7 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
      * starts none.
      */
     public function handle(
-        TriggerRegistry $triggers,
+        AutomationTriggers $triggers,
         EventSourceRegistry $sources,
         CommandBus $commands,
         ActorOriginReader $origins,
@@ -39,10 +38,8 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
         $routes = self::routesFromHere($sources->routesOf($this->event), $origins);
 
         foreach ($triggers->keysFor($this->event) as $key) {
-            foreach ($triggers->find($key) as $trigger) {
-                foreach ($routes as $route) {
-                    self::startWaiting($route, $key, $trigger, $commands);
-                }
+            foreach ($routes as $route) {
+                self::startWaiting($route, $key, $triggers, $commands);
             }
         }
     }
@@ -67,7 +64,12 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
     /**
      * Runs the matching rules in one place.
      */
-    private static function startWaiting(EventRouteData $route, string $key, Trigger $trigger, CommandBus $bus): void
+    private static function startWaiting(
+        EventRouteData $route,
+        string $key,
+        AutomationTriggers $triggers,
+        CommandBus $bus,
+    ): void
     {
         $waiting = Automation::query()->waitingForEvent($route->place, $key)
             ->where('created_at', '<=', $route->happenedAt);
@@ -76,7 +78,7 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
             $occurrence = OccurrenceData::ofEvent($route, $automation->version, RunCause::Event);
 
             foreach ($automation->trigger->event() as $condition) {
-                if (! $trigger->matches($occurrence, $condition)) {
+                if (! $triggers->matches($condition, $route, $automation->version)) {
                     continue;
                 }
 

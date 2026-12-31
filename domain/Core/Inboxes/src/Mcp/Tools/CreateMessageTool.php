@@ -7,7 +7,10 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\RunDeliveries;
 use App\Mcp\Attributes\AlwaysAvailable;
@@ -22,6 +25,8 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -48,6 +53,7 @@ final class CreateMessageTool extends CommandTool
         private readonly SharedInboxResolver $recipients,
         private readonly RunDeliveries $deliveries,
         private readonly ImportantTag $important,
+        private readonly UserReader $users,
     ) {}
 
     /**
@@ -84,7 +90,8 @@ final class CreateMessageTool extends CommandTool
             throw InboxRefused::markWithoutWords();
         }
 
-        $inboxId = $this->recipients->inboxIdOf($request->string('to')->toString(), isAnswered: true);
+        $to = $request->string('to')->toString();
+        $inboxId = $this->recipients->inboxIdOf($to, isAnswered: true, body: new Some($data->body));
 
         $arguments = [
             ...$request->all(),
@@ -117,5 +124,41 @@ final class CreateMessageTool extends CommandTool
         }
 
         return parent::commandFor(new Request($arguments));
+    }
+
+    /**
+     * Says that an idle agent is not woken by an answer that asks for none, when no user reads it.
+     */
+    #[Override]
+    protected function noteOf(mixed $output): Option
+    {
+        if (! $output instanceof MessageResource || ! self::isAnswerAskingNone($output)) {
+            return new None();
+        }
+
+        if ($this->isReadByUser($output)) {
+            return new None();
+        }
+
+        return new Some(__('inboxes.mcp.tools.create_message.idle_reader'));
+    }
+
+    /**
+     * Whether the message answers another one and asks for no answer itself.
+     */
+    private static function isAnswerAskingNone(MessageResource $message): bool
+    {
+        return $message->repliesToMessageId->isDefined() && ! $message->requestsAnswer;
+    }
+
+    /**
+     * Whether a user is among those the message is for.
+     */
+    private function isReadByUser(MessageResource $message): bool
+    {
+        $memberIds = InboxMember::queryUnder(Inbox::query())->inInbox($message->inboxId)->pluck('actor_id')->all();
+        $readerIds = array_diff($memberIds, [$message->actorId]);
+
+        return array_intersect($readerIds, $this->users->ids()) !== [];
     }
 }

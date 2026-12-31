@@ -10,6 +10,7 @@ use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\ActorState;
@@ -106,7 +107,10 @@ final class MessagesState extends ActorState
                 yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::expected());
             }
 
-            yield new DeliverMessage(new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId));
+            $reply = new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+            $isForPerson = $this->triggers->isUser($event->writerId);
+
+            yield new DeliverMessage($reply, new Some($isForPerson));
         }
     }
 
@@ -179,7 +183,9 @@ final class MessagesState extends ActorState
                 'message' => $message->id,
             ];
 
-            yield new DeliverNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
+            $notice = __('agents.prompts.reacted', $values);
+
+            yield new DeliverNotice($this->actorId, $event->inboxId, $notice, [$event->actorId]);
         }
     }
 

@@ -13,7 +13,7 @@ use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Enums\WaitReason;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\PluginRelease;
@@ -52,7 +52,7 @@ final class PluginCheckRunResource extends JournalResource
      * @param  Option<CarbonImmutable>  $startedAt
      * @param  int  $filesChecked
      * @param  int  $filesTotal
-     * @param  Option<WaitReason>  $waitsFor
+     * @param  Option<CheckWaitReason>  $waitsFor
      * @param  Option<array<array-key, mixed>>  $snapshotDirty
      * @param  Collection<int, PluginFindingResource>  $findings
      * @param  Option<PluginReleaseResource>  $release

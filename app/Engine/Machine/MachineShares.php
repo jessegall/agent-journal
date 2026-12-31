@@ -80,6 +80,12 @@ final readonly class MachineShares
     private const int SERVICE_CONNECTIONS = 100;
 
     /**
+     * How many agents work at once at least, also on a small machine: one takes some 150 megabytes while it runs no
+     * command. Up to this number the free swap counts as memory too; above it only free memory does.
+     */
+    public const int AGENTS_MINIMUM = 3;
+
+    /**
      * How many agents work at once on a machine that says nothing about itself.
      */
     private const int AGENTS_AT_ONCE_UNKNOWN = 6;
@@ -365,7 +371,7 @@ final readonly class MachineShares
     }
 
     /**
-     * How many agents in containers work at once: as many as fit beside the commands, and always one.
+     * How many agents in containers work at once: as many as fit beside the commands, and always three.
      */
     public function agentsAtOnce(): int
     {
@@ -394,7 +400,7 @@ final readonly class MachineShares
 
             $connections = self::DATABASE_CONNECTIONS - self::SERVICE_CONNECTIONS;
 
-            return max(1, min($connections, intdiv($left, self::AGENT_BYTES)));
+            return max(self::AGENTS_MINIMUM, min($connections, intdiv($left, self::AGENT_BYTES)));
         });
     }
 

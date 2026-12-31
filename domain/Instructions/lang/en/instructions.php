@@ -41,8 +41,8 @@ return [
 
     'actions.approve' => 'Approve',
     'actions.label' => 'New instruction',
-    'actions.refuse' => 'Refuse',
-    'actions.refuse_question' => 'Refuse this instruction? This cannot be undone.',
+    'actions.refuse' => 'Deny',
+    'actions.refuse_question' => 'Deny this instruction? This cannot be undone.',
     'actions.saved' => 'Saved',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
@@ -110,7 +110,7 @@ return [
 
     'status.active' => 'Active',
     'status.proposed' => 'Needs you',
-    'status.refused' => 'Refused',
+    'status.refused' => 'Denied',
 
     // ----------[ Parts ]----------
 

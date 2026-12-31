@@ -17,6 +17,7 @@ use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use BackedEnum;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -46,6 +47,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<DriverMarkData>  $driverMark  the mark of a driver in the place of its icon
      * @param  Option<string>  $detail  short words at the end of the line of its name
      * @param  Option<string>  $tag  short words beside its name, such as that a newer version came
+     * @param  bool|Optional  $isNaming  whether another name is being made for it
      */
     public function __construct(
         public readonly string $key,
@@ -67,6 +69,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $driverMark = new None(),
         public readonly Option $detail = new None(),
         public readonly Option $tag = new None(),
+        public readonly bool|Optional $isNaming = new Optional(),
     ) {}
 
     /**
@@ -144,7 +147,26 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function inSection(BackedEnum $section): static
     {
-        return clone ($this, ['section' => new Some((string) $section->value)]);
+        return $this->withSection((string) $section->value);
+    }
+
+    /**
+     * The item opening the address; none for one that opens nothing.
+     *
+     * @param  Option<string>  $href
+     * @return static
+     */
+    public function openingAt(Option $href): static
+    {
+        return clone ($this, ['href' => $href]);
+    }
+
+    /**
+     * The item in the section with the key.
+     */
+    public function withSection(string $key): static
+    {
+        return clone ($this, ['section' => new Some($key)]);
     }
 
     /**
@@ -225,6 +247,14 @@ class ListPageItemData extends JournalData implements Contextual
     public function withTag(string $words): static
     {
         return clone ($this, ['tag' => new Some($words)]);
+    }
+
+    /**
+     * The item with whether another name is being made for it.
+     */
+    public function naming(bool $isNaming): static
+    {
+        return clone ($this, ['isNaming' => $isNaming]);
     }
 
     /**

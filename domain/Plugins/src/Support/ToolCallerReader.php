@@ -120,7 +120,7 @@ final readonly class ToolCallerReader
             return new None();
         }
 
-        return new Some(WholeProjectChecker::memoryOf($plugin->project_id));
+        return new Some(PluginMemoryVolume::of($plugin->project_id));
     }
 
     /**

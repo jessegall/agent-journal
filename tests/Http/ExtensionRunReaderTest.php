@@ -110,7 +110,7 @@ final class ExtensionRunReaderTest extends EngineTestCase
         $this->open($version, fn (AssertableInertia $page) => $page
             ->where('extensionInstall.run.isFailed', true)
             ->where('extensionInstall.run.line', __('core.pages.settings.extensions.run.back'))
-            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The install was cut off.'))
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The install was interrupted.'))
             ->etc());
     }
 
@@ -124,7 +124,7 @@ final class ExtensionRunReaderTest extends EngineTestCase
 
         $this->open($version, fn (AssertableInertia $page) => $page
             ->where('extensionInstall.run.footText', null)
-            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The try could not run.'))
+            ->where('extensionInstall.run.report', fn (string $report) => str_starts_with($report, 'The test couldn’t run.'))
             ->etc());
     }
 

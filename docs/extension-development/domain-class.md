@@ -271,7 +271,29 @@ final readonly class ShelfNavigationSource implements NavigationRowSource
 model, here these two:
 
 ```php
+/**
+ * Keeps the shelves in the order of their names.
+ *
+ * @param  Builder<self>  $query
+ */
+#[Scope]
+protected function listedByName(Builder $query): void
+{
+    $query->orderBy('name')->orderBy('id');
+}
 
+/**
+ * Keeps the shelves from the offset on, at most that many.
+ *
+ * @param  Builder<self>  $query
+ * @param  int  $offset
+ * @param  int  $most
+ */
+#[Scope]
+protected function window(Builder $query, int $offset, int $most): void
+{
+    $query->offset($offset)->limit($most);
+}
 ```
 
 - **Give only what this user may see.** `$viewer` is who looks at the page.
@@ -298,7 +320,7 @@ new NavigationRow(
   them in `withChildren()`, which gets only the rows that show: read them all with one query, never one for each row.
 - **`mark`** is `NavigationMark::Running`, a green dot, or `NavigationMark::Queued`, a queue sign.
 - **`hint`** says the mark and the number in words, shown on hover and read by a screen reader. Without one a marked row
-  says “Running” or “Waiting in a queue”.
+  says “Running” or “Queued”.
 
 ### Rows added to the rows of another
 
@@ -307,7 +329,7 @@ A domain can add to rows that another class puts in the menu, such as the books 
 
 ```php
 #[ReloadSignal(LoanEvent::class)]
-final readonly class LoanRows implements NavigationRowAddition
+final readonly class LoanNavigationExtension implements NavigationRowAddition
 {
     #[Override]
     public function key(): string
@@ -408,7 +430,8 @@ final readonly class WarehousePages implements ViewerPages
   under a page of the menu. It leaves the menu, its rows, its numbers, the search and the links in menus.
 - **Is it only about a calm menu?** Let `sees` give true and `showsInMenu` false: the page is out of the menu with its
   rows and numbers, and still opens by its address, from a link and from the search.
-- **Owners see everything**, and every user keeps the help and the settings.
+- **Owners see everything**: `sees` is not asked of them. `showsInMenu` is, so a row you keep out of the menu is gone
+  for an owner too, and its page still opens. Every user keeps the help and the settings.
 - **`#[ReloadSignal]`** names the events after which the answers are others, so open tabs read the menu again.
 - **It guards pages, not actions.** What a button or a tool may do is still up to the [policy](pages.md) of its record.
 - **Several classes?** A page shows when all of them say so.
@@ -420,6 +443,7 @@ Does each page of the journal need something from you, such as a number beside t
 
 ```php
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use App\Http\Attributes\DataResolver;
 
 final readonly class BoxLabelsDomain implements Domain, SharedPropsProvider
 {
@@ -429,17 +453,18 @@ final readonly class BoxLabelsDomain implements Domain, SharedPropsProvider
     public function sharedProps(): array
     {
         return [
-            'boxLabels' => static fn (): array => [
+            'boxLabels' => DataResolver::liveReadOf(static fn (): array => [
                 'label' => __('box_labels.title'),
+                'href' => route('box-labels.index'),
                 'count' => BoxLabel::query()->count(),
-            ],
+            ], [BoxLabelEvent::class]),
         ];
     }
 }
 ```
 
-A Vue file reads it as `usePage().props.boxLabels`. Give a function, as here, so the journal asks for the value only when
-it sends a page. Use it with care: it costs time on every page. Start the name with that of your domain, as all domains
+A Vue file reads it as `usePage().props.boxLabels`. Give it with the events that change it, as
+here: the journal then asks for it only when it sends a page, and an open page reads it again after such an event. Use it with care: it costs time on every page. Start the name with that of your domain, as all domains
 share these names. While your domain is off, the value is not there.
 
 ## What the journal checks

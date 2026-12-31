@@ -34,6 +34,7 @@ final class ExtensionVersionResource extends JournalResource
      * @param  Option<Carbon>  $usedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $followedBranch
      * @param  Option<ExtensionResource>  $extension
      */
     public function __construct(
@@ -52,6 +53,7 @@ final class ExtensionVersionResource extends JournalResource
         public readonly Option $usedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $followedBranch,
         #[RelatedResourceOf(Extension::class)]
         public readonly Option $extension,
     ) {}

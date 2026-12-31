@@ -9,11 +9,13 @@ use Closure;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
@@ -25,11 +27,12 @@ use Tests\Support\Terminal\TerminalSession;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A terminal that stays open while the journal gets newer files, from the first request to the driver that runs again:
+ * A terminal that stays open while the journal gets newer files, from the first request to the newer files beside the
+ * same driver:
  * the installed command in a real terminal, answered by the real routes, with only the driver a stand-in.
  */
 #[TestSubject(TerminalUpdateLog::class)]
-#[TimeLimit(90, 'it waits for a terminal that fetches files, ends its driver and starts it again')]
+#[TimeLimit(90, 'it waits for a terminal that fetches files and goes on with them')]
 final class TerminalUpdateTest extends EngineTestCase
 {
     use LinksFolders;
@@ -55,6 +58,7 @@ final class TerminalUpdateTest extends EngineTestCase
         #!/bin/sh
         [ "$1" != app-server ] || exit 0
         printf '%s\n' "${JOURNAL_DISPLAY_FOLDER:-}" > "$HOME/display"
+        printf '%s\n' "$$" > "$HOME/driver"
         printf '%s\n' "$JOURNAL_BUNDLE" >> "$HOME/starts"
         exec tail -f /dev/null
         SHELL;
@@ -91,7 +95,7 @@ final class TerminalUpdateTest extends EngineTestCase
 
     #[TestWith([true])]
     #[TestWith([false])]
-    public function test_a_terminal_of_a_user_who_chose_always_starts_again_on_the_newer_files_by_itself(
+    public function test_a_terminal_of_a_user_who_chose_always_takes_the_newer_files_beside_the_same_driver(
         bool $hasDisplay,
     ): void {
         $chat = $this->chatWithOlderClient($hasDisplay);
@@ -99,24 +103,23 @@ final class TerminalUpdateTest extends EngineTestCase
         $this->chooseAlwaysFor($this->server->origin());
         $this->openTerminal();
 
-        $firstRun = $chat->fresh()->driver_run_id;
+        $run = $chat->fresh()->driver_run_id;
+        $driver = trim(File::get("{$this->machine->world->home}/driver"));
 
-        $this->waitUntil(fn (): bool => count($this->starts()) === 2);
-        $this->waitUntil(fn (): bool => $chat->fresh()->is_connected && $chat->fresh()->driver_run_id !== $firstRun);
+        $this->waitUntil(fn (): bool => $this->isUpToDate($run));
 
         $digest = $this->app->make(TerminalBundle::class)->digest();
-        $installed = $this->installedClient();
-        $fetched = "{$this->journalFolder()}/{$digest}";
 
-        $this->assertSame([$installed, $fetched], $this->starts());
         $this->assertSame("{$digest}\n", File::get("{$this->journalFolder()}/current"));
-        $this->assertFileExists("{$installed}/launcher.sh");
+        $this->assertSame([$this->installedClient()], $this->starts());
+        $this->assertTrue(Process::run(['sh', '-c', 'kill -0 "$0"', $driver])->successful());
+        $this->assertSame($run, $chat->fresh()->driver_run_id);
         $this->assertCount(1, array_keys($this->asked, '/hooks/journal/client-files', true));
         $this->assertSame(1, $this->allowedCount);
         $this->assertStringNotContainsString(self::TOKEN, File::get("{$this->journalFolder()}/current"));
     }
 
-    public function test_a_terminal_whose_display_changed_goes_on_with_the_newer_lines_without_a_restart(): void
+    public function test_a_terminal_whose_display_changed_goes_on_with_the_newer_lines(): void
     {
         $this->chatWithOlderClient(changedFile: 'lib/terminal-display.sh');
 
@@ -177,7 +180,19 @@ final class TerminalUpdateTest extends EngineTestCase
 
         $this->assertSame("{$this->server->origin()}\n", File::get($yes));
 
-        $this->waitUntil(fn (): bool => count($this->starts()) === 2);
+        $this->waitUntil(fn (): bool => $this->isUpToDate($chat->fresh()->driver_run_id));
+
+        $this->assertCount(1, $this->starts());
+    }
+
+    /**
+     * Whether the last sign of the run's terminal named the files the journal has.
+     */
+    private function isUpToDate(string $runId): bool
+    {
+        return $this->app->make(TerminalUpdateLog::class)->stateOf($runId)
+            ->filter(static fn (TerminalUpdateData $state): bool => ! $state->needsUpdate)
+            ->isDefined();
     }
 
     /**
@@ -193,8 +208,7 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * A closed chat on a machine whose client is older in one file than the journal, which only a new start takes over
-     * unless the test names another.
+     * A closed chat on a machine whose client is older than the journal in one file.
      */
     private function chatWithOlderClient(
         bool $hasDisplay = true,
@@ -307,7 +321,11 @@ final class TerminalUpdateTest extends EngineTestCase
     {
         $file = "{$this->machine->world->home}/starts";
 
-        return File::exists($file) ? File::lines($file)->filter()->values()->all() : [];
+        if (File::exists($file)) {
+            return File::lines($file)->filter()->values()->all();
+        }
+
+        return [];
     }
 
     /**

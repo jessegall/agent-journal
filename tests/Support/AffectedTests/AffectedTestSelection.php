@@ -25,7 +25,8 @@ final readonly class AffectedTestSelection
     ) {}
 
     /**
-     * The nearest ranked tests up to the method limit; a test is taken whole or cut at the limit.
+     * The nearest ranked tests up to the method limit; a test is taken whole or cut at the limit, one of the frontend
+     * whole or not at all.
      *
      * @param  list<RankedTest>  $ranked  nearest first
      * @param  int  $mostMethods
@@ -41,7 +42,9 @@ final readonly class AffectedTestSelection
         foreach ($ranked as $test) {
             $capacity = $mostMethods - $count;
 
-            if ($capacity <= 0) {
+            $isTooLong = $test->isOfFrontend() && count($test->methods) > $capacity;
+
+            if ($capacity <= 0 || $isTooLong) {
                 $leftOut += count($test->methods);
 
                 continue;
@@ -112,6 +115,16 @@ final readonly class AffectedTestSelection
     }
 
     /**
+     * The files of PHPUnit among those the run takes.
+     *
+     * @return list<string>
+     */
+    public function phpFiles(): array
+    {
+        return array_values(array_filter($this->files(), str_ends_with(?, '.php')));
+    }
+
+    /**
      * The test files the run takes, always-run ones included, sorted.
      *
      * @return list<string>
@@ -134,45 +147,5 @@ final readonly class AffectedTestSelection
     public function methodCount(): int
     {
         return array_sum(array_map(fn (RankedTest $test): int => count($test->methods), $this->tests));
-    }
-
-    /**
-     * The PHPUnit name filters that select exactly the run's test methods, each with all its sets of data.
-     *
-     * @param  int  $mostLength  the longest filter, in characters
-     * @return list<string>
-     */
-    public function filters(int $mostLength = 12000): array
-    {
-        $patterns = [
-            ...array_merge([], ...array_map(self::methodPatternsOf(...), $this->tests)),
-            ...array_map(self::classPatternOf(...), array_values($this->alwaysRun)),
-        ];
-
-        return NameFilters::of($patterns, $mostLength);
-    }
-
-    /**
-     * A pattern for each test method of the class, matching that method alone, with each of its data sets.
-     *
-     * @param  RankedTest  $test
-     * @return list<string>
-     */
-    private static function methodPatternsOf(RankedTest $test): array
-    {
-        $class = preg_quote($test->class, '~');
-
-        return array_map(
-            static fn (string $method): string => $class.'::'.preg_quote($method, '~').'\b',
-            $test->methods,
-        );
-    }
-
-    /**
-     * A pattern for every test of the class a file declares, for a test that always runs.
-     */
-    private static function classPatternOf(FileSummary $facts): string
-    {
-        return preg_quote($facts->declares[0] ?? '', '~').'::';
     }
 }

@@ -23,4 +23,12 @@ final readonly class RankedTest
         public int $step,
         public int $connections,
     ) {}
+
+    /**
+     * Whether it is a file of tests of the frontend, which is run whole.
+     */
+    public function isOfFrontend(): bool
+    {
+        return FrontendModules::isTest($this->file);
+    }
 }

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Engine\Domains\DomainFolder;
 use App\Engine\Extensions\Data\ExtensionFacts;
-use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\ExtensionTableName;
 use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Options\Option;
-use App\Http\Data\ExtensionAddsData;
 use Illuminate\Support\Str;
 
 /**
@@ -19,54 +16,9 @@ use Illuminate\Support\Str;
 final readonly class ExtensionAddsReader
 {
     /**
-     * How many names a sort shows before the others fold away.
+     * Small words that belong to the action word before them.
      */
-    private const int SHOWN_LIMIT = 8;
-
-    /**
-     * Each type of addition that the version has any of.
-     *
-     * @param  ExtensionFacts  $facts
-     * @return list<ExtensionAddsData>
-     */
-    public function addsOf(ExtensionFacts $facts): array
-    {
-        $rows = [];
-
-        foreach ($this->namesBySort($facts) as $sort => $names) {
-            $name = __("core.pages.settings.extensions.sorts.{$sort}");
-
-            $what = implode(', ', array_slice($names, 0, self::SHOWN_LIMIT));
-            $folded = array_slice($names, self::SHOWN_LIMIT);
-            $moreLabel = trans_choice('core.pages.settings.extensions.adds_more', count($folded));
-            $fewerLabel = __('core.pages.settings.extensions.adds_fewer');
-
-            $rows[] = ExtensionAddsData::from([
-                'name' => $name,
-                'what' => $what,
-                'count' => count($names),
-                'folded' => $folded,
-                'moreLabel' => $moreLabel,
-                'fewerLabel' => $fewerLabel,
-            ]);
-        }
-
-        return $rows;
-    }
-
-    /**
-     * The counts in one line, such as "3 menu rows, 6 pages".
-     */
-    public function summaryOf(ExtensionFacts $facts): string
-    {
-        $counts = [];
-
-        foreach ($this->namesBySort($facts) as $sort => $names) {
-            $counts[] = trans_choice("core.pages.settings.extensions.counts.{$sort}", count($names));
-        }
-
-        return implode(', ', $counts);
-    }
+    private const array VERB_ENDINGS = ['back', 'in', 'off', 'on', 'out', 'over', 'up'];
 
     /**
      * The words for what it adds by their sort, without the sorts it has none of.
@@ -74,24 +26,17 @@ final readonly class ExtensionAddsReader
      * @param  ExtensionFacts  $facts
      * @return array<string, list<string>>
      */
-    private function namesBySort(ExtensionFacts $facts): array
+    public function namesOf(ExtensionFacts $facts): array
     {
         $pages = array_values(array_filter($facts->pages, self::isPage(...)));
 
-        $domains = count($facts->domains) > 1 ? $facts->domains : [];
-
         return array_filter([
-            'domains' => array_map(
-                static fn (string $domain): string => Str::headline(basename(DomainFolder::of($domain))),
-                $domains,
-            ),
-            'menu_rows' => array_map(static fn (ExtensionMenuRowData $row): string => $row->label, $facts->navigation),
             'pages' => array_map(
                 static fn (string $page): string => $facts->pageTitles[$page] ?? self::pageNameOf($page),
                 $pages,
             ),
             'tools' => self::toolNamesOf($facts->tools),
-            'tables' => self::tableNamesOf($facts),
+            'tables' => array_map(Str::ucfirst(...), self::tableNamesOf($facts)),
             'every_page' => array_map(
                 static fn (string $path): string => self::sentenceOf(pathinfo($path, PATHINFO_FILENAME)),
                 $facts->everyPage,
@@ -134,6 +79,25 @@ final readonly class ExtensionAddsReader
     }
 
     /**
+     * The action word a tool name ends with, with its small word, such as "hand in"; taken off the words.
+     *
+     * @param  list<string>  $words
+     * @return string
+     */
+    private static function takeVerb(array &$words): string
+    {
+        $last = (string) array_pop($words);
+
+        if (count($words) < 2 || ! in_array($last, self::VERB_ENDINGS, strict: true)) {
+            return $last;
+        }
+
+        $verb = (string) array_pop($words);
+
+        return "{$verb} {$last}";
+    }
+
+    /**
      * Words for tools named after their subject and action, such as "Assign roles" for roles_assign.
      *
      * @param  list<string>  $tools
@@ -148,7 +112,8 @@ final readonly class ExtensionAddsReader
 
         foreach ($parts as $words) {
             $own = self::ownWords($isPrefixed, $words);
-            $verb = (string) array_pop($own);
+            $verb = self::takeVerb($own);
+            $verb = $verb === 'index' ? __('core.pages.settings.extensions.verbs.list') : $verb;
 
             $names[] = self::sentenceOf(trim("{$verb} ".implode(' ', $own)));
         }

@@ -6,6 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Attributes\UseWords;
 use Domain\Documents\Commands\HandInReport\HandInReportCommand;
+use Domain\Documents\Enums\DocumentType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -33,6 +34,10 @@ final class HandInReportTool extends DocumentWritingTool
                 ->description(__('documents.mcp.tools.hand_in_report.abstract.description'))
                 ->required(),
             'body' => $schema->string()->description(__('documents.mcp.tools.hand_in_report.body.description'))->required(),
+            'type' => $schema->string()
+                ->enum(DocumentType::class)
+                ->description(__('documents.mcp.tools.hand_in_report.type.description'))
+                ->required(),
         ];
     }
 }

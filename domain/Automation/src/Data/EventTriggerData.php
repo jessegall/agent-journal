@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -32,6 +33,7 @@ final class EventTriggerData extends TriggerData
      * @param  string  $key
      * @param  Option<string>  $subject
      * @param  Option<string>  $source
+     * @param  array<string, mixed>  $condition  what the trigger asks besides its key, for one that asks anything
      */
     public function __construct(
         #[Max(self::KEY_LIMIT)]
@@ -40,6 +42,8 @@ final class EventTriggerData extends TriggerData
         public readonly Option $subject = new None(),
         #[Rule('ulid')]
         public readonly Option $source = new None(),
+        #[RawData('the values of the condition of its trigger, which TriggerConditionFactory reads')]
+        public readonly array $condition = [],
     ) {
         parent::__construct(TriggerType::Event);
     }
@@ -78,6 +82,25 @@ final class EventTriggerData extends TriggerData
     public function listLabel(array $names, array $events = []): string
     {
         return $events[$this->key] ?? __('automation.page.event');
+    }
+
+    /**
+     * The row the condition of its trigger is made from.
+     *
+     * @return array<string, mixed>
+     */
+    public function row(): array
+    {
+        $row = [
+            ...$this->condition,
+            'key' => $this->key,
+        ];
+
+        foreach ($this->subject as $subject) {
+            $row['subject'] = $subject;
+        }
+
+        return $row;
     }
 
     /**

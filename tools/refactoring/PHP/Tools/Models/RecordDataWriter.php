@@ -13,6 +13,7 @@ use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\DeclareItem;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
@@ -390,7 +391,18 @@ final class RecordDataWriter extends RefactorTool
 
         $method->params = [new Param(new Variable($context->variable), type: new FullyQualified($context->model))];
 
+        // The method of the Data class fills in no parent's, unlike the model's.
+        $method->attrGroups = array_values(array_filter($method->attrGroups, self::isNoOverride(...)));
+
         return $method;
+    }
+
+    /**
+     * Whether the group of attributes is something other than #[Override].
+     */
+    private static function isNoOverride(AttributeGroup $group): bool
+    {
+        return $group->attrs[0]->name->getLast() !== 'Override';
     }
 
     /**
@@ -684,6 +696,12 @@ final class RecordDataWriter extends RefactorTool
                             'tests/Fixtures/RefactorTools/RecordData/Data/ShelfReaderData.php',
                             'tests/Fixtures/RefactorTools/RecordData/Data/ShelfListItemData.php',
                         ],
+                    ),
+                    new ToolFixtureCase(
+                        'a list item with #[Override] moves into a new Data class without it, built with its own builders',
+                        new RecordDataWriter(),
+                        ['tests/Fixtures/RefactorTools/RecordDataNew/Models/Crate.php'],
+                        ['tests/Fixtures/RefactorTools/RecordDataNew/Data/CrateListItemData.php'],
                     ),
                 ];
             }

@@ -1,5 +1,5 @@
 import { PageActionData, RecordReaderData, PagePanelData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ShippedPartData, PageComponentData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData } from '../core';
-import { ProfilePageData, ProfileAgentData, ProfileImageData, AddressRequestData, ProfileOptionsData } from '../profiles';
+import { ProfileTabData, ProfilePageData, ProfileAgentData, ProfileImageData, AddressRequestData, ProfileOptionsData } from '../profiles';
 import { ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
@@ -230,11 +230,7 @@ export type ProfileScriptsPage = {
 scripts: ProfileScriptsPanelData,
 reader: RecordReaderData,
 originals?: ShippedPartData[],
-tabs: {
-label: string,
-href: string,
-isOpen: boolean,
-}[],
+tabs: ProfileTabData[],
 tab: string,
 panel: PagePanelData,
 profile: ProfilePageData,
@@ -467,6 +463,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type ScriptNameData = {
 readonly name: string,

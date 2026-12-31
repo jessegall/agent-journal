@@ -121,7 +121,7 @@ sweep_dated_copies() {
         root=$(print_project_of "$copy") || continue
         # Without force, so git looks once more itself.
         git -C "$root" worktree remove "$copy" 2> /dev/null || continue
-        rmdir "$(dirname "$copy")" 2> /dev/null
+        rmdir "${copy%/*}" 2> /dev/null
         request_journal "$2" "removedFolder=${copy#"$COPIES"/}" > /dev/null
     done
 }

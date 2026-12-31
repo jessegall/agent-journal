@@ -22,7 +22,7 @@ import { listPageMenu } from "@shared/listPageMenu";
 import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { addressOf, usePageVisit, usePageVisitAddress } from "@shared/usePageVisit";
-import { isBeingDeleted } from "@shared/askedActions";
+import { isRemoved } from "@shared/askedActions";
 import { readPropsAt } from "@shared/partialReloads";
 import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
@@ -103,7 +103,7 @@ const back = computed(() => ({ href: props.filters.listHref, label: props.frame.
 const isClosingReader = computed(
     () =>
         (visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref)) ||
-        (props.selectedKey !== null && isBeingDeleted(props.selectedKey)),
+        (props.selectedKey !== null && isRemoved(props.selectedKey)),
 );
 
 const isReaderOpen = computed(() => slotComponent.value !== null && !isClosingReader.value);
@@ -243,6 +243,7 @@ function search(words: string): void {
                             :action="emptyAction"
                             :ways="isBlank ? lastCards : undefined"
                             :note="frame.note"
+                            :example-href="isBlank ? frame.exampleHref : null"
                             :centred="isBlank"
                         />
                     </slot>

@@ -53,6 +53,17 @@ final readonly class ExtensionInstallSupport
     }
 
     /**
+     * Takes the one place for an install; refused on a journal that cannot install and while an update runs.
+     */
+    public function claimInstall(string $versionId): PendingExtensionChange
+    {
+        $this->assertSupported();
+        $this->assertUpdaterFree();
+
+        return $this->claimUpdater(ExtensionChange::Install, $versionId);
+    }
+
+    /**
      * Takes the one place for an approved change; refused while another one waits for the updater.
      */
     public function claimUpdater(ExtensionChange $type, string $targetId): PendingExtensionChange

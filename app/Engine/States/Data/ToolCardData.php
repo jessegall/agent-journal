@@ -21,6 +21,7 @@ final class ToolCardData extends JournalData
      * @param  array<string, ToolType>  $journalToolTypes  the tools of the journal that are of another sort, such as one that writes a file
      * @param  bool  $showsLines  whether the user sees the lines of a response too, in the terminal of the agent
      * @param  string  $refusalsTitle  what stands above the refusals when there is more than one
+     * @param  string  $catchingUp  what a refusal says while PHP has yet to handle what could lift it
      */
     public function __construct(
         #[Ulid]
@@ -30,5 +31,6 @@ final class ToolCardData extends JournalData
         public readonly array $journalToolTypes = [],
         public readonly bool $showsLines = false,
         public readonly string $refusalsTitle = '',
+        public readonly string $catchingUp = '',
     ) {}
 }

@@ -31,6 +31,63 @@ stopLook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \App\Http\Controllers\Settings\ShowExtensionScreenshotController::__invoke
+* @route '/settings/extensions/versions/{version}/screenshots/{screenshot}'
+*/
+export const screenshot = (args: { version: string | number, screenshot: string | number } | [version: string | number, screenshot: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: screenshot.url(args, options),
+    method: 'get',
+})
+
+screenshot.definition = {
+    methods: ["get","head"],
+    url: '/settings/extensions/versions/{version}/screenshots/{screenshot}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Settings\ShowExtensionScreenshotController::__invoke
+* @route '/settings/extensions/versions/{version}/screenshots/{screenshot}'
+*/
+screenshot.url = (args: { version: string | number, screenshot: string | number } | [version: string | number, screenshot: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            version: args[0],
+            screenshot: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        version: args.version,
+        screenshot: args.screenshot,
+    }
+
+    return screenshot.definition.url
+            .replace('{version}', parsedArgs.version.toString())
+            .replace('{screenshot}', parsedArgs.screenshot.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\ShowExtensionScreenshotController::__invoke
+* @route '/settings/extensions/versions/{version}/screenshots/{screenshot}'
+*/
+screenshot.get = (args: { version: string | number, screenshot: string | number } | [version: string | number, screenshot: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: screenshot.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Settings\ShowExtensionScreenshotController::__invoke
+* @route '/settings/extensions/versions/{version}/screenshots/{screenshot}'
+*/
+screenshot.head = (args: { version: string | number, screenshot: string | number } | [version: string | number, screenshot: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: screenshot.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\Settings\RequestExtensionInstallController::__invoke
 * @route '/settings/extensions/versions/{version}/install'
 */

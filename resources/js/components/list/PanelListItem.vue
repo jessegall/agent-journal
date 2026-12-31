@@ -59,7 +59,7 @@ const markedHeight = computed(() => {
 const menuPosition = computed(() => (props.item.mark ? MENU_POSITIONS[props.size] : "middle"));
 
 const settingsPosition = computed(() =>
-    props.item.contextMenu && props.size !== "compact" ? "right-12 pointer-coarse:right-20" : "right-12",
+    props.item.contextMenu && props.size !== "compact" ? "right-17 pointer-coarse:right-25" : "right-17",
 );
 </script>
 
@@ -105,7 +105,7 @@ const settingsPosition = computed(() =>
                     <template v-if="hasSettings">
                         <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />
                     </template>
-                    <PanelItemNote :item="item" :size="size" :selected="selected" />
+                    <PanelItemNote :item="item" :size="size" :selected="selected" :class="{ 'w-12': hasSettings }" />
                 </template>
             </ListItem>
         </component>

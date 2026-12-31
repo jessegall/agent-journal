@@ -3,9 +3,13 @@
 #   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/lock.sh; . scripts/lib/networks.sh;
 #   . scripts/lib/installation.sh
 
+# The name under which the page files reach the live updates, the same in every journal so that one build of them fits
+# all. It opens nothing: each channel needs a signed-in session, which the installation's own secret signs.
+PUBLIC_WEBSOCKET_KEY=journal6
+
 # Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
 write_environment() {
-    local folder=$1 port=$2 host=${3:-localhost} place=${4:-machine} key
+    local folder=$1 port=$2 host=${3:-localhost} place=${4:-machine}
     cp .env.example .env
     set_setting COMPOSE_PROJECT_NAME "$(name_installation "$folder")"
     # A browser shares the cookies of localhost between ports, so each journal of a machine has its own cookie name.
@@ -21,9 +25,8 @@ write_environment() {
     write_reach "${JOURNAL_REACH:-address}" "${JOURNAL_DOMAIN:-}"
     set_setting DB_PASSWORD "$(random_hex 16)"
     set_setting REVERB_APP_ID "$(random_hex 4)"
-    key=$(random_hex 16)
-    set_setting REVERB_APP_KEY "$key"
-    set_setting VITE_REVERB_APP_KEY "$key"
+    set_setting REVERB_APP_KEY "$PUBLIC_WEBSOCKET_KEY"
+    set_setting VITE_REVERB_APP_KEY "$PUBLIC_WEBSOCKET_KEY"
     set_setting REVERB_APP_SECRET "$(random_hex 16)"
     set_setting LOCAL_SIGN_IN_EMAIL ""
     set_setting LOCAL_SIGN_IN_PASSWORD ""
@@ -116,6 +119,15 @@ write_reach() {
     set_setting APP_BIND 127.0.0.1
     add_compose_file compose.domain.yaml
     write_front_door_ipv6
+}
+
+# Caddy takes each domain once, so Play never has the journal's own: has_play_domain_apart <play> <journal>
+has_play_domain_apart() {
+    [ -z "$1" ] || [ "$(in_lower_case "$1")" != "$(in_lower_case "$2")" ]
+}
+
+in_lower_case() {
+    printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
 }
 
 # Keeps the front door's network family after testing whether Docker can allocate an IPv6 subnet.
@@ -284,11 +296,20 @@ name_is_listed() {
     return 1
 }
 
+# Whether a folder of a project stands in the volume of the agents' Docker; also yes when the volume cannot be read.
+holds_agent_folders() {
+    local image names
+    image=$(docker ps --all --filter "volume=$1" --format '{{.Image}}' 2> /dev/null | head -n 1)
+    [ -n "$image" ] || return 0
+    names=$(docker run --rm --network none --user 0 --entrypoint ls --volume "$1:/data:ro" "$image" /data/volumes 2> /dev/null) || return 0
+    printf '%s\n' "$names" | grep -q '^journal-'
+}
+
 # Prints where the installation in the folder keeps what agents made, one place a line; nothing when there is none.
 list_agent_storage() {
     local folder=$1 volume
     volume="$(find_installation_name "$folder")_agent-docker-data"
-    if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1; then
+    if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1 && holds_agent_folders "$volume"; then
         printf '  %s\n' "$(print_text installation.volume volume "$volume")"
     fi
     if [ -n "$(ls -A "$folder/projects" 2>/dev/null)" ]; then
@@ -367,6 +388,12 @@ allow_live_origins() {
 # Gives a fresh database its tables.
 prepare_database() {
     docker compose exec -T app php artisan migrate --force
+}
+
+# Makes the agent images the release that runs needs, so no first start waits for one; fails when one cannot be made and
+# no earlier one fits.
+make_agent_images() {
+    run_in_app php artisan agent-images:ready < /dev/null
 }
 
 # Builds the agent images in the background, so a first sign-in finds them ready; a failed start only means it builds

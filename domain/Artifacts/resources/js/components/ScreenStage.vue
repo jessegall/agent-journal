@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import { isOverlayFrame } from "@shared/overlay";
 import { translate } from "@shared/translate";
 import { useFullScreen } from "../composables/useFullScreen";
 import { useKeysBackFromFrame } from "../composables/useKeysBackFromFrame";
@@ -13,7 +14,6 @@ import { useKeysBackFromFrame } from "../composables/useKeysBackFromFrame";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    /** Whether there are other screens to flip to. */
     isPaged?: boolean;
 }>();
 
@@ -22,18 +22,23 @@ defineSlots<{
     pager(): unknown;
 }>();
 
-// ----------[ Composables ]----------
+// ----------[ State ]----------
 
 const stage = useTemplateRef<HTMLElement>("stage");
 
+// ----------[ Composables ]----------
+
 const { isFull, enter, leave } = useFullScreen(stage);
 
-// A screen on its own keeps the keyboard, so its keys still scroll it.
-useKeysBackFromFrame(stage, () => props.isPaged === true || isFull.value);
+// ----------[ Lifecycle ]----------
+
+useKeysBackFromFrame(stage, () => props.isPaged === true || isFull.value || isOverlayFrame());
 
 // ----------[ Exports ]----------
 
-defineExpose({ enter });
+defineExpose({
+    enter,
+});
 </script>
 
 <template>
@@ -48,6 +53,7 @@ defineExpose({ enter });
             <div
                 class="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-1 rounded-full border border-border-1 bg-bg px-1.5 py-1 text-body opacity-40 transition-opacity focus-within:opacity-100 hover:opacity-100"
                 data-full-screen-bar
+                data-holds-escape
             >
                 <slot name="pager" />
                 <IconButton

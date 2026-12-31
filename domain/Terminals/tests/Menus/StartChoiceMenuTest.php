@@ -29,7 +29,7 @@ final class StartChoiceMenuTest extends EngineTestCase
         $this->assertSame('Driver', $screen->title);
         $this->assertSame(['header', 'list', 'text', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['claude', 'codex'], array_column($screen->sections[1]->items, 'key'));
-        $this->assertSame($choice->selection(), $screen->sections[1]->items[1]->onSelect);
+        $this->assertEquals($choice->selection(), $screen->sections[1]->items[1]->onSelect);
     }
 
     public function test_the_values_of_the_start_screen_come_back_with_the_item_chosen_for(): void

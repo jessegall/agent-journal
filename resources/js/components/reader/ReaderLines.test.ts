@@ -2,8 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { PageActionData } from "@/generated/types/core";
 import { dateTime } from "@shared/format";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -15,23 +15,12 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: ReaderLines } = await import("./ReaderLines.vue");
 
-const review: PageActionData = {
-    label: "Review",
-    icon: null,
-    href: null,
-    dialog: { key: "changes", recordId: null, component: null },
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "get",
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    adds: null,
+const review = pageAction({
     key: "changes",
-};
+    label: "Review",
+    dialog: { key: "changes", recordId: null, component: null },
+    method: "get",
+});
 
 describe("ReaderLines", () => {
     it("draws each line with its value at the end, and a line without one alone", () => {

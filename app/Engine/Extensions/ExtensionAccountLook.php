@@ -51,7 +51,7 @@ final readonly class ExtensionAccountLook
         $picked = $accountId->getOrElse(RemoteSettingsReader::ANYONE);
 
         try {
-            $this->keep($link, $actorId, $version, $asked, $picked);
+            $this->lookAs($link, $actorId, $actorId, $version, $asked, new Some($picked));
 
             return;
         } catch (RepositoryRefused $refused) {
@@ -64,31 +64,35 @@ final readonly class ExtensionAccountLook
         $readers = array_values(array_filter($accounts, $this->canRead($link, $actorId, $asked, ?)));
 
         match (count($readers)) {
-            0 => $this->notes->missing($actorId, $link, $asked, $typed),
-            1 => $this->keep($link, $actorId, $version, $asked, $readers[0]->id),
+            0 => $this->notes->missing($actorId, $link, $asked, new Some($typed)),
+            1 => $this->lookAs($link, $actorId, $actorId, $version, $asked, new Some($readers[0]->id)),
             default => $this->notes->choose($actorId, $link, $readers, $typed, $asked),
         };
     }
 
     /**
-     * Fetches with the account and notes the version found.
+     * Keeps what one reader's look gave, and notes it for the one who asked.
      *
      * @param  RepositoryLink  $link
-     * @param  string  $actorId
+     * @param  string  $actorId  who asked
+     * @param  string  $readerId  whose accounts read the repository
      * @param  Option<string>  $version
      * @param  Option<string>  $asked
-     * @param  string  $accountId
+     * @param  Option<string>  $accountId
      * @return void
+     *
+     * @throws RepositoryRefused
      */
-    private function keep(
+    public function lookAs(
         RepositoryLink $link,
         string $actorId,
-        Option $version,
-        Option $asked,
-        string $accountId,
+        string $readerId,
+        Option $version = new None(),
+        Option $asked = new None(),
+        Option $accountId = new None(),
     ): void {
         $run = $this->notes->runOf($actorId, $asked);
-        $command = $this->look->lookAt($link, $actorId, $version, new Some($accountId), $run);
+        $command = $this->look->lookAt($link, $readerId, $version, $accountId, $run);
 
         if ($this->notes->isStopped($actorId, $asked)) {
             return;
@@ -112,12 +116,6 @@ final readonly class ExtensionAccountLook
     {
         $run = $this->notes->runOf($actorId, $asked);
 
-        try {
-            $this->fetcher->versionsOf($link->address, $actorId, new Some($account->id), $run);
-        } catch (RepositoryRefused) {
-            return false;
-        }
-
-        return true;
+        return $this->fetcher->isReadableBy($link->address, $actorId, new Some($account->id), $run);
     }
 }

@@ -38,7 +38,7 @@ final class HeadlessScriptTest extends EngineTestCase
      * What stands there for every chat, below the settings of the run.
      */
     private const string LASTING = 'cli_auth_credentials_store = "file" project_doc_max_bytes = 131072 '
-        .'tool_output_token_limit = 125000';
+        .'tool_output_token_limit = 125000 check_for_update_on_startup = false';
 
     /**
      * The most programs a start may run from the values it was given to its driver.
@@ -76,6 +76,65 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame(1, $result->exitCode());
         $this->assertSame("reported: Copy failed. git: permission denied\n", $result->output());
         $this->assertStringContainsString('git: permission denied', $result->errorOutput());
+    }
+
+    public function test_a_child_waited_on_has_a_running_process_or_a_working_subagent(): void
+    {
+        $folder = sys_get_temp_dir().'/headless-waited-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/processes");
+
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            tell() { is_waited_on "$2" && echo waited || echo free; }
+            tell . "$2"
+            sh -c 'exit 0' & ended=$!; wait "$ended"
+            printf '%s\n' "$ended" > "$2/processes/a.log.pid"
+            tell . "$2"
+            printf '%s\n' "$$" > "$2/processes/b.log.pid"
+            tell . "$2"
+            rm "$2/processes/b.log.pid"
+            JOURNAL_CHAT_FOLDER=$2 note_subagent "$$"
+            tell . "$2"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("free\nfree\nwaited\nwaited\n", $result->output(), $result->errorOutput());
+    }
+
+    public function test_the_use_a_stream_reports_waits_for_the_next_request_once(): void
+    {
+        $folder = sys_get_temp_dir().'/headless-usage-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $limit = '{"type":"rate_limit_event","rate_limit_info":{}}';
+        $end = '{"type":"result","usage":{}}';
+
+        File::put("{$folder}/turn.jsonl", "{$limit}\n{\"type\":\"assistant\"}\n{$end}\n");
+
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            printf 'acc1\n' > "$2/turn-account"
+            : > "$2/turn-group"
+            gather_usage "$2"
+            gather_usage "$2"
+            keep_turn_usage "$2" 7-a
+            rm "$2/turn-group"
+            gather_usage "$2"
+            cat "$2/usage.sending"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $expected = "turn running\naccount acc1\n{$limit}\nturn 7-a\naccount acc1\n{$limit}\n{$end}\n";
+
+        $this->assertSame($expected, $result->output(), $result->errorOutput());
     }
 
     #[TestWith(['leftover'])]

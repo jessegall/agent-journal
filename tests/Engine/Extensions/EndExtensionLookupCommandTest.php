@@ -16,6 +16,7 @@ final class EndExtensionLookupCommandTest extends EngineTestCase
     public function test_the_end_of_a_look_reaches_the_open_pages(): void
     {
         $actor = $this->actor();
+
         Event::fake([RecordsChanged::class]);
 
         $this->dispatch(new EndExtensionLookupCommand($actor->actorId()));

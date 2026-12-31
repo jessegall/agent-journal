@@ -80,6 +80,19 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      * {@inheritDoc}
      */
     #[Override]
+    public function prepareAgain(Actor $actor): void
+    {
+        $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option();
+
+        foreach ($checkout->filter(self::hasFailed(...)) as $failed) {
+            $this->commands->dispatch(new RestartProjectCheckoutCommand($failed->project_id, $failed->id));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function readableFolderFor(Actor $actor): Option
     {
         $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option()->filter(self::isReady(...));
@@ -370,6 +383,14 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
+     * Whether the checkout's folder could not be prepared.
+     */
+    private static function hasFailed(ProjectCheckout $checkout): bool
+    {
+        return $checkout->status->is(ProjectCheckoutStatus::Failed);
+    }
+
+    /**
      * Whether the checkout's folder was prepared and its storage was last found ready.
      */
     private static function isReady(ProjectCheckout $checkout): bool
@@ -388,18 +409,6 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * The refusal with why the checkout failed, which is prepared again for the next message.
-     */
-    private function restartFailed(ProjectCheckout $checkout): ProjectRefused
-    {
-        $refusal = ProjectRefused::checkoutFailed($checkout->failureReason());
-
-        $this->commands->dispatch(new RestartProjectCheckoutCommand($checkout->project_id, $checkout->id));
-
-        return $refusal;
-    }
-
-    /**
      * Refuses a checkout that is still being prepared or could not be prepared, so an agent never works in an empty folder.
      */
     private function assertReady(ProjectCheckout $checkout): void
@@ -407,7 +416,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         match ($checkout->status) {
             ProjectCheckoutStatus::Ready, ProjectCheckoutStatus::Ended => null,
             ProjectCheckoutStatus::Preparing => throw FolderPreparing::refusal(),
-            ProjectCheckoutStatus::Failed => throw $this->restartFailed($checkout),
+            ProjectCheckoutStatus::Failed => throw ProjectRefused::checkoutFailed($checkout->failureReason()),
         };
     }
 }

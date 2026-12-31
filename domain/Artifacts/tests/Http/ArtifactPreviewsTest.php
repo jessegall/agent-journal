@@ -43,31 +43,29 @@ final class ArtifactPreviewsTest extends EngineTestCase
     }
 
     /**
-     * @return array<string, array{int, int}>
+     * @return array<string, array{int}>
      */
     public static function screenCounts(): array
     {
         return [
-            'one screen' => [1, 1],
-            'three screens' => [3, 3],
-            'four screens' => [4, 3],
-            'twelve screens' => [12, 3],
+            'one screen' => [1],
+            'twelve screens' => [12],
         ];
     }
 
     #[DataProvider('screenCounts')]
-    public function test_an_open_card_reads_the_first_screens_of_all_of_them(int $count, int $shown): void
+    public function test_an_open_card_reads_all_its_screens(int $count): void
     {
         [, $id] = $this->designOf($count);
 
         $page = $this->previewsOf("{$id}_1");
 
         $this->assertSame($count, $page['total']);
-        $this->assertSame($this->titles(1, $shown), array_column($page['screens'], 'title'));
+        $this->assertSame($this->titles(1, $count), array_column($page['screens'], 'title'));
         $this->assertStringContainsString('/artifact-screens/', $page['screens'][0]['frame']['address']);
     }
 
-    public function test_the_next_three_follow_in_the_order_of_the_artifact(): void
+    public function test_the_screens_from_a_later_one_follow_in_their_order(): void
     {
         [, $id] = $this->designOf(4);
 

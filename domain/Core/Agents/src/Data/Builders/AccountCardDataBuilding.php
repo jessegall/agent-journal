@@ -12,8 +12,10 @@ use App\Engine\Options\Option;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\AccountAgentsData;
+use Domain\Core\Agents\Data\AccountBusyData;
 use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Data\AccountSharingData;
+use Domain\Core\Agents\Data\AccountSignInData;
 
 /**
  * Builds a AccountCardData one value at a time; written by data-builder, do not edit by hand.
@@ -24,17 +26,7 @@ final class AccountCardDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'id',
-        'name',
-        'mark',
-        'line',
-        'state',
-        'agents',
-        'models',
-        'weeklyTokens',
-        'audience',
-    ];
+    private const array REQUIRED = ['id', 'name', 'mark', 'line', 'agents', 'audience'];
 
     /**
      * The builder with the id set.
@@ -81,17 +73,6 @@ final class AccountCardDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the state set.
-     *
-     * @param  string  $state
-     * @return self
-     */
-    public function state(string $state): self
-    {
-        return $this->with('state', $state);
-    }
-
-    /**
      * The builder with the account limits set.
      *
      * @param  Option<AccountLimitsData>|AccountLimitsData  $accountLimits
@@ -114,28 +95,6 @@ final class AccountCardDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the models set.
-     *
-     * @param  string  $models
-     * @return self
-     */
-    public function models(string $models): self
-    {
-        return $this->with('models', $models);
-    }
-
-    /**
-     * The builder with the weekly tokens set.
-     *
-     * @param  string  $weeklyTokens
-     * @return self
-     */
-    public function weeklyTokens(string $weeklyTokens): self
-    {
-        return $this->with('weeklyTokens', $weeklyTokens);
-    }
-
-    /**
      * The builder with the audience set.
      *
      * @param  string  $audience
@@ -144,6 +103,28 @@ final class AccountCardDataBuilding extends ValueBuilding
     public function audience(string $audience): self
     {
         return $this->with('audience', $audience);
+    }
+
+    /**
+     * The builder with the sign in set.
+     *
+     * @param  Option<AccountSignInData>|AccountSignInData  $signIn
+     * @return self
+     */
+    public function signIn(mixed $signIn): self
+    {
+        return $this->with('signIn', $signIn);
+    }
+
+    /**
+     * The builder with the busy set.
+     *
+     * @param  Option<AccountBusyData>|AccountBusyData  $busy
+     * @return self
+     */
+    public function busy(mixed $busy): self
+    {
+        return $this->with('busy', $busy);
     }
 
     /**

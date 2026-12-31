@@ -77,6 +77,7 @@ defineExpose({
 <template>
     <div class="min-w-0 flex-1">
         <div class="flex h-7 min-w-0 items-center gap-1">
+            <slot name="mark" />
             <template v-if="isRenaming">
                 <Input
                     ref="field"
@@ -113,7 +114,10 @@ defineExpose({
             <p class="text-small text-danger" role="alert">{{ form.errors.label }}</p>
         </template>
         <template v-else>
-            <p class="truncate text-small text-text-3">{{ account.line }}</p>
+            <div class="flex min-w-0 items-center justify-between gap-2">
+                <p class="m-0 truncate text-small text-text-3">{{ account.line }}</p>
+                <slot name="aside" />
+            </div>
         </template>
     </div>
 </template>

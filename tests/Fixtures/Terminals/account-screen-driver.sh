@@ -1,7 +1,8 @@
 #!/bin/sh
 # Stands in for a driver that stops before it starts, with the screens of a session another account started: a plain Enter
 # on the first one closes it. With `unknown` it shows a screen nobody knows, and ends once a key reaches it or after a
-# while. It writes in RESULT what became of it: account-screen-driver.sh [unknown]
+# while. With `midturn` it shows that one only once it runs a turn. It writes in RESULT what became of it:
+# account-screen-driver.sh [unknown|midturn]
 set -u
 
 ARROW_DOWN=$(printf '\033[B')
@@ -10,6 +11,15 @@ ENTER=$(printf '\r')
 main() {
     stty raw -echo
     if [ "${1:-}" = unknown ]; then
+        show_unknown
+        return
+    fi
+    if [ "${1:-}" = midturn ]; then
+        : > "$JOURNAL_DISPLAY_FOLDER/started"
+        : > "$JOURNAL_DISPLAY_FOLDER/prompted"
+        sleep 3
+        # As the real programs do, it draws its screen again when its terminal is resized.
+        trap draw_unknown WINCH
         show_unknown
         return
     fi
@@ -62,13 +72,20 @@ draw() {
     done
 }
 
-show_unknown() {
+draw_unknown() {
     printf '\033[2J\033[HAccept the new terms?\r\n❯ No\r\n  Yes\r\nenter to confirm\r\n'
-    # A read ends after eight quiet seconds. Only Enter and the arrow count: a test's own terminal sends other bytes.
-    stty min 0 time 80
-    local key
-    while key=$(dd bs=8 count=1 2> /dev/null) && [ -n "$key" ]; do
-        case $key in "$ARROW_DOWN" | *"$ENTER"*) finish pressed ;; esac
+}
+
+show_unknown() {
+    draw_unknown
+    # It waits eight seconds, however its reads end. Only Enter and the arrow count: a test's own terminal sends other
+    # bytes, and a read can end at once.
+    stty min 0 time 10
+    local key end
+    end=$(($(date +%s) + 8))
+    while [ "$(date +%s)" -lt "$end" ]; do
+        key=$(dd bs=8 count=1 2> /dev/null; printf .)
+        case ${key%.} in "$ARROW_DOWN" | *"$ENTER"*) finish pressed ;; esac
     done
     finish 'nothing pressed'
 }

@@ -28,6 +28,22 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses trying a start again for who may not write in its chat.
+     */
+    public static function cannotTryAgain(): self
+    {
+        return new self('agent.cannot_try_again', __('agents.refused.cannot_try_again'));
+    }
+
+    /**
+     * Refuses a shell line that works out to more than is checked in one call.
+     */
+    public static function lineTooLarge(): self
+    {
+        return new self('agent.line_too_large', self::tooMuchRefusal());
+    }
+
+    /**
      * Refuses a clean-up requested by an agent that is not above the child agent.
      */
     public static function cleanUpFromOutside(string $name): self
@@ -243,5 +259,13 @@ final class AgentRefused extends DomainRefusal
     public static function messageToDismissed(): self
     {
         return new self('agent.message_to_dismissed', __('agents.refused.message_to_dismissed'));
+    }
+
+    /**
+     * What an agent reads when a line is too large to check.
+     */
+    private static function tooMuchRefusal(): string
+    {
+        return __('agents.prompts.too_much_to_check');
     }
 }

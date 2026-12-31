@@ -7,14 +7,18 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\Some;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -67,10 +71,12 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $clones = $this->clonesInto($project->allVolumeStorages()->sole()->location);
 
         $this->assertSame('https://git.example.com/octo-test/atlas.git', $project->fresh()->remote->get());
+
         $this->assertSame(
             'https://git.example.com/octo-test/atlas.git',
             $clones[0]->environment->valueOf('REMOTE')->get(),
         );
+
         $this->assertFalse($clones[0]->environment->has('GIT_CONFIG_COUNT'));
         $this->assertSame($project->actor_id, $project->allOperations()->sole()->starter_actor_id->get());
     }
@@ -80,14 +86,40 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $project = $this->creating();
 
         $this->docker->containerExitCodes = [count($this->docker->startedContainers) => 1];
+        $this->docker->errors = "a first line\nsh: can't read private-paths.sh\n";
+
+        Log::spy();
 
         $this->runJob($project);
+
+        Log::shouldHaveReceived('error')->withArgs(
+            static fn (string $line): bool => str_ends_with($line, "sh: can't read private-paths.sh"),
+        );
 
         $operation = $project->allOperations()->sole();
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
         $this->assertSame(__('projects.refused.repository_not_started'), $operation->outcome->get());
-        $this->assertNotSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
+        $this->assertSame(ProjectStorageStatus::Failed, $project->allVolumeStorages()->sole()->status);
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['https://github.com/octo-test/atlas.git'])]
+    public function test_a_project_whose_repository_failed_can_be_deleted_at_once(string $remote): void
+    {
+        $project = $remote === ''
+            ? $this->creating()
+            : $this->creatingFrom(CreateProjectData::new('Atlas', true, $remote, branch: 'main'));
+
+        $this->docker->containerExitCodes = [count($this->docker->startedContainers) => 1];
+
+        $this->runJob($project);
+
+        $this->assertSame(ProjectStorageStatus::Failed, $project->allVolumeStorages()->sole()->status);
+
+        $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::new()));
+
+        $this->assertFalse(Project::query()->whereKey($project->id)->exists());
     }
 
     /**

@@ -16,6 +16,8 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Artifacts\Events\ArtifactShared;
 use Domain\Automation\AutomationDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentNewsLeftUntaken;
 use Domain\Notifications\Automation\NoticeExamples;
 use Domain\Notifications\Automation\NotifyRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
@@ -24,9 +26,11 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
 use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
+use Domain\Notifications\Jobs\NotifyOwnersOfLeftOutExtension;
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
 use Domain\Notifications\Listeners\NotifyOfEndedInstall;
 use Domain\Notifications\Listeners\NotifyOfSharedArtifact;
+use Domain\Notifications\Listeners\NotifyOfUntakenNews;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -41,7 +45,12 @@ use Override;
     commands: [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class],
     tools: [CreateNotificationTool::class, UpdateNotificationTool::class, DeleteNotificationTool::class],
     pages: [NotificationsIndexPage::class, NotificationShowPage::class],
-    extensions: [NotifyRecipient::class, NoticeExamples::class, NotifyOwnersOfStoppedService::class],
+    extensions: [
+        NotifyRecipient::class,
+        NoticeExamples::class,
+        NotifyOwnersOfStoppedService::class,
+        NotifyOwnersOfLeftOutExtension::class,
+    ],
 )]
 final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 {
@@ -69,7 +78,10 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(optional: [ArtifactsDomain::class, AutomationDomain::class]);
+        return new DependencyDeclaration(
+            required: [AgentsDomain::class],
+            optional: [ArtifactsDomain::class, AutomationDomain::class],
+        );
     }
 
     /**
@@ -79,6 +91,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     public function listeners(): array
     {
         return [
+            AgentNewsLeftUntaken::class => [NotifyOfUntakenNews::class],
             ExtensionInstallEnded::class => [NotifyOfEndedInstall::class],
             ArtifactShared::class => [NotifyOfSharedArtifact::class],
         ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\DriverStartOptions;
@@ -19,6 +20,15 @@ final readonly class RunSettings
      * every command has the option.
      */
     public const array PROFILE_ARGUMENTS = ['--profile', 'journal'];
+
+    /**
+     * What has Codex give its reasoning in words, each as it comes. With its concurrent summaries on it passes on no word
+     * of one until the whole part is there, and drops it when the reasoning went on meanwhile.
+     */
+    private const array WITH_THOUGHTS = [
+        'model_reasoning_summary' => 'detailed',
+        'features.concurrent_reasoning_summaries' => false,
+    ];
 
     /**
      * What leaves out Codex's own native agents and plugins, which the journal gives an agent itself. Switching off
@@ -47,7 +57,8 @@ final readonly class RunSettings
     /**
      * @param  array<string, string|int|bool>  $values
      */
-    private function __construct(public array $values) {}
+    private function __construct(#[KeyedByName('the name of each Codex setting')]
+        public array $values) {}
 
     /**
      * Those of an agent: a summary of its reasoning, which the chat shows as its thinking, and what its start asks for.
@@ -55,7 +66,7 @@ final readonly class RunSettings
     public static function ofStart(DriverStartOptions $start): self
     {
         return new self([
-            'model_reasoning_summary' => 'auto',
+            ...self::WITH_THOUGHTS,
             ...self::WITHOUT_OWN_PARTS,
             ...self::effortOf($start),
             ...self::compactionOf($start),

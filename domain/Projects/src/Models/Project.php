@@ -39,6 +39,7 @@ use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\ChangeProjectCopyData;
 use Domain\Projects\Data\ChangeProjectDockerData;
+use Domain\Projects\Data\ChangeProjectTestsData;
 use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -69,6 +70,7 @@ use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
+use Domain\Projects\Dto\LinkedFolder;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\BundleSource;
@@ -78,10 +80,12 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectState;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\RemovalLoss;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Enums\TestsRunOn;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCopyChanged;
 use Domain\Projects\Events\ProjectCreated;
@@ -91,6 +95,7 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Events\ProjectFolderReleased;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Events\ProjectRecordEvent;
+use Domain\Projects\Events\ProjectTestsChoiceChanged;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
@@ -132,6 +137,7 @@ use Override;
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $prepare_command
  * @property list<string> $also_send
+ * @property TestsRunOn $tests_run_on
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -190,6 +196,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> havingFolderStorages()
  * @method static \App\Engine\Domains\ModelQuery<static> havingFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
+ * @method static \App\Engine\Domains\ModelQuery<static> havingUncheckedFailedStorage()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingCheckout(string $checkoutId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
@@ -265,6 +272,7 @@ final class Project extends RootModel implements
      */
     protected $attributes = [
         'is_docker_allowed' => true,
+        'tests_run_on' => TestsRunOn::YourMachines,
         'prepare_command' => Option::NONE,
         'also_send' => '[]',
     ];
@@ -286,6 +294,7 @@ final class Project extends RootModel implements
             'prepare_command' => ClearableOption::class,
             'also_send' => 'array',
             'is_docker_allowed' => 'boolean',
+            'tests_run_on' => TestsRunOn::class,
             'remote' => ClearableOption::class,
             'branch' => ClearableOption::class,
         ];
@@ -347,6 +356,22 @@ final class Project extends RootModel implements
         $this->save();
 
         $this->raise(new ProjectDockerAccessChanged($this->id, $this->number));
+    }
+
+    /**
+     * Keeps where the tests of the project may run, and raises its update event when that changed.
+     */
+    public function changeTestsRunOn(ChangeProjectTestsData $data): void
+    {
+        if ($this->tests_run_on->is($data->runsOn)) {
+            return;
+        }
+
+        $this->tests_run_on = $data->runsOn;
+
+        $this->save();
+
+        $this->raise(new ProjectTestsChoiceChanged($this->id, $this->number));
     }
 
     /**
@@ -997,6 +1022,48 @@ final class Project extends RootModel implements
     }
 
     /**
+     * Makes the repository that could not be made once more, in the same volume, read as the starter may read it.
+     *
+     * @param  VolumeRoom  $room
+     * @param  Actor  $starter
+     * @return StorageOperation
+     *
+     * @throws ProjectRefused when making it did not fail
+     */
+    public function retryRepository(VolumeRoom $room, Actor $starter): StorageOperation
+    {
+        $failed = $this->failedRepository();
+
+        self::assertCapacityFor($room);
+
+        $storage = $this->getStorage($failed->storage_id);
+
+        $storage->prepareAgain($this);
+
+        $data = CreateStorageOperationData::of(
+            StorageOperationType::PrepareRepository,
+            $room->neededBytes,
+            new Some($starter->actorId()),
+        );
+
+        return $this->createOperation($storage, $data);
+    }
+
+    /**
+     * The newest work on the storage, which was to make the repository and failed.
+     *
+     * @return StorageOperation
+     *
+     * @throws ProjectRefused when making the repository did not fail
+     */
+    public function failedRepository(): StorageOperation
+    {
+        return Option::fromValue($this->lastOperation)
+            ->filter(static fn (StorageOperation $work): bool => $work->hasFailedRepository())
+            ->getOrThrow(ProjectRefused::repositoryNotFailed());
+    }
+
+    /**
      * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
      * with that space; the same work while it still goes on.
      */
@@ -1509,23 +1576,35 @@ final class Project extends RootModel implements
     }
 
     /**
-     * What removing the project loses, in words.
+     * What removing the project loses.
      */
-    public function removalLoss(): string
+    private function lossOfRemoval(): RemovalLoss
     {
         $holdsFiles = $this->storages->contains(
             static fn (ProjectStorage $storage): bool => $storage->isReadyVolume(),
         );
 
         if ($holdsFiles) {
-            return __('projects.page.removal.files_lost');
+            return RemovalLoss::FilesLost;
         }
 
         if ($this->hasFolder()) {
-            return __('projects.page.removal.folder_stays');
+            return RemovalLoss::FolderStays;
         }
 
-        return __('projects.page.removal.nothing_lost');
+        return RemovalLoss::NothingLost;
+    }
+
+    /**
+     * What removing the project loses, in words.
+     */
+    public function removalLoss(): string
+    {
+        return match ($this->lossOfRemoval()) {
+            RemovalLoss::FilesLost => __('projects.page.removal.files_lost'),
+            RemovalLoss::FolderStays => __('projects.page.removal.folder_stays'),
+            RemovalLoss::NothingLost => __('projects.page.removal.nothing_lost'),
+        };
     }
 
     /**
@@ -1915,6 +1994,30 @@ final class Project extends RootModel implements
     public function linkedFolder(): Option
     {
         return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->folder);
+    }
+
+    /**
+     * The folder the project is linked to, with the key of that link; none while it is linked to none.
+     *
+     * @return Option<LinkedFolder>
+     */
+    public function confirmedFolder(): Option
+    {
+        return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->confirmedFolder());
+    }
+
+    /**
+     * The folder of the project's link whose key has the digest; none while that link has no folder.
+     *
+     * @param  string  $digest
+     * @return Option<LinkedFolder>
+     */
+    public function folderOfKey(string $digest): Option
+    {
+        return $this->links()
+            ->forKeyDigest($digest)
+            ->option()
+            ->flatMap(static fn (ProjectLink $link): Option => $link->confirmedFolder());
     }
 
     /**
@@ -2555,6 +2658,17 @@ final class Project extends RootModel implements
     protected function havingFolderStorages(Builder $query): void
     {
         $query->whereHas('folderStorages');
+    }
+
+    /**
+     * Keeps the projects with a volume that waits for a check although making it failed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function havingUncheckedFailedStorage(Builder $query): void
+    {
+        $query->whereHas('storages', static fn (Builder $storages) => $storages->uncheckedAfterFailure());
     }
 
     /**

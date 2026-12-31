@@ -12,9 +12,6 @@ use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Contracts\PlansApi;
-use Domain\Plans\Dto\ApprovedAhead;
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -53,8 +50,10 @@ trait SeedsApprovals
 
     /**
      * A plan of the agent written with the yes, whose first task the agent started.
+     *
+     * @param  array{approvalId: string, subject: RecordReference}  $yes
      */
-    private function startedPlan(ApprovedAhead $yes): Plan
+    private function startedPlan(array $yes): Plan
     {
         $plan = Plan::query()->findOrFail($this->written($this->agent, $yes)->id);
 
@@ -102,17 +101,22 @@ trait SeedsApprovals
 
     /**
      * @param  RecordReference  $subject
-     * @return ApprovedAhead
+     * @return array{approvalId: string, subject: RecordReference}
      */
-    private function yesTo(RecordReference $subject): ApprovedAhead
+    private function yesTo(RecordReference $subject): array
     {
-        return new ApprovedAhead($this->domain(PlansApi::class)->approveAhead($subject), $subject);
+        $approvalId = $this->domain(PlansApi::class)->approveAhead($subject);
+
+        return [
+            'approvalId' => $approvalId,
+            'subject' => $subject,
+        ];
     }
 
     /**
      * A plan of the agent, written as a job of the journal writes it: with nobody signed in.
      */
-    private function written(Actor $agent, ApprovedAhead|null $ahead = null): PlanContract
+    private function written(Actor $agent, array|null $ahead = null): PlanContract
     {
         $this->app['auth']->forgetGuards();
 
@@ -122,10 +126,10 @@ trait SeedsApprovals
             brief: 'Release 6.',
             projectId: 'none',
             phases: [
-                new PlannedPhase('Build', 'It runs.', [
-                    new PlannedTask('Wire it', 'Do it.'),
-                    new PlannedTask('Ship it', 'Do it.'),
-                ]),
+                ['title' => 'Build', 'goal' => 'It runs.', 'tasks' => [
+                    ['title' => 'Wire it', 'brief' => 'Do it.'],
+                    ['title' => 'Ship it', 'brief' => 'Do it.'],
+                ]],
             ],
             approval: PlanApproval::LeftToUser,
             ahead: Option::fromValue($ahead),

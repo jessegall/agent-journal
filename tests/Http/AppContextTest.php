@@ -109,7 +109,7 @@ final class AppContextTest extends TestDomainTestCase
             ->etc());
     }
 
-    public function test_an_update_whose_updater_stopped_writing_shows_as_not_working(): void
+    public function test_an_update_whose_updater_went_silent_keeps_its_bar_and_counts_as_not_working(): void
     {
         $this->writeStatus("running=yes\nbeat=".(time() - 120));
 
@@ -118,7 +118,7 @@ final class AppContextTest extends TestDomainTestCase
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('system.version', __('core.engine.updates.commit_formatter.unknown_commit'))
             ->where('system.isUpdating', false)
-            ->where('updateBar', null)
+            ->where('updateBar.status', UpdateBarStatus::Working->value)
             ->etc());
     }
 

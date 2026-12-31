@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Domain\Artifacts\Enums\RulesFault;
+use Domain\Artifacts\Http\Data\RuleLineData;
 
 /**
  * The rules of a design system as plain lines, with what changed since an earlier text of them.
@@ -62,7 +63,7 @@ final readonly class RulesText
      *
      * @param  Option<string>  $rules
      * @param  Option<string>  $earlier
-     * @return list<array{text: string, type: string, change: Option<string>}>
+     * @return list<RuleLineData>
      */
     public function lines(Option $rules = new None(), Option $earlier = new None()): array
     {
@@ -113,9 +114,9 @@ final readonly class RulesText
     /**
      * @param  string  $line
      * @param  Option<string>  $change
-     * @return array{text: string, type: string, change: Option<string>}
+     * @return RuleLineData
      */
-    private function lineOf(string $line, Option $change = new None()): array
+    private function lineOf(string $line, Option $change = new None()): RuleLineData
     {
         $type = match (true) {
             preg_match(self::HEADING, $line) === 1 => 'heading',
@@ -127,11 +128,7 @@ final readonly class RulesText
         $unlisted = MatchRemover::remove(self::ITEM, $unheaded);
         $text = trim(MatchRemover::remove('/[*`]/', $unlisted));
 
-        return [
-            'text' => $text,
-            'type' => $type,
-            'change' => $change,
-        ];
+        return new RuleLineData($text, $type, $change);
     }
 
     /**
@@ -139,7 +136,7 @@ final readonly class RulesText
      *
      * @param  list<string>  $before
      * @param  list<string>  $after
-     * @return list<array{text: string, type: string, change: Option<string>}>
+     * @return list<RuleLineData>
      */
     private function compared(array $before, array $after): array
     {

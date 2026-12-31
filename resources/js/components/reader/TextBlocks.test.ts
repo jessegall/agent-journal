@@ -37,3 +37,18 @@ it("draws a diagram of a text that still grows once something follows it", async
 
     expect(view.find("[data-flow-diagram]").exists()).toBe(true);
 });
+
+it("draws a chart, and a grey frame while a growing text is still writing it", async () => {
+    const chart = {
+        html: null,
+        code: { key: "code 1", language: "chart", code: "lines: T\nA | B\n1 | 2\n2 | 3", menu: null as never },
+    };
+    const view = mount(TextBlocks, { props: { blocks: [chart], isGrowing: true } });
+
+    expect(view.find("[data-chart-skeleton]").exists()).toBe(true);
+
+    await view.setProps({ isGrowing: false });
+
+    expect(view.find("[data-chart]").exists()).toBe(true);
+    expect(view.find("[data-chart-skeleton]").exists()).toBe(false);
+});

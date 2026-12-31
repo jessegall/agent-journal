@@ -31,6 +31,7 @@ final class TalkMessageData extends JournalData
      * @param  list<ChatAttachmentData>  $attachments
      * @param  Option<string>  $changes  how many files a child agent changed, for a report of one that changed any
      * @param  bool  $requestsAnswer
+     * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      */
     public function __construct(
         #[Ulid]
@@ -49,18 +50,19 @@ final class TalkMessageData extends JournalData
         public readonly array $attachments,
         public readonly Option $changes,
         public readonly bool $requestsAnswer,
+        public readonly bool $isNarration,
     ) {}
 
     /**
      * A message in the inbox the agent of the chat shares with other agents.
      */
-    public static function ofMessage(ChatMessageEntryData $message, bool $isOwn): self
+    public static function ofMessage(ChatMessageEntryData $message, bool $isOwn, bool $isByAssignee = false): self
     {
         return new self(
             $message->id,
             $message->actorId,
             $message->author,
-            isByAssignee: false,
+            isByAssignee: $isByAssignee,
             isOwn: $isOwn,
             at: $message->at,
             text: $message->text,
@@ -69,6 +71,7 @@ final class TalkMessageData extends JournalData
             attachments: $message->attachments,
             changes: new None(),
             requestsAnswer: $message->requestsAnswer,
+            isNarration: $message->isNarration,
         );
     }
 
@@ -92,6 +95,7 @@ final class TalkMessageData extends JournalData
             attachments: [],
             changes: $message->changes,
             requestsAnswer: $entry->requestsAnswer,
+            isNarration: false,
         );
     }
 }

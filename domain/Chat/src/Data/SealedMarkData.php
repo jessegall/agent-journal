@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalData;
 use Domain\Chat\Dto\MarkBinding;
 
@@ -18,6 +19,7 @@ final class SealedMarkData extends JournalData
      */
     public function __construct(
         public readonly array $binding,
+        #[KeyedByName('the name of each fact the mark seals')]
         public readonly array $payload,
     ) {}
 

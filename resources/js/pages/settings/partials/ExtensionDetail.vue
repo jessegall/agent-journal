@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, watch } from "vue";
 import ActionForms from "@components/dialog/ActionForms.vue";
-import { showToast } from "@shared/toasts";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import ExtensionAdds from "./ExtensionAdds.vue";
+import Icon from "@components/icon/Icon.vue";
+import { showToast } from "@shared/toasts";
+import DomainSwitchToggle from "./DomainSwitchToggle.vue";
 import ExtensionButtons from "./ExtensionButtons.vue";
+import ExtensionFrame from "./ExtensionFrame.vue";
 import ExtensionRun from "./ExtensionRun.vue";
-import type { ExtensionDetailData } from "@/generated/types/core";
+import ExtensionUninstallRow from "./ExtensionUninstallRow.vue";
+import UpdateButton from "./UpdateButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import type { ExtensionDetailData, ExtensionFetchData } from "@/generated/types/core";
 
 /**
- * One extension's version that runs, what it adds, which unfolds in place, and its data; while it is uninstalled or its
+ * One installed extension: its switch, the way into it, its data and uninstalling it; while it is uninstalled or its
  * data deleted, that run in place of them. Once it is gone the list follows.
  */
 
@@ -18,15 +24,12 @@ import type { ExtensionDetailData } from "@/generated/types/core";
 
 const props = defineProps<{
     detail: ExtensionDetailData;
+    extensionFetch: ExtensionFetchData | null;
 }>();
 
 defineOptions({
     inheritAttrs: false,
 });
-
-// ----------[ State ]----------
-
-const isShown = ref(false);
 
 // ----------[ Computed ]----------
 
@@ -66,68 +69,82 @@ function leaveWhenGone(): void {
 </script>
 
 <template>
-    <div class="max-w-225 px-settings pt-6 pb-8" data-extension-detail>
+    <ExtensionFrame :frame="detail.frame" data-extension-detail>
+        <template v-if="detail.switch" #control>
+            <span class="flex flex-none items-center gap-2 text-field text-text-2" data-extension-switch>
+                {{ detail.switchWord }}
+                <DomainSwitchToggle :domain-switch="detail.switch" />
+            </span>
+        </template>
         <template v-if="detail.run">
             <ActionForms :forms="actions.forms">
-                <ExtensionRun :run="detail.run" :close-href="detail.listHref" :copy-label="detail.copyLabel" />
+                <ExtensionRun :run="detail.run" :copy-label="detail.copyLabel" />
             </ActionForms>
         </template>
         <template v-else>
             <template v-if="detail.notice">
-                <p class="m-0 mb-4 text-field text-text-2" role="status">{{ detail.notice }}</p>
+                <p class="m-0 mb-4 text-field whitespace-pre-line text-text-2" role="status">{{ detail.notice }}</p>
             </template>
-            <template v-if="setup">
-                <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ setup.heading }}</h3>
-                <div class="mb-8 flex min-h-15 items-center gap-3 border-y border-line" data-extension-setup-row>
-                    <span class="min-w-0 flex-1">
-                        <b class="block text-body font-medium text-text">{{ setup.name }}</b>
-                        <span class="block text-field text-text-3">{{ setup.line }}</span>
-                    </span>
-                    <SecondaryButton :href="setup.href">{{ setup.buttonLabel }}</SecondaryButton>
+            <template v-if="detail.isInstalled">
+                <div class="mb-8 flex flex-wrap items-center gap-4">
+                    <template v-if="detail.openHref">
+                        <PrimaryButton size="large" :href="detail.openHref">{{ detail.openLabel }}</PrimaryButton>
+                    </template>
+                    <template v-if="detail.installedLine">
+                        <p class="m-0 flex items-center gap-2 text-body text-text-2">
+                            <Icon name="tick" :size="14" class="text-good" />
+                            {{ detail.installedLine }}
+                        </p>
+                    </template>
                 </div>
             </template>
-            <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ detail.versionTitle }}</h3>
             <div class="border-t border-line">
-                <template v-if="detail.version">
-                    <div class="flex min-h-15 flex-col justify-center border-b border-line">
-                        <b class="text-body font-medium text-text">{{ detail.version }}</b>
-                        <span class="text-field text-text-3">{{ detail.from }}</span>
+                <template v-if="detail.frame.version && (detail.lookNow || detail.update || detail.newLine)">
+                    <div class="flex min-h-15 items-center gap-3 border-b border-line" data-extension-version>
+                        <span class="min-w-0 flex-1">
+                            <b class="block text-body font-medium text-text">{{ detail.frame.version }}</b>
+                            <template v-if="detail.newLine">
+                                <span class="block text-field text-text-2" role="status">{{ detail.newLine }}</span>
+                            </template>
+                        </span>
+                        <template v-if="detail.lookNow">
+                            <PageActionButton :action="detail.lookNow" is-outlined />
+                        </template>
+                        <template v-if="detail.update">
+                            <UpdateButton :update="detail.update" :extension-fetch="extensionFetch" />
+                        </template>
+                    </div>
+                </template>
+                <template v-if="setup">
+                    <div class="flex min-h-15 items-center gap-3 border-b border-line" data-extension-setup-row>
+                        <span class="min-w-0 flex-1">
+                            <b class="block text-body font-medium text-text">{{ setup.name }}</b>
+                            <span class="block text-field text-text-3">{{ setup.line }}</span>
+                        </span>
+                        <SecondaryButton :href="setup.href">{{ setup.buttonLabel }}</SecondaryButton>
                     </div>
                 </template>
                 <div class="flex min-h-15 items-center gap-3 border-b border-line">
                     <span class="min-w-0 flex-1">
-                        <b class="block text-body font-medium text-text">{{ detail.addsLabel }}</b>
-                        <span class="block text-field text-text-3">{{ detail.addsSummary }}</span>
-                    </span>
-                    <SecondaryButton :aria-expanded="isShown" @click="isShown = !isShown">
-                        {{ isShown ? detail.hideLabel : detail.showLabel }}
-                    </SecondaryButton>
-                </div>
-            </div>
-            <template v-if="isShown">
-                <ExtensionAdds class="border-t-0 pl-4" :adds="detail.adds" />
-            </template>
-            <h3 class="m-0 mt-8 mb-2 text-body font-semibold text-text">{{ detail.dataTitle }}</h3>
-            <div class="border-t border-line">
-                <div class="flex min-h-15 items-center gap-3 border-b border-line">
-                    <span class="min-w-0 flex-1">
-                        <b class="block text-body font-medium text-text">{{ detail.dataLine }}</b>
-                        <span class="block text-field text-text-3">{{ detail.sizeLine }}</span>
+                        <b class="block text-body font-medium text-text">{{ detail.dataTitle }}</b>
+                        <span class="block text-field text-text-3">{{ detail.dataLine }}</span>
                     </span>
                     <template v-if="!detail.isInstalled">
                         <ExtensionButtons :actions="actions" reloads="detail" />
                     </template>
                 </div>
                 <template v-if="detail.isInstalled && actions.buttons.length">
-                    <div class="flex min-h-15 items-center gap-3 border-b border-line">
-                        <span class="min-w-0 flex-1">
-                            <b class="block text-body font-medium text-text">{{ detail.uninstallName }}</b>
-                            <span class="block text-field text-text-3">{{ detail.uninstallLine }}</span>
-                        </span>
-                        <ExtensionButtons :actions="actions" reloads="detail" />
-                    </div>
+                    <ActionForms :forms="actions.forms">
+                        <template v-for="button in actions.buttons" :key="button.key ?? button.label">
+                            <ExtensionUninstallRow
+                                :name="detail.uninstallName"
+                                :line="detail.uninstallLine"
+                                :action="button"
+                            />
+                        </template>
+                    </ActionForms>
                 </template>
             </div>
         </template>
-    </div>
+    </ExtensionFrame>
 </template>

@@ -15,10 +15,13 @@ pub enum Request {
     Enroll,
     /// `PUT /yes`, signed.
     Yes,
-    /// `GET /hello?connection=<number>`, the number this connection gets.
+    /// `GET /hello?connection=<number>`, the number this connection gets, and from protocol 2 on also
+    /// `&protocol=<number>`, the one both speak from then on.
     Hello {
         /// The number of this connection.
         connection: u64,
+        /// The protocol asked for; none on the first question of a connection.
+        protocol: Option<u32>,
     },
     /// `GET /events?from=<number>`, which stays open.
     Events {
@@ -41,9 +44,7 @@ impl Request {
             ("GET", "/enroll", None) => Ok(Self::Enroll),
             ("PUT", "/yes", None) => Ok(Self::Yes),
             ("PUT", "/program", None) => Ok(Self::Program),
-            ("GET", "/hello", Some(query)) => {
-                number_of(query, "connection=").map(|connection| Self::Hello { connection })
-            }
+            ("GET", "/hello", Some(query)) => hello_of(query),
             ("GET", "/events", Some(query)) => number_of(query, "from=").map(|from| Self::Events { from }),
             _ => Err(Refusal::UnknownRequest),
         }
@@ -66,6 +67,23 @@ impl Request {
             Self::Enroll | Self::Hello { .. } | Self::Events { .. } => None,
         }
     }
+}
+
+/// The `/hello` of a query with its connection, and its protocol when it names one of 2 or higher.
+fn hello_of(query: &str) -> Result<Request, Refusal> {
+    let (first, second) = match query.split_once('&') {
+        Some((first, second)) => (first, Some(second)),
+        None => (query, None),
+    };
+    let connection = number_of(first, "connection=")?;
+    let protocol = second.map(|second| number_of(second, "protocol=")).transpose()?;
+    let protocol = protocol.map(u32::try_from).transpose().map_err(|_| Refusal::Malformed)?;
+
+    if protocol.is_some_and(|protocol| protocol < 2) {
+        return Err(Refusal::UnknownRequest);
+    }
+
+    Ok(Request::Hello { connection, protocol })
 }
 
 /// The number of the one field the query holds.

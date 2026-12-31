@@ -16,13 +16,26 @@ final class CopiedTable extends JournalDto
      * @param  array<string, string>  $types  the type of each column, by its name
      * @param  array<string, int>  $lengths  the most characters of each column that has such a limit
      * @param  list<list<string>>  $uniques  the columns of each unique index
+     * @param  list<list<string>>  $closedUniques  those of them in which two empty columns are the same
      */
     public function __construct(
         public readonly string $name,
         public readonly array $types,
         public readonly array $lengths,
         public readonly array $uniques,
+        public readonly array $closedUniques,
     ) {}
+
+    /**
+     * Whether an index leaves out a row that has nothing in one of its columns.
+     *
+     * @param  list<string>  $columns
+     * @return bool
+     */
+    public function leavesOutEmpty(array $columns): bool
+    {
+        return ! in_array($columns, $this->closedUniques, true);
+    }
 
     /**
      * Whether the column holds a whole number.

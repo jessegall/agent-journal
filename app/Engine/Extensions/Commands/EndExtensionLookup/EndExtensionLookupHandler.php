@@ -15,6 +15,7 @@ final readonly class EndExtensionLookupHandler extends CommandHandler
     /**
      * Raises the change of the user's look.
      *
+     * @param  EndExtensionLookupCommand  $command
      * @return Generator<int, ExtensionFetchChanged, mixed, null>
      */
     public function handle(EndExtensionLookupCommand $command): Generator

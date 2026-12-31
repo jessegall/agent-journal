@@ -39,7 +39,9 @@ final readonly class UserChats implements Contracts\UserChats
             return $ownChat;
         }
 
-        return $this->mainAgents->originInboxOf($actorId)->filter($this->hasUser(...));
+        $origins = $this->mainAgents->originInboxesOf($actorId);
+
+        return Option::fromValue(array_find($origins, $this->hasUser(...)));
     }
 
     /**

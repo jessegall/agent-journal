@@ -12,6 +12,7 @@ use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ProviderPatience;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -105,10 +106,17 @@ final class TurnCollector implements DriverListener
     private EndedTurn $ended;
 
     /**
-     * @param  int  $compactWindow  after how many tokens the driver compacts its context; 0 leaves it to the driver
+     * How long the turn waits for the provider of the driver.
      */
-    public function __construct(private readonly int $compactWindow = 0)
+    private readonly ProviderPatience $patience;
+
+    /**
+     * @param  int  $compactWindow  after how many tokens the driver compacts its context; 0 leaves it to the driver
+     * @param  Option<ProviderPatience>  $patience  none for a turn whose waits nobody follows
+     */
+    public function __construct(private readonly int $compactWindow = 0, Option $patience = new None())
     {
+        $this->patience = $patience->getOrCall(ProviderPatience::unfollowed(...));
         $this->origin = None::create();
         $this->texts = None::create();
         $this->finalText = None::create();
@@ -183,8 +191,7 @@ final class TurnCollector implements DriverListener
         array $receivers,
         Option $failedTools = new None(),
         Option $models = new None(),
-    ): void
-    {
+    ): void {
         $this->failedTools = $failedTools;
         $this->models = $models;
         $this->origin = Some::create($origin);
@@ -278,6 +285,15 @@ final class TurnCollector implements DriverListener
     public function failTool(ToolFailure $failure): void
     {
         $this->failedTools->forAll(static fn (FailedToolRecorder $recorder) => $recorder->record($failure));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function patience(): ProviderPatience
+    {
+        return $this->patience;
     }
 
     /**

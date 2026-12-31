@@ -117,6 +117,8 @@ final class AppServerRun extends JsonLinesRun
     {
         $lastText = None::create();
 
+        $this->events->patience()->expectAnswer();
+
         while (true) {
             $read = $this->readJson();
 
@@ -132,6 +134,8 @@ final class AppServerRun extends JsonLinesRun
             }
 
             $message->runningModel()->forAll($this->events->nameModel(...));
+
+            $this->followProvider($message);
 
             if ($message->isTokenUsage()) {
                 $this->notifyThreadTokens($message);
@@ -162,6 +166,28 @@ final class AppServerRun extends JsonLinesRun
 
                 return;
             }
+        }
+    }
+
+    /**
+     * Takes up from the message whether the provider answers the turn.
+     */
+    private function followProvider(AppServerMessage $message): void
+    {
+        $patience = $this->events->patience();
+
+        $message->refusal()->forAll($patience->refuse(...));
+
+        if ($message->isWork()) {
+            $patience->work();
+        } elseif ($message->isAnswer()) {
+            $patience->answer();
+        } elseif ($message->isToolEnd()) {
+            $patience->expectAnswer();
+        }
+
+        if ($message->isTurnCompleted()) {
+            $message->turnTrouble()->forAll($patience->giveUp(...));
         }
     }
 

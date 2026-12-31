@@ -23,7 +23,7 @@ const { choose } = useHostedActions();
 
 <template>
     <template v-for="choice in setting.choices" :key="choice.label">
-        <MenuItem radio :checked="choice.label === current" @click="choose(choice.action)">
+        <MenuItem radio :checked="choice.label === current" @click="choose(choice.action, undefined, setting.title)">
             <template v-if="setting.mark" #leading>
                 <LevelMark :mark="setting.mark" :level="choice.level" />
             </template>

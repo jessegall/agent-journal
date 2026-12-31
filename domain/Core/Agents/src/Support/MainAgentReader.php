@@ -17,9 +17,14 @@ use Illuminate\Container\Attributes\Scoped;
  * Finds the main agent of a chat from any agent that works under it: the one with no agent above it.
  */
 #[Scoped]
-final readonly class MainAgentReader
+final class MainAgentReader
 {
-    public function __construct(private DriverRunStore $runs) {}
+    /**
+     * @var array<string, list<string>>
+     */
+    private array $originInboxes = [];
+
+    public function __construct(private readonly DriverRunStore $runs) {}
 
     /**
      * The actor of the main agent above the actor, or itself when no agent is above it; none when it is no agent.
@@ -36,19 +41,21 @@ final readonly class MainAgentReader
     }
 
     /**
-     * The inbox in which the main agent worked when it started the child agent this line of work goes back to; none for
-     * a main agent, whose work goes back to no other.
+     * The inboxes the line of work of the agent was started in, the one it began in first; none for a main agent.
      *
      * @param  string  $actorId
-     * @return Option<string>
+     * @return list<string>
      */
-    public function originInboxOf(string $actorId): Option
+    public function originInboxesOf(string $actorId): array
     {
-        return $this->mainActorIdOf($actorId)
-            ->filterNot(static fn (string $mainId): bool => $mainId === $actorId)
-            ->flatMap(fn (string $mainId): Option => $this->branchOf($mainId, $actorId))
-            ->flatMap(static fn (Agent $agent): Option => $agent->origin_subject)
-            ->flatMap(InboxSubject::inboxIdOf(...));
+        // A line that goes back to another agent never changes, so one read serves every asker of the request.
+        $inboxIds = $this->originInboxes[$actorId] ?? $this->readOriginInboxes($actorId);
+
+        if ($inboxIds !== []) {
+            $this->originInboxes[$actorId] = $inboxIds;
+        }
+
+        return $inboxIds;
     }
 
     /**
@@ -84,6 +91,31 @@ final readonly class MainAgentReader
         $itself = Agent::query()->forActorId($actorId)->startedBy($main->id)->option();
 
         return $itself->orElse(Agent::query()->above($actorId)->startedBy($main->id)->option());
+    }
+
+    /**
+     * Reads the inboxes the agents of the line were started in, from the top of the line down to the agent.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function readOriginInboxes(string $actorId): array
+    {
+        $line = Agent::query()->lineOf($actorId)->get()->keyBy('id');
+        $member = $line->firstWhere('actor_id', $actorId);
+        $inboxIds = [];
+
+        while ($member !== null) {
+            foreach ($member->origin_subject->flatMap(InboxSubject::inboxIdOf(...)) as $inboxId) {
+                array_unshift($inboxIds, $inboxId);
+            }
+
+            $member = $member->parent_id
+                ->flatMap(static fn (string $parentId): Option => Option::fromValue($line->get($parentId)))
+                ->getOrElse(null);
+        }
+
+        return $inboxIds;
     }
 
     /**

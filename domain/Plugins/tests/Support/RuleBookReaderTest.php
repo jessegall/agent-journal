@@ -8,7 +8,6 @@ use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\RuleBookReader;
-use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -68,7 +67,14 @@ final class RuleBookReaderTest extends EngineTestCase
     {
         $book = $this->bookOf([
             'skills' => 'none',
-            'rules' => ['late-return' => ['name' => ['a'], 'meaning' => 3, 'skill' => 'example-flow'], 'other' => 'text'],
+            'rules' => [
+                'late-return' => [
+                    'name' => ['a'],
+                    'meaning' => 3,
+                    'skill' => 'example-flow',
+                ],
+                'other' => 'text',
+            ],
         ]);
 
         $this->assertSame('Late return', $book->nameOf('late-return'));
@@ -79,15 +85,15 @@ final class RuleBookReaderTest extends EngineTestCase
         $this->assertSame('Unknown one', RuleBook::fromJson('{')->nameOf('unknown-one'));
     }
 
-    public function test_the_shipped_package_describes_each_of_its_rules(): void
+    public function test_a_package_describes_each_of_its_rules(): void
     {
         $disk = new Filesystem();
-        $folder = new ShippedPackages($disk)->folderOf('code-commandments');
+        $folder = base_path('domain/Plugins/tests/Fixtures/imports/line-counter');
         $text = (string) $disk->get("{$folder}/rules/rules.json");
         $book = RuleBook::fromJson($text);
         $codes = array_keys(json_decode($text, true)['rules']);
 
-        $this->assertContains('inline-docblock', $codes);
+        $this->assertContains('line-width', $codes);
 
         foreach ($codes as $code) {
             $rule = $book->ruleOf((string) $code);
@@ -102,6 +108,7 @@ final class RuleBookReaderTest extends EngineTestCase
      * The book of a release whose package holds these rules.
      *
      * @param  array<string, mixed>  $rules
+     * @return RuleBook
      */
     private function bookOf(array $rules): RuleBook
     {
@@ -111,7 +118,11 @@ final class RuleBookReaderTest extends EngineTestCase
 
         $release->manifest = [
             'files' => ['rules/rules.json'],
-            'checker' => ['key' => 'example', 'files' => ['**'], 'rules' => 'rules/rules.json'],
+            'checker' => [
+                'key' => 'example',
+                'files' => ['**'],
+                'rules' => 'rules/rules.json',
+            ],
         ];
 
         $folder = $this->app->make(PluginReleaseDisk::class)->folderOf($release->digest);

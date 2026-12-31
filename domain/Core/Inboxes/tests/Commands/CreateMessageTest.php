@@ -116,6 +116,46 @@ final class CreateMessageTest extends EngineTestCase
         ]);
     }
 
+    public function test_narration_is_unread_for_nobody_unless_important_and_a_user_cannot_write_it(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $parent = $this->agentActor();
+        $inbox = $this->inboxWith($user, $agent, $parent);
+        $inboxes = $this->domain(InboxesApi::class);
+        $copy = new Some(MessageCopy::narration());
+
+        $typed = $inboxes->send($inbox->id, 'Typed', copy: $copy);
+        $narrated = $this->asActor($agent, static fn () => $inboxes->send($inbox->id, 'On my way', copy: $copy));
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $typed->id,
+            'is_narration' => false,
+        ]);
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $narrated->id,
+            'is_narration' => true,
+        ]);
+
+        $this->assertDatabaseMissing('awaited_readers', ['message_id' => $narrated->id]);
+
+        $body = "![[Important]]\nThe disk is full.";
+        $important = $this->asActor($agent, static fn () => $inboxes->send($inbox->id, $body, copy: $copy));
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $important->id,
+            'is_narration' => false,
+        ]);
+
+        foreach ([$user, $parent] as $reader) {
+            $this->assertDatabaseHas('awaited_readers', [
+                'message_id' => $important->id,
+                'actor_id' => $reader->actorId(),
+            ]);
+        }
+    }
+
     public function test_the_journal_writes_once_under_a_key_in_an_inbox_it_is_no_member_of(): void
     {
         $inbox = $this->inboxWith($this->actor());

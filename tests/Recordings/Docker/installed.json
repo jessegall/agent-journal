@@ -136,7 +136,43 @@
       "app",
       "php",
       "artisan",
+      "agent-images:ready"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "app",
+      "php",
+      "artisan",
       "agent-images:build"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "build",
+      "artifact-viewer"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "up",
+      "-d",
+      "--no-build",
+      "artifact-viewer"
     ],
     "output": "",
     "error": "",

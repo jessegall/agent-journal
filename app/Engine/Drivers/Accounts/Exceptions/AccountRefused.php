@@ -89,6 +89,14 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses signing in again to an account that is not the actor's own of that provider.
+     */
+    public static function notRenewable(): self
+    {
+        return new self('account.not_renewable', __('core.engine.drivers.accounts.refused.not_renewable'));
+    }
+
+    /**
      * Refuses a code for a login that waits for none.
      */
     public static function loginTakesNoCode(): self

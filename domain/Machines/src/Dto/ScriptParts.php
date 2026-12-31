@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalDto;
 use Domain\Machines\Enums\ProgramSystem;
 
@@ -25,6 +26,7 @@ final class ScriptParts extends JournalDto
      *
      * @return array<string, int|string>
      */
+    #[KeyedByName('each mark of the script')]
     public function placeholders(): array
     {
         $program = $this->program;
@@ -40,10 +42,6 @@ final class ScriptParts extends JournalDto
             '@MAC_INTEL@' => escapeshellarg($program->digestOf(ProgramSystem::MacIntel)),
             '@LINUX_ARM@' => escapeshellarg($program->digestOf(ProgramSystem::LinuxArm)),
             '@LINUX_INTEL@' => escapeshellarg($program->digestOf(ProgramSystem::LinuxIntel)),
-            '@NO_CODE@' => escapeshellarg(__('machines.script_no_code')),
-            '@UNSUPPORTED@' => escapeshellarg(__('machines.script_unsupported')),
-            '@UNREACHABLE@' => escapeshellarg(__('machines.script_unreachable')),
-            '@CHANGED@' => escapeshellarg(__('machines.script_changed')),
         ];
     }
 }

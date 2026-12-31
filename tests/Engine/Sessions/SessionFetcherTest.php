@@ -111,6 +111,7 @@ final class SessionFetcherTest extends EngineTestCase
     {
         $this->recordSession($this->agent, StreamJsonDriver::class, self::SESSION_ID);
         $this->recordEvents();
+
         $this->docker->exitCode = self::NOWHERE;
 
         $driver = $this->driverPlaying(self::textOf(self::ANSWERING));
@@ -159,11 +160,23 @@ final class SessionFetcherTest extends EngineTestCase
 
     public function test_a_turn_the_driver_ends_as_failed_is_told_in_its_own_words(): void
     {
-        $failure = json_encode(['type' => 'result', 'is_error' => true, 'result' => 'You are out of tokens.'], JSON_THROW_ON_ERROR);
+        $failure = json_encode([
+            'type' => 'result',
+            'is_error' => true,
+            'result' => 'You are out of tokens.',
+        ], JSON_THROW_ON_ERROR);
+
         $lines = explode("\n", trim(self::textOf(self::ANSWERING)));
         $failing = array_filter($lines, static fn (string $line): bool => ! str_contains($line, '\"type\": \"result\"'));
 
-        $this->driverPlaying(implode("\n", [...$failing, json_encode(['direction' => 'out', 'generation' => 'first', 'line' => $failure], JSON_THROW_ON_ERROR)]));
+        $this->driverPlaying(implode("\n", [
+            ...$failing,
+            json_encode([
+                'direction' => 'out',
+                'generation' => 'first',
+                'line' => $failure,
+            ], JSON_THROW_ON_ERROR),
+        ]));
 
         try {
             $this->answer();
@@ -239,6 +252,10 @@ final class SessionFetcherTest extends EngineTestCase
         return str_replace(self::OPENING, self::RESUMING, self::textOf($file));
     }
 
+    /**
+     * @param  string  $file
+     * @return string
+     */
     private static function textOf(string $file): string
     {
         return File::get(base_path("tests/Recordings/Drivers/{$file}"));

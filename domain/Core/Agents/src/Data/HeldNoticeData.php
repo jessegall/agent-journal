@@ -22,6 +22,7 @@ final class HeldNoticeData extends JournalData
      * @param  bool  $needsOwnTurn  whether it waits for a turn of its own, as someone of another journal is in that chat
      * @param  Option<string>  $heldId  the name of this time it was held, so the same words held again are given again
      * @param  bool  $startsAgent  whether the agent is started for it, and again each minute while that does not happen
+     * @param  Option<string>  $writerId  who wrote what it holds; none for the journal's own words
      */
     public function __construct(
         public readonly string $text,
@@ -30,6 +31,7 @@ final class HeldNoticeData extends JournalData
         public readonly bool $needsOwnTurn = false,
         public readonly Option $heldId = new None(),
         public readonly bool $startsAgent = false,
+        public readonly Option $writerId = new None(),
     ) {}
 
     /**

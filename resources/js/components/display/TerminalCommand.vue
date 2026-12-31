@@ -7,7 +7,8 @@ import TerminalWindow from "@components/terminal/TerminalWindow.vue";
 
 /**
  * A command to paste into a shell, shown in full in a small terminal window whose header holds Copy. While it is
- * pending the window waits with a spinner in place of the command, and holds no Copy.
+ * pending the window waits with a spinner in place of the command, and holds no Copy. A command on
+ * one line stays on it and scrolls, however long it is.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +16,7 @@ import TerminalWindow from "@components/terminal/TerminalWindow.vue";
 defineProps<{
     command?: string;
     pending?: boolean;
+    isOneLine?: boolean;
 }>();
 </script>
 
@@ -30,7 +32,12 @@ defineProps<{
                 </p>
             </template>
             <template v-else-if="command">
-                <code class="block px-3 py-2 break-all whitespace-pre-wrap" data-command-text v-text="command" />
+                <code
+                    class="block px-3 py-2"
+                    :class="isOneLine ? 'overflow-x-auto whitespace-pre' : 'break-all whitespace-pre-wrap'"
+                    data-command-text
+                    v-text="command"
+                />
             </template>
         </TerminalScreen>
     </TerminalWindow>

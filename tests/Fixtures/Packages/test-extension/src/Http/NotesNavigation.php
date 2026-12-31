@@ -42,7 +42,7 @@ final readonly class NotesNavigation implements NavigationExtension
             ->withHeading(
                 self::HEADING,
                 __('test_extension.navigation.writing'),
-                NoteTitleRows::KEY,
+                NoteTitleSource::KEY,
                 'documents.index',
             )
             ->startingWith('tasks.index', 'test-notes.index', self::HEADING)

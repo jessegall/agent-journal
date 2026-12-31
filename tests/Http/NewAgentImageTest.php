@@ -22,7 +22,7 @@ final class NewAgentImageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(
-            fn (AssertableInertia $page) => $page->where('form.choices', $this->hasImageChoice(...)),
+            fn (AssertableInertia $page) => $page->where('choiceOptions', $this->hasImageChoice(...)),
         );
     }
 
@@ -31,9 +31,9 @@ final class NewAgentImageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('form.choices', 2)
-            ->where('form.choices.1.key', 'image')
-            ->where('form.choices.1.label', __('toolkits.new_agent_image.label')));
+            ->has('choiceOptions', 2)
+            ->where('choiceOptions.1.key', 'image')
+            ->where('choiceOptions.1.label', __('toolkits.new_agent_image.label')));
     }
 
     public function test_chat_stays_when_toolkits_and_profiles_are_off(): void
@@ -48,11 +48,11 @@ final class NewAgentImageTest extends EngineTestCase
 
         $this->assertTrue($this->app->make(DomainRegistry::class)->runs(ChatDomain::class));
 
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->has('form.choices', 0));
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page->has('choiceOptions', 0));
     }
 
     /**
-     * Whether the new-agent form includes the image choice.
+     * Whether the new chat offers the image choice.
      *
      * @param  Collection<int, array{key: string}>  $choices
      * @return bool

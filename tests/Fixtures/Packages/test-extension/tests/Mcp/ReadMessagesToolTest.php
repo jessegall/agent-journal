@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\TestExtension\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\TestExtension\Mcp\Tools\ReadMessagesTool;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;

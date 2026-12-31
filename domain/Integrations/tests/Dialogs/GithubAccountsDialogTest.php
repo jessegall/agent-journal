@@ -9,7 +9,7 @@ use Domain\Integrations\Http\Dialogs\GithubAccountsDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\Http\Dialogs\AddProjectDialog;
+use Domain\Projects\Http\Dialogs\CodeProjectDialog;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -64,10 +64,10 @@ final class GithubAccountsDialogTest extends EngineTestCase
     private function assertOpensOn(string $dialog): void
     {
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
-            AddProjectDialog::class,
+            CodeProjectDialog::class,
         ), fn (AssertableInertia $page) => $page
             ->where(
-                'dialog.choice.layout.options',
+                'dialog.layout.options',
                 fn (Collection $options): bool => $options->contains(
                     'dialog.key',
                     DialogReferenceData::to($dialog)->key,

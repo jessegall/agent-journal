@@ -7,6 +7,7 @@ namespace Tests\Http;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\AuthorizeRequest;
 use App\Http\Middleware\OwnerGuard;
+use App\Http\Middleware\SettingGuard;
 use App\Http\Support\RouteClass;
 use Domain\Chat\Http\Middleware\GuardChat;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
@@ -37,6 +38,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
         AuthorizeRequest::class,
         GuardChat::class,
         OwnerGuard::class,
+        SettingGuard::class,
         'guest',
         'signed',
     ];
@@ -60,7 +62,6 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST projects/new',
             'POST secrets',
             'POST settings/store/clear',
-            'POST setup/folder',
             'POST setup/github/account',
             'POST setup/github/repositories',
             'POST setup/local',
@@ -80,13 +81,12 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST scripts/{script}',
             'POST scripts/{script}/chat',
             'POST scripts/{script}/test-runs',
-            'POST settings/{setting}',
-            'POST settings/{setting}/reset',
             'POST uploads/texts/{type}/{record}',
         ],
         'What it runs decides for itself: the policy of the command or the tool, or the account the chat works on.' => [
             'POST actions/{command}/{target?}',
             'POST chats',
+            'POST confirm-password',
             'POST mcp',
             'DELETE mcp',
         ],
@@ -111,10 +111,12 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST line-tokens/secret/{secret}',
             'POST machines/connect',
             'POST machines/next',
+            'POST plugins/{plugin}/copies/{copy}/files',
             'POST plugins/{plugin}/checks/{run}/files',
             'POST projects/link',
             'POST projects/link/agents',
             'POST projects/link/agents/end',
+            'POST projects/link/files',
             'POST projects/transfers',
             'POST projects/transfers/{transfer}/done',
             'POST projects/transfers/{transfer}/files',
@@ -126,8 +128,15 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST terminal/chats/{chat}/withdraw',
             'POST terminal/menus/v1/start',
             'POST terminal/menus/v1/transfers/{transfer}',
+            'POST terminal/programs-missing',
             'POST terminal/sessions',
             'POST terminal/sessions/end',
+            'POST terminal/starts',
+            'POST terminal/starts/{chat}',
+        ],
+        'The door of Play reads no sign-in: its command takes a one-time code once, and refuses without it.' => [
+            'POST play',
+            'POST play/screen',
         ],
         'Only the credentials container answers it, which only the journal itself reaches.' => [
             'POST credentials/erase',

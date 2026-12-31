@@ -15,12 +15,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ReadingCodeData extends JournalData
 {
     /**
-     * @param  string  $label
+     * @param  Option<string>  $label
      * @param  string  $code
      * @param  Option<string>  $language
      */
     public function __construct(
-        public readonly string $label,
+        public readonly Option $label,
         public readonly string $code,
         public readonly Option $language,
     ) {}

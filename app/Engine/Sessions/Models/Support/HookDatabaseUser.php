@@ -28,7 +28,9 @@ final readonly class HookDatabaseUser
      * What it may do with each table: whole, or with only some of its columns.
      */
     private const array GRANTS = [
-        'driver_runs' => ['select (id, actor_id, working_folder, is_ended, token_hash, reused_token_hash, created_at)'],
+        'driver_runs' => [
+            'select (id, actor_id, working_folder, is_ended, is_guarded, token_hash, reused_token_hash, created_at)',
+        ],
         'tool_cards' => ['select (actor_id, card, is_stale)'],
         'hook_events' => ['select (id, actor_id, attempts)', 'insert'],
         'sequence hook_events_id_seq' => ['usage'],

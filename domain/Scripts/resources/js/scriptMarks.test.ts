@@ -2,7 +2,7 @@
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, expect, it } from "vitest";
-import { differenceOf, scriptMarks, showChangedLines, showProblems } from "./scriptMarks";
+import { scriptMarks, showChangedLines, showProblems } from "./scriptMarks";
 
 function editorOf(doc: string): EditorView {
     return new EditorView({ state: EditorState.create({ doc, extensions: [scriptMarks] }), parent: document.body });
@@ -38,10 +38,4 @@ it("marks the lines someone else changed until the viewer types", () => {
 
     view.dispatch({ changes: { from: 0, insert: " " } });
     expect(view.dom.querySelectorAll(".cm-script-changed")).toHaveLength(0);
-});
-
-it("finds the smallest part that differs", () => {
-    expect(differenceOf("one two three", "one four three")).toEqual({ from: 4, to: 7, insert: "four" });
-    expect(differenceOf("aa", "aaa")).toEqual({ from: 2, to: 2, insert: "a" });
-    expect(differenceOf("same", "same")).toEqual({ from: 4, to: 4, insert: "" });
 });

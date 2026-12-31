@@ -74,6 +74,19 @@ final class PageMemoryTest extends EngineTestCase
         $this->assertSame(['agent', 'a', 'agent', 'a'], $this->reads);
     }
 
+    public function test_shared_work_uses_what_the_work_around_it_read(): void
+    {
+        $page = $this->app->make(PageMemory::class);
+
+        $page->during(function () use ($page): void {
+            $page->remember('agent', $this->reading('agent'));
+            $page->shared(fn (): string => $page->remember('agent', $this->reading('agent')));
+            $page->remember('agent', $this->reading('agent'));
+        });
+
+        $this->assertSame(['agent'], $this->reads);
+    }
+
     /**
      * Reads a value, and notes that it was read.
      *

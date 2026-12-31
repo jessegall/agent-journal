@@ -1,0 +1,17 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "run",
+            "--rm",
+            "app",
+            "php",
+            "artisan",
+            "journal:check-release",
+            "--agent-images"
+        ],
+        "output": "Docker could not build the image journal-image:claude\nThe agent image of Claude could not be made, and the one before does not fit.\n",
+        "error": " Container journal-fake-postgres-1  Running\n",
+        "exit": 4
+    }
+]

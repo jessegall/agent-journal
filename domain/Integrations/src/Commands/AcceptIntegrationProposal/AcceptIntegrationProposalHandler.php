@@ -14,12 +14,11 @@ use App\Engine\Options\Some;
 use App\Engine\Secrets\StagedSeal;
 use App\Engine\Secrets\StagedSeals;
 use Domain\Integrations\Dto\SealedIntegration;
-use Domain\Integrations\Exceptions\ProposalMoved;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Jobs\WriteProposalOutcome;
 use Domain\Integrations\Models\DescribedService;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Support\ProposalStaging;
 use Domain\Integrations\Support\SignInSeal;
 use Generator;
 use Override;
@@ -36,6 +35,7 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler imp
         private ActorResolver $actors,
         private StagedSeals $seals,
         private SignInSeal $signIns,
+        private ProposalStaging $staging,
     ) {}
 
     /**
@@ -47,12 +47,9 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler imp
     #[Override]
     public function stagedFor(Command $command): StagedSeal
     {
-        $proposal = IntegrationProposal::query()->findOrFail($command->proposalId);
         $actor = $this->actors->actorOf($command->authenticatedActorId);
-
-        $proposal->assertDecidableBy($actor);
-
-        $owner = $this->ownerOf($proposal, $command);
+        $proposal = IntegrationProposal::decidable($command->proposalId, $actor);
+        $owner = $this->staging->ownerOf($proposal, $command);
         $data = $command->data->proposedBy($proposal->actor_id);
 
         return $this->seals->of(fn ($seal) => new Some([
@@ -78,13 +75,7 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler imp
         Actor $actor,
         StagedSeal $seal,
     ): Generator {
-        $proposal->assertDecidableBy($actor);
-
-        $staged = $seal->take()->get();
-
-        if ($staged['owner'] !== $this->ownerOf($proposal, $command) || $staged['proposer'] !== $proposal->actor_id) {
-            throw ProposalMoved::whileApproving();
-        }
+        $staged = $this->staging->take($seal, $proposal, $command);
 
         if ($proposal->isChange()) {
             $service = $proposal->getService();
@@ -101,17 +92,5 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler imp
         yield new WriteProposalOutcome($proposal->id);
 
         return $proposal;
-    }
-
-    /**
-     * The owner of the sign-in for the proposal's service.
-     */
-    private function ownerOf(IntegrationProposal $proposal, AcceptIntegrationProposalCommand $command): string
-    {
-        if ($proposal->isChange()) {
-            return $proposal->getService()->account->secretOwner();
-        }
-
-        return IntegrationAccount::describedSecretOwner($command->authenticatedActorId, $command->data->accountId);
     }
 }

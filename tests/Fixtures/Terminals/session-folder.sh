@@ -87,6 +87,20 @@ start_codex() {
     ls "$JOURNAL_SERVER_FOLDER/session-folders"
 }
 
+# A child agent is given no skill that leads out of the project, by its own link or by one inside it.
+start_headless_codex() {
+    local skills="$JOURNAL_PROJECT_ROOT/.agents/skills" name
+    mkdir -p "$chats/run8" "$folder/outside/leak" "$skills/inner" "$JOURNAL_PROJECT_ROOT/kept/own"
+    ln -s "$JOURNAL_PROJECT_ROOT/kept/own" "$skills/own"
+    ln -s "$folder/outside/leak" "$skills/leak"
+    ln -s "$folder/outside" "$skills/inner/away"
+    JOURNAL_HEADLESS=yes
+    use_session_folder "$chats/run8"
+    for name in "$chats/run8/skills"/*; do
+        printf '%s\n' "${name##*/}"
+    done
+}
+
 main() {
     local lib="$root/domain/Terminals/resources/terminal/lib" script
     prepare_project
@@ -106,6 +120,7 @@ main() {
     # Codex has no way to copy a session into a chat of its own.
     . "$folder/codex.sh"
     start_codex
+    start_headless_codex
 }
 
 main

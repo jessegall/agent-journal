@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
+import type { PageActionData } from "@generated/types/core";
 
 /**
  * The one line under the field of a new chat: what stands in the way of sending, with the way out beside it, or the
@@ -13,6 +15,7 @@ defineProps<{
     text: string;
     action?: string;
     command?: string;
+    retry?: PageActionData | null;
     isRefusal?: boolean;
 }>();
 
@@ -30,6 +33,9 @@ const emit = defineEmits<{
             data-new-chat-line
         >
             <span>{{ text }}</span>
+            <template v-if="retry">
+                <PageActionButton :action="retry" />
+            </template>
             <template v-if="action">
                 <SecondaryButton size="small" @click="emit('act')">{{ action }}</SecondaryButton>
             </template>

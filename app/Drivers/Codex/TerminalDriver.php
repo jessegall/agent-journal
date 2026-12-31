@@ -6,6 +6,8 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\Concerns\CleansUpCopy;
 use App\Drivers\TerminalProcessLauncher;
+use App\Engine\Options\Some;
+use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverLauncher;
@@ -77,6 +79,14 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     public static function settingsNote(): Option
     {
         return new None();
+    }
+
+    #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting(
+            withoutTokens: new Some('No turn total: Codex in a terminal prints no turn.completed line.'),
+        );
     }
 
     #[Override]

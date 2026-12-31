@@ -31,6 +31,7 @@ use Override;
  * @property-read int|null $note_count  how many notes have the title, when they are counted
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  */
 #[Table('test_extension_notes')]
 #[ReloadSignal(NoteEvent::class)]
@@ -87,6 +88,45 @@ final class Note extends RootModel implements ListedRecord
     protected function newestFirst(Builder $query): void
     {
         $query->latest('id');
+    }
+
+    /**
+     * Orders notes from the first created first.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->oldest('id');
+    }
+
+    /**
+     * Takes at most so many records, after the first ones it passes over.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $offset
+     * @param  int  $most
+     * @return void
+     */
+    #[Scope]
+    protected function slice(Builder $query, int $offset, int $most): void
+    {
+        $query->offset($offset)->limit($most);
+    }
+
+    /**
+     * Selects the notes with the title.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $title
+     * @return void
+     */
+    #[Scope]
+    protected function titled(Builder $query, string $title): void
+    {
+        $query->where('title', $title);
     }
 
     /**

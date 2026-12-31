@@ -46,9 +46,16 @@ So release by tagging, and do not move a tag you gave out.
 **`CHANGELOG.md`** beside `composer.json` is read along with your files. Say there what changed in each version. The
 journal does not show it on a page yet.
 
+## When an update changes the journal
+
+Before it switches over, an update loads every class of each extension against the new code. One that no longer fits,
+because a class, a method or a constant it uses is gone, or it leaves out a method it now has to have, is switched off.
+Its page says **Doesn't fit this version** and names what is missing. Its data stays, and it is on again by itself once
+a version of it fits. The update goes on. Installing a version that does not fit is refused.
+
 ## Uninstall
 
-An owner chooses **Uninstall…** in the menu of the extension, and answers one question:
+An owner chooses **Uninstall** in the menu of the extension, and answers one question:
 
 - **Keep its data:** the extension goes and its tables stay. Install it again and all is back.
 - **Delete its data:** its tables, settings and setup are deleted, after a backup unless they switch that off.
@@ -68,8 +75,8 @@ your package gets in there.
 
 ## Before others install it
 
-1. Your package comes from its repository, and not from the folder `packages/`. An image holds only the journal's own
-   files, so its build cannot find that folder.
+1. Your package comes from its repository, or stands in the folder `packages/` of your copy, which the images take
+   along. A package in `packages/` is committed in your copy.
 2. `composer.json`, `composer.lock`, `config/journal.php` and `resources/js` are committed in your copy.
 3. The tests pass: [Testing](testing.md).
 4. Your copy is pushed to GitHub.

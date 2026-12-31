@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\DraftReceiptData;
 use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\NextTimeData;
 use Domain\Automation\Data\NextTimesData;
@@ -62,19 +63,19 @@ final readonly class DraftToolSchema
      * is whole, when it comes next. An agent sees a wrong first day there.
      *
      * @param  AutomationDraftResource  $draft
-     * @return array<string, mixed>
+     * @return DraftReceiptData
      */
-    public function receiptOf(AutomationDraftResource $draft): array
+    public function receiptOf(AutomationDraftResource $draft): DraftReceiptData
     {
         $definition = new DraftDefinition($draft->fields);
         $gaps = $this->gaps->in($definition, RecordReference::fromText($draft->place));
 
-        return [
+        return DraftReceiptData::from([
             'id' => $draft->id,
             'version' => $draft->version,
             'left' => $gaps,
             'upcomingTriggerTimes' => self::upcomingTimesOf($definition, $gaps),
-        ];
+        ]);
     }
 
     /**
@@ -126,6 +127,7 @@ final readonly class DraftToolSchema
                 ->max(EventTriggerData::SUBJECT_LIMIT)
                 ->nullable()
                 ->description(__('automation.mcp.event_subject')),
+            'condition' => $schema->object()->nullable()->description(__('automation.mcp.condition')),
             'target' => $schema->string()->nullable()->description(__('automation.check.mcp.target')),
             'command' => $schema->string()->max(CheckTriggerData::COMMAND_LIMIT)->nullable(),
             'everyMinutes' => $schema->integer()->min(0)->max(CheckTriggerData::MINUTES_LIMIT)->nullable(),

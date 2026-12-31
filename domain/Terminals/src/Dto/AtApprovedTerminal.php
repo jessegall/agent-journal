@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Data\ContinuationProofData;
@@ -14,11 +16,20 @@ use Domain\Terminals\Data\ContinuationProofData;
  */
 final class AtApprovedTerminal extends JournalDto implements AgentPlace
 {
+    /**
+     * @param  string  $chatId
+     * @param  ProjectContract  $project
+     * @param  string  $tokenHash
+     * @param  ContinuationProofData  $proof
+     * @param  TerminalRegistration  $registration
+     * @param  Option<string>  $machineMark
+     */
     public function __construct(
         public readonly string $chatId,
         public readonly ProjectContract $project,
         public readonly string $tokenHash,
         public readonly ContinuationProofData $proof,
         public readonly TerminalRegistration $registration,
+        public readonly Option $machineMark = new None(),
     ) {}
 }

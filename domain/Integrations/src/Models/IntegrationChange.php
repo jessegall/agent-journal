@@ -187,7 +187,13 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
 
         $this->save();
 
-        $this->raise(new IntegrationChangeFinished($this->id, $this->actor_id));
+        $this->raise(new IntegrationChangeFinished(
+            $this->id,
+            $this->actor_id,
+            $data->outcome,
+            $this->title,
+            $data->output,
+        ));
     }
 
     /**
@@ -315,7 +321,14 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
 
         $this->save();
 
-        $this->raise(new IntegrationChangeDecided($this->id, $this->actor_id));
+        $this->raise(new IntegrationChangeDecided(
+            $this->id,
+            $this->actor_id,
+            $decision,
+            $this->title,
+            $actor->actorId(),
+            Option::fromOption($this->reason),
+        ));
     }
 
     // ----------[ Scopes ]----------

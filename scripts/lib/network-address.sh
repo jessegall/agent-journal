@@ -1,4 +1,5 @@
 # Opens the journal's pages on the home network as journal.local, unless an owner switched that off.
+# It uses docker-doors.sh.
 
 # What stays on the host stands in storage/network-address: the certificate, who announces the name and what is open.
 update_network_address() {
@@ -11,6 +12,15 @@ update_network_address() {
         close_network_address "$folder" "$network" "$kept"
         return
     fi
+
+    case "$(print_door_answer "$folder")" in
+        silent) return 0 ;;
+        closed)
+            [ ! -f "$kept/opened" ] || close_network_address "$folder" "$network" "$kept" || return 1
+            report_network_address "$network" docker
+            return
+            ;;
+    esac
 
     mkdir -p "$kept"
     if is_another_journal_open "$kept"; then

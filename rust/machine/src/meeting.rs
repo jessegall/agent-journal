@@ -148,6 +148,13 @@ impl<R: BufRead, W: Write> Window<R, W> {
         self.ask(&question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("y"))
     }
 
+    /// Asks a yes or a no where nothing typed is a yes; a window nobody can answer counts as yes too.
+    fn ask_unless_no(&mut self, key: &str) -> bool {
+        let question = format!("{} ({})", self.texts.of(key, &[]), self.texts.of("yes_or_no", &[]));
+
+        !self.ask(&question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("n"))
+    }
+
     fn name(&mut self) -> Option<String> {
         self.ask_for("ask_name", None, |name| {
             let fits = !name.is_empty() && name.chars().count() <= MOST_NAME_CHARACTERS;
@@ -166,6 +173,8 @@ impl<R: BufRead, W: Write> Window<R, W> {
                 places: self.ask_for("ask_places", Some(&places), |text| text.parse().ok())?,
                 memory_bytes: self.ask_for("ask_memory", Some(&memory), amount_of)?,
                 disk_bytes: self.ask_for("ask_disk", Some(&disk), amount_of)?,
+                attended: before.attended,
+                by_itself: before.by_itself,
             };
 
             if allowed.is_possible() {
@@ -180,7 +189,10 @@ impl<R: BufRead, W: Write> Window<R, W> {
 
         self.say("allowed", &[("places", &places), ("memory", &memory), ("disk", &disk)]);
 
-        Some(allowed)
+        let attended = self.ask_unless_no("ask_attended");
+        let by_itself = self.ask_yes("ask_by_itself", &[]);
+
+        Some(Allowed { attended, by_itself, ..allowed })
     }
 }
 
@@ -344,7 +356,11 @@ pub async fn run<T: Transport, S: Seals>(
 
                 was_away = true;
             }
-            Some(state) = dockers.recv() => keeper.see_docker(state, now()),
+            Some(state) = dockers.recv() => {
+                keeper.look().await;
+                keeper.see_docker(state, now());
+            }
+            () = pause_ends(keeper.paused_until()) => keeper.end_pause(now()),
             () = journal_asked(&mut asked) => say(Notice::Asked),
             (checked, reply) = checked(&mut checking) => {
                 checking = None;
@@ -392,6 +408,14 @@ pub async fn run<T: Transport, S: Seals>(
                     continue;
                 }
 
+                // What is asked of the room is measured first, off the loop.
+                if matches!(
+                    Request::of(&call.method, &call.target),
+                    Ok(Request::Hello { .. } | Request::Events { .. })
+                ) {
+                    keeper.look().await;
+                }
+
                 keeper.take(call, now());
 
                 if !had_yes && keeper.has_yes() {
@@ -414,6 +438,14 @@ pub async fn run<T: Transport, S: Seals>(
     serving.await;
 
     ended
+}
+
+/// Waits until the pause ends; for ever while there is none.
+async fn pause_ends(until: Option<wire::Timestamp>) {
+    match until {
+        Some(until) => tokio::time::sleep(Duration::from_secs(until.saturating_sub(now()))).await,
+        None => std::future::pending().await,
+    }
 }
 
 /// A newer program that is being checked, with where its answer goes.
@@ -474,6 +506,10 @@ async fn obey(keeper: &mut Keeper, stream: &mut UnixStream) -> Option<Word> {
 
     if word == Word::Allow {
         keeper.reread_allowed(now());
+    }
+
+    if word == Word::Pause {
+        keeper.reread_pause(now());
     }
 
     let answer = keeper.status(now()).to_string();

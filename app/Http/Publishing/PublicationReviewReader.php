@@ -135,7 +135,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
             static fn (PublicationSnapshot $snapshot): array => $snapshot->files,
         )->getOrElse([]);
 
-        $inUseDigests = array_column(array_map(self::digestEntryOf(...), $inUse), 1, 0);
+        $inUseDigests = array_column($inUse, 'digest', 'destination');
         $changes = [];
 
         foreach ($now as $file) {
@@ -242,18 +242,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     }
 
     /**
-     * The file's destination and digest as a pair.
-     *
-     * @param  PublishedFileData  $file
-     * @return array{0: string, 1: string}
-     */
-    private static function digestEntryOf(PublishedFileData $file): array
-    {
-        return [$file->destination, $file->digest];
-    }
-
-    /**
-     * Publish to the agents, which confirms first.
+     * Publish to the agents, at once, as the review they are read in is the question.
      *
      * @param  list<BehindAgent>  $behind
      * @return PageActionData
@@ -263,9 +252,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $actorIds = array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind);
         $href = route('publications.store', ['actors' => $actorIds]);
 
-        $confirm = __('core.publishing.review.confirm', ['who' => self::namesOf($behind)]);
-
-        return PageActionData::post(self::publishLabelOf($behind), $href, ['review'])->withConfirm($confirm);
+        return PageActionData::post(self::publishLabelOf($behind), $href, ['review']);
     }
 
     /**

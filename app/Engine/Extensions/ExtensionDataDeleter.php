@@ -6,6 +6,7 @@ namespace App\Engine\Extensions;
 
 use App\Engine\DomainSwitches\Models\DomainSwitch;
 use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Dto\ExtensionRelations;
 use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Reading\ExtensionName;
@@ -89,16 +90,13 @@ final readonly class ExtensionDataDeleter
      */
     private function dropRelations(Extension $extension): void
     {
-        $relations = $this->data->relationsOf([$extension])[$extension->id] ?? [
-            'tables' => [],
-            'sequences' => [],
-        ];
+        $relations = $this->data->relationsOf([$extension])[$extension->id] ?? new ExtensionRelations();
 
         $connection = $this->database->connection();
 
         foreach ([
-            'TABLE' => $relations['tables'],
-            'SEQUENCE IF EXISTS' => $relations['sequences'],
+            'TABLE' => $relations->tables,
+            'SEQUENCE IF EXISTS' => $relations->sequences,
         ] as $type => $names) {
             if ($names === []) {
                 continue;

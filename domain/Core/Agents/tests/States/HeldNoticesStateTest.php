@@ -16,6 +16,7 @@ use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -170,6 +171,27 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->assertSame(
             JournalPrompt::of(__('agents.prompts.message_waiting')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
+    }
+
+    public function test_an_agent_stopped_while_its_work_goes_on_wakes_for_other_news(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $tokenHash = DriverRun::hashOf('token');
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, DriverRunType::Terminal),
+        );
+
+        $this->dispatch(new StopDriverRunCommand($run->id, StoppedWork::Paused));
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')),
+        );
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.news_waiting')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
     }

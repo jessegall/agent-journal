@@ -12,6 +12,7 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
+use Domain\Plugins\Tests\Support\ScansWithImage;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Bus;
 use Override;
@@ -20,6 +21,8 @@ use Tests\Support\Attributes\TestSubject;
 #[TestSubject(RetryPluginCheckController::class)]
 final class RetryPluginCheckControllerTest extends PluginPageTestCase
 {
+    use ScansWithImage;
+
     private ProjectPluginResource $choice;
 
     /**
@@ -30,7 +33,10 @@ final class RetryPluginCheckControllerTest extends PluginPageTestCase
     {
         parent::setUp();
 
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run'], self::CHECKS);
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            ...self::CHECKS,
+            'checker' => self::SCANNER_CHECKER,
+        ]);
 
         $this->choice = $this->switchedOnFor($this->projectWithCheckout(), $release);
 

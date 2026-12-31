@@ -114,7 +114,7 @@ function take(action: SystemActionData): void {
                 </template>
                 <template v-if="shown === 'all'">
                     <article class="max-w-180 text-editor">
-                        <RichText :html="rules.html" />
+                        <RichText :html="rules.html ?? ''" />
                     </article>
                 </template>
                 <template v-else-if="rules.changes">

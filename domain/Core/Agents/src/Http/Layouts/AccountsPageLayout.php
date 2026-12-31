@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
@@ -26,7 +27,7 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The accounts agents work on, a card for each, and a card that adds one.
+ * The accounts agents work on, a card for each.
  */
 #[Dialog(AddAccountDialog::class)]
 abstract class AccountsPageLayout extends PageObject implements Screen
@@ -42,6 +43,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     #[DataCollectionOf(AccountCardData::class)]
     #[DataResolver(AccountCardsResolver::class, reloadSignals: [
         AccountEvent::class,
+        AccountLoginEvent::class,
         AgentEvent::class,
         DriverRunStateEvent::class,
     ], reloadPauseMilliseconds: new Some(self::RELOAD_PAUSE_MILLISECOND_MINIMUM))]
@@ -53,7 +55,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The action of the last card, which opens the add account dialog.
+     * The action in the top bar, which opens the add account dialog.
      */
     #[Computed]
     public ClosureLazy|PageActionData $addAction {
@@ -66,14 +68,6 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|string $emptyLine {
         get => Lazy::closure(fn (): string => __('agents.accounts.empty'));
-    }
-
-    /**
-     * What the last card says below its name.
-     */
-    #[Computed]
-    public ClosureLazy|string $addLine {
-        get => Lazy::closure(fn (): string => __('agents.accounts.add_line'));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\ActionPosition;
 use Domain\Integrations\OpenApi\SpecificationNode;
@@ -25,6 +26,7 @@ final class ActionFieldData extends JournalData
         public readonly ActionPosition $position,
         public readonly string $sentName,
         public readonly bool $isRequired,
+        #[RawData('a JSON schema as the service wrote it')]
         public readonly array $schema = [],
     ) {}
 

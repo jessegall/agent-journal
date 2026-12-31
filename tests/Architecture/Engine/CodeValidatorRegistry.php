@@ -155,6 +155,7 @@ use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\AgentStartValidator;
+use Tests\Architecture\Validators\Domains\AgentWaitValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\ApiMethodValidator;
 use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
@@ -214,6 +215,7 @@ use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\ToolPolicyValidator;
+use Tests\Architecture\Validators\Domains\UnlistedStateValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\UserTableValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
@@ -271,6 +273,7 @@ use Tests\Architecture\Validators\Infrastructure\GatewayDriversImageValidator;
 use Tests\Architecture\Validators\Infrastructure\HandBuiltRequestValidator;
 use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
+use Tests\Architecture\Validators\Infrastructure\PublishedPortValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Infrastructure\ShippedMigrationValidator;
@@ -341,6 +344,7 @@ use Tests\Architecture\Validators\Models\TimeTextValidator;
 use Tests\Architecture\Validators\Models\UnusedScopeValidator;
 use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
+use Tests\Architecture\Validators\Pages\ChangingChoiceValidator;
 use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
 use Tests\Architecture\Validators\Pages\ChildPageScan;
 use Tests\Architecture\Validators\Pages\EagerPageValueScan;
@@ -352,6 +356,7 @@ use Tests\Architecture\Validators\Pages\ListItemScan;
 use Tests\Architecture\Validators\Pages\ListPageLayoutValidator;
 use Tests\Architecture\Validators\Pages\LiveValueScan;
 use Tests\Architecture\Validators\Pages\OptionalInputReadScan;
+use Tests\Architecture\Validators\Pages\OwnPasswordCheckValidator;
 use Tests\Architecture\Validators\Pages\PageClassRoleScan;
 use Tests\Architecture\Validators\Pages\PageComponentFileScan;
 use Tests\Architecture\Validators\Pages\PageComponentLoadScan;
@@ -364,6 +369,7 @@ use Tests\Architecture\Validators\Pages\PageRequestReadValidator;
 use Tests\Architecture\Validators\Pages\PageRouteValidator;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
+use Tests\Architecture\Validators\Pages\PasswordMarkValidator;
 use Tests\Architecture\Validators\Pages\ReloadSignalMethodValidator;
 use Tests\Architecture\Validators\Pages\RulesMethodScan;
 use Tests\Architecture\Validators\Pages\ScopedRequestValidator;
@@ -405,6 +411,7 @@ use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
 use Tests\Architecture\Validators\Wording\ParameterCommentScan;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
+use Tests\Architecture\Validators\Wording\PluginNameValidator;
 use Tests\Architecture\Validators\Wording\PromptTextValidator;
 use Tests\Architecture\Validators\Wording\RawTextValidator;
 use Tests\Architecture\Validators\Wording\ReaderShapeValidator;
@@ -490,6 +497,7 @@ final class CodeValidatorRegistry
         ComposeDevelopmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         ComposeEnvironmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         ComposeRestartPolicyValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        PublishedPortValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         TerminalMenuComponentValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
         ScreenWriteValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
         ScriptChoiceValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
@@ -508,6 +516,7 @@ final class CodeValidatorRegistry
         ExtensionNameValidator::class,
         ExtensionShorteningValidator::class,
         ExtensionNamedInJournalValidator::class,
+        UnlistedStateValidator::class,
         FileFunctionValidator::class,
         PureValidatorValidator::class,
         AddressQueryReadValidator::class,
@@ -526,6 +535,7 @@ final class CodeValidatorRegistry
         ComposeDevelopmentValidator::class,
         ComposeEnvironmentValidator::class,
         ComposeRestartPolicyValidator::class,
+        PublishedPortValidator::class,
         ConfigKeyScan::class,
         ConstructorValidationValidator::class,
         ContainerTagScan::class,
@@ -543,6 +553,7 @@ final class CodeValidatorRegistry
         EngineQueryValidator::class,
         OutsideWorkValidator::class,
         AgentStartValidator::class,
+        AgentWaitValidator::class,
         ListedProviderValidator::class,
         RecordTypeNameValidator::class,
         RecordVerbValidator::class,
@@ -568,6 +579,7 @@ final class CodeValidatorRegistry
         ListItemScan::class,
         ListPageLayoutValidator::class,
         LiveValueScan::class,
+        ChangingChoiceValidator::class,
         ReloadSignalMethodValidator::class,
         StringLiteralScan::class,
         ModelCommandBoundaryValidator::class,
@@ -650,6 +662,8 @@ final class CodeValidatorRegistry
         PageRequestReadValidator::class,
         ScopedRequestValidator::class,
         EndpointRequestValidator::class,
+        OwnPasswordCheckValidator::class,
+        PasswordMarkValidator::class,
         OptionalInterfaceScan::class,
         PageChangeListenerValidator::class,
         BrowserEventValidator::class,
@@ -712,6 +726,7 @@ final class CodeValidatorRegistry
         TrailingNullScan::class,
         VerbNamedTypeScan::class,
         UserWordValidator::class,
+        PluginNameValidator::class,
         ValueConstructorScan::class,
         ValueRulesValidator::class,
         WireArrayScan::class,
@@ -943,11 +958,11 @@ final class CodeValidatorRegistry
     private static array $configuredFacts = [];
 
     /**
-     * The files each rule may read, as keys, by the rule and the paths it judges.
+     * The paths each rule may ask for files of, by its class and paths.
      *
-     * @var array<string, array<string, int>>
+     * @var array<string, list<string>>
      */
-    private static array $handedFiles = [];
+    private static array $pathsRead = [];
 
     /**
      * The files of the change that is judged, the only ones a rule may read then; empty while the project is judged.
@@ -1517,13 +1532,14 @@ final class CodeValidatorRegistry
             return;
         }
 
-        $handed = self::handedTo($scan);
+        $ofProject = array_values(array_filter($files, self::isOfProject(...)));
 
-        $isForeign = static fn (string $file): bool => ! isset($handed[$file])
-            && ! self::isFixture($file)
-            && str_starts_with($file, base_path().'/');
+        // Only a rule that asks for files of the project is held against its paths, as some find those by a walk.
+        if ($ofProject === []) {
+            return;
+        }
 
-        $foreign = array_values(array_filter($files, $isForeign));
+        $foreign = array_values(array_diff($ofProject, self::handedAmong($scan, $ofProject)));
 
         if ($foreign !== []) {
             throw FilesNotHanded::to($scan::class, $foreign);
@@ -1531,20 +1547,33 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * The files the rule may ask for, as the keys: those of the change while only a change is judged.
+     * Whether the file is code of the project, and no fixture.
+     */
+    private static function isOfProject(string $file): bool
+    {
+        return str_starts_with($file, base_path().'/') && ! self::isFixture($file);
+    }
+
+    /**
+     * Those of the files the rule may ask for: the ones of the change while only a change is judged, otherwise those at
+     * the paths it names. The files are told by their paths, so no other file is listed or read for it.
      *
      * @param  CodeValidator<mixed>  $rule
-     * @return array<string, int>
+     * @param  list<string>  $files
+     * @return list<string>
      */
-    private static function handedTo(CodeValidator $rule): array
+    private static function handedAmong(CodeValidator $rule, array $files): array
     {
         if (self::$onlyFiles !== []) {
-            return array_flip(self::$onlyFiles);
+            return array_values(array_intersect($files, self::$onlyFiles));
         }
 
-        $ruleKey = implode("\0", [$rule::class, ...$rule->paths()]);
+        $paths = self::pathsReadBy($rule);
 
-        return self::$handedFiles[$ruleKey] ??= array_flip(self::filesReadBy($rule));
+        return array_values(array_filter(
+            $files,
+            static fn (string $file): bool => self::isNamedLikeAny($file, $rule->fileNames()) && self::liesAtAny($file, $paths),
+        ));
     }
 
     /**
@@ -1638,24 +1667,21 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * The files the rule judges, those it names in alsoReads() and, for a rule with tests of its own, the project's
-     * test code.
+     * The paths the rule judges, those it names in alsoReads() and, for a rule with tests of its own, the project's test
+     * code.
      *
-     * @param  CodeValidator<mixed>  $validator
+     * @param  CodeValidator<mixed>  $rule
      * @return list<string>
      */
-    private static function filesReadBy(CodeValidator $validator): array
+    private static function pathsReadBy(CodeValidator $rule): array
     {
-        $others = self::withoutDeprecated(self::filesAt($validator->alsoReads(), $validator->fileNames()));
-        $files = [...self::filesOf($validator), ...$others];
+        $ruleKey = implode("\0", [$rule::class, ...$rule->paths()]);
 
-        if (! $validator->tests()->hasTests()) {
-            return array_values(array_unique($files));
-        }
-
-        $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
-
-        return array_values(array_unique([...$files, ...self::judgedFilesAt($folders, $validator->fileNames())]));
+        return self::$pathsRead[$ruleKey] ??= [
+            ...$rule->paths(),
+            ...$rule->alsoReads(),
+            ...($rule->tests()->hasTests() ? [base_path('tests'), ...DomainFileReader::domainFolders('tests')] : []),
+        ];
     }
 
     /**

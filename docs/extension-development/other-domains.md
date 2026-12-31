@@ -79,6 +79,11 @@ You get a record to read, such as a `TaskContract`, and never the model. Some Ap
 **An `Option`** is what the journal uses in place of `null`. A `foreach` over it runs once, or not at all, as above.
 Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
 
+`MessageFilters::inInbox([$firstId, $secondId])->last(50)` reads the newest 50 messages of several chats in one query,
+the oldest of them first; `forActor($viewer)` keeps those of the chats the viewer is in.
+[`ReadChatsTool`](../../tests/Fixtures/Packages/test-extension/src/Mcp/Tools/ReadChatsTool.php) of the small extension
+does it.
+
 `AgentsApi::findWorkMessages` gives what agents and those that started them wrote each other.
 `WorkMessageFilters::withChildren(...$agentIds)` reads the messages of several agents in one query, `last($most)` keeps
 the newest of them all, and `withReplyFacts()` adds `requestsAnswer()` and `repliesToMessageId()`.
@@ -149,12 +154,10 @@ extension does this after a plan is completed.
 button:
 
 ```php
-use Domain\Plans\Dto\PlannedPhase;
-use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 
-$tasks = [new PlannedTask(__('box_labels.print'), __('box_labels.print_brief'))];
-$phases = [new PlannedPhase(__('box_labels.phase'), __('box_labels.goal'), $tasks)];
+$tasks = [['title' => __('box_labels.print'), 'brief' => __('box_labels.print_brief')]];
+$phases = [['title' => __('box_labels.phase'), 'goal' => __('box_labels.goal'), 'tasks' => $tasks]];
 
 $plan = $this->plans->write(
     $agentActorId,
@@ -185,7 +188,7 @@ A user who starts something may approve the plan an agent writes for it later. K
 
 ```php
 $approvalId = $this->plans->approveAhead($record);     // in the request of the user's button
-$ahead = new Some(new ApprovedAhead($approvalId, $record));
+$ahead = new Some(['approvalId' => $approvalId, 'subject' => $record]);
 $this->plans->write($agentActorId, $title, $brief, $projectId, $phases, ahead: $ahead);
 $this->plans->withdrawApproval($approvalId);          // in the request of the user's button
 ```
@@ -231,15 +234,36 @@ of the small extension does it.
 $this->agents->stop($agentId); // Domain\Core\Agents\Contracts\AgentsApi
 ```
 
+- **Say what becomes of the work** with `App\Engine\Sessions\Enums\StoppedWork`, as the second argument. `Ended`, the
+  default, is the Stop button: the agent is told to leave the work until it is asked for it again, and only a message
+  starts it. `Paused` says the work goes on later: nothing tells the agent to leave it, and a line that wakes it starts
+  it again. A message it was answering is not owed any more in either case.
 - **It does what the Stop button does:** the turn the agent works on stops at its next step. An agent that does nothing is
   left as it is, and it keeps its tasks and its chat.
 - **For who may stop it.** The one who acts, a user or an agent, is refused when the button would refuse them. With
   nobody acting, as in a job nobody queued, it is refused too.
-- **To start it again, give it work.** Write it a message with `InboxesApi::send()`, or give it a task with
+- **To start it again after `Ended`, give it work.** Write it a message with `InboxesApi::send()`, or give it a task with
   `TasksApi::assign()`.
 
 [`StopNotesAgent`](../../tests/Fixtures/Packages/test-extension/src/Commands/StopNotesAgent/StopNotesAgentHandler.php)
 of the small extension does it.
+
+### Try a start again
+
+```php
+$tried = $this->agents->tryStartAgain($agentActorId, $inboxId); // Domain\Core\Agents\Contracts\AgentsApi
+```
+
+- **It does what the Try again button in the chat does:** what waits for the agent there is handed over again, and a
+  start that failed goes on.
+- **It gives `false` when nothing waits** there, such as when somebody else was first. Nothing changes then.
+- **For who may write in that chat.** Anybody else is refused, and so is a job nobody queued.
+- **Count your own tries.** The door does not stop you from trying a start that fails every time.
+- **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
+
+Listen for `Domain\Core\Agents\Events\AgentStartMoved` to hear that a start failed, and read why with
+`findAgentStarts`. [`TryNotesAgentStart`](../../tests/Fixtures/Packages/test-extension/src/Commands/TryNotesAgentStart/TryNotesAgentStartHandler.php)
+of the small extension tries one again.
 
 ### Start a chat with a new agent
 
@@ -288,6 +312,77 @@ $chat = $this->chats->createChat(
 [`StartNotesChat`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartNotesChat/StartNotesChatHandler.php)
 of the small extension does it, from a step in
 [the menu of a project](../../tests/Fixtures/Packages/test-extension/src/Http/Menus/NotesProjectMenuExtension.php).
+
+### Show the conversation of a chat on your page
+
+A page of yours can show one chat as its own page does: messages, marks, the message box and what the agent is doing.
+
+```php
+use App\Http\Pages\PageObject;
+use Domain\Chat\Contracts\ChatConversations;
+use Domain\Chat\Http\Conversation;
+use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+
+final class LoanChatPage extends PageObject
+{
+    use HasConversation;
+
+    #[Hidden, FromContainer(ChatConversations::class)]
+    public ChatConversations $conversations;
+
+    protected function conversationShown(): Conversation
+    {
+        return $this->conversations->of($this->request->chatId());
+    }
+}
+```
+
+- **`of()` takes the id of the inbox** and is for the viewer. A chat they may not see is not found.
+- **The values are those of the chat's page**, and stay live. In Vue hand them to `ChatConversation` of
+  `@domain/chat/exports/ChatConversation.vue`.
+- **Add `#[Dialog(MarkDialog::class)]`** to the page, so a mark opens.
+
+[`NotesChatPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesChatPage.php) of the small extension
+does it, with [its Vue page](../../tests/Fixtures/Packages/test-extension/resources/js/pages/test-notes/Chat.vue).
+
+### See that an agent waits for a free place
+
+Only so many agents work at once. One whose turn has to wait says so on its start:
+
+```php
+$starts = $this->agents->findAgentStarts(AgentStartFilters::forActors($actorId));
+$waits = $starts->contains(static fn (AgentStartResource $start): bool => $start->waitsForPlace());
+```
+
+Listen for `Domain\Core\Agents\Events\AgentStartCreated` and `AgentStartMoved` to hear when it changes; both name the
+agent in `actorId`. [`NoteAgentWaiting`](../../tests/Fixtures/Packages/test-extension/src/Listeners/NoteAgentWaiting.php)
+does it. This is for agents whose turns the journal runs on the server.
+
+### Move a branch of a project
+
+`ProjectsApi::moveBranch($projectId, $branch, $fromCommit, $toCommit)` moves a branch a step forward without an agent.
+Give both commits as whole ids. It gives you the id of the move at once; Git runs afterwards, on the files of the project:
+on the server, or on the user's machine for a linked folder where agents may work.
+
+Listen for `Domain\Projects\Events\ProjectBranchMoveAnswered` to hear what came of it. It has your `moveId`, the branch,
+both commits and an `outcome` of `Domain\Projects\Enums\BranchMoveOutcome`:
+
+| Outcome | What happened |
+|---|---|
+| `Moved` | the branch stands on the new commit |
+| `ChangedSince` | the branch is no longer on the commit you expected |
+| `NotForward` | the new commit does not come after the expected one |
+| `LooseChanges` | the folder stands on the branch, and files that are not committed are in the way |
+| `CheckedOutElsewhere` | another worktree of the repository stands on the branch |
+| `Unreachable` | the machine or folder could not be reached, so nothing was done |
+| `Failed` | Git could not do it or did not say what it did, so read the branch before you try again |
+
+Only `Moved` changes anything. When the folder stands on the branch, its files go along, as with `git merge --ff-only`;
+changes that are not in the way stay. A connected machine holds no branch of a project, only the copies of its agents.
+
+[`ProjectWork`](../../tests/Fixtures/Packages/test-extension/src/Support/ProjectWork.php) asks, and
+[`NoteBranchMove`](../../tests/Fixtures/Packages/test-extension/src/Listeners/NoteBranchMove.php) keeps the answer. The
+listener needs `ProjectsDomain` under `dependencies()`.
 
 ### Make a profile for agents
 
@@ -437,8 +532,9 @@ public function refusalOf(string $writerId, string $inboxId): Option
   inbox or adds someone to one.
 - **It is never asked for what a user writes, nor for what the journal writes.**
 - **Words nobody was answered about are not lost in silence**: the agent reads the reason at its next tool.
-- **To keep a list of refusals**, listen to `AgentMessageRefused`: who, which inbox, the reason and the words. It arrives
-  also when the change around the message is undone.
+- **To keep a list of refusals**, listen to `AgentMessageRefused`: who, the `memberIds` of the inbox, which inbox, the
+  reason and the words (`body`). A first message to somebody has no inbox yet and still has both. It arrives also when
+  the change around the message is undone.
 
 ## What waits for a user
 
@@ -728,3 +824,10 @@ your interface, and `make()` makes them.
 
 An extension that wants to add to yours requires your package in its own `composer.json`, and your domain in
 `dependencies()`. Both then stand in `config/journal.php` of the copy that uses them.
+
+## Ask what only a user may answer
+
+A question can be asked so that no agent can answer it, not the one that asked and none above it: `questions_create` with
+`answerer: user`. It can't be changed once asked, and only the agent that asked can withdraw it, which is no answer. Listen
+to `Domain\Questions\Events\QuestionAnswered` for the outcome: `isAnsweredByUser` says that a user gave it, and
+`QuestionResource::$answerer` says who may.

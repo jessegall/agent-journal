@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
@@ -46,6 +47,7 @@ final class PluginReleaseResource extends JournalResource
         public readonly int $manifestVersion,
         public readonly int $protocolVersion,
         public readonly string $digest,
+        #[RawData('the manifest as the plugin wrote it')]
         public readonly array $manifest,
         public readonly array $capabilities,
         public readonly Option $approvedAt,

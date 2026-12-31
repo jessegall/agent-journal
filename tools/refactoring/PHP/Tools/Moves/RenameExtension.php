@@ -138,15 +138,11 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
      * {@inheritDoc}
      */
     #[Override]
-    public static function packageNamedIn(array $arguments): string
+    public static function packageNamedIn(array $arguments): Option
     {
         $written = self::namesIn($arguments);
 
-        if (self::isOfRoots($written)) {
-            return '';
-        }
-
-        return $written[0];
+        return Option::when(! self::isOfRoots($written), static fn (): string => $written[0]);
     }
 
     /**
@@ -182,7 +178,8 @@ final class RenameExtension extends RefactorTool implements ArgumentReceiver, Na
 
         if (self::isOfRoots($this->written)) {
             [$old, $new] = array_map(ExtensionRoot::of(...), $this->written);
-            $package = self::nameOf($composer['name'] ?? '');
+            $declared = $composer['name'] ?? throw ExtensionRenameRefused::noPackageName($tree->root());
+            $package = self::nameOf($declared);
 
             $this->old = $package->declaring($namespaces);
             $this->new = $package->declaring([$new->namespace]);

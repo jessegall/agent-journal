@@ -177,6 +177,15 @@ final class ScreensNotice extends JournalDto implements AgentNotice
      * {@inheritDoc}
      */
     #[Override]
+    public function writerIds(): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function messageInboxId(): Option
     {
         return new None();

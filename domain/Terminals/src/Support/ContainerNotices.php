@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use Domain\Core\Agents\Contracts\Notices;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Dto\ComposeProject;
 use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Models\TerminalChat;
@@ -33,6 +33,7 @@ final readonly class ContainerNotices
         private ActorNameReader $names,
         private Repository $cache,
         private DriverRunStore $runs,
+        private Notices $notices,
     ) {}
 
     /**
@@ -105,7 +106,7 @@ final readonly class ContainerNotices
      */
     private function hold(TerminalChat $chat, string $text): void
     {
-        $notice = TextNotice::of($chat->agent_actor_id, $chat->inbox_id, $text);
+        $notice = $this->notices->text($chat->agent_actor_id, $chat->inbox_id, $text);
 
         $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
     }

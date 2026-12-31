@@ -23,7 +23,7 @@ final class RecordTerminalUpdateQuestionTest extends EngineTestCase
     {
         $chat = TerminalChat::query()->forRun($this->startedChat()->id)->sole();
         $log = $this->app->make(TerminalUpdateLog::class);
-        $log->note($chat->driver_run_id, new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true));
+        $log->note($chat->driver_run_id, new TerminalUpdateData(needsUpdate: true, canAsk: true));
         $this->recordEvents();
 
         $this->dispatch(new RecordTerminalUpdateQuestionCommand($chat->id, UpdateQuestion::Shown));

@@ -63,64 +63,6 @@ connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
-* @route '/install/m/{number}'
-*/
-export const script = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: script.url(args, options),
-    method: 'get',
-})
-
-script.definition = {
-    methods: ["get","head"],
-    url: '/install/m/{number}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
-* @route '/install/m/{number}'
-*/
-script.url = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { number: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            number: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        number: args.number,
-    }
-
-    return script.definition.url
-            .replace('{number}', parsedArgs.number.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
-* @route '/install/m/{number}'
-*/
-script.get = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: script.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Machines\Http\Controllers\ShowMachineScriptController::__invoke
-* @route '/install/m/{number}'
-*/
-script.head = (args: { number: string | number } | [number: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: script.url(args, options),
-    method: 'head',
-})
-
-/**
 * @see \Domain\Machines\Http\Controllers\ShowMachineProgramController::__invoke
 * @route '/install/m/{number}/{system}'
 */
@@ -242,7 +184,6 @@ snapshots.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const machines = {
     offer: Object.assign(offer, offer),
     connect: Object.assign(connect, connect),
-    script: Object.assign(script, script),
     program: Object.assign(program, program),
     service: Object.assign(service, service),
     next: Object.assign(next, next),

@@ -11,6 +11,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartProgressData;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -126,6 +127,24 @@ final class FolderPreparingTest extends EngineTestCase
         $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);
 
         $this->assertSame([1, 2], $tried->pluck('attempt')->all());
+    }
+
+    public function test_the_chat_shows_the_start_before_a_worker_takes_the_copy_or_the_reply(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agentActor = $this->agentWithCopyOf($project);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
+
+        $this->domain(InboxesApi::class)->send($inbox->id, 'Run the tests');
+
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $project->getCheckout($this->checkoutId)->status);
+
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($inbox->id));
+
+        $this->assertSame([AgentStartStatus::Running], $starts->pluck('status')->values()->all());
     }
 
     public function test_a_copy_and_an_image_are_made_side_by_side_and_the_reply_is_tried_once_the_copy_is_there(): void

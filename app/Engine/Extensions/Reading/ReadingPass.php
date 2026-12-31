@@ -8,10 +8,12 @@ use App\Engine\Attributes\RawData;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\EventGroup;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Extensions\Data\ExtensionDomainData;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionMenuRowData;
 use App\Engine\Extensions\Dto\ExtensionReading;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
+use App\Engine\Extensions\Enums\BusExtension;
 use App\Engine\Extensions\Enums\ExtensionRefusalType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -176,7 +178,9 @@ final class ReadingPass
                     $isInterface = $declaration instanceof Interface_;
                     $extends = $this->extendsBusMessage($group, $declarations, []);
 
-                    if ($extends->isDefined() && ! EventGroup::isSent($isInterface, $extends->get())) {
+                    $isKnown = $extends->isNot(BusExtension::Unknown);
+
+                    if ($isKnown && ! EventGroup::isSent($isInterface, $extends->is(BusExtension::Extends))) {
                         $refusals[] = self::refusal(ExtensionRefusalType::UnsentGroup, $group);
                     }
                 }
@@ -192,26 +196,26 @@ final class ReadingPass
      * @param  string  $name
      * @param  array<string, Class_|Interface_>  $declarations
      * @param  list<string>  $seen
-     * @return Option<bool>
+     * @return BusExtension
      */
-    private function extendsBusMessage(string $name, array $declarations, array $seen): Option
+    private function extendsBusMessage(string $name, array $declarations, array $seen): BusExtension
     {
         if ($name === BusMessage::class) {
-            return new Some(true);
+            return BusExtension::Extends;
         }
 
         if (in_array($name, $seen, true)) {
-            return new Some(false);
+            return BusExtension::DoesNot;
         }
 
         $declaration = $declarations[$name] ?? null;
 
         if ($declaration === null) {
-            return new None();
+            return BusExtension::Unknown;
         }
 
         if (! $declaration instanceof Interface_) {
-            return new Some(false);
+            return BusExtension::DoesNot;
         }
 
         $unknown = false;
@@ -219,10 +223,10 @@ final class ReadingPass
         foreach ($declaration->extends as $parent) {
             $result = $this->extendsBusMessage($parent->toString(), $declarations, [...$seen, $name]);
 
-            if ($result->isEmpty()) {
+            if ($result->is(BusExtension::Unknown)) {
                 $unknown = true;
-            } elseif ($result->get()) {
-                return new Some(true);
+            } elseif ($result->is(BusExtension::Extends)) {
+                return BusExtension::Extends;
             }
         }
 
@@ -570,6 +574,8 @@ final class ReadingPass
             unread: array_values(array_unique($this->unread)),
             pageTitles: $this->pageTitlesOf($pages),
             domains: $own,
+            domainTexts: $this->domainTextsOf($domains),
+            screenshots: new ScreenshotSorter()->sort($this->files, $this->words)->shown,
         );
     }
 
@@ -839,9 +845,10 @@ final class ReadingPass
      * The text the expression gives: written out, or a word of the extension.
      *
      * @param  Expr  $expression
+     * @param  int  $limit
      * @return Option<string>
      */
-    private function textOf(Expr $expression): Option
+    private function textOf(Expr $expression, int $limit = ExtensionText::NAME_LIMIT): Option
     {
         if ($expression instanceof Expr\FuncCall && $expression->name instanceof Name) {
             if ($expression->name->toString() !== '__' || $expression->getArgs() === []) {
@@ -850,11 +857,11 @@ final class ReadingPass
 
             return SyntaxFile::literal($expression->getArgs()[0]->value)
                 ->flatMap(fn (mixed $key): Option => Option::fromValue($this->words[$key] ?? null))
-                ->flatMap(ExtensionText::lineOf(?, ExtensionText::NAME_LIMIT));
+                ->flatMap(ExtensionText::lineOf(?, $limit));
         }
 
         return SyntaxFile::literal($expression)
-            ->flatMap(ExtensionText::lineOf(?, ExtensionText::NAME_LIMIT));
+            ->flatMap(ExtensionText::lineOf(?, $limit));
     }
 
     /**
@@ -865,6 +872,40 @@ final class ReadingPass
     {
         foreach ($this->returnOf($domain, 'title') as $expression) {
             return $this->textOf($expression);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The title and description each domain gives itself; a domain without a title that can be read is left out.
+     *
+     * @param  list<ReadDomain>  $domains
+     * @return list<ExtensionDomainData>
+     */
+    private function domainTextsOf(array $domains): array
+    {
+        $texts = [];
+
+        foreach ($domains as $domain) {
+            foreach ($this->titleOf($domain->declaration) as $title) {
+                $texts[] = new ExtensionDomainData($title, $this->descriptionOf($domain->declaration));
+            }
+        }
+
+        return $texts;
+    }
+
+    /**
+     * The written description of the domain.
+     *
+     * @param  Class_  $domain
+     * @return Option<string>
+     */
+    private function descriptionOf(Class_ $domain): Option
+    {
+        foreach ($this->returnOf($domain, 'description') as $expression) {
+            return $this->textOf($expression, ExtensionText::DESCRIPTION_LIMIT);
         }
 
         return new None();
@@ -1181,18 +1222,18 @@ final class ReadingPass
     }
 
     /**
-     * False when the answer is known, nothing otherwise.
+     * The answer for an interface whose parents do not extend it: unknown when one of them could not be read.
      *
      * @param  bool  $unknown
-     * @return Option<bool>
+     * @return BusExtension
      */
-    private function answerOf(bool $unknown): Option
+    private function answerOf(bool $unknown): BusExtension
     {
         if ($unknown) {
-            return new None();
+            return BusExtension::Unknown;
         }
 
-        return new Some(false);
+        return BusExtension::DoesNot;
     }
 
     /**

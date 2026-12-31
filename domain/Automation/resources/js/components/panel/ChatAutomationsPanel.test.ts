@@ -48,6 +48,7 @@ const TIME: ChatAutomationTriggerData = {
     target: null,
     everyMinutes: 0,
     interval: null,
+    condition: {},
     hasDefaultName: false,
     explanation: "",
     shownCommand: "",

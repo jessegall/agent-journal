@@ -92,6 +92,72 @@ final class CreateMessageToolTest extends EngineTestCase
         ]);
     }
 
+    public function test_an_answer_to_an_agent_that_asks_for_none_says_it_may_wake_nobody(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $asker = $this->agentActor();
+        $writer = $this->agentActor();
+        $inbox = $this->inboxWith($asker, $writer);
+        $question = $this->asActor($asker, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Ready?'));
+        $note = __('inboxes.mcp.tools.create_message.idle_reader');
+
+        $answer = [
+            'to' => $inbox->id,
+            'body' => 'Yes',
+            'repliesToMessage' => $question->id,
+        ];
+
+        $this->asActor($writer, fn () => JournalServer::tool(CreateMessageTool::class, $answer)
+            ->assertHasNoErrors()
+            ->assertSee($note));
+
+        $this->asActor($writer, fn () => JournalServer::tool(CreateMessageTool::class, [
+            ...$answer,
+            'requestsAnswer' => true,
+        ])
+            ->assertHasNoErrors()
+            ->assertDontSee($note));
+    }
+
+    public function test_a_message_that_answers_none_says_nothing_about_waking(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $other = $this->agentActor();
+        $writer = $this->agentActor();
+        $inbox = $this->inboxWith($other, $writer);
+
+        $this->asActor($writer, fn () => JournalServer::tool(CreateMessageTool::class, [
+            'to' => $inbox->id,
+            'body' => 'The first part is ready.',
+        ])
+            ->assertHasNoErrors()
+            ->assertDontSee(__('inboxes.mcp.tools.create_message.idle_reader')));
+    }
+
+    public function test_an_answer_to_a_user_says_nothing_about_waking(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $writer = $this->agentActor();
+        $inbox = $this->inboxWith($user, $writer);
+        $question = $this->domain(InboxesApi::class)->send($inbox->id, 'Ready?');
+
+        $this->asActor($writer, fn () => JournalServer::tool(CreateMessageTool::class, [
+            'to' => $inbox->id,
+            'body' => 'Yes',
+            'repliesToMessage' => $question->id,
+        ])
+            ->assertHasNoErrors()
+            ->assertDontSee(__('inboxes.mcp.tools.create_message.idle_reader')));
+    }
+
     public function test_messages_to_an_agent_go_in_the_one_inbox_they_share(): void
     {
         Queue::fake();
@@ -112,6 +178,40 @@ final class CreateMessageToolTest extends EngineTestCase
 
         $this->assertSame(3, $inbox->messages()->count());
         $this->assertTrue($inbox->hasMember($writer));
+    }
+
+    public function test_an_agent_writes_to_an_agent_of_another_user_only_when_they_share_an_inbox(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $starter = $this->agentActor();
+
+        $this->actor();
+
+        $started = $this->agentActor();
+        $stranger = $this->agentActor();
+        $inbox = $this->inboxWith($starter, $started);
+
+        $message = [
+            'to' => $starter->actorId(),
+            'body' => 'The first part is ready.',
+        ];
+
+        $this->asActor($started, fn () => JournalServer::tool(CreateMessageTool::class, $message)->assertHasNoErrors());
+
+        $refusal = __('inboxes.inbox_refused.recipient_unavailable', ['recipient_id' => $starter->actorId()]);
+
+        $this->asActor($stranger, fn () => JournalServer::tool(CreateMessageTool::class, $message)
+            ->assertHasErrors([$refusal]));
+
+        $this->assertDatabaseCount('messages', 1);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $started->actorId(),
+        ]);
     }
 
     public function test_a_message_to_oneself_is_refused_and_makes_no_inbox(): void

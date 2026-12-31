@@ -41,6 +41,7 @@ final class StillImageTest extends EngineTestCase
 
     #[TestWith(['write'])]
     #[TestWith(['release'])]
+    #[TestWith(['play'])]
     public function test_each_program_writes_a_screen_with_only_the_files_of_its_image(string $program): void
     {
         $script = Str::replace(
@@ -148,6 +149,6 @@ final class StillImageTest extends EngineTestCase
     {
         $image = new DockerImage('journal-still-screens', base_path('domain/Artifacts/still.Dockerfile'));
 
-        return $this->app->make(SharedBuildFiles::class)->of($image);
+        return SharedBuildFiles::namedIn(File::get($image->dockerfile()));
     }
 }

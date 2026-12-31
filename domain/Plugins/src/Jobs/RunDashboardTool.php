@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Jobs;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
 use Domain\Plugins\Models\Plugin;
@@ -34,6 +35,7 @@ final class RunDashboardTool implements Job, ShouldQueue
         public string $dashboardId,
         public string $pressedId,
         public string $tool,
+        #[RawData('the fields a user filled in on a dashboard')]
         public array $fields,
     ) {}
 

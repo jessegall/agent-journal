@@ -11,9 +11,14 @@ use App\Engine\Bus;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\MessageRecorder;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\MessagesSent;
+use App\Engine\Recordings\Contracts\RecordedLines;
+use App\Engine\Recordings\Dto\Recording;
+use App\Engine\Recordings\RecordingInstaller;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Foundation\Application;
@@ -40,6 +45,11 @@ final class TestedJournal extends AssertableJournal
     private EventRecorder $events;
 
     private KeptTurns $turns;
+
+    /**
+     * Whether what leads to what is recorded already.
+     */
+    private bool $recordsChains = false;
 
     /**
      * @param  Application  $app
@@ -102,6 +112,54 @@ final class TestedJournal extends AssertableJournal
         $this->hand($assert, $this->seen);
 
         return $this;
+    }
+
+    /**
+     * Takes the steps of a recorded run in order, hands the closure what they raised, and then asserts that each step led
+     * to the same chains of commands and events as it did in the recording.
+     *
+     * @param  RecordedRun  $run
+     * @param  Closure  $assert  its parameters are typed as AssertableJournal or a class that extends it
+     * @param  list<string>  $compared  the beginnings of the class names to compare; all without one
+     * @return self
+     */
+    public function replayed(
+        RecordedRun $run,
+        Closure $assert = static function (AssertableJournal $journal): void {},
+        array $compared = [],
+    ): self {
+        $replay = new RecordedReplay($run, $this->recordChains());
+
+        $this->dispatched($replay->steps(), $assert);
+
+        $replay->assertSameChains(...$compared);
+
+        return $this;
+    }
+
+    /**
+     * Records what leads to what from now on, as the command that records a running journal does, in memory.
+     */
+    public function recordChains(): MemoryRecordedLines
+    {
+        $lines = new MemoryRecordedLines();
+
+        $this->app->instance(RecordedLines::class, $lines);
+
+        if (! $this->recordsChains) {
+            $endless = CarbonImmutable::now()->addYears(100);
+
+            $this->app->make(RecordingInstaller::class)->install(new Recording('test', $endless));
+
+            $this->recordsChains = true;
+        }
+
+        // These took what recorded nothing when they were made.
+        foreach ([MessageRecorder::class, MessageCollector::class, CommandBus::class, Bus\CommandBus::class] as $made) {
+            $this->app->forgetInstance($made);
+        }
+
+        return $lines;
     }
 
     /**

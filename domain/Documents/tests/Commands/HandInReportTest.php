@@ -43,6 +43,20 @@ final class HandInReportTest extends EngineTestCase
         $this->assertSame(0, Document::query()->forType(DocumentType::Document)->count());
     }
 
+    public function test_a_design_handed_in_is_a_document_and_is_named_in_the_chat(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $data = HandInReportData::new('A chart', 'Four kinds.', 'All of it.', DocumentType::Document);
+
+        $this->workInRun($child, $inboxId);
+        $this->asActor($child, fn () => $this->dispatch(new HandInReportCommand($data)));
+
+        $this->assertSame(1, Document::query()->forType(DocumentType::Document)->count());
+        $this->assertDatabaseHas('messages', ['inbox_id' => $inboxId, 'actor_id' => $child->actorId()]);
+    }
+
     public function test_a_report_handed_in_outside_a_chat_is_kept_and_sends_nothing(): void
     {
         $data = HandInReportData::new('What a hook costs', 'Two queries can go.', 'All of it.');

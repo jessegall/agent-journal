@@ -88,6 +88,20 @@ describe("the shell layout", () => {
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
+    it("draws no menu and no frame of its own in a frame over another page", () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" } });
+        const parent = vi.spyOn(window, "parent", "get").mockReturnValue({} as Window);
+        window.name = "journal-overlay";
+
+        const view = mount(AppSidebarLayout);
+
+        expect(view.find('[data-stub="AppSidebar"]').exists()).toBe(false);
+        expect(view.find('[data-stub="Spotlight"]').exists()).toBe(false);
+
+        window.name = "";
+        parent.mockRestore();
+    });
+
     it("shows the chosen dark scheme on a page without the sidebar too", () => {
         Object.assign(props, { isFullScreen: true });
         localStorage.setItem("appearance", "dark");

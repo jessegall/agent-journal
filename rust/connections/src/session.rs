@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 use wire::{Digest, Enroll, Event, Hello, MOST_ENROLL_BYTES, MOST_HELLO_BYTES, MachineId, Release, Request};
 
-use crate::hub::{Claim, Joined, Order, Probe, Standing};
+use crate::hub::{Claim, Joined, LinePlace, Order, Probe, Standing};
 use crate::{Answered, Arrival, Connections, Events, Journal, Link, Pass, Report, now};
 
 /// How long between two signs of life.
@@ -146,7 +146,8 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
 
         *first_of = Some(machine.clone());
 
-        let speaks_it = Release::built().is_ok_and(|release| release.protocol == hello.protocol);
+        // An older program is spoken to in its own protocol; a newer one is asked for no events.
+        let speaks_it = Release::built().is_ok_and(|release| hello.protocol <= release.protocol);
         let has_yes = hello.meeting.is_some();
 
         self.service.post(Report::Connected {
@@ -179,8 +180,13 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
             .hub
             .read(|state| state.line_of(&enroll.code, now()).map(|line| (line.meeting.clone(), line.until)))
             .flatten()?;
-        // One connection waits for each line, and it is counted apart from those at the door.
-        let _waiting = self.service.hub.wait_at(&meeting)?;
+        // One connection waits for each line, and it is counted apart from those at the door. PHP is told of the first
+        // other key that comes to a line, so that it is logged as refused.
+        let place = match self.service.hub.wait_at(&meeting, &self.key) {
+            LinePlace::Free(place) => Some(place),
+            LinePlace::Another => None,
+            LinePlace::Closed => return None,
+        };
 
         *pass = None;
 
@@ -201,6 +207,8 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
             Ok(Answered::Stored { .. }) => {}
             _ => return None,
         }
+
+        let _waiting = place?;
 
         loop {
             let found = standing.borrow_and_update().clone();
@@ -225,8 +233,18 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
         Enroll::read(&body).ok()
     }
 
+    /// Who the machine is, in the higher protocol both speak: the first question is always that of protocol 1.
     async fn hello(&self) -> Option<Hello> {
-        let body = self.answer(Request::Hello { connection: self.number }, MOST_HELLO_BYTES).await?;
+        let first = self.hello_in(None).await?;
+        let ours = Release::built().ok()?.protocol;
+        let spoken = first.protocol.min(ours);
+
+        if spoken < 2 { Some(first) } else { self.hello_in(Some(spoken)).await }
+    }
+
+    async fn hello_in(&self, protocol: Option<u32>) -> Option<Hello> {
+        let request = Request::Hello { connection: self.number, protocol };
+        let body = self.answer(request, MOST_HELLO_BYTES).await?;
 
         Hello::read(&body).ok()
     }
@@ -261,7 +279,7 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
     }
 
     /// Reads the events and hands each to PHP, one at a time: the next is read once PHP stored it. A machine that
-    /// speaks another protocol is asked for none.
+    /// speaks a newer protocol is asked for none.
     async fn follow(&self, machine: &MachineId, speaks_it: bool) {
         if !speaks_it {
             return std::future::pending().await;

@@ -354,6 +354,15 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     // ----------[ Predicates ]----------
 
     /**
+     * Whether this is a written page and no other page of its book is.
+     */
+    public function isFirstWrittenOfBook(): bool
+    {
+        return $this->status->is(BookPageStatus::Written)
+            && ! $this->book->writtenPages()->whereKeyNot($this->id)->exists();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

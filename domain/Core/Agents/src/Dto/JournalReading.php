@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalDto;
 use App\Engine\States\ActorState;
 
@@ -20,6 +21,7 @@ final class JournalReading extends JournalDto
     public function __construct(
         public readonly string $line,
         public readonly string $state,
+        #[KeyedByName('the name of each value the state is built with')]
         public readonly array $values,
     ) {}
 }

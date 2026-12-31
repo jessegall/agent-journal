@@ -79,11 +79,12 @@ final class NotesVisibilityTest extends EngineTestCase
         $this->get(route('test-notes.index', ['title' => 'Buy milk']))->assertOk();
     }
 
-    #[TestWith([20, false])]
     #[TestWith([21, true])]
+    #[TestWith([20, false])]
     public function test_only_visible_rows_count_toward_the_menu_limit(int $count, bool $overflows): void
     {
         $titles = array_map(static fn (int $number): string => sprintf('Note %02d', $number), range(1, $count));
+
         $this->writeNotes(NotesVisibility::FOCUS, ...$titles);
 
         $rows = $this->get('/settings')->inertiaProps('navigationRows')['test-notes.titles'];
@@ -108,6 +109,22 @@ final class NotesVisibilityTest extends EngineTestCase
         $link = PageActionData::visit('Documents', route('documents.index'));
 
         $this->assertTrue($this->app->make(PageActionAccess::class)->allows($link, $this->current()->actor()));
+    }
+
+    public function test_a_row_kept_out_of_the_menu_is_gone_for_an_owner_too_and_nothing_is_closed(): void
+    {
+        $keys = fn (): array => array_column($this->get('/settings')->inertiaProps('navigation')['items'], 'key');
+
+        $this->writeNotes(NotesVisibility::FOCUS);
+
+        $this->makeOwner($this->current()->actor());
+
+        $this->app->forgetScopedInstances();
+
+        $this->assertNotContains('documents.index', $keys());
+        $this->assertContains('skills.index', $keys());
+
+        $this->get(route('documents.index'))->assertOk();
     }
 
     public function test_search_and_menus_leave_a_hidden_page_out(): void

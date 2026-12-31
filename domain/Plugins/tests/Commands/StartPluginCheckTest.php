@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
-use App\Engine\Docker\Dto\MountSource;
 use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
-use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
-use Domain\Plugins\Dto\CheckerDescription;
-use Domain\Plugins\Dto\CheckoutSnapshot;
-use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
-use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
+use LogicException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -34,9 +32,9 @@ final class StartPluginCheckTest extends EngineTestCase
         foreach ([
             [self::passed(), CheckRunState::Passed],
             [self::reportWithFinding(CheckRunState::Findings), CheckRunState::Findings],
-            [self::reportWithFinding(CheckRunState::Incomplete), CheckRunState::Incomplete],
+            [new CheckReport(CheckRunState::Incomplete, [], CheckCoverageData::from([])), CheckRunState::Incomplete],
         ] as [$report, $state]) {
-            $this->checkerReports($report);
+            $this->scannerPrints($report);
 
             $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
             $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
@@ -48,36 +46,28 @@ final class StartPluginCheckTest extends EngineTestCase
         }
     }
 
-    public function test_a_release_that_names_no_checker_of_the_journal_is_not_checked_by_another(): void
+    public function test_a_release_that_brings_no_image_needs_an_update_and_is_not_scanned(): void
     {
-        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+        $this->prepareProject(self::CAPTURED);
 
-        $checker = $this->createMock(PluginChecker::class);
+        $pluginId = $this->switchOn($this->stageWithoutImage());
 
-        $checker->method('key')->willReturn('another');
+        $this->scanner = static fn (): never => throw new LogicException('No scanner may start.');
 
-        $checker->expects($this->never())->method('reportOn');
+        $this->assertThrows(
+            fn () => $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT)),
+            static fn (PluginRefused $refused): bool => $refused->refusal === 'plugin.needs_update'
+                && str_contains($refused->getMessage(), route('plugins.show', $pluginId)),
+        );
 
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
-
-        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
-        $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
-
-        $this->assertSame(CheckRunState::Incomplete, $ended->state);
-        $this->assertSame('checker-unknown', $ended->coverage->reason->get());
+        $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
     }
 
-    public function test_a_check_with_nothing_changed_passes_without_a_checker(): void
+    public function test_a_check_with_nothing_changed_passes_without_a_scanner(): void
     {
         $pluginId = $this->switchedOnPlugin("head\tabc\nreach\tchanges\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
 
-        $checker = $this->createMock(PluginChecker::class);
-
-        $checker->method('key')->willReturn('code-commandments');
-
-        $checker->expects($this->never())->method('reportOn');
-
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+        $this->scanner = static fn (): never => throw new LogicException('No scanner may start.');
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
         $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
@@ -88,42 +78,29 @@ final class StartPluginCheckTest extends EngineTestCase
 
     public function test_a_check_by_hand_reads_only_the_paths_the_project_set_for_the_plugin(): void
     {
-        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+        $pluginId = $this->switchedOnPlugin("head\tabc\nfile\tf00\t3\tapp/Order.php\nresult\tcaptured\n");
         $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
         $data = UpdateProjectPluginSettingsData::new([], ['app/**'], CheckRuns::Manual, $choice->grant_revision);
-        $seen = [];
 
-        $checker = $this->createStub(PluginChecker::class);
-
-        $checker->method('key')->willReturn('code-commandments');
-
-        $checker->method('reportOn')->willReturnCallback(
-            static function (string $project, MountSource $data, CheckerDescription $rules, CheckoutSnapshot $copy, FilesToCheck $files) use (&$seen) {
-                foreach (['app/Order.php', 'domain/Order.php', 'app/notes.md'] as $path) {
-                    $seen[$path] = $files->holds($path);
-                }
-
-                return self::passed();
-            },
-        );
-
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+        $this->scannerPrints(new CheckReport(CheckRunState::Findings, [
+            new ReportedFinding('line-width', 'app/Order.php', 3),
+            new ReportedFinding('line-width', 'domain/Order.php', 3),
+            new ReportedFinding('line-width', 'app/notes.md', 3),
+        ], CheckCoverageData::from([])));
 
         $this->dispatch(new ChangeProjectPluginSettingsCommand($pluginId, $choice->id, $data));
-        $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
-        $this->assertSame([
-            'app/Order.php' => true,
-            'domain/Order.php' => false,
-            'app/notes.md' => false,
-        ], $seen);
+        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+        $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
+
+        $this->assertSame(['app/Order.php'], $ended->findings()->pluck('path')->all());
     }
 
     public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void
     {
         $pluginId = $this->switchedOnPlugin("head\tabc\nresult\tchanging\n");
 
-        $this->checkerReports(self::passed());
+        $this->scannerPrints(self::passed());
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 

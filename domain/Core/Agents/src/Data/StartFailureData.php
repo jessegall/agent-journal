@@ -36,6 +36,14 @@ final class StartFailureData extends JournalData
     ) {}
 
     /**
+     * Whether the other start failed for the same reason.
+     */
+    public function hasSameReason(self $other): bool
+    {
+        return $this->reason === $other->reason;
+    }
+
+    /**
      * A start the journal refused.
      */
     public static function ofRefusal(DomainRefusal $refusal): self

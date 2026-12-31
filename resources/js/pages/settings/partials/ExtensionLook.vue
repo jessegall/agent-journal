@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { Link, router } from "@inertiajs/vue3";
-import { onMounted, watch } from "vue";
+import { router, useForm } from "@inertiajs/vue3";
+import { computed, onMounted, watch } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import FoldedSection from "@components/display/FoldedSection.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import BreadcrumbBack from "@components/navigation/BreadcrumbBack.vue";
+import { newBrowserKey } from "@shared/browserKey";
 import { showToast } from "@shared/toasts";
 import { provideActionScope } from "@shared/usePageActions";
-import ExtensionAdds from "./ExtensionAdds.vue";
+import ExtensionFrame from "./ExtensionFrame.vue";
+import ExtensionPictures from "./ExtensionPictures.vue";
 import ExtensionRun from "./ExtensionRun.vue";
-import type { ExtensionInstallData, ExtensionLookData } from "@/generated/types/core";
+import type { ExtensionFetchData, ExtensionInstallData, ExtensionLookData } from "@/generated/types/core";
 
 /**
- * A version of an extension before the yes: where it comes from, whether it fits, what it brings, what it may do and
- * the way to install it.
+ * A version of an extension before the yes: what it does, what it changes and the way to install it, or why it does
+ * not fit.
  */
 
 // ----------[ Setup ]----------
@@ -21,11 +23,22 @@ import type { ExtensionInstallData, ExtensionLookData } from "@/generated/types/
 const props = defineProps<{
     look: ExtensionLookData;
     extensionInstall: ExtensionInstallData;
+    extensionFetch: ExtensionFetchData | null;
 }>();
 
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ State ]----------
+
+const form = useForm({ link: "", asked: "" });
+
+// ----------[ Computed ]----------
+
+const isChecking = computed(
+    () => form.processing || (isAnswer(props.extensionFetch) && props.extensionFetch?.state === "looking"),
+);
 
 // ----------[ Watchers ]----------
 
@@ -38,6 +51,8 @@ watch(
     () => props.extensionInstall.stoppedNotice,
     (notice) => notice && leaveStopped(notice),
 );
+
+watch(() => props.extensionFetch, showAnswer);
 
 // ----------[ Lifecycle ]----------
 
@@ -55,114 +70,112 @@ function openSetup(): void {
 
 function leaveStopped(notice: string): void {
     showToast(notice, "info");
-    router.visit(props.look.backHref);
+    router.visit(props.look.frame.backHref);
+}
+
+function checkAgain(): void {
+    form.link = props.look.link;
+    form.asked = newBrowserKey();
+    form.post(props.look.fetchUrl, { preserveScroll: true, preserveState: true });
+}
+
+function isAnswer(fetch: ExtensionFetchData | null): boolean {
+    return form.asked !== "" && fetch?.asked === form.asked;
+}
+
+/** A look that found it opens it; one that needs an account or found nothing goes on in the list. */
+function showAnswer(fetch: ExtensionFetchData | null): void {
+    if (!isAnswer(fetch) || fetch?.state === "looking") return;
+
+    router.visit(fetch?.href ?? props.look.frame.backHref);
 }
 </script>
 
 <template>
-    <div class="max-w-225 px-settings pt-2 pb-8" data-extension-look>
-        <BreadcrumbBack class="mb-4 -ml-2 hidden @2xl/page:flex" :label="look.backLabel" :href="look.backHref" />
+    <ExtensionFrame :frame="look.frame" data-extension-look>
         <template v-if="extensionInstall.run">
-            <ExtensionRun :run="extensionInstall.run" :close-href="look.backHref" :copy-label="look.copyLabel" />
+            <ExtensionRun :run="extensionInstall.run" :copy-label="look.copyLabel" />
+        </template>
+        <template v-else-if="look.refusals.length">
+            <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ look.missingTitle }}</h3>
+            <ul class="m-0 list-none border-t border-line p-0" data-extension-refusals>
+                <template v-for="reason in look.refusals" :key="reason">
+                    <li class="flex items-center gap-2 border-b border-line py-3 text-body text-text">
+                        <Icon name="close" :size="14" class="-ml-5 flex-none text-danger" />
+                        {{ reason }}
+                    </li>
+                </template>
+            </ul>
+            <div class="mt-7 flex flex-wrap items-center gap-4">
+                <SecondaryButton size="large" :pending="isChecking" @click="checkAgain">
+                    {{ look.checkAgainLabel }}
+                </SecondaryButton>
+                <p class="m-0 text-body text-text-2">{{ look.nothingInstalled }}</p>
+            </div>
         </template>
         <template v-else>
-            <dl class="m-0 mb-7 flex flex-wrap gap-x-9 gap-y-3">
-                <template v-for="fact in look.facts" :key="fact.label">
-                    <div>
-                        <dt class="text-small text-text-3">{{ fact.label }}</dt>
-                        <dd class="m-0 text-body text-text">{{ fact.value }}</dd>
-                    </div>
+            <template v-if="look.pictures.length > 1">
+                <ExtensionPictures class="mb-8" :look="look" />
+            </template>
+            <div
+                class="grid gap-x-8 gap-y-6"
+                :class="
+                    look.pictures.length === 1
+                        ? '@4xl/page:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]'
+                        : '@2xl/page:grid-cols-2'
+                "
+            >
+                <template v-if="look.pictures.length === 1">
+                    <ExtensionPictures :look="look" />
                 </template>
-                <div>
-                    <dt class="text-small text-text-3">{{ look.fitsLabel }}</dt>
-                    <dd class="m-0 flex items-center gap-1.5 text-body text-text">
-                        <template v-if="look.fitsText">
-                            <Icon name="tick" :size="14" class="text-good" />
-                            {{ look.fitsText }}
-                        </template>
-                        <template v-else>
-                            <ul class="m-0 list-none p-0 text-danger" data-extension-refusals>
-                                <template v-for="reason in look.refusals" :key="reason">
-                                    <li>{{ reason }}</li>
+                <div :class="look.pictures.length === 1 ? 'grid content-start gap-6' : 'contents'">
+                    <template v-if="look.does.length">
+                        <div data-extension-does>
+                            <h3 class="m-0 mb-3 text-body font-semibold text-text">{{ look.doesTitle }}</h3>
+                            <ul class="m-0 flex list-disc flex-col gap-1 pl-5 text-body text-text">
+                                <template v-for="line in look.does" :key="line">
+                                    <li>{{ line }}</li>
                                 </template>
                             </ul>
-                        </template>
-                    </dd>
-                </div>
-            </dl>
-            <template v-if="look.readAs">
-                <p class="mt-0 mb-6 text-field text-text-3">
-                    {{ look.readAs }}
-                    <template v-if="look.connectHref">
-                        <Link :href="look.connectHref" class="text-text-2 underline">{{ look.connectLabel }}</Link>
-                    </template>
-                </p>
-            </template>
-            <div class="grid gap-x-10 @2xl/page:grid-cols-[minmax(0,1fr)_13.5rem]">
-                <div>
-                    <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ look.addsTitle }}</h3>
-                    <ExtensionAdds :adds="look.adds" />
-                    <template v-if="look.texts.length">
-                        <div class="mt-6" data-extension-texts>
-                            <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ look.textsTitle }}</h3>
-                            <template v-for="piece in look.texts" :key="piece.name">
-                                <FoldedSection :title="piece.name">
-                                    <p class="m-0 text-field whitespace-pre-wrap text-text-2">{{ piece.text }}</p>
-                                </FoldedSection>
-                            </template>
                         </div>
                     </template>
-                </div>
-                <template v-if="look.menu.length || look.menuNote">
-                    <div class="hidden @2xl/page:block">
-                        <h3 class="m-0 mb-2 text-body font-semibold text-text">{{ look.menuTitle }}</h3>
-                        <template v-if="look.menu.length">
-                            <ul class="m-0 list-none rounded-card border border-border-2 bg-side p-1.5">
-                                <template v-for="row in look.menu" :key="row.label">
-                                    <li
-                                        class="flex h-7.25 items-center gap-2 px-2 text-field"
-                                        :class="[
-                                            row.isNew ? 'font-medium text-text' : 'text-text-4',
-                                            { 'mt-2': row.startsBlock },
-                                        ]"
-                                    >
-                                        <span class="min-w-0 flex-1 truncate">{{ row.label }}</span>
-                                        <template v-if="row.isNew">
-                                            <span class="text-badge font-normal text-text-3">{{ look.newLabel }}</span>
-                                        </template>
+                    <template v-if="look.changes.length">
+                        <div data-extension-changes>
+                            <h3 class="m-0 mb-3 text-body font-semibold text-text">{{ look.changesTitle }}</h3>
+                            <ul class="m-0 flex list-none flex-col gap-1 p-0 text-body text-text">
+                                <template v-for="change in look.changes" :key="change">
+                                    <li class="flex items-center gap-2">
+                                        <Icon name="plus" :size="12" class="flex-none text-text-3" />
+                                        {{ change }}
                                     </li>
                                 </template>
                             </ul>
-                        </template>
-                        <template v-if="look.menuNote">
-                            <p class="mt-2 mb-0 text-field text-text-3">{{ look.menuNote }}</p>
-                        </template>
-                    </div>
-                </template>
+                        </div>
+                    </template>
+                </div>
             </div>
             <div
-                class="mt-7 rounded-card border border-border-2 px-4 py-3.5 text-body text-text-2"
-                data-extension-trust
+                class="sticky bottom-0 -mr-settings -ml-10 mt-7 flex flex-col-reverse gap-3 border-t border-line bg-bg px-settings py-3 @2xl/page:static @2xl/page:m-0 @2xl/page:mt-7 @2xl/page:flex-row @2xl/page:items-center @2xl/page:gap-4 @2xl/page:border-0 @2xl/page:p-0"
+                data-extension-action
             >
-                <b class="block font-semibold text-text">{{ look.noteTitle }}</b>
-                {{ look.noteText }}
-            </div>
-            <div class="mt-6 flex items-center justify-end gap-2 border-t border-line pt-3">
-                <template v-if="extensionInstall.notYet">
-                    <p class="m-0 mr-auto text-field text-text-2">{{ extensionInstall.notYet }}</p>
-                </template>
-                <Link :href="look.backHref" class="flex h-9 items-center px-3 text-body text-text-2 hover:text-text">
-                    {{ look.cancelLabel }}
-                </Link>
                 <template v-if="extensionInstall.install">
-                    <PageActionButton :action="extensionInstall.install" />
+                    <PageActionButton :action="extensionInstall.install" size="large" is-primary />
                 </template>
                 <template v-if="extensionInstall.installedHref">
-                    <Link :href="extensionInstall.installedHref" class="flex h-9 items-center px-3 text-body text-text">
-                        {{ look.installedLabel }}
-                    </Link>
+                    <PrimaryButton size="large" :href="extensionInstall.installedHref">
+                        {{ look.openLabel }}
+                    </PrimaryButton>
+                </template>
+                <template v-if="extensionInstall.notYet">
+                    <p class="m-0 text-field text-text-2">{{ extensionInstall.notYet }}</p>
+                </template>
+                <template v-if="extensionInstall.install">
+                    <p class="m-0 flex items-center gap-2 text-body text-text-2">
+                        <Icon name="warning" :size="14" class="flex-none text-tone-warn" />
+                        {{ look.warning }}
+                    </p>
                 </template>
             </div>
         </template>
-    </div>
+    </ExtensionFrame>
 </template>

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import type { VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pageAction } from "@shared/testing/made";
 import { closeOpenedDialog, mountDialogOnPage } from "@shared/testing/openedDialog";
-import type { PageActionData } from "@generated/types/core";
 import type { ArchiveVerificationData, ToolkitArchiveFormData } from "@generated/types/toolkits";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
@@ -26,23 +26,7 @@ const component = { owner: "Toolkits", path: "components/dialog/ToolkitArchiveDi
 
 const sha256 = "a".repeat(64);
 
-const save: PageActionData = {
-    label: "Save",
-    icon: null,
-    href: "/actions/import",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "post",
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    adds: null,
-    key: "/actions/import",
-};
+const save = pageAction({ key: "/actions/import", label: "Save", href: "/actions/import" });
 
 const checked: ArchiveVerificationData = {
     archive: {

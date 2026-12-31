@@ -19,7 +19,7 @@ final readonly class SystemStandings
     {
         $choices = $this->choosing->allOf($system->id);
         $mine = $this->choosing->changeableAmong($person, $choices);
-        $rulesTaken = $this->catalog->of($system, $system->version)['rulesTaken'];
+        $rulesTaken = $this->catalog->of($system, $system->version)->rulesTaken;
 
         return new SystemStanding($choices, $mine, $system->version, $rulesTaken);
     }

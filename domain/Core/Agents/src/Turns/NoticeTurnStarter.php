@@ -20,6 +20,6 @@ final readonly class NoticeTurnStarter implements NoticeTurns
     #[Override]
     public function start(TextNotice $notice): void
     {
-        $this->jobs->dispatch(new DeliverNotice($notice->agentActorId, $notice->inboxId, $notice->notice));
+        $this->jobs->dispatch(new DeliverNotice($notice->agentActorId, $notice->inboxId, $notice->notice, $notice->writers));
     }
 }

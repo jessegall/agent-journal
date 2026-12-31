@@ -10,7 +10,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanStatusFollowUps;
 use Generator;
@@ -35,15 +34,9 @@ final readonly class UpdatePlanHandler extends CommandHandler
         $isApproval = $data->status === PlanStatus::Approved;
 
         if ($isApproval) {
-            if (! $this->users->includes($this->current->actor())) {
-                throw PlanRefused::onlyUsersApprove($plan->number);
-            }
+            $approver = $this->current->actor();
 
-            if ($plan->status->isNot(PlanStatus::Approved)) {
-                $approver = $this->current->actor();
-
-                $plan->keepApprover($approver);
-            }
+            $plan->keepApprover($approver, $this->users);
         }
 
         $plan->updateWith($data);

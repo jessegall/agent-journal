@@ -27,6 +27,7 @@ final readonly class WriteShownTextCommand extends AgentCommand
      * @param  Option<CarbonInterface>  $writtenAt  when the agent began it, where it stands in the inbox; none for now
      * @param  Option<string>  $key  the key it is sent under, the same each time until it stands in a message
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the text opens
+     * @param  bool  $isNarration  whether the agent wrote it between two tools, to nobody
      */
     public function __construct(
         public string $actorId,
@@ -35,6 +36,7 @@ final readonly class WriteShownTextCommand extends AgentCommand
         public string $text,
         public Option $writtenAt = new None(),
         public Option $key = new None(),
+        public bool $isNarration = false,
         public Option $writtenForActorId = new None(),
     ) {}
 }

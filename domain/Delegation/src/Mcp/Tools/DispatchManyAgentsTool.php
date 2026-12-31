@@ -8,6 +8,7 @@ use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Attributes\UseWords;
@@ -35,6 +36,7 @@ use Override;
 #[Name('agents_dispatch_many')]
 #[UseWords('delegation.mcp.tools.dispatch_many.done')]
 #[Description('delegation.mcp.tools.dispatch_many.description')]
+#[MostQueries(146, 'it starts several agents, each with an inbox, a run and a wait, and says who waits for a place', alike: 8)]
 final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, KeepsAnswer
 {
     /**

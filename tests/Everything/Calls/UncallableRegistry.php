@@ -17,7 +17,6 @@ final class UncallableRegistry
             'GET git/server/{host}/{path}/{operation}',
         ],
         'It needs the other side at work: a journal, a tunnel or a machine that sends its files.' => [
-            'GET install/m/{number}',
             'GET install/m/{number}/{system}',
             'GET journal-invites/{code}',
             'GET journal-links/{link}/files/{file}',

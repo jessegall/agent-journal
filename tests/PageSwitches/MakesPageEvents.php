@@ -17,6 +17,7 @@ trait MakesPageEvents
     use MakesChatEvents;
     use MakesDraftEvents;
     use MakesJournalLinkEvents;
+    use MakesMetricEvents;
     use MakesProfileEvents;
     use MakesProjectEvents;
     use MakesRecordEvents;
@@ -35,11 +36,12 @@ trait MakesPageEvents
     {
         return match ($event->group()) {
             'AddressRequestEvent' => $this->addressRequestEvents($event),
-            'AccountEvent' => $this->accountEvents($event),
+            'AccountEvent', 'AccountListEvent' => $this->accountEvents($event),
             'AccountLoginEvent' => $this->accountLoginEvents(),
             'AgentChangeEvent', 'AgentEvent' => $this->agentEvents($event),
             'AgentCopyEvent' => $this->agentCopyEvents($event),
             'AgentDeletionEvent' => $this->deletedAgentEvents($event),
+            'AgentNewsEvent' => $this->untakenNewsEvents($event),
             'AgentStartEvent' => $this->agentStartEvents($event),
             'AgentWaitChangeEvent' => $this->agentWaitEvents($event),
             'ArtifactEvent',
@@ -92,6 +94,7 @@ trait MakesPageEvents
             'MessageLineEvent' => $this->messageLineEvents($event),
             'MessageReactionEvent' => $this->reactionEvents($event),
             'NoteEvent' => $this->noteEvents($event),
+            'MetricEvent' => $this->metricEvents($event),
             'NotificationEvent' => $this->notificationEvents($event),
             'PlanEvent' => $this->planEvents($event),
             'PluginRemovalEvent' => $this->pluginRemovalEvents(),

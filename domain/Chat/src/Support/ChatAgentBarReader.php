@@ -40,7 +40,7 @@ final readonly class ChatAgentBarReader
     {
         // Read before the rest, so what happens meanwhile makes this value the older one, never the newer one.
         $moment = $this->turns->momentIn($inbox->id);
-        $needsUser = $this->notices->waitingAmong([$inbox->id]) !== [];
+        $needsUser = $this->notices->waitingAmong([$inbox->id => $inbox->memberActorIds()]) !== [];
 
         $agentStatus = $foundAgent->map(
             fn (AgentContract $agent): AgentStatus => $this->agents->findMany(
@@ -74,6 +74,7 @@ final readonly class ChatAgentBarReader
             ->isOffline($status->is(RestingStatus::Offline))
             ->isStarting($isStarting)
             ->startLine($startLine)
+            ->startWait($agentStatus->flatMap(static fn (AgentStatus $status): Option => $status->startWait))
             ->location($location)
             ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
             ->change($foundAgent->flatMap($this->changes->changeOf(?, $inbox->id)))

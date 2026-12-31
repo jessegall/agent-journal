@@ -18,12 +18,14 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ResumeTurnDeliveryCommand::class)]
 final class ResumeTurnDeliveryTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
 
     /**
@@ -88,7 +90,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
         $id = $this->dispatch(
-            new RecordTurnDeliveryCommand($this->actor()->actorId(), $this->inboxId(), $observation),
+            new RecordTurnDeliveryCommand($this->agentActor()->actorId(), $this->inboxId(), $observation),
         )->id;
 
         return TurnDelivery::query()->findOrFail($id);

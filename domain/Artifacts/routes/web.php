@@ -9,18 +9,23 @@ use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Support\SensitiveRoute;
 use App\Http\Support\WalledRoute;
+use Domain\Artifacts\Http\Controllers\AskToPlayController;
 use Domain\Artifacts\Http\Controllers\CheckDesignSystemController;
 use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Http\Controllers\DownloadArtifactController;
 use Domain\Artifacts\Http\Controllers\EndLinkController;
 use Domain\Artifacts\Http\Controllers\IssueLinkController;
+use Domain\Artifacts\Http\Controllers\OpenPlayScreenController;
+use Domain\Artifacts\Http\Controllers\OpenPlayPageController;
 use Domain\Artifacts\Http\Controllers\PrepareReleaseController;
+use Domain\Artifacts\Http\Controllers\ProbePlayWallController;
 use Domain\Artifacts\Http\Controllers\RelabelReleaseController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseFileController;
 use Domain\Artifacts\Http\Controllers\ShowReleaseScreenController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Http\Controllers\TurnOnLinksController;
 use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
+use Domain\Artifacts\Http\Play\PlayWall;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +51,25 @@ Route::withoutMiddleware([
         ->name('artifacts.screens.show');
 });
 
+// The door of Play is another address: it takes no cookie, session or form token, only a one-time code.
+Route::withoutMiddleware(['web', 'auth'])->group(static function (): void {
+    // Both answer a GET too, with the refusal, so the address never falls through to a page of the journal.
+    Route::match(['get', 'post'], '/play', OpenPlayPageController::class)
+        ->defaults(WalledRoute::DEFAULT, PlayWall::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.play.page');
+
+    Route::match(['get', 'post'], '/play/screen', OpenPlayScreenController::class)
+        ->defaults(WalledRoute::DEFAULT, PlayWall::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.play.screen');
+
+    Route::get('/play/probe/{probe}', ProbePlayWallController::class)
+        ->whereIn('probe', ['open', 'walled', 'ping'])
+        ->defaults(WalledRoute::DEFAULT, PlayWall::class)
+        ->name('artifacts.play.probe');
+});
+
 Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifactController::class)
     ->whereNumber('version')
     ->name('artifacts.download');
@@ -64,6 +88,10 @@ Route::middleware(AnswerOwnPageOnly::class)->withoutMiddleware(ServedRequestReco
         ->whereNumber('position')
         ->defaults(SensitiveRoute::DEFAULT, true)
         ->name('artifacts.releases.file');
+
+    Route::post('/artifacts/{artifact}/play', AskToPlayController::class)
+        ->defaults(SensitiveRoute::DEFAULT, true)
+        ->name('artifacts.play.ask');
 
     Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
         ->defaults(SensitiveRoute::DEFAULT, true)

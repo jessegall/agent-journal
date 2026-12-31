@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -38,6 +39,7 @@ final class ScriptTestCaseData extends JournalData
         #[Max(500)]
         public readonly string|Optional $expectedText = new Optional(),
         #[Present]
+        #[KeyedByName('the name a values class gives a value')]
         public readonly array $values = [],
     ) {}
 

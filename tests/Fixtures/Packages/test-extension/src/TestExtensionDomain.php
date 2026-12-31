@@ -13,13 +13,20 @@ use App\Engine\Domains\NavigationItem;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentStartCreated;
+use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Inboxes\Events\AgentMessageRefused;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\DelegationDomain;
+use Domain\Integrations\Events\IntegrationChangeDecided;
+use Domain\Integrations\IntegrationsDomain;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Events\ProjectBranchMoveAnswered;
 use Domain\Projects\ProjectsDomain;
+use Domain\Questions\QuestionsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
@@ -34,16 +41,19 @@ use Domain\TestExtension\Commands\RemoveNotesProfile\RemoveNotesProfileCommand;
 use Domain\TestExtension\Commands\StartNotesChat\StartNotesChatCommand;
 use Domain\TestExtension\Commands\StartNotesReader\StartNotesReaderCommand;
 use Domain\TestExtension\Commands\StopNotesAgent\StopNotesAgentCommand;
+use Domain\TestExtension\Commands\TryNotesAgentStart\TryNotesAgentStartCommand;
+use Domain\TestExtension\Examples\NotesExample;
 use Domain\TestExtension\Http\Menus\NotesLimitProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProjectMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesRemoveProfileMenuExtension;
-use Domain\TestExtension\Http\NoteCounts;
+use Domain\TestExtension\Http\NoteCounter;
 use Domain\TestExtension\Http\NotesHelpFront;
 use Domain\TestExtension\Http\NotesNavigation;
 use Domain\TestExtension\Http\NotesVisibility;
-use Domain\TestExtension\Http\NoteTitleRows;
+use Domain\TestExtension\Http\NoteTitleSource;
 use Domain\TestExtension\Http\Pages\NotesAgentPage;
+use Domain\TestExtension\Http\Pages\NotesChatPage;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Http\Pages\NotesRoleNewPage;
 use Domain\TestExtension\Http\Pages\NotesRoleShowPage;
@@ -51,19 +61,24 @@ use Domain\TestExtension\Http\Pages\NotesWaitingPage;
 use Domain\TestExtension\Http\Pages\Setup\NotesReadingSetupPage;
 use Domain\TestExtension\Http\Pages\Setup\NotesWritingSetupPage;
 use Domain\TestExtension\Listeners\CreateNoteOfPlan;
+use Domain\TestExtension\Listeners\KeepDecidedChange;
 use Domain\TestExtension\Listeners\KeepRefusedMessage;
+use Domain\TestExtension\Listeners\NoteAgentWaiting;
+use Domain\TestExtension\Listeners\NoteBranchMove;
 use Domain\TestExtension\Mcp\Tools\AddNoteTool;
 use Domain\TestExtension\Mcp\Tools\ReadAgentTool;
+use Domain\TestExtension\Mcp\Tools\ReadChatsTool;
 use Domain\TestExtension\Mcp\Tools\ReadMessagesTool;
 use Domain\TestExtension\Mcp\Tools\StartNotesReaderTool;
 use Domain\TestExtension\Messages\NotesMessageGuard;
 use Domain\TestExtension\Models\Note;
 use Domain\TestExtension\Setup\NotesSetup;
-use Domain\TestExtension\States\AnswerNoteState;
 use Domain\TestExtension\States\NotesRootState;
+use Domain\TestExtension\States\QuestionNoteState;
 use Domain\TestExtension\Support\NotesSwitchOffNotice;
 use Domain\TestExtension\Support\WaitingNoteSource;
 use Domain\TestExtension\Tasks\NoteBeforeDone;
+use Domain\TestExtension\Triggers\NoteCreatedTrigger;
 use Domain\TestExtension\Tunnels\Harbor;
 use Override;
 
@@ -85,12 +100,20 @@ use Override;
         ForbidNotesReadingCommand::class,
         NoteWaitingTasksCommand::class,
         StopNotesAgentCommand::class,
+        TryNotesAgentStartCommand::class,
     ],
-    tools: [StartNotesReaderTool::class, AddNoteTool::class, ReadAgentTool::class, ReadMessagesTool::class],
-    states: [NotesRootState::class, AnswerNoteState::class],
+    tools: [
+        StartNotesReaderTool::class,
+        AddNoteTool::class,
+        ReadAgentTool::class,
+        ReadMessagesTool::class,
+        ReadChatsTool::class,
+    ],
+    states: [NotesRootState::class, QuestionNoteState::class],
     pages: [
         NotesIndexPage::class,
         NotesAgentPage::class,
+        NotesChatPage::class,
         NotesWaitingPage::class,
         NotesRoleNewPage::class,
         NotesRoleShowPage::class,
@@ -100,6 +123,7 @@ use Override;
     extensions: [
         Harbor::class,
         NotesHelpFront::class,
+        NotesExample::class,
         NoteBeforeDone::class,
         NotesMessageGuard::class,
         NotesNavigation::class,
@@ -109,10 +133,11 @@ use Override;
         NotesRemoveProfileMenuExtension::class,
         NotesProjectMenuExtension::class,
         NotesSwitchOffNotice::class,
-        NoteTitleRows::class,
-        NoteCounts::class,
+        NoteTitleSource::class,
+        NoteCounter::class,
         NotesVisibility::class,
         WaitingNoteSource::class,
+        NoteCreatedTrigger::class,
     ],
     disables: [ScriptsDomain::class],
 )]
@@ -143,13 +168,15 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, ChatDomain::class],
+            required: [AgentsDomain::class, ChatDomain::class, InboxesDomain::class],
             optional: [
                 DelegationDomain::class,
+                IntegrationsDomain::class,
                 JournalLinksDomain::class,
                 PlansDomain::class,
                 ProfilesDomain::class,
                 ProjectsDomain::class,
+                QuestionsDomain::class,
                 ScriptsDomain::class,
                 TasksDomain::class,
             ],
@@ -164,7 +191,11 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     {
         return [
             AgentMessageRefused::class => [KeepRefusedMessage::class],
+            AgentStartCreated::class => [NoteAgentWaiting::class],
+            AgentStartMoved::class => [NoteAgentWaiting::class],
+            IntegrationChangeDecided::class => [KeepDecidedChange::class],
             PlanCompleted::class => [CreateNoteOfPlan::class],
+            ProjectBranchMoveAnswered::class => [NoteBranchMove::class],
         ];
     }
 

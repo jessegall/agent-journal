@@ -42,6 +42,7 @@ final class AlwaysLoadedToolsTest extends EngineTestCase
             'processes_start',
             'search',
             'skills_read',
+            'stops_read',
             'task_logs_create',
             'tasks_update',
         ], $names);

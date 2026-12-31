@@ -54,6 +54,12 @@ final readonly class ScreenTextValidator extends CodeValidator
         .'|[Ss]hipped|[Ss]hips with|[Cc]omes with the journal|[Rr]etr(?:y|ied)|[Ww]orkspace|Completed)\b/';
 
     /**
+     * A label that is half a sentence, such as "It adds" or "Its data", and one that ends in three dots without naming
+     * what is going on, such as "Delete…" where "Deleting…" is fine.
+     */
+    private const string REFUSED_LABELS = '/^(?:Its?|They|Their) \w+(?: \w+)?$|^(?!.*ing\b).*…$/u';
+
+    /**
      * What the keys of the texts for an agent hold.
      */
     private const string AGENT_KEYS = '/(?:^|\.)mcp\./';
@@ -66,7 +72,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'screen-texts:2';
+        return 'screen-texts:3';
     }
 
     /**
@@ -124,7 +130,8 @@ final readonly class ScreenTextValidator extends CodeValidator
         return 'Read each screen text aloud, rewrite what a user would not say (a label is the short word a dashboard '
             .'shows, an explanation a plain sentence), then record them with: php tools/refactor accept-screen-texts. '
             .'In a language file say Your machine, not local or native, Built-in, not shipped, Done, not completed, '
-            .'Try again, not retry, and Folder, not workspace.';
+            .'Try again, not retry, and Folder, not workspace. A label is no half sentence such as Its data, and has no '
+            .'three dots unless work goes on.';
     }
 
     /**
@@ -282,7 +289,10 @@ final readonly class ScreenTextValidator extends CodeValidator
 
             $isForAgent = self::regexMatch(self::AGENT_KEYS, $item->key->value) === 1;
 
-            if (! $isForAgent && self::regexMatch(self::REFUSED_WORDS, $item->value->value) === 1) {
+            $isRefused = self::regexMatch(self::REFUSED_WORDS, $item->value->value) === 1
+                || self::regexMatch(self::REFUSED_LABELS, $item->value->value) === 1;
+
+            if (! $isForAgent && $isRefused) {
                 $texts[] = [$item->value->getStartLine(), FrontendTextScan::oneLine($item->value->value)];
             }
         }
@@ -331,6 +341,8 @@ final readonly class ScreenTextValidator extends CodeValidator
                             "12\tCompleted",
                             "13\tRetry the crate",
                             "14\tWorkspace",
+                            "15\tIts data",
+                            "16\tDelete…",
                         ],
                     ),
                 ];

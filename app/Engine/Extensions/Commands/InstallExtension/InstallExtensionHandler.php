@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Extensions\ExtensionInstallSupport;
 use App\Engine\Extensions\Jobs\RequestExtensionInstall;
 use App\Engine\Extensions\Models\ExtensionVersion;
-use App\Engine\Updates\Enums\ExtensionChange;
 use Generator;
 
 #[Handles(InstallExtensionCommand::class)]
@@ -29,13 +28,9 @@ final readonly class InstallExtensionHandler extends CommandHandler
      */
     public function handle(Actor $actor, ExtensionVersion $version): Generator
     {
-        $this->support->assertSupported();
-
         $version->approve($actor);
 
-        $this->support->assertUpdaterFree();
-
-        $change = $this->support->claimUpdater(ExtensionChange::Install, $version->id);
+        $change = $this->support->claimInstall($version->id);
 
         yield new RequestExtensionInstall($version->id, $change->id);
 

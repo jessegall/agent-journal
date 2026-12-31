@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -30,6 +31,7 @@ final class CreateAutomationDraftData extends CommandData
     public function __construct(
         #[RecordReferenceText]
         public readonly string $place,
+        #[RawData('a draft as it was filled in')]
         public readonly array $fields = [],
         #[Max(CreateAutomationData::REQUEST_KEY_LIMIT)]
         public readonly Option $requestKey = new None(),

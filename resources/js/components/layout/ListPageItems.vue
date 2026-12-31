@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAutoAnimate } from "@formkit/auto-animate/vue";
-import { isBeingDeleted } from "@shared/askedActions";
+import { isRemoved } from "@shared/askedActions";
 import { LIST_MOTION } from "@shared/listMotion";
 import { itemsBySection } from "@shared/listSections";
 import { translate } from "@shared/translate";
@@ -82,7 +82,7 @@ const { showMore } = useListPages(RESULTS);
 
 // ----------[ Computed ]----------
 
-const remaining = computed(() => props.results.items.filter((item) => !isBeingDeleted(item.key)));
+const remaining = computed(() => props.results.items.filter((item) => !isRemoved(item.key)));
 const sections = computed(() => itemsBySection(remaining.value, props.results.sections));
 
 const lines = computed(() => {

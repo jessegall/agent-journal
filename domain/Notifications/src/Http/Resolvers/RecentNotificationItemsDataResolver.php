@@ -12,21 +12,26 @@ use Domain\Notifications\Models\Notification;
 use Override;
 
 /**
- * The signed-in actor's newest notifications, as the bell's list shows them.
+ * The signed-in actor's newest and unread notifications, as the bell's list shows and counts them.
  *
  * @implements PageResolver<list<ListPageItemData>>
  */
 final readonly class RecentNotificationItemsDataResolver implements PageResolver
 {
     /**
-     * The most notifications the bell lists.
+     * The most of the newest notifications the bell lists, read or not.
      */
-    private const int SHOWN_LIMIT = 8;
+    private const int NEWEST_LIMIT = 8;
+
+    /**
+     * The most unread notifications the bell lists and counts; its badge shows no more than this.
+     */
+    private const int UNREAD_LIMIT = 100;
 
     public function __construct(private CurrentActor $current) {}
 
     /**
-     * The newest notifications for the actor, newest first.
+     * The newest notifications for the actor and every unread one, newest first.
      *
      * @return list<ListPageItemData>
      */
@@ -34,9 +39,10 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
     public function resolve(): array
     {
         $actorId = $this->current->actor()->actorId();
-        $newest = Notification::query()->addressedTo($actorId)->newestNumberFirst()->limit(self::SHOWN_LIMIT)->get();
+        $newest = Notification::query()->addressedTo($actorId)->newestNumberFirst()->limit(self::NEWEST_LIMIT)->get();
+        $unread = Notification::query()->unreadFor($actorId)->newestNumberFirst()->limit(self::UNREAD_LIMIT)->get();
 
-        return $newest->map(self::itemOf(...))->values()->all();
+        return $newest->merge($unread)->sortByDesc('number')->map(self::itemOf(...))->values()->all();
     }
 
     /**

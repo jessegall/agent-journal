@@ -61,11 +61,11 @@ final class UnpackScriptTest extends EngineTestCase
     {
         $checkout = "{$this->root}/checkout";
 
-        File::ensureDirectoryExists("{$checkout}/.commandments");
+        File::ensureDirectoryExists("{$checkout}/.line-counter");
 
         File::put("{$checkout}/one.php", 'one');
-        File::put("{$checkout}/.commandments/config.json", '{"paths": ["app"]}');
-        File::put("{$checkout}/.commandments/.gitignore", "*\n!.gitignore\n");
+        File::put("{$checkout}/.line-counter/config.json", '{"paths": ["app"]}');
+        File::put("{$checkout}/.line-counter/.gitignore", "*\n!.gitignore\n");
 
         File::deleteDirectory("{$this->root}/sent/files", preserve: true);
 
@@ -74,7 +74,7 @@ final class UnpackScriptTest extends EngineTestCase
         $report = Process::env([
             'FOLDER' => $checkout,
             'TARGET' => "{$this->root}/sent/files",
-            'SETTINGS_FILE' => '.commandments/config.json',
+            'SETTINGS_FILE' => '.line-counter/config.json',
         ])->run(['sh', base_path('domain/Plugins/resources/snapshot/capture.sh')])->throw()->output();
 
         File::put("{$this->root}/sent/report", $report);
@@ -83,7 +83,7 @@ final class UnpackScriptTest extends EngineTestCase
 
         $this->assertSame($report, $this->unpack());
         $this->assertStringContainsString("result\tcaptured\n", $report);
-        $this->assertSame('{"paths": ["app"]}', File::get("{$this->root}/copy/.commandments/config.json"));
+        $this->assertSame('{"paths": ["app"]}', File::get("{$this->root}/copy/.line-counter/config.json"));
     }
 
     public function test_a_copy_that_could_not_be_made_gives_its_own_result(): void

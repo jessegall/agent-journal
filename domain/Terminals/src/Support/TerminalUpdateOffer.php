@@ -13,8 +13,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Gives what the journal offers a terminal that gave a sign: the digest of the files it has now, the question whether the
- * terminal takes them by itself, and the code to start again with. The terminal itself holds the yes of its user.
+ * Gives what the journal offers a terminal that gave a sign: the digest of the files it has now, and the question
+ * whether the terminal takes them by itself.
  */
 #[Scoped]
 final readonly class TerminalUpdateOffer
@@ -24,16 +24,9 @@ final readonly class TerminalUpdateOffer
      */
     public const string SETTING = 'terminals.updates_by_themselves';
 
-    /**
-     * The header with the chat and the code a terminal starts again with.
-     */
-    public const string RESTART_HEADER = 'Journal-Restart';
-
     public function __construct(
         private Settings $settings,
         private TerminalUpdateLog $terminals,
-        private RestartCodeStore $codes,
-        private IdleAgentReader $idleAgents,
     ) {}
 
     /**
@@ -64,10 +57,6 @@ final readonly class TerminalUpdateOffer
             $headers[__('terminals.update_offer.question_header')] = 'yes';
         }
 
-        if ($this->canStartAgain($chat, $state)) {
-            $headers[self::RESTART_HEADER] = "{$chat->inbox_id}:{$this->codes->give($chat->id)}";
-        }
-
         return $headers;
     }
 
@@ -95,18 +84,5 @@ final readonly class TerminalUpdateOffer
         return $this->terminals->stateOf($runId)
             ->filter(static fn (TerminalUpdateData $state): bool => $state->question->is(UpdateQuestion::Asked))
             ->isDefined();
-    }
-
-    /**
-     * Whether the terminal starts again now: it has the files for it and the yes of its user, and its agent
-     * stands between two turns.
-     */
-    private function canStartAgain(TerminalChat $chat, TerminalUpdateData $state): bool
-    {
-        return $state->needsRestart
-            && ! $state->needsUpdate
-            && $state->updatesByItself()
-            && $chat->has_terminal_window
-            && $this->idleAgents->isBetweenTurns($chat);
     }
 }

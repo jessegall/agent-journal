@@ -9,7 +9,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -28,8 +27,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->agentsDocker();
 
         $projects = $this->domain(Contracts\ProjectsApi::class);
-        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
-        $project = Project::query()->findOrFail($created->id);
+        $project = $this->projectWithRemote();
         $older = $this->volumeStorage($project);
 
         $this->volumeStorage($project);

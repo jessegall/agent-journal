@@ -101,7 +101,7 @@ final readonly class Harbor implements Tunnel
 
         $address = new Some("https://{$berth}.harbor.example");
 
-        return new SignIn("key-of-{$berth}", new SignInDetails(new Some($berth), address: $address));
+        return new SignIn("key-of-{$berth}", SignInDetails::from(['username' => new Some($berth), 'address' => $address]));
     }
 
     /**

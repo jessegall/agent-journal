@@ -5,21 +5,27 @@ declare(strict_types=1);
 namespace Domain\Terminals\Runners;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\KnownTerminalChats;
+use Domain\Terminals\Support\TerminalRunEnder;
+use Domain\Terminals\Support\WakingWriters;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -36,6 +42,10 @@ final readonly class TerminalAgentRunner implements AgentRunner
         private LoggerInterface $log,
         private KnownTerminalChats $chats,
         private Dispatcher $events,
+        private CommandBus $commands,
+        private WakingWriters $writers,
+        private DriverRunStore $runs,
+        private TerminalRunEnder $ender,
     ) {}
 
     /**
@@ -63,7 +73,19 @@ final readonly class TerminalAgentRunner implements AgentRunner
     #[Override]
     public function deliver(AgentNotice $notice): Option
     {
-        return $this->startWhenEnded($notice->actorId());
+        return $this->startWhenEnded($notice->actorId(), $notice->writerIds(), self::inboxOf($notice));
+    }
+
+    /**
+     * The open run ends with the reason, which frees its place and notifies the agent that waits for its work. A
+     * machine that still runs its program gets word to stop it, as the run is over.
+     */
+    #[Override]
+    public function endLateStart(string $actorId, string $reason): void
+    {
+        foreach ($this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()) as $run) {
+            $this->ender->endRun($run, $reason);
+        }
     }
 
     /**
@@ -73,19 +95,45 @@ final readonly class TerminalAgentRunner implements AgentRunner
     {
         $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
-        $this->startWhenEnded($notice->agentActorId);
+        $this->startWhenEnded($notice->agentActorId, $notice->writerIds(), new Some($notice->inboxId));
     }
 
     /**
-     * Starts the agent again when its program ended and the terminal it ran in is open, and gives why it could not. One
-     * with a window of its own that was closed waits for its user.
+     * The inbox the notice is about, when it names one.
+     *
+     * @param  AgentNotice  $notice
+     * @return Option<string>
+     */
+    private static function inboxOf(AgentNotice $notice): Option
+    {
+        if ($notice instanceof TextNotice) {
+            return new Some($notice->inboxId);
+        }
+
+        return $notice->messageInboxId();
+    }
+
+    /**
+     * Starts the agent again when its program ended and the terminal it ran in is open, and gives why it could not. For
+     * one whose own terminal is closed it keeps that work waits, which a program on its machine takes up, when what
+     * came in the inbox may start it.
      *
      * @param  string  $actorId
+     * @param  Option<string>  $inboxId  where the work is; none for the chat's own inbox
+     * @param  list<string>  $writerIds  who wrote the work; empty for the journal's own
      * @return Option<DomainRefusal>
      */
-    private function startWhenEnded(string $actorId): Option
+    private function startWhenEnded(string $actorId, array $writerIds, Option $inboxId = new None()): Option
     {
         foreach (TerminalChat::query()->forAgent($actorId)->option() as $chat) {
+            if ($chat->mayStartWithoutTerminal() || $chat->waitsForOneOpening()) {
+                if ($this->writers->mayWake($chat, $inboxId->getOrElse($chat->inbox_id), $writerIds)) {
+                    $this->commands->dispatch(new WantTerminalStartCommand($chat->id));
+                }
+
+                return new None();
+            }
+
             if ($chat->canStartAgain()) {
                 return $this->startAgain($chat);
             }

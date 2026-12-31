@@ -94,12 +94,17 @@ final class UpdaterScriptTest extends EngineTestCase
         $id = '01mb0k8fad4barghyk0b5rgas3';
 
         file_put_contents("{$folder}/update.sh", "mkdir -p .update/extension\necho \"\$JOURNAL_EXTENSION_CHANGE\" > ran\n"
+            ."echo \"\$JOURNAL_EXTENSION_CHANGE_ID\" > named\n"
             ."echo box-labels > .update/extension/subject\necho build > .update/extension/step\n"
             ."echo check > .update/extension/reason\necho yes > .update/extension/back\nexit 1\n");
 
-        file_put_contents("{$folder}/storage/installation/requests/extension-request", "install {$id} {$id}\n");
+        $change = '01mb0k8fad4barghyk0b5rgach';
+
+        file_put_contents("{$folder}/storage/installation/requests/extension-request", "install {$id} {$change}\n");
 
         $this->round();
+
+        $this->assertSame("{$change}\n", file_get_contents("{$folder}/named"));
 
         $status = (string) file_get_contents("{$folder}/storage/installation/reports/status");
 
@@ -208,6 +213,30 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertStringContainsString("the build said no\n", $log);
         $this->assertStringContainsString("put back\n", $log);
+    }
+
+    #[TestWith([120, true])]
+    #[TestWith([1, false])]
+    public function test_a_change_that_has_yet_to_open_the_journal_is_tried_again_after_a_minute(int $ago, bool $isTried): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+
+        $this->world()->respond(['info']);
+
+        file_put_contents("{$folder}/storage/installation/reports/status", "change=install\nid=01mb0k8fad4barghyk0b5rgas3\n"
+            ."running=no\nresult=failed\n");
+
+        File::ensureDirectoryExists("{$folder}/.update/work/change");
+        File::put("{$folder}/.update/work/change/unreleased", '');
+        File::put("{$folder}/.update/recovery-tried", (time() - $ago)."\n");
+
+        file_put_contents("{$folder}/update.sh", "echo again > ran\nexit 1\n");
+
+        $this->round();
+
+        $this->assertSame($isTried, File::exists("{$folder}/ran"));
     }
 
     public function test_what_the_journal_has_yet_to_note_is_noted_in_a_round(): void
@@ -319,6 +348,24 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('target='.self::NEWEST, $status);
     }
 
+    public function test_a_failed_update_names_the_step_it_failed_in_after_its_lock_is_gone(): void
+    {
+        $folder = $this->installation();
+
+        $update = "mkdir -p .update/lock\necho 'swap to ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
+            ."rm -r .update/lock\nsleep 2\nexit 1\n";
+
+        file_put_contents("{$folder}/update.sh", $update);
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
+
+        $this->round();
+
+        $status = (string) file_get_contents("{$folder}/storage/installation/reports/status");
+
+        $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('step=build', $status);
+    }
+
     public function test_an_update_clears_the_build_cache_only_when_the_setting_says_so(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
@@ -351,7 +398,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $updates = "{$folder}/storage/installation/reports";
 
         // An installed journal has the password of the viewer of shared artifacts, which a reset keeps.
-        File::put("{$folder}/storage/installation/artifact-viewer-password", "a-password-of-the-viewer");
+        File::put("{$folder}/storage/installation/artifact-viewer-password", 'a-password-of-the-viewer');
 
         file_put_contents("{$folder}/storage/installation/requests/factory-reset", "yes\n");
         file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");

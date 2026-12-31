@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Attributes\WordOf;
@@ -23,7 +24,11 @@ final readonly class TriedCase
      * @param  list<array{line: int, value: mixed}>  $given
      * @param  array<string, mixed>  $stores
      */
-    public function __construct(public array $given, public array $stores) {}
+    public function __construct(
+        public array $given,
+        #[KeyedByName('the name the script calls a store')]
+        public array $stores,
+    ) {}
 
     /**
      * The case's result: the outcome, whether it meets the case, the lines and commands, and the stores.

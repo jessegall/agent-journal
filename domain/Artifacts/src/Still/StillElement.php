@@ -35,6 +35,7 @@ final class StillElement
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     public function has(string $name): bool

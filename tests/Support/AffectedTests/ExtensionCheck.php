@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use App\Engine\Extensions\Reading\ScreenshotSorter;
+use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
@@ -17,7 +19,15 @@ final class ExtensionCheck
     /**
      * The checks, in the order they run.
      */
-    private const array STEPS = ['Layout', 'PHP types', 'Architecture', 'Screen types', 'Frontend tests', 'PHP tests'];
+    private const array STEPS = [
+        'Layout',
+        'Screenshots',
+        'PHP types',
+        'Architecture',
+        'Screen types',
+        'Frontend tests',
+        'PHP tests',
+    ];
 
     /**
      * @var array<string, int>
@@ -91,6 +101,7 @@ final class ExtensionCheck
         try {
             return match ($name) {
                 'Layout' => $this->layout(),
+                'Screenshots' => $this->screenshots(),
                 'PHP types' => $this->phpTypes(),
                 'Architecture' => $this->architecture(),
                 'Screen types' => $this->screenTypes(),
@@ -125,6 +136,32 @@ final class ExtensionCheck
         $files = array_values(array_filter($php, DomainFileReader::isHandWrittenPhp(...)));
 
         return $this->onFiles(['vendor/bin/pint', '--test', '--format', 'agent'], $files);
+    }
+
+    /**
+     * Names each file of screenshots/ the journal would leave out; none for a package without the folder.
+     */
+    private function screenshots(): bool|null
+    {
+        $folder = $this->package->path.'/'.ScreenshotSorter::FOLDER;
+
+        if (! is_dir($folder)) {
+            return null;
+        }
+
+        $files = [];
+
+        foreach (new Filesystem()->allFiles($folder) as $file) {
+            $files[ScreenshotSorter::FOLDER.$file->getRelativePathname()] = $file->getContents();
+        }
+
+        $wrong = new ScreenshotSorter()->sort($files)->wrong;
+
+        foreach ($wrong as $name => $reason) {
+            fwrite(STDOUT, ScreenshotSorter::FOLDER."{$name} is left out: {$reason}.\n");
+        }
+
+        return $wrong === [];
     }
 
     /**

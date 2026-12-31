@@ -77,6 +77,7 @@ const agentMessage: ChatMessageEntryData = {
     isEdited: false,
     isImportant: false,
     isMissed: false,
+    isNarration: false,
     requestsAnswer: false,
     writtenFor: null,
     records: [],

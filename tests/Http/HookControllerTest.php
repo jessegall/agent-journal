@@ -258,6 +258,48 @@ final class HookControllerTest extends EngineTestCase
         }
     }
 
+    public function test_a_terminal_shows_one_line_of_a_refused_stop_and_the_whole_refusal_after_a_few(): void
+    {
+        foreach (['claude' => StreamJsonDriver::class, 'codex' => AppServerDriver::class] as $provider => $driver) {
+            $token = self::TOKEN.$provider;
+            $stop = $this->startedTurnWithAWaitingMessage($token, $driver, DriverRunType::Terminal);
+            $replies = [];
+
+            foreach (range(1, 4) as $ignored) {
+                $replies[] = $this->withToken($token)->postJson("/hooks/{$provider}", $stop)->assertOk()->json();
+            }
+
+            $short = __('core.hook_controller.short_stop');
+
+            if ($provider === 'claude') {
+                $output = json_decode($replies[0]['stdout'], true);
+
+                $this->assertSame(0, $replies[0]['exitCode']);
+                $this->assertSame($short, $output['hookSpecificOutput']['additionalContext']);
+                $this->assertSame(2, $replies[3]['exitCode']);
+                $this->assertNotSame($short, $replies[3]['stderr']);
+            } else {
+                $this->assertSame(2, $replies[0]['exitCode']);
+                $this->assertSame($short, $replies[0]['stderr']);
+                $this->assertNotSame($short, $replies[3]['stderr']);
+            }
+        }
+    }
+
+    public function test_a_stop_is_refused_whole_in_a_terminal_that_shows_the_context_and_outside_one(): void
+    {
+        foreach ([[DriverRunType::Terminal, true], [DriverRunType::Turn, false]] as [$type, $isOn]) {
+            $token = self::TOKEN.$type->value;
+
+            $this->dispatch(new UpdateSettingCommand(ProviderHookProtocol::SHOW_CONTEXT, $isOn));
+            $stop = $this->startedTurnWithAWaitingMessage($token, StreamJsonDriver::class, $type);
+            $reply = $this->withToken($token)->postJson('/hooks/claude', $stop)->assertOk()->json();
+
+            $this->assertSame(2, $reply['exitCode']);
+            $this->assertNotSame(__('core.hook_controller.short_stop'), $reply['stderr']);
+        }
+    }
+
     public function test_a_shell_command_of_each_provider_is_kept_with_its_output(): void
     {
         foreach ([
@@ -457,6 +499,39 @@ final class HookControllerTest extends EngineTestCase
             $this->assertLessThanOrEqual(self::MOST_QUERIES[$event], count($tables), "{$event}: {$asked}");
             $this->assertSame([], array_intersect(self::OVERVIEW_TABLES, $tables));
         }
+    }
+
+    /**
+     * The stop of a new run's turn, which the journal refuses each time as a user's message waits for its answer.
+     *
+     * @param  string  $token
+     * @param  class-string  $driver
+     * @param  DriverRunType  $type
+     * @return array<string, mixed>
+     */
+    private function startedTurnWithAWaitingMessage(string $token, string $driver, DriverRunType $type): array
+    {
+        $agent = $this->agentActor();
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
+
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $agent->actorId(),
+                $inbox->id,
+                DriverRun::hashOf($token),
+                driver: $driver,
+                type: $type,
+            ),
+        );
+
+        $provider = $driver === AppServerDriver::class ? 'codex' : 'claude';
+        $stop = [...$this->recorded('stop'), 'last_assistant_message' => ''];
+        $prompt = [...$stop, 'hook_event_name' => HookType::PromptSubmitted->value, 'prompt' => 'Go on.'];
+
+        $this->withToken($token)->postJson("/hooks/{$provider}", $prompt)->assertOk();
+        $this->asActor($this->actor(), fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Use the blue one.'));
+
+        return $stop;
     }
 
     public function test_an_unknown_token_is_refused(): void

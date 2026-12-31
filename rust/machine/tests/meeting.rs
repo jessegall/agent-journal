@@ -6,6 +6,9 @@ mod common;
 
 use std::io::Cursor;
 use std::os::unix::fs::PermissionsExt as _;
+use std::path::Path;
+use std::process::Command;
+use std::time::Duration;
 
 use common::{MEETING, NOW, Recorded, Signer, journal, keeper, place, whole};
 use journal_machine::control::{self, Word};
@@ -83,7 +86,7 @@ fn running(ends_once_met: bool) -> Running {
 fn it_asks_the_name_and_what_is_allowed_and_writes_nothing_before_the_yes() {
     let path = place();
     let folder = Folder::open(path.clone()).unwrap();
-    let mut window = typed("Laptop\n2\nmuch\n8 GB\n\ny\n");
+    let mut window = typed("Laptop\n2\nmuch\n8 GB\n\n\n\ny\n");
     let met = meet(&mut window, folder, line_of("journal", &Signer::new()), &Recorded::default(), 7).unwrap().unwrap();
 
     assert!(met.starts_at_login);
@@ -107,7 +110,7 @@ fn a_line_of_another_journal_names_the_one_served_and_asks_first() {
     assert!(refused.is_none());
     assert!(said(&no).contains("Connected to journal.example · Connect to this one instead?"));
 
-    let mut same = typed("Laptop\n\n\n\nn\n");
+    let mut same = typed("Laptop\n\n\n\n\n\nn\n");
     let met = meet(&mut same, folder.clone(), line_of("journal", &signer), &Recorded::default(), 7).unwrap();
 
     assert!(met.is_some());
@@ -207,7 +210,7 @@ async fn without_a_yes_the_program_ends_with_the_line() {
 #[tokio::test(start_paused = true)]
 async fn it_says_that_the_journal_asked_and_a_made_up_yes_leaves_the_line_to_run_out() {
     let folder = Folder::open(place()).unwrap();
-    let mut window = typed("Laptop\n\n\n\nn\n");
+    let mut window = typed("Laptop\n\n\n\n\n\nn\n");
     let line = line_of("journal", &Signer::new());
     let met = meet(&mut window, folder, line, &Recorded::default(), 7).unwrap().unwrap();
     let (journal, calls) = mpsc::channel(4);
@@ -307,6 +310,72 @@ async fn the_program_for_an_earlier_journal_ends_before_the_new_one_is_kept() {
     let kept = MachineKey::read(&folder.served()).unwrap().unwrap();
 
     assert_eq!(kept.digest(), new_key.digest());
+}
+
+#[tokio::test]
+async fn a_pause_sent_over_the_socket_leaves_the_journal_no_place() {
+    let path = place();
+    let folder = Folder::open(path.clone()).unwrap();
+    let signer = Signer::new();
+    let key = MachineKey::make().unwrap();
+    let mut keeper = keeper(&path, &signer, &key);
+
+    keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, NOW), NOW);
+
+    let (_, before) = whole(keeper.answer("GET", "/hello?connection=1", b"", journal_machine::now()));
+
+    assert_ne!(wire::Hello::read(&before).unwrap().places, 0);
+
+    let mut with = running(false);
+
+    with.control = control::listen(&folder).await.unwrap();
+
+    let asking = async {
+        folder.served().write_json("pause.json", &(journal_machine::now() + 3_600)).unwrap();
+
+        let answered = control::ask(&folder, Word::Pause).await;
+
+        control::ask(&folder, Word::Stop).await;
+        answered
+    };
+    let both = async { tokio::join!(run(&mut keeper, MadeUp(None), with, |_| {}), asking) };
+    let (_, answered) =
+        tokio::time::timeout(Duration::from_secs(20), both).await.expect("the pause or stop never ended");
+    let (_, hello) = whole(keeper.answer("GET", "/hello?connection=2", b"", journal_machine::now()));
+
+    assert!(answered.is_some(), "the program gave no answer to the pause");
+    assert_eq!(wire::Hello::read(&hello).unwrap().places, 0);
+}
+
+#[tokio::test]
+async fn a_pause_is_said_only_when_the_running_program_answered_or_none_runs() {
+    let home = place();
+    let folder = Folder::open(home.join(".config/journal/machine")).unwrap();
+    let signer = Signer::new();
+
+    folder.serve(&[(Journal::FILE, serde_json::to_vec(&journal(&signer)).unwrap())]).unwrap();
+
+    assert!(paused(&home).await.contains("Paused for 40 minutes"));
+
+    let listener = control::listen(&folder).await.unwrap().unwrap();
+    let hangs_up = tokio::spawn(async move { while listener.accept().await.is_ok() {} });
+    let said = paused(&home).await;
+
+    hangs_up.abort();
+    assert!(said.contains("Not paused yet"), "{said}");
+    assert!(!said.contains("Paused for"), "{said}");
+}
+
+/// What the built program prints for a pause of 40 minutes, run in that home.
+async fn paused(home: &Path) -> String {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_journal-machine"));
+
+    command.args(["pause", "40"]).env("HOME", home).env_remove("XDG_CONFIG_HOME");
+
+    let run = tokio::task::spawn_blocking(move || command.output().unwrap());
+    let output = tokio::time::timeout(Duration::from_secs(20), run).await.expect("the pause command never ended");
+
+    String::from_utf8(output.unwrap().stdout).unwrap()
 }
 
 #[tokio::test(start_paused = true)]

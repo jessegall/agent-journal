@@ -43,6 +43,9 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $isInCopy
      * @param  bool  $hasTerminalWindow
      * @param  int  $copiesRemade
+     * @param  bool  $worksWithoutTerminal
+     * @param  bool  $runsWithoutTerminal
+     * @param  bool  $hasOwnFlags
      */
     public function __construct(
         public readonly string $id,
@@ -69,5 +72,8 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $isInCopy,
         public readonly bool $hasTerminalWindow,
         public readonly int $copiesRemade,
+        public readonly bool $worksWithoutTerminal,
+        public readonly bool $runsWithoutTerminal,
+        public readonly bool $hasOwnFlags,
     ) {}
 }

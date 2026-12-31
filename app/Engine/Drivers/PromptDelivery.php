@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Enums\PromptOutcome;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 
 /**
@@ -17,8 +20,14 @@ final readonly class PromptDelivery
      * @param  Closure(): void  $begin  runs just before the prompt may be handed over
      * @param  Closure(): void  $taken  runs once the driver has the whole prompt
      * @param  Closure(): void  $refused  runs when the driver refused the prompt
+     * @param  Option<ProviderPatience>  $patience  how long the answer is waited for; none when nobody follows that
      */
-    public function __construct(private Closure $begin, private Closure $taken, private Closure $refused) {}
+    public function __construct(
+        private Closure $begin,
+        private Closure $taken,
+        private Closure $refused,
+        public Option $patience = new None(),
+    ) {}
 
     /**
      * A delivery nobody follows, for a caller that only sends.
@@ -48,6 +57,14 @@ final readonly class PromptDelivery
     public function alsoTakenBy(Closure $taken): self
     {
         return clone ($this, ['taken' => $this->notifyTaken($taken, ...)]);
+    }
+
+    /**
+     * The same delivery, whose answer is waited for with this patience.
+     */
+    public function within(ProviderPatience $patience): self
+    {
+        return clone ($this, ['patience' => new Some($patience)]);
     }
 
     /**

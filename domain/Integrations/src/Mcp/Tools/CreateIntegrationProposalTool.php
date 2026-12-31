@@ -8,6 +8,7 @@ use App\Engine\Drivers\Attributes\SensitiveTool;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
+use Domain\Integrations\Data\ProposalReceiptData;
 use Domain\Integrations\Data\ReadActionData;
 use Domain\Integrations\Dto\MadeProposal;
 use Domain\Integrations\Models\IntegrationProposal;
@@ -76,9 +77,9 @@ final class CreateIntegrationProposalTool extends CommandTool
      * read yet only that it waits.
      *
      * @param  MadeProposal  $made
-     * @return array<string, mixed>
+     * @return ProposalReceiptData
      */
-    private function factsOf(MadeProposal $made): array
+    private function factsOf(MadeProposal $made): ProposalReceiptData
     {
         $proposal = IntegrationProposal::query()->findOrFail($made->proposalId);
         $reading = $proposal->reading;
@@ -91,20 +92,20 @@ final class CreateIntegrationProposalTool extends CommandTool
         ];
 
         if ($reading->isUnread()) {
-            return [
+            return ProposalReceiptData::from([
                 ...$facts,
                 'note' => self::addressPrompt(),
-            ];
+            ]);
         }
 
-        return [
+        return ProposalReceiptData::from([
             ...$facts,
             'signIn' => $reading->signInWords(),
             'needsKey' => $proposal->needsKey(),
             'actions' => self::actionFactsOf($proposal),
             'leftOut' => $made->leftOut,
             'note' => self::proposalPrompt(),
-        ];
+        ]);
     }
 
     /**
@@ -122,7 +123,7 @@ final class CreateIntegrationProposalTool extends CommandTool
             $action = $read[$difference->action->key] ?? ReadActionData::from($difference->action);
 
             $facts[] = [
-                ...$action->facts(),
+                ...$action->facts()->toArray(),
                 'change' => $difference->change->value,
             ];
         }

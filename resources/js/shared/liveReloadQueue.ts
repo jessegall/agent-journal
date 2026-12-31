@@ -93,6 +93,13 @@ export class LiveReloadQueue implements RouterMiddleware {
     }
 
     /**
+     * Whether a reload of the prop is on its way.
+     */
+    isLoading(prop: string): boolean {
+        return this.loading.has(prop);
+    }
+
+    /**
      * Whether the queue reads the update's props itself, gathered with the others; an update that brings the values of
      * its props is left to Inertia, unless a reload of them is on its way.
      */
@@ -222,7 +229,7 @@ export class LiveReloadQueue implements RouterMiddleware {
     }
 
     private hasReloadInFlight(props: string[]): boolean {
-        return props.some((prop) => this.loading.has(prop));
+        return props.some((prop) => this.isLoading(prop));
     }
 
     private scheduleRead(): void {

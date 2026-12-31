@@ -54,6 +54,11 @@ try {
 
     $application = require $root.'/bootstrap/app.php';
 
+    // The walk looks for pages, commands and tools of the package, so its domains run here as they do in the tests.
+    if ($isAcceptance) {
+        WalkedExtension::boot($application);
+    }
+
     $application->make(Kernel::class)->bootstrap();
 
     restore_exception_handler();

@@ -14,3 +14,10 @@ it("draws a hollow dot for a state waiting to start", () => {
 
     expect(badge.find(".border-current").exists()).toBe(true);
 });
+
+it("turns a ring in place of the dot for work under way", () => {
+    const badge = mount(StateBadge, { props: { label: "Signing in", tone: "busy", spins: true } });
+
+    expect(badge.find(".spinner").exists()).toBe(true);
+    expect(badge.find(".animate-pulse").exists()).toBe(false);
+});

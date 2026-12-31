@@ -18,7 +18,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ConnectProjectSetupPage::class)]
 final class ConnectProjectSetupPageTest extends EngineTestCase
 {
-    public function test_without_integrations_the_folder_and_a_new_project_are_offered(): void
+    public function test_without_integrations_the_only_way_left_is_a_new_project(): void
     {
         $this->actor();
 
@@ -36,9 +36,11 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
         $this->app->instance(DomainRegistry::class, $domains);
 
         $this->get('/setup/connect')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('setups/Connect')
-            ->has('layout.options', 2)
-            ->where('layout.options.0.href', route('setup.connect.new'))
-            ->where('layout.options.1.href', route('setup.connect.folder')));
+            ->where('layout.title', __('projects.pages.setups.connect.title'))
+            ->has('layout.options', 1)
+            ->where('layout.options.0.choice', 'new')
+            ->where('createHref', route('projects.new.store'))
+            ->where('createdStep.href', route('setup.accounts'))
+            ->where('emptyProjectName', __('projects.setup.new_project_name')));
     }
 }

@@ -66,7 +66,7 @@ describe("the dialog that renames a tag", () => {
         await view.get("form").trigger("submit");
 
         expect(posted).toEqual([]);
-        expect(view.get("[data-join-facts]").text()).toContain("18 records");
+        expect(view.get("[data-join-facts]").text()).toContain("18 items");
 
         await view.get("[data-join-tags]").trigger("click");
 

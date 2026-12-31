@@ -64,6 +64,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  bool  $answersChildQuestions
      * @param  Option<string>  $reportedModel  the model its driver last said it works on
      * @param  bool  $hearsJournalErrors
+     * @param  bool  $isNewsUntaken
      * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -105,6 +106,8 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         #[Hidden]
         public readonly Option $reportedModel,
         public readonly bool $hearsJournalErrors,
+        #[Hidden]
+        public readonly bool $isNewsUntaken,
         #[RelatedResourceOf(AgentAssignment::class)]
         public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]

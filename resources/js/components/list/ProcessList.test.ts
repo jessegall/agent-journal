@@ -2,7 +2,8 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { PageActionData, ProcessItemData, ProcessListData } from "@generated/types/core";
+import type { ProcessItemData, ProcessListData } from "@generated/types/core";
+import { pageAction } from "@shared/testing/made";
 
 const reload = vi.fn();
 const request = vi.fn(async (_asked: { url: string }) => ({
@@ -25,23 +26,7 @@ const { hosted } = await import("@shared/testing/pageActionHost");
 
 const MINUTE = 60_000;
 
-const STOP: PageActionData = {
-    key: "stop",
-    label: "Stop",
-    icon: null,
-    href: "/actions/stop/a",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    method: "post",
-    adds: null,
-};
+const STOP = pageAction({ key: "stop", label: "Stop", href: "/actions/stop/a" });
 
 function itemOf(changes: Partial<ProcessItemData>): ProcessItemData {
     return {

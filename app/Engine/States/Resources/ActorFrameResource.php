@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
@@ -37,6 +38,7 @@ final class ActorFrameResource extends JournalResource
         public readonly Option $parentId,
         public readonly int $depth,
         public readonly string $type,
+        #[KeyedByName('the name of each property of the state')]
         public readonly array $data,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

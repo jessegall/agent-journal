@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Dto;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -21,6 +22,7 @@ final class NewFrame extends JournalDto
      */
     public function __construct(
         public readonly string $type,
+        #[KeyedByName('the name of each property of the state')]
         public readonly array $data = [],
         public readonly Option $parent = new None(),
     ) {}

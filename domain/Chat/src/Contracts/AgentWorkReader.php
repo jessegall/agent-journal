@@ -34,7 +34,8 @@ interface AgentWorkReader
     public function openedCallOf(string $agentId, string $key): array;
 
     /**
-     * What the agent and the agent that started it wrote each other, in the order of the chat.
+     * What the agent and the agent that started it wrote each other, in the order of the chat; of one that was not
+     * started from a chat, what stands in the inbox the two share.
      *
      * @param  string  $agentId
      * @return list<TalkMessageData>

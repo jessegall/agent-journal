@@ -65,6 +65,23 @@ final class PageMemory
     }
 
     /**
+     * Runs the work with what the work around it keeps, or keeps what it reads while it runs when none does.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function shared(Closure $work): mixed
+    {
+        if ($this->isKept) {
+            return $work();
+        }
+
+        return $this->during($work);
+    }
+
+    /**
      * The value under the name, read when no part of the page read it before.
      *
      * @template TValue

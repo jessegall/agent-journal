@@ -9,6 +9,9 @@ use App\Engine\Settings\Data\SettingChoiceData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
+use App\Engine\Updates\SharedFileReader;
+use App\Engine\Updates\UpdateFolder;
+use Illuminate\Container\Attributes\Config;
 
 /**
  * Whether the journal listens for machines on its local network.
@@ -21,7 +24,12 @@ final readonly class MachineNetwork
 
     private const string NETWORK = 'network';
 
-    public function __construct(private Settings $settings) {}
+    public function __construct(
+        private Settings $settings,
+        private SharedFileReader $shared,
+        #[Config('journal.updates.folder')]
+        private string $updates,
+    ) {}
 
     /**
      * The owner-controlled setting shown on the Machines page.
@@ -36,6 +44,7 @@ final readonly class MachineNetwork
             SettingType::Choice,
             self::OFF,
             choices: self::choices(...),
+            isForUsers: true,
         );
     }
 
@@ -45,6 +54,16 @@ final readonly class MachineNetwork
     public function isOn(): bool
     {
         return $this->settings->textOf(self::SETTING) === self::NETWORK;
+    }
+
+    /**
+     * Whether the host keeps the port closed, as its Docker cannot open it safely.
+     */
+    public function isHeldByDocker(): bool
+    {
+        $path = "{$this->updates}/".UpdateFolder::REPORTS.'/machine-network-closed';
+
+        return $this->isOn() && $this->shared->textOf($path)->isDefined();
     }
 
     /**

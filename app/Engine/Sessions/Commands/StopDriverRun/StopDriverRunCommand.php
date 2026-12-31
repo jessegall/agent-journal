@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
@@ -22,11 +23,13 @@ final readonly class StopDriverRunCommand extends Command
 {
     /**
      * @param  string  $runId
+     * @param  StoppedWork  $work
      * @param  Option<string>  $turnId  the turn to stop; none for the one the run works on now
      */
     public function __construct(
         #[Target(DriverRun::class)]
         public string $runId,
+        public StoppedWork $work = StoppedWork::Ended,
         public Option $turnId = new None(),
     ) {}
 }

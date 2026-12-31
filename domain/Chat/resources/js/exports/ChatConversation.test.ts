@@ -101,6 +101,7 @@ const agentBar: ChatAgentBarData = {
     isOffline: false,
     isStarting: false,
     startLine: null,
+    startWait: null,
     location: null,
     branch: null,
     change: null,

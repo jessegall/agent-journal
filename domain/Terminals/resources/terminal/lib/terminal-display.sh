@@ -2,10 +2,13 @@
 # Shows a driver run behind the terminal, and its settings in its place at the switch key. One loop reads every key, and
 # goes on with the lines of a newer client between two of them, its driver and pipes kept. Usage: terminal-display.sh
 # <driver> [arguments...], or terminal-display.sh --go-on <folder> <driver process> <terminal mode>.
+# The loop waits for the next key; what else asks for it is seen by a watch beside it, which signals the loop.
 set -u
 
 . "$(dirname "$0")/switch-key.sh"
 . "$(dirname "$0")/start-screens.sh"
+. "$(dirname "$0")/digest.sh"
+. "$(dirname "$0")/menu-navigator.sh"
 
 SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
 # So many reads without a key within one second are of a terminal that is gone: they come back at once.
@@ -33,7 +36,7 @@ start_display() {
     export JOURNAL_DISPLAY_TYPES_SETTINGS=yes
     # Says that this display can ask the user whether the terminal updates by itself.
     export JOURNAL_DISPLAY_ASKS_UPDATES=yes
-    # Says that this display tells the journal when it shows that question.
+    # Says that this display notifies the journal when it shows that question.
     export JOURNAL_DISPLAY_TELLS_QUESTION=yes
     saved_mode=$(stty -g < /dev/tty)
     trap_ends "$folder" "$saved_mode"
@@ -47,13 +50,33 @@ start_display() {
     show_until_end "$folder" "$(cat "$folder/driver")" "$saved_mode"
 }
 
-# Watches the screens of the driver, with what its file knows of them: start_screen_watch <folder>
+# Watches the screens of the driver, with what its table knows of them: start_screen_watch <folder>
 start_screen_watch() {
-    local known="${JOURNAL_BUNDLE:-}/lib/screens/${JOURNAL_SCREEN_DRIVER:-}.sh"
+    SCREEN_MENUS="${JOURNAL_BUNDLE:-}/screens/${JOURNAL_SCREEN_DRIVER:-}.json"
     SCREEN_WATCH=''
     [ -e "$1/watching" ] || return 0
-    [ ! -f "$known" ] || . "$known"
     watch_screen "$1" "$(cat "$1/driver")" < /dev/null > /dev/null 2>&1 4>&- &
+    SCREEN_WATCH=$!
+}
+
+# Has the driver draw a screen that has stood still, and looks at it beside the loop: look_after_quiet <folder>
+look_after_quiet() {
+    [ -e "$1/stood" ] || return 0
+    rm -f -- "$1/stood"
+    SCREEN_MENUS="${JOURNAL_BUNDLE:-}/screens/${JOURNAL_SCREEN_DRIVER:-}.json"
+    : > "$1/watching"
+    show_driver "$1"
+    look_at_standing_screen "$1" < /dev/null > /dev/null 2>&1 4>&- &
+    SCREEN_WATCH=$!
+}
+
+# Presses what the journal chose for a menu that waited, beside the loop: take_menu_choice <folder>
+take_menu_choice() {
+    [ -s "$1/menu-choice" ] && [ ! -e "$1/watching" ] || return 0
+    mv -f "$1/menu-choice" "$1/menu-taken"
+    : > "$1/watching"
+    show_driver "$1"
+    take_later_answer "$1" < /dev/null > /dev/null 2>&1 4>&- &
     SCREEN_WATCH=$!
 }
 
@@ -94,6 +117,7 @@ show_until_end() {
     local status
     trap 'pass_window_size "$FOLDER"' WINCH
     use_raw_keys
+    start_request_watch "$1" "$2"
     read_keys "$@"
     stop_driver "$1"
     status=$(exit_status_of "$1")
@@ -231,22 +255,115 @@ stty_of() {
     esac
 }
 
-# Each key arrives as it is typed; a read without one ends after a second, so the loop sees that the driver ended.
+# Each key arrives as it is typed; a read ends with the next one, or without one when the terminal is gone.
 use_raw_keys() {
-    stty raw -echo min 0 time 10 < /dev/tty
+    stty raw -echo min 1 time 0 < /dev/tty
+}
+
+# Starts the watch beside the loop: start_request_watch <folder> <driver process>
+start_request_watch() {
+    KEY_READER=''
+    # The signal only ends the wait for a key, after which the loop looks at what asks for it.
+    trap ':' USR1
+    [ -p "$1/tick" ] || mkfifo -m 600 "$1/tick"
+    watch_requests "$1" "$2" < /dev/null > /dev/null 2>&1 3>&- 4>&- &
+    REQUEST_WATCH=$!
+}
+
+# Signals the display each second for as long as something asks for it, and ends the read of the keys of a display that is
+# gone. It starts no program while it looks, where the shell can give a read a time limit, as that of a Mac can.
+#   watch_requests <folder> <driver process>
+watch_requests() {
+    local is_timed=no reader='' ticks=0
+    trap - HUP INT TERM WINCH USR1
+    ! { echo | read -r -t 1 _; } 2> /dev/null || is_timed=yes
+    exec 8<> "$1/tick"
+    while kill -0 "$$" 2> /dev/null; do
+        ticks=$((ticks + 1))
+        if [ "$ticks" -ge "${JOURNAL_SCREEN_CHECK_EVERY:-15}" ]; then
+            ticks=0
+            check_standing_screen "$1"
+        fi
+        ! has_request "$1" "$2" || kill -USR1 "$$" 2> /dev/null
+        if [ "$is_timed" = yes ]; then
+            read -r -t 1 _ <&8 || :
+        else
+            sleep 1
+        fi
+    done
+    [ ! -s "$1/key-reader" ] || { read -r reader < "$1/key-reader" || :; } 2> /dev/null
+    [ -z "$reader" ] || kill "$reader" 2> /dev/null
+}
+
+# Whether the loop has something to do: has_request <folder> <driver process>
+has_request() {
+    local reader=''
+    kill -0 "$2" 2> /dev/null || return 0
+    [ ! -e "$1/open-settings" ] && [ ! -e "$1/interrupt" ] && [ ! -e "$1/disconnected" ] &&
+        [ ! -e "$1/ask-updates" ] || return 0
+    [ ! -s "$1/wake-line" ] && [ ! -s "$1/newer-client" ] && [ ! -e "$1/watch-done" ] || return 0
+    [ ! -e "$1/woken" ] && [ ! -e "$1/look" ] && [ ! -e "$1/stood" ] || return 0
+    [ ! -s "$1/menu-choice" ] || return 0
+    [ ! -s "$1/settings-line" ] || [ -e "$1/asks" ] || return 0
+    # The process that shows the driver was stopped by something else.
+    [ -s "$1/reader" ] || return 1
+    { read -r reader < "$1/reader" || :; } 2> /dev/null
+    [ -n "$reader" ] && ! kill -0 "$reader" 2> /dev/null
+}
+
+stop_request_watch() {
+    [ -n "${REQUEST_WATCH:-}" ] || return 0
+    kill "$REQUEST_WATCH" 2> /dev/null
+    wait "$REQUEST_WATCH" 2> /dev/null
+    REQUEST_WATCH=''
+}
+
+# Waits for the next keys, which it leaves in the file chunk. It gives 1 when the terminal is gone, and 2 when a signal
+# came first; the read then stays, so no key is lost: await_keys <folder>
+await_keys() {
+    local status
+    if [ -z "$KEY_READER" ]; then
+        dd bs=65536 count=1 < /dev/tty > "$1/chunk" 2> /dev/null &
+        KEY_READER=$!
+        printf '%s\n' "$KEY_READER" > "$1/key-reader"
+    fi
+    wait "$KEY_READER" 2> /dev/null
+    status=$?
+    ! kill -0 "$KEY_READER" 2> /dev/null || return 2
+    # A signal that came as the read ended hides how it ended.
+    if [ "$status" -gt 128 ]; then
+        wait "$KEY_READER" 2> /dev/null
+        status=$?
+    fi
+    KEY_READER=''
+    [ "$status" -eq 0 ] || return 1
+}
+
+# Ends the read of the keys, before something else reads the terminal.
+stop_key_reader() {
+    [ -n "${KEY_READER:-}" ] || return 0
+    kill "$KEY_READER" 2> /dev/null
+    wait "$KEY_READER" 2> /dev/null
+    KEY_READER=''
 }
 
 # Reads what is typed until the driver ends and passes it on; the switch key shows the settings in its place until
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_since='' text typed
+    local folder=$1 driver_pid=$2 saved_mode=$3 is_pasting=no empty_reads=0 empty_since='' text typed arrived
     while kill -0 "$driver_pid" 2>/dev/null; do
         end_screen_watch "$folder"
         look_after_news "$folder"
+        look_after_quiet "$folder"
+        take_menu_choice "$folder"
         keep_driver_shown "$folder"
-        dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
-        if [ -s "$folder/chunk" ]; then
+        await_keys "$folder"
+        arrived=$?
+        [ "$arrived" -ne 1 ] || break
+        if [ "$arrived" -eq 2 ]; then
+            :
+        elif [ -s "$folder/chunk" ]; then
             text=$(cat "$folder/chunk")
             typed=$(find_typed_text "$text" "$is_pasting")
             is_pasting=$(paste_state "$text" "$is_pasting")
@@ -281,6 +398,8 @@ take_newer_lines() {
     read -r client < "$1/newer-client"
     rm -f "$1/newer-client"
     [ -f "$client/lib/terminal-display.sh" ] || return 0
+    stop_request_watch
+    stop_key_reader
     export JOURNAL_BUNDLE="$client"
     exec sh "$client/lib/terminal-display.sh" --go-on "$@"
 }
@@ -352,7 +471,7 @@ ask_about_updates() {
     tell_update_question closed < /dev/null > /dev/null 2>&1 4>&- &
 }
 
-# Tells the chat that the question stands in the terminal, or is gone: tell_update_question <shown or closed>
+# Notifies the chat that the question stands in the terminal, or is gone: tell_update_question <shown or closed>
 tell_update_question() {
     local origin
     . "$(dirname "$0")/digest.sh"
@@ -472,6 +591,7 @@ show_in_place() {
     local folder=$1 script=$2
     shift 2
     hide_driver "$folder"
+    stop_key_reader
     sh "$(dirname "$0")/../$script" "$@" < /dev/tty
     use_raw_keys
     show_driver "$folder"
@@ -489,6 +609,8 @@ exit_status_of() {
 # The empty byte wakes the process that hands the keys over, which then finds the driver and the folder gone.
 restore_terminal() {
     [ -z "${SCREEN_WATCH:-}" ] || kill "$SCREEN_WATCH" 2> /dev/null
+    stop_request_watch
+    stop_key_reader
     stop_output_reader "$2"
     stty "$1" < /dev/tty
     rm -rf "$2"

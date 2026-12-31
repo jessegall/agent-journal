@@ -17,6 +17,7 @@ use App\Http\Layouts\Concerns\SendsRecordParts;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\AccountChatsData;
+use Domain\Integrations\Data\AccountSkillsData;
 use Domain\Integrations\Data\IntegrationOverviewData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationCallEvent;
@@ -25,6 +26,7 @@ use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Requests\IntegrationShowRequest;
 use Domain\Integrations\Http\Resolvers\AccountChatsResolver;
+use Domain\Integrations\Http\Resolvers\AccountSkillsReader;
 use Domain\Integrations\Http\Resolvers\IntegrationOverviewResolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Inertia\LiveProp;
@@ -73,6 +75,14 @@ final class IntegrationShowPage extends IntegrationsPageLayout
         reloadSignals: [IntegrationAccountEvent::class, RepositoryRequestEvent::class, SettingEvent::class],
     )]
     public LiveProp|Option $chats;
+
+    /**
+     * The skills that are read before the account is used, for a user who may change them.
+     *
+     * @var LiveProp|Option<AccountSkillsData>
+     */
+    #[DataResolver(AccountSkillsReader::class)]
+    public LiveProp|Option $skills;
 
     /**
      * The reader of a described integration, which shows its overview, or that of any other account.

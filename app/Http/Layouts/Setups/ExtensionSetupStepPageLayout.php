@@ -84,7 +84,7 @@ abstract class ExtensionSetupStepPageLayout extends SetupStepPageLayout
             'pathLabel' => __('core.engine.settings.group.extensions.label'),
             'pathHref' => route('settings.extensions'),
             'here' => __('core.pages.setups.extension.here'),
-            'stepWord' => $stepWord->getOrElse(''),
+            'stepWord' => $stepWord,
             'laterLabel' => __('core.pages.setups.extension.later'),
         ]);
     }

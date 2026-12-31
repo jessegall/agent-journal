@@ -19,7 +19,7 @@ main() {
 
 # Git writes nothing in the folder either, not even its index.
 capture() {
-    env GIT_OPTIONAL_LOCKS=0 FOLDER="$FOLDER" TARGET="$WORK/files" SETTINGS_FILE="$SETTINGS_FILE" \
+    env GIT_OPTIONAL_LOCKS=0 FOLDER="$FOLDER" TARGET="$WORK/files" SETTINGS_FILE="${SETTINGS_FILE:-}" \
         REACH="$REACH" MAIN_BRANCH="${MAIN_BRANCH:-}" SINCE="${SINCE:-}" \
         AGAINST="${AGAINST:-}" DIRTY="${DIRTY:-}" \
         PRIVATE_FILES="$PRIVATE_FILES" TMPDIR="$WORK" SAYS_SHARE=yes sh -c "$CAPTURE"

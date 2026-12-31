@@ -40,7 +40,16 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     #[Override]
     public function acting(): Option
     {
-        return Option::fromValue($this->context->getHidden(self::ACTOR_ID))->map($this->actors->actorOf(...));
+        return $this->actingId()->map($this->actors->actorOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actingId(): Option
+    {
+        return Option::fromValue($this->context->getHidden(self::ACTOR_ID));
     }
 
     /**
@@ -104,7 +113,7 @@ final readonly class CurrentActor implements Contracts\CurrentActor
      */
     private function during(Closure $work, Option $actorId = new None()): mixed
     {
-        $before = Option::fromValue($this->context->getHidden(self::ACTOR_ID));
+        $before = $this->actingId();
 
         $this->become($actorId);
 

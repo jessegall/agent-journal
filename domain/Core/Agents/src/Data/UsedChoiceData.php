@@ -72,6 +72,22 @@ final class UsedChoiceData extends JournalData
     }
 
     /**
+     * The same choice on another model.
+     */
+    public function onModel(string $model): self
+    {
+        return new self($this->accountId, $this->provider, $model, $this->effort);
+    }
+
+    /**
+     * Whether both run the same model, on whatever account.
+     */
+    public function isOnSameModelAs(self $other): bool
+    {
+        return $this->model === $other->model;
+    }
+
+    /**
      * Whether both are the same choice.
      */
     public function isSameAs(self $other): bool

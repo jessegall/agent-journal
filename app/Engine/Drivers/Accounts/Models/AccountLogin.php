@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\LoginWaitData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginFailure;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginWait;
 use App\Engine\Drivers\Accounts\Events\AccountLoginChanged;
@@ -41,11 +42,14 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<AccountLoginWait> $waits_for
+ * @property ClearableOption<string> $account_id
+ * @property ClearableOption<AccountLoginFailure> $failure_type
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorNewestFirst(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> latestRenewalOf(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -63,6 +67,8 @@ final class AccountLogin extends RootModel
         'challenge_code' => None::class,
         'failure' => None::class,
         'waits_for' => None::class,
+        'account_id' => None::class,
+        'failure_type' => None::class,
     ];
 
     /**
@@ -78,16 +84,21 @@ final class AccountLogin extends RootModel
             'challenge_code' => ClearableOption::class,
             'failure' => ClearableOption::class,
             'waits_for' => ClearableOption::asCast(AccountLoginWait::class),
+            'account_id' => ClearableOption::class,
+            'failure_type' => ClearableOption::asCast(AccountLoginFailure::class),
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * The actor's new login of the provider, starting.
+     * The actor's new login of the provider, starting; refused for an account to sign in to again that is not the
+     * actor's own of that provider.
      */
     public static function create(Actor $actor, StartAccountLoginData $data): self
     {
+        self::assertRenews($actor, $data);
+
         $login = new self();
 
         $login->setActor($actor);
@@ -178,6 +189,22 @@ final class AccountLogin extends RootModel
     }
 
     /**
+     * The account this login signs in to again; none for a new one, for a deleted one, and when the provider names
+     * another connected account.
+     *
+     * @param  Option<string>  $accountName
+     * @return Option<Account>
+     */
+    public function renewedAccount(Option $accountName = new None()): Option
+    {
+        $renewed = $this->account_id->flatMap(Account::findById(?));
+
+        return $renewed->reject(fn (Account $account): bool => $this->connectedAccount($accountName)
+            ->filter(static fn (Account $named): bool => $named->id !== $account->id)
+            ->isDefined());
+    }
+
+    /**
      * The connected account of the provider under the name the provider gave; none when there is none yet.
      *
      * @param  Option<string>  $accountName
@@ -210,6 +237,23 @@ final class AccountLogin extends RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refused when the account to sign in to again is not the actor's own of the provider.
+     */
+    private static function assertRenews(Actor $actor, StartAccountLoginData $data): void
+    {
+        foreach ($data->accountId as $accountId) {
+            $isOwn = Account::findById($accountId)
+                ->filter(static fn (Account $account): bool => $account->isOwnedBy($actor)
+                    && $account->provider == $data->provider)
+                ->isDefined();
+
+            if (! $isOwn) {
+                throw AccountRefused::notRenewable();
+            }
+        }
+    }
 
     /**
      * Refused when the login waits for no code from the user.
@@ -256,6 +300,21 @@ final class AccountLogin extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the logins to the newest one of each of the accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function latestRenewalOf(Builder $query, array $accountIds): void
+    {
+        $query->whereIn('account_id', $accountIds)
+            ->distinct('account_id')
+            ->orderBy('account_id')
+            ->orderByDesc('id');
+    }
 
     /**
      * Limits the logins to the actor's, the newest first.

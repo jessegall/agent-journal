@@ -35,7 +35,7 @@ final class OfferMachineControllerTest extends EngineTestCase
         $sent = $this->press($shown, 'post', '/settings/machines/line')->json();
 
         $this->assertSame('/settings/machines', $sent['url']);
-        $this->assertStringStartsWith('curl -fsSL https://journal.example/install/', $sent['props']['lines']['hostsAgents']['command']);
+        $this->assertStringStartsWith('curl -q -fsS https://journal.example/install/', $sent['props']['lines']['hostsAgents']['command']);
     }
 
     public function test_a_visitor_cannot_make_a_connection_line(): void

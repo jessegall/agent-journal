@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Records\RecordReference;
 use App\Mcp\OverviewFieldsReader;
 use Closure;
+use Domain\Plans\Data\PhaseOverviewData;
 use Domain\Plans\Data\PlanProgressData;
+use Domain\Plans\Data\PlanTaskLineData;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Models\Task;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reads all there is to know of a plan: what it is for, its phases with where each task stands, and what others wrote
@@ -47,9 +51,10 @@ final readonly class PlanOverviewReader
      * The plan with each of its phases as the given function writes it.
      *
      * @param  string  $planId
-     * @param  Closure(Plan, Phase): array<string, mixed>  $phaseOf
+     * @param  Closure(Plan, Phase): PhaseOverviewData  $phaseOf
      * @return array<string, mixed>
      */
+    #[KeyedByName('the name of each part of the overview')]
     private function read(string $planId, Closure $phaseOf): array
     {
         $plan = Plan::offeredQuery()->findOrFail($planId);
@@ -74,16 +79,13 @@ final readonly class PlanOverviewReader
      *
      * @param  Plan  $plan
      * @param  Phase  $phase
-     * @return array<string, mixed>
+     * @return PhaseOverviewData
      */
-    private static function phaseOf(Plan $plan, Phase $phase): array
+    private static function phaseOf(Plan $plan, Phase $phase): PhaseOverviewData
     {
         $tasks = self::tasksOf($plan, $phase);
 
-        return [
-            ...self::headOf($phase, $tasks),
-            'tasks' => array_map(self::lineOf(...), $tasks),
-        ];
+        return self::writtenPhaseOf($phase, $tasks, $tasks, new Optional());
     }
 
     /**
@@ -91,19 +93,15 @@ final readonly class PlanOverviewReader
      *
      * @param  Plan  $plan
      * @param  Phase  $phase
-     * @return array<string, mixed>
+     * @return PhaseOverviewData
      */
-    private static function unendedPhaseOf(Plan $plan, Phase $phase): array
+    private static function unendedPhaseOf(Plan $plan, Phase $phase): PhaseOverviewData
     {
         $tasks = self::tasksOf($plan, $phase);
         $unended = array_values(array_filter($tasks, static fn (TaskContract $task): bool => ! $task->status->isEnded()));
         $ended = count($tasks) - count($unended);
 
-        return [
-            ...self::headOf($phase, $tasks),
-            ...self::endedCount($ended),
-            'tasks' => array_map(self::lineOf(...), $unended),
-        ];
+        return self::writtenPhaseOf($phase, $tasks, $unended, self::endedWords($ended));
     }
 
     /**
@@ -127,49 +125,57 @@ final readonly class PlanOverviewReader
     }
 
     /**
-     * What a phase says of itself.
+     * What a phase says of itself, with the lines of the tasks it names.
      *
      * @param  Phase  $phase
-     * @param  list<TaskContract>  $tasks
-     * @return array<string, string>
+     * @param  list<TaskContract>  $tasks  all of the phase
+     * @param  list<TaskContract>  $named
+     * @param  string|Optional  $ended
+     * @return PhaseOverviewData
      */
-    private static function headOf(Phase $phase, array $tasks): array
-    {
-        return [
+    private static function writtenPhaseOf(
+        Phase $phase,
+        array $tasks,
+        array $named,
+        string|Optional $ended,
+    ): PhaseOverviewData {
+        $progress = PlanProgressData::ofTasks($tasks)->line;
+        $lines = array_map(self::lineOf(...), $named);
+
+        return PhaseOverviewData::from([
             'title' => $phase->title,
             'goal' => $phase->goal,
-            'progress' => PlanProgressData::ofTasks($tasks)->line,
-        ];
+            'progress' => $progress,
+            'ended' => $ended,
+            'tasks' => $lines,
+        ]);
     }
 
     /**
      * The task's number, title and status.
      *
      * @param  TaskContract  $task
-     * @return array<string, mixed>
+     * @return PlanTaskLineData
      */
-    private static function lineOf(TaskContract $task): array
+    private static function lineOf(TaskContract $task): PlanTaskLineData
     {
-        return [
+        return PlanTaskLineData::from([
             'task' => RecordReference::to(Task::class, $task->id)->toText(),
             'number' => $task->number,
             'title' => $task->title,
             'status' => $task->status->value,
-        ];
+        ]);
     }
 
     /**
-     * How many tasks of the phase ended, in words; nothing when none did.
-     *
-     * @param  int  $ended
-     * @return array<string, string>
+     * How many tasks of the phase ended, in words; left out when none did.
      */
-    private static function endedCount(int $ended): array
+    private static function endedWords(int $ended): string|Optional
     {
         if ($ended === 0) {
-            return [];
+            return new Optional();
         }
 
-        return ['ended' => trans_choice('plans.overview.ended_tasks', $ended)];
+        return trans_choice('plans.overview.ended_tasks', $ended);
     }
 }

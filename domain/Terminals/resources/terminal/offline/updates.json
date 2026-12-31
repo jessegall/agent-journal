@@ -11,8 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Update terminals automatically?",
-                "Restart when needed · Only while the agent is idle"
+                "Update terminals automatically?"
             ],
             "look": "lead"
         },

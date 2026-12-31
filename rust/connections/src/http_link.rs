@@ -41,7 +41,10 @@ impl HttpLink {
     async fn request(&self, request: Request, body: Vec<u8>) -> Result<http::Response<RecvStream>, Lost> {
         let (method, target) = match request {
             Request::Enroll => (Method::GET, "/enroll".to_owned()),
-            Request::Hello { connection } => (Method::GET, format!("/hello?connection={connection}")),
+            Request::Hello { connection, protocol: None } => (Method::GET, format!("/hello?connection={connection}")),
+            Request::Hello { connection, protocol: Some(protocol) } => {
+                (Method::GET, format!("/hello?connection={connection}&protocol={protocol}"))
+            }
             Request::Events { from } => (Method::GET, format!("/events?from={from}")),
             Request::Yes => (Method::PUT, "/yes".to_owned()),
             Request::Program => (Method::PUT, "/program".to_owned()),

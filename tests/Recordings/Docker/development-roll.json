@@ -4,7 +4,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--wait", "--wait-timeout", "60", "--no-deps", "--no-recreate", "--scale", "app=2", "app"],
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "app=2", "app"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -59,5 +59,193 @@
     {
         "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "config", "--services"],
         "output": "app\nqueue\npostgres\nreverb\nturns\nupdater\nweb\n", "error": "", "exit": 0
-    }
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "background"],
+        "output": "journal-fake-background-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "background=2", "background"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-background-1"],
+        "output": "journal-fake-background-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-background-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-background-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "background"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "queue"],
+        "output": "journal-fake-queue-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "queue=2", "queue"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-queue-1"],
+        "output": "journal-fake-queue-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-queue-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-queue-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "queue"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "signins"],
+        "output": "journal-fake-signins-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "signins=2", "signins"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-signins-1"],
+        "output": "journal-fake-signins-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-signins-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-signins-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "signins"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "checks"],
+        "output": "journal-fake-checks-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "checks=2", "checks"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-checks-1"],
+        "output": "journal-fake-checks-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-checks-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-checks-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "checks"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "copies"],
+        "output": "journal-fake-copies-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "copies=2", "copies"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-copies-1"],
+        "output": "journal-fake-copies-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-copies-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-copies-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "copies"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "images"],
+        "output": "journal-fake-images-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "images=2", "images"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-images-1"],
+        "output": "journal-fake-images-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-images-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-images-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "images"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "long"],
+        "output": "journal-fake-long-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "long=2", "long"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-long-1"],
+        "output": "journal-fake-long-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-long-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-long-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "long"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "scheduler", "signal-listener", "updater"],
+        "output": "", "error": "", "exit": 0
+    },
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "app"], "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "background"], "output": "journal-fake-background-1\njournal-fake-background-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-background-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "queue"], "output": "journal-fake-queue-1\njournal-fake-queue-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-queue-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "signins"], "output": "journal-fake-signins-1\njournal-fake-signins-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-signins-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "checks"], "output": "journal-fake-checks-1\njournal-fake-checks-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-checks-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "copies"], "output": "journal-fake-copies-1\njournal-fake-copies-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-copies-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "images"], "output": "journal-fake-images-1\njournal-fake-images-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-images-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "long"], "output": "journal-fake-long-1\njournal-fake-long-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-long-2"], "output": "running healthy\n", "error": "", "exit": 0}
 ]

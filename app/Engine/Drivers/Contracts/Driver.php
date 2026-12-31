@@ -10,6 +10,7 @@ use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
@@ -56,6 +57,11 @@ interface Driver extends ProcessHost
      * @return Option<string>
      */
     public static function settingsNote(): Option;
+
+    /**
+     * Which of its account's limits and tokens a run of the driver reports.
+     */
+    public static function usageReporting(): UsageReporting;
 
     /**
      * How long a run of the driver keeps its agent busy.

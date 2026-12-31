@@ -25,7 +25,7 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         $this->agentsDocker();
 
-        $volume = $this->volumeStorage($this->projectIn(''));
+        $volume = $this->volumeStorage($this->projectWithRemote());
 
         config(['projects.host_folders' => false]);
 

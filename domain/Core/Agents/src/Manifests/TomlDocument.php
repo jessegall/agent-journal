@@ -22,7 +22,7 @@ final readonly class TomlDocument
     private const string ENTRY = '/^([\w-]+|"[^"]+")\s*=\s*(.+)$/';
 
     /**
-     * @param  list<array{name: string, entries: array<string, string>}>  $tables
+     * @param  list<TomlTable>  $tables
      */
     private function __construct(private array $tables) {}
 
@@ -41,28 +41,22 @@ final readonly class TomlDocument
      * The table headers and their entries in the order they appear.
      *
      * @param  list<string>  $lines
-     * @return list<array{name: string, entries: array<string, string>}>
+     * @return list<TomlTable>
      */
     private static function tablesIn(array $lines): array
     {
         /**
-         * @var list<array{name: string, entries: array<string, string>}> $tables
+         * @var list<TomlTable> $tables
          */
         $tables = [];
 
         foreach ($lines as $line) {
             if (preg_match(self::HEADER, $line, $header) === 1) {
-                $tables[] = [
-                    'name' => $header[1],
-                    'entries' => [],
-                ];
+                $tables[] = new TomlTable($header[1]);
             } elseif ($tables !== [] && preg_match(self::ENTRY, $line, $entry) === 1) {
-                $index = array_key_last($tables);
-                $table = $tables[$index];
+                $table = $tables[array_key_last($tables)];
 
-                $table['entries'][trim($entry[1], '"')] = trim($entry[2]);
-
-                $tables[$index] = $table;
+                $table->entries[trim($entry[1], '"')] = trim($entry[2]);
             }
         }
 
@@ -79,12 +73,12 @@ final readonly class TomlDocument
     {
         $keys = [];
 
-        foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
-            if ($name !== $table) {
+        foreach ($this->tables as $found) {
+            if ($found->name !== $table) {
                 continue;
             }
 
-            $keys = [...$keys, ...array_map(strval(...), array_keys($entries))];
+            $keys = [...$keys, ...array_map(strval(...), array_keys($found->entries))];
         }
 
         return array_values(array_filter($keys, self::isName(...)));
@@ -101,12 +95,12 @@ final readonly class TomlDocument
     {
         $texts = [];
 
-        foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
-            if ($name !== $table) {
+        foreach ($this->tables as $found) {
+            if ($found->name !== $table) {
                 continue;
             }
 
-            $value = Option::fromArraysValue($entries, $key)->flatMap(self::quotedName(...));
+            $value = Option::fromArraysValue($found->entries, $key)->flatMap(self::quotedName(...));
 
             array_push($texts, ...$value);
         }

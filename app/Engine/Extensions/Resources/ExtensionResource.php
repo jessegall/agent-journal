@@ -37,6 +37,11 @@ final class ExtensionResource extends JournalResource
      * @param  Option<Carbon>  $removalUsedAt
      * @param  bool  $removalDeletesData
      * @param  bool  $removalBacksUp
+     * @param  Option<string>  $newestCommit
+     * @param  Option<string>  $newestVersion
+     * @param  Option<Carbon>  $newestLookedAt
+     * @param  Option<Carbon>  $newestTriedAt
+     * @param  bool  $newestUnreachable
      * @param  Collection<int, ExtensionVersionResource>  $versions
      */
     public function __construct(
@@ -56,6 +61,11 @@ final class ExtensionResource extends JournalResource
         public readonly Option $removalUsedAt,
         public readonly bool $removalDeletesData,
         public readonly bool $removalBacksUp,
+        public readonly Option $newestCommit,
+        public readonly Option $newestVersion,
+        public readonly Option $newestLookedAt,
+        public readonly Option $newestTriedAt,
+        public readonly bool $newestUnreachable,
         #[RelatedResourceOf(ExtensionVersion::class)]
         #[DataCollectionOf(ExtensionVersionResource::class)]
         public readonly Collection $versions,

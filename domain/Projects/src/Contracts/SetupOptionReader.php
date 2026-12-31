@@ -29,6 +29,20 @@ interface SetupOptionReader
     public function dialogOptions(): array;
 
     /**
+     * The cards of the add project dialog: the user's own terminal where it can connect, and Docker.
+     *
+     * @return list<SetupOptionData>
+     */
+    public function addProjectOptions(): array;
+
+    /**
+     * The card of every way to bring code to Docker.
+     *
+     * @return list<SetupOptionData>
+     */
+    public function codeOptions(): array;
+
+    /**
      * The ways to add a project a list of projects to start in ends with, which it does not offer already.
      *
      * @return list<SetupOption>

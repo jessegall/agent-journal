@@ -21,7 +21,7 @@ final class LeftoverLoginsMenuTest extends EngineTestCase
         $this->assertSame(['header', 'list', 'confirm', 'keys'], array_column($sections, 'type'));
         $this->assertFalse($sections[1]->isChoosable);
         $this->assertSame('folders', $sections[1]->repeatFor->get());
-        $this->assertSame(MenuAction::cancel()->selection(), $sections[2]->items[0]->onSelect);
-        $this->assertSame(MenuAction::goOn()->selection(), $sections[2]->items[1]->onSelect);
+        $this->assertEquals(MenuAction::cancel()->selection(), $sections[2]->items[0]->onSelect);
+        $this->assertEquals(MenuAction::goOn()->selection(), $sections[2]->items[1]->onSelect);
     }
 }

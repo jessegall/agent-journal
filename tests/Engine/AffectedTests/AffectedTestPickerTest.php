@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ConfigChange;
+use Tests\Support\AffectedTests\NameFilters;
 use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\RankedTest;
 use Tests\Support\Attributes\TestSubject;
@@ -82,6 +83,22 @@ final class AffectedTestPickerTest extends EngineTestCase
             'a moved class reaches the tests that still name it by its old path' => [
                 ['app/Services/Pricing/LegacyRate.php'],
                 ['tests/Unit/LegacyRateTest.php'],
+            ],
+            'a script reaches its tests and those of the components that import it' => [
+                ['resources/js/shared/format.ts'],
+                ['resources/js/components/Price.test.ts', 'resources/js/shared/format.test.ts'],
+            ],
+            'a component reaches its tests' => [
+                ['resources/js/components/Price.vue'],
+                ['resources/js/components/Price.test.ts'],
+            ],
+            'a style reaches the tests of the component that imports it' => [
+                ['resources/js/components/price.css'],
+                ['resources/js/components/Price.test.ts'],
+            ],
+            'a changed test of the frontend picks itself' => [
+                ['resources/js/components/Clock.test.ts'],
+                ['resources/js/components/Clock.test.ts'],
             ],
             'a changed test picks itself' => [['tests/Unit/MailerTest.php'], ['tests/Unit/MailerTest.php']],
             'a file outside the code picks nothing' => [['README.md'], []],
@@ -187,30 +204,39 @@ final class AffectedTestPickerTest extends EngineTestCase
      */
     public function test_a_long_list_of_methods_is_split_into_exact_filters_that_compile(): void
     {
-        $class = 'Tests\\Concepts\\Payroll\\WorkerPayrollTest';
-        $methods = array_map(fn (int $i): string => 'test_a_long_method_name_number_'.$i, range(1, 600));
-
-        $selection = AffectedTestSelection::nearestOf(
-            [new RankedTest('tests/Concepts/Payroll/WorkerPayrollTest.php', $class, $methods, 0, 0)],
-            600,
-            0,
-        );
-
-        $filters = $selection->filters(4000);
+        $name = 'Tests\\Concepts\\Payroll\\WorkerPayrollTest::test_a_long_method_name_number_';
+        $pattern = preg_quote($name, '~');
+        $filters = NameFilters::of(array_map(fn (int $i): string => $pattern.$i.'$', range(1, 600)), 4000);
 
         $matching = static fn (string $name): bool => array_any(
             $filters,
-            static fn (string $filter): bool => preg_match('/'.$filter.'/i', $name) === 1,
+            static fn (string $filter): bool => preg_match('~'.$filter.'~', $name) === 1,
         );
 
         self::assertGreaterThan(1, count($filters));
         self::assertLessThanOrEqual(4000, max(array_map(strlen(...), $filters)));
-        self::assertTrue($matching($class.'::test_a_long_method_name_number_7'));
-        self::assertTrue($matching($class.'::test_a_long_method_name_number_600'));
-        self::assertTrue($matching($class.'::test_a_long_method_name_number_7 with data set "claude"'));
-        self::assertTrue($matching($class.'::test_a_long_method_name_number_7 with data set #0'));
-        self::assertFalse($matching($class.'::test_a_long_method_name_number_7000'));
-        self::assertFalse($matching($class.'::test_another_method'));
+        self::assertTrue($matching($name.'7'));
+        self::assertTrue($matching($name.'600'));
+        self::assertFalse($matching($name.'7000'));
+        self::assertFalse($matching($name.'other'));
+    }
+
+    /**
+     * A change reached by more tests than a run takes gives 50 of their methods, and says how many it left out.
+     */
+    public function test_a_run_takes_fifty_test_methods_at_most(): void
+    {
+        $methods = array_map(fn (int $i): string => 'test_'.$i, range(1, 30));
+
+        $ranked = array_map(
+            fn (int $i): RankedTest => new RankedTest("tests/Unit/{$i}Test.php", "Tests\\Unit\\Case{$i}", $methods, 1, 1),
+            range(1, 3),
+        );
+
+        $selection = AffectedTestSelection::nearestOf($ranked, AffectedTestPicker::MOST_TEST_METHODS, 1);
+
+        self::assertSame(50, $selection->methodCount());
+        self::assertSame(40, $selection->leftOut);
     }
 
     /**

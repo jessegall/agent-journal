@@ -55,11 +55,7 @@ final class RepositoryImportRefused extends DomainRefusal
      */
     public static function noneGiven(): self
     {
-        return new self(
-            'import.none_given',
-            __('integrations.repository_import_refused.none_given'),
-            'repository',
-        );
+        return new self('import.none_given', __('integrations.repository_import_refused.none_given'), 'repository');
     }
 
     /**

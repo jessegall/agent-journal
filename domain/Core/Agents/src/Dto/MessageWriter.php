@@ -5,26 +5,35 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Triggers\Enums\MessageSender;
 use Domain\Core\Agents\Messages\OutsideText;
 
 /**
- * Who wrote a message, as an agent reads it: the name, the label with what is behind it, and whether it is someone who
- * is no user or agent here.
+ * Who wrote a message, as an agent reads it: the name, the label with what is behind it, and whether it is a user, an
+ * agent, the journal or someone from outside.
  */
 final class MessageWriter extends JournalDto
 {
     public function __construct(
         public readonly string $name,
         public readonly string $label,
-        public readonly bool $isOutside = false,
+        public readonly MessageSender $sender,
     ) {}
+
+    /**
+     * Whether it is someone who is no user or agent here.
+     */
+    public function isOutside(): bool
+    {
+        return $this->sender->is(MessageSender::Outside);
+    }
 
     /**
      * The words as the agent reads them: those of a user or an agent here as they are, any other as a quote.
      */
     public function wordsOf(string $body): string
     {
-        if ($this->isOutside && trim($body) !== '') {
+        if ($this->isOutside() && filled($body)) {
             return OutsideText::quoteOf($body);
         }
 
@@ -36,7 +45,7 @@ final class MessageWriter extends JournalDto
      */
     public function lineOf(string $body): string
     {
-        if ($this->isOutside) {
+        if ($this->isOutside()) {
             return "{$this->label}:\n\n{$this->wordsOf($body)}";
         }
 

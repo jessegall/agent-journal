@@ -139,7 +139,7 @@ final readonly class ReleaseNames
     {
         return match (true) {
             $piece->type === CssType::Function => $this->unknown($piece->value),
-            $piece->type === CssType::Number && $piece->unit !== '' => $this->unknown($piece->unit),
+            $piece->type === CssType::Number && strlen($piece->unit) > 0 => $this->unknown($piece->unit),
             $piece->type === CssType::Url && str_starts_with($piece->value, '#') => [substr($piece->value, 1)],
             default => [],
         };

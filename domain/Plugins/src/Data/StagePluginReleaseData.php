@@ -9,18 +9,19 @@ use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Enums\PluginSourceType;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
- * Where the files of a release to stage come from: the key of a shipped package, the name of a folder in the imports
+ * Where the files of a release to stage come from: the key of an included plugin, the name of a folder in the imports
  * folder, or an https repository with a tag or branch, an exact commit, or both when the one must still point at the other.
  */
 final class StagePluginReleaseData extends CommandData
 {
     /**
      * @param  PluginSourceType  $source
-     * @param  string  $location  the package key, the folder name or the repository address
+     * @param  string  $location  the plugin key, the folder name or the repository address
      * @param  Option<string>  $revision  the tag or branch of a repository; none to fetch the commit itself
      * @param  Option<string>  $commit  the full commit of a repository; none to take the one the tag or branch points at
      */
@@ -67,5 +68,21 @@ final class StagePluginReleaseData extends CommandData
     public function origin(): string
     {
         return "{$this->source->value}:{$this->location}";
+    }
+
+    /**
+     * Whether a plugin added from the origin comes from this source; `.git` behind an address makes no difference.
+     */
+    public function isAt(string $origin): bool
+    {
+        return self::plainOriginOf($origin) === self::plainOriginOf($this->origin());
+    }
+
+    /**
+     * The origin without a closing slash or `.git`.
+     */
+    private static function plainOriginOf(string $origin): string
+    {
+        return Str::chopEnd(rtrim($origin, '/'), '.git');
     }
 }

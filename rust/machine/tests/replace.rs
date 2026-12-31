@@ -189,6 +189,19 @@ impl Offered {
     }
 }
 
+/// The program that runs in these tests: older than each release they offer.
+fn older() -> Release {
+    Release { version: version("1.0.0"), lowest: version("1.0.0"), protocol: 1 }
+}
+
+/// The keeper made from what the folder holds, by the program before.
+fn restarted(path: &Path) -> Keeper {
+    let mut keeper = started_again(path);
+
+    keeper.runs_as(older());
+    keeper
+}
+
 /// A machine that has its yes.
 struct Machine {
     path: PathBuf,
@@ -202,6 +215,7 @@ fn machine() -> Machine {
     let key = MachineKey::make().unwrap();
     let mut keeper = keeper(&path, &signer, &key);
 
+    keeper.runs_as(older());
     assert_eq!(whole(keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, KEYS_TIME), KEYS_TIME)).0, 204);
 
     Machine { path, signer, keeper }
@@ -375,7 +389,7 @@ async fn a_lower_number_of_any_of_the_keys_is_a_no() {
         let highest = serde_json::json!({"signed_at": KEYS_TIME, "keys": keys});
 
         machine.folder().served().write_json(Highest::FILE, &highest).unwrap();
-        machine.keeper = started_again(&machine.path);
+        machine.keeper = restarted(&machine.path);
 
         let why = journal_machine::Texts::default().of(Refused::OldKeys.text(), &[]);
         let body = release("1.1.0").body(&machine.signer, KEYS_TIME);
@@ -393,7 +407,7 @@ async fn the_next_program_takes_the_numbers_over_and_takes_nothing_lower() {
 
     let before = machine.highest();
 
-    machine.keeper = started_again(&machine.path);
+    machine.keeper = restarted(&machine.path);
     machine.runs("1.2.0", "1.0.0");
     machine.keeper.has_started().unwrap();
 
@@ -402,7 +416,7 @@ async fn the_next_program_takes_the_numbers_over_and_takes_nothing_lower() {
     assert_eq!(after.keys, before.keys);
     assert_eq!(after.program, Some(version("1.2.0")));
 
-    machine.keeper = started_again(&machine.path);
+    machine.keeper = restarted(&machine.path);
 
     let older = release("1.1.0").body(&machine.signer, KEYS_TIME);
     let why = journal_machine::Texts::default().of(Refused::NotNewer.text(), &[]);
@@ -535,7 +549,7 @@ async fn over_a_real_socket_a_wrong_signature_leaves_the_old_program_running_and
     let service = connections::Connections::new(hub.clone(), Reports(send));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
-    let service = tokio::spawn(connections::listen(listener, service));
+    let service = tokio::spawn(connections::listen(listener, service, std::sync::Arc::default()));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let front = listener.local_addr().unwrap();
     let proxy = tokio::spawn(proxy(listener, tls, address));
@@ -621,14 +635,17 @@ async fn a_stop_during_an_update_ends_the_program_and_a_second_offer_is_turned_a
     let slow = release_of("1.1.0", script("exec tail -f /dev/null"));
     let now = journal_machine::now();
     let transport = MadeUp(Some(calls), Arc::default());
-    let (ended, ()) =
+    let both = async {
         tokio::join!(run(&mut machine.keeper, transport, running(&folder, Some(listener)), |_| {}), async {
             let _first = ask(&journal, slow.body(&machine.signer, now)).await;
             let second = ask(&journal, release("1.2.0").body(&machine.signer, now)).await;
 
             assert_eq!(whole(second.await.unwrap()).0, 409);
             control::ask(&folder, Word::Stop).await.unwrap();
-        });
+        })
+    };
+    let (ended, ()) =
+        tokio::time::timeout(Duration::from_secs(20), both).await.expect("the stop or the second offer never came");
 
     assert_eq!(ended, Ended::Stopped);
     assert!(!folder.file(Trial::FILE).exists());
@@ -677,7 +694,9 @@ fn a_new_program_that_does_not_come_as_far_as_running_becomes_the_one_before_aga
 
     let status = String::from_utf8(built(&home, "status").stdout).unwrap();
 
-    assert!(status.contains("Version 1.0.0 · Not running"), "{status}");
+    let version = String::from(Release::built().unwrap().version);
+
+    assert!(status.contains(&format!("Version {version} · Not running")), "{status}");
     assert!(status.contains("Couldn’t update · The new version doesn’t start"), "{status}");
 }
 

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support\ToolQueries;
 
+use App\Engine\Reflection\Reflector;
+use App\Mcp\Attributes\MostQueries;
+use App\Mcp\JournalTool;
+
 /**
  * How many queries one call of a tool may send, in the tests of that tool.
  */
@@ -11,40 +15,17 @@ final readonly class ToolQueryLimit
 {
     private const int MOST_QUERIES = 60;
 
-    /**
-     * How often a call may send the same query: more than this reads its records one at a time.
-     */
-    private const int MOST_ALIKE = 4;
+    private string $name;
 
-    /**
-     * The tools that send more, with the queries and the like ones each may send. A number here only goes down.
-     *
-     * @var array<string, array{queries: int, alike: int}>
-     */
-    private const array MORE = [
-        'agents_dispatch' => [
-            'queries' => 79,
-            'alike' => 5,
-        ],
-        'agents_dispatch_many' => [
-            'queries' => 141,
-            'alike' => 8,
-        ],
-        'chats_create' => [
-            'queries' => 77,
-            'alike' => 4,
-        ],
-        'folder_result' => [
-            'queries' => 164,
-            'alike' => 81,
-        ],
-        'folder_stop' => [
-            'queries' => 167,
-            'alike' => 82,
-        ],
-    ];
+    private MostQueries $most;
 
-    public function __construct(private string $tool) {}
+    public function __construct(JournalTool $tool)
+    {
+        $this->name = $tool->name();
+
+        $this->most = Reflector::of($tool)->findAttribute(MostQueries::class)
+            ->getOrCall(static fn (): MostQueries => new MostQueries(self::MOST_QUERIES, 'what every tool may send'));
+    }
 
     /**
      * What is wrong with the queries of one call, a sentence for each fault.
@@ -56,11 +37,11 @@ final readonly class ToolQueryLimit
     public function faultsOf(array $sent, array $asked): array
     {
         $faults = [];
-        $most = self::MORE[$this->tool]['queries'] ?? self::MOST_QUERIES;
+        $most = $this->most->queries;
         $count = count($sent);
 
         if ($count > $most) {
-            $faults[] = "{$this->tool} sent {$count} queries in one call, where {$most} is the most.";
+            $faults[] = "{$this->name} sent {$count} queries in one call, where {$most} is the most.";
         }
 
         return [...$faults, ...$this->repeatsIn($asked), ...$this->locksIn($sent)];
@@ -72,12 +53,12 @@ final readonly class ToolQueryLimit
      */
     private function repeatsIn(array $queries): array
     {
-        $most = self::MORE[$this->tool]['alike'] ?? self::MOST_ALIKE;
+        $most = $this->most->alike;
         $faults = [];
 
         foreach (array_count_values($queries) as $query => $times) {
             if ($times > $most) {
-                $faults[] = "{$this->tool} asked this {$times} times in one call, where {$most} is the most: {$query}";
+                $faults[] = "{$this->name} asked this {$times} times in one call, where {$most} is the most: {$query}";
             }
         }
 
@@ -93,7 +74,7 @@ final readonly class ToolQueryLimit
         $locking = array_filter($queries, static fn (string $query): bool => str_contains($query, ' for update'));
 
         return array_values(array_map(
-            fn (string $query): string => "{$this->tool} locks what it reads: {$query}",
+            fn (string $query): string => "{$this->name} locks what it reads: {$query}",
             $locking,
         ));
     }

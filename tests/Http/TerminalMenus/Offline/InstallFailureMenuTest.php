@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -25,7 +26,10 @@ final class InstallFailureMenuTest extends EngineTestCase
         $sections = app(InstallFailureMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'notice', 'notice', 'list', 'details', 'keys'], $this->typesOf($sections));
-        $this->assertSame($this->selectionsOf([MenuAction::tryAgain()]), array_map($this->selectionOf(...), $sections[3]->items));
+
+        $expected = $this->selectionsOf([MenuAction::tryAgain()]);
+
+        $this->assertEquals($expected, array_map($this->selectionOf(...), $sections[3]->items));
         $this->assertEquals([MenuAction::tryAgain()->hint(), MenuAction::toggleLog()->hint(), MenuAction::quit()->hint()], $sections[5]->keys);
     }
 
@@ -52,9 +56,9 @@ final class InstallFailureMenuTest extends EngineTestCase
      * The terminal data of what choosing a row does.
      *
      * @param  object  $item
-     * @return array<string, mixed>
+     * @return MenuSelectionData
      */
-    private function selectionOf(object $item): array
+    private function selectionOf(object $item): MenuSelectionData
     {
         return $item->onSelect;
     }
@@ -63,10 +67,10 @@ final class InstallFailureMenuTest extends EngineTestCase
      * The terminal data of the actions.
      *
      * @param  list<MenuAction>  $actions
-     * @return list<array<string, mixed>>
+     * @return list<MenuSelectionData>
      */
     private function selectionsOf(array $actions): array
     {
-        return array_map(static fn (MenuAction $action): array => $action->selection(), $actions);
+        return array_map(static fn (MenuAction $action): MenuSelectionData => $action->selection(), $actions);
     }
 }

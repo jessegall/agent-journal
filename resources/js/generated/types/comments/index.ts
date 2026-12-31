@@ -37,6 +37,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type CommentMomentData = {
 readonly title: string,
@@ -54,6 +55,7 @@ export type CommentNotice = {
 readonly agentActorId: string,
 readonly source: string,
 readonly line: string,
+readonly writerId: string,
 };
 export type CommentPanelData = {
 readonly comments: PanelCommentData[],
@@ -97,6 +99,13 @@ readonly firstReadAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: CommentResource | null,
+};
+export type CommentReplyData = {
+readonly comment: string,
+readonly from: string,
+readonly at: string,
+readonly quote: string | null,
+readonly text: string,
 };
 export type CommentResource = {
 readonly id: string,
@@ -143,6 +152,15 @@ readonly recordHref: string | null,
 readonly component: PageComponentData,
 readonly link: string | null,
 readonly actionKey: string,
+};
+export type CommentThreadData = {
+readonly comment: string,
+readonly from: string,
+readonly at: string,
+readonly quote: string | null,
+readonly text: string,
+readonly isResolved: boolean,
+readonly answers: CommentReplyData[],
 };
 export type CommentsIndexPage = {
 results: ListResultsData,

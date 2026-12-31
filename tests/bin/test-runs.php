@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Tests\Support\AffectedTests\RanTests;
+
 require_once __DIR__.'/worktree-databases.php';
 
 // The workers a run starts when its --processes names none: agents share the machine with the tests.
@@ -10,6 +12,16 @@ const DEFAULT_PROCESSES = 1;
 // The runner that fails a crashed worker's tests and goes on; a worker restarts after this many tests, so a crash loses
 // the results of at most so many.
 const PARALLEL_RUNNER_OPTIONS = ['--runner=Tests\Support\Parallel\CrashTolerantParallelRunner', '--max-batch-size=100'];
+
+/**
+ * How many programs run() started, after this many more.
+ */
+function startedPrograms(int $more = 0): int
+{
+    static $count = 0;
+
+    return $count += $more;
+}
 
 /**
  * Runs a command in the given environment: its output answered when kept, otherwise shown as it comes and its exit
@@ -27,6 +39,8 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
         1 => STDOUT,
         2 => STDERR,
     ];
+
+    startedPrograms(1);
 
     $process = proc_open($command, $streams, $pipes, $root, $environment);
 
@@ -50,6 +64,69 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
     }
 
     return (string) $exitCode;
+}
+
+/**
+ * Runs PHPUnit and gives its exit code; one that ended before all its tests ran fails, whatever it ended with.
+ *
+ * @param  list<string>  $arguments
+ * @param  int  $expected  how many tests it has to run
+ * @param  array<string, string>  $environment
+ */
+function runTests(array $arguments, int $expected, array $environment, string $root): int
+{
+    $report = "{$root}/".RanTests::REPORT;
+
+    @unlink($report);
+
+    $exitCode = (int) run(['php', 'vendor/bin/phpunit', ...$arguments], $environment, $root, false);
+    $ran = RanTests::countIn($report);
+
+    if ($ran >= $expected) {
+        return $exitCode;
+    }
+
+    fwrite(STDERR, "\nThe tests ended early: {$ran} of {$expected} are reported, with exit code {$exitCode}. "
+        ."Code 9 or 137 is a kill, mostly for want of memory.\n");
+
+    return max(1, $exitCode);
+}
+
+/**
+ * Runs files of tests of the frontend and gives the exit code. A machine that cannot run them fails and says so.
+ *
+ * @param  list<string>  $files
+ * @param  array<string, string>  $environment
+ */
+function runFrontendTests(array $files, array $environment, string $root): int
+{
+    if ($files === []) {
+        return 0;
+    }
+
+    $report = tempnam(sys_get_temp_dir(), 'affected-frontend-');
+    $reporters = ['--reporter=default', '--reporter=junit', "--outputFile.junit={$report}"];
+
+    fwrite(STDOUT, "\nRunning the frontend tests:\n");
+
+    $exitCode = (int) run(['node', 'node_modules/vitest/vitest.mjs', 'run', ...$reporters, ...$files], $environment, $root, false);
+    $ran = RanTests::countFilesIn($report);
+
+    @unlink($report);
+
+    if ($ran >= count($files)) {
+        return $exitCode;
+    }
+
+    fwrite(STDERR, sprintf(
+        "\nThe frontend tests did not run whole: %d of %d files are reported, with exit code %d. Does this machine lack "
+            ."vitest or its Linux part? Then run the check on one that has it, such as with FAR=there.\n",
+        $ran,
+        count($files),
+        $exitCode,
+    ));
+
+    return max(1, $exitCode);
 }
 
 /**
@@ -299,17 +376,22 @@ function testFilesOf(string $root, array $paths): array
 }
 
 /**
- * A connection to the test Postgres server itself, outside any test database. The settings of the container go before those
+ * A connection to the test Postgres server itself, outside any test database unless one is named. The settings of the container go before those
  * of the project, as a container made for tests has a server of its own.
  */
-function testServer(string $root): PDO
+function testServer(string $root, string $database = 'postgres'): PDO
 {
     $settings = [
         ...Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env")),
         ...array_filter(getenv(), static fn (string $name): bool => str_starts_with($name, 'DB_'), ARRAY_FILTER_USE_KEY),
     ];
 
-    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']);
+    $dsn = sprintf(
+        'pgsql:host=%s;port=%s;dbname=%s',
+        $settings['DB_HOST'],
+        $settings['DB_PORT'],
+        $database,
+    );
 
     return new PDO(
         $dsn,

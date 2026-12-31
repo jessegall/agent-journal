@@ -26,6 +26,7 @@ use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Commands\MarkImageOutdated\MarkImageOutdatedCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
@@ -50,8 +51,10 @@ use Domain\Toolkits\Images\ReleaseFileDownloader;
 use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\Images\ToolkitImageBuilder;
 use Domain\Toolkits\Images\ToolkitImageSource;
+use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
+use Domain\Toolkits\Support\OutdatedImageGauge;
 use Domain\Toolkits\Listeners\BuildLiveImages;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
@@ -99,6 +102,7 @@ use Override;
         UpdateToolkitImageCommand::class,
         DeleteToolkitImageCommand::class,
         ChooseAgentImageCommand::class,
+        MarkImageOutdatedCommand::class,
         BuildToolkitImageCommand::class,
         SaveCustomToolCommand::class,
         TestCustomToolCommand::class,
@@ -128,6 +132,8 @@ use Override;
     extensions: [
         RunningToolkitWork::class,
         ToolkitImageSource::class,
+        UsedToolkitImages::class,
+        OutdatedImageGauge::class,
         ToolkitCatalogueRefresh::class,
         ToolkitBuildRecovery::class,
         NewAgentImage::class,

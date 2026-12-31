@@ -135,7 +135,6 @@ final class ReaderShapeBaseline
         'App\\Http\\Support\\EndpointRequestReader',
         'App\\Http\\Support\\ExtensionActionsReader',
         'App\\Http\\Support\\ExtensionAddsReader',
-        'App\\Http\\Support\\ExtensionMenuReader',
         'App\\Http\\Support\\ExtensionRunReader',
         'App\\Http\\Support\\ExtensionSetupReader',
         'App\\Http\\Support\\ExtensionSwitchReader',

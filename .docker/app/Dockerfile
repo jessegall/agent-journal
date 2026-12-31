@@ -1,10 +1,13 @@
-# syntax=docker/dockerfile:1.20
+# syntax=docker/dockerfile:1.20@sha256:26147acbda4f14c5add9946e2fd2ed543fc402884fd75146bd342a7f6271dc1d
 
-FROM node:24-bookworm-slim AS node
+# The image a tunnel gets ngrok added to: the one built here, or a published one without it.
+ARG TUNNEL_BASE=tunnel
+
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node
 
 # Tunler for the share service, built from one pinned commit whose source archive must match its checksum; see
 # docs/sharing/binaries.md for how the commit and the sum were checked.
-FROM golang:1.26.4-bookworm AS tunler
+FROM golang:1.26.4-bookworm@sha256:b305420a68d0f229d91eb3b3ed9e519fcf2cf5461da4bef997bf927e8c0bfd2b AS tunler
 ARG TUNLER_VERSION=v0.2.2
 ARG TUNLER_COMMIT=7ddb5d59947f27b06a1801c17af5a62adadd043a
 ARG TUNLER_SOURCE_SHA256=644d40a7fd90afdd14bd51f60b3e1862e1edcf5d32d6272fc7d32c44dcb0c0bb
@@ -15,11 +18,15 @@ RUN curl -fsSL -o /tmp/tunler.tar.gz "https://codeload.github.com/jessegall/tunl
     && CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=${TUNLER_VERSION}" -o /out/tunler ./cmd/tunler
 
 # ngrok for the share service, one pinned release per architecture, each archive matching its checksum.
-FROM debian:bookworm-slim AS ngrok
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS ngrok
 ARG TARGETARCH
 ARG NGROK_VERSION=3.39.13
+# A published image leaves an empty file here: ngrok's terms do not let others give its program out, so each machine
+# fetches it from ngrok itself.
+ARG NGROK_PROGRAM=fetch
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    mkdir -p /out && if [ "${NGROK_PROGRAM}" = leave-out ]; then : > /out/ngrok; exit 0; fi \
+    && rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && case "${TARGETARCH}" in \
         amd64) url="https://bin.equinox.io/a/h2cqbjsNLj7/ngrok-v3-${NGROK_VERSION}-linux-amd64.tar.gz"; sum="233e0647849913e6404150c1e9c5e4f31c1368aefee330958d038d7afecb8f2e" ;; \
         arm64) url="https://bin.equinox.io/a/j83dYTwHiq9/ngrok-v3-${NGROK_VERSION}-linux-arm64.tar.gz"; sum="fb41ee8f251969f6e399ef03122f791ae537155dfd9ac4c0baf108aca95c17d7" ;; \
@@ -27,7 +34,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
     esac \
     && curl -fsSL -o /tmp/ngrok.tar.gz "${url}" \
     && echo "${sum}  /tmp/ngrok.tar.gz" | sha256sum -c - \
-    && mkdir -p /out && tar -xzf /tmp/ngrok.tar.gz -C /out ngrok
+    && tar -xzf /tmp/ngrok.tar.gz -C /out ngrok
 
 # The server named by its exact release, so every journal of one version runs the same one.
 FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS frankenphp
@@ -36,11 +43,15 @@ FROM frankenphp AS tunnel
 WORKDIR /app
 COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
 COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
-COPY domain/JournalLinks/resources/tunnels/ngrok.yml /app/domain/JournalLinks/resources/tunnels/ngrok.yml
-COPY .docker/app/tunnel-service.php /opt/sharing/tunnel-service.php
+COPY --chmod=0644 domain/JournalLinks/resources/tunnels/ngrok.yml /app/domain/JournalLinks/resources/tunnels/ngrok.yml
+COPY --chmod=0644 .docker/app/tunnel-service.php /opt/sharing/tunnel-service.php
 RUN install -d -o 65534 -g 65534 -m 0700 /run/journal-tunnel
 USER 65534:65534
 ENTRYPOINT ["php", "-d", "display_errors=0", "-d", "log_errors=0", "/opt/sharing/tunnel-service.php"]
+
+# A tunnel image that was downloaded, with ngrok fetched from ngrok on this machine. Nothing is compiled.
+FROM ${TUNNEL_BASE} AS tunnel-with-ngrok
+COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 
 # PHP itself as the server runs it, built from the source its image holds, with the repairs no release of PHP has yet. A
 # repair PHP has taken over no longer applies and stops the build: remove its file then, and this stage with the last one.
@@ -77,7 +88,7 @@ RUN git init -q /tmp/phpredis && cd /tmp/phpredis \
     && phpize && ./configure && make -j"$(nproc)" && make install \
     && docker-php-ext-enable redis && rm -rf /tmp/phpredis
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e /usr/bin/composer /usr/bin/composer
 
 # Every journal worker runs PHP's console, which compiles its code into its own memory unless opcache is on for it
 COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal-opcache.ini
@@ -92,8 +103,10 @@ WORKDIR /app
 FROM php AS vendor
 
 COPY composer.json composer.lock .docker/app/install-packages.sh ./
+# A package a copy of the journal keeps in packages/ is copied into vendor, not linked, so every stage holds it.
+COPY packages/ ./packages/
 RUN --mount=type=secret,id=github_key --mount=type=cache,target=/root/.cache/composer \
-    COMPOSER_CACHE_DIR=/root/.cache/composer \
+    COMPOSER_CACHE_DIR=/root/.cache/composer COMPOSER_MIRROR_PATH_REPOS=1 \
     sh install-packages.sh /run/secrets/github_key --no-interaction --prefer-dist --no-scripts --no-dev
 
 # The same packages with those for tests and tools, which only the development image holds.
@@ -132,7 +145,7 @@ COPY extensions/ /tmp/extensions/
 COPY .docker/app/place-extensions.sh /tmp/
 RUN sh /tmp/place-extensions.sh /tmp/extensions ./vendor
 
-# The routes and types with those of the extensions; without any, what is committed.
+# The extensions tried against this code, and the routes and types with those that fit; without any, what is committed.
 FROM runtime AS extension-types
 
 COPY --from=extended-vendor /app/vendor ./vendor
@@ -144,10 +157,10 @@ FROM scratch AS frontend-sources
 
 COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
     resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
-COPY --from=extended-vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
+COPY --from=extension-types /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
 # The screens and colours of the packages the journal is extended with, where composer.json requires any.
-COPY --from=extended-vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces \
+COPY --from=extension-types --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces \
     /app/./vendor/*/*/domain/*/resources /frontend/
 
 # The fonts of the screens, fetched into the plugin's cache before any code of an extension is in the build.
@@ -176,8 +189,18 @@ FROM runtime AS console
 
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY . .
+COPY --from=extension-types /app/bootstrap/cache/extension-fit.json ./bootstrap/cache/
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan journal:record-build-values --no-ansi
+
+# The sh of a Mac is bash 3.2, which reads some lines otherwise than the sh of this image: the tests of what runs on the
+# machine of a user go through both. It comes with the libraries it needs, as its image is built on another system.
+FROM bash:3.2@sha256:cf0cad9724a4ef6abc3a94e83bb3b7622770ed3063f4a4827339c0ab62d2b643 AS mac-shell
+RUN mkdir -p /out/lib \
+    && cp /usr/local/bin/bash /out/sh \
+    && cp -L /lib/ld-musl-*.so.1 /out/lib/ \
+    && ldd /usr/local/bin/bash | sed -n 's/.*=> \(\/[^ ]*\).*/\1/p' \
+        | while read -r library; do cp -L "$library" /out/lib/; done
 
 # Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
 # commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
@@ -193,6 +216,11 @@ COPY --from=development-vendor /app/vendor ./vendor
 # file for arm64, where it runs emulated.
 ADD --checksum=sha256:af986793a515d500ab2d35f8d2aecd656e764504b789b66d7e1a0b727a124c44 --chmod=0755 \
     https://github.com/jqlang/jq/releases/download/jq-1.6/jq-linux64 /opt/jq-1.6/jq
+COPY --from=mac-shell /out/ /opt/bash-3.2/
+RUN machine=$(uname -m) \
+    && ln -s "/opt/bash-3.2/lib/ld-musl-$machine.so.1" "/lib/ld-musl-$machine.so.1" \
+    && printf '/opt/bash-3.2/lib\n' > "/etc/ld-musl-$machine.path" \
+    && /opt/bash-3.2/sh -c 'case "$BASH_VERSION" in 3.2.*) ;; *) exit 1 ;; esac'
 COPY . .
 
 EXPOSE 54706
@@ -205,6 +233,8 @@ FROM runtime AS app
 COPY --from=extended-vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 COPY . .
+COPY --from=extension-types /app/bootstrap/cache/extension-fit.json ./bootstrap/cache/
+RUN --network=none sh .docker/app/check-extension-pages.sh
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan data:cache-structures --no-ansi
 RUN --network=none JOURNAL_EXTENSIONS_OFF=all JOURNAL_WITHOUT_DATABASE=yes php artisan journal:record-build-values --no-ansi
 
@@ -224,6 +254,7 @@ RUN useradd --uid 10020 --no-create-home --shell /usr/sbin/nologin journal-crede
 
 COPY --from=vendor /app/vendor ./vendor
 COPY --chown=journal-credentials --exclude=resources/js --exclude=tests --exclude=extensions . .
+COPY --from=extension-types /app/bootstrap/cache/extension-fit.json ./bootstrap/cache/
 
 USER journal-credentials
 

@@ -10,10 +10,12 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Domain\Chat\Commands\MarkAgentChange\MarkAgentChangeCommand;
+use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Enums\AgentChangeState;
 use Domain\Chat\Support\AgentChangeWriter;
 use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
+use Domain\Core\Agents\Events\BusyTurnMoved;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -37,9 +39,9 @@ final readonly class ShowAgentChange
      * Puts the change above the message it was first used for, or at the end when the agent used it for work elsewhere;
      * nothing for an agent that has no chat with a user.
      */
-    public function handle(AgentChoiceTaken $taken): void
+    public function handle(AgentChoiceTaken|BusyTurnMoved $taken): void
     {
-        $change = $this->words->changeOf($taken->previous, $taken->choice, AgentChangeState::Ready);
+        $change = $this->changeOf($taken);
 
         foreach ($this->userChat->of($this->actors->actorOf($taken->actorId)) as $chatId) {
             $messageAt = $taken->firstMessageId
@@ -55,6 +57,21 @@ final readonly class ShowAgentChange
                 );
             }
         }
+    }
+
+    /**
+     * The change in words: what the agent runs on from now on, or what its turn goes on with as its provider is busy.
+     *
+     * @param  AgentChoiceTaken|BusyTurnMoved  $taken
+     * @return Option<AgentChangeData>
+     */
+    private function changeOf(AgentChoiceTaken|BusyTurnMoved $taken): Option
+    {
+        if ($taken instanceof BusyTurnMoved) {
+            return $this->words->busyTurnOf($taken->busy, $taken->next);
+        }
+
+        return $this->words->changeOf($taken->previous, $taken->choice, AgentChangeState::Ready);
     }
 
     /**

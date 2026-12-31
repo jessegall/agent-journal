@@ -8,6 +8,9 @@ FULL_DISK_PERCENT=80
 # The slice of systemd that BuildKit and its build steps run in. A dash in the name would put it inside another slice.
 BUILD_SLICE=journalbuild.slice
 
+# The label .github/scripts/build-images.sh gives each image a release publishes.
+READY_MADE_LABEL=journal.image=ready-made
+
 # The jobs a build may run on a machine with this many processors, when it has two to four: half of them. Nothing on any
 # other.
 count_build_jobs() {
@@ -66,14 +69,22 @@ build_compose_images() {
     done < "$1"
 }
 
+# Removes the images without a name that the project built or a release was downloaded with; Docker keeps one a
+# container uses: remove_unnamed_images <project>
+remove_unnamed_images() {
+    local label
+    for label in "com.docker.compose.project=$1" "$READY_MADE_LABEL"; do
+        docker image prune -f --filter "label=$label" > /dev/null 2>&1 || :
+    done
+}
+
 # Takes the images of this installation that lost their name off a full disk. Docker keeps one a container uses.
 clear_dangling_images() {
     local folder project
     folder=$(docker info --format '{{.DockerRootDir}}' 2> /dev/null) || return 0
     [ -d "$folder" ] && is_disk_crowded "$folder" || return 0
     project=$(docker compose config 2> /dev/null | sed -n 's/^name: //p')
-    [ -z "$project" ] ||
-        docker image prune -f --filter "label=com.docker.compose.project=$project" > /dev/null 2>&1 || :
+    [ -z "$project" ] || remove_unnamed_images "$project"
 }
 
 # The tag of the app's image: the commit, with a mark of the installed extensions when it holds any, so the app with an

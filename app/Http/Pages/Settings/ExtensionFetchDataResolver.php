@@ -72,11 +72,13 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
             'host' => $host,
         ];
 
+        $textKey = $note->accounts === [] && $note->choices === [] ? 'missing_text' : 'missing_text_accounts';
+
         [$title, $text] = match ($note->state) {
             ExtensionFetchState::Looking => [__('core.pages.settings.extensions.looking', $values), new None()],
             ExtensionFetchState::Missing => [
                 __('core.pages.settings.extensions.missing', $values),
-                new Some(__('core.pages.settings.extensions.missing_text', $values)),
+                new Some(__("core.pages.settings.extensions.{$textKey}")),
             ],
             ExtensionFetchState::Found => [$note->repository, new None()],
             ExtensionFetchState::Choose => [__('core.pages.settings.extensions.which_account', $values), new None()],
@@ -85,14 +87,10 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
         $accounts = array_map(
             static fn (string $name): ExtensionAccountData => new ExtensionAccountData(
                 $name,
-                __('core.pages.settings.extensions.cannot_see', ['host' => $host]),
+                __('core.pages.settings.extensions.cannot_see'),
             ),
             $note->accounts,
         );
-
-        $againText = $note->accounts === []
-            ? __('core.pages.settings.extensions.again_without_account')
-            : __('core.pages.settings.extensions.again', ['account' => $note->accounts[0]]);
 
         $href = $note->versionId->map(
             static fn (string $id): string => route('settings.extensions.versions', ['version' => $id], false),
@@ -102,6 +100,8 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
             ? __('core.pages.settings.extensions.connect')
             : __('core.pages.settings.extensions.connect_another');
 
+        $icon = $note->host === self::GITHUB ? Icon::Github : Icon::Link;
+
         return new ExtensionFetchData(
             $note->state,
             $title,
@@ -109,7 +109,8 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
             $accounts,
             $this->remotes->accountsAddress(),
             $connectLabel,
-            $againText,
+            __('core.pages.settings.extensions.connect_line', ['host' => $host]),
+            $icon,
             $href,
             $note->asked,
             $note->link,
@@ -123,12 +124,13 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
      */
     private function hasUntriedAccount(ExtensionFetchNote $note): bool
     {
-        if (! $note->state->is(ExtensionFetchState::Missing) || $note->link === '') {
+        if (! $note->state->is(ExtensionFetchState::Missing)) {
             return false;
         }
 
-        $address = RepositoryLink::read($note->link)->map(static fn (RepositoryLink $link): string => $link->address
-            ->webAddress());
+        $address = $note->link->flatMap(RepositoryLink::read(...))
+            ->map(static fn (RepositoryLink $link): string => $link->address->webAddress());
+
         $actorId = $this->current->actor()->actorId();
 
         foreach ($address as $found) {
@@ -142,6 +144,7 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
      * The card of an account to read with.
      *
      * @param  array{id: string, name: string, login: string}  $account
+     * @return SetupOptionData
      */
     private static function choiceOf(array $account): SetupOptionData
     {

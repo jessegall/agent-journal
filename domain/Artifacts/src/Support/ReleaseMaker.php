@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Support;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\Some;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
+use Domain\Artifacts\Dto\ReleaseFrame;
 use Domain\Artifacts\Dto\ReleaseOutcome;
 use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Enums\ArtifactType;
@@ -96,7 +97,7 @@ final readonly class ReleaseMaker
      *
      * @param  ArtifactType  $type
      * @param  list<ArtifactScreen>  $screens
-     * @return list<array{screen: ArtifactScreen, caption: string, width: int, height: int}>
+     * @return list<ReleaseFrame>
      */
     private function framesOf(ArtifactType $type, array $screens): array
     {
@@ -111,12 +112,7 @@ final readonly class ReleaseMaker
                 : [[$screen->width, $screen->height ?: self::OPEN_HEIGHT]];
 
             foreach ($sizes as [$width, $height]) {
-                $frames[] = [
-                    'screen' => $screen,
-                    'caption' => $caption,
-                    'width' => $width,
-                    'height' => $height,
-                ];
+                $frames[] = new ReleaseFrame($screen, $caption, $width, $height);
             }
         }
 
@@ -125,7 +121,7 @@ final readonly class ReleaseMaker
 
     /**
      * @param  string  $folder
-     * @param  list<array{screen: ArtifactScreen, caption: string, width: int, height: int}>  $frames
+     * @param  list<ReleaseFrame>  $frames
      * @return void
      */
     private function prepare(string $folder, array $frames): void
@@ -140,11 +136,11 @@ final readonly class ReleaseMaker
         foreach ($frames as $at => $frame) {
             $name = ($at + 1).'.html';
 
-            $this->files->put($folder.'/in/'.$name, $this->artifacts->read($frame['screen']->file_digest->get()));
+            $this->files->put($folder.'/in/'.$name, $this->artifacts->read($frame->screen->file_digest->get()));
 
             $job['screens'][] = [
                 'file' => $name,
-                'width' => $frame['width'],
+                'width' => $frame->width,
             ];
         }
 
@@ -156,7 +152,7 @@ final readonly class ReleaseMaker
      *
      * @param  string  $releaseId
      * @param  string  $folder
-     * @param  list<array{screen: ArtifactScreen, caption: string, width: int, height: int}>  $frames
+     * @param  list<ReleaseFrame>  $frames
      * @return ReleaseOutcome
      */
     private function kept(string $releaseId, string $folder, array $frames): ReleaseOutcome
@@ -202,9 +198,9 @@ final readonly class ReleaseMaker
 
             $screens[] = new ReleaseScreen(
                 $position,
-                $frame['caption'],
-                $frame['width'],
-                $frame['height'],
+                $frame->caption,
+                $frame->width,
+                $frame->height,
                 strlen($html),
                 $digest,
             );

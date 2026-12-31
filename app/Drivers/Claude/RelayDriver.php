@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers;
+use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Dto\UsageReporting;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
@@ -30,6 +33,12 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     }
 
     #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting();
+    }
+
+    #[Override]
     public function fileWatcher(): FileWatcher
     {
         return new ClaudeHookWatcher();
@@ -45,5 +54,19 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     public static function sessionKey(): string
     {
         return StreamJsonDriver::key();
+    }
+
+    #[Override]
+    protected function limitsIn(JsonLine $line): array
+    {
+        return StreamJsonEvent::of($line)->usageLimits();
+    }
+
+    #[Override]
+    protected function tokensIn(JsonLine $line): Option
+    {
+        $event = StreamJsonEvent::of($line);
+
+        return $event->isResult() ? new Some($event->usedTokens()) : new None();
     }
 }

@@ -45,68 +45,29 @@ final class CheckCoverageData extends JournalData
 
     /**
      * That of a check that gave no report, for the reason.
-     *
-     * @param  string  $reason
-     * @param  list<string>  $files  those it left out
-     * @return self
      */
-    public static function withoutReport(string $reason, array $files = []): self
+    public static function withoutReport(string $reason): self
     {
-        return self::from([
-            'skipped' => array_map(SkippedRuleData::ofFile(?, $reason), $files),
-            'reason' => $reason,
-        ]);
-    }
-
-    /**
-     * That of all batches together. What several left out is in it once, as every batch names the rules it left out for
-     * all files.
-     *
-     * @param  non-empty-list<self>  $batches
-     * @return self
-     */
-    public static function joined(array $batches): self
-    {
-        $skipped = [];
-
-        foreach (array_merge(...array_column($batches, 'skipped')) as $item) {
-            $skipped[$item->identity()] = $item;
-        }
-
-        $reported = array_find($batches, static fn (self $batch): bool => $batch->reason->isEmpty()) ?? $batches[0];
-        $checked = array_merge(...array_column($batches, 'checked'));
-
-        return clone ($reported, [
-            'checked' => array_values(array_unique($checked)),
-            'skipped' => array_values($skipped),
-            'files' => array_merge(...array_column($batches, 'files')),
-            'isComplete' => array_all($batches, static fn (self $batch): bool => $batch->isComplete),
-            'reason' => new None(),
-        ]);
-    }
-
-    /**
-     * The same, without the rules.
-     *
-     * @param  list<string>  $rules
-     * @return self
-     */
-    public function withoutRules(array $rules): self
-    {
-        return clone ($this, ['checked' => array_values(array_diff($this->checked, $rules))]);
+        return self::from(['reason' => $reason]);
     }
 
     /**
      * The same, with what the checker printed beside its report: its line of work, and why each rule stopped.
+     *
+     * @param  Option<string>  $errors
+     * @return self
      */
-    public function withPrinted(string $errors): self
+    public function withPrinted(Option $errors = new None()): self
     {
-        $work = Option::fromValue(Str::match('/^\W*(read \d+ files .*?)\s*$/mu', $errors))->filter(filled(...));
+        $work = $errors->flatMap(self::workIn(...))->filter(filled(...));
+        $skipped = $this->skipped;
 
-        $skipped = array_map(
-            static fn (SkippedRuleData $item): SkippedRuleData => $item->explainedBy($errors),
-            $this->skipped,
-        );
+        foreach ($errors as $printed) {
+            $skipped = array_map(
+                static fn (SkippedRuleData $item): SkippedRuleData => $item->explainedBy($printed),
+                $this->skipped,
+            );
+        }
 
         return clone ($this, [
             'work' => $work,
@@ -115,11 +76,14 @@ final class CheckCoverageData extends JournalData
     }
 
     /**
-     * The same, which also left this out.
+     * The line of work in what the checker printed, when it has one.
+     *
+     * @param  string  $printed
+     * @return Option<string>
      */
-    public function withSkipped(SkippedRuleData $skipped): self
+    private static function workIn(string $printed): Option
     {
-        return clone ($this, ['skipped' => [$skipped, ...$this->skipped]]);
+        return Option::fromValue(Str::match('/^\W*(read \d+ files .*?)\s*$/mu', $printed));
     }
 
     /**

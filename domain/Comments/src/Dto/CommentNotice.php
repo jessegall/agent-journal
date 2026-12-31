@@ -30,6 +30,8 @@ final class CommentNotice extends JournalDto implements AgentNotice
         public readonly string $agentActorId,
         public readonly string $source,
         public readonly string $line,
+        #[Ulid]
+        public readonly string $writerId,
     ) {}
 
     /**
@@ -67,7 +69,7 @@ final class CommentNotice extends JournalDto implements AgentNotice
 
         $sentences = [$line, ...$message, ...$about, ...$child, __('comments.prompts.answer')];
 
-        return new self($agentActorId, $source, implode(' ', $sentences));
+        return new self($agentActorId, $source, implode(' ', $sentences), $comment->actor_id);
     }
 
     /**
@@ -95,6 +97,15 @@ final class CommentNotice extends JournalDto implements AgentNotice
     public function text(): string
     {
         return $this->line;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writerIds(): array
+    {
+        return [$this->writerId];
     }
 
     /**

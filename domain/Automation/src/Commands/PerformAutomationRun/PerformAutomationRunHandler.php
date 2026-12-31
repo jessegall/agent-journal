@@ -9,7 +9,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
@@ -23,7 +22,7 @@ use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\ServiceRegistry;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Domain\Automation\Support\WorkAccess;
 use Generator;
 
@@ -36,7 +35,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         private ReachAccess $reachAccess,
         private WorkAccess $workAccess,
         private ApprovalAccess $approvalAccess,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private ServiceRegistry $services,
         private ActionRegistry $actions,
         private RunWaiterReader $waiters,
@@ -118,7 +117,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     }
 
     /**
-     * Whether the event subject still belongs to the rule's place.
+     * Whether the event subject still belongs to the rule's place; what happens to an agent has none to lose.
      */
     private function reaches(Automation $automation, AutomationRun $run): bool
     {
@@ -126,14 +125,18 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return true;
         }
 
+        foreach ($automation->event_key as $key) {
+            if (in_array($key, $this->triggers->agentKeys(), true)) {
+                return true;
+            }
+        }
+
         $reach = $automation->reach($this->actions);
         $place = $reach->listeningPlace();
 
         foreach ($run->event_subject->map(RecordReference::fromText(...)) as $subject) {
             foreach ($automation->event_key as $key) {
-                return $this->triggers->find($key)
-                    ->filter(static fn (Trigger $trigger): bool => $trigger->reaches($place, $subject))
-                    ->isDefined();
+                return $this->triggers->reaches($key, $place, $subject);
             }
         }
 

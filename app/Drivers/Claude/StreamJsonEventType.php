@@ -13,6 +13,7 @@ enum StreamJsonEventType: string
 {
     use ComparesSelf;
     case Assistant = 'assistant';
+    case User = 'user';
     case System = 'system';
     case Result = 'result';
     case ControlResponse = 'control_response';

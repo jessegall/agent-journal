@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatAutomationData, Limit } from "@generated/types/automation";
+import { isExampleOpen, showHint, wouldOpen } from "@shared/examplePage";
 import { fullDayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
@@ -82,6 +83,8 @@ const doLine = computed(() => {
 // ----------[ Methods ]----------
 
 function toggle(value: "when" | "do"): void {
+    if (isExampleOpen()) return showHint(wouldOpen(translate(`automation.frontend.chat.${value}`)));
+
     opened.value = opened.value === value ? null : value;
 }
 

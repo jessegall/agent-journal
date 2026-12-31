@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -14,7 +15,7 @@ defineProps<{
 
 <template>
     <span class="flex min-w-0 items-baseline gap-2">
-        <span class="min-w-0 truncate">{{ item.label }}</span>
+        <span class="min-w-0 truncate"><NamingName :is-naming="item.isNaming" :name="item.label" /></span>
         <template v-if="item.tag">
             <span class="flex-none text-small text-tone-work" data-list-item-tag>{{ item.tag }}</span>
         </template>

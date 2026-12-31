@@ -11,16 +11,20 @@ use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\PrepareProjectRepository;
+use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\EndsStorageWork;
@@ -107,6 +111,27 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         $this->assertTrue($choice->option->isUnavailable);
         $this->assertSame(__('projects.choices.preparing_line'), $choice->option->note->get());
         $this->assertFalse($this->app->make(StoredProjectChoiceSource::class)->offers($project->id));
+    }
+
+    public function test_a_project_whose_files_did_not_copy_can_be_tried_again(): void
+    {
+        $this->agentsDocker();
+        $actor = $this->actor();
+
+        Queue::fake([PrepareProjectVolume::class]);
+
+        $fill = $this->dispatch(new ImportProjectCommand(
+            CreateProjectData::clonedFrom('https://github.com/acme/web.git', 'main'),
+        ));
+
+        $this->dispatch(
+            new UpdateStorageOperationCommand($fill->projectId, $fill->id, UpdateStorageOperationData::failedWith()),
+        );
+
+        $choice = $this->choicesFor($actor)[0];
+
+        $this->assertSame(__('projects.choices.copy_failed_line'), $choice->option->note->get());
+        $this->assertTrue($choice->option->isUnavailable);
     }
 
     public function test_a_project_whose_files_could_not_be_prepared_says_so(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,8 +20,8 @@ final class SystemListingData extends JournalData
      * @param  int  $total
      * @param  list<SystemGroupData>  $groups
      * @param  list<SystemSectionData>  $sections
-     * @param  string  $group
-     * @param  string  $search
+     * @param  Option<string>  $group
+     * @param  Option<string>  $search
      */
     public function __construct(
         #[DataCollectionOf(SystemThemeData::class)]
@@ -30,7 +31,7 @@ final class SystemListingData extends JournalData
         public readonly array $groups,
         #[DataCollectionOf(SystemSectionData::class)]
         public readonly array $sections,
-        public readonly string $group,
-        public readonly string $search,
+        public readonly Option $group,
+        public readonly Option $search,
     ) {}
 }

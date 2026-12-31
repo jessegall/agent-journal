@@ -15,6 +15,7 @@
 !extensions
 !lang
 !package.json
+!packages
 !package-lock.json
 !public
 !resources
@@ -31,6 +32,7 @@
 rust/target
 rust/*/tests
 rust/*/examples
+packages/*/tests
 domain/*/tests
 domain/Core/*/tests
 **/*.test.ts

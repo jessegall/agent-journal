@@ -25,7 +25,7 @@ final class FolderRunToolTest extends EngineTestCase
         $this->asActor($agent, fn () => JournalServer::tool(FolderRunTool::class, ['line' => 'ls; exit 3']))
             ->assertOk()
             ->assertSee('a.txt')
-            ->assertSee('"exit_code":3');
+            ->assertSee('","exit_code":3,"output":"');
     }
 
     public function test_a_command_that_made_a_repository_is_told_what_was_taken_from_it(): void

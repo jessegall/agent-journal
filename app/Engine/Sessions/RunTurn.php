@@ -161,6 +161,27 @@ final readonly class RunTurn
     }
 
     /**
+     * Why the journal refused the newest stop of the run it refused; none when it refused none.
+     *
+     * @return Option<string>
+     */
+    public function newestRefusal(): Option
+    {
+        return $this->run->refusedStops()->reorder('number', 'desc')->option()
+            ->flatMap(static fn (DriverRunHookCall $stop): Option => $stop->asResource()->refusal);
+    }
+
+    /**
+     * How many stops the journal refused since the newest prompt, or in all of a run it saw no prompt of.
+     */
+    public function refusedStopCount(): int
+    {
+        return $this->newestPrompt()
+            ->map(fn (DriverRunHookCall $prompt): int => $this->ownCallsAfter($prompt)->refusedStops()->count())
+            ->getOrCall(fn (): int => $this->run->refusedStops()->count());
+    }
+
+    /**
      * The run's own allowed tool requests in the turn.
      *
      * @return ModelQuery<DriverRunHookCall>
@@ -251,14 +272,6 @@ final readonly class RunTurn
     public function hasTaskAtWork(): bool
     {
         return $this->tasksAtWork() !== [];
-    }
-
-    /**
-     * Whether a task that went on at the last stop would be lost with the driver, as no agent can start it again.
-     */
-    public function hasTaskLostWithDriver(): bool
-    {
-        return array_any($this->tasksAtWork(), static fn (BesideTask $task): bool => ! $task->isMonitor);
     }
 
     /**

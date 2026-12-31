@@ -64,6 +64,7 @@ final readonly class MessageEntryFactory
             'isEdited' => $message->version > 1,
             'requestsAnswer' => $message->requestsAnswer,
             'isImportant' => $message->isImportant,
+            'isNarration' => $message->isNarration,
             'isMissed' => in_array($message->id, $this->missedIds, true),
             'writtenFor' => $message->writtenForActorId->map($this->authors->authorOf(...)),
         ]);

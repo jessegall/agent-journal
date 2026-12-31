@@ -11,12 +11,13 @@ use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftComman
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\AutomationExampleData;
 use Domain\Automation\Data\AutomationStartData;
+use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Data\ExampleTabData;
 use Domain\Automation\Dto\AutomationExample;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\ExampleRegistry;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 
 /**
  * Reads what a new automation can start from.
@@ -28,7 +29,7 @@ final readonly class AutomationStartReader
         private AutomationHomePages $homes,
         private ExampleRegistry $catalogue,
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
     ) {}
 
     /**
@@ -36,8 +37,19 @@ final readonly class AutomationStartReader
      */
     public function read(): AutomationStartData
     {
+        return $this->startingIn($this->homes->startPlaces($this->current->actor()));
+    }
+
+    /**
+     * The chats and the examples.
+     *
+     * @param  list<AutomationStartPlaceData>  $places
+     * @return AutomationStartData
+     */
+    public function startingIn(array $places): AutomationStartData
+    {
         return AutomationStartData::from([
-            'places' => $this->homes->startPlaces($this->current->actor()),
+            'places' => $places,
             'tabs' => ExampleTabData::listed(),
             'examples' => $this->cardsOf($this->catalogue->all()),
             'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),

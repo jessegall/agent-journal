@@ -25,7 +25,7 @@
         {
             "type": "text",
             "lines": [
-                "Agents can read and change all files and run commands · Only in this folder · First start may take a minute"
+                "Agents can read and change all files and run commands · In this folder · A closed terminal’s agent goes on here, outside the container · First start may take a minute"
             ],
             "look": "note"
         },

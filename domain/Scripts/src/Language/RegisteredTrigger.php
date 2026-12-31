@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Enums\HookType;
-use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
@@ -17,8 +17,16 @@ use Override;
  */
 final readonly class RegisteredTrigger extends GroupedName
 {
-    public function __construct(public ScriptTrigger $trigger)
-    {
+    /**
+     * @param  ScriptTrigger  $trigger
+     * @param  class-string<BusMessage>|HookType  $source  the event, command or hook it waits for
+     * @param  list<string>  $recipients  the keys of the types of actor it happens for
+     */
+    public function __construct(
+        public ScriptTrigger $trigger,
+        public string|HookType $source,
+        public array $recipients,
+    ) {
         parent::__construct(WordOf::of($trigger));
     }
 
@@ -40,7 +48,7 @@ final readonly class RegisteredTrigger extends GroupedName
      */
     public function isHook(): bool
     {
-        return self::isHookSource(TriggeredBy::of($this->trigger)->source);
+        return self::isHookSource($this->source);
     }
 
     /**
@@ -48,7 +56,7 @@ final readonly class RegisteredTrigger extends GroupedName
      */
     public function happensFor(string $actorType): bool
     {
-        return in_array($actorType, TriggeredBy::of($this->trigger)->recipients, true);
+        return in_array($actorType, $this->recipients, true);
     }
 
     /**

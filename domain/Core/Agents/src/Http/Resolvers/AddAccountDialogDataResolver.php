@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Models\AccountLogin;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
@@ -48,6 +50,10 @@ final readonly class AddAccountDialogDataResolver implements PageResolver
             throw new NotFoundHttpException();
         }
 
-        return AddAccountDialogData::ofAccount($account);
+        $latest = AccountLogin::query()->latestRenewalOf([$account->id])->option();
+
+        return AddAccountDialogData::ofAccount($account, $latest->flatMap(
+            static fn (AccountLogin $login): Option => $login->failure,
+        ));
     }
 }

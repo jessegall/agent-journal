@@ -8,7 +8,6 @@ use Domain\Machines\Http\Controllers\ConnectMachineController;
 use Domain\Machines\Http\Controllers\OfferMachineController;
 use Domain\Machines\Http\Controllers\RecordServiceReportController;
 use Domain\Machines\Http\Controllers\ShowMachineProgramController;
-use Domain\Machines\Http\Controllers\ShowMachineScriptController;
 use Domain\Machines\Http\Controllers\ShowServiceStateController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
@@ -24,13 +23,7 @@ Route::post('/machines/connect', ConnectMachineController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('machines.connect');
 
-// What the line for Runs processes fetches, with no session: neither holds a code or a secret.
-Route::get('/install/m/{number}', ShowMachineScriptController::class)
-    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
-    ->middleware(['throttle:30,1,machines-script', 'cache.headers:no_store'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('machines.script');
-
+// The program a line for Runs processes fetches, with no session: it holds no code and no secret.
 Route::get('/install/m/{number}/{system}', ShowMachineProgramController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->middleware(['throttle:30,1,machines-program', 'cache.headers:no_store'])

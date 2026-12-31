@@ -2,6 +2,7 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
+import { panelItem } from "@shared/testing/made";
 import { shell } from "@shared/testing/shellTesting";
 import type { IconStatus, PanelItemData } from "@/generated/types/core";
 import type { PanelListSize } from "@shared/usePanelListView";
@@ -21,7 +22,7 @@ enableAutoUnmount(afterEach);
 const DRIVER = { label: "Claude Code", markUrl: "/claude.svg", hasBrandColours: true };
 
 function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
-    return {
+    return panelItem({
         key: "one",
         label: "Wren",
         line: "Runs a command",
@@ -29,29 +30,11 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         icon: "agents",
         iconStatus,
         iconStatusLabel: "Working",
-        driverMark: null,
-        detail: null,
-        tag: null,
-        isUnread: false,
-        lineType: null,
-        section: null,
-        ownerGroup: null,
-        sharedWith: null,
-        image: null,
-        contextMenu: null,
-        actions: [],
-        group: null,
         note: "2 min",
-        settings: [],
-        number: null,
         mark: { driver: DRIVER, isDashed },
         aside: "Interface builder",
         noteLine: "Local · Native · Sonnet · High",
-        version: null,
-        hasEnded: false,
-        noteTime: null,
-        focus: null,
-    };
+    });
 }
 
 /** The item under a menu host, which the dots of its menu need. */

@@ -21,7 +21,7 @@ final class RetryPluginCheckTest extends EngineTestCase
     {
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
-        $this->checkerReports(self::passed());
+        $this->scannerPrints(self::passed());
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 

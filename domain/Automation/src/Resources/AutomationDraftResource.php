@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalResource;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Http\Pages\Contracts\CreatedAddress;
@@ -33,6 +34,7 @@ final class AutomationDraftResource extends JournalResource implements ApiRecord
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $place,
+        #[RawData('a draft as it was filled in')]
         public readonly array $fields,
         public readonly int $version,
         public readonly Carbon $createdAt,

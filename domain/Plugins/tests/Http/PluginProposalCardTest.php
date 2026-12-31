@@ -15,8 +15,8 @@ use Domain\Plugins\Tests\Support\ProposesPlugins;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 
-#[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(PluginProposalCard::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class PluginProposalCardTest extends PluginPageTestCase
 {
     use ProposesPlugins;
@@ -24,6 +24,7 @@ final class PluginProposalCardTest extends PluginPageTestCase
     public function test_the_owner_approves_an_update_on_its_card_which_then_shows_the_decision(): void
     {
         $project = $this->projectWithCheckout();
+
         $this->switchedOnFor($project, $this->approvedImport($this->owner, '1.0.0', ['project.read']));
 
         $this->agentIn($project);
@@ -70,8 +71,8 @@ final class PluginProposalCardTest extends PluginPageTestCase
         $this->proposedRepository();
 
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.card.title', 'git.example/plugins/code-commandments.git')
-            ->where('entries.items.0.card.proposal.source', 'git.example/plugins/code-commandments.git · v1.0.0')
+            ->where('entries.items.0.card.title', 'git.example/plugins/line-counter.git')
+            ->where('entries.items.0.card.proposal.source', 'git.example/plugins/line-counter.git · v1.0.0')
             ->where('entries.items.0.card.proposal.notices', [__('plugins.proposal.new_address')])
             ->where('entries.items.0.card.proposal.load.label', __('plugins.proposal.load'))
             ->where('entries.items.0.card.proposal.approve', null));
@@ -80,6 +81,7 @@ final class PluginProposalCardTest extends PluginPageTestCase
     public function test_a_release_from_another_address_says_so(): void
     {
         $project = $this->projectWithCheckout();
+
         $this->switchedOnFor($project, $this->approvedImport($this->owner, '1.0.0', ['project.read']));
 
         $this->agentIn($project);

@@ -24,6 +24,7 @@ use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
@@ -67,7 +68,7 @@ final class CheckWorkTest extends AgentContainerTestCase
         $this->pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
         $this->stopFolderSearch($this->pluginId);
-        $this->checkerReports(self::passed());
+        $this->scannerPrints(self::passed());
 
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
     }
@@ -136,10 +137,10 @@ final class CheckWorkTest extends AgentContainerTestCase
 
     public function test_a_check_that_ran_out_of_time_says_so_and_names_what_it_found(): void
     {
-        $finding = self::reportWithFinding(CheckRunState::Incomplete)->findings;
-        $coverage = CheckCoverageData::from(['reason' => 'checker-timeout']);
+        $findings = self::reportWithFinding(CheckRunState::Findings)->findings;
+        $coverage = CheckCoverageData::from(['skipped' => [SkippedRuleData::ofFile('b.php', 'checker-timeout')]]);
 
-        $this->checkerReports(new CheckReport(CheckRunState::Incomplete, $finding, $coverage));
+        $this->scannerPrints(new CheckReport(CheckRunState::Incomplete, $findings, $coverage));
 
         $process = $this->processOf($this->startCheck());
 
@@ -205,12 +206,14 @@ final class CheckWorkTest extends AgentContainerTestCase
         // One that still waits in the queue is not sent beside itself.
         foreach (range(1, 3) as $_) {
             $this->travel(2)->minutes();
+
             $this->recoverRuns();
         }
 
         Bus::assertDispatchedTimes(RunPluginCheck::class, 2);
 
         $this->travel(CheckRunner::CLAIM_SECONDS)->seconds();
+
         $this->recoverRuns();
 
         Bus::assertDispatchedTimes(RunPluginCheck::class, 3);
@@ -276,7 +279,7 @@ final class CheckWorkTest extends AgentContainerTestCase
         $data = ScheduleAdvisoryCheckData::new(
             strtolower((string) Str::ulid()),
             self::PROJECT,
-            'code-commandments',
+            'line-counter',
             $choice->grant_revision,
             CheckoutScope::Own,
             new Some(self::CHECKOUT),

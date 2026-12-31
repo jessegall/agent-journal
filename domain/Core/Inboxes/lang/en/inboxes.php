@@ -20,7 +20,7 @@ return [
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Messages between you and your agents',
-    'empty_notice.title' => 'No inboxes yet',
+    'empty_notice.title' => 'No chats yet',
 
     // ----------[ Filters ]----------
 
@@ -33,15 +33,16 @@ return [
     'filters.file.label.other' => 'Other',
     'filters.message_list.label.all' => 'All',
     'filters.message_list.label.replies' => 'Replies',
+    'filters.message_list.label.narration' => 'Narration',
 
     // ----------[ Inbox ]----------
 
-    'inbox.reader_meta' => 'Inbox',
+    'inbox.reader_meta' => 'Chat',
 
     // ----------[ Inbox Actions ]----------
 
-    'inbox_actions.delete_question' => 'Delete this inbox?',
-    'inbox_actions.deleted' => 'Inbox deleted',
+    'inbox_actions.delete_question' => 'Delete this chat?',
+    'inbox_actions.deleted' => 'Chat deleted',
 
     // ----------[ Inbox Members ]----------
 
@@ -61,6 +62,7 @@ return [
     'inbox_refused.message_to_oneself' => 'You cannot send a message to yourself. Name somebody else, or an inbox.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
     'inbox_refused.outsider_elsewhere' => ':name is from another journal and can only be in the chat shared with it.',
+    'inbox_refused.recipient_unavailable' => 'You cannot reach :recipient_id. Check the recipient or name a shared inbox.',
     'inbox_refused.upload_shared' => 'File :upload_id is already shared.',
 
     // ----------[ Inbox Resource ]----------
@@ -80,6 +82,7 @@ return [
     'mcp.tools.create_message.body.description' => 'The text of the message.',
     'mcp.tools.create_message.description' => 'Sends a message to an agent, a user or an inbox.',
     'mcp.tools.create_message.done' => 'Sent a message',
+    'mcp.tools.create_message.idle_reader' => 'An agent that is idle reads this at its next turn. Set requestsAnswer when you need an answer to go on.',
     'mcp.tools.create_message.replies_to_message.description' => 'The id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
     'mcp.tools.create_message.requests_answer.description' => 'Set to true when you need an answer to go on. A reply then wakes you even if this message is itself a reply. Defaults to false.',
     'mcp.tools.create_message.to.description' => 'Who gets it: the id of an agent or of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
@@ -134,10 +137,16 @@ return [
 
     // ----------[ Title ]----------
 
-    'title' => 'Inboxes',
+    'title' => 'Chats',
 
     // ----------[ Search ]----------
 
     'search.chat' => 'Chat',
     'search.message' => 'Message',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.happenings.created' => 'Message written',
+    'triggers.happenings.read' => 'Message read',
+    'triggers.happenings.create_requested' => 'Message about to be written',
 ];

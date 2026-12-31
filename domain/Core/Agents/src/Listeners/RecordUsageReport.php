@@ -47,7 +47,7 @@ final readonly class RecordUsageReport
     private function isNew(string $actorId, RecordUsageLimitsData $report): bool
     {
         $used = array_map(static fn (UsageLimitData $limit): array => [
-            $limit->windowMinutes,
+            $limit->slot(),
             $limit->usedPercent,
             $limit->resetsAt->timestamp,
         ], $report->usageLimits);

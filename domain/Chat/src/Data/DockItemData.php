@@ -119,7 +119,17 @@ final class DockItemData extends JournalData
             $values,
         );
 
-        return new DockItemActionPair(new Some($pin), new Some($close));
+        $closing = $close->removing(self::thingOf($item));
+
+        return new DockItemActionPair(new Some($pin), new Some($closing));
+    }
+
+    /**
+     * The name of the card as it is shown now, which a card docked again does not get.
+     */
+    public static function thingOf(DockItem $item): string
+    {
+        return "dock:{$item->id}:{$item->shown_at->getTimestampMs()}";
     }
 
     /**

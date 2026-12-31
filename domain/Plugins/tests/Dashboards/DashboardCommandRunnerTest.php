@@ -10,14 +10,9 @@ use App\Engine\Options\Some;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
-use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dashboards\DashboardCommandRunner;
-use Domain\Plugins\Data\CheckCoverageData;
-use Domain\Plugins\Dto\CheckReport;
-use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
-use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Tests\Support\Attributes\TestSubject;
@@ -41,6 +36,27 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
         $this->assertNull($dashboard->failure);
         $this->assertSame(['sh', 'tools/dashboard.sh', '/tmp/input.json'], $this->started[0]->command);
         $this->assertSame([], $this->started[0]->mounts);
+        $this->assertSame(self::SCANNER, $this->started[0]->image);
+    }
+
+    public function test_a_release_that_brings_no_image_needs_an_update_and_runs_no_command(): void
+    {
+        $permissions = ['project.read', 'checks.run', 'dashboard.show'];
+
+        $release = $this->approvedImport($this->owner, '1.0.0', $permissions, [
+            'manifestVersion' => 2,
+            'dashboard' => [
+                'title' => 'Words',
+                'command' => ['sh', 'tools/dashboard.sh'],
+            ],
+        ]);
+
+        $choice = $this->switchedOnFor($this->projectWithCheckout(), $release);
+
+        $this->commandPrints('Overview');
+
+        $this->assertStringContainsString(route('plugins.show', $choice->pluginId), $this->madeFor($choice)->failure);
+        $this->assertSame([], $this->started);
     }
 
     public function test_the_last_good_one_stays_with_what_went_wrong_after_it(): void
@@ -72,9 +88,14 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
         $choice = $this->choiceWithDashboard(['command' => ['cat', '{project}/coverage.json']]);
 
         $this->commandPrints('Overview');
+
         $this->assertSame('No check yet', $this->madeFor($choice)->failure);
 
-        $this->checkRunOf($choice, ['state' => 'passed', 'snapshot_folder' => 'kept']);
+        $this->checkRunOf($choice, [
+            'state' => 'passed',
+            'snapshot_folder' => 'kept',
+        ]);
+
         $this->assertNull($this->madeFor($choice)->failure);
 
         $this->assertCount(1, $this->started);
@@ -89,11 +110,12 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
         $choice = $this->choiceWithDashboard();
 
         $this->commandPrints('Overview');
+
         $this->madeFor($choice);
 
-        $revision = $this->storedChoice($choice)->grant_revision;
+        $seenRevision = $this->storedChoice($choice)->grant_revision;
 
-        $this->dispatch(new SwitchPluginOffCommand($choice->pluginId, $choice->projectId, $revision));
+        $this->dispatch(new SwitchPluginOffCommand($choice->pluginId, $choice->projectId, $seenRevision));
 
         $this->assertSame('No dashboard', $this->madeFor($choice)->failure);
         $this->assertCount(1, $this->started);
@@ -102,14 +124,6 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
     public function test_it_is_made_again_when_a_check_ends(): void
     {
         $choice = $this->choiceWithDashboard();
-        $commandments = $this->createStub(PluginChecker::class);
-
-        $commandments->method('key')->willReturn('code-commandments');
-
-        $commandments->method('reportOn')
-            ->willReturn(new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])));
-
-        $this->app->instance(CodeCommandmentsChecker::class, $commandments);
 
         $this->commandPrints('After the check');
         $this->dispatch(new StartPluginCheckCommand($choice->pluginId, $choice->projectId));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -88,13 +89,14 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
     #[Override]
     public function leavesHome(ActionData $action, string $makerId): bool
     {
-        $holder = $action->inputOf('holder');
-        $project = $action->inputOf('project');
+        $holder = $action->inputOf('holder')->get();
+        $project = $action->inputOf('project')->get();
 
         return $holder !== $makerId || $this->workingProjects->projectOf($makerId)->select($project)->isEmpty();
     }
 
     #[Override]
+    #[KeyedByName('the name of each input')]
     public function inputFields(): array
     {
         return [

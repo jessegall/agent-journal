@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
+use App\Engine\Domains\Contracts\Journal;
+use Domain\Projects\Contracts\FolderServiceNews;
 use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Http\Requests\FolderWorkNextRequest;
 use Domain\Projects\Support\FolderWorkQueue;
@@ -15,7 +17,7 @@ use Illuminate\Http\Response;
  */
 final readonly class TakeFolderWorkController
 {
-    public function __construct(private FolderWorkQueue $queue) {}
+    public function __construct(private FolderWorkQueue $queue, private Journal $journal) {}
 
     /**
      * The command with its input, given once, or no content.
@@ -25,7 +27,13 @@ final readonly class TakeFolderWorkController
         $keyDigest = $request->keyDigest();
         $work = $this->queue->take($keyDigest);
 
-        return $work->map(self::responseOf(...))->getOrElse(new Response(status: Response::HTTP_NO_CONTENT));
+        $response = $work->map(self::responseOf(...))->getOrElse(new Response(status: Response::HTTP_NO_CONTENT));
+
+        foreach ($this->journal->extensions()->implementing(FolderServiceNews::class)->make() as $news) {
+            $response->headers->add($news->headersFor($request, $request->projectId()));
+        }
+
+        return $response;
     }
 
     /**

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Counts the external programs a sweep starts for synthetic chat folders.
+# Counts the external programs a sweep starts for synthetic chat folders: count-command-sweep.sh [cleaned]
+# With cleaned it counts the round that clears away agents that were cleaned up.
 set -eu
 
 make_bundle() {
@@ -76,8 +77,22 @@ case "$name" in
             *) printf '%s 1 sh end-commands.sh --check\n' "$SWEEP_PID"
                exec /bin/cat "$SWEEP_FIXTURE/ps.txt" ;;
         esac ;;
-    curl) printf '{"ended":[],"idle":[],"idleTests":[],"copyRemovals":[],"copiesToRead":[],"doneChats":[]}\n' ;;
-    docker) : ;;
+    curl)
+        # Only once agents were cleaned up does the journal name any.
+        case "$*" in
+            *runs=*) answer=ended ;;
+            *chats=*) answer=chats ;;
+            *running=* | *copies=*) answer=copies ;;
+            *) answer=none ;;
+        esac
+        if [ -f "$SWEEP_FIXTURE/answer-$answer" ]; then exec /bin/cat "$SWEEP_FIXTURE/answer-$answer"; fi
+        printf '{"ended":[],"idle":[],"idleTests":[],"copyRemovals":[],"copiesToRead":[],"doneChats":[]}\n' ;;
+    docker)
+        case "$1 $2" in
+            "ps --all") [ ! -f "$SWEEP_FIXTURE/containers" ] || exec /bin/cat "$SWEEP_FIXTURE/containers" ;;
+            "inspect --format") case "$3" in *Image*) echo sha256:image ;; *) echo true ;; esac ;;
+            "image inspect") echo '1 0' ;;
+        esac ;;
     sysctl) printf '{ %s.00 0.00 0.00 }\n8\n' "$SWEEP_LOAD" ;;
     *) exec "$SWEEP_FIXTURE/tools/$name" "$@" ;;
 esac
@@ -93,6 +108,29 @@ TOOL
     done
 }
 
+# Three agents that were cleaned up, each with a chat folder, a copy of the project and a running and a stopped container.
+make_cleaned() {
+    local number=1 run copy runs='' removals='' head
+    git init -q "$fixture/project"
+    git -C "$fixture/project" -c user.name=test -c user.email=test@journal commit -q --allow-empty -m start
+    head=$(git -C "$fixture/project" rev-parse HEAD)
+    while [ "$number" -le 3 ]; do
+        run=$(printf '02%024d' "$number")
+        mkdir -p "$fixture/chats/$run/processes"
+        printf 'folder%s\n' "$number" > "$fixture/chats/$run/temporary"
+        copy="$fixture/home/.local/share/journal/worktrees/journal-copy$number/project"
+        git -C "$fixture/project" worktree add -q -b "journal/copy$number" "$copy"
+        printf 'running|running%s|one-%s|%s|%s\n' "$number" "$number" "$copy" "$fixture/chats/$run" >> "$fixture/containers"
+        printf 'exited|exited%s|two-%s|%s|%s\n' "$number" "$number" "$copy" "$fixture/chats/$run" >> "$fixture/containers"
+        runs="$runs,\"$run\""
+        removals="$removals,{\"branch\":\"journal/copy$number\",\"head\":\"$head\",\"files\":[],\"isForced\":false}"
+        number=$((number + 1))
+    done
+    printf '{"ended":[%s]}\n' "${runs#,}" > "$fixture/answer-ended"
+    printf '{"ended":[],"doneChats":[%s]}\n' "${runs#,}" > "$fixture/answer-chats"
+    printf '{"ended":[],"copyRemovals":[%s]}\n' "${removals#,}" > "$fixture/answer-copies"
+}
+
 count_sweep() {
     local label=$1 base_path=$PATH
     : > "$fixture/launches"
@@ -106,12 +144,32 @@ count_sweep() {
         < "$fixture/launches"
 }
 
+# How many folders of chats, and copies, of the cleaned up agents are left.
+count_left() {
+    local chats=0 copies=0 entry
+    for entry in "$fixture/chats"/02*; do
+        [ ! -d "$entry" ] || chats=$((chats + 1))
+    done
+    for entry in "$fixture/home/.local/share/journal/worktrees"/*/*; do
+        [ ! -d "$entry" ] || copies=$((copies + 1))
+    done
+    printf '{"chatsLeft":%s,"copiesLeft":%s}\n' "$chats" "$copies"
+}
+
 main() {
     fixture=$(mktemp -d "${TMPDIR:-/tmp}/command-sweep.XXXXXX")
     trap 'rm -rf -- "$fixture"' 0
     make_bundle
-    make_chats
     make_counters
+    if [ "${1:-}" = cleaned ]; then
+        mkdir -p "$fixture/chats"
+        : > "$fixture/ps.txt"
+        make_cleaned
+        count_sweep cleaned 0
+        count_left
+        return
+    fi
+    make_chats
     count_sweep first 0
     touch -t 202001011200 "$fixture/chats/.commands-checked"
     count_sweep unchanged 0

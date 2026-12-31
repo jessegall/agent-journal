@@ -105,6 +105,7 @@ $(print_values folder "$folder" port "${address##*:}" host "${address%:*}" place
     rm -f -- "$INSTALL_FAILURE"
     release_menu
     print_end "$folder"
+    build_later_services
 }
 
 # Installs without a screen, in the folder and at the address given beforehand, or else the usual ones.
@@ -118,6 +119,7 @@ install_as_given() {
     install_here "$install
 $(print_values folder "$folder" port "$port" host "$host" place "$place" shown no)"
     print_end "$folder"
+    build_later_services
 }
 
 # Installs the journal on this machine and ends in its folder; one that stood there is put aside, and deleted at the end.
@@ -127,6 +129,7 @@ install_here() {
     folder=$(read_value "$install" folder)
     port=$(read_value "$install" port)
     shown=$(read_value "$install" shown)
+    has_play_domain_apart "${JOURNAL_PLAY_DOMAIN:-}" "${JOURNAL_DOMAIN:-}" || fail "$(print_text install.play_domain)"
     require_free_port "$port" "$folder"
     allow_agents_docker "$release" "$shown"
     allow_projects_docker "$release"
@@ -391,6 +394,7 @@ move_release() {
 
 # Prepares the folder, downloads, installs and sets up the database, saying each step as it begins: <values>
 run_install_steps() {
+    local problems
     show_step preparing "$(print_text install.step_preparing)"
     prepare_folder "$1"
     show_step downloading "$(print_text install.step_downloading)"
@@ -401,6 +405,8 @@ run_install_steps() {
     prepare_viewer_login || fail "$(print_text install.viewer_no_login)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
+    problems=$(make_agent_images 2>&1) ||
+        fail "$(print_text install.agent_images_failed problems "$(printf '%s' "$problems" | tr '\n' ' ')")"
     build_agent_images
     # The commit is written last: a stopped install leaves an unfinished one, which its exit takes away.
     finish_install "$1"
@@ -495,7 +501,7 @@ run_with_progress() {
 # comes, and prints how many bytes are printed now: as many as before when the log cannot be read at that moment.
 print_new_lines() {
     local size printed=${2:-0}
-    size=$(wc -c < "$1" 2> /dev/null | tr -d ' ') || size=
+    size=$({ wc -c < "$1"; } 2> /dev/null | tr -d ' ') || size=
     size=${size:-$printed}
     if [ "$size" -gt "$printed" ]; then
         tail -c "+$((printed + 1))" "$1" 2> /dev/null | head -c "$((size - printed))" >&2 || :
@@ -517,7 +523,9 @@ list_build_steps() {
 
 # Downloads the images and builds the journal's own, as one run the bar follows.
 fetch_images() {
-    docker compose pull --ignore-buildable && { docker compose build || build_private_images; }
+    docker compose pull --ignore-buildable &&
+        { pull_release_images $(name_project_images "$(read_setting COMPOSE_PROJECT_NAME)" app web hooks tunnel credentials) ||
+            docker compose build || build_private_images; }
 }
 
 # Builds once more with the key of GitHub's own command, for a private package; fails when it is not signed in.
@@ -535,9 +543,26 @@ print_warnings() {
 # What the journal downloads and builds once.
 download_services() {
     prepare_shared_folders || fail "$(print_text install.no_shared_folders)"
-    prepare_viewer || fail "$(print_text install.viewer_not_prepared)"
+    prepare_viewer_files || fail "$(print_text install.viewer_not_prepared)"
     remember_images_before
     run_with_progress build_progress fetch_images || fail "$(download_failure)"
+}
+
+# Builds and starts what most people do not use at once, after the journal's address was given: the viewer of shared
+# artifacts. A build that fails leaves the journal as it is, and the next update builds it.
+build_later_services() {
+    local jobs
+    print_text install.viewer_building
+    mark_viewer_building || :
+    jobs=$(count_build_jobs "$(docker info --format '{{.NCPU}}' 2> /dev/null)")
+    if { pull_release_images $(name_project_images "$(read_setting COMPOSE_PROJECT_NAME)" artifact-viewer) ||
+        JOURNAL_BUILD_JOBS=$jobs docker compose build artifact-viewer >&2; } && switch_viewer_service_on &&
+        docker compose up -d --no-build artifact-viewer >&2; then
+        rm -f -- "$VIEWER_BUILDING_FILE"
+        return 0
+    fi
+    rm -f -- "$VIEWER_BUILDING_FILE"
+    print_text install.viewer_later >&2
 }
 
 # Why the download stopped: the download server out of reach, or else that it did not finish.

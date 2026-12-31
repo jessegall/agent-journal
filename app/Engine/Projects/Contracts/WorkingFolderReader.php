@@ -24,6 +24,11 @@ interface WorkingFolderReader
     public function folderOf(Actor $actor): WorkingFolder;
 
     /**
+     * Has a folder of the actor that could not be made, made once more.
+     */
+    public function prepareAgain(Actor $actor): void;
+
+    /**
      * The folder on the server whose files the actor works on, to read them without a start; none for an actor that
      * works in its scratch folder or on a machine of its own.
      *

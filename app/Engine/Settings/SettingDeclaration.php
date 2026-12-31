@@ -36,6 +36,7 @@ final readonly class SettingDeclaration
      * @param  Option<array{int, int}>  $range  the lowest and highest number it takes
      * @param  Option<string>  $notBelow  the key of the setting whose number it may not go below
      * @param  Option<string>  $notAbove  the key of the setting whose number it may not go above
+     * @param  list<class-string>  $reloadSignals  the event groups that change the values it can be given
      */
     public function __construct(
         public string $key,
@@ -52,6 +53,7 @@ final readonly class SettingDeclaration
         public Option $range = new None(),
         public Option $notBelow = new None(),
         public Option $notAbove = new None(),
+        public array $reloadSignals = [],
     ) {}
 
     /**

@@ -17,27 +17,25 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ConnectionMenu::class)]
 final class ConnectionMenuTest extends EngineTestCase
 {
-    public function test_the_tab_shows_the_connection_and_the_ways_to_connect_under_the_tabs(): void
+    public function test_the_tab_shows_the_connection_under_the_tabs(): void
     {
         $frame = new StartMenuTabFrame('Journal', [TerminalMenuItemData::of('project-files', 'Files')]);
         $connectionItems = [TerminalMenuItemData::of('journal', 'Journal')];
-        $choiceItems = [TerminalMenuItemData::of('github', 'GitHub')];
 
-        $screen = new ConnectionMenu($frame, $connectionItems, $choiceItems)->toMenuResponse();
+        $screen = new ConnectionMenu($frame, $connectionItems)->toMenuResponse();
 
         $this->assertSame('connection', $screen->key);
         $this->assertSame(ChildScreen::of(ConnectionMenu::class)->label(), $screen->title);
-        $this->assertSame(['header', 'tabs', 'list', 'text', 'list', 'keys'], array_column($screen->sections, 'type'));
+        $this->assertSame(['header', 'tabs', 'list', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame('connection', $screen->sections[1]->openKey);
         $this->assertSame(['journal'], array_column($screen->sections[2]->items, 'key'));
-        $this->assertSame(['github'], array_column($screen->sections[4]->items, 'key'));
     }
 
     public function test_the_tab_has_the_keys_every_tab_has(): void
     {
         $frame = new StartMenuTabFrame('Journal', [TerminalMenuItemData::of('project-files', 'Files')]);
 
-        $screen = new ConnectionMenu($frame, [], [])->toMenuResponse();
+        $screen = new ConnectionMenu($frame, [])->toMenuResponse();
 
         $labels = [
             MenuAction::next()->hint()->label,
@@ -45,7 +43,7 @@ final class ConnectionMenuTest extends EngineTestCase
             MenuAction::goBack()->hint()->label,
         ];
 
-        $this->assertSame($labels, array_column($screen->sections[5]->keys, 'label'));
+        $this->assertSame($labels, array_column($screen->sections[3]->keys, 'label'));
     }
 
     public function test_the_start_screen_names_the_project_beside_the_tab(): void

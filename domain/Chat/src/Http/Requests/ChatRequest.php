@@ -108,9 +108,19 @@ class ChatRequest extends RecordRequest implements ConversationChat
     #[Override]
     public function changeCursor(): Option
     {
+        return $this->changeCursorOf($this->recordId());
+    }
+
+    /**
+     * How far the page holds the newest entries of the chat of the inbox, as changeCursor gives it for the address.
+     *
+     * @return Option<ChatChangeCursor>
+     */
+    public function changeCursorOf(string $inboxId): Option
+    {
         $texts = (string) $this->headers->get(self::CHANGE_CURSOR_HEADER);
 
-        return ChatChangeCursor::ofChatIn($texts, $this->recordId());
+        return ChatChangeCursor::ofChatIn($texts, $inboxId);
     }
 
     /**

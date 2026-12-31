@@ -16,14 +16,14 @@ use Illuminate\Filesystem\Filesystem;
 use Throwable;
 
 /**
- * Stages the exact files of a plugin from a shipped package, a folder in the imports folder or one commit of a Git
+ * Stages the exact files of a plugin from the included list, a folder in the imports folder or one commit of a Git
  * repository the same way: only the manifest and the files it names are copied, each a plain file, and the copy is
  * kept under its digest once it is checked. Nothing of the package runs.
  */
 final readonly class PackageStager
 {
     /**
-     * The shape of a shipped package's key or an imported folder's name.
+     * The shape of an imported folder's name.
      */
     public const string FOLDER_NAME = '/^[a-z0-9][a-z0-9._-]{0,119}$/';
 
@@ -31,7 +31,7 @@ final readonly class PackageStager
         private Filesystem $disk,
         private PluginReleaseDisk $releases,
         private GitPackageFetcher $git,
-        private ShippedPackages $shipped,
+        private IncludedPlugins $included,
         private ToolIndex $tools,
         #[Config('plugins.imports_folder')]
         private string $importsFolder,
@@ -69,14 +69,30 @@ final readonly class PackageStager
         }
 
         if ($source->source->is(PluginSourceType::Shipped)) {
-            $folder = $this->shipped->folderOf($source->location);
-        } else {
-            $folder = $this->importedFolderOf($source->location);
+            return $this->fillIncluded($source, $staging);
         }
 
-        $this->copy($folder, $staging);
+        $this->copy($this->importedFolderOf($source->location), $staging);
 
         return $source;
+    }
+
+    /**
+     * Copies the commit the list of included plugins names for the plugin, and gives the source with it; refused when the
+     * list names no such plugin, or the commit holds another one.
+     */
+    private function fillIncluded(StagePluginReleaseData $source, string $staging): StagePluginReleaseData
+    {
+        $entry = $this->included->entryOf($source->location)
+            ->getOrThrow(PluginRefused::unknownPackage($source->location));
+
+        $commit = $this->git->fetchInto($entry->source(), $staging);
+
+        if (PluginPackage::of($staging, $this->disk)->manifest->key !== $source->location) {
+            throw PluginRefused::unknownPackage($source->location);
+        }
+
+        return StagePluginReleaseData::new($source->source, $source->location, $entry->revision, $commit);
     }
 
     /**
@@ -86,14 +102,20 @@ final readonly class PackageStager
     {
         $folder = "{$this->importsFolder}/{$name}";
 
-        $isImported = preg_match(self::FOLDER_NAME, $name) === 1 && $this->disk->exists($folder)
-            && $this->disk->type($folder) === 'dir';
-
-        if (! $isImported) {
+        if (! $this->isImported($name, $folder)) {
             throw PluginRefused::folderRefused($name);
         }
 
         return $folder;
+    }
+
+    /**
+     * Whether the name is that of a folder among the imports.
+     */
+    private function isImported(string $name, string $folder): bool
+    {
+        return preg_match(self::FOLDER_NAME, $name) === 1 && $this->disk->exists($folder)
+            && $this->disk->type($folder) === 'dir';
     }
 
     /**

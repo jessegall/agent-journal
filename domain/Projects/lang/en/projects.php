@@ -95,9 +95,10 @@ return [
 
     // ----------[ Add Project Dialog ]----------
 
+    'add_project_dialog.clone_label' => 'Clone from a Git address',
     'add_project_dialog.line' => 'More projects can be added later',
     'add_project_dialog.question' => 'Where is your project?',
-    'add_project_dialog.title' => 'Add project',
+    'add_project_dialog.title' => 'New project',
 
     // ----------[ Addressed Record ]----------
 
@@ -115,7 +116,7 @@ return [
 
     // ----------[ Agent Setting ]----------
 
-    'agent_setting.change' => 'Add or remove…',
+    'agent_setting.change' => 'Edit',
     'agent_setting.none' => 'No project',
     'agent_setting.title' => 'Project',
 
@@ -159,6 +160,7 @@ return [
     'choices.busy_line' => ':source · Another agent is working here',
     'choices.copy.line' => 'Work in a copy on its own branch',
     'choices.copy.unavailable' => 'Only for a project with Git',
+    'choices.copy_failed_line' => 'Copying the files failed',
     'choices.folder.busy' => 'Another agent is working here',
     'choices.folder.line' => 'Work directly in the project\'s files',
     'choices.local_start_label' => 'On your machine',
@@ -350,7 +352,7 @@ return [
 
     // ----------[ Menus ]----------
 
-    'menus.allow_agents.after' => 'Agents can read and change all files and run commands · Only in this folder · First start may take a minute',
+    'menus.allow_agents.after' => 'Agents can read and change all files and run commands · In this folder · A closed terminal’s agent goes on here, outside the container · First start may take a minute',
     'menus.allow_agents.prompt' => 'Let agents in Docker work in this folder?',
     'menus.allow_agents.title' => 'Allow agents',
     'menus.choose_server.title' => 'Which journal?',
@@ -363,7 +365,7 @@ return [
     'menus.confirm_send.move' => 'Send my files',
     'menus.confirm_send.title' => 'Send your files?',
     'menus.folder_not_connected.open_project' => 'Open its project on your journal\'s Projects page and choose Link folder.',
-    'menus.folder_not_connected.run_line' => 'Paste the line here',
+    'menus.folder_not_connected.run_line' => 'Paste the command here',
     'menus.folder_not_connected.title' => 'Folder not connected',
     'menus.link_confirm.after' => 'Agents work in this folder · Journal starts here',
     'menus.link_confirm.prompt' => 'Link this folder to the journal?',
@@ -408,7 +410,7 @@ return [
     'page.facts.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
     'page.facts.docker_off' => 'Docker off',
     'page.facts.docker_on' => 'Docker on',
-    'page.facts.writing' => '{1} 1 editing|[2,*] :count editing',
+    'page.facts.writing' => '{1} 1 agent editing|[2,*] :count agents editing',
     'page.import.again' => 'Clone again',
     'page.import.again_question' => 'Clone the latest commit again?',
     'page.import.again_started' => 'Cloning latest commit…',
@@ -416,7 +418,7 @@ return [
     'page.import.coming.title' => 'Getting the files',
     'page.import.failed.title' => 'Clone failed',
     'page.import.state.coming' => 'Cloning…',
-    'page.import.state.failed' => 'No files',
+    'page.import.state.failed' => 'Clone failed',
     'page.moments.added' => 'Project added',
     'page.moments.backed_up' => 'Backed up',
     'page.moments.backed_up_and_tested' => 'Backed up and tested',
@@ -464,8 +466,6 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.add_project.another_label' => 'Add another project',
-    'pages.add_project.done_label' => 'Done',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',
     'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects',
     'pages.deleted_projects.empty_notice.title' => 'No backups',
@@ -474,39 +474,16 @@ return [
     'pages.deleted_projects.restore_question' => 'Restore the latest backup as a new project? Connect its folders again afterwards.',
     'pages.deleted_projects.restoring' => 'Restoring backup…',
     'pages.deleted_projects.title' => 'Deleted projects',
-    'pages.setups.connect.line' => 'Where is your project?',
-    'pages.setups.connect.title.connect_a_project' => 'Connect a project',
-    'pages.setups.connect.title.connect_another_project' => 'Connect another project',
+    'pages.setups.connect.other_address_note' => 'Code at another Git address? Add it later under Projects.',
+    'pages.setups.connect.title' => 'Where is your code?',
     'pages.setups.connected.another_label' => 'Connect another project',
     'pages.setups.connected.line' => 'Ready for agents',
     'pages.setups.connected.primary.label' => 'Continue',
     'pages.setups.connected.title' => 'Project connected',
-    'pages.setups.folder' => 'Folders in :home_folder',
-    'pages.setups.folder.bridge_note' => 'Turn on folder access in the installer to see your folders here.',
-    'pages.setups.folder.empty_text' => 'No folders inside',
-    'pages.setups.folder.line' => 'Select a project folder',
-    'pages.setups.folder.loading_text' => 'Loading folders',
-    'pages.setups.folder.no_chosen_text' => 'No folder chosen yet',
-    'pages.setups.folder.options.line.pick_your_projects' => 'Pick your project\'s folder on this machine.',
-    'pages.setups.folder.options.line.run_one_command' => 'Run one command in your project\'s folder.',
-    'pages.setups.folder.options.title.choose_a_folder' => 'Choose a folder',
-    'pages.setups.folder.options.title.run_one_command' => 'Run one command',
-    'pages.setups.folder.picker_title' => 'Choose a folder',
-    'pages.setups.folder.search_label' => 'Search folders',
-    'pages.setups.folder.select_label' => 'Choose',
-    'pages.setups.folder.title' => 'Choose a folder',
-    'pages.setups.local.bridge_note' => 'Turn on folder access in the installer to see your folders here.',
-    'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
-    'pages.setups.local.continue_label' => 'Continue',
     'pages.setups.local.ended_text' => 'Create a new command and run it in your project\'s folder.',
     'pages.setups.local.ended_title' => 'Command expired',
     'pages.setups.local.expires_label' => 'Expires at',
-    'pages.setups.local.line' => 'Agents work in your folder · No copy made',
     'pages.setups.local.new_command_label' => 'New command',
-    'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
-    'pages.setups.local.step_lines.they_use_your' => 'Uses your own Claude or Codex sign-in',
-    'pages.setups.local.step_lines.your_machine_must' => 'Your machine must stay on',
-    'pages.setups.local.title' => 'Project on your machine',
     'pages.setups.local.waiting_label' => 'Waiting for command',
     'pages.setups.new.branch_label' => 'Branch',
     'pages.setups.new.branch_search_label' => 'Search branches',
@@ -525,6 +502,13 @@ return [
     'pages.setups.ready.line' => 'Add more projects from Projects',
     'pages.setups.ready.primary.label' => 'Finish setup',
     'pages.setups.ready.title' => 'You\'re ready',
+    'pages.setups.terminal.chat_line' => 'Opens here by itself',
+    'pages.setups.terminal.chat_name' => 'Your chat',
+    'pages.setups.terminal.line' => 'Go to your project\'s folder in your terminal and paste this',
+    'pages.setups.terminal.no_program_title' => 'No program installed',
+    'pages.setups.terminal.on_machine_line' => 'On :machine',
+    'pages.setups.terminal.press_enter_title' => 'Press Enter in your terminal',
+    'pages.setups.terminal.title' => 'Your terminal',
     'pages.unused_files.check' => 'Check now',
     'pages.unused_files.checking' => 'Checking storage…',
     'pages.unused_files.delete_all' => 'Delete unused files',
@@ -538,11 +522,6 @@ return [
     'pages.unused_files.leftovers' => 'Still cleaning up: :projects',
     'pages.unused_files.title' => 'Cleanup',
     'pages.unused_files.way_line' => 'Find unused project files',
-
-    // ----------[ Project Added Dialog ]----------
-
-    'project_added_dialog.line' => 'Ready for agents',
-    'project_added_dialog.title' => ':name is added',
 
     // ----------[ Project Backup Report ]----------
 
@@ -574,7 +553,9 @@ return [
     'reader.notice.no_reason' => 'No reason provided',
     'reader.notice.reconnect' => 'Reconnect or choose another folder',
     'reader.notice.storage' => ':storage: :status',
-    'reader.run_on_server' => 'Run this in Docker',
+    'reader.notice.try_again' => 'Try again',
+    'reader.notice.trying_again' => 'Trying again…',
+    'reader.run_on_server' => 'Run this on the server',
     'reader.server_needs_files' => 'Agents in Docker cannot reach this folder. Clone its repository or send the files.',
     'reader.space' => ':free of :total free',
 
@@ -629,6 +610,7 @@ return [
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
     'refused.has_files' => 'This project already has files in Docker.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
+    'refused.repository_not_failed' => 'The repository did not fail, so there is nothing to try again.',
     'refused.import_not_failed' => 'These files did not fail, so there is nothing to try again.',
     'refused.import_source_gone' => 'The account was disconnected before the files arrived.',
     'refused.letters_taken' => 'Another project uses the prefix :letters. Choose another one.',
@@ -642,7 +624,7 @@ return [
     'refused.not_reconnectable' => 'This folder is connected. Nothing to reconnect.',
     'refused.operation_ended' => 'This is already done.',
     'refused.repository_cloning' => 'The repository of :project is being cloned for the agents. Dispatch again in a minute.',
-    'refused.repository_not_started' => 'The Git repository could not be created. A repository to clone must be public over HTTPS. Try again.',
+    'refused.repository_not_started' => 'The journal couldn\'t make the repository. The system log says why. Try again.',
     'refused.restore_key_missing' => 'This backup cannot be restored because its encryption key is unreadable.',
     'refused.source_unreachable' => 'This project has no files agents can reach yet. Clone its repository, send its files or connect a server folder on the project page, then try again.',
     'refused.storage_not_deletable' => 'Only a separate copy that is ready can be deleted. A connected folder cannot.',
@@ -705,11 +687,11 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.folder_option.option.line' => 'Use an existing folder',
-    'setups.folder_option.option.title' => 'On your machine',
+    'setups.terminal_option.option.line' => 'Paste one command in your project\'s folder',
+    'setups.terminal_option.option.title' => 'Your terminal',
     'setups.new_option.new_chat_label' => 'New project',
     'setups.new_option.option.line' => 'Start with an empty folder',
-    'setups.new_option.option.title' => 'New project',
+    'setups.new_option.option.title' => 'Empty project',
 
     // ----------[ Source ]----------
 
@@ -748,6 +730,7 @@ return [
 
     'storage_status.label.changed' => 'Folder was replaced',
     'storage_status.label.deleting' => 'Deleting',
+    'storage_status.label.failed' => 'Failed',
     'storage_status.label.missing' => 'Folder missing',
     'storage_status.label.not_checked' => 'Not checked yet',
     'storage_status.label.ready' => 'Ready',
@@ -824,6 +807,15 @@ return [
     'terminal_texts.transfer.stopping' => 'Stopping the transfer.',
     'terminal_texts.transfer.unmoved' => 'Your files could not be moved.',
 
+    // ----------[ Tests ]----------
+
+    'tests.beside_agent' => 'Beside the agent',
+    'tests.owner_only' => 'Only the owner of this project chooses this',
+    'tests.stay_beside' => 'Run beside the agent',
+    'tests.title' => 'Tests run on',
+    'tests.use_machines' => 'Run on your machines',
+    'tests.your_machines' => 'Your machines',
+
     // ----------[ Title ]----------
 
     'title' => 'Projects',
@@ -862,7 +854,7 @@ return [
     'volume_content.label.agent_files' => 'Files of an agent',
     'volume_content.label.backup_test' => 'Backup test',
     'volume_content.label.project_copy' => 'Copy of a project',
-    'volume_content.label.project_docker' => 'Docker of a project',
+    'volume_content.label.project_docker' => 'Project Docker data',
     'volume_content.label.project_folder' => 'Folder of a project',
     'volume_content.label.temporary_files' => 'Temporary files',
 

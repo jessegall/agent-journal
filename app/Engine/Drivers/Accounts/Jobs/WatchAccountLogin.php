@@ -9,9 +9,11 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginFailure;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -120,7 +122,12 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 
         $failure = __('core.engine.drivers.accounts.jobs.watch_login.code_refused');
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, false, Option::fromValue($failure)));
+        $commands->dispatch(new FinishAccountLoginCommand(
+            $login->id,
+            false,
+            Option::fromValue($failure),
+            failureType: new Some(AccountLoginFailure::WrongCode),
+        ));
     }
 
     /**
@@ -138,7 +145,13 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $failure = Option::fromValue($this->failureOf($output, $isRunning));
         $accountName = $nameSource->flatMap($login->signIn()->accountNameIn(...));
 
-        $commands->dispatch(new FinishAccountLoginCommand($login->id, $written->isDefined(), $failure, $accountName));
+        $commands->dispatch(new FinishAccountLoginCommand(
+            $login->id,
+            $written->isDefined(),
+            $failure,
+            $accountName,
+            Option::when($isRunning, AccountLoginFailure::Expired),
+        ));
     }
 
     /**

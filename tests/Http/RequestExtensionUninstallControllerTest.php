@@ -8,16 +8,19 @@ use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\PendingExtensionChange;
 use App\Http\Controllers\Settings\RequestExtensionUninstallController;
+use App\Http\Support\ExtensionFrames;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(RequestExtensionUninstallController::class)]
 final class RequestExtensionUninstallControllerTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
     use SeedsExtensions;
     use WritesUpdaterReports;
 
@@ -47,7 +50,7 @@ final class RequestExtensionUninstallControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->uninstall($extension, 'wrong')->assertSessionHasErrors('password');
+        $this->uninstall($extension, 'wrong')->assertJsonValidationErrorFor('password');
 
         $this->assertFileDoesNotExist(config('journal.updates.folder').'/requests/extension-request');
     }
@@ -59,7 +62,9 @@ final class RequestExtensionUninstallControllerTest extends EngineTestCase
         $this->actor();
         $this->withExceptionHandling();
 
-        $this->uninstall($extension, 'secret-words')->assertNotFound();
+        $address = route('settings.extensions.uninstall', ['extension' => $extension->id]);
+
+        $this->post($address, ['dataChoice' => 'delete'])->assertNotFound();
     }
 
     public function test_a_post_to_the_actions_route_does_not_find_the_command(): void
@@ -89,10 +94,17 @@ final class RequestExtensionUninstallControllerTest extends EngineTestCase
     {
         $address = route('settings.extensions.uninstall', ['extension' => $extension->id]);
 
-        return $this->post($address, [
-            'password' => $password,
+        $this->openBrowser();
+
+        $question = $this->post($address, [
             'dataChoice' => 'delete',
             'backup' => '0',
         ]);
+
+        $question->assertJsonPath('action', __('core.requests.extension.uninstall_with_data', [
+            'name' => ExtensionFrames::nameOf($extension),
+        ]));
+
+        return $this->confirmPassword($question, $password);
     }
 }

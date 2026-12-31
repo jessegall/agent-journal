@@ -9,6 +9,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Concerns\SharedWithItsUser;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -48,6 +49,7 @@ use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Dto\QuestionOrigin;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
@@ -82,11 +84,13 @@ use Override;
  * @property ClearableOption<string> $shown_inbox_id
  * @property ClearableOption<string> $parent_actor_id
  * @property ClearableOption<string> $answered_by_actor_id
+ * @property QuestionAnswerer $answerer
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> askedBelow(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> firstAsked(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -139,6 +143,7 @@ final class Question extends RootModel implements
         'status' => QuestionStatus::Open,
         'choices' => '[]',
         'takes_several' => false,
+        'answerer' => QuestionAnswerer::Anyone,
     ];
 
     /**
@@ -170,6 +175,7 @@ final class Question extends RootModel implements
             'answered_by_actor_id' => ClearableOption::class,
             'choices' => DataCollection::asCast(QuestionChoiceData::class),
             'takes_several' => 'boolean',
+            'answerer' => QuestionAnswerer::class,
         ];
     }
 
@@ -281,6 +287,7 @@ final class Question extends RootModel implements
             $this->actor_id,
             $origin,
             $inboxId,
+            new UserActorType()->includesAnyOf([$origin->actorId]),
             $parentActorId,
         ));
     }
@@ -319,6 +326,14 @@ final class Question extends RootModel implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether no agent may answer it.
+     */
+    public function isForUserOnly(): bool
+    {
+        return $this->answerer === QuestionAnswerer::User;
+    }
 
     /**
      * Whether the actor is the agent above the one that asked.
@@ -535,6 +550,18 @@ final class Question extends RootModel implements
     protected function newestOpenFirst(Builder $query, int $count): void
     {
         $query->where('status', QuestionStatus::Open)->orderByDesc('number')->limit($count);
+    }
+
+    /**
+     * Keeps the few questions with the lowest numbers, the lowest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function firstAsked(Builder $query, int $count): void
+    {
+        $query->orderBy('number')->limit($count);
     }
 
     /**

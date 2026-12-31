@@ -35,8 +35,7 @@ final readonly class AgentChangeEntryFactory implements MarkEntryFactory
      */
     private function entryWith(ChatMark $mark, AgentChangeData $change): AgentChangeEntryData
     {
-        return AgentChangeEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return AgentChangeEntryData::from($this->authors->headOf($mark), [
             'text' => $change->text,
             'change' => $change,
         ]);

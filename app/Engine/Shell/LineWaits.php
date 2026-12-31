@@ -110,6 +110,10 @@ final readonly class LineWaits
      */
     private function waitBeside(LinePlace $place): Option
     {
+        if ($place->isPlaced) {
+            return new None();
+        }
+
         return Option::fromValue($this->cache->get(self::keyOf($place)))->map(LineWait::from(...));
     }
 

@@ -108,7 +108,7 @@ final readonly class GitAccountReader
     }
 
     /**
-     * Whether the caller reads with this account: any of theirs, unless the key names one.
+     * Whether the caller reads with this account: any account, unless the key names one.
      */
     private function isPickedBy(ContainerCaller $caller, IntegrationAccount $account): bool
     {

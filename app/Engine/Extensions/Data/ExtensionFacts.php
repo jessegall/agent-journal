@@ -39,6 +39,8 @@ final class ExtensionFacts extends JournalData
      * @param  list<string>  $unread  the parts that hold a value that is no literal
      * @param  array<string, string>  $pageTitles  the title of each page that has one of its own, by its class
      * @param  list<string>  $domains  the class of each of its domains, in their order
+     * @param  list<ExtensionDomainData>  $domainTexts  what each of its domains calls itself, in their order
+     * @param  list<ExtensionScreenshotData>  $screenshots  those that may be shown, in the order of their names
      */
     public function __construct(
         public readonly Option $package = new None(),
@@ -66,6 +68,10 @@ final class ExtensionFacts extends JournalData
         public readonly array $unread = [],
         public readonly array $pageTitles = [],
         public readonly array $domains = [],
+        #[DataCollectionOf(ExtensionDomainData::class)]
+        public readonly array $domainTexts = [],
+        #[DataCollectionOf(ExtensionScreenshotData::class)]
+        public readonly array $screenshots = [],
     ) {}
 
     /**

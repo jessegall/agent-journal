@@ -2,7 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { nextTick, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { PageActionData, SystemData, VersionData } from "@/generated/types/core";
+import type { SystemData, VersionData } from "@/generated/types/core";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const page = reactive<{ url: string; props: { system?: SystemData } }>({ url: "/", props: {} });
@@ -16,23 +17,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: VersionSummary } = await import("./VersionSummary.vue");
 
-const updateNow: PageActionData = {
-    label: "Update now",
-    icon: null,
-    href: "/settings/updates/request",
-    dialog: null,
-    options: [],
-    isDrafted: false,
-    optionsLabel: null,
-    only: [],
-    method: "post",
-    confirm: null,
-    isDownload: false,
-    isDangerous: false,
-    disabledReason: null,
-    adds: null,
-    key: "update",
-};
+const updateNow = pageAction({ key: "update", label: "Update now", href: "/settings/updates/request" });
 
 const version: VersionData = {
     fields: [],

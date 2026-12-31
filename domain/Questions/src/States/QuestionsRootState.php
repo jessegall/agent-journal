@@ -58,7 +58,7 @@ final class QuestionsRootState extends ActorState
     public function onAnswerUnwritten(AnswerUnwritten $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            yield new WakeLine($event->source, $event->line);
+            yield new WakeLine($event->source, $event->line, writerId: new Some($event->writerId));
         }
     }
 

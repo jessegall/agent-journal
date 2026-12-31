@@ -27,7 +27,7 @@ final class ChooseServerMenuTest extends EngineTestCase
         $this->assertSame(['header', 'list', 'keys'], $this->typesOf($sections));
         $this->assertSame('servers', $sections[1]->repeatFor->get());
 
-        $this->assertSame(
+        $this->assertEquals(
             MenuAction::item('choose_server', ['server' => '{row.name}'])->selection(),
             $sections[1]->items[0]->onSelect,
         );

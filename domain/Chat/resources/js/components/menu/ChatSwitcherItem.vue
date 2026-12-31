@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import { computed } from "vue";
 import { agentStateWords } from "@components/display/agentState";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -47,7 +48,9 @@ const stateColor = computed(() => {
         </template>
         <span class="flex h-4.5 flex-wrap items-baseline gap-x-2 overflow-hidden">
             <span class="max-w-full min-w-0 truncate" :class="{ 'font-medium text-text': isStrong }">
-                <HighlightedText :text="chat.label" :words="words" look="bright" />
+                <NamingName :is-naming="chat.isNaming">
+                    <HighlightedText :text="chat.label" :words="words" look="bright" />
+                </NamingName>
             </span>
             <template v-if="chat.agent">
                 <span class="text-small whitespace-nowrap" :class="isCurrent ? 'text-text-2' : 'text-text-4'">

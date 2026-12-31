@@ -69,6 +69,27 @@ final class JournalUpdatesScriptTest extends EngineTestCase
         $this->assertSame([], File::glob("{$this->folder()}/{lock,failed,.fetched*}", GLOB_BRACE));
     }
 
+    public function test_files_that_changed_on_the_machine_come_again(): void
+    {
+        // In the order of their names, as the digest reads them.
+        $files = [
+            'launcher.sh' => "launcher\n",
+            'lib/digest.sh' => "digest\n",
+            'run-newest.sh' => "newest\n",
+            'wait-for-work.sh' => "waiter\n",
+        ];
+
+        $digest = hash('sha256', implode('', $files));
+
+        $this->journalHas($files);
+        $this->runStep('changed_since', ['DIGEST' => $digest]);
+
+        $this->assertSame("{$digest}\n", File::get("{$this->world->home}/digest-after"));
+        $this->assertCount(2, $this->calls());
+        $this->assertSame("changed by hand\n", File::get("{$this->world->home}/still-read"));
+        $this->assertSame([], File::glob("{$this->folder()}/{lock,failed,.fetched*}", GLOB_BRACE));
+    }
+
     public function test_the_key_of_the_terminal_stands_on_no_command_line(): void
     {
         $this->runStep('chosen');
@@ -153,37 +174,6 @@ final class JournalUpdatesScriptTest extends EngineTestCase
 
     #[TestWith(['start.sh', 'run', "# why\nrun\n\n    # how"])]
     #[TestWith(['start.json', '{"a": 1, "b": 2}', "{\n  \"b\": 2,\n  \"a\": 1\n}"])]
-    #[TestWith(['display.sh', 'run', 'walk'])]
-    public function test_a_change_that_changes_nothing_at_the_start_asks_for_none(
-        string $file,
-        string $before,
-        string $after,
-    ): void {
-        $this->assertSame('', $this->neededStart($file, $before, $after));
-    }
-
-    #[TestWith(['start.sh', 'run', 'walk'])]
-    #[TestWith(['start.json', '{"timeout": 600}', '{"timeout": 3}'])]
-    public function test_a_change_of_what_is_read_at_the_start_asks_for_one(
-        string $file,
-        string $before,
-        string $after,
-    ): void {
-        $this->assertSame("asks for a start\n", $this->neededStart($file, $before, $after));
-    }
-
-    /**
-     * What the step prints for two clients of which this file alone differs.
-     */
-    private function neededStart(string $file, string $before, string $after): string
-    {
-        return $this->runStep('needs_start', [
-            'CHANGED' => $file,
-            'BEFORE' => $before,
-            'AFTER' => $after,
-        ]);
-    }
-
     /**
      * Has the journal answer with the files.
      *
@@ -235,7 +225,11 @@ final class JournalUpdatesScriptTest extends EngineTestCase
     {
         $file = "{$this->world->home}/curl-calls";
 
-        return File::exists($file) ? File::lines($file)->filter()->values()->all() : [];
+        if (File::exists($file)) {
+            return File::lines($file)->filter()->values()->all();
+        }
+
+        return [];
     }
 
     /**

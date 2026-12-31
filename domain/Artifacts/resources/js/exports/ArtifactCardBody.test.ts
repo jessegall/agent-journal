@@ -47,7 +47,7 @@ let total = 0;
 
 function pageFrom(key: string): ArtifactPreviewPageData {
     const first = Number(key.split("_")[1]);
-    const count = Math.max(0, Math.min(3, total - first + 1));
+    const count = Math.max(0, total - first + 1);
 
     return {
         total,
@@ -91,46 +91,12 @@ describe("ArtifactCardBody", () => {
         shown.unmount();
     });
 
-    it.each([
-        [1, ["S1"]],
-        [3, ["S1", "S2", "S3"]],
-    ])("shows %i screens without arrows", async (count, names) => {
-        const shown = await shownCard(count);
-
-        expect(titles(shown)).toEqual(names);
-        expect(shown.find("[data-previews-next]").exists()).toBe(false);
-        shown.unmount();
-    });
-
-    it("steps to the next three and back, and reads only those", async () => {
+    it("reads all screens at once and draws them in one strip", async () => {
         const shown = await shownCard(12);
 
-        expect(shown.get("[data-previews-range]").text()).toBe("1–3 of 12");
+        expect(titles(shown)).toEqual(Array.from({ length: 12 }, (_, at) => `S${at + 1}`));
         expect(shown.get("[data-screen-preview]").attributes("href")).toBe("/artifacts/1/version/1?screen=1");
-
-        await shown.get("[data-previews-next]").trigger("click");
-        await flushPromises();
-
-        expect(titles(shown)).toEqual(["S4", "S5", "S6"]);
-        expect(shown.get("[data-previews-range]").text()).toBe("4–6 of 12");
-        expect(asked).toEqual([["artifactPreviews.01art_1"], ["artifactPreviews.01art_4"]]);
-        expect(dropped).toEqual([["artifactPreviews.01art_1"]]);
-
-        await shown.get("[data-previews-previous]").trigger("click");
-        await flushPromises();
-
-        expect(shown.get("[data-previews-range]").text()).toBe("1–3 of 12");
-        shown.unmount();
-    });
-
-    it("shows four screens as three and then the last one", async () => {
-        const shown = await shownCard(4);
-
-        await shown.get("[data-previews-next]").trigger("click");
-        await flushPromises();
-
-        expect(titles(shown)).toEqual(["S4"]);
-        expect(shown.get("[data-previews-range]").text()).toBe("4–4 of 4");
+        expect(asked).toEqual([["artifactPreviews.01art_1"]]);
         shown.unmount();
     });
 

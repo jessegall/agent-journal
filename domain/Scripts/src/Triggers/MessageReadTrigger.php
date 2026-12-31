@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Core\Inboxes\MessageHeaders;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\MessageReadPayload;
 use Override;
@@ -17,7 +17,7 @@ use Override;
 /**
  * A message read in a chat. A script reads it only for a member of that chat.
  */
-#[TriggeredBy(MessageRead::class, 'Agent', 'User')]
+#[ScriptBinding('message.read', 'Agent', 'User')]
 #[WordOf(InboxesDomain::class, 'MessageRead', MessageReadPayload::class)]
 final readonly class MessageReadTrigger extends MessageTrigger
 {

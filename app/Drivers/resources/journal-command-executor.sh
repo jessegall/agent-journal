@@ -93,9 +93,11 @@ join_line() {
     [ "$is_first" = no ] || start_reporter "${1##*.}"
 }
 
-# Adds a note to those of the line; one short line is written whole, also when two segments write at once.
+# Adds a note to those of the line, and wakes its reporter; one short line is written whole, also when two segments write
+# at once. The pipe is opened for reading too, so this never waits for a reporter.
 note() {
-    { printf '%s\n' "$1" >> "$LINE_FOLDER/notes"; } 2> /dev/null
+    { printf '%s\n' "$1" >> "$LINE_FOLDER/notes"; } 2> /dev/null || return 1
+    [ ! -p "$LINE_FOLDER/wake" ] || { printf '\n' 1<> "$LINE_FOLDER/wake"; } 2> /dev/null || :
 }
 
 # Starts the reporter in a session of its own, or else a process group, so it outlives a line that is ended with all it

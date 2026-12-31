@@ -20,40 +20,75 @@ const LOOK_AGAIN: Duration = Duration::from_millis(50);
 /// The most bytes of a word or an answer.
 const MOST_BYTES: u64 = 4096;
 
-/// What a command asks.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Word {
-    /// Which version runs and since when.
-    Status,
-    /// Read what is allowed anew.
-    Allow,
-    /// End.
-    Stop,
+/// Writes the words once, so the list the program reads them from holds each of them.
+macro_rules! words {
+    ($($(#[$doc:meta])* $name:ident => $text:literal,)+) => {
+        /// What a command asks.
+        #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+        pub enum Word {
+            $($(#[$doc])* $name,)+
+        }
+
+        impl Word {
+            /// Every word there is.
+            const ALL: &[Self] = &[$(Self::$name),+];
+
+            fn as_str(self) -> &'static str {
+                match self {
+                    $(Self::$name => $text,)+
+                }
+            }
+        }
+    };
 }
 
-impl Word {
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::Status => "status",
-            Self::Allow => "allow",
-            Self::Stop => "stop",
-        }
+words! {
+    /// Which version runs and since when.
+    Status => "status",
+    /// Read what is allowed anew.
+    Allow => "allow",
+    /// Read the pause anew.
+    Pause => "pause",
+    /// End.
+    Stop => "stop",
+}
+
+/// What became of a word sent to the program that runs.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Told {
+    /// No program runs.
+    NoneRuns,
+    /// The program took the word and answered.
+    Answered(String),
+    /// A program runs and gave no answer.
+    Unanswered,
+}
+
+/// Asks the program that runs; none when none does or it gives no answer.
+pub async fn ask(folder: &Folder, word: Word) -> Option<String> {
+    match tell(folder, word).await {
+        Told::Answered(answer) => Some(answer),
+        Told::NoneRuns | Told::Unanswered => None,
     }
 }
 
-/// Asks the program that runs; none when none does.
-pub async fn ask(folder: &Folder, word: Word) -> Option<String> {
+/// Sends the word to the program that runs, and says what became of it.
+pub async fn tell(folder: &Folder, word: Word) -> Told {
     let asked = async {
-        let mut stream = UnixStream::connect(folder.file(FILE)).await?;
+        let Ok(mut stream) = UnixStream::connect(folder.file(FILE)).await else { return Told::NoneRuns };
         let mut answer = String::new();
 
-        stream.write_all(format!("{}\n", word.as_str()).as_bytes()).await?;
-        stream.take(MOST_BYTES).read_to_string(&mut answer).await?;
+        let written = stream.write_all(format!("{}\n", word.as_str()).as_bytes()).await;
+        let read = stream.take(MOST_BYTES).read_to_string(&mut answer).await;
 
-        io::Result::Ok(answer)
+        if written.is_err() || read.is_err() || answer.is_empty() {
+            return Told::Unanswered;
+        }
+
+        Told::Answered(answer)
     };
 
-    tokio::time::timeout(PATIENCE, asked).await.ok()?.ok()
+    tokio::time::timeout(PATIENCE, asked).await.unwrap_or(Told::Unanswered)
 }
 
 /// Ends the program that runs, and says whether none runs now: one that does not answer goes on.
@@ -87,5 +122,5 @@ pub(crate) async fn word_of(stream: &mut UnixStream) -> Option<Word> {
 
     tokio::time::timeout(PATIENCE, reader.read_line(&mut line)).await.ok()?.ok()?;
 
-    [Word::Status, Word::Allow, Word::Stop].into_iter().find(|word| word.as_str() == line.trim_end())
+    Word::ALL.iter().copied().find(|word| word.as_str() == line.trim_end())
 }

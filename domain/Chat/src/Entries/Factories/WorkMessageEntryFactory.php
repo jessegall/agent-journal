@@ -67,8 +67,7 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
         $reader = $this->authors->authorOf($readerId);
         $source = RecordReference::to(Agent::class, $content->agentId);
 
-        return TalkEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return TalkEntryData::from($this->authors->headOf($mark), [
             'actorId' => $writerId,
             'author' => $writer,
             'text' => Str::limit(SafeMarkdown::plainTextOf($shownText), self::TEXT_LIMIT, '…'),

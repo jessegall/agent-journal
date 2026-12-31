@@ -60,7 +60,11 @@ trait SeedsFindings
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run'], [
             ...self::CHECKS,
             'files' => ['skills/imported.md', 'rules/rules.json'],
-            'checker' => ['key' => 'code-commandments', 'files' => ['**'], 'rules' => 'rules/rules.json'],
+            'checker' => [
+                'key' => 'line-counter',
+                'files' => ['**'],
+                'rules' => 'rules/rules.json',
+            ],
         ]);
 
         return $this->switchedOnFor($this->projectWithCheckout(), $release);
@@ -71,11 +75,35 @@ trait SeedsFindings
      */
     protected function runWithFindings(ProjectPluginResource $choice): PluginCheckRun
     {
-        return $this->checkRunOf($choice, ['state' => 'findings', 'snapshot_folder' => 'kept', 'findings_count' => 4], [
-            ['path' => 'src/Order.php', 'line' => 11, 'rule' => 'inline-note', 'text' => '/** The state. */'],
-            ['path' => 'src/Order.php', 'line' => 5, 'rule' => 'inline-note', 'text' => '/** The lines. */'],
-            ['path' => 'src/Order.php', 'line' => 8, 'rule' => 'short-if', 'text' => 'return $this->isPaid'],
-            ['path' => 'src/Basket.php', 'line' => 2, 'rule' => 'inline-note', 'text' => '/** A basket. */'],
+        return $this->checkRunOf($choice, [
+            'state' => 'findings',
+            'snapshot_folder' => 'kept',
+            'findings_count' => 4,
+        ], [
+            [
+                'path' => 'src/Order.php',
+                'line' => 11,
+                'rule' => 'inline-note',
+                'text' => '/** The state. */',
+            ],
+            [
+                'path' => 'src/Order.php',
+                'line' => 5,
+                'rule' => 'inline-note',
+                'text' => '/** The lines. */',
+            ],
+            [
+                'path' => 'src/Order.php',
+                'line' => 8,
+                'rule' => 'short-if',
+                'text' => 'return $this->isPaid',
+            ],
+            [
+                'path' => 'src/Basket.php',
+                'line' => 2,
+                'rule' => 'inline-note',
+                'text' => '/** A basket. */',
+            ],
         ]);
     }
 

@@ -68,7 +68,7 @@ return [
     'frontend.index.column.changed' => 'Updated',
     'frontend.index.column.pages' => 'Pages',
     'frontend.index.column.project' => 'Project',
-    'frontend.index.column.writer' => 'Working on it',
+    'frontend.index.column.writer' => 'Writer',
     'frontend.index.none' => 'No books yet',
     'frontend.index.written' => ':written of :count',
     'frontend.new.about' => 'What it is about',
@@ -84,7 +84,7 @@ return [
     'frontend.new.title' => 'New book',
     'frontend.new.title_field' => 'Title',
     'frontend.new.untitled' => 'Untitled',
-    'frontend.new.writer' => 'Written by',
+    'frontend.new.writer' => 'Writer',
     'frontend.page.close_to_it' => 'Similar pages',
     'frontend.page.copy_link' => 'Copy link',
     'frontend.page.deleted' => 'Deleted',
@@ -186,7 +186,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.page_elsewhere' => '":title" is a page of another book.',
-    'refused.part_gone' => 'That is no longer in this book.',
+    'refused.part_gone' => 'That was deleted from this book.',
     'refused.previous_elsewhere' => '":title" is in another chapter. Name a page of the chapter the page goes to.',
     'refused.project_gone' => 'That project does not exist.',
     'refused.revision_missing' => '":title" has no version :revision. Read its versions first.',

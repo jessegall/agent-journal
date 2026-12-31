@@ -39,7 +39,7 @@ final class ProfileMenuHeadingTest extends EngineTestCase
         $profile = $this->domain(ProfileMenuHeading::class)->headingOf($agent);
 
         $this->assertSame('Server keeper', $profile->name);
-        $this->assertSame('Development · Addresses 1', $profile->line->get());
+        $this->assertSame('Development · Network access 1', $profile->line->get());
         $this->assertStringStartsWith(route('profiles.index'), $profile->href->get());
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -50,6 +51,23 @@ final readonly class TurnChatReader
     public function chatsIn(string $chatId): TurnChats
     {
         return $this->chatsBehind([$chatId]);
+    }
+
+    /**
+     * The chats that count for work an agent prepared in an inbox, such as a change its user allows later: those of
+     * the inbox when a user is in it, else of the chat of a user that work began in; its turn's without an inbox.
+     *
+     * @param  string  $actorId
+     * @param  Option<string>  $inboxId
+     * @return TurnChats
+     */
+    public function chatsOfWork(string $actorId, Option $inboxId = new None()): TurnChats
+    {
+        return $inboxId
+            ->map(fn (string $id): TurnChats => $this->chats->shownFor($actorId, new Some($id))
+                ->map($this->chatsIn(...))
+                ->getOrCall(fn (): TurnChats => $this->chatsIn($id)))
+            ->getOrCall(fn (): TurnChats => $this->chatsOf($actorId));
     }
 
     /**

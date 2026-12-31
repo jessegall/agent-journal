@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Tests\Pages;
 
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
@@ -11,8 +12,11 @@ use Domain\Machines\Data\MachineRoomData;
 use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Http\Pages\MachinesPage;
 use Domain\Machines\Jobs\FetchProgram;
+use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineLineRequest;
 use Domain\Machines\Models\MachineProgram;
+use Domain\Machines\Support\ConnectDoors;
+use Domain\Machines\Support\MachineNetwork;
 use Domain\Machines\Support\ProgramDownload;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Machines\Tests\Concerns\EnrollsMachines;
@@ -20,6 +24,7 @@ use Domain\Machines\Tests\Concerns\ReportsMachineNetwork;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -76,11 +81,11 @@ final class MachinesPageTest extends EngineTestCase
         $roomLine = $this->get('/settings/machines')->inertiaProps('rooms')[0]['line'];
 
         $this->assertStringEndsWith(' GB free', $roomLine);
-        $this->assertStringNotContainsString('processes waiting', $roomLine);
+        $this->assertStringNotContainsString('queued', $roomLine);
 
         $waitingLine = new MachineRoomData(0, 2, 12943, 1)->line();
 
-        $this->assertStringEndsWith('· 1 processes waiting', $waitingLine);
+        $this->assertStringEndsWith('· 1 queued', $waitingLine);
     }
 
     public function test_the_hosting_line_stays_until_a_machine_used_it(): void
@@ -91,7 +96,7 @@ final class MachinesPageTest extends EngineTestCase
 
         $machine = $this->offerMachine();
         $code = $machine->oneTimeCode()->get();
-        $line = "curl -fsSL https://journal.example/install/{$code} | sh";
+        $line = "curl -q -fsS https://journal.example/install/{$code} | sh";
 
         foreach (range(1, 2) as $visit) {
             $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
@@ -123,7 +128,10 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertNull($lines['runsProcesses']);
         $this->assertSame('Tower', $lines['request']['name']);
         $this->assertCount(4, $lines['request']['words']);
-        $this->assertNotNull($lines['request']['approve']['href']);
+
+        $this->post($lines['request']['approve']['href'])->assertSessionHasNoErrors();
+
+        $this->assertSame('Tower', Machine::query()->sole()->name->get());
     }
 
     public function test_a_press_without_the_program_shows_that_it_is_being_got_and_then_that_it_did_not_come(): void
@@ -182,24 +190,24 @@ final class MachinesPageTest extends EngineTestCase
 
         $waiting = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents'];
 
-        $this->reportMachineNetwork();
+        $pin = $this->reportMachineNetwork();
 
         $given = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents'];
 
         $this->assertNull($waiting['command']);
         $this->assertNotNull($waiting['notice']);
 
-        $this->assertSame("curl -sk https://192.168.10.2:54719/install/{$code} | sh", $given['command']);
+        $expected = "curl -q -fsSk --noproxy '*' --pinnedpubkey '{$pin}' https://192.168.10.2:54719/install/{$code} | sh";
+
+        $this->assertSame($expected, $given['command']);
     }
 
-    public function test_the_line_uses_the_name_of_the_journal_on_the_home_network_once_its_pages_open_there(): void
+    public function test_the_command_keeps_to_the_port_and_its_pin_once_the_pages_open_on_the_home_network(): void
     {
         $this->openMachineNetwork();
 
-        $this->reportMachineNetwork();
-
+        $pin = $this->reportMachineNetwork();
         $code = $this->offerMachine()->oneTimeCode()->get();
-
         $folder = config('journal.updates.folder').'/reports/network';
 
         File::ensureDirectoryExists($folder);
@@ -207,8 +215,9 @@ final class MachinesPageTest extends EngineTestCase
         File::put($folder.'/address', "https://journal.local\n");
 
         $command = $this->get('/settings/machines')->inertiaProps('lines')['hostsAgents']['command'];
+        $expected = "curl -q -fsSk --noproxy '*' --pinnedpubkey '{$pin}' https://192.168.10.2:54719/install/{$code} | sh";
 
-        $this->assertSame("curl -sk https://journal.local/install/{$code} | sh", $command);
+        $this->assertSame($expected, $command);
     }
 
     public function test_the_local_name_warns_about_the_certificate_and_an_ordinary_address_does_not(): void
@@ -235,6 +244,21 @@ final class MachinesPageTest extends EngineTestCase
         $this->assertStringContainsString('Tower', $removed[0]);
     }
 
+    public function test_the_network_setting_says_that_docker_keeps_the_port_closed(): void
+    {
+        $line = fn (): string => collect($this->get('/settings/machines')->inertiaProps('section')['settings'])
+            ->firstWhere('key', 'machines.network')['description'];
+
+        $this->openMachineNetwork();
+
+        $open = $line();
+
+        $this->writeReport('machine-network-closed', "docker\n");
+
+        $this->assertNotSame($open, $line());
+        $this->assertSame(__('machines.network_needs_docker'), $line());
+    }
+
     public function test_an_internet_switch_needs_an_https_address(): void
     {
         $this->actingOwner();
@@ -248,6 +272,30 @@ final class MachinesPageTest extends EngineTestCase
         $this->app->forgetScopedInstances();
 
         $this->assertContains('machines.internet', $keys());
+    }
+
+    #[TestWith([MachineNetwork::SETTING, 'network', 'off'])]
+    #[TestWith([ConnectDoors::INTERNET, 'off', 'on'])]
+    public function test_an_owner_changes_each_door_on_the_page(string $door, string $chosen, string $default): void
+    {
+        $this->actingOwner();
+
+        config(['app.url' => 'https://journal.example']);
+
+        $this->app->forgetScopedInstances();
+
+        $settings = $this->app->make(Settings::class);
+        $page = fn () => $this->from('/settings/machines');
+
+        $page()->post(route('settings.update', $door), ['value' => $chosen])->assertRedirect('/settings/machines');
+
+        $this->assertSame($chosen, $settings->textOf($door));
+
+        $page()->post(route('settings.reset', $door))->assertRedirect('/settings/machines');
+
+        $this->app->forgetScopedInstances();
+
+        $this->assertSame($default, $this->app->make(Settings::class)->textOf($door));
     }
 
     public function test_a_visitor_cannot_open_machine_settings(): void

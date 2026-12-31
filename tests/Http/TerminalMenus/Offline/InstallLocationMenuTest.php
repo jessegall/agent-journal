@@ -84,7 +84,7 @@ final class InstallLocationMenuTest extends EngineTestCase
     {
         foreach ($bindings as $binding) {
             if (in_array($input, $binding->input, true)) {
-                return $binding->onSelect['type'];
+                return $binding->onSelect->type;
             }
         }
 

@@ -26,7 +26,7 @@ final class SharedTaskTest extends EngineTestCase
         $shared = $this->app->make(SharedTask::class);
 
         $shared->rename([$finance->id, $shop->id], 'Agree the price');
-        $shared->takeOff($shop->id, 'The shop is closed.');
+        $shared->cancel($shop->id, 'The shop is closed.');
 
         $tasks = $this->domain(TasksApi::class);
         $left = $tasks->findOrFailById($finance->id);

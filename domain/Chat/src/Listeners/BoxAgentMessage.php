@@ -42,11 +42,11 @@ final readonly class BoxAgentMessage
     ) {}
 
     /**
-     * Marks the message in the chats of its agents; nothing for a message a user can read in its own chat.
+     * Marks the message in the chats of its agents; nothing for narration or for one a user reads in its own chat.
      */
     public function handle(MessageCreated $created): void
     {
-        if ($this->members->idsOf($created->inboxId) !== []) {
+        if ($created->isNarration || $this->members->idsOf($created->inboxId) !== []) {
             return;
         }
 

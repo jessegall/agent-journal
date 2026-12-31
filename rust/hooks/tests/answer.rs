@@ -188,6 +188,32 @@ async fn a_tool_is_answered_from_the_card_when_php_does_not_get_done(app: Applic
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn a_refusal_php_may_still_lift_asks_to_try_again_while_php_does_not_get_done(
+    app: Application,
+) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.says_while_behind(rule("deny", Some("Read your overview first.")), "Catching up.").await;
+
+    let first: Value = agent.send(&app, "PreToolUse", "one").await.assert_ok().json();
+    let waiting: Value = agent.send(&app, "PreToolUse", "two").await.assert_ok().json();
+
+    assert_eq!(first, json!({ "stderr": "Read your overview first.", "exitCode": 2 }));
+    assert_eq!(waiting, json!({ "stderr": "Catching up.", "exitCode": 2 }));
+
+    agent.handle().await;
+
+    let handled: Value = agent.send(&app, "PreToolUse", "three").await.assert_ok().json();
+
+    assert_eq!(handled, first);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let (without, stale) = (Agent::open().await, Agent::open().await);
@@ -333,6 +359,25 @@ async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application
     recorded["response"]["shellCommand"] = stable_command.into();
     let fixtures: Value = serde_json::from_str(QUEUED_EVENTS)?;
     assert_eq!(recorded, fixtures["hook"]);
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_shell_line_the_program_asks_about_stays_as_it_was_written(app: Application) -> laravel::Result<()> {
+    for mode in ["default", "plan", "acceptEdits"] {
+        let agent = Agent::open().await;
+
+        agent.prepare(shell_rule(), false).await;
+
+        let mut hook = agent.hook("PreToolUse", "Bash", &json!({ "command": "ls -la src" }));
+        hook["permission_mode"] = mode.into();
+        let reply = agent.post(&app, "claude", "one", &hook).await.assert_ok().json().clone();
+
+        assert!(!reply.to_string().contains("permissionDecision"), "{mode}: {reply}");
+        assert_eq!(agent.waiting().await.remove(0)["response"]["shellCommand"], Value::Null, "{mode}");
+    }
 
     Ok(())
 }
@@ -883,6 +928,236 @@ async fn a_loop_is_answered_here_and_keeps_an_id_as_a_whole(app: Application) ->
     assert_ne!(reply["stdout"], "PHP");
     assert_eq!(event["segments"].as_array().unwrap().len(), 1);
     assert_eq!(event["segments"][0]["text"], "for f in a b; do cat $f; done");
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+/// A rule that refuses every tool until something is read, as a trigger writes it.
+fn until_read() -> Value {
+    let mut rules = rule("deny", Some("Read the skill first."));
+    rules[0]["key"] = json!("skill-1");
+
+    rules
+}
+
+/// What the reply says about a tool: the exit code, and why it is refused.
+fn said(reply: &Value) -> (i64, &str) {
+    (reply["exitCode"].as_i64().unwrap(), reply["stderr"].as_str().unwrap_or_default())
+}
+
+const MAKING_READY: &str = "Try again in a moment: the Journal is still making ready what you may do.";
+
+/// How often the card is read again, which a refusal that waits for PHP does.
+fn count_of_waits() -> Arc<AtomicUsize> {
+    let waits = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&waits);
+
+    db::listen(move |query| {
+        if query.connection == "postgres" && query.sql.contains(" AS is_behind") {
+            count.fetch_add(1, Ordering::Relaxed);
+        }
+    });
+
+    waits
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_refusal_until_something_is_read_never_waits_for_php(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.prepare(until_read(), false).await;
+    let waits = count_of_waits();
+    agent.send(&app, "PreToolUse", "one").await.assert_ok();
+
+    // The hook before still waits for PHP.
+    let reply: Value = agent.send(&app, "PreToolUse", "two").await.assert_ok().json();
+
+    assert_eq!(said(&reply), (2, "Read the skill first."));
+    assert_eq!(waits.load(Ordering::Relaxed), 0);
+    assert_eq!(agent.waiting().await[1]["refusalKeys"], json!(["skill-1"]));
+
+    // Once read, the card lets the next tool through, and the refused hook keeps its answer.
+    agent.prepare(json!([]), false).await;
+    let again: Value = agent.send(&app, "PreToolUse", "two").await.assert_ok().json();
+    let next: Value = agent.send(&app, "PreToolUse", "three").await.assert_ok().json();
+
+    assert_eq!(said(&again), (2, "Read the skill first."));
+    assert_eq!(next, json!({ "exitCode": 0 }));
+    assert_eq!(agent.waiting().await.len(), 3);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_run_without_a_card_keeps_reading_and_answering_open(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.guard().await;
+
+    let open = [
+        ("mcp__journal__skills_read", json!({})),
+        ("mcp__journal__messages_create", json!({})),
+        ("mcp__journal__documents_read", json!({})),
+        ("ToolSearch", json!({})),
+        ("Skill", json!({})),
+        ("Read", json!({ "file_path": "/work/app/a.go" })),
+        ("Grep", json!({ "pattern": "wanted" })),
+        ("Bash", json!({ "command": "ls" })),
+    ];
+    let held = [
+        ("Edit", json!({ "file_path": "/work/app/a.go" })),
+        ("Bash", json!({ "command": "ls /work/other" })),
+        ("Read", json!({ "file_path": "/work/other/a.go" })),
+        ("WebFetch", json!({ "url": "https://example.com" })),
+        ("mcp__journal__tasks_create", json!({})),
+        ("mcp__journal__processes_start", json!({ "command": "ls" })),
+        ("mcp__journal__folder_write", json!({})),
+        ("mcp__journal__agents_dispatch", json!({})),
+    ];
+
+    for (number, (tool, input)) in open.iter().enumerate() {
+        let reply = agent.send_tool(&app, "PreToolUse", &format!("open-{number}"), tool, input.clone()).await;
+
+        let answer = reply.assert_ok().json();
+
+        // A line in the shell passes through the program that runs it, so its answer holds the line.
+        if *tool == "Bash" {
+            let printed = answer["stdout"].as_str().unwrap();
+
+            assert!(printed.contains(r#""permissionDecision":"allow""#), "{tool}: {printed}");
+        } else {
+            assert_eq!(answer, json!({ "exitCode": 0 }), "{tool}");
+        }
+    }
+
+    for (number, (tool, input)) in held.iter().enumerate() {
+        let reply = agent.send_tool(&app, "PreToolUse", &format!("held-{number}"), tool, input.clone()).await;
+
+        assert_eq!(said(&reply.assert_ok().json()), (2, MAKING_READY), "{tool}");
+    }
+
+    // The same hook gets the same answer, and is written down once, so PHP makes the card.
+    let again: Value = agent.send(&app, "PreToolUse", "held-0").await.assert_ok().json();
+
+    assert_eq!(said(&again), (2, MAKING_READY));
+    assert_eq!(agent.waiting().await.len(), open.len() + held.len());
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn an_old_card_still_holds_back_what_a_profile_refused(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let (old, other) = (Agent::open().await, Agent::open().await);
+    let mut no_reading = rule("deny", Some("Your profile reads no files."));
+    no_reading[0]["condition"]["types"] = json!(["read"]);
+    no_reading[0]["key"] = Value::Null;
+    let mut rules = no_reading;
+    rules.as_array_mut().unwrap().push(until_read()[0].clone());
+
+    old.guard().await;
+    old.prepare(rules.clone(), true).await;
+    other.guard().await;
+    other.prepare_for("01j00000000000000000000000", rules, false).await;
+
+    for agent in [&old, &other] {
+        let read: Value = agent.send_tool(&app, "PreToolUse", "read", "Read", json!({})).await.assert_ok().json();
+        let tool = "mcp__journal__skills_read";
+        let skills: Value = agent.send_tool(&app, "PreToolUse", "skills", tool, json!({})).await.assert_ok().json();
+        let edit: Value = agent.send(&app, "PreToolUse", "edit").await.assert_ok().json();
+
+        assert_eq!(said(&read), (2, MAKING_READY));
+        assert_eq!(skills, json!({ "exitCode": 0 }));
+        assert_eq!(said(&edit), (2, MAKING_READY));
+    }
+
+    let open = Agent::open().await;
+    open.guard().await;
+    open.prepare(until_read(), true).await;
+    let read = open.send_tool(&app, "PreToolUse", "read", "Read", json!({ "file_path": "/work/app/a.go" })).await;
+
+    assert_eq!(read.assert_ok().json(), json!({ "exitCode": 0 }));
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_long_line_of_waiting_hooks_holds_no_guarded_run(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.guard().await;
+    agent.prepare(json!([]), false).await;
+
+    for number in 0..60 {
+        agent.send(&app, "PreToolUse", &format!("before-{number}")).await.assert_ok();
+    }
+
+    agent.prepare(json!([]), true).await;
+    let waits = count_of_waits();
+    let reply: Value = agent.send(&app, "PreToolUse", "one").await.assert_ok().json();
+
+    assert_eq!(said(&reply), (2, MAKING_READY));
+    assert_eq!(waits.load(Ordering::Relaxed), 0);
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_stale_card_holds_every_tool_that_may_change_something(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.guard().await;
+    agent.prepare(until_read(), true).await;
+
+    // The old card says nothing against these, and the new one may.
+    for tool in ["tasks_delete", "skills_create", "integration_actions_call"] {
+        let tool = format!("mcp__journal__{tool}");
+        let reply: Value = agent.send_tool(&app, "PreToolUse", &tool, &tool, json!({})).await.assert_ok().json();
+
+        assert_eq!(said(&reply), (2, MAKING_READY), "{tool}");
+    }
+
+    let reading = "mcp__journal__tasks_index";
+    let reply: Value = agent.send_tool(&app, "PreToolUse", "read", reading, json!({})).await.assert_ok().json();
+
+    assert_eq!(reply, json!({ "exitCode": 0 }));
+    php.assert_nothing_sent();
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
+async fn a_stop_of_the_user_still_ends_the_turn_on_a_stale_card(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+
+    agent.guard().await;
+    agent.prepare(rule("stop", Some("Your user stopped you.")), true).await;
+
+    for (key, tool) in [("edit", "Edit"), ("read", "Read")] {
+        let input = json!({ "file_path": "/work/app/a.go" });
+        let reply: Value = agent.send_tool(&app, "PreToolUse", key, tool, input).await.assert_ok().json();
+        let printed: Value = serde_json::from_str(reply["stdout"].as_str().unwrap()).unwrap();
+
+        assert_eq!(printed["continue"], false, "{tool}");
+        assert_eq!(printed["stopReason"], "Your user stopped you.", "{tool}");
+    }
+
     php.assert_nothing_sent();
 
     Ok(())

@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Actors\Commands\AddUser\AddUserCommand;
+use App\Http\Contracts\RequiresPassword;
 use App\Http\Requests\Concerns\HasNextStep;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The name and email address of a user an owner adds, and where the form goes on to.
  */
 #[Scoped]
-final class AddUserRequest extends UserRequest
+final class AddUserRequest extends UserRequest implements RequiresPassword
 {
     use HasNextStep;
 
@@ -27,6 +29,17 @@ final class AddUserRequest extends UserRequest
             'lastName' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function confirmedAction(): string
+    {
+        $name = $this->string('firstName')->trim()->toString();
+
+        return __('core.requests.users.add', ['name' => $name]);
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\Middleware\ReturnWhileImageIsBuilt;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Chat\Dto\ChatNameReply;
+use Domain\Chat\Support\FirstWordsName;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -86,13 +87,17 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Gives the chat the name, or the message's first words when no name comes; a name it was given meanwhile stays,
-     * and is not paid for when it came first. Without an account for the chat's user its name stays.
+     * Gives the chat the name, or the message's first words when no name comes, as without an account for the chat's
+     * user; a name it was given meanwhile stays, and is not paid for when it came first.
      */
-    public function handle(InboxesApi $inboxes, DisposableAgent $disposableAgent, LoggerInterface $log): void
-    {
+    public function handle(
+        InboxesApi $inboxes,
+        DisposableAgent $disposableAgent,
+        LoggerInterface $log,
+        FirstWordsName $firstWordsName,
+    ): void {
         foreach ($this->unnamedChat($inboxes) as $inbox) {
-            $this->nameAfterMessage($inbox, $inboxes, $disposableAgent, $log);
+            $this->nameAfterMessage($inbox, $inboxes, $disposableAgent, $log, $firstWordsName);
         }
     }
 
@@ -104,6 +109,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
         InboxesApi $inboxes,
         DisposableAgent $disposableAgent,
         LoggerInterface $log,
+        FirstWordsName $firstWordsName,
     ): void {
         $revision = new Some($this->labelRevision);
         $requestKey = new Some("chat-name:{$this->inboxId}");
@@ -120,6 +126,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
                     'reason' => $refused->getMessage(),
                     RecordSystemLogEntryData::COULD_NOT_WORK => true,
                 ]);
+                $firstWordsName->give($this->inboxId, $this->messageId, $this->labelRevision);
 
                 return;
             }

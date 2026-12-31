@@ -7,6 +7,8 @@ namespace Tests\Http;
 use App\Engine\Bus\CommandBus;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
+use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
+use App\Engine\Extensions\Commands\NoteNewestVersion\NoteNewestVersionCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Events\ExtensionDataChanged;
 use App\Engine\Extensions\Events\ExtensionFetchChanged;
@@ -61,7 +63,7 @@ final class ExtensionSettingsPageTest extends EngineTestCase
                 ->etc());
     }
 
-    public function test_it_shows_the_version_that_runs_and_what_it_adds(): void
+    public function test_it_shows_the_version_that_runs_and_its_details(): void
     {
         $this->actingOwner();
 
@@ -76,9 +78,10 @@ final class ExtensionSettingsPageTest extends EngineTestCase
         $this->get(route('settings.extensions.show', ['extension' => $version->extensionId]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('sectionComponent.path', 'pages/settings/partials/ExtensionDetail')
-                ->where('detail.version', '1.0.0')
-                ->has('detail.adds', 2)
-                ->where('detail.addsSummary', '2 tools for agents, 1 table')
+                ->where('detail.frame.version', '1.0.0')
+                ->where('detail.frame.details', fn ($rows) => collect($rows)->pluck('value')
+                    ->contains('Label boxes, Count boxes'))
+                ->where('detail.dataLine', __('core.pages.settings.extensions.data_none'))
                 ->etc());
     }
 
@@ -95,8 +98,24 @@ final class ExtensionSettingsPageTest extends EngineTestCase
                 ->has('detail.actions.buttons', 1)
                 ->has('detail.actions.forms', 1)
                 ->where('detail.isInstalled', true)
-                ->where('sectionHeaderComponent.path', 'pages/settings/partials/ExtensionHeader')
+                ->where('section.isHeadless', true)
                 ->etc());
+    }
+
+    public function test_a_newer_version_shows_with_the_press_that_updates(): void
+    {
+        config(['journal.updates.host_updater' => true]);
+        $extension = $this->installedBoxLabels();
+        $this->dispatch(new KeepExtensionTablesCommand($extension->versions()->sole()->id, []));
+        $this->dispatch(new NoteNewestVersionCommand($extension->id, str_repeat('b', 40), 'v1.2.0'));
+
+        $newer = __('core.pages.settings.extensions.new_version', ['version' => 'v1.2.0']);
+
+        $this->openExtension($extension, fn (AssertableInertia $page) => $page
+            ->where('detail.newLine', $newer)
+            ->where('detail.update.label', __('core.pages.settings.extensions.update'))
+            ->where('detail.lookNow.label', __('core.pages.settings.extensions.look_now'))
+            ->etc());
     }
 
     public function test_an_installed_one_whose_facts_are_not_saved_yet_says_so(): void
@@ -246,6 +265,11 @@ final class ExtensionSettingsPageTest extends EngineTestCase
     }
 
     /**
+     * @param  Extension  $extension
+     * @param  string  $change
+     * @param  string  $result
+     * @param  string  $step
+     * @param  string  $more
      * @return void
      */
     private function writeRemovalRun(
@@ -267,6 +291,8 @@ final class ExtensionSettingsPageTest extends EngineTestCase
     }
 
     /**
+     * @param  Extension  $extension
+     * @param  callable  $assert
      * @return void
      */
     private function openExtension(Extension $extension, callable $assert): void

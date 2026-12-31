@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Pages;
 use Domain\Plugins\Http\Pages\PluginFindingsPage;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
+use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsFindings;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -16,6 +17,8 @@ use Tests\Support\Attributes\TestSubject;
 final class PluginFindingsPageTest extends PluginPageTestCase
 {
     use SeedsFindings;
+
+    private ProjectPluginResource $choice;
 
     private PluginCheckRun $run;
 
@@ -27,7 +30,8 @@ final class PluginFindingsPageTest extends PluginPageTestCase
     {
         parent::setUp();
 
-        $this->run = $this->runWithFindings($this->choiceWithRules());
+        $this->choice = $this->choiceWithRules();
+        $this->run = $this->runWithFindings($this->choice);
     }
 
     public function test_a_rule_shows_what_it_means_how_to_repair_it_and_its_files_with_the_most_first(): void
@@ -64,6 +68,21 @@ final class PluginFindingsPageTest extends PluginPageTestCase
             ->where('list.open.marks.0.isListed', true)
             ->where('list.open.marks.1.rule', 'Short if')
             ->where('list.open.marks.1.isListed', false)
+            ->etc());
+    }
+
+    public function test_each_line_of_a_file_carries_what_the_check_says_of_it_and_nothing_where_it_says_nothing(): void
+    {
+        $this->run = $this->checkRunOf($this->choice, ['state' => 'findings', 'findings_count' => 2], [
+            ['path' => 'src/Order.php', 'line' => 3, 'rule' => 'inline-note', 'text' => 'The note trails the code.'],
+            ['path' => 'src/Order.php', 'line' => 9, 'rule' => 'inline-note'],
+        ]);
+        $address = $this->address(['rule' => ['inline-note'], 'at' => $this->idAt('src/Order.php', 3)]);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('list.open.text', 'The note trails the code.')
+            ->where('list.open.marks.0.text', 'The note trails the code.')
+            ->where('list.open.marks.1.text', null)
             ->etc());
     }
 

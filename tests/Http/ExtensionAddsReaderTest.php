@@ -6,7 +6,6 @@ namespace Tests\Http;
 
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Options\Some;
-use App\Http\Data\ExtensionAddsData;
 use App\Http\Support\ExtensionAddsReader;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -27,37 +26,34 @@ final class ExtensionAddsReaderTest extends EngineTestCase
                 'Domain\\TicketBoard\\RoundPage',
             ],
             'pageTitles' => ['Domain\\TicketBoard\\RoundPage' => 'Round hours'],
-            'tools' => ['org_roles_assign', 'org_goals_create'],
+            'tools' => ['org_roles_assign', 'org_goals_create', 'org_ticket_points_hand_in'],
             'tables' => ['ticket_board_teams', 'ticket_board_team_roles'],
         ]);
 
-        $rows = $this->app->make(ExtensionAddsReader::class)->addsOf($facts);
+        $names = $this->app->make(ExtensionAddsReader::class)->namesOf($facts);
 
         $this->assertSame(
-            ['Goals, New goal, Edit goal, Goal, Round hours', 'Assign roles, Create goals', 'teams, team roles'],
-            array_map(static fn (ExtensionAddsData $row): string => $row->what, $rows),
+            [
+                'pages' => ['Goals', 'New goal', 'Edit goal', 'Goal', 'Round hours'],
+                'tools' => ['Assign roles', 'Create goals', 'Hand in ticket points'],
+                'tables' => ['Teams', 'Team roles'],
+            ],
+            $names,
         );
-
-        $this->assertSame(5, $rows[0]->count);
     }
 
-    public function test_a_long_list_folds_after_eight_names_and_one_table_goes_without_the_key(): void
+    public function test_one_table_goes_without_the_key_and_an_index_tool_lists(): void
     {
-        $tools = array_map(static fn (int $number): string => "box{$number}_print", range(1, 11));
-
         $facts = ExtensionFacts::from([
             'package' => new Some('acme/box-labels'),
-            'tools' => $tools,
+            'tools' => ['boxes_index'],
             'tables' => ['box_labels_print_jobs'],
         ]);
 
-        [$toolRow, $tableRow] = $this->app->make(ExtensionAddsReader::class)->addsOf($facts);
+        $names = $this->app->make(ExtensionAddsReader::class)->namesOf($facts);
 
-        $this->assertSame(11, $toolRow->count);
-        $this->assertSame(7, substr_count($toolRow->what, ', '));
-        $this->assertCount(3, $toolRow->folded);
-        $this->assertSame('print jobs', $tableRow->what);
-        $this->assertSame([], $tableRow->folded);
+        $this->assertSame(['List boxes'], $names['tools']);
+        $this->assertSame(['Print jobs'], $names['tables']);
     }
 
     public function test_the_sequences_an_installed_version_lists_are_not_counted_as_tables(): void
@@ -69,9 +65,6 @@ final class ExtensionAddsReaderTest extends EngineTestCase
 
         $reader = $this->app->make(ExtensionAddsReader::class);
 
-        [$tableRow] = $reader->addsOf($facts);
-
-        $this->assertSame(2, $tableRow->count);
-        $this->assertSame('jobs, sheets', $tableRow->what);
+        $this->assertSame(['Jobs', 'Sheets'], $reader->namesOf($facts)['tables']);
     }
 }

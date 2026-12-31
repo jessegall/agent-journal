@@ -13,6 +13,13 @@ use Tests\Support\Attributes\TestSubject;
 #[TestSubject(PluginProjectPage::class)]
 final class PluginProjectPageTest extends PluginPageTestCase
 {
+    private const array SCANS = ['checker' => [
+        'image' => 'ghcr.io/acme/line-counter@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+        'command' => ['lines', 'scan', '{project}'],
+    ]];
+
+    private const array SCAN_PERMISSIONS = ['project.read', 'checks.run', 'checks.run-image'];
+
     public function test_a_project_the_plugin_was_never_on_for_can_only_switch_it_on(): void
     {
         $project = $this->projectWithCheckout();
@@ -31,7 +38,8 @@ final class PluginProjectPageTest extends PluginPageTestCase
     public function test_a_project_linked_to_a_folder_is_switched_on_without_a_checkout(): void
     {
         $project = $this->projectInFolder();
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
+        $fields = [...self::CHECKS, ...self::SCANS];
+        $release = $this->approvedImport($this->owner, '1.0.0', self::SCAN_PERMISSIONS, $fields);
         $address = route('plugins.projects.show', [$release->pluginId, $project->id]);
         $switch = $this->get($address)->inertiaProps('choice.switchHref');
 
@@ -39,10 +47,27 @@ final class PluginProjectPageTest extends PluginPageTestCase
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('choice.isOn', true)
-            ->where('choice.access.checkouts', [['id' => null, 'label' => __('plugins.checkout.linked_folder')]])
+            ->where('choice.access.checkouts', [[
+                'id' => null,
+                'label' => __('plugins.checkout.linked_folder'),
+            ]])
             ->where('choice.access.checkoutId', null)
             ->whereNot('choice.startHref', null)
             ->etc());
+    }
+
+    public function test_a_release_without_an_image_offers_its_update_in_place_of_a_scan(): void
+    {
+        $project = $this->projectWithCheckout();
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
+
+        $this->switchedOnFor($project, $release);
+
+        $this->get(route('plugins.projects.show', [$release->pluginId, $project->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('choice.startHref', null)
+                ->where('choice.updateHref', route('plugins.show', $release->pluginId))
+                ->etc());
     }
 
     public function test_a_linked_project_with_a_checkout_goes_to_its_checkout_until_another_place_is_picked(): void
@@ -71,7 +96,8 @@ final class PluginProjectPageTest extends PluginPageTestCase
     public function test_it_shows_the_settings_with_their_defaults_the_last_checks_and_the_access(): void
     {
         $project = $this->projectWithCheckout();
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run'], self::CHECKS);
+        $fields = [...self::CHECKS, ...self::SCANS];
+        $release = $this->approvedImport($this->owner, '1.0.0', self::SCAN_PERMISSIONS, $fields);
         $choice = $this->switchedOnFor($project, $release);
         $run = $this->checkRunOf($choice, ['state' => 'passed']);
 
@@ -96,13 +122,33 @@ final class PluginProjectPageTest extends PluginPageTestCase
             ->where('choice.folders.filesCount', 3)
             ->where('choice.folders.isLooking', false)
             ->where('choice.folders.checked', [
-                ['pattern' => 'web', 'count' => 2, 'isGone' => false],
-                ['pattern' => 'app', 'count' => 1, 'isGone' => false],
-                ['pattern' => 'old', 'count' => null, 'isGone' => true],
+                [
+                    'pattern' => 'web',
+                    'count' => 2,
+                    'isGone' => false,
+                ],
+                [
+                    'pattern' => 'app',
+                    'count' => 1,
+                    'isGone' => false,
+                ],
+                [
+                    'pattern' => 'old',
+                    'count' => null,
+                    'isGone' => true,
+                ],
             ])
             ->where('choice.folders.leftOut', [
-                ['pattern' => '**/tests', 'count' => 2, 'isGone' => false],
-                ['pattern' => '**/bin', 'count' => null, 'isGone' => false],
+                [
+                    'pattern' => '**/tests',
+                    'count' => 2,
+                    'isGone' => false,
+                ],
+                [
+                    'pattern' => '**/bin',
+                    'count' => null,
+                    'isGone' => false,
+                ],
             ])
             ->etc());
     }
@@ -146,63 +192,146 @@ final class PluginProjectPageTest extends PluginPageTestCase
     public static function typedWords(): iterable
     {
         yield 'a name stands for every folder called that, then for each by itself' => [
-            ['offers' => 'checked', 'words' => 'Tes'],
             [
-                ['pattern' => '**/tests', 'count' => 2, 'isListed' => false],
-                ['pattern' => 'app/tests', 'count' => 1, 'isListed' => false],
-                ['pattern' => 'web/tests', 'count' => 1, 'isListed' => false],
+                'offers' => 'checked',
+                'words' => 'Tes',
+            ],
+            [
+                [
+                    'pattern' => '**/tests',
+                    'count' => 2,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => 'app/tests',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => 'web/tests',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
             ],
         ];
 
         yield 'a name that is listed for every place comes alone' => [
-            ['offers' => 'left_out', 'words' => 'tests'],
-            [['pattern' => '**/tests', 'count' => 2, 'isListed' => true]],
+            [
+                'offers' => 'left_out',
+                'words' => 'tests',
+            ],
+            [[
+                'pattern' => '**/tests',
+                'count' => 2,
+                'isListed' => true,
+            ]],
         ];
 
         yield 'the shortest name comes first, also when a longer one holds more' => [
-            ['offers' => 'checked', 'words' => 'd'],
             [
-                ['pattern' => 'docs', 'count' => 1, 'isListed' => false],
-                ['pattern' => 'database', 'count' => 3, 'isListed' => false],
+                'offers' => 'checked',
+                'words' => 'd',
+            ],
+            [
+                [
+                    'pattern' => 'docs',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => 'database',
+                    'count' => 3,
+                    'isListed' => false,
+                ],
             ],
         ];
 
         yield 'a pattern is offered as it is typed' => [
-            ['offers' => 'left_out', 'words' => '**/*.ts'],
-            [['pattern' => '**/*.ts', 'count' => 3, 'isListed' => false]],
+            [
+                'offers' => 'left_out',
+                'words' => '**/*.ts',
+            ],
+            [[
+                'pattern' => '**/*.ts',
+                'count' => 3,
+                'isListed' => false,
+            ]],
         ];
 
         yield 'a path is offered with the folders below it' => [
-            ['offers' => 'left_out', 'words' => 'app/'],
             [
-                ['pattern' => 'app', 'count' => 2, 'isListed' => false],
-                ['pattern' => 'app/tests', 'count' => 1, 'isListed' => false],
+                'offers' => 'left_out',
+                'words' => 'app/',
+            ],
+            [
+                [
+                    'pattern' => 'app',
+                    'count' => 2,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => 'app/tests',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
             ],
         ];
 
         yield 'a half path gives the folders that start with it' => [
-            ['offers' => 'left_out', 'words' => 'App/te'],
-            [['pattern' => 'app/tests', 'count' => 1, 'isListed' => false]],
+            [
+                'offers' => 'left_out',
+                'words' => 'App/te',
+            ],
+            [[
+                'pattern' => 'app/tests',
+                'count' => 1,
+                'isListed' => false,
+            ]],
         ];
 
         yield 'a dot is offered as the whole project' => [
-            ['offers' => 'checked', 'words' => '.'],
             [
-                ['pattern' => '.', 'count' => 10, 'isListed' => false],
-                ['pattern' => '.config', 'count' => 1, 'isListed' => false],
+                'offers' => 'checked',
+                'words' => '.',
+            ],
+            [
+                [
+                    'pattern' => '.',
+                    'count' => 10,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => '.config',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
             ],
         ];
 
         yield 'nothing typed gives what is not checked yet, the largest first and nothing hidden' => [
-            ['offers' => 'checked', 'words' => ''],
             [
-                ['pattern' => 'database', 'count' => 3, 'isListed' => false],
-                ['pattern' => 'docs', 'count' => 1, 'isListed' => false],
+                'offers' => 'checked',
+                'words' => '',
+            ],
+            [
+                [
+                    'pattern' => 'database',
+                    'count' => 3,
+                    'isListed' => false,
+                ],
+                [
+                    'pattern' => 'docs',
+                    'count' => 1,
+                    'isListed' => false,
+                ],
             ],
         ];
 
         yield 'a name nothing has gives nothing' => [
-            ['offers' => 'left_out', 'words' => 'spec'],
+            [
+                'offers' => 'left_out',
+                'words' => 'spec',
+            ],
             [],
         ];
     }

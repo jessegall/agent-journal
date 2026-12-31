@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { DashboardProgressBlockData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { barWidth, numberText, shareText } from "../../composables/findingNumbers";
+import { barWidth } from "@shared/chartScale";
+import { numberText, shareText } from "../../composables/findingNumbers";
 import DashboardLine from "./DashboardLine.vue";
 import DashboardPart from "./DashboardPart.vue";
 import DashboardSign from "./DashboardSign.vue";

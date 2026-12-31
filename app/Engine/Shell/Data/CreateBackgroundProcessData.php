@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Attributes\PlainCommand;
@@ -30,6 +31,7 @@ final class CreateBackgroundProcessData extends CommandData
      * @param  bool  $isExternal  whether its work runs on another machine, so it waits for nothing on this one
      * @param  Option<int>  $memoryMegabytes  the memory its agent expects it to take
      * @param  bool  $isEndQuoted  whether the notice of its end quotes its last lines
+     * @param  Option<string>  $machine  the machine it has to run on, by its id or name; none beside its agent
      */
     public function __construct(
         #[Max(120)]
@@ -42,6 +44,8 @@ final class CreateBackgroundProcessData extends CommandData
         #[Between(1, self::MEGABYTES_LIMIT)]
         public readonly Option $memoryMegabytes = new None(),
         public readonly bool $isEndQuoted = false,
+        #[ChildValue, Max(120)]
+        public readonly Option $machine = new None(),
     ) {}
 
     /**
@@ -54,6 +58,7 @@ final class CreateBackgroundProcessData extends CommandData
      * @param  bool  $isExternal
      * @param  int|Option<int>|null  $memoryMegabytes
      * @param  bool  $isEndQuoted
+     * @param  string|Option<string>|null  $machine
      * @return static
      */
     public static function new(
@@ -64,6 +69,7 @@ final class CreateBackgroundProcessData extends CommandData
         bool $isExternal = false,
         int|Option|null $memoryMegabytes = null,
         bool $isEndQuoted = false,
+        string|Option|null $machine = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

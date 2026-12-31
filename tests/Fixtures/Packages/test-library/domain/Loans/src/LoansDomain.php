@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Loans;
 
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
-use Acme\TestLibrary\Loans\Http\LoanRows;
+use Acme\TestLibrary\Loans\Http\LoanNavigationExtension;
 use Acme\TestLibrary\Loans\Http\Pages\LoansIndexPage;
 use Acme\TestLibrary\Loans\Mcp\Tools\AddLoanTool;
 use Acme\TestLibrary\Loans\Models\Loan;
@@ -27,7 +27,7 @@ use Override;
     commands: [CreateLoanCommand::class],
     tools: [AddLoanTool::class],
     pages: [LoansIndexPage::class],
-    extensions: [LedgerOnShelfOpening::class, LoanRows::class],
+    extensions: [LedgerOnShelfOpening::class, LoanNavigationExtension::class],
 )]
 final readonly class LoansDomain implements Domain
 {

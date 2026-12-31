@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
@@ -25,6 +26,7 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Events\AutomationDraftsEvent;
+use Domain\Automation\Http\Dialogs\UseExampleDialog;
 use Domain\Automation\Http\Resolvers\AutomationStartReader;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListItemReader;
@@ -41,6 +43,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<Automation>
  */
+#[Dialog(UseExampleDialog::class)]
 abstract class AutomationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

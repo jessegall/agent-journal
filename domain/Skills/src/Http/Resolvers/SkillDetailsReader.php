@@ -51,7 +51,6 @@ final readonly class SkillDetailsReader implements PageReader
                 $skill->description,
                 __('skills.editor.when_to_read_placeholder'),
             ),
-            EditorDetailData::switch('required', __('skills.editor.required'), $skill->is_required),
             EditorDetailData::fact('agents', __('skills.from_skill.agents_label'), $agents),
         ];
 

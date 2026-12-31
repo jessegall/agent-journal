@@ -13,11 +13,14 @@ use App\Engine\Extensions\Dto\InstalledExtension;
 use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\ExtensionDataReader;
 use App\Engine\Extensions\ExtensionStatusReader;
+use App\Engine\Extensions\Fit\Dto\LeftOutPackage;
+use App\Engine\Extensions\Fit\FitFile;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\ExtensionActionsData;
 use App\Http\Data\ExtensionListData;
@@ -27,7 +30,9 @@ use App\Http\Menus\ExtensionMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\DomainSettingsAddress;
 use App\Http\Support\ExtensionActionsReader;
+use App\Http\Support\ExtensionFrames;
 use App\Http\Support\ExtensionSwitchReader;
+use App\Http\Support\ExtensionUpdateReader;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Override;
@@ -50,6 +55,9 @@ final readonly class ExtensionListDataResolver implements PageResolver
         private ExtensionSwitchReader $switches,
         private ExtensionDataReader $data,
         private ExtensionActionsReader $actions,
+        private FitFile $verdicts,
+        private ExtensionFrames $frames,
+        private ExtensionUpdateReader $updates,
     ) {}
 
     /**
@@ -91,7 +99,7 @@ final readonly class ExtensionListDataResolver implements PageResolver
             }
         }
 
-        $installed = [...$installed, ...$this->copiedRows($now)];
+        $installed = [...$installed, ...$this->copiedRows($now), ...$this->leftOutRows()];
 
         return ExtensionListData::from([
             'installedTitle' => __('core.pages.settings.extensions.installed'),
@@ -141,7 +149,7 @@ final readonly class ExtensionListDataResolver implements PageResolver
         ];
 
         $versions = ExtensionVersion::query()
-            ->select(['id', 'extension_id', 'version', 'facts', 'refusals'])
+            ->select(['id', 'extension_id', 'version', 'commit', 'facts', 'refusals'])
             ->whereKey(array_values(array_unique($ids)))
             ->limit(self::ROWS_LIMIT * 4)
             ->get();
@@ -195,9 +203,10 @@ final readonly class ExtensionListDataResolver implements PageResolver
         );
 
         $line = match ($status) {
-            ExtensionStatus::Installing => __('core.pages.settings.extensions.status.installing'),
+            ExtensionStatus::Installing => $running === null
+                ? __('core.pages.settings.extensions.status.installing')
+                : __('core.pages.settings.extensions.status.updating'),
             ExtensionStatus::CouldntInstall => __('core.pages.settings.extensions.status.couldnt_install'),
-            ExtensionStatus::Off => __('core.pages.settings.extensions.status.off', ['line' => $words->getOrElse($by)]),
             ExtensionStatus::SwitchedOffFromOutside => __('core.pages.settings.extensions.status.outside'),
             ExtensionStatus::LeftOut => __('core.pages.settings.extensions.status.left_out'),
             ExtensionStatus::Uninstalling => $running === null
@@ -220,10 +229,26 @@ final readonly class ExtensionListDataResolver implements PageResolver
 
         $isRemoving = $status->is(ExtensionStatus::Uninstalling);
 
+        $isSettled = ! $isRemoving && ! $status->is(ExtensionStatus::Installing);
+
+        $settled = $isSettled ? $running : null;
+
+        $runs = Option::fromValue($settled)
+            ->flatMap(static fn (InstalledExtension $found): Option => Option::fromValue($version)
+                ->filter(static fn (ExtensionVersion $held): bool => $held->id === $found->version));
+
+        foreach ($this->updates->lineOf($extension, $runs) as $newer) {
+            $line = __('core.pages.settings.extensions.row_newer', [
+                'line' => $line,
+                'newer' => $newer,
+            ]);
+        }
+
         $line = $hasFailed ? __('core.pages.settings.extensions.status.couldnt_uninstall') : $line;
         $switch = $this->switchUnlessRemoving($isRemoving, $extension, $entry);
 
-        $name = $extension->title->getOrElse($extension->package);
+        $name = ExtensionFrames::nameOf($extension);
+        $icon = $this->frames->iconOf($extension, $entry);
         $isKept = $status->is(ExtensionStatus::KeptData);
 
         $again = Option::fromValue(array_find(
@@ -241,9 +266,11 @@ final readonly class ExtensionListDataResolver implements PageResolver
             'line' => $line,
             'href' => $href,
             'isOff' => $isOff,
+            'icon' => $icon,
             'switch' => $switch,
             'actions' => $actions,
             'menu' => $menu,
+            'update' => $this->updates->buttonOf($extension, $runs),
         ]);
     }
 
@@ -274,6 +301,23 @@ final readonly class ExtensionListDataResolver implements PageResolver
             ]),
             $copied,
         ));
+    }
+
+    /**
+     * The packages of Composer that do not fit, which Composer alone installs and removes.
+     *
+     * @return list<ExtensionRowData>
+     */
+    private function leftOutRows(): array
+    {
+        return array_map(
+            static fn (LeftOutPackage $package): ExtensionRowData => ExtensionRowData::from([
+                'name' => $package->package,
+                'line' => __('core.pages.settings.extensions.status.doesnt_fit', ['missing' => $package->missing]),
+                'isOff' => true,
+            ]),
+            $this->verdicts->leftOutOfComposer(),
+        );
     }
 
     /**

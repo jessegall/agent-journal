@@ -48,17 +48,17 @@ final readonly class InstructionPreviewDialog extends PreviewDialog
     }
 
     /**
-     * The agents the viewer may read: their own, and every one for an owner of the journal.
+     * The agents in the lists that the viewer may read: their own, and every one for an owner of the journal.
      */
     private function readableAgents(): AgentFilters
     {
         $viewer = $this->current->actor();
-        $agents = AgentFilters::all()->listed();
+        $filters = AgentFilters::all()->listed()->undismissed();
 
         if ($this->owners->includes($viewer)) {
-            return $agents;
+            return $filters;
         }
 
-        return $agents->ownedBy($this->users->userIdOf($viewer->actorId()));
+        return $filters->ownedBy($this->users->userIdOf($viewer->actorId()));
     }
 }

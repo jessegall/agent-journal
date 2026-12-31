@@ -19,6 +19,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use App\Engine\Triggers\SpokenWords;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\ActionData;
@@ -64,7 +65,6 @@ use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\ServiceUseBag;
-use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -135,8 +135,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reachingThrough(string $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyEvent()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyWords()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForMoment(list<string> $places, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnRun(string $runId, int $version)
@@ -1826,6 +1828,36 @@ final class Automation extends RootModel implements ApiRecordProvider
         self::keepEventListeners($query);
 
         $query->whereNotNull('said_word');
+    }
+
+    /**
+     * Keeps those that wait for any event.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForAnyEvent(Builder $query): void
+    {
+        self::keepEventListeners($query);
+
+        $query->whereNotNull('event_key');
+    }
+
+    /**
+     * Keeps those that wait for the key in one of the records.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $places
+     * @param  string  $key
+     */
+    #[Scope]
+    protected function waitingForMoment(Builder $query, array $places, string $key): void
+    {
+        self::keepEventListeners($query);
+
+        $query->where('event_key', $key)->where(static fn (Builder $listening) => $listening
+            ->whereIn('said_place', $places)
+            ->orWhere(static fn (Builder $local) => $local->whereNull('said_place')->whereIn('place', $places)));
     }
 
     /**

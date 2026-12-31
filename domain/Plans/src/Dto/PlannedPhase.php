@@ -21,4 +21,17 @@ final class PlannedPhase extends JournalDto
         public readonly string $goal,
         public readonly array $tasks = [],
     ) {}
+
+    /**
+     * The phase of plain values, with each task as its title and brief.
+     *
+     * @param  string  $title
+     * @param  string  $goal
+     * @param  list<array{title: string, brief: string}>  $tasks
+     * @return self
+     */
+    public static function ofValues(string $title, string $goal, array $tasks = []): self
+    {
+        return new self($title, $goal, array_map(PlannedTask::ofValues(...), $tasks));
+    }
 }

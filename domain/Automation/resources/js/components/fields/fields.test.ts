@@ -68,7 +68,7 @@ const CHOICES = {
         },
     ],
     speakers: [{ value: "u1", label: "Sam" }],
-    events: [{ value: "tasks.completed", label: "Task completed", icon: "todos" }],
+    events: [{ value: "tasks.completed", label: "Task completed", icon: "todos", group: "Tasks", inputs: [] }],
     destinations: [{ value: "c2", label: "Release team", place: "inbox:c2" }],
     sources: [{ value: "c2", label: "Release team", place: "inbox:c2" }],
     checkTargets: [{ value: "project:p1", label: "Website" }],
@@ -134,13 +134,14 @@ describe("when an automation runs", () => {
         expect(shown.find("[data-automation-speaker]").exists()).toBe(false);
     });
 
-    it("offers what happens in a chat beside the time, the words and the check", () => {
+    it("offers what happens in a chat beside the time, the words and the check", async () => {
         const shown = when({ type: "event", key: "tasks.completed" });
-        const options = optionsOf(shown.findComponent(Select)).map(({ label }) => label);
+        await shown.get('[data-field="trigger.type"]').trigger("click");
 
-        expect(options).toContain("Task completed");
-        expect(options).toHaveLength(4);
-        select(shown, 'data-field="trigger.type"', "check");
+        const offers = shown.findAll("[data-trigger-offer]");
+
+        expect(offers).toHaveLength(4);
+        await offers.find((offer) => offer.text() === "Check fails")!.trigger("click");
         expect(shown.emitted("change")).toEqual([[{ type: "check" }]]);
     });
 

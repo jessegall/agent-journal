@@ -8,6 +8,9 @@ use App\Engine\Machine\MachineReader;
 use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Settings\Settings;
 use Domain\Core\Agents\AgentsDomain;
@@ -55,6 +58,18 @@ final class SettingDeclarationRegistryTest extends EngineTestCase
 
         $this->assertTrue($declarations->find(QueryRecorder::SWITCH)->isDefined());
         $this->assertTrue($declarations->find(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING)->isDefined());
+    }
+
+    public function test_an_agent_never_changes_a_switch_or_a_choice_but_those_of_disposable_agents(): void
+    {
+        $open = array_filter(
+            $this->app->make(SettingDeclarationRegistry::class)->all(),
+            static fn (SettingDeclaration $setting): bool => ! $setting->isForUsers
+                && in_array($setting->type, [SettingType::Switch, SettingType::Choice], true)
+                && $setting->group->isNot(SettingGroup::DisposableAgents),
+        );
+
+        $this->assertSame([], array_column($open, 'key'), 'Give each of these isForUsers: true.');
     }
 
     public function test_the_choice_to_publish_automatically_holds_while_instructions_are_off(): void

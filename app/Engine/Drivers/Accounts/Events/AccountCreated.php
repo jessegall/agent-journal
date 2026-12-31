@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 /**
  * An account was connected.
  */
-final readonly class AccountCreated implements AccountEvent
+final readonly class AccountCreated implements AccountEvent, AccountListEvent
 {
     public function __construct(public string $accountId, public AccountProvider $provider) {}
 }

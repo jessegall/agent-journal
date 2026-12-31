@@ -28,6 +28,7 @@ final class PageValuePartsTest extends PageTestCase
     private const array TESTS = [
         'chats/{inbox}' => 40,
         'chats/{inbox}/plans/{record}' => 8,
+        'chats/{inbox}/subagents/{record}' => 8,
         'chats/{inbox}/tasks/{record}' => 8,
         'images/{image}' => 8,
         'plans/{plan}' => 8,

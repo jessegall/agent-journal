@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
+use App\Drivers\Console\AgentImageMaker;
 use App\Drivers\Data\ShippedModelListData;
 use App\Drivers\Jobs\RunDriverUpdate;
 use App\Drivers\Listeners\BuildImagesAtStart;
@@ -130,7 +131,7 @@ final class DriverServiceProvider extends ServiceProvider
     public function boot(Dispatcher $events): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([AgentImageBuildStarter::class]);
+            $this->commands([AgentImageBuildStarter::class, AgentImageMaker::class]);
         }
 
         $events->listen(

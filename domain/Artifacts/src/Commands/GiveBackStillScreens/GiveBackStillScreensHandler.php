@@ -18,13 +18,13 @@ final readonly class GiveBackStillScreensHandler extends CommandHandler
      */
     public function handle(GiveBackStillScreensCommand $command): void
     {
-        ['first' => $first, 'again' => $again] = ArtifactScreen::giveBack($command->screenIds);
+        $given = ArtifactScreen::giveBack($command->screenIds);
 
-        foreach ($this->versionsOf($again) as $version) {
+        foreach ($this->versionsOf($given->again) as $version) {
             $version->root->announceRemade($version);
         }
 
-        foreach ($this->versionsOf($first) as $version) {
+        foreach ($this->versionsOf($given->first) as $version) {
             if (! ArtifactScreen::query()->pendingFor($version->actor_id)->where('version_id', $version->id)->exists()) {
                 $version->root->announceScreens($version);
             }

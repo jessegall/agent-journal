@@ -11,13 +11,13 @@ use Illuminate\Validation\Rule;
 use Override;
 
 /**
- * A provider login to start: the provider and the name the account takes.
+ * A provider login to start: the provider, and the account to sign in to again if any.
  */
 #[Scoped]
 final class StartAccountLoginRequest extends AccountRequest
 {
     /**
-     * The provider is one the journal runs; the name is a short text.
+     * The provider is one the journal runs; an account is named by its id.
      *
      * @return array<string, list<mixed>>
      */
@@ -26,7 +26,10 @@ final class StartAccountLoginRequest extends AccountRequest
     {
         $providers = $this->makeApi(AccountProviderRegistry::class);
 
-        return ['provider' => ['required', Rule::in($providers->keys())]];
+        return [
+            'provider' => ['required', Rule::in($providers->keys())],
+            'accountId' => ['nullable', 'ulid'],
+        ];
     }
 
     /**

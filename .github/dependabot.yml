@@ -10,3 +10,9 @@ updates:
           github-actions:
               patterns:
                   - "*"
+    - package-ecosystem: "docker"
+      directories: ["/.docker/app", "/.docker/hooks", "/.docker/web"]
+      schedule:
+          interval: "weekly"
+      cooldown:
+          default-days: 5

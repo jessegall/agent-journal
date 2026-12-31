@@ -73,7 +73,7 @@ final class SkillsIndexPageTest extends EngineTestCase
             ->has('dialog.agents', 1)
             ->where('dialog.agents.0.actorId', $actor->actorId())
             ->where('dialog.agents.0.files.0.path', 'skills/deploy/SKILL.md')
-            ->has('dialog.publish'));
+            ->where('dialog.publish.confirm', null));
 
         File::deleteDirectory($root);
     }

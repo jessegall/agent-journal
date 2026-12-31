@@ -1,5 +1,6 @@
-import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { TaskStatus } from '../tasks';
 export type AheadApprovalResource = {
 readonly id: string,
 };
@@ -19,10 +20,12 @@ recordComments: ReaderAdditionData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -49,10 +52,12 @@ items: PanelListData,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
+messageSearch?: ChatMessageSearchData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
 cards: ChildCardData[],
 cardBadges: Record<string, ChildCardBadgeData>,
+headerActions: PageActionData[],
 cardContents?: Record<string, Record<string, unknown> | undefined>,
 panel: PagePanelData,
 openPanel: ChatPanelData | null,
@@ -82,6 +87,25 @@ export type CreatePlanData = {
 readonly title: string,
 readonly brief: string | null,
 readonly messages: string[],
+};
+export type ExamplePhase = {
+readonly planKey: string,
+readonly position: number,
+readonly firstNumber: number,
+readonly statuses: TaskStatus[],
+};
+export type ExamplePlan = {
+readonly key: string,
+readonly number: number,
+readonly status: PlanStatus,
+readonly phases: ExamplePhase[],
+};
+export type PhaseOverviewData = {
+readonly title: string,
+readonly goal: string,
+readonly progress: string,
+readonly ended?: string,
+readonly tasks: PlanTaskLineData[],
 };
 export type PhaseResource = {
 readonly id: string,
@@ -169,6 +193,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type PlanPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -200,6 +225,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type PlanPhase = {
 readonly id: string,
@@ -290,6 +316,12 @@ readonly progress: PlanProgressData,
 };
 export type PlanStatus = 'draft' | 'awaiting' | 'approved' | 'started' | 'completed' | 'cancelled';
 export type PlanStatusAction = 'approve' | 'back_to_draft' | 'finish' | 'cancel';
+export type PlanTaskLineData = {
+readonly task: string,
+readonly number: number,
+readonly title: string,
+readonly status: string,
+};
 export type PlanTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,

@@ -12,6 +12,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\StartObservation;
@@ -45,8 +46,10 @@ use Override;
  * @property ClearableOption<StartFailureData> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $began_at
  * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> due()
  * @method static \App\Engine\Domains\ModelQuery<static> exceptCauseUnlessStatus(\Domain\Core\Agents\Enums\StartCause $cause, \Domain\Core\Agents\Enums\AgentStartStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -68,9 +71,20 @@ final class AgentStart extends RootModel
     use BelongsToOneActor;
 
     /**
+     * How long a start may take from its beginning, without the waits before it, until the agent has its prompt.
+     */
+    public const int MINUTES_TO_BEGIN = 5;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['began_at' => Option::NONE];
+
+    /**
      * @column status \Domain\Core\Agents\Enums\AgentStartStatus
      * @column cause \Domain\Core\Agents\Enums\StartCause
      * @column failure \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Data\StartFailureData>
+     * @column began_at \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -82,6 +96,7 @@ final class AgentStart extends RootModel
             'cause' => StartCause::class,
             'steps' => DataCollection::asCast(StartProgressData::class),
             'failure' => ClearableOption::asCast(StartFailureData::class),
+            'began_at' => ClearableOption::class,
         ];
     }
 
@@ -134,6 +149,22 @@ final class AgentStart extends RootModel
         $this->moveTo(StartObservation::running($this->stepsThatAre(StartStepStatus::Failed)));
     }
 
+    /**
+     * Fails the start whose time to begin is over; one that came through or waits meanwhile goes on.
+     */
+    public function failWhenLate(StartFailureData $failure): bool
+    {
+        if (! $this->isLate()) {
+            return false;
+        }
+
+        $steps = $this->stepsThatAre(StartStepStatus::Running);
+
+        $this->moveTo(StartObservation::failed($failure, $steps, $this->cause));
+
+        return true;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -156,6 +187,19 @@ final class AgentStart extends RootModel
         $running = $this->stepsThatAre(StartStepStatus::Running);
 
         return $running === [] || $running === [StartStep::WaitForPlace];
+    }
+
+    /**
+     * Whether the start runs and its time to begin is over.
+     */
+    private function isLate(): bool
+    {
+        $isOver = $this->began_at
+            ->map(static fn (string $began): Carbon => Carbon::parse($began)->addMinutes(self::MINUTES_TO_BEGIN))
+            ->filterNot(static fn (Carbon $end): bool => $end->isFuture())
+            ->isDefined();
+
+        return $isOver && $this->status->is(AgentStartStatus::Running);
     }
 
     // ----------[ Getters ]----------
@@ -247,9 +291,33 @@ final class AgentStart extends RootModel
         $this->steps = DataCollection::of(StartProgressData::class, $observation->stepsAfter($before));
         $this->status = $observation->status;
         $this->failure = $observation->failure;
+
+        // Since when the start itself runs: not while it waits for a place, a folder or an image, anew after such a
+        // wait, and no more once it came to the prompt.
+        $running = $this->stepsThatAre(StartStepStatus::Running);
+        $isWaiting = array_any($running, static fn (StartStep $step): bool => $step->isPreparation());
+        $isThrough = array_any($this->steps->items(), static fn (StartProgressData $at): bool => $at->isReadingPrompt());
+
+        if ($this->status->isNot(AgentStartStatus::Running) || $running === [] || $isWaiting || $isThrough) {
+            $this->began_at->clear();
+        } elseif ($this->began_at->isEmpty()) {
+            $this->began_at = new Some(now()->toIso8601String());
+        }
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the starts to those whose time to begin is over, found on their index.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function due(Builder $query): void
+    {
+        $query->where('status', AgentStartStatus::Running)
+            ->where('began_at', '<=', now()->subMinutes(self::MINUTES_TO_BEGIN));
+    }
 
     /**
      * Limits the starts to those of the agents the query finds.

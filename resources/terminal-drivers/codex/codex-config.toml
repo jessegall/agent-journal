@@ -1,10 +1,14 @@
 cli_auth_credentials_store = "file"
 project_doc_max_bytes = 131072
 tool_output_token_limit = 125000
+check_for_update_on_startup = false
 
 # Codex's own subagents and plugins stay off: the journal gives an agent its helpers, skills and plugins.
 [agents]
 enabled = false
+
+[notice]
+hide_rate_limit_model_nudge = true
 
 [features]
 hooks = true

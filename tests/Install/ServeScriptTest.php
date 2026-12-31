@@ -19,7 +19,7 @@ final class ServeScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;
 
-    public function test_it_starts_a_fixed_number_of_workers_and_the_server_adds_none(): void
+    public function test_the_pages_have_all_their_workers_from_the_start(): void
     {
         $folder = $this->scriptFolder();
 
@@ -28,7 +28,23 @@ final class ServeScriptTest extends EngineTestCase
         $this->assertSame(['artisan', 'octane:frankenphp'], array_slice($lines, 0, 2));
         $this->assertContains('--workers=4', $lines);
         $this->assertContains('--max-requests=5000', $lines);
-        $this->assertStringNotContainsString('max_threads', File::get(base_path('.docker/app/Caddyfile')));
+    }
+
+    public function test_each_group_of_workers_grows_no_further_than_its_own_limit(): void
+    {
+        $settings = File::get(base_path('.docker/app/Caddyfile'));
+        $groups = Str::matchAll('/name (\\w+\\s+num \\d+\\s+max_threads \\d+)/', $settings)
+            ->map(static fn (string $group): string => Str::squish($group));
+
+        $this->assertSame([
+            'sharing num 1 max_threads 2',
+            'agents num 4 max_threads 4',
+            'transfers num 4 max_threads 4',
+        ], $groups->all());
+
+        // The pages too, whose number serve.sh gives.
+        $this->assertMatchesRegularExpression('/WORKER_DIRECTIVE\\}\\s+#.+\\s+max_threads 4\\n/', $settings);
+        $this->assertSame(4, substr_count($settings, 'max_threads'));
     }
 
     public function test_each_start_writes_both_secrets_of_the_connection_service_anew(): void
@@ -79,7 +95,7 @@ final class ServeScriptTest extends EngineTestCase
     public function test_what_agents_call_and_what_carries_large_files_has_workers_of_its_own(): void
     {
         $settings = File::get(base_path('.docker/app/Caddyfile'));
-        $groups = Str::matchAll('/name (\\w+)\\s+num 4\\s+match .+/', $settings)->all();
+        $groups = Str::matchAll('/name (\\w+)\\s+num 4\\s+max_threads 4\\s+match .+/', $settings)->all();
         $patterns = explode(' ', Str::matchAll('/^\\s*match (.+)$/m', $settings)->implode(' '));
 
         $this->assertSame(['agents', 'transfers'], $groups);
@@ -111,12 +127,12 @@ final class ServeScriptTest extends EngineTestCase
         $this->assertStringContainsString('php_ini opcache.file_cache ""', File::get(base_path('.docker/app/Caddyfile')));
     }
 
-    public function test_public_sharing_requests_have_two_workers_of_their_own(): void
+    public function test_public_sharing_requests_have_workers_of_their_own(): void
     {
         $settings = File::get(base_path('.docker/app/Caddyfile'));
 
         $this->assertMatchesRegularExpression(
-            '~name sharing\s+num 2\s+match /machine-tunnel/check /journal-invites/\* /journal-links/\*~',
+            '~name sharing\s+num 1\s+max_threads 2\s+match /machine-tunnel/check /journal-invites/\* /journal-links/\*~',
             $settings,
         );
     }

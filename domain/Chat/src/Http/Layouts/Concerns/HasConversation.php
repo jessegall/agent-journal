@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts\Concerns;
 
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Options\Option;
 use App\Http\Live\LateOptionalValue;
 use Domain\Chat\Data\AgentStartsData;
@@ -38,14 +39,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 trait HasConversation
 {
     /**
-     * The conversation the values are of: that of the chat the address names, unless it is given.
+     * The conversation of the chat the address names, unless another is given.
      */
     #[Hidden, FromContainer(Conversation::class, replaceWhenPresentInPayload: false)]
     public Conversation $shownConversation;
 
     #[Computed]
     public LiveProp|ChatAgentBarData $agentBar {
-        get => $this->shownConversation->agentBar();
+        get => $this->conversationShown()->agentBar();
     }
 
     /**
@@ -53,7 +54,7 @@ trait HasConversation
      */
     #[Computed]
     public LiveProp|ChatAgentTurnData $agentTurn {
-        get => $this->shownConversation->agentTurn();
+        get => $this->conversationShown()->agentTurn();
     }
 
     /**
@@ -64,7 +65,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.AgentStartsData::class.'>')]
     public LiveProp|Option $agentStarts {
-        get => $this->shownConversation->agentStarts();
+        get => $this->conversationShown()->agentStarts();
     }
 
     /**
@@ -74,7 +75,7 @@ trait HasConversation
      */
     #[Computed]
     public ScrollProp|ChatEntryListData $entries {
-        get => $this->shownConversation->entries();
+        get => $this->conversationShown()->entries();
     }
 
     /**
@@ -85,7 +86,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
     public LiveProp|Option $newestEntries {
-        get => $this->shownConversation->newestEntries();
+        get => $this->conversationShown()->newestEntries();
     }
 
     /**
@@ -97,7 +98,7 @@ trait HasConversation
     #[DataCollectionOf(MissedReplyData::class)]
     #[TypeScriptType('list<'.MissedReplyData::class.'>')]
     public LiveProp|array $missedReplies {
-        get => $this->shownConversation->missedReplies();
+        get => $this->conversationShown()->missedReplies();
     }
 
     /**
@@ -109,7 +110,7 @@ trait HasConversation
     #[DataCollectionOf(StartedAgentStateData::class)]
     #[TypeScriptType('list<'.StartedAgentStateData::class.'>')]
     public LateOptionalValue|array $childStates {
-        get => $this->shownConversation->childStates();
+        get => $this->conversationShown()->childStates();
     }
 
     /**
@@ -121,7 +122,7 @@ trait HasConversation
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     public ClosureLazy|array $agentActivity {
-        get => $this->shownConversation->agentActivity();
+        get => $this->conversationShown()->agentActivity();
     }
 
     /**
@@ -132,7 +133,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatAgentTextData::class.'>')]
     public LiveProp|Option $agentText {
-        get => $this->shownConversation->agentText();
+        get => $this->conversationShown()->agentText();
     }
 
     /**
@@ -140,7 +141,7 @@ trait HasConversation
      */
     #[Computed]
     public LiveProp|ChatDockData $dock {
-        get => $this->shownConversation->dock();
+        get => $this->conversationShown()->dock();
     }
 
     /**
@@ -152,7 +153,7 @@ trait HasConversation
     #[DataCollectionOf(DockItemData::class)]
     #[TypeScriptType('list<'.DockItemData::class.'>')]
     public LateOptionalValue|array $dockOverflow {
-        get => $this->shownConversation->dockOverflow();
+        get => $this->conversationShown()->dockOverflow();
     }
 
     /**
@@ -163,7 +164,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
     public LiveProp|Option $agentMenu {
-        get => $this->shownConversation->agentMenu();
+        get => $this->conversationShown()->agentMenu(AccountListEvent::class);
     }
 
     /**
@@ -174,7 +175,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatAgentUsageData::class.'>')]
     public LiveProp|Option $agentUsage {
-        get => $this->shownConversation->agentUsage();
+        get => $this->conversationShown()->agentUsage();
     }
 
     /**
@@ -185,7 +186,7 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatConnectionData::class.'>')]
     public LiveProp|Option $connection {
-        get => $this->shownConversation->connection();
+        get => $this->conversationShown()->connection();
     }
 
     /**
@@ -193,6 +194,14 @@ trait HasConversation
      */
     #[Computed]
     public LiveProp|ChatConversationData $conversation {
-        get => $this->shownConversation->texts();
+        get => $this->conversationShown()->texts();
+    }
+
+    /**
+     * The conversation the values are of; a page that shows the chat of an inbox gives it from ChatConversations.
+     */
+    protected function conversationShown(): Conversation
+    {
+        return $this->shownConversation;
     }
 }

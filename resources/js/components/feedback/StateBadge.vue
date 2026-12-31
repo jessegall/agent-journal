@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import Spinner from "@components/feedback/Spinner.vue";
 import type { StateTone } from "@/generated/types/core";
 
 /**
  * A short state beside a record, such as Working: a dot and the word in its tone; a state waiting to start has a hollow
  * dot, and a busy dot, or any that `pulses`, goes up and down, but not under reduced motion or when it `isStill`. In a
- * list a good or a waiting one that `isQuiet` has only its dot in the tone.
+ * list a good or a waiting one that `isQuiet` has only its dot in the tone. One that `spins` turns a ring instead.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +16,7 @@ defineProps<{
     pulses?: boolean;
     isStill?: boolean;
     isQuiet?: boolean;
+    spins?: boolean;
 }>();
 
 const TONES: Record<StateTone, string> = {
@@ -29,7 +31,10 @@ const TONES: Record<StateTone, string> = {
 
 <template>
     <span class="inline-flex items-center gap-1.5 text-small" :class="TONES[tone]" data-state-badge>
-        <template v-if="tone === 'waiting'">
+        <template v-if="spins">
+            <Spinner />
+        </template>
+        <template v-else-if="tone === 'waiting'">
             <span class="size-[7px] rounded-full border-[1.5px] border-current bg-transparent" aria-hidden="true" />
         </template>
         <template v-else>

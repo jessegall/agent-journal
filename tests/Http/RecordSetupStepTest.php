@@ -22,7 +22,7 @@ final class RecordSetupStepTest extends EngineTestCase
             'actor_id' => $user->actorId(),
             'setup' => 'welcome',
             'status' => SetupRunStatus::InProgress->value,
-            'stage' => 4,
+            'stage' => 2,
         ]);
     }
 

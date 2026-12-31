@@ -23,7 +23,6 @@ readonly emptyLabel: string,
 };
 export type NotificationBellPropsData = {
 notificationBell: NotificationBellData,
-unreadNotifications: number,
 recentNotificationItems: ListPageItemData[],
 };
 export type NotificationListFilter = 'all' | 'unread';
@@ -46,6 +45,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type NotificationReaderData = {
 readonly title: string,

@@ -107,18 +107,21 @@ function clearSearch(): void {
                     :class="phoneShows === 'section' ? 'flex' : 'hidden'"
                 >
                     <template v-if="!isSearching">
-                        <BreadcrumbBack
-                            class="mx-2.5 mt-1 @2xl/page:hidden"
-                            :label="phoneBack.label"
-                            :href="phoneBack.href"
-                        />
-                        <SectionHeader
-                            v-bind="$attrs"
-                            :section="section"
-                            :tabs="panel.tabs"
-                            :open-tab="panel.openKey"
-                            :component="sectionHeaderComponent"
-                        />
+                        <div
+                            class="flex flex-none px-2.5 pt-1 @2xl/page:px-settings @2xl/page:pt-3"
+                            :class="{ '@2xl/page:hidden': !section.back }"
+                        >
+                            <BreadcrumbBack :label="phoneBack.label" :href="phoneBack.href" />
+                        </div>
+                        <template v-if="!section.isHeadless">
+                            <SectionHeader
+                                v-bind="$attrs"
+                                :section="section"
+                                :tabs="panel.tabs"
+                                :open-tab="panel.openKey"
+                                :component="sectionHeaderComponent"
+                            />
+                        </template>
                         <SectionContent
                             v-bind="$attrs"
                             :section="section"

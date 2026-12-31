@@ -2,7 +2,7 @@
 # Starts the web server of the journal.
 set -eu
 
-# As many workers all the time: hooks are answered by Rust, and no request waits in a worker.
+# As many workers for the pages all the time, which is also their limit in the Caddyfile: a page never waits for a start.
 WORKERS=4
 
 # A worker starts afresh after this many requests, so what it holds on to never grows without end. A start costs two

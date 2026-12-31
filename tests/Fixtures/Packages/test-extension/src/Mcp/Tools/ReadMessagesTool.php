@@ -52,11 +52,13 @@ final class ReadMessagesTool extends JournalTool
         AgentReadAccess $access,
         AgentsApi $agents,
     ): Response {
-        $request->validate([
-            'agents' => ['array', 'max:20'],
-        ]);
+        $request->validate(['agents' => ['array', 'max:20']]);
 
-        $readableIds = $access->readableIds($current->actor(), $request->array('agents'));
+        $given = $request->array('agents');
+        $texts = array_filter($given, is_string(...));
+        $agentIds = array_values($texts);
+
+        $readableIds = $access->readableIds($current->actor(), $agentIds);
         $filters = WorkMessageFilters::withChildren(...$readableIds)->withReplyFacts()->last(self::MOST_MESSAGES);
         $messages = $agents->findWorkMessages($filters);
 

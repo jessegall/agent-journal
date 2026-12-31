@@ -22,6 +22,7 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageAccessAwaited;
@@ -32,6 +33,8 @@ use Domain\Projects\Events\ProjectStorageFilled;
 use Domain\Projects\Events\ProjectStorageInspected;
 use Domain\Projects\Events\ProjectStorageMadePrevious;
 use Domain\Projects\Events\ProjectStorageMoved;
+use Domain\Projects\Events\ProjectStoragePreparationFailed;
+use Domain\Projects\Events\ProjectStoragePreparedAgain;
 use Domain\Projects\Events\ProjectStorageReconnected;
 use Domain\Projects\Events\ProjectStorageRemoved;
 use Domain\Projects\Events\ProjectStorageSwitched;
@@ -77,6 +80,8 @@ use Override;
  * @property-read int|null $active_checkouts_count
  * @property-read Collection<int, StorageOperation> $fills
  * @property-read int|null $fills_count
+ * @property-read Collection<int, StorageOperation> $repositoryPreparations
+ * @property-read int|null $repository_preparations_count
  * @property-read Project $root
  * @property-read Collection<int, StorageOperation> $runningFills
  * @property-read int|null $running_fills_count
@@ -99,6 +104,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ready()
  * @method static \App\Engine\Domains\ModelQuery<static> readyAs(string $generation)
  * @method static \App\Engine\Domains\ModelQuery<static> repository()
+ * @method static \App\Engine\Domains\ModelQuery<static> uncheckedAfterFailure()
  * @method static \App\Engine\Domains\ModelQuery<static> volume()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withLocation(string $location)
@@ -205,6 +211,30 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Writes down that the repository could not be made in the volume, so it holds no files. Raises the event for it.
+     */
+    public function failPreparation(Project $project): void
+    {
+        $this->status = ProjectStorageStatus::Failed;
+
+        $this->save();
+
+        $this->raise(new ProjectStoragePreparationFailed($project->id, $project->number));
+    }
+
+    /**
+     * Takes up the volume whose repository could not be made once more, not yet checked. Raises the event for it.
+     */
+    public function prepareAgain(Project $project): void
+    {
+        $this->status = ProjectStorageStatus::NotChecked;
+
+        $this->save();
+
+        $this->raise(new ProjectStoragePreparedAgain($project->id, $project->number));
+    }
+
+    /**
      * Writes down that no new work uses the copy or volume while it is deleted.
      */
     public function startDeletion(Project $project): void
@@ -307,7 +337,7 @@ final class ProjectStorage extends ChildModel
             return;
         }
 
-        $this->status = $this->isReplaced($data) ? ProjectStorageStatus::Changed : $data->status;
+        $this->status = $this->statusFound($data);
         $this->free_bytes = $data->freeBytes;
         $this->total_bytes = $data->totalBytes;
         $this->note = $data->note;
@@ -323,6 +353,22 @@ final class ProjectStorage extends ChildModel
         $this->save();
 
         $this->raise(new ProjectStorageInspected($project->id, $project->number));
+    }
+
+    /**
+     * The status an inspection leaves: a volume whose repository could not be made stays failed.
+     */
+    private function statusFound(StorageInspectionData $data): ProjectStorageStatus
+    {
+        if ($this->hasFailedPreparation()) {
+            return ProjectStorageStatus::Failed;
+        }
+
+        if ($this->isReplaced($data)) {
+            return ProjectStorageStatus::Changed;
+        }
+
+        return $data->status;
     }
 
     /**
@@ -485,6 +531,16 @@ final class ProjectStorage extends ChildModel
     public function volumePreparations(): HasMany
     {
         return $this->hasMany(StorageOperation::class, 'storage_id')->prepareVolume();
+    }
+
+    /**
+     * The work that makes the repository in the storage's volume.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function repositoryPreparations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->prepareRepository();
     }
 
     /**
@@ -751,6 +807,16 @@ final class ProjectStorage extends ChildModel
     // ----------[ Internals ]----------
 
     /**
+     * Whether the newest work that made its repository failed.
+     */
+    private function hasFailedPreparation(): bool
+    {
+        return $this->repositoryPreparations()->latest('id')->option()
+            ->filter(static fn (StorageOperation $work): bool => $work->hasFailed())
+            ->isDefined();
+    }
+
+    /**
      * Whether a report about the storage comes too late to count.
      */
     private function isIgnored(bool $isOfAnotherGeneration): bool
@@ -798,6 +864,19 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the volumes that wait for a check although making them failed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function uncheckedAfterFailure(Builder $query): void
+    {
+        $query->volume()->where('status', ProjectStorageStatus::NotChecked)
+            ->whereHas('repositoryPreparations', static fn (Builder $work) => $work->where('status', StorageOperationStatus::Failed))
+            ->whereDoesntHave('runningOperations');
+    }
 
     /**
      * Limits the records to those whose type is folder.

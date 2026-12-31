@@ -22,12 +22,20 @@ final readonly class OutcomeWriter
     ) {}
 
     /**
+     * Whether the chat still stands and the user is in it, so that something can be written there as that user.
+     */
+    public function reaches(string $inboxId, string $userId): bool
+    {
+        return $this->inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$userId]));
+    }
+
+    /**
      * Writes a line that belongs to no card as a message of the user; nothing in a chat that is gone or that the user is
      * not in.
      */
     public function say(string $inboxId, string $userId, string $line): void
     {
-        if (! $this->inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$userId]))) {
+        if (! $this->reaches($inboxId, $userId)) {
             return;
         }
 
@@ -52,7 +60,7 @@ final readonly class OutcomeWriter
      */
     public function writeTogether(string $inboxId, string $userId, array $notices): void
     {
-        if (! $this->inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$userId]))) {
+        if (! $this->reaches($inboxId, $userId)) {
             return;
         }
 

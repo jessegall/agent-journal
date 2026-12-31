@@ -21,7 +21,7 @@ final class OpenFindingData extends JournalData
      * @param  string  $path
      * @param  int  $line
      * @param  bool  $isNew
-     * @param  Option<string>  $text  the line as the check read it
+     * @param  Option<string>  $text  what the check says or shows of the finding
      * @param  FindingRuleData  $rule
      * @param  int  $position
      * @param  int  $count

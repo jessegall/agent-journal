@@ -52,7 +52,7 @@ const mainSections = computed(() =>
 );
 
 const sideSections = computed(() =>
-    [props.sections.docker, props.sections.backups].filter((section) => section !== undefined),
+    [props.sections.tests, props.sections.docker, props.sections.backups].filter((section) => section !== undefined),
 );
 
 const tabs = computed(() => [

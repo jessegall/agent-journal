@@ -13,7 +13,7 @@ use Domain\Questions\Dto\QuestionCreatedPayload;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
-use Domain\Scripts\Attributes\TriggeredBy;
+use Domain\Scripts\Attributes\ScriptBinding;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\ScriptsDomain;
@@ -24,7 +24,7 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[SourceOf(QuestionCreated::class, hasWords: false)]
-#[TriggeredBy(QuestionCreated::class, 'Agent', 'User')]
+#[ScriptBinding('questions.created', 'Agent', 'User')]
 #[WordOf(QuestionsDomain::class, 'QuestionCreated', QuestionCreatedPayload::class)]
 final readonly class QuestionCreatedTrigger implements EventValues, ScriptTrigger
 {

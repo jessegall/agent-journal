@@ -33,6 +33,10 @@ To walk your user through a new one, such as when the journal gives you an empty
 To run when someone says a word or phrase in this chat, give the trigger type `said` and the `phrase`. Give the
 speaker's `actorId` when only that speaker should set it off. A run cannot set off its own rule.
 
+To run on something else, set `trigger.type` to `event`, give its `key` and what it asks under `condition`: a message
+an agent of the chat gets, a task assigned to it, or a tool it is about to use, such as a command. The tool is never
+held. `automations_create` lists the keys and their fields.
+
 To run when a command first fails, set `trigger.type` to `check`, give a `command`, and name its project as
 `trigger.target` with a `project:` reference. To check something outside the folder of a project, such as a server
 over SSH, name an agent of your user as `agent:` instead: the command then runs as that agent would, on its image,

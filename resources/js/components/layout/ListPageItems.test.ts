@@ -6,6 +6,7 @@ import { h } from "vue";
 import { menuHosted } from "@shared/testing/pageActionHost";
 import type { ListGroupData, ListPageItemData, ListResultsData, ListSectionData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
+import { listRow } from "@shared/testing/made";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
@@ -22,26 +23,7 @@ const { default: ListPageItems } = await import("./ListPageItems.vue");
 const ROW_HEIGHT = 50;
 
 function row(key: string, section: string | null): ListPageItemData {
-    return {
-        image: null,
-        key,
-        label: key,
-        line: null,
-        href: `/rows/${key}`,
-        icon: "document",
-        iconStatus: null,
-        iconStatusLabel: null,
-        driverMark: null,
-        detail: null,
-        tag: null,
-        isUnread: false,
-        lineType: null,
-        section,
-        ownerGroup: null,
-        sharedWith: null,
-        contextMenu: null,
-        actions: [],
-    };
+    return listRow({ key, label: key, href: `/rows/${key}`, section });
 }
 
 function section(key: string, total: number, isRest: boolean): ListSectionData {

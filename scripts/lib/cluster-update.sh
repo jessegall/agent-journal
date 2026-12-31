@@ -38,7 +38,12 @@ run_cluster_update() {
         repair_cluster_database "$release" "$namespace" "$values"
     fi
     keep_plugin_releases "$release" || fail "$(print_text update.releases_not_kept)"
-    hold_for_migrations "$release" "$work" "$namespace" "$registry/app:$(print_app_tag "$release" "$commit")" "$values" || fail "$(print_text update.not_stopped)"
+    local held=0
+    hold_for_migrations "$release" "$work" "$namespace" "$registry/app:$(print_app_tag "$release" "$commit")" "$values" || held=$?
+    [ "$held" -ne 2 ] ||
+        abort_cluster_update "$(print_text update.agent_images_failed problems "$CLUSTER_PROBLEMS")" \
+            "$commit" "$registry" "$context"
+    [ "$held" -eq 0 ] || fail "$(print_text update.not_stopped)"
     mark_phase "$lock" "backup $commit"
     if ! back_up_cluster_database "$namespace" "$folder/backups" "$installed"; then
         open_requests "$release" || :
@@ -48,11 +53,26 @@ run_cluster_update() {
     print_text update.restarting
     start_cluster_candidate "$release" "$namespace" "$values" "$work" ||
         abort_cluster_update "$(print_text update.cluster_not_started)" "$commit" "$registry" "$context" "$work"
+    print_text update.making_agent_images
+    make_cluster_agent_images "$namespace" || {
+        ! rollback_cluster_candidate "$namespace" "$work" || rm -f "$work/cluster-old-revision"
+        abort_cluster_update "$(print_text update.agent_images_failed problems "$CLUSTER_PROBLEMS")" \
+            "$commit" "$registry" "$context" "$work"
+    }
     printf '%s\n' "$installed" > "$work/cluster-old-commit"
     swap_in_candidate "$work"
     write_installed_commit "$commit" || fail "$(print_text update.cluster_not_started)"
     finish_cluster_release "$work" "$commit"
     print_text update.updated tip "$commit"
+}
+
+# Has the candidate make its agent images while the release before still answers; what it said is in CLUSTER_PROBLEMS
+# when it cannot: make_cluster_agent_images <namespace>
+make_cluster_agent_images() {
+    local output
+    output=$(kubectl -n "$1" exec deployment/app -c app -- php artisan agent-images:ready 2>&1) && return 0
+    CLUSTER_PROBLEMS=$(printf '%s' "$output" | tr '\n' ' ')
+    return 1
 }
 
 # Ends the update before anything changes when a pod of the journal waits for room on a disk:
@@ -100,9 +120,70 @@ hold_for_migrations() {
     rm -f .update/held-migrations
     list_new_migrations "$1" > /dev/null || return 0
     ! can_migrate_beside "$3" "$4" "$5" || return 0
+    # No page may wait for an image, so they are made before requests are held.
+    make_images_before_hold "$3" "$4" "$5" || return 2
     list_new_migrations "$1" > .update/held-migrations || return 1
     touch "$2/held"
     run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan down > /dev/null
+}
+
+# Has the new release make its agent images in a pod of its own while the release before answers. Images that need tables
+# the migrations have not made yet are left to the candidate; what else it says is in CLUSTER_PROBLEMS when it fails:
+#   make_images_before_hold <namespace> <image of the new release> <file with the chart's values>
+make_images_before_hold() {
+    local namespace=$1 pod=journal-agent-images answer=
+    print_text update.making_agent_images
+    remove_images_pod "$namespace"
+    print_images_pod "$pod" "$2" "$3" | kubectl --request-timeout=15s -n "$namespace" apply -f - > /dev/null 2>&1 &&
+        kubectl -n "$namespace" wait "pod/$pod" --for=jsonpath='{.status.phase}'=Succeeded --timeout=1900s > /dev/null 2>&1
+    answer=$(kubectl --request-timeout=15s -n "$namespace" logs "$pod" 2> /dev/null) || answer=
+    remove_images_pod "$namespace"
+    case $answer in *agent-images-exit=0*|*agent-images-exit=3*) return 0 ;; esac
+    CLUSTER_PROBLEMS=$(printf '%s' "$answer" | tr '\n' ' ')
+    return 1
+}
+
+# Takes away the pod that made images and the rule that let it fetch: remove_images_pod <namespace>
+remove_images_pod() {
+    kubectl --request-timeout=15s -n "$1" delete pod/journal-agent-images networkpolicy/journal-agent-images \
+        --ignore-not-found > /dev/null 2>&1 || :
+}
+
+# That pod, on the node of the journal with its agents' daemon, with the settings of the app and no label a Service sends
+# requests to, and the rule that lets it fetch over public HTTPS: print_images_pod <name> <image> <file with the values>
+print_images_pod() {
+    local policy=IfNotPresent
+    # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
+    case $2 in docker.io/journal/*) policy=Never ;; esac
+    jq --arg name "$1" --arg image "$2" --arg policy "$policy" '
+        {"10.0.0.0/8": 1, "172.16.0.0/12": 1, "192.168.0.0/16": 1, "169.254.0.0/16": 1, "100.64.0.0/10": 1,
+            "127.0.0.0/8": 1} as $private
+        | ($private | keys) + (.network.blockedRanges // []) as $closed
+        | {apiVersion: "v1", kind: "List", items: [
+            {apiVersion: "networking.k8s.io/v1", kind: "NetworkPolicy", metadata: {name: $name},
+                spec: {podSelector: {matchLabels: {"journal-images": "making"}}, policyTypes: ["Egress"],
+                    egress: [{to: [{ipBlock: {cidr: "0.0.0.0/0", except: $closed}}],
+                        ports: [{protocol: "TCP", port: 443}]}]}},
+            {apiVersion: "v1", kind: "Pod",
+                metadata: {name: $name, labels: {"journal-role": "app", "journal-images": "making"}},
+                spec: ({restartPolicy: "Never", automountServiceAccountToken: false, enableServiceLinks: false,
+                    affinity: {podAffinity: {requiredDuringSchedulingIgnoredDuringExecution: [
+                        {topologyKey: "kubernetes.io/hostname",
+                            labelSelector: {matchLabels: {"journal-role": "journal"}}}]}},
+                    volumes: [{name: "installation-data", persistentVolumeClaim: {claimName: "installation-data-journal-0"}},
+                        {name: "work-data", persistentVolumeClaim: {claimName: "work-data-journal-0"}}],
+                    containers: [{name: "journal", image: $image, imagePullPolicy: $policy,
+                        command: ["sh", "-c", "php artisan agent-images:ready; echo agent-images-exit=$?"],
+                        envFrom: [{configMapRef: {name: "journal-environment"}}, {secretRef: {name: "journal-app"}},
+                            {secretRef: {name: "journal-runtime"}}],
+                        env: [{name: "REDIS_PASSWORD",
+                            valueFrom: {secretKeyRef: {name: "journal-redis", key: "REDIS_PASSWORD"}}}],
+                        volumeMounts: [
+                            {name: "installation-data", subPath: "sockets/agent-docker", mountPath: "/run/agent-docker"},
+                            {name: "work-data", subPath: "uploads", mountPath: "/srv/journal/uploads"}]}]}
+                    + (if (.pullSecret // "") == "" then {} else {imagePullSecrets: [{name: .pullSecret}]} end)
+                    + (if (.appArmor // "") == "" then {}
+                        else {securityContext: {appArmorProfile: {type: .appArmor}}} end))}]}' "$3"
 }
 
 # Asks the new release, in a pod of its own, whether the installed one can go on beside its migrations. No answer is no:

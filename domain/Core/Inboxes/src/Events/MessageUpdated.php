@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Events;
 
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use Domain\Core\Inboxes\Contracts\AddressedLineEvent;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Contracts\MessageLineEvent;
 use Domain\Core\Inboxes\Events\Concerns\ReachesViewersWhole;
@@ -12,7 +13,7 @@ use Domain\Core\Inboxes\Events\Concerns\ReachesViewersWhole;
 /**
  * A message was changed.
  */
-readonly class MessageUpdated implements ChoosesItsGroups, MessageContentEvent, MessageEvent, MessageLineEvent
+readonly class MessageUpdated implements AddressedLineEvent, ChoosesItsGroups, MessageContentEvent, MessageEvent, MessageLineEvent
 {
     use ReachesViewersWhole;
 

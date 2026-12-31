@@ -25,12 +25,14 @@ use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\ProjectFolders;
+use Domain\Plugins\Dto\ScanStep;
 use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Enums\ScanStage;
 use Psr\Log\LoggerInterface;
 
 /**
  * Checks a snapshot in the image a plugin brings, by a container without network, keys or rights that sees only the
- * copy of this project, to read. It prints the same report as the checker of the journal.
+ * copy of this project, to read. It prints the report the journal reads.
  */
 final readonly class CheckImageRunner
 {
@@ -63,6 +65,13 @@ final readonly class CheckImageRunner
      */
     private const int LOG_MEGABYTES = 64;
 
+    /**
+     * What the lines start with that a scanner prints as it reads the files and as it starts to judge them.
+     */
+    private const string READING_LINE = 'Reading ';
+
+    private const string JUDGING_LINE = 'Judging by ';
+
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private DockerService $docker,
@@ -70,18 +79,19 @@ final readonly class CheckImageRunner
         private ScanCounter $counter,
         private ScanCores $cores,
         private SnapshotVolume $volume,
+        private PluginContainerPreparer $preparer,
     ) {}
 
     /**
-     * The report on the files of the snapshot. The closure is given how many files the image says it is through and how
-     * many there are, and says whether the check goes on.
+     * The report on the files of the snapshot. The closure is given how many files the image says it is through, how many
+     * there are and the stage it names, and says whether the check goes on.
      *
      * @param  string  $projectId
      * @param  MountSource  $data  the folder the plugin keeps in the project
      * @param  CheckImage  $checkImage
      * @param  CheckoutSnapshot  $snapshot
      * @param  FilesToCheck  $files
-     * @param  Closure(int, int): bool  $advance
+     * @param  Closure(int, int, Option<ScanStep>=): bool  $advance
      * @return CheckReport
      */
     public function reportOn(
@@ -114,9 +124,34 @@ final readonly class CheckImageRunner
         $start = $this->scanStartOf($projectId, $data, $checkImage, $snapshot)->withLogOf(self::LOG_MEGABYTES);
 
         $container = new ShortLivedContainer($start, self::SECONDS_LIMIT)
-            ->followedBy(fn (string $printed): bool => $advance($this->counter->filesIn($printed, $total), $total));
+            ->followedBy(fn (string $printed): bool => $this->advanced($printed, $total, $advance));
 
         return CheckReport::ofContainer($this->containers->run($container))->within($files);
+    }
+
+    /**
+     * Gives the closure the scan's progress; whether the scan goes on. For one that names its stages, reading fills the
+     * first half of the percentage it prints and judging the second.
+     *
+     * @param  string  $printed
+     * @param  int  $total
+     * @param  Closure(int, int, Option<ScanStep>=): bool  $advance
+     * @return bool
+     */
+    private function advanced(string $printed, int $total, Closure $advance): bool
+    {
+        if (str_contains($printed, self::JUDGING_LINE)) {
+            return $advance($total, $total, new Some(new ScanStep(ScanStage::Judging, 0)));
+        }
+
+        if (! str_contains($printed, self::READING_LINE)) {
+            return $advance($this->counter->filesIn($printed, $total), $total);
+        }
+
+        $percentage = min(100, $this->counter->percentageIn($printed)->getOrElse(0) * 2);
+        $files = intdiv($total * $percentage, 100);
+
+        return $advance($files, $total, new Some(new ScanStep(ScanStage::Reading, $percentage)));
     }
 
     /**
@@ -132,7 +167,8 @@ final readonly class CheckImageRunner
             return new None();
         }
 
-        $start = self::startOf($checkImage, $snapshot, new EnvironmentVariableBag(), [], cores: 1);
+        $search = self::startOf($checkImage, $snapshot, new EnvironmentVariableBag(), [], cores: 1);
+        $start = $this->preparer->prepared($search);
 
         $container = new ShortLivedContainer($start, self::SEARCH_SECONDS_LIMIT)
             ->followedBy(static fn (): bool => true);
@@ -172,8 +208,10 @@ final readonly class CheckImageRunner
             ->with('XDG_CACHE_HOME', PluginToolContainer::MEMORY_FOLDER)
             ->with('REPORT', PluginToolContainer::DATA_FOLDER.'/report.json');
 
+        $memory = PluginMemoryVolume::of($projectId);
+
         $mounts = [
-            WholeProjectChecker::memoryOf($projectId)->mountAt(PluginToolContainer::MEMORY_FOLDER, false),
+            $memory->mountAt(PluginToolContainer::MEMORY_FOLDER, false),
             $data->mountAt(PluginToolContainer::DATA_FOLDER, false),
         ];
 
@@ -183,7 +221,7 @@ final readonly class CheckImageRunner
             $places[PluginToolDescription::CHANGES] = self::PROJECT_FOLDER.'/'.self::CHANGES_FILE;
         }
 
-        return self::startOf(
+        $start = self::startOf(
             $checkImage,
             $snapshot,
             $environment,
@@ -191,6 +229,8 @@ final readonly class CheckImageRunner
             $this->cores->now(),
             $places,
         );
+
+        return $this->preparer->prepared($start, $memory, $data);
     }
 
     /**

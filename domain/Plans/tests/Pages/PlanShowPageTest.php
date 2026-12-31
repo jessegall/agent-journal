@@ -119,7 +119,7 @@ final class PlanShowPageTest extends EngineTestCase
 
         $this->signedIn($this->user);
         $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Completed)));
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields.2.label', __('plans.yes.taken_back'))

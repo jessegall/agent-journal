@@ -17,7 +17,9 @@ use Domain\Plans\Commands\WithdrawApproval\WithdrawApprovalCommand;
 use Domain\Plans\Commands\WritePlan\WritePlanCommand;
 use Domain\Plans\Contracts\PlanContract;
 use Domain\Plans\Dto\ApprovedAhead;
+use Domain\Plans\Dto\PlannedPhase;
 use Domain\Plans\Dto\PlannedPlan;
+use Domain\Plans\Dto\PlannedTask;
 use Domain\Plans\Enums\PlanApproval;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PlanResource;
@@ -48,9 +50,9 @@ final readonly class PlansApi implements Contracts\PlansApi
         PlanApproval $approval = PlanApproval::LeftToUser,
         Option $ahead = new None(),
     ): PlanContract {
-        $plan = new PlannedPlan($title, $brief, $projectId, $phases);
+        $plan = new PlannedPlan($title, $brief, $projectId, self::phasesOf($phases));
 
-        return $this->commands->dispatch(new WritePlanCommand($agentActorId, $plan, $approval, $ahead));
+        return $this->commands->dispatch(new WritePlanCommand($agentActorId, $plan, $approval, self::yesOf($ahead)));
     }
 
     /**
@@ -64,7 +66,10 @@ final readonly class PlansApi implements Contracts\PlansApi
         PlanApproval $approval = PlanApproval::LeftToUser,
         Option $ahead = new None(),
     ): PlanContract {
-        return $this->commands->dispatch(new AddPlannedPhasesCommand($planId, $projectId, $phases, $approval, $ahead));
+        $planned = self::phasesOf($phases);
+        $command = new AddPlannedPhasesCommand($planId, $projectId, $planned, $approval, self::yesOf($ahead));
+
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -79,7 +84,9 @@ final readonly class PlansApi implements Contracts\PlansApi
         PlanApproval $approval = PlanApproval::LeftToUser,
         Option $ahead = new None(),
     ): PlanContract {
-        $command = new AddPlannedTasksCommand($planId, $phaseId, $projectId, $tasks, $approval, $ahead);
+        $planned = array_map(PlannedTask::ofValues(...), $tasks);
+        $yes = self::yesOf($ahead);
+        $command = new AddPlannedTasksCommand($planId, $phaseId, $projectId, $planned, $approval, $yes);
 
         return $this->commands->dispatch($command);
     }
@@ -100,6 +107,28 @@ final readonly class PlansApi implements Contracts\PlansApi
     public function withdrawApproval(string $approvalId): void
     {
         $this->commands->dispatch(new WithdrawApprovalCommand($approvalId));
+    }
+
+    /**
+     * The phases to write, of their plain values.
+     *
+     * @param  list<array{title: string, goal: string, tasks?: list<array{title: string, brief: string}>}>  $phases
+     * @return list<PlannedPhase>
+     */
+    private static function phasesOf(array $phases): array
+    {
+        return array_map(static fn (array $phase): PlannedPhase => PlannedPhase::ofValues(...$phase), $phases);
+    }
+
+    /**
+     * The yes given ahead, of its plain values.
+     *
+     * @param  Option<array{approvalId: string, subject: RecordReference}>  $ahead
+     * @return Option<ApprovedAhead>
+     */
+    private static function yesOf(Option $ahead = new None()): Option
+    {
+        return $ahead->map(static fn (array $yes): ApprovedAhead => new ApprovedAhead(...$yes));
     }
 
     /**

@@ -28,11 +28,13 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SwitchesPages;
 
 #[TestSubject(ChatDockDataResolver::class)]
 final class ChatDockDataResolverTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SwitchesPages;
 
     private const string RETIRED_TYPE = 'retired';
 
@@ -61,7 +63,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
         );
     }
 
-    public function test_a_docked_command_says_where_its_card_stands_in_the_chat_and_another_card_does_not(): void
+    public function test_every_docked_card_says_where_its_entry_stands_in_the_chat(): void
     {
         $chatId = $this->workingChat();
         $record = RecordReference::to(Process::class, $this->commandIn($chatId, 'call-1'));
@@ -71,12 +73,13 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $place = ChatMark::query()->inInbox($chatId)->forRecord($record)->firstOrFail();
 
         $this->travel(1)->seconds();
-        $this->dockBookmark($chatId);
+        $item = $this->dockBookmark($chatId);
+        $entry = ChatMark::query()->inInbox($chatId)->forRecord(RecordReference::fromText($item->record))->sole();
 
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('dock.items.0.place.entryId', $place->id)
             ->where('dock.items.0.place.position', ChronologicalPosition::of($place)->toText())
-            ->missing('dock.items.1.place'));
+            ->where('dock.items.1.place.entryId', $entry->id));
     }
 
     public function test_docking_an_old_open_card_again_brings_it_back_to_the_front_after_twenty_processes(): void
@@ -185,6 +188,23 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->count('dock.items', 6));
     }
 
+    public function test_closing_a_card_brings_the_dock_without_it_in_the_same_answer(): void
+    {
+        $chatId = $this->dockChat();
+        $this->dockBookmark($chatId);
+
+        $shown = $this->openWhole("/chats/{$chatId}");
+        $close = $shown['props']['dock']['items'][0]['close'];
+        $this->assertStringStartsWith('dock:', $close['removes'][0]);
+
+        // The button is a request of its own, which knows nothing of what was raised before it.
+        $this->app->forgetScopedInstances();
+
+        $sent = $this->press($shown, $close['method'], $close['href'])->assertOk()->json('props');
+
+        $this->assertSame([], $sent['dock']['items']);
+    }
+
     public function test_a_user_who_only_reads_along_pins_and_closes_the_cards_too(): void
     {
         $viewer = $this->actor();
@@ -196,7 +216,8 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->whereNot('dock.items.1.pin', null)
             ->whereNot('dock.items.0.close', null)
-            ->whereNot('dock.closeFinished', null));
+            ->whereNot('dock.closeFinished', null)
+            ->has('dock.closeFinished.removes', 1));
 
         $this->dispatch(new ChangeInboxAccessCommand($chatId, $viewer->actorId(), InboxAccess::Read));
 

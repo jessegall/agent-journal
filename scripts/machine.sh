@@ -13,6 +13,7 @@ set -eu
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/ports.sh"
+. "$(dirname "$0")/lib/docker-doors.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/lib/settings.sh"
@@ -24,8 +25,13 @@ set -eu
 . "$(dirname "$0")/lib/dumps.sh"
 . "$(dirname "$0")/lib/rolling-release.sh"
 . "$(dirname "$0")/lib/development-release.sh"
+. "$(dirname "$0")/lib/build.sh"
+. "$(dirname "$0")/lib/image-inputs.sh"
+. "$(dirname "$0")/lib/ready-images.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
 . "$(dirname "$0")/lib/github-key.sh"
+. "$(dirname "$0")/lib/waiting-starts.sh"
+. "$(dirname "$0")/../domain/Terminals/resources/terminal/lib/digest.sh"
 
 # The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.
 ROUNDS_PER_REPORT=3
@@ -44,8 +50,10 @@ main() {
         [ "${3:-}" != once ] || return 0
         round=$((round + 1))
         sleep 10
-        # An update replaced a script: the new ones go on.
-        [ "$(print_script_digest "$scripts")" = "$digest" ] || exec sh "$0" "$@"
+        # An update replaced a script: the new ones go on. The digest takes two programs, so it is looked at with each
+        # report, and new scripts go on within half a minute.
+        [ $((round % ROUNDS_PER_REPORT)) -ne 0 ] || [ "$(print_script_digest "$scripts")" = "$digest" ] ||
+            exec sh "$0" "$@"
     done
 }
 
@@ -58,6 +66,7 @@ run_machine_round() {
     apply_development_services "$1" "$2"
     divide_memory "$1" "$2"
     report_docker_priority "$2"
+    take_waiting_starts "$1" || :
     if [ $(($3 % ROUNDS_PER_REPORT)) -eq 0 ]; then
         write_service_report "$1" "$2"
         write_found_sign_ins "$1" "$2" || :

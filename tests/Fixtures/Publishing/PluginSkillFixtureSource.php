@@ -13,7 +13,7 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use Override;
 
 /**
- * A source that gives one skill at skills/code-commandments/SKILL.md.
+ * A source that gives one skill at skills/line-counter/SKILL.md.
  */
 final readonly class PluginSkillFixtureSource implements YieldingFileSource
 {
@@ -23,7 +23,7 @@ final readonly class PluginSkillFixtureSource implements YieldingFileSource
     #[Override]
     public function filesFor(PublicationRequest $request): array
     {
-        $path = PublicationPath::of(PublicationRoot::DriverHome, 'skills/code-commandments/SKILL.md');
+        $path = PublicationPath::of(PublicationRoot::DriverHome, 'skills/line-counter/SKILL.md');
 
         return [AgentFile::of($path, 'plugin text', PublicationMode::Automatically)];
     }

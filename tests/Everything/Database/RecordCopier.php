@@ -229,7 +229,7 @@ final class RecordCopier
         $changed = $this->changedColumnsOf($table, $record, $way);
 
         return array_all($table->uniques, function (array $columns) use ($table, $record, $way, $changed): bool {
-            if (self::isOpenIndex($record, $columns)) {
+            if (self::isOpenIndex($table, $record, $columns)) {
                 return true;
             }
 
@@ -283,7 +283,7 @@ final class RecordCopier
         );
 
         foreach ($table->uniques as $columns) {
-            if (array_intersect($columns, $changed) !== [] || self::isOpenIndex($record, $columns)) {
+            if (array_intersect($columns, $changed) !== [] || self::isOpenIndex($table, $record, $columns)) {
                 continue;
             }
 
@@ -306,6 +306,7 @@ final class RecordCopier
      */
     private function columnToChange(CopiedTable $table, array $record, array $columns): array
     {
+        $columns = array_filter($columns, static fn (string $column): bool => $record[$column] !== null);
         $numbers = array_filter($columns, $table->isNumber(...));
         $names = array_filter($columns, fn (string $column): bool => $this->namesCopied($record[$column]));
 
@@ -319,13 +320,16 @@ final class RecordCopier
     /**
      * Whether the index leaves the record out, as one of its columns is empty.
      *
+     * @param  CopiedTable  $table
      * @param  array<string, mixed>  $record
      * @param  list<string>  $columns
      * @return bool
      */
-    private static function isOpenIndex(array $record, array $columns): bool
+    private static function isOpenIndex(CopiedTable $table, array $record, array $columns): bool
     {
-        return array_any($columns, static fn (string $column): bool => $record[$column] === null);
+        $hasEmpty = array_any($columns, static fn (string $column): bool => $record[$column] === null);
+
+        return $hasEmpty && $table->leavesOutEmpty($columns);
     }
 
     /**

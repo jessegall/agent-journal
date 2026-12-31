@@ -88,7 +88,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
             // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter
             // sees.
-            $isEndUnknown = ! $process->worksInAgentContainer();
+            $isEndUnknown = $process->isPlaced() || ! $process->worksInAgentContainer();
 
             $process->stop(StopProcessData::fromUnseenEnd($output), $isEndUnknown);
 

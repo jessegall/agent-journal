@@ -146,9 +146,9 @@ final readonly class PluginManifest
         public array $checks,
         public array $settings,
         public array $tools,
+        public array $profiles,
         public Option $checker = new None(),
         public Option $dashboard = new None(),
-        public array $profiles = [],
     ) {}
 
     /**
@@ -466,15 +466,31 @@ final readonly class PluginManifest
     }
 
     /**
-     * The image the plugin brings to check with; none for one that uses a checker of the journal.
+     * The image its scanner runs in with the command; none without one.
+     *
+     * @return Option<CheckImage>
+     */
+    public function checkImage(): Option
+    {
+        return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->checkImage);
+    }
+
+    /**
+     * Whether it has a scanner but brings no image for it, as a release made before plugins brought their own.
+     */
+    public function needsUpdate(): bool
+    {
+        return $this->checker->isDefined() && $this->checkImage()->isEmpty();
+    }
+
+    /**
+     * The name of the image the plugin brings to scan with; none without one.
      *
      * @return Option<string>
      */
     public function checkImageName(): Option
     {
-        return $this->checker
-            ->flatMap(static fn (CheckerDescription $checker): Option => $checker->checkImage)
-            ->map(static fn (CheckImage $checkImage): string => $checkImage->image);
+        return $this->checkImage()->map(static fn (CheckImage $checkImage): string => $checkImage->image);
     }
 
     /**
@@ -565,13 +581,22 @@ final readonly class PluginManifest
 
         $keys = array_column($this->profiles, 'key');
 
-        $isAllowed = in_array(self::PROFILES_PERMISSION, $this->permissions, true)
-            && count($keys) <= self::PROFILES_LIMIT
-            && count(array_unique($keys)) === count($keys);
-
-        if (! $isAllowed) {
+        if (! $this->allowsProfiles($keys)) {
             throw PluginRefused::invalidProfile($keys[0]);
         }
+    }
+
+    /**
+     * Whether the manifest asks to bring profiles, as many as it may and each by its own key.
+     *
+     * @param  list<string>  $keys
+     * @return bool
+     */
+    private function allowsProfiles(array $keys): bool
+    {
+        return in_array(self::PROFILES_PERMISSION, $this->permissions, true)
+            && count($keys) <= self::PROFILES_LIMIT
+            && count(array_unique($keys)) === count($keys);
     }
 
     /**

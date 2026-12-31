@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -25,7 +26,7 @@ final class StartDockerMenuTest extends EngineTestCase
         $expected = [['start', MenuAction::start()->selection()], ['close', MenuAction::close()->selection()]];
         $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );
@@ -41,9 +42,9 @@ final class StartDockerMenuTest extends EngineTestCase
             MenuAction::quit()->selection(),
         ];
 
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

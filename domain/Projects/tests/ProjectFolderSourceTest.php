@@ -6,10 +6,18 @@ namespace Domain\Projects\Tests;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Sessions\Contracts\SessionRunner;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
+use Domain\Core\Agents\Data\DeliveryVersionData;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -30,6 +38,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -88,6 +97,61 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $this->assertSame($message->id, $continued->messageId);
         $this->assertSame($agent->actorId(), $continued->actorId);
+    }
+
+    public function test_try_again_after_a_copy_failed_waits_for_the_new_copy_and_starts_the_agent_by_itself(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
+
+        $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $this->runQueuedCopy(exitCode: 4);
+
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        $sessions = $this->mock(SessionRunner::class);
+
+        $sessions->shouldReceive('assertImageReady');
+        $sessions->shouldReceive('stepsOf')->andReturn([]);
+        $sessions->shouldReceive('request')->once()->andReturn(new None());
+
+        $start = static fn (): AgentStart => AgentStart::query()->forActorId($agent->actorId)->sole();
+
+        $this->journal->dispatched([
+            'message' => fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Are you there?'),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame(AgentStartStatus::Running, $start()->status);
+            $this->assertSame([StartStep::CopyProject], $start()->stepsThatAre(StartStepStatus::Running));
+        });
+
+        $this->journal->dispatched([
+            'copy fails' => fn () => $this->runQueuedCopy(exitCode: 5),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame(AgentStartStatus::Failed, $start()->status);
+        });
+
+        $delivery = TurnDelivery::query()->forActorId($agent->actorId)->sole();
+
+        $this->journal->dispatched([
+            new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::new($delivery->version)),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame(AgentStartStatus::Running, $start()->status);
+            $this->assertSame([StartStep::CopyProject], $start()->stepsThatAre(StartStepStatus::Running));
+            $this->assertTrue($start()->failure->isEmpty());
+        });
+
+        $this->journal->dispatched([
+            'copy is made' => fn () => $this->runQueuedCopy(exitCode: 0),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame(AgentStartStatus::Finished, $start()->status);
+        });
     }
 
     public function test_a_reader_mounts_its_shared_folder_read_only_and_takes_no_lock(): void
@@ -280,6 +344,32 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $this->app->make(DockerService::class)->output = "commit {$commit}\nbranch main\n{$settings}";
 
         $this->app->call($job->handle(...));
+    }
+
+    /**
+     * Runs the turn of the newest reply that is queued.
+     */
+    private function runQueuedReply(): void
+    {
+        $reply = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->app->call($reply->handle(...));
+    }
+
+    /**
+     * Runs the newest work that makes a copy, with Git ending with the exit code.
+     */
+    private function runQueuedCopy(int $exitCode): void
+    {
+        $job = Bus::dispatched(PrepareProjectCheckout::class)->last();
+        $docker = $this->app->make(DockerService::class);
+
+        $docker->exitCode = $exitCode;
+        $docker->output = "commit 0123456789abcdef0123456789abcdef01234567\nbranch journal/copy\n";
+
+        $this->app->call($job->handle(...));
+
+        $docker->output = '';
     }
 
     /**

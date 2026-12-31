@@ -7,6 +7,7 @@ namespace Domain\Projects\Mcp\Tools;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;
@@ -24,6 +25,7 @@ use Override;
 #[ToolUse(ToolType::Shell)]
 #[UseWords('projects.mcp.tools.folder_stop.done')]
 #[Description('projects.mcp.tools.folder_stop.description')]
+#[MostQueries(167, 'it looks again and again whether the machine has stopped the command', alike: 82)]
 final class FolderStopTool extends CommandTool
 {
     use FollowsFolderWork;

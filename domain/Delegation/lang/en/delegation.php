@@ -65,4 +65,10 @@ return [
     'refused.machine_image' => 'Choose a machine or an image.',
     'refused.machine_needs_copy' => 'Use a separate copy on a connected machine.',
     'refused.writer_needs_tree' => 'A subagent that changes files cannot work in your folder. Leave out workspaceMode, or choose worktree.',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.before_dispatch' => 'Before starting a subagent',
+    'triggers.every_way' => 'Any way',
+    'triggers.fields.tool' => 'Way',
 ];

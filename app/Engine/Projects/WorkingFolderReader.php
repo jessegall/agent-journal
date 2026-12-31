@@ -46,6 +46,17 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
      * {@inheritDoc}
      */
     #[Override]
+    public function prepareAgain(Actor $actor): void
+    {
+        foreach ($this->sources() as $source) {
+            $source->prepareAgain($actor);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function readableFolderOf(Actor $actor): Option
     {
         foreach ($this->sources() as $source) {

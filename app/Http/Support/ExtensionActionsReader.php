@@ -150,7 +150,7 @@ final readonly class ExtensionActionsReader
         $form = CreationFormData::of(
             DialogReferenceData::to(UninstallExtensionCommand::class)->for($extension->id),
             __('core.pages.settings.extensions.uninstall.title', ['name' => $title]),
-            [$choice, $backup, $this->passwordField()],
+            [$choice, $backup],
             __('core.pages.settings.extensions.uninstall.submit'),
             route('settings.extensions.uninstall', ['extension' => $extension->id]),
             new Some(__('core.pages.settings.extensions.not_undone')),
@@ -171,7 +171,7 @@ final readonly class ExtensionActionsReader
         $form = CreationFormData::of(
             DialogReferenceData::to(DeleteKeptDataCommand::class)->for($extension->id),
             __('core.pages.settings.extensions.delete_data.title', ['name' => $title]),
-            [$this->backupField(), $this->passwordField()],
+            [$this->backupField()],
             __('core.pages.settings.extensions.delete_data.submit'),
             route('settings.extensions.delete-data', ['extension' => $extension->id]),
             new Some($this->goesLineOf($counts)),
@@ -213,7 +213,7 @@ final readonly class ExtensionActionsReader
         $form = CreationFormData::of(
             DialogReferenceData::to(InstallExtensionCommand::class)->for($extension->id),
             __('core.pages.settings.extensions.install_title', ['name' => $title]),
-            [$this->passwordField()],
+            [],
             __('core.pages.settings.extensions.install'),
             route('settings.extensions.install', ['version' => $version->get()->id]),
         );
@@ -250,13 +250,5 @@ final readonly class ExtensionActionsReader
     private function backupField(): CreationFieldData
     {
         return CreationFieldData::switchLine('backup', __('core.pages.settings.extensions.uninstall.backup'), true);
-    }
-
-    /**
-     * The field that asks for the password.
-     */
-    private function passwordField(): CreationFieldData
-    {
-        return CreationFieldData::password('password', __('core.pages.settings.danger.password_label'));
     }
 }

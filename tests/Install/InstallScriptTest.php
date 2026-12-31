@@ -23,6 +23,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TestSubject('install.sh')]
 final class InstallScriptTest extends EngineTestCase
 {
+    use NamesReleaseImages;
+
     /**
      * The bit of a file's mode that lets every user read it.
      */
@@ -32,6 +34,14 @@ final class InstallScriptTest extends EngineTestCase
      * The bit of a file's mode that lets its owner run it.
      */
     private const int RUNNABLE_BY_OWNER = 0100;
+
+    private const string BUILDING_FILE = 'storage/installation/reports/building-artifact-viewer';
+
+    private const string COMPOSE_BUILD = 'compose build';
+
+    private const string VIEWER_BUILD = 'compose build artifact-viewer';
+
+    private const string VIEWER_UP = 'compose up -d --no-build artifact-viewer';
 
     private const string COMPOSE_UP = 'compose up -d --no-build';
 
@@ -103,6 +113,82 @@ final class InstallScriptTest extends EngineTestCase
             '/^[0-9a-f]{40}$/',
             trim((string) file_get_contents($this->folder($docker).'/.installed-commit')),
         );
+    }
+
+    public function test_one_build_without_the_viewer_of_shared_artifacts_comes_before_the_journal_answers(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $calls = $docker->calls();
+        $migration = array_search(self::MIGRATE, $calls, true);
+        $before = array_slice($calls, 0, $migration);
+
+        $this->assertSame([self::COMPOSE_BUILD], array_values(array_filter($before, $this->isBuild(...))));
+        $this->assertGreaterThan($migration, array_search(self::VIEWER_BUILD, $calls, true));
+        $this->assertSame(self::VIEWER_UP, array_last($calls));
+        $this->assertLessThan(
+            strpos($run->output, $this->terminalText('install.viewer_building')),
+            strpos($run->output, '/setup'),
+        );
+        $this->assertStringContainsString('artifact-sharing', $this->settings($docker)['COMPOSE_PROFILES']);
+        $this->assertFileDoesNotExist($this->folder($docker).'/'.self::BUILDING_FILE);
+    }
+
+    #[TestWith([self::COMPOSE_BUILD])]
+    #[TestWith([self::VIEWER_BUILD])]
+    public function test_the_viewer_of_shared_artifacts_is_switched_on_only_once_it_is_built(string $call): void
+    {
+        $docker = $this->installedDocker();
+        $docker->cutAt($call);
+
+        $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertStringNotContainsString(
+            'artifact-sharing',
+            $this->settings($docker)['COMPOSE_PROFILES'] ?? '',
+        );
+        $this->assertFileExists($this->folder($docker).'/'.self::BUILDING_FILE);
+    }
+
+    public function test_a_viewer_of_shared_artifacts_that_does_not_build_leaves_the_journal_installed(): void
+    {
+        $docker = $this->installedDocker();
+        $docker->respondOnceAs($this->recording('build-failed'), self::COMPOSE_BUILD, self::VIEWER_BUILD);
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertFileExists($this->folder($docker).'/.installed-commit');
+        $this->assertStringContainsString($this->terminalText('install.viewer_later'), $run->errorOutput);
+        $this->assertNotContains(self::VIEWER_UP, $docker->calls());
+        $this->assertFileDoesNotExist($this->folder($docker).'/'.self::BUILDING_FILE);
+    }
+
+    public function test_a_release_that_names_its_images_is_installed_without_building_one(): void
+    {
+        $docker = $this->installedDocker();
+        $docker->respond(['info', '--format', '{{.Architecture}}'], "x86_64\n");
+        $docker->respond(['pull', '@ANY@']);
+        $docker->respond(['tag', '@ANY@', '@ANY@']);
+        $docker->respond([
+            'build', '--file', '@ANY@', '--target', 'tunnel-with-ngrok', '--build-arg', '@ANY@', '--tag', '@ANY@', '.',
+        ]);
+        $this->releaseNamingItsImages($docker);
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(
+            [],
+            array_values(array_filter($docker->calls(), $this->isBuild(...))),
+            $run->errorOutput.implode("\n", $docker->calls()),
+        );
+        $this->assertCount(6, preg_grep('~^pull ghcr\.io/jessegall/agent-journal-[a-z-]+@sha256:~', $docker->calls()));
+        $this->assertContains(self::VIEWER_UP, $docker->calls());
     }
 
     public function test_an_install_over_ssh_prints_the_port_forwarding_command(): void
@@ -595,6 +681,21 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('JOURNAL_WEB_IPV6', $settings);
     }
 
+    public function test_play_at_the_journals_own_domain_is_refused_before_anything_is_written(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_DOMAIN' => 'journal.example.com',
+            'JOURNAL_PLAY_DOMAIN' => 'Journal.Example.com',
+        ]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString($this->terminalText('install.play_domain'), $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
     public function test_a_server_address_that_points_elsewhere_is_refused_before_anything_is_written(): void
     {
         $docker = $this->installedDocker();
@@ -648,6 +749,25 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('JOURNAL_REPLACE_STORAGE=yes', $run->errorOutput);
         $this->assertNotContains(self::COMPOSE_DOWN, $docker->calls());
         $this->assertFileExists($this->folder($docker).'/old.txt');
+    }
+
+    public function test_replacing_asks_no_second_yes_for_a_journal_in_which_no_agent_worked(): void
+    {
+        $docker = $this->docker = RecordedDocker::fromFiles([
+            $this->recording('agent-storage-unused'),
+            $this->recording('installed'),
+        ]);
+
+        $this->writeOldInstallation($docker);
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertContains(self::COMPOSE_DOWN, $docker->calls());
+        $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
     }
 
     public function test_replacing_goes_on_with_the_second_yes(): void
@@ -893,7 +1013,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertMatchesRegularExpression('/^base64:[A-Za-z0-9+\/]{43}=$/', $settings['APP_KEY']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $settings['REVERB_APP_ID']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['REVERB_APP_KEY']);
+        $this->assertSame($this->clusterWebsocketKey(), $settings['REVERB_APP_KEY']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['REVERB_APP_SECRET']);
         $this->assertSame($settings['REVERB_APP_KEY'], $settings['VITE_REVERB_APP_KEY']);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $settings['DB_PASSWORD']);
@@ -1151,6 +1271,24 @@ final class InstallScriptTest extends EngineTestCase
     }
 
     /**
+     * The key of the live updates the chart of a cluster sets.
+     */
+    private function clusterWebsocketKey(): string
+    {
+        $chart = (string) file_get_contents(dirname(__DIR__, 2).'/installer/helm/journal/templates/environment.yaml');
+
+        return Str::of($chart)->match('/REVERB_APP_KEY: (\S+)/')->toString();
+    }
+
+    /**
+     * Whether the call has Compose build.
+     */
+    private function isBuild(string $call): bool
+    {
+        return str_starts_with($call, self::COMPOSE_BUILD);
+    }
+
+    /**
      * Puts an installation where the new one goes, with a file that marks it.
      */
     private function writeOldInstallation(RecordedDocker $docker): void
@@ -1171,18 +1309,6 @@ final class InstallScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile($this->recording('installed'));
 
         return $this->docker;
-    }
-
-    /**
-     * The text the installer prints for the key, as the terminal texts hold it.
-     */
-    private function terminalText(string $key): string
-    {
-        $texts = (string) file_get_contents(dirname(__DIR__, 2).'/resources/terminal/texts.tsv');
-
-        preg_match('/^'.preg_quote($key, '/')."\t(.*)$/m", $texts, $found);
-
-        return $found[1] ?? '';
     }
 
     /**
@@ -1228,6 +1354,17 @@ final class InstallScriptTest extends EngineTestCase
         $this->repository ??= $this->repositoryFor($docker);
 
         return $this->repository;
+    }
+
+    /**
+     * Publishes a release that names a digest for every image.
+     */
+    private function releaseNamingItsImages(RecordedDocker $docker): void
+    {
+        $repository = $this->repositoryOf($docker);
+
+        $this->nameReleaseImages($repository, $docker->home, dirname(__DIR__, 2).'/compose.yaml');
+        $repository->publish();
     }
 
     /**

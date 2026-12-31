@@ -22,6 +22,18 @@ final readonly class NameFilters
      */
     public static function of(array $patterns, int $longest = self::LONGEST): array
     {
+        return array_keys(self::counted($patterns, $longest));
+    }
+
+    /**
+     * How many of the patterns each filter holds.
+     *
+     * @param  list<string>  $patterns
+     * @param  int  $longest
+     * @return array<string, int>
+     */
+    public static function counted(array $patterns, int $longest = self::LONGEST): array
+    {
         $groups = [];
         $group = [];
 
@@ -41,6 +53,8 @@ final readonly class NameFilters
             $groups[] = $group;
         }
 
-        return array_map(static fn (array $found): string => '('.implode('|', $found).')', $groups);
+        $filters = array_map(static fn (array $found): string => '('.implode('|', $found).')', $groups);
+
+        return array_combine($filters, array_map(count(...), $groups));
     }
 }

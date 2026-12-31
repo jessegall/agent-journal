@@ -84,14 +84,6 @@ final class SkippedRuleData extends JournalData
     }
 
     /**
-     * Its file, rule and reason together, which no other one left out has.
-     */
-    public function identity(): string
-    {
-        return implode("\n", [$this->file->getOrElse(''), $this->rule->getOrElse(''), $this->reason->getOrElse('')]);
-    }
-
-    /**
      * Whether no rule at all looked at the file; a run of before the rules had a common name names none.
      */
     public function isWholeFile(): bool

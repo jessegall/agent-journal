@@ -35,6 +35,9 @@
                 },
                 "textVersion": {
                     "type": "integer"
+                },
+                "triggerVersion": {
+                    "type": "integer"
                 }
             },
             "required": [
@@ -45,7 +48,8 @@
                 "isRequired",
                 "textDigest",
                 "folderName",
-                "textVersion"
+                "textVersion",
+                "triggerVersion"
             ]
         },
         "skills_delete": {
@@ -197,6 +201,9 @@
                 },
                 "textVersion": {
                     "type": "integer"
+                },
+                "triggerVersion": {
+                    "type": "integer"
                 }
             },
             "required": [
@@ -207,7 +214,8 @@
                 "isRequired",
                 "textDigest",
                 "folderName",
-                "textVersion"
+                "textVersion",
+                "triggerVersion"
             ]
         }
     }

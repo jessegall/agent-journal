@@ -162,6 +162,9 @@
                 },
                 "isImportant": {
                     "type": "boolean"
+                },
+                "isNarration": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -171,7 +174,8 @@
                 "number",
                 "version",
                 "requestsAnswer",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "message_reactions_remove": {
@@ -209,6 +213,9 @@
                 },
                 "isImportant": {
                     "type": "boolean"
+                },
+                "isNarration": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -219,7 +226,8 @@
                 "body",
                 "version",
                 "requestsAnswer",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "messages_create": {
@@ -255,11 +263,17 @@
                 "isImportant": {
                     "type": "boolean"
                 },
+                "isNarration": {
+                    "type": "boolean"
+                },
                 "repliesToMessageId": {
                     "type": "string",
                     "examples": [
                         "01J…"
                     ]
+                },
+                "note": {
+                    "type": "string"
                 }
             },
             "required": [
@@ -268,7 +282,8 @@
                 "actorId",
                 "number",
                 "version",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "messages_delete": {
@@ -382,6 +397,9 @@
                 "isImportant": {
                     "type": "boolean"
                 },
+                "isNarration": {
+                    "type": "boolean"
+                },
                 "outside": {
                     "type": "string"
                 }
@@ -396,7 +414,8 @@
                 "updatedAt",
                 "version",
                 "requestsAnswer",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "messages_remove_reader": {
@@ -434,6 +453,9 @@
                 },
                 "isImportant": {
                     "type": "boolean"
+                },
+                "isNarration": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -444,7 +466,8 @@
                 "body",
                 "version",
                 "requestsAnswer",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "messages_update": {
@@ -479,6 +502,9 @@
                 },
                 "isImportant": {
                     "type": "boolean"
+                },
+                "isNarration": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -488,7 +514,8 @@
                 "number",
                 "version",
                 "requestsAnswer",
-                "isImportant"
+                "isImportant",
+                "isNarration"
             ]
         },
         "uploads_read": {

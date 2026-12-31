@@ -20,6 +20,7 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\StaleAfter;
+use App\Engine\Triggers\Contracts\Trigger;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\Contracts\AnyEventReceiver;
@@ -106,6 +107,16 @@ final class StateTypeRegistry
     public function isDeclared(string $name): bool
     {
         return Option::fromArraysValue($this->statesByName(), $name)->isDefined();
+    }
+
+    /**
+     * Refuses a state that no running domain lists, as it would be saved and never called.
+     */
+    public function assertListed(ActorState $state): void
+    {
+        if (! in_array($state::class, $this->states()->names(), true)) {
+            throw StateRefused::unlisted($state::class);
+        }
     }
 
     /**
@@ -345,7 +356,8 @@ final class StateTypeRegistry
     }
 
     /**
-     * The events the states named with StaleAfter, and that of a changed setting, as a state may read any of them.
+     * The events the states and the triggers named with StaleAfter, and that of a changed setting, as a state may read
+     * any of them.
      *
      * @return list<class-string>
      */
@@ -353,7 +365,9 @@ final class StateTypeRegistry
     {
         $names = [SettingUpdated::class];
 
-        foreach ($this->states()->names() as $class) {
+        $triggers = $this->journal->extensions()->implementing(Trigger::class)->names();
+
+        foreach ([...$this->states()->names(), ...$triggers] as $class) {
             foreach ($this->reflectors->make($class)->findAttribute(StaleAfter::class) as $stale) {
                 array_push($names, ...$stale->events);
             }

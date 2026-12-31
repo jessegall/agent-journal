@@ -9,6 +9,7 @@ use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Contracts\ProcessPlaceSource;
 use App\Engine\Shell\Dto\LinePlace;
 use App\Engine\Shell\Dto\LineShortage;
 use App\Engine\Shell\Dto\ProcessMemoryNeed;
@@ -20,6 +21,7 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use stdClass;
 
 /**
@@ -72,6 +74,7 @@ final readonly class ProcessQueue
         private Settings $settings,
         private FreeMemoryReader $memory,
         private LineWaits $waits,
+        private ProcessPlaceResolver $places,
         #[Config('journal.on_server')]
         private bool $isOnServer,
     ) {}
@@ -88,7 +91,11 @@ final readonly class ProcessQueue
 
         yield from $this->startAll($slotless);
 
-        $hosts = Process::query()->queuedInBackground()->distinct()->toBase()->pluck('execution_host');
+        $lines = Process::query()->queuedInBackground()->distinct()->toBase()->get(['execution_host', 'place']);
+
+        yield from $this->fillPlaces($lines->whereNotNull('place'));
+
+        $hosts = $lines->whereNull('place')->pluck('execution_host');
 
         if ($hosts->isEmpty()) {
             return;
@@ -141,7 +148,11 @@ final readonly class ProcessQueue
      */
     public function hasRoomToSpare(): bool
     {
-        if (HealthAlert::isOpen(HealthMeasure::Processor) || Process::query()->queuedInBackground()->exists()) {
+        if (HealthAlert::isOpen(HealthMeasure::Processor)) {
+            return false;
+        }
+
+        if (Process::query()->queuedInBackground()->besideTheAgent()->exists()) {
             return false;
         }
 
@@ -198,9 +209,51 @@ final readonly class ProcessQueue
      */
     public static function waitingOnExecutionHosts(array $ids): array
     {
-        return Process::query()->queuedInBackground()->whereIn('execution_host', $ids)->toBase()
+        return Process::query()->queuedInBackground()->besideTheAgent()->whereIn('execution_host', $ids)->toBase()
             ->selectRaw('execution_host, count(*) as waiting')->groupBy('execution_host')
             ->pluck('waiting', 'execution_host')->map(static fn (mixed $waiting): int => (int) $waiting)->all();
+    }
+
+    /**
+     * Fills the free places of the machines of each place that processes wait for; one whose domain is off stays in line.
+     *
+     * @param  SupportCollection<int, stdClass>  $lines  the key and machine of each that is waited for
+     * @return Generator<int, StartProcess>
+     */
+    private function fillPlaces(SupportCollection $lines): Generator
+    {
+        foreach ($lines->groupBy('place') as $key => $waited) {
+            foreach ($this->places->find((string) $key) as $source) {
+                yield from $this->fillPlace($source, $waited->pluck('execution_host')->values()->all());
+            }
+        }
+    }
+
+    /**
+     * Gives each machine the oldest processes that wait for it, as many as it has room for beside those it runs.
+     *
+     * @param  ProcessPlaceSource  $source
+     * @param  list<string>  $machineIds
+     * @return Generator<int, StartProcess>
+     */
+    private function fillPlace(ProcessPlaceSource $source, array $machineIds): Generator
+    {
+        $taken = Process::query()->takingPlaceOf($source->key())->toBase()
+            ->selectRaw('execution_host, count(*) as used')
+            ->groupBy('execution_host')
+            ->pluck('used', 'execution_host');
+
+        foreach ($source->rooms($machineIds) as $room) {
+            $free = $room->places - (int) $taken->get($room->machineId, 0);
+
+            if ($free < 1) {
+                continue;
+            }
+
+            $ready = Process::query()->readyForMachine($source->key(), $room->machineId);
+
+            yield from $this->startAll($ready->oldest('queue_order')->limit($free)->get());
+        }
     }
 
     /**

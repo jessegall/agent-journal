@@ -115,6 +115,7 @@ final readonly class ProcessSupervisor
         private ProcessRound $round,
         private ProcessWaitRecorder $waits,
         private ProcessProgressReader $progress,
+        private ProcessPlaceResolver $places,
     ) {}
 
     /**
@@ -356,6 +357,7 @@ final readonly class ProcessSupervisor
         return match (true) {
             $process->stopping()->isRequested(), $process->isServer(), $process->isJournalWork() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
+            $this->places->isAway($process->location()) => new None(),
             $idleStop->isDefined() => $idleStop,
             $process->review()->isUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
             $process->review()->isDue($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),

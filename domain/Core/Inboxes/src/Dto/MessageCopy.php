@@ -23,6 +23,7 @@ final class MessageCopy extends JournalDto
      * @param  bool  $isGrowing  whether its writer was still writing it, so a longer version is the rest of it and no change
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents; none for one alone
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
+     * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      */
     public function __construct(
         public readonly Option $key = new None(),
@@ -32,6 +33,7 @@ final class MessageCopy extends JournalDto
         public readonly bool $isGrowing = false,
         public readonly Option $bulkId = new None(),
         public readonly Option $writtenForActorId = new None(),
+        public readonly bool $isNarration = false,
     ) {}
 
     /**
@@ -40,6 +42,17 @@ final class MessageCopy extends JournalDto
     public static function keyed(string $key, int $revision, bool $requestsAnswer = false): self
     {
         return new self(new Some($key), $revision, requestsAnswer: $requestsAnswer);
+    }
+
+    /**
+     * Narration written now or at that moment.
+     *
+     * @param  Option<CarbonInterface>  $writtenAt
+     * @return self
+     */
+    public static function narration(Option $writtenAt = new None()): self
+    {
+        return new self(writtenAt: $writtenAt, isNarration: true);
     }
 
     /**

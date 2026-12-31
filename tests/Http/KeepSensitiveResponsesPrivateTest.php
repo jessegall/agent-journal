@@ -49,15 +49,21 @@ final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
 
         $this->assertNotEmpty($marked);
 
+        $logged = [];
+
         foreach (['.docker/web/Caddyfile', '.docker/app/Caddyfile'] as $file) {
             $patterns = self::secretPathsOf($file);
 
             foreach ($marked as $route) {
                 $path = '/'.preg_replace('/\{[^}]+\}/', 'x', $route->uri());
 
-                $this->assertTrue(Str::is($patterns, $path), "{$file} logs {$path}");
+                if (! Str::is($patterns, $path)) {
+                    $logged[] = "{$file} logs {$path}";
+                }
             }
         }
+
+        $this->assertSame([], $logged);
     }
 
     public function test_any_other_page_may_be_named_to_the_journal_itself(): void

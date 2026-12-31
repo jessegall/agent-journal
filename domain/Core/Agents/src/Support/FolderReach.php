@@ -428,12 +428,12 @@ final readonly class FolderReach
         $paths = [];
 
         foreach ($found as $match) {
-            $rest = $match['rest'] ?? '';
-
             $paths[] = $match['path'];
 
-            if (str_contains($rest, '/..')) {
-                $paths[] = $match['path'].$rest;
+            foreach (Option::fromArraysValue($match, 'rest') as $rest) {
+                if (str_contains($rest, '/..')) {
+                    $paths[] = $match['path'].$rest;
+                }
             }
         }
 
@@ -515,7 +515,7 @@ final readonly class FolderReach
         $whole = self::normalized($path);
         $first = explode('/', $whole)[1];
         // Steps up that end at the root reach it too.
-        $isRoot = $path === '/' || ($first === '' && str_contains($path, '..'));
+        $isRoot = $path === '/' || (Option::fromValue($first)->isEmpty() && str_contains($path, '..'));
         $isHome = self::contains(ComparablePath::of($this->home()), ComparablePath::of($whole));
 
         return $isRoot || in_array(ComparablePath::folded($first), self::COMPUTER_ROOTS, true) || $isHome;
@@ -533,7 +533,7 @@ final readonly class FolderReach
         $user = explode('/', substr($path, 1), 2)[0];
         $isName = preg_match('/^[\p{L}_]/u', $user) === 1;
 
-        return $user === '' || $user === $this->user() || ($isName && str_contains($path, '/'));
+        return $this->isOwnUser($user) || ($isName && str_contains($path, '/'));
     }
 
     /**
@@ -562,10 +562,20 @@ final readonly class FolderReach
         }
 
         [$user, $inside] = array_pad(explode('/', substr($path, 1), 2), 2, null);
-        $isOwn = Option::fromValue($user)->isEmpty() || $user === $this->user();
-        $home = $this->homeOf($isOwn, $user);
+        $home = $this->homeOf($this->isOwnUser($user), $user);
 
         return $this->withOwnHome(self::normalized("{$home}/{$inside}"));
+    }
+
+    /**
+     * Whether the name is that of the user of the home folder, which no name is too.
+     *
+     * @param  string  $user
+     * @return bool
+     */
+    private function isOwnUser(string $user): bool
+    {
+        return Option::fromValue($user)->isEmpty() || $user === $this->user();
     }
 
     /**

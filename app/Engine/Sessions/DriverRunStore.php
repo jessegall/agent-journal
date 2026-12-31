@@ -183,6 +183,27 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore
      * {@inheritDoc}
      */
     #[Override]
+    public function newestRefusalOf(RunOrigin $origin): Option
+    {
+        return DriverRun::findById($origin->runId)
+            ->flatMap(static fn (DriverRun $run): Option => $run->turn()->newestRefusal());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function refusedStopCount(RunOrigin $origin): int
+    {
+        return DriverRun::findById($origin->runId)
+            ->map(static fn (DriverRun $run): int => $run->turn()->refusedStopCount())
+            ->getOrElse(0);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function newestPromptOf(RunOrigin $origin): Option
     {
         return DriverRun::findById($origin->runId)

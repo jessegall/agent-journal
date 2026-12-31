@@ -39,8 +39,11 @@ final readonly class MarkSkillRead implements Job
             ReadSkillTool::class,
             $this->id,
             self::KEY,
-            $this->reading->name,
-            $this->reading->toPayload(),
+            $this->reading->shownName(),
+            [
+                ...$this->reading->toArray(),
+                'reason' => $this->reading->reason->getOrElse(null),
+            ],
         );
     }
 }

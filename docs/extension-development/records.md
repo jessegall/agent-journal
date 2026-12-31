@@ -198,7 +198,7 @@ final class BoxLabel extends RootModel implements
         $label->setActor($actor);
         $label->fillFromData($data);
         $label->save();
-        $label->raise(new BoxLabelCreated($label->id));
+        $label->raise(new BoxLabelCreated($label->id, $label->actor_id));
 
         return $label;
     }
@@ -294,6 +294,7 @@ final class BoxLabel extends RootModel implements
      * Keeps the labels with one of the statuses.
      *
      * @param  Builder<self>  $query
+     * @param  BoxLabelStatus  ...$statuses
      */
     #[Scope]
     protected function withStatuses(Builder $query, BoxLabelStatus ...$statuses): void
@@ -644,6 +645,70 @@ final class LabelLine extends ChildModel
 }
 ```
 
+Its table comes in a migration of its own, and its data says what a line holds:
+
+**`database/migrations/2027_02_03_100000_create_box_labels_lines_table.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * A line of a label.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('box_labels_lines', function (Blueprint $table): void {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('label_id')->index()->constrained('box_labels')->cascadeOnDelete();
+            $table->string('text', 200);
+            $table->timestampsTz();
+        });
+    }
+};
+```
+
+**`src/Data/LabelLineData.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\CommandData;
+use Spatie\LaravelData\Attributes\Validation\Max;
+
+/**
+ * What a line of a label says.
+ */
+final class LabelLineData extends CommandData
+{
+    public function __construct(
+        #[Trimmed]
+        #[Max(200)]
+        public readonly string $text,
+    ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $text): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+}
+```
+
 The label has the other side, and makes its lines itself:
 
 **`src/Models/BoxLabel.php`**, a part
@@ -662,6 +727,8 @@ public function addLine(LabelLineData $data): LabelLine
 }
 
 /**
+ * The lines of the label.
+ *
  * @return HasMany<LabelLine, $this>
  */
 public function lines(): HasMany
@@ -671,8 +738,7 @@ public function lines(): HasMany
 ```
 
 - `ChildModel` stands in `App\Engine\Domains`.
-- The child has a table of its own, here `box_labels_lines` with `label_id` and `text`, and a data class such as
-  `LabelLineData`.
+- The child has a table of its own, here `box_labels_lines`, and a data class of its own.
 - **You read a child through its root, in a test too.** `LabelLine::query()` and `all()` are refused. Use `$label->lines()`,
   or what the journal writes for it: `$label->getLine($id)`, `hasLine($id)`, `allLines()`, `countLines()`.
 - **`createLine()`, `setBoxLabel()` and the two traits are written for you** by `composer extension:generate`, which also

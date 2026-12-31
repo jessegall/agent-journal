@@ -8,9 +8,9 @@ return [
     'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
     'actions.deleted' => 'Task deleted',
-    'actions.give' => 'Assign to…',
+    'actions.give' => 'Assign',
     'actions.label' => 'New task',
-    'actions.move' => 'Move to…',
+    'actions.move' => 'Move',
     'actions.remove_wait' => 'Stop waiting',
     'actions.unblock' => 'Unblock',
 
@@ -50,8 +50,8 @@ return [
     'block_dialog.check' => 'Until a command passes',
     'block_dialog.check_hint' => 'Such as a test command',
     'block_dialog.nothing' => 'Nothing',
-    'block_dialog.reason' => 'Why',
-    'block_dialog.reason_placeholder' => 'What stops it',
+    'block_dialog.reason' => 'Reason',
+    'block_dialog.reason_placeholder' => 'What is blocking it',
     'block_dialog.submit' => 'Block',
     'block_dialog.title' => 'Block task :task',
     'block_dialog.until' => 'Until',
@@ -103,6 +103,41 @@ return [
 
     'empty_notice.text' => 'Work for you and your agents',
     'empty_notice.title' => 'No tasks yet',
+
+    // ----------[ Example ]----------
+
+    'example.card.brief' => 'Customers pay when they order, so nothing is baked for nobody.',
+    'example.card.outcome' => 'Works with the test card of the bank',
+    'example.card.title' => 'Take payments with a card',
+    'example.hours.brief' => 'Also the days we are closed.',
+    'example.hours.outcome' => 'On the first page, with the holidays',
+    'example.hours.title' => 'Put the opening hours on the site',
+    'example.message.brief' => 'A short message with the order number and the closing time of today.',
+    'example.message.title' => 'Send a message when an order is ready',
+    'example.names.olive' => 'Olive',
+    'example.names.pepper' => 'Pepper',
+    'example.needs.brief' => 'Customers with an allergy ask for this before they order. Name every bread with nuts, or that may touch them.',
+    'example.needs.title' => 'Say which bread has nuts in it',
+    'example.phone.brief' => 'The order button falls off the screen on a small phone.',
+    'example.phone.outcome' => 'Tried on three phones; the button stays in view',
+    'example.phone.title' => 'Make the order page work on a phone',
+    'example.pick-up.brief' => 'Offer every half hour the shop is open. Leave out the times that are full.',
+    'example.pick-up.log.ready' => 'Every half hour shows, and full times are left out. Ready to try.',
+    'example.pick-up.title' => 'Let customers choose a pick-up time',
+    'example.prices.brief' => 'Compare each price in the shop with the till, and list the ones that differ.',
+    'example.prices.title' => 'Check the prices against the till',
+    'example.project' => 'Web shop',
+    'example.sold-out.brief' => "People still order bread we no longer have. Show “Sold out” on the card of that bread, and offer another one.\n\nDone when nobody can put sold-out bread in the basket, also on a phone.",
+    'example.sold-out.log.card' => 'The card says “Sold out” and the button is gone. Next: the basket.',
+    'example.sold-out.log.missing' => 'Rye and spelt have no number in the till. They show as in stock until somebody adds them.',
+    'example.sold-out.log.read' => 'Read the brief and started.',
+    'example.sold-out.log.till' => 'The till already counts every loaf, so the shop reads that number. No new list to keep.',
+    'example.sold-out.title' => 'Show which bread is sold out',
+    'example.sourdough.brief' => 'Tell where the starter comes from and how long the dough rests. Half a page is enough.',
+    'example.sourdough.title' => 'Write the page about our sourdough, with the story of the starter',
+    'example.subscription.brief' => 'A loaf every week, paid once a month.',
+    'example.subscription.outcome' => 'Not before the summer',
+    'example.subscription.title' => 'Sell bread by subscription',
 
     // ----------[ Filters ]----------
 
@@ -237,7 +272,7 @@ return [
 
     // ----------[ Needs User ]----------
 
-    'needs_user.open' => 'Your turn',
+    'needs_user.open' => 'Needs you',
     'needs_user.testing' => 'Ready for you to check',
 
     // ----------[ Old Tasks ]----------
@@ -264,7 +299,7 @@ return [
     'overview.heading' => 'Your other tasks',
     'overview.in_other_projects' => '{1} - You have one more task in another project: read it with tasks_index.|[2,*] - You have :count more tasks in other projects: read them with tasks_index.',
     'overview.left_out' => '{1} - One more task of yours: find it with tasks_index.|[2,*] - :count more tasks of yours: find them with tasks_index.',
-    'overview.of_nobody' => '{1} - Nobody has one open task: read it with tasks_index and owner:other, and start it to take it.|[2,*] - Nobody has :count open tasks: read them with tasks_index and owner:other, and start one to take it.',
+    'overview.of_nobody' => '{1} - One open task has no assignee: find it with tasks_index and owner:other, and start it to make it yours.|[2,*] - :count open tasks have no assignee: find them with tasks_index and owner:other, and start one to make it yours.',
     'overview.of_parent' => '- The agent that started you works on task :number: :title',
     'overview.of_parent_left_out' => '{1} - It works on one more: find it with tasks_index and owner:other.|[2,*] - It works on :count more: find them with tasks_index and owner:other.',
     'overview.of_started_agents' => '{1} - Your subagents still have one task: read it with tasks_index and owner:subagents.|[2,*] - Your subagents still have :count tasks: read them with tasks_index and owner:subagents.',
@@ -302,7 +337,7 @@ return [
     'reader.important_only' => 'Important only',
     'reader.messages' => 'Related messages',
     'reader.priority' => 'Priority',
-    'reader.waits' => 'Waits',
+    'reader.waits' => 'Waiting for',
 
     // ----------[ Reader Cancel Reason ]----------
 
@@ -378,7 +413,7 @@ return [
     'settings.many_started.label' => 'Started task reminder after',
     'settings.many_started.unit' => 'tasks',
     'settings.offline_hours.description' => 'An agent that is offline this long loses its open and started tasks.',
-    'settings.offline_hours.label' => 'Give up tasks after',
+    'settings.offline_hours.label' => 'Unassign tasks after',
     'settings.offline_hours.unit' => 'hours offline',
     'settings.tool_uses_before_reading.description' => 'An agent must read a task the journal starts for it within this many steps.',
     'settings.tool_uses_before_reading.label' => 'Read an assigned task within',
@@ -423,7 +458,7 @@ return [
     'waits.approval.approve' => 'Approve',
     'waits.approval.declined' => 'Check declined',
     'waits.approval.ended_after_week' => 'Check ended after a week',
-    'waits.approval.ended_agent_gone' => 'Check ended: its agent is dismissed',
+    'waits.approval.ended_agent_gone' => 'Check ended: its agent was deleted',
     'waits.approval.ended_not_allowed' => 'Check ended: not allowed any more',
     'waits.approval.ended_removed' => 'Check removed',
     'waits.approval.needed' => 'Needs approval',
@@ -432,7 +467,7 @@ return [
     'waits.approval.project_gone' => 'Project deleted',
     'waits.approval.scripts_change' => 'Scripts it runs may change.',
     'waits.approval.title' => 'Check for task :number',
-    'waits.by_hand' => 'Starts by hand',
+    'waits.by_hand' => 'Start manually',
     'waits.check.line' => 'Waits for a check',
     'waits.check.problem' => 'Check can’t run · :reason',
     'waits.check_passed' => 'the check passes',
@@ -443,7 +478,7 @@ return [
     'waits.message.over' => 'Message :number has no answer to wait for',
     'waits.message.taken_back' => 'the message was taken back',
     'waits.no_agent' => 'No agent online',
-    'waits.opened' => 'Opened: :line.',
+    'waits.opened' => 'Unblocked: :line.',
     'waits.process.line' => 'Waits for process :number',
     'waits.process.over' => 'Process :number ended',
     'waits.stronger_model' => 'Needs a stronger model',
@@ -452,4 +487,10 @@ return [
     'waits.task.over' => 'Task :number is done',
     'waits.time.line' => 'Waits until :time',
     'waits.time_came' => 'the time came',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.task_completed' => 'Task done',
+    'triggers.task_given' => 'Task assigned',
+    'triggers.happenings.created' => 'Task created',
 ];

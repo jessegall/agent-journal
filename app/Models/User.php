@@ -185,13 +185,16 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     /**
-     * Makes the user an owner, or no owner any more.
+     * Makes the user an owner, or no owner any more; refused for one who
+     * has not joined, whose link would let anybody in.
      */
     public function changeRole(self $owner, bool $isOwner): void
     {
         $owner->assertIsOwner();
 
-        if (! $isOwner) {
+        if ($isOwner) {
+            $this->assertHasJoined();
+        } else {
             $this->assertAnotherOwnerStays();
         }
 
@@ -266,6 +269,16 @@ final class User extends Auth\User implements Actor, EventRaiser
     {
         if (! $this->is_owner) {
             throw UserRefused::notAnOwner();
+        }
+    }
+
+    /**
+     * Refuses a user who has not joined yet.
+     */
+    private function assertHasJoined(): void
+    {
+        if (! $this->hasJoined()) {
+            throw UserRefused::notJoined();
         }
     }
 

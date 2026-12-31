@@ -9,7 +9,7 @@ KEPT_BYTES_LIMIT=52428800
 RUN_SECONDS_LIMIT=600
 
 main() {
-    local folder=$1 origin=$2 image=$3 key work note delay=2 status
+    local folder=$1 origin=$2 image=$3 key work note delay=2 status CLIENT_DIGEST=
     read -r key
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/git-folders.sh"
@@ -19,6 +19,17 @@ main() {
     . "$(dirname "$0")/../lib/run-locked.sh"
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/signed-request.sh"
+    # shellcheck disable=SC1091
+    . "$(dirname "$0")/../lib/agent-folders.sh"
+    CLIENT=$(dirname "$0")/../client
+    # shellcheck disable=SC1091
+    [ ! -f "$CLIENT/lib/machine-mark.sh" ] || . "$CLIENT/lib/machine-mark.sh"
+    # Once, as only the command that restarts this service replaces the copy.
+    if [ -f "$CLIENT/take-starts.sh" ] && [ -f "$CLIENT/lib/digest.sh" ]; then
+        # shellcheck disable=SC1091
+        . "$CLIENT/lib/digest.sh"
+        CLIENT_DIGEST=$(print_client_digest "$CLIENT")
+    fi
     if [ -e "$folder" ] || [ -L "$folder" ]; then
         is_lockable_folder "$folder" || exit 1
     fi
@@ -29,7 +40,8 @@ main() {
     trap 'exit 143' TERM INT
     end_work "$folder" "$origin" "$note"
     while :; do
-        status=$(post_with_key "$key" "$origin/folder-work/next" '' "$work/next.json")
+        status=$(ask_for_work "$key" "$origin/folder-work/next" "$work")
+        take_waiting_starts "$work/next.headers"
         case "$status" in
             200) run_work "$folder" "$origin" "$image" "$key" "$work" "$note"; delay=2; continue ;;
             204) delay=2 ;;
@@ -109,6 +121,39 @@ send_output_while_running() {
 post_output() {
     tail -c "$OUTPUT_BYTES_LIMIT" "$4/output" > "$4/output.end" || return 0
     post_with_key "$3" "$1/folder-work/$2/output" "@$4/output.end" /dev/null 'application/octet-stream'
+}
+
+# Asks for work, naming this machine, and prints the status of the answer: ask_for_work <key> <address> <work folder>
+ask_for_work() {
+    {
+        ! command -v print_machine_mark_line > /dev/null || print_machine_mark_line "$2"
+        print_client_version_line
+    } |
+        send_signed_lines "$1" --max-time 20 --connect-timeout 5 --header 'Content-Type: text/plain' --data-binary '' \
+            --dump-header "$3/next.headers" --output "$3/next.json" --write-out '%{http_code}' "$2" 2> /dev/null ||
+        printf '000'
+}
+
+# Starts the agents of closed terminals that wait for this machine, when the answer says there are: <headers>
+take_waiting_starts() {
+    [ -f "$CLIENT/take-starts.sh" ] && grep -qi '^journal-waiting-starts: yes' "$1" 2> /dev/null || return 0
+    JOURNAL_STARTS_FOLDERS=$(print_allowed_folders) sh "$CLIENT/take-starts.sh" < /dev/null > /dev/null 2>&1 &
+}
+
+# The folders the user lets agents work in, one to a line.
+print_allowed_folders() {
+    local folder rest tab
+    tab=$(printf '\t')
+    list_agent_folders | while IFS=$tab read -r folder rest; do
+        printf '%s\n' "$folder"
+    done
+}
+
+# The line for curl's standard input that names which scripts this service's copy holds, so the journal can say when
+# the copy is old.
+print_client_version_line() {
+    [ -n "$CLIENT_DIGEST" ] || return 0
+    printf 'header = "Journal-Folder-Client: %s"\n' "$CLIENT_DIGEST"
 }
 
 # Prints the status of the answer.

@@ -37,6 +37,7 @@ final class ProjectLinkResource extends JournalResource
      * @param  bool  $keepsFiles
      * @param  Option<string>  $agentsKeyDigest
      * @param  Option<string>  $agentsKeyIssuedAt
+     * @param  Option<string>  $programsMissingAt
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
@@ -55,6 +56,7 @@ final class ProjectLinkResource extends JournalResource
         public readonly bool $keepsFiles,
         public readonly Option $agentsKeyDigest,
         public readonly Option $agentsKeyIssuedAt,
+        public readonly Option $programsMissingAt,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
     ) {}

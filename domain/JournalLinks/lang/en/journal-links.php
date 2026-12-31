@@ -50,7 +50,7 @@ return [
     'frontend.service.sign_in' => 'Sign-in',
     'frontend.service.sign_in_again' => 'Sign in again',
     'frontend.service.signed_in' => 'Signed in',
-    'frontend.service.state' => 'State',
+    'frontend.service.state' => 'Status',
     'frontend.service.used_by' => 'Used by',
     'frontend.service.username' => 'User name',
     'frontend.machine.answer' => 'Answer',
@@ -213,11 +213,11 @@ return [
     'tunler.refused.no_server' => 'No Tunler server',
     'tunler.refused.not_allowed' => 'Not allowed here',
     'tunler.refused.not_reached' => 'Couldn\'t connect',
-    'tunler.refused.taken' => 'Taken',
+    'tunler.refused.taken' => 'Name taken',
     'tunler.refused.taken_or_wrong' => 'Taken, or wrong password',
     'tunler.refused.too_short' => 'At least 8 characters',
     'tunler.refused.try_later' => 'Try again in :count min',
-    'tunler.refused.wrong' => 'Wrong',
+    'tunler.refused.wrong' => 'Wrong secret',
 
     // ----------[ Service ]----------
 
@@ -283,7 +283,7 @@ return [
     'tunnels.sign_in_again' => 'Sign in again',
     'tunnels.this_server' => 'This server',
     'tunnels.title' => 'Tunnels',
-    'tunnels.told.title' => 'The tunnel is closed',
+    'tunnels.told.title' => 'Tunnel closed',
     'tunnels.try_again' => 'Try again',
     'tunnels.turn_off' => 'Turn off',
     'tunnels.turn_on' => 'Turn on',

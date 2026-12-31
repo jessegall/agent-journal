@@ -14,8 +14,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentReader;
-use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
-use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Facades\Log;
@@ -33,6 +32,7 @@ final readonly class TerminalRunEnder
         private AgentsApi $agents,
         private DriverRunStore $runs,
         private LostProcesses $lost,
+        private TurnUsageReporter $usage,
     ) {}
 
     /**
@@ -41,14 +41,14 @@ final readonly class TerminalRunEnder
      * @param  string  $token
      * @param  string  $failure
      * @param  list<string>  $stoppedProcessIds
+     * @param  string  $usageReport
      * @return bool
      */
-    public function end(string $token, string $failure, array $stoppedProcessIds = []): bool
+    public function end(string $token, string $failure, array $stoppedProcessIds = [], string $usageReport = ''): bool
     {
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
-            $this->sayWhy($run, $failure);
-
-            $this->endIfOpen($run);
+            $this->usage->report($run, $usageReport);
+            $this->endRun($run, $failure);
 
             if ($run->type->is(DriverRunType::Terminal) && $stoppedProcessIds !== []) {
                 $this->lost->endConfirmed($run->id, $stoppedProcessIds);
@@ -61,14 +61,27 @@ final readonly class TerminalRunEnder
     }
 
     /**
-     * Records why the terminal of the token did not start again, which its chat then says; nothing for a token of no chat.
+     * Says why the agent of the run could not go on, and ends the run unless it ended already.
      */
-    public function recordFailedRestart(string $token, UpdateFailure $failure): void
+    public function endRun(DriverRunContract $run, string $failure): void
     {
-        foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
-            foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-                $this->commands->dispatch(new RecordFailedRestartCommand($chat->id, $failure));
-            }
+        $this->sayWhy($run, $failure);
+        $this->holdOffAnotherStart($run, $failure);
+
+        $this->endIfOpen($run);
+    }
+
+    /**
+     * Keeps the reason with a chat that ran without a terminal, so it is not started again only to fail the same way.
+     */
+    private function holdOffAnotherStart(DriverRunContract $run, string $failure): void
+    {
+        if (Option::fromValue($failure)->isEmpty()) {
+            return;
+        }
+
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+            $this->commands->dispatch(new RecordStartFailureCommand($chat->id, $failure));
         }
     }
 

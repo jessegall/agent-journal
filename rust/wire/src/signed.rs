@@ -9,7 +9,7 @@ use base64::engine::general_purpose::STANDARD;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
-use crate::{Digest, MachineId, MeetingId, Refusal, Timestamp, Version};
+use crate::{Digest, MachineId, MeetingId, OwnerId, Refusal, Timestamp, Version};
 
 /// The most bytes a signed text may have.
 pub const MOST_TEXT_BYTES: usize = 64 * 1024;
@@ -44,6 +44,9 @@ impl Word {
 pub struct Yes {
     /// The machine the journal knows it as.
     pub machine: MachineId,
+    /// The user the machine belongs to; only from protocol 2 on, and nothing else runs on a yes without one.
+    #[serde(default)]
+    pub owner: Option<OwnerId>,
     /// The line it first came with.
     pub meeting: MeetingId,
     /// The digest of the public key the machine shows.

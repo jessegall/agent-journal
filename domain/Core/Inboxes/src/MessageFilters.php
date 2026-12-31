@@ -29,11 +29,20 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * The messages of the inbox, the oldest first.
+     * The messages of the inbox or inboxes, the oldest first; over several the number counts per inbox, so by time.
+     *
+     * @param  string|list<string>  $inboxId
+     * @return self
      */
-    public static function inInbox(string $inboxId): self
+    public static function inInbox(string|array $inboxId): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+        $filters = self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+
+        if (is_string($inboxId)) {
+            return $filters;
+        }
+
+        return $filters->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest()->oldest('id'));
     }
 
     /**
@@ -53,6 +62,22 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages others than the actor wrote.
+     */
+    public function writtenByOthersThan(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenByOthersThan($actor));
+    }
+
+    /**
+     * Keeps the messages that asked for an answer and got no reply from anyone but their writer.
+     */
+    public function awaitingAnswer(Actor $writer): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->awaitingAnswer($writer));
+    }
+
+    /**
      * Keeps the messages the actor has not read: those others wrote since it joined their inbox.
      */
     public function unreadBy(Actor $actor): self
@@ -66,6 +91,30 @@ final readonly class MessageFilters extends ResourceFilters
     public function meantFor(Actor $actor): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->meantFor($actor));
+    }
+
+    /**
+     * Keeps the narration: what agents wrote on the way.
+     */
+    public function narration(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->narration());
+    }
+
+    /**
+     * Leaves the narration out.
+     */
+    public function withoutNarration(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withoutNarration());
+    }
+
+    /**
+     * Keeps the messages that hold the words as they stand together, capitals aside.
+     */
+    public function containingWords(string $words): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->containingWords($words));
     }
 
     /**
@@ -90,6 +139,17 @@ final readonly class MessageFilters extends ResourceFilters
     public function answering(string $messageId): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->answering($messageId));
+    }
+
+    /**
+     * Keeps the messages that answer one of these.
+     *
+     * @param  list<string>  $messageIds
+     * @return self
+     */
+    public function answeringAny(array $messageIds): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->answeringAny($messageIds));
     }
 
     /**

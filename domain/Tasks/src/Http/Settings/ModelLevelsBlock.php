@@ -9,7 +9,7 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
-use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\None;
@@ -71,7 +71,7 @@ final readonly class ModelLevelsBlock implements DomainSettingsBlock
     #[Override]
     public function reloadSignals(): array
     {
-        return [SettingEvent::class, AccountEvent::class];
+        return [SettingEvent::class, AccountListEvent::class];
     }
 
     /**

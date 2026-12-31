@@ -1,3 +1,6 @@
+# The seconds an agent that started for waiting work stays for more: longer than the journal takes to offer a line again.
+IDLE_SECONDS=${JOURNAL_IDLE_SECONDS:-90}
+
 # Runs the driver of a child agent on the user's machine without a window: one turn for each line the waiter hands
 # over, as it hands a line to a terminal's display, all on one session.
 
@@ -63,7 +66,14 @@ start_apart() (
         set -m
         printf '%s' "$2" | sh "$JOURNAL_BUNDLE/launcher.sh" subagent >> "$JOURNAL_SERVER_FOLDER/subagents.log" 2>&1 &
     fi
+    note_subagent "$!"
 )
+
+# Keeps the program of a started agent with the chat that started it, so that chat stays for it: note_subagent <pid>
+note_subagent() {
+    [ -n "${JOURNAL_CHAT_FOLDER:-}" ] && [ -d "$JOURNAL_CHAT_FOLDER" ] || return 0
+    mkdir -p "$JOURNAL_CHAT_FOLDER/subagents" && printf '%s\n' "$1" > "$JOURNAL_CHAT_FOLDER/subagents/$1"
+}
 
 # Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the child with them.
 start_subagent() {
@@ -187,8 +197,10 @@ refuse_subagent() {
 # The turns of the child until its parent's driver ends, the journal ends its run, or a turn fails:
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
-    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure=''
+    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure='' idle_until='' idle=''
     shift 4
+    # Marks a run without a window, whose program a terminal that takes over looks for.
+    : > "$config/headless"
     JOURNAL_DISPLAY_FOLDER="$config/display"
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
@@ -202,7 +214,13 @@ run_headless() {
         keep_waiter "$driver" "$config" "$$" > /dev/null 2>&1 &
         waiter=$!
     fi
-    while [ -z "$failure" ] && is_subagent_wanted "$config"; do
+    while [ -z "$failure" ] && is_subagent_wanted "$config" && [ ! -e "$config/leaving" ]; do
+        # One that started for waiting work alone ends once no more work came for a while.
+        if [ -n "${JOURNAL_ENDS_WHEN_IDLE:-}" ] && [ -z "$idle_until" ]; then
+            idle_until=$(($(date +%s) + IDLE_SECONDS))
+            { sleep "$IDLE_SECONDS"; printf '\n' >&7; } > /dev/null 2>&1 &
+            idle=$!
+        fi
         snapshot_before_move
         if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_MACHINE_RUN/snapshot-requested" ]; then
             read -r _ <&7 || :
@@ -211,8 +229,9 @@ run_headless() {
             await_journal "$config"
             pull_context_window
             if pull_turn_login; then
-                run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
-                session=$(read_turn_session "$config" "$session")
+                keep_turn_account "$config"
+                run_patient_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
+                session=$HEADLESS_SESSION
                 printf '%s\n' "$session" > "$config/session"
                 if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
                     return_machine_branch "$JOURNAL_MACHINE_RUN" || :
@@ -222,13 +241,30 @@ run_headless() {
                 failure=$(read_login_refusal)
             fi
             SUBAGENT_LOGIN=
+            [ -z "$idle" ] || kill "$idle" 2> /dev/null
+            idle_until=
+        elif [ -n "$idle_until" ] && [ "$(date +%s)" -ge "$idle_until" ]; then
+            is_waited_on "$config" || break
+            idle_until=
         else
             read -r _ <&7 || :
         fi
     done
+    [ -z "$idle" ] || kill "$idle" 2> /dev/null
     [ -z "$waiter" ] || kill "$waiter" 2> /dev/null
     rm -f -- "$config/disconnected" "$wake"
     HEADLESS_FAILURE=$failure
+}
+
+# Whether a process of the chat still runs or an agent it started still works: is_waited_on <chat folder>
+is_waited_on() {
+    local file pid
+    for file in "$1"/processes/*.log.pid "$1"/subagents/*; do
+        [ -f "$file" ] || continue
+        { read -r pid < "$file"; } 2> /dev/null || continue
+        ! kill -0 "$pid" 2> /dev/null || return 0
+    done
+    return 1
 }
 
 # Runs the waiter and writes a line when it ends, however it ends; it starts again while the agent is still wanted.
@@ -302,16 +338,20 @@ read_login_refusal() {
 
 # One turn in a process group of its own, so a stop ends all it started; fails when the driver did, but not for a stop.
 run_headless_turn() {
-    local config=$1 turn status
+    local config=$1 turn status born
     rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt" "$config/turn-stopped"
     # A Mac has no setsid; its shell makes the group itself, which one on Linux does only in a terminal.
     command -v setsid > /dev/null 2>&1 || set -m
+    : > "$config/turn.jsonl"
     run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" 7>&- &
     turn=$!
     HEADLESS_TURN=$turn
     set +m
+    born=$(print_born "$turn")
+    printf '%s %s\n' "$turn" "$born" > "$config/turn-group"
     watch_headless_turn "$config" "$turn" "$$" > /dev/null 2>&1 &
     HEADLESS_WATCH=$!
+    follow_provider "$config"
     wait "$turn" 2> /dev/null
     status=$?
     # A signal this shell passes over ends the wait, not the turn.
@@ -320,17 +360,78 @@ run_headless_turn() {
         status=$?
     done
     HEADLESS_TURN=
+    leave_provider
+    rm -f -- "$config/turn-group"
     # The watch ends by itself, so a stop it is busy with is finished first.
     printf '\n' >&7
     wait "$HEADLESS_WATCH" 2> /dev/null
     HEADLESS_WATCH=
+    keep_turn_usage "$config" "$turn-$born"
     [ "$status" -eq 0 ] || [ -e "$config/turn-stopped" ] || ! is_subagent_wanted "$config"
 }
 
-# Stops the turn once it is interrupted or the agent is no longer wanted. It starts no program while it waits: a line in
-# the pipe comes with both, and with the end of the turn.
+# Keeps the id of the account the login of this turn came from, for what it reports of its use; nothing for the user's
+# own login: keep_turn_account <chat folder>
+keep_turn_account() {
+    local account=
+    [ -z "${SUBAGENT_LOGIN:-}" ] || account=$(print_login_value account)
+    printf '%s\n' "$account" > "$1/turn-account"
+}
+
+# Keeps what the stream of a turn that ended says of the account's use, until a request takes it along. The journal reads
+# the lines; here only its newest limit line and its end line are picked: keep_turn_usage <chat folder> <mark>
+keep_turn_usage() {
+    [ -f "$1/turn.jsonl" ] || return 0
+    grep -E '^\{"type":"(rate_limit_event|result|turn\.completed)"' "$1/turn.jsonl" | {
+        local line limit='' end=''
+        while IFS= read -r line; do
+            case $line in
+                '{"type":"rate_limit_event"'*) limit=$line ;;
+                *) end=$line ;;
+            esac
+        done
+        [ -n "$limit$end" ] || return 0
+        mkdir -p "$1/turn-usage" && print_usage_turn "$1" "$2" "$limit" "$end" > "$1/turn-usage/$2"
+    }
+}
+
+# One turn of a report: print_usage_turn <chat folder> <mark> <line>...
+print_usage_turn() {
+    local folder=$1 line account=
+    printf 'turn %s\n' "$2"
+    { read -r account < "$folder/turn-account"; } 2> /dev/null || :
+    [ -z "$account" ] || printf 'account %s\n' "$account"
+    shift 2
+    for line in "$@"; do
+        [ -z "$line" ] || printf '%s\n' "$line"
+    done
+}
+
+# Puts what the journal did not get yet in usage.sending: the turns that ended, and the newest limit line of the turn that
+# runs once it changed: gather_usage <chat folder>
+gather_usage() {
+    local file line newest='' sent=''
+    for file in "$1"/turn-usage/*; do
+        [ -f "$file" ] || continue
+        cat "$file" >> "$1/usage.sending" && rm -f -- "$file"
+    done
+    [ -f "$1/turn-group" ] && [ -f "$1/turn.jsonl" ] || return 0
+    while IFS= read -r line; do
+        newest=$line
+    done << LINES
+$(grep '^{"type":"rate_limit_event"' "$1/turn.jsonl")
+LINES
+    { read -r sent < "$1/limit-sent"; } 2> /dev/null || :
+    [ -n "$newest" ] && [ "$newest" != "$sent" ] || return 0
+    print_usage_turn "$1" running "$newest" >> "$1/usage.sending"
+    printf '%s\n' "$newest" > "$1/limit-sent"
+}
+
+# Stops the turn once it is interrupted, its provider lets it wait too long or the agent is no longer wanted. It starts
+# no program while it waits: a line in the pipe comes with each of them, and with the end of the turn.
 #   watch_headless_turn <chat folder> <id of the turn> <id of the launcher>
 watch_headless_turn() {
+    local line=
     while kill -0 "$2" 2> /dev/null && kill -0 "$3" 2> /dev/null; do
         if [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ] || ! is_subagent_wanted "$1"; then
             rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
@@ -338,8 +439,9 @@ watch_headless_turn() {
             printf '' > "$1/turn-stopped"
             stop_headless_turn "$2"
         fi
+        [ -z "$line" ] || judge_turn_line "$1" "$2" "$line"
         if is_subagent_wanted "$1"; then
-            read -r _ <&7 || return 0
+            IFS= read -r line <&7 || return 0
         else
             sleep 1 7>&-
         fi
@@ -361,6 +463,7 @@ end_headless_turn() {
     [ -n "${HEADLESS_TURN:-}" ] || return 0
     sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$HEADLESS_TURN"
     HEADLESS_TURN=
+    [ -z "${FOLLOW_READER:-}" ] || leave_provider
     [ -z "${HEADLESS_WATCH:-}" ] || kill "$HEADLESS_WATCH" 2> /dev/null
     HEADLESS_WATCH=
 }
@@ -531,7 +634,8 @@ copy_subagent_session() {
     local config=$1 previous kept
     case "$2" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
     previous="$(print_chats_folder)/$2"
-    [ -s "$previous/session" ] || return 0
+    # A run in a terminal may name no session, so its driver says which one it was in.
+    [ -s "$previous/session" ] || { copy_previous_session "$config" "$2"; return 0; }
     for kept in projects sessions; do
         [ ! -d "$previous/$kept" ] || link_files "$previous/$kept" "$config/$kept" || return 0
     done

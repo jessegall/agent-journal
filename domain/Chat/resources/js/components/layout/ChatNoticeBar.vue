@@ -6,8 +6,8 @@ import SlidingBar from "@components/layout/SlidingBar.vue";
 import type { ChatNoticeData } from "@generated/types/chat";
 
 /**
- * The line above a chat that says what keeps its agent from going on: the command to run, or the button that solves it
- * with a quiet one that refuses it. It slides away once nothing does. On a phone the detail stands below them.
+ * The line above a chat that says what keeps its agent from going on: the command to run, the button that solves it or
+ * why there is none, and a quiet one that refuses it. It slides away once nothing does. On a phone the detail stands below them.
  */
 
 // ----------[ Setup ]----------
@@ -33,6 +33,9 @@ defineProps<{
                 </template>
                 <template v-if="notice.action">
                     <PageActionButton :action="notice.action" :pending="notice.isBusy" />
+                </template>
+                <template v-if="notice.blocker">
+                    <span class="text-text-2" data-notice-blocker v-text="notice.blocker" />
                 </template>
                 <template v-if="notice.refusal">
                     <PageActionButton :action="notice.refusal" is-quiet />

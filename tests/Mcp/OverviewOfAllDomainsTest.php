@@ -142,7 +142,7 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $tool = $this->app->make(ReadOverviewTool::class);
 
         return $this->app->make(SentQueries::class)->during(
-            ReadOverviewTool::NAME,
+            $tool,
             static fn (): string => (string) $tool->handle(new Request())->content(),
         );
     }

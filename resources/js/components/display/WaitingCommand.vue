@@ -55,7 +55,9 @@ function stopTimer(): void {
 
 <template>
     <div class="flex flex-col gap-2" data-setup-command>
-        <span class="text-small text-text-2">{{ line }}</span>
+        <template v-if="line">
+            <span class="text-small text-text-2">{{ line }}</span>
+        </template>
         <TerminalCommand :command="command" />
         <div class="flex items-center justify-between text-small text-text-3">
             <span class="flex items-center gap-1.5" data-setup-waiting>

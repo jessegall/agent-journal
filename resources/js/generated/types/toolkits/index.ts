@@ -534,6 +534,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type ToolkitEntryReaderData = {
 readonly title: string,
@@ -744,6 +745,12 @@ readonly preview?: string,
 export type UpdateToolkitImageData = {
 readonly name?: string,
 readonly toolkits?: string[],
+};
+export type UsedToolkitImage = {
+readonly imageId: string,
+readonly name: string,
+readonly pins: string[],
+readonly providerKey: string,
 };
 export type VerifyToolkitArchiveData = {
 readonly name: string,

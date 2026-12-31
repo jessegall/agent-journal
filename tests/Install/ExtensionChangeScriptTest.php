@@ -30,11 +30,13 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
     private const string MIGRATION = '2027_01_01_000000_create_box_labels_table';
 
-    private const string FILES_CALL = 'compose exec -T app php artisan journal:extension-files '.self::VERSION;
+    private const string CHANGE = '01mb0k8fad4barghyk0b5rgach';
+
+    private const string FILES_CALL = 'compose exec -T app php artisan journal:extension-files '.self::VERSION.' '.self::CHANGE;
 
     private const string CHECK_CALL = 'run --rm --network none --name @ANY@'
         .' --memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none --pull never --cap-drop ALL --security-opt no-new-privileges'
-        .' -e JOURNAL_WITHOUT_DATABASE=yes -e @ANY@ journal-fake-app php artisan journal:check-extension';
+        .' -e JOURNAL_WITHOUT_DATABASE=yes -e @ANY@ journal-fake-app php artisan journal:check-extension --installing @ANY@';
 
     private const string BUILD_CALL = 'compose build';
 
@@ -102,6 +104,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     public function test_names_that_differ_only_in_capitals_are_refused(): void
     {
         $this->installation();
+
         $this->journalHandsOver($this->files() + [
             'src/Lib/a.php' => 'x',
             'src/lib/b.php' => 'y',
@@ -382,7 +385,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     {
         return [
             'the build' => ['"compose build"'],
-            'the first try' => ['*journal:check-extension'],
+            'the first try' => ['*journal:check-extension*'],
         ];
     }
 
@@ -396,7 +399,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         mkdir($this->folder().'/.update/requests', 0777, true);
 
         $this->wrapDocker(
-            "case \"$*\" in {$pattern}) echo yes > '{$this->folder()}/.update/requests/extension-stop'; exit 1 ;; esac",
+            "case \"$*\" in {$pattern}) echo \"\$JOURNAL_EXTENSION_CHANGE_ID\" > '{$this->folder()}/.update/requests/extension-stop'; exit 1 ;; esac",
         );
 
         $this->assertFalse($this->change()->hasSucceeded());
@@ -440,6 +443,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
             'a table of the journal' => ["table\tsetting_values\n"],
             'a table that only begins alike' => ["table\tbox_labelsx\n"],
             'a sequence of the journal' => ["sequence\tusers_id_seq\n"],
+            'a table of the journal that is gone' => ["gone\tusers\n"],
             'a migration of the journal' => ["migration\t2026_12_10_700000_create_users_table\n"],
         ];
     }
@@ -510,6 +514,129 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertSame('yes', $this->noted('back'));
     }
 
+    public function test_an_update_without_a_new_migration_stops_no_writer(): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOver($this->files());
+        $this->theCopyMakesItsTable(tables: "table\tbox_labels\n");
+        $this->keepTheStatements();
+
+        $run = $this->change();
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+
+        $calls = implode("\n", $this->docker()->calls());
+
+        $this->assertStringNotContainsString('artisan down', $calls);
+        $this->assertStringNotContainsString('-U journal_extension_load', $calls);
+        $this->assertStringContainsString(
+            'DROP SCHEMA IF EXISTS journal_extension_kept CASCADE;',
+            (string) file_get_contents($this->docker()->home.'/statements.sql'),
+        );
+    }
+
+    public function test_a_row_written_after_the_try_is_in_the_new_tables_too(): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOver($this->files());
+        $this->theCopyMakesItsTable(loaded: '1');
+
+        // A row is written just before new work waits; a backup holds the rows of its moment, and each copy takes one.
+        $this->wrapDocker(<<<'SH'
+            case "$*" in
+                'compose exec -T app php artisan down') echo 'row written after the try' >> "$HOME/rows" ;;
+                *'postgres pg_dump -U journal -d journal' | *'postgres pg_dump -U journal -d journal '*)
+                    cat "$HOME/rows" 2> /dev/null ;;
+                'exec -i '*'-U journal_copy_admin -d journal')
+                    { echo '--- copy'; cat; } >> "$HOME/copies"
+                    "$HOME/recorded/docker" "$@" < /dev/null
+                    exit $? ;;
+            esac
+            SH);
+
+        $run = $this->change();
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+
+        $copies = explode('--- copy', (string) file_get_contents($this->docker()->home.'/copies'));
+        $calls = $this->docker()->calls();
+
+        $this->assertCount(3, $copies);
+        $this->assertStringNotContainsString('row written after the try', $copies[1]);
+        $this->assertStringContainsString('row written after the try', $copies[2]);
+        $this->assertLessThan(
+            $this->positionOf($calls, '-U journal_extension_load'),
+            $this->positionOf($calls, 'compose exec -T app php artisan down'),
+        );
+        $this->assertContains('compose exec -T app php artisan up', $calls);
+    }
+
+    public function test_a_journal_that_does_not_open_after_the_switch_keeps_the_change_until_it_does(): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOver($this->files());
+        $this->theCopyMakesItsTable(loaded: '1');
+
+        $this->failOnce('compose exec -T app php artisan up');
+        $this->failOnce('compose exec -T app php artisan up');
+
+        foreach ([$this->change(), $this->change(['JOURNAL_EXTENSION_CHANGE' => 'recover'])] as $run) {
+            $this->assertFalse($run->hasSucceeded(), $run->output);
+            $this->assertSame('release', $this->noted('reason'));
+            $this->assertFileExists($this->folder().'/.update/work/held');
+        }
+
+        $run = $this->change(['JOURNAL_EXTENSION_CHANGE' => 'recover']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
+        $this->assertFileDoesNotExist($this->folder().'/.update/extension/reason');
+
+        $loads = array_filter($this->docker()->calls(), static fn (string $call): bool => str_contains($call, '-U journal_extension_load'));
+
+        $this->assertCount(1, $loads);
+    }
+
+    public function test_an_update_that_fails_while_work_waits_moves_the_old_tables_back_and_lets_work_in(): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOver($this->files());
+        $this->theJournalHolds(['box_labels'], ['box_labels']);
+        $this->theCopyMakesItsTable(loadExit: 1);
+        $this->keepTheStatements();
+
+        $run = $this->change();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame('load', $this->noted('reason'));
+        $this->assertSame('yes', $this->noted('back'));
+        $this->assertStringContainsString(
+            "IF to_regclass('public.box_labels') IS NULL THEN ALTER TABLE",
+            (string) file_get_contents($this->docker()->home.'/statements.sql'),
+        );
+        $this->assertContains('compose exec -T app php artisan up', $this->docker()->calls());
+    }
+
+    public function test_a_table_the_new_version_drops_stands_aside_with_the_others(): void
+    {
+        $this->installedExtension();
+        $this->journalHandsOver($this->files());
+        $this->theJournalHolds(['box_labels', 'box_labels_old'], ['box_labels', 'box_labels_old']);
+        $this->theCopyMakesItsTable(
+            "migration\t".self::MIGRATION."\ntable\tbox_labels\ngone\tbox_labels_old\n",
+            loaded: '1',
+        );
+        $this->keepTheStatements();
+
+        $run = $this->change();
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertStringContainsString(
+            'ALTER TABLE public.box_labels_old SET SCHEMA journal_extension_kept;',
+            (string) file_get_contents($this->docker()->home.'/statements.sql'),
+        );
+    }
+
     public function test_a_new_app_that_never_gets_healthy_drops_the_tables_and_says_the_extension_ran(): void
     {
         $this->installation();
@@ -517,8 +644,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->theCopyMakesItsTable(loaded: '1');
         $this->keepTheStatements();
 
-        $this->failOnce('compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app');
-        $this->failOnce('compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app');
+        $this->failOnce('compose up -d --no-deps --no-recreate --scale app=2 app');
+        $this->failOnce('compose up -d --no-deps --no-recreate --scale app=2 app');
 
         $run = $this->change();
 
@@ -723,6 +850,21 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertStringNotContainsString("\e", $run->output);
     }
 
+    #[TestWith(['01mb0k8fad4barghyk0b5rgaaa'."\n"])]
+    #[TestWith(['01mb0k8fad'])]
+    public function test_a_stop_file_that_does_not_name_this_change_whole_stops_nothing(string $written): void
+    {
+        $this->installation();
+        $this->journalHandsOver($this->files());
+        $this->record(self::CHECK_CALL, "Two tools are named goals_create\n", 1);
+
+        mkdir($this->folder().'/.update/requests', 0777, true);
+        file_put_contents($this->folder().'/.update/requests/extension-stop', $written);
+
+        $this->assertFalse($this->change()->hasSucceeded());
+        $this->assertSame('check', $this->noted('reason'));
+    }
+
     public function test_stop_ends_the_change_before_the_next_step(): void
     {
         $this->installation();
@@ -731,7 +873,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
         mkdir($this->folder().'/.update/requests', 0777, true);
 
-        file_put_contents($this->folder().'/.update/requests/extension-stop', "yes\n");
+        file_put_contents($this->folder().'/.update/requests/extension-stop', self::CHANGE."\n");
 
         $run = $this->change();
 
@@ -750,10 +892,10 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->wrapDocker(<<<'SH'
             case "$*" in
                 'rm -f -v '*-check) touch "$HOME/removed"; exit 0 ;;
-                'run --rm '*journal:check-extension)
+                'run --rm '*journal:check-extension*)
                     trap '' TERM
                     rm -f "$HOME/removed"
-                    echo yes > "$HOME/journal/.update/requests/extension-stop"
+                    echo "$JOURNAL_EXTENSION_CHANGE_ID" > "$HOME/journal/.update/requests/extension-stop"
                     until [ -f "$HOME/removed" ]; do sleep 0.02; done
                     exit 137 ;;
             esac
@@ -770,7 +912,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->journalHandsOver($this->files());
         $this->theCopyMakesItsTable(loaded: '1');
         $this->keepTheStatements();
-        $this->docker()->cutAt('compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app');
+        $this->docker()->cutAt('compose up -d --no-deps --no-recreate --scale app=2 app');
 
         $this->assertFalse($this->change()->hasSucceeded());
         $this->assertFileExists($this->folder().'/extensions/installed.json');
@@ -780,7 +922,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame('interrupted', $this->noted('reason'));
         $this->assertSame('yes', $this->noted('back'));
-        $this->assertStringContainsString('The install was cut off', $run->errorOutput);
+        $this->assertStringContainsString('The install was interrupted', $run->errorOutput);
 
         $this->assertStringContainsString(
             'DROP TABLE IF EXISTS public.box_labels',
@@ -910,8 +1052,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertExtensionIsOut();
     }
 
-    #[TestWith(['deleted', ''])]
     #[TestWith(['', 'delete'])]
+    #[TestWith(['deleted', ''])]
     public function test_a_delete_cut_off_is_reported_by_what_the_journal_committed(string $answer, string $reason): void
     {
         $this->installedExtension();
@@ -919,6 +1061,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
         $this->record(self::CHECK_CALL);
         $this->record(self::KEEP_CALL);
+
         $this->docker()->cutAt(self::DELETE_CALL);
 
         $this->assertFalse($this->uninstall('delete')->hasSucceeded());
@@ -974,6 +1117,24 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     }
 
     /**
+     * Has the journal answer that it holds these of the tables it is asked about.
+     *
+     * @param  list<string>  $asked
+     * @param  list<string>  $held
+     */
+    private function theJournalHolds(array $asked, array $held): void
+    {
+        $names = implode(', ', array_map(static fn (string $name): string => "'{$name}'", $asked));
+
+        $this->docker()->respond(
+            ['compose', 'exec', '-T', 'postgres', 'psql', '-q', '-X', '-tA', '-v', 'ON_ERROR_STOP=1', '-U',
+                'journal', '-d', 'journal', '-c',
+                "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ({$names})"],
+            implode("\n", $held)."\n",
+        );
+    }
+
+    /**
      * An installation that holds the extension.
      */
     private function installedExtension(): void
@@ -989,17 +1150,19 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $data
      * @return void
      */
     private function journalHandsOverTheRemoval(string $data): void
     {
         $this->record(
-            'compose exec -T app php artisan journal:extension-removal '.self::VERSION,
+            'compose exec -T app php artisan journal:extension-removal '.self::VERSION.' '.self::CHANGE,
             "@package\t".self::PACKAGE."\n@key\tbox-labels\n@data\t{$data}\n@backup\tyes\n",
         );
     }
 
     /**
+     * @param  string  $data
      * @return ShellRun
      */
     private function uninstall(string $data): ShellRun
@@ -1343,6 +1506,9 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $call
+     * @param  string  $output
+     * @param  int  $exit
      * @return string
      */
     private function recordingOf(string $call, string $output, int $exit): string
@@ -1383,7 +1549,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
             ])
             ->addFixture('compose.yaml', 'compose.yaml')
             ->addFixture('services', 'services')
-            ->write('extensions/.gitignore', "*\n!.gitignore\n");
+            ->write('extensions/.gitignore', "*\n!.gitignore\n")
+            ->write('.docker/web/Caddyfile', ":54700\n");
 
         $repository->publish();
 
@@ -1416,6 +1583,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     {
         return $this->docker()->run($this->folder().'/update.sh', $environment + [
             'JOURNAL_EXTENSION_CHANGE' => 'install '.self::VERSION,
+            'JOURNAL_EXTENSION_CHANGE_ID' => self::CHANGE,
             'JOURNAL_EXTENSION_BEAT' => '0.05',
         ]);
     }
@@ -1444,6 +1612,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private function noted(string $name): string
@@ -1468,6 +1637,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private function recording(string $name): string

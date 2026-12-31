@@ -2,7 +2,8 @@
 import { computed } from "vue";
 
 /**
- * The icon of a service as its own site shows it, on a light ground so a dark one stays visible too.
+ * The icon of a service as its own site shows it, on a light ground so a dark one stays visible too. The ground ends a
+ * pixel before the edge, or it shines through at the corners of a picture that fills its square.
  */
 
 // ----------[ Setup ]----------
@@ -25,10 +26,10 @@ const side = computed(() => (typeof props.size === "number" ? `${props.size}px` 
 
 <template>
     <span
-        class="grid flex-none place-items-center overflow-hidden rounded-sm bg-white"
+        class="relative grid flex-none place-items-center overflow-hidden rounded-sm before:absolute before:inset-px before:rounded-[inherit] before:bg-white before:content-['']"
         :style="{ width: side, height: side }"
         data-site-icon
     >
-        <img class="size-full object-contain" :src="address" alt="" />
+        <img class="relative size-full scale-105 object-contain" :src="address" alt="" />
     </span>
 </template>

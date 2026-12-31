@@ -46,15 +46,73 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["compose", "exec", "-T", "-e", "@ANY@", "web", "caddy", "reload", "--address", "unix//run/journal-caddy.sock", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"],
+        "arguments": ["compose", "exec", "-T", "-e", "@ANY@", "web", "caddy", "reload", "--address", "unix//run/journal-caddy.sock", "--config", "-", "--adapter", "caddyfile"],
         "output": "", "error": "", "exit": 0
     },
     {
         "arguments": ["compose", "config", "--services"],
-        "output": "app\nweb\npostgres\nreverb\nqueue\n", "error": "", "exit": 0
+        "output": "app\nweb\npostgres\nreverb\nscheduler\nqueue\nbackground\n", "error": "", "exit": 0
     },
     {
         "arguments": ["compose", "up", "-d", "--no-deps", "queue"],
         "output": "", "error": "", "exit": 0
-    }
+    },
+    {
+        "arguments": ["compose", "ps", "-a", "-q", "background"],
+        "output": "journal-fake-background-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "--no-recreate", "--scale", "background=2", "background"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-background-1"],
+        "output": "journal-fake-background-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-background-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-background-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "background"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "ps", "-a", "-q", "queue"],
+        "output": "journal-fake-queue-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "--no-recreate", "--scale", "queue=2", "queue"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-queue-1"],
+        "output": "journal-fake-queue-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["stop", "journal-fake-queue-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["rm", "journal-fake-queue-1"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "queue"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "up", "-d", "--no-deps", "scheduler"],
+        "output": "", "error": "", "exit": 0
+    },
+    {"arguments": ["compose", "ps", "--all", "--quiet", "app"], "output": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "ps", "--all", "--quiet", "background"], "output": "journal-fake-background-1\njournal-fake-background-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-background-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "ps", "--all", "--quiet", "queue"], "output": "journal-fake-queue-1\njournal-fake-queue-2\n", "error": "", "exit": 0},
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-queue-2"], "output": "running healthy\n", "error": "", "exit": 0}
 ]

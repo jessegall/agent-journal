@@ -13,6 +13,14 @@ use Carbon\CarbonImmutable;
 final class AutomationRefused extends DomainRefusal
 {
     /**
+     * No installed domain has the example.
+     */
+    public static function exampleGone(): self
+    {
+        return new self('automation.example_gone', __('automation.use_example.gone'));
+    }
+
+    /**
      * A check's action can only start from a failed check.
      */
     public static function runCheck(): self

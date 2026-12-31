@@ -30,21 +30,6 @@ final readonly class PackedFiles
     }
 
     /**
-     * The packed list over as many variables as it takes, by their names, such as CHANGES_0 and CHANGES_1.
-     *
-     * @param  string  $name
-     * @param  string  $packed
-     * @return array<string, string>
-     */
-    public static function inPieces(string $name, string $packed): array
-    {
-        $pieces = str_split($packed, self::BYTES_LIMIT);
-        $names = array_map(static fn (int $number): string => "{$name}_{$number}", array_keys($pieces));
-
-        return array_combine($names, $pieces);
-    }
-
-    /**
      * Whether the packed list fits.
      */
     public static function fits(string $packed): bool

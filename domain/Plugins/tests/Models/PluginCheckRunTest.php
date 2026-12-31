@@ -14,9 +14,9 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\RunSchedule;
-use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -180,7 +180,11 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->endWithin($second, 'all', [['wide', 'a.php', 40], ['narrow', 'c.php', 5]]);
 
-        $this->assertSame(['deep' => 1, 'wide' => 1], collect($second->fresh()->gone)->sortKeys()->all());
+        $this->assertSame([
+            'deep' => 1,
+            'wide' => 1,
+        ], collect($second->fresh()->gone)->sortKeys()->all());
+
         $this->assertSame(['narrow'], $second->findings()->where('is_new', true)->pluck('rule')->all());
         $this->assertSame(['wide'], $second->findings()->where('is_new', false)->pluck('rule')->all());
     }
@@ -214,8 +218,17 @@ final class PluginCheckRunTest extends EngineTestCase
         });
 
         DB::table('plugin_check_runs')->where('id', $run->id)->update(['findings' => json_encode([
-            ['rule' => 'line-width', 'path' => 'domain/Plugins/src/A.php', 'line' => 3, 'text' => 'Too wide'],
-            ['rule' => 'line-width', 'path' => 'a.php', 'line' => 9],
+            [
+                'rule' => 'line-width',
+                'path' => 'domain/Plugins/src/A.php',
+                'line' => 3,
+                'text' => 'Too wide',
+            ],
+            [
+                'rule' => 'line-width',
+                'path' => 'a.php',
+                'line' => 9,
+            ],
         ])]);
 
         $migration = require base_path('domain/Plugins/database/migrations/2027_01_09_180000_create_plugin_findings_table.php');
@@ -250,7 +263,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $migration->up();
 
-        $this->assertSame([WaitReason::Machine], [...$waiting->refresh()->waits_for]);
+        $this->assertSame([CheckWaitReason::Machine],[...$waiting->refresh()->waits_for]);
         $this->assertNull($waiting->reason);
         $this->assertTrue($cancelled->refresh()->waits_for->isEmpty());
         $this->assertNull($cancelled->reason);
@@ -309,7 +322,10 @@ final class PluginCheckRunTest extends EngineTestCase
     #[WritesRecords('a reason as an older version kept it')]
     private function storeReason(PluginCheckRun $run, string $state, string $reason): void
     {
-        DB::table('plugin_check_runs')->where('id', $run->id)->update(['state' => $state, 'reason' => $reason]);
+        DB::table('plugin_check_runs')->where('id', $run->id)->update([
+            'state' => $state,
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -338,7 +354,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->app->instance(ProjectsApi::class, $projects);
 
-        $release = $this->stageShipped();
+        $release = $this->stageLineCounter();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
         $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)));

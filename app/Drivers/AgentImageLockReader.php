@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Dto\LockedFile;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Drivers\Dto\DriverLock;
@@ -90,6 +91,7 @@ final readonly class AgentImageLockReader
      * @param  string  $platform
      * @return array<string, string>
      */
+    #[KeyedByName('the file in the build folder')]
     public function texts(AccountProvider $provider, string $platform): array
     {
         $shared = $this->sharedFolder($platform);

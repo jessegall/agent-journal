@@ -1,8 +1,8 @@
 {
-    "names": [".ssh", ".aws", ".gnupg", ".kube", ".docker", ".netrc", ".npmrc", ".pgpass", ".git-credentials", ".journal", "keychains", "auth.json", ".pypirc", ".azure", ".terraform.d", ".vault-token", ".password-store", ".zsh_history", ".zsh_sessions", ".bash_history", ".psql_history", ".mysql_history", "cookies", "logins.json", "login data", "firefox", ".mozilla", "chrome", "chromium"],
-    "beginnings": [".credentials", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"],
-    "endings": [".pem", ".key", ".p12", ".pfx", ".sql", ".dump", ".sql.gz", ".sql.bz2", ".sql.zst", ".dump.gz"],
-    "paths": [".cargo/credentials", ".cargo/credentials.toml", ".gem/credentials", ".config/gh", ".config/gcloud", ".config/journal"],
+    "names": [".ssh", ".aws", ".gnupg", ".kube", ".docker", ".netrc", ".npmrc", ".pgpass", ".git-credentials", ".journal", "keychains", "auth.json", ".pypirc", ".azure", ".terraform.d", ".vault-token", ".password-store", ".zsh_history", ".zsh_sessions", ".bash_history", ".psql_history", ".mysql_history", "cookies", "logins.json", "login data", "firefox", ".mozilla", "chrome", "chromium", "credentials.json", ".mcp.json", ".dev.vars", ".yarnrc.yml"],
+    "beginnings": [".credentials", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", ".journal."],
+    "endings": [".pem", ".key", ".p12", ".pfx", ".sql", ".dump", ".sql.gz", ".sql.bz2", ".sql.zst", ".dump.gz", ".tfvars", ".tfstate", ".tfstate.backup", ".jks", ".keystore", ".kdbx", ".ppk"],
+    "paths": [".cargo/credentials", ".cargo/credentials.toml", ".gem/credentials", ".config/gh", ".config/gcloud", ".config/journal", ".claude/settings.local.json"],
     "signInHolders": [".config", ".claude", ".codex", ".composer"],
     "signInFolders": [".config/gh", ".config/gcloud", ".config/journal"]
 }

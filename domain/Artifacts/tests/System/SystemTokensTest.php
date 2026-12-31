@@ -50,7 +50,7 @@ final class SystemTokensTest extends EngineTestCase
         $colours = [];
 
         foreach ($tokens->colours() as $token) {
-            $colours[$token->name] = $token->valueIn('night');
+            $colours[$token->name] = $token->valueIn('night')->get();
         }
 
         self::assertSame([

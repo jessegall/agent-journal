@@ -15,15 +15,15 @@ use Illuminate\Database\Eloquent\Builder;
 trait BelongsToInbox
 {
     /**
-     * Keeps the records of the inbox.
+     * Keeps the records of the inbox, or of any of them.
      *
      * @param  Builder<static>  $query
-     * @param  string  $inboxId
+     * @param  string|list<string>  $inboxId
      */
     #[Scope]
-    protected function inInbox(Builder $query, string $inboxId): void
+    protected function inInbox(Builder $query, string|array $inboxId): void
     {
-        $query->where($this->qualifyColumn('inbox_id'), $inboxId);
+        $query->whereIn($this->qualifyColumn('inbox_id'), (array) $inboxId);
     }
 
     /**

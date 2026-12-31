@@ -104,18 +104,21 @@ final class PageVisibilityReader
     }
 
     /**
-     * Whether what the address leads to stands in the menu of the viewer; an owner has everything there.
+     * Whether what the address leads to stands in the menu of the viewer; an owner too misses what is kept out of it.
      */
     public function showsInMenu(Actor $viewer, string $address): bool
     {
-        if ($this->isWithoutLimits($viewer)) {
+        if ($this->rules() === []) {
             return true;
         }
+
+        $isOwner = $this->owners->includes($viewer);
 
         return $this->menuAnswers["{$viewer->actorId()} {$address}"] ??= $this->everyRuleAgrees(
             $viewer,
             $address,
-            static fn (ViewerPages $view, RoutedPage $page): bool => $view->sees($page) && $view->showsInMenu($page),
+            static fn (ViewerPages $view, RoutedPage $page): bool => ($isOwner || $view->sees($page))
+                && $view->showsInMenu($page),
         );
     }
 

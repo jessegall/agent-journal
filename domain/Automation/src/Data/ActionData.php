@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -86,10 +87,13 @@ final class ActionData extends JournalData
     }
 
     /**
-     * The value of the input field; an empty text when none was given.
+     * The value of the input field; none when none was given.
+     *
+     * @param  string  $field
+     * @return Option<string>
      */
-    public function inputOf(string $field): string
+    public function inputOf(string $field): Option
     {
-        return $this->input[$field] ?? '';
+        return Option::fromArraysValue($this->input, $field);
     }
 }

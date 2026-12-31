@@ -10,14 +10,15 @@ use Domain\Projects\Http\Controllers\AllowFolderAgentsController;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
-use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Http\Controllers\EndFolderWorkController;
 use Domain\Projects\Http\Controllers\FinishBundleUploadController;
+use Domain\Projects\Http\Controllers\FinishProjectSetupController;
 use Domain\Projects\Http\Controllers\KeepFolderWorkOutputController;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
+use Domain\Projects\Http\Controllers\OpenProjectChatController;
 use Domain\Projects\Http\Controllers\PublishProjectBundleController;
 use Domain\Projects\Http\Controllers\ReadBundlePartController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
@@ -27,6 +28,7 @@ use Domain\Projects\Http\Controllers\StartProjectDockerController;
 use Domain\Projects\Http\Controllers\StopFolderAgentsController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Http\Controllers\TakeBundleWorkController;
+use Domain\Projects\Http\Controllers\TakeFolderFilesKeyController;
 use Domain\Projects\Http\Controllers\TakeFolderWorkController;
 use Domain\Projects\Http\Controllers\UploadBundlePartController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -54,9 +56,10 @@ Route::post('/projects/docker', StartProjectDockerController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->name('projects.docker');
 
+Route::get('/setup/finish', FinishProjectSetupController::class)->name('setup.finish');
+Route::get('/projects/{project}/new-chat', OpenProjectChatController::class)->name('projects.new_chat');
 Route::post('/setup/local', StartLocalProjectSetupController::class)->name('setup.connect.local.store');
 Route::delete('/setup/local', CancelLocalProjectSetupController::class)->name('setup.connect.local.destroy');
-Route::post('/setup/folder', ConnectFolderSetupController::class)->name('setup.connect.folder.store');
 Route::post('/projects/new', CreateNewProjectController::class)->name('projects.new.store');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
 Route::post('/projects/agents/{agent}', AddAgentProjectController::class)->name('projects.agents.store');
@@ -113,6 +116,13 @@ Route::post('/projects/link/agents/end', StopFolderAgentsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1,projects-link-agents-end')
     ->name('projects.link-agents.end');
+
+// The program that reads a linked folder gets its key with the folder's own, so no command ever shows it.
+Route::post('/projects/link/files', TakeFolderFilesKeyController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1,projects-link-files')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('projects.link-files');
 
 // The machine asks every two seconds and reports every second while a command runs, for each of its folders.
 Route::post('/folder-work/next', TakeFolderWorkController::class)

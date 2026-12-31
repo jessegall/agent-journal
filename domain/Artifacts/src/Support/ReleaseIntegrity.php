@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Support;
 
 use Domain\Artifacts\Dto\ReleaseScreen;
-use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactReleaseScreen;
 
@@ -17,16 +16,8 @@ final readonly class ReleaseIntegrity
     public function __construct(private ReleaseDisk $disk, private ReleaseManifest $manifest) {}
 
     /**
-     * Refuses a copy that no longer holds what its manifest says.
-     */
-    public function assertIntact(ArtifactRelease $release): void
-    {
-        if (! $this->isIntact($release)) {
-            throw LinkRefused::reviewAgain();
-        }
-    }
-
-    /**
+     * Whether the manifest and every file of the copy are as they were made.
+     *
      * @param  ArtifactRelease  $release
      * @return bool
      */

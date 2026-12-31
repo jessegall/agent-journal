@@ -7,10 +7,12 @@ namespace Tests\Http;
 use App\Engine\Bus\DeferredDisplays;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Records\RecordReference;
+use App\Http\Live\RaisedGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
 use Illuminate\Broadcasting\BroadcastException;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Broadcast;
@@ -47,6 +49,24 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
             RecordsChanged::class,
             static fn (RecordsChanged $change): bool => $change->userIds === [$user->actorId()] && $change->group === 'BoxEvent',
         );
+    }
+
+    public function test_on_a_server_that_keeps_running_the_request_learns_what_it_changed_itself(): void
+    {
+        $server = Container::getInstance();
+        $request = clone $this->app;
+
+        // A request works in a copy of the app, while the dispatcher was made by the app the server started with.
+        $request->forgetScopedInstances();
+        Container::setInstance($request);
+
+        try {
+            event(new BoxStocked('shelf-1'));
+
+            $this->assertSame(['BoxEvent'], $request->make(RaisedGroupCollector::class)->all());
+        } finally {
+            Container::setInstance($server);
+        }
     }
 
     public function test_events_of_one_group_in_one_batch_send_one_change_and_read_the_users_once(): void

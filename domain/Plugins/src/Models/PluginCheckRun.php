@@ -23,10 +23,10 @@ use Domain\Plugins\Dto\ScanStep;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\ScanStage;
 use Domain\Plugins\Enums\SnapshotResult;
-use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -78,7 +78,7 @@ use Override;
  * @property string|null $scope
  * @property array<array-key, mixed>|null $gone
  * @property RunReach $reach
- * @property ClearableOption<WaitReason> $waits_for
+ * @property ClearableOption<CheckWaitReason> $waits_for
  * @property int $claims
  * @property ClearableOption<ScanStage> $stage
  * @property int $stage_percentage
@@ -132,6 +132,11 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * The reason of a run whose checker broke off, or that no worker brought to an end.
      */
     public const string CHECKER_FAILED = 'checker-failed';
+
+    /**
+     * The reason of a check whose release brings no image to scan with.
+     */
+    public const string NEEDS_UPDATE = 'needs-update';
 
     /**
      * How often a worker may take a run whose worker before it was lost.
@@ -201,7 +206,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'ended_at' => 'immutable_datetime',
             'findings_count' => 'integer',
             'coverage' => CheckCoverageData::class.':default',
-            'waits_for' => ClearableOption::asCast(WaitReason::class),
+            'waits_for' => ClearableOption::asCast(CheckWaitReason::class),
             'gone' => 'array',
             'snapshot_dirty' => 'array',
             'trigger' => CheckTrigger::class,
@@ -383,7 +388,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     /**
      * Says what the queued run waits for.
      */
-    public function waitFor(WaitReason $wait): void
+    public function waitFor(CheckWaitReason $wait): void
     {
         self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['waits_for' => $wait]);
     }
@@ -545,7 +550,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $ofFiles = Option::fromValue($coverage->missedFiles()->keys()->first())->map(strval(...));
         $ofRules = $coverage->missedRules()->flatMap(self::reasonsOf(...));
 
-        return $this->waits_for->map(static fn (WaitReason $wait): string => $wait->value)
+        return $this->waits_for->map(static fn (CheckWaitReason $wait): string => $wait->value)
             ->orElse(Option::fromValue($this->reason))
             ->orElse($coverage->reason)
             ->orElse($ofFiles)

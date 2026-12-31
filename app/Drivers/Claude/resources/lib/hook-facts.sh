@@ -1,15 +1,10 @@
 #!/bin/sh
 # What Claude Code writes in its transcript and gives no hook: longer texts between two tools, commands in the
 # background that ended with what they printed, and calls that were refused after the journal allowed them.
-# journal-hook.sh reads this script and calls its first functions, once it read the facts of the hook in HOOK_...
+# journal-hook.sh reads this script before the hook, and looks for FIND_NEWS in the new lines of the transcript.
 
 # The most bytes sent of what a command in the background printed, from its end.
 OUTPUT_BYTES=32768
-# The words by which Claude marks a line: of a text that was kept, of a command in the background that ended, and of a call
-# that failed.
-KEPT_TEXT=staysIfReplyIsCut
-NOTICE='<task-notification>'
-FAILED_CALL='"is_error":true'
 
 # One line for each fact the journal does not have yet: what it is, its id, and the fact itself. The exit code of a command
 # in the background stands at the end of its summary, and the answer of one that ran and failed opens with it, so that is
@@ -17,10 +12,11 @@ FAILED_CALL='"is_error":true'
 FIND_NEWS='
 def ids: split("\n") | map({(.): true}) | add // {};
 ($told | ids) as $told | ($sent | ids) as $sent | ($printed | ids) as $printed
+| (if ($hook.agent_id | text) == "" then $texts else "no" end) as $texts
 | def outputs: strings
     | scan("<tool-use-id>([^<]+)</tool-use-id>\\s*<output-file>([^<]+)</output-file>")
     | select($printed[.[0]] | not) | "output\t\(.[0])\t\(.[1])";
-def text: select($texts == "yes" and .type == "assistant" and .isSidechain != true and ($told[.uuid // ""] | not))
+def kept: select($texts == "yes" and .type == "assistant" and .isSidechain != true and ($told[.uuid // ""] | not))
     | {textId: .uuid, index: 0, writtenAt: .timestamp,
         words: ([.message.content[]? | select(.type == "thinking") | .thinking] | join("\n"))}
     | select(.words != "") | "text\t\(.textId)\t\(tojson)";
@@ -34,89 +30,94 @@ def refused: arrays | .[]
     | select(.type? == "tool_result" and .is_error? == true)
     | select([.content | strings, (arrays | .[].text?)] | map(strings) | join("") | startswith("Exit code") | not)
     | .tool_use_id | strings | select($sent[.] | not) | "refused\t\(.)\t\(tojson)";
-($received[0]?.prompt? | outputs),
-(inputs | select(contains($kept) or contains($notice) or contains($failed)) | fromjson? // empty
-    | if .staysIfReplyIsCut == true then text
+($hook.prompt? | outputs),
+(.[] | select(contains("staysIfReplyIsCut") or contains("<task-notification>") or contains("\"is_error\":true"))
+    | fromjson? // empty
+    | if .staysIfReplyIsCut == true then kept
       elif .attachment?.type? == "queued_command" then .attachment.prompt | ended, outputs
       else .message?.content? | refused end)'
 
-# Adds what is new to the hook, and sends each new text apart. The texts a session began with, as one that goes on has,
-# count as told. A terminal alone needs the texts: a container streams every one, and a native agent has none of its own.
-add_driver_facts() {
-    local config=${CLAUDE_CONFIG_DIR:-$HOME/.claude} texts=no type id fact ends='' refused=''
-    keep_transcript_end "$1"
-    if [ -z "$HOOK_AGENT" ] && [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${CLAUDE_CONFIG_DIR:-}" ] && [ -d "$config" ]; then
-        texts=yes
-    fi
-    : > "$1.news"
-    find_news "$1" "$config" "$texts" || :
-    while IFS='	' read -r type id fact; do
-        case "$type" in
-            text) relay_kept_text "$1" "$config/texts-told" "$id" "$fact" ;;
-            end) ends="${ends:+$ends, }$fact" && printf '%s\n' "$id" >> "$1.sending" ;;
-            refused) refused="${refused:+$refused, }$fact" && printf '%s\n' "$id" >> "$1.sending" ;;
-            output) add_output "$1" "$id" "$fact" ;;
-        esac
-    done < "$1.news"
-    note_ids "$1.earlier" "$config/texts-told"
-    [ "$texts" = no ] || [ ! -f "$1.transcript" ] || [ -f "$config/texts-told" ] || : > "$config/texts-told"
-    add_facts journal_background_ends "${ends:+[$ends]}" "$1"
-    add_facts journal_refused_calls "${refused:+[$refused]}" "$1"
-    [ ! -f "$1.outputs" ] || add_facts journal_background_outputs "$(cat "$1.outputs")" "$1"
+# The ends and the refused calls, whose facts stand behind the second tab as JSON.
+NEWS_FACTS='def facts_of($type): map(select(startswith($type + "\t")) | split("\t")[2:] | join("\t") | fromjson);
+    {journal_background_ends: facts_of("end"), journal_refused_calls: facts_of("refused")}
+    | with_entries(select(.value != []))'
+
+CLAUDE_FOLDER=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+# The ids that go with this hook and count as sent once the journal has it, and those that count as told already.
+SENDING='' PRINTING='' EARLIER=''
+
+# The folder of the chat, which is Claude's own.
+find_look_folder() {
+    LOOK_FOLDER=$CLAUDE_FOLDER
 }
 
-# Leaves the facts the journal does not have yet in a file. Most hooks have no mark to look at, and then nothing is
-# started: find_news <received> <the folder of Claude> <whether it needs the texts>
-find_news() {
-    local prompt=/dev/null transcript=$1.transcript told=$2/texts-told sent=$2/calls-sent printed=$2/outputs-sent
-    [ "$HOOK_NAMES_OUTPUT" != true ] || prompt=$1
-    case "$TRANSCRIPT_END" in
-        *"$KEPT_TEXT"* | *"$NOTICE"* | *"$FAILED_CALL"*) ;;
-        *) transcript=/dev/null ;;
+# The files with the ids of what the journal has. A terminal alone needs the texts: a container streams every one, and a
+# native agent has none of its own.
+prepare_driver_news() {
+    if [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${CLAUDE_CONFIG_DIR:-}" ] && [ -d "$CLAUDE_FOLDER" ]; then
+        WANTS_TEXTS=yes
+    fi
+    [ ! -f "$CLAUDE_FOLDER/texts-told" ] || TOLD_FILE=$CLAUDE_FOLDER/texts-told
+    [ ! -f "$CLAUDE_FOLDER/calls-sent" ] || SENT_FILE=$CLAUDE_FOLDER/calls-sent
+    [ ! -f "$CLAUDE_FOLDER/outputs-sent" ] || PRINTED_FILE=$CLAUDE_FOLDER/outputs-sent
+}
+
+# The transcript of the session already stands in the hook. A native agent has one of its own beside that one, which
+# says nothing of the context of the session.
+find_transcript() {
+    OWN_TRANSCRIPT=$LOOK_TRANSCRIPT READS_USAGE=yes
+    [ -n "$LOOK_AGENT" ] || return 0
+    READS_USAGE=no
+    case "$LOOK_AGENT" in
+        *[!A-Za-z0-9_-]*) OWN_TRANSCRIPT='' ;;
+        *) OWN_TRANSCRIPT="${LOOK_TRANSCRIPT%.jsonl}/subagents/agent-$LOOK_AGENT.jsonl" ;;
     esac
-    [ "$prompt" != /dev/null ] || [ "$transcript" != /dev/null ] || return 0
-    [ -f "$told" ] || told=/dev/null
-    [ -f "$sent" ] || sent=/dev/null
-    [ -f "$printed" ] || printed=/dev/null
-    jq -nrR --arg kept "$KEPT_TEXT" --arg notice "$NOTICE" --arg failed "$FAILED_CALL" --arg texts "$3" \
-        --rawfile told "$told" --rawfile sent "$sent" --rawfile printed "$printed" --slurpfile received "$prompt" \
-        "$FIND_NEWS" "$transcript" > "$1.news" 2> /dev/null
+}
+
+# Adds what is new to the hook, and sends each new text apart. The texts a session began with, as one that goes on has,
+# count as told.
+add_driver_facts() {
+    local type id fact
+    while IFS='	' read -r type id fact; do
+        case "$type" in
+            text) relay_kept_text "$id" "$fact" ;;
+            end | refused) SENDING="$SENDING$id$NEWLINE" ;;
+            output) ! add_output "$id" "$fact" || PRINTING="$PRINTING$id$NEWLINE" ;;
+        esac
+    done <<EOF
+$LOOK_NEWS
+EOF
+    note_ids "$EARLIER" "$CLAUDE_FOLDER/texts-told"
+    # From here on each text is new, also in a transcript that holds nothing yet.
+    if [ "$WANTS_TEXTS" = yes ] && [ "$HOOK_MOMENT" != PreToolUse ] && [ -z "$HOOK_AGENT" ] &&
+        [ -f "$OWN_TRANSCRIPT" ] && [ ! -f "$CLAUDE_FOLDER/texts-told" ]; then
+        : > "$CLAUDE_FOLDER/texts-told"
+    fi
 }
 
 # Sends a text, which counts as told only once it arrived: one that did not goes again with the next hook. Those from
-# before this session are only noted: relay_kept_text <received> <the file of what was told> <id> <text as JSON>
+# before this session are only noted: relay_kept_text <id> <text as JSON>
 relay_kept_text() {
     local origin
-    if [ ! -f "$2" ] || [ "$HOOK_MOMENT" = SessionStart ]; then
-        printf '%s\n' "$3" >> "$1.earlier"
+    if [ ! -f "$CLAUDE_FOLDER/texts-told" ] || [ "$HOOK_MOMENT" = SessionStart ]; then
+        EARLIER="$EARLIER$1$NEWLINE"
         return 0
     fi
-    printf '%s\n' "$4" > "$1.kept"
-    origin=$(read_origin) || return 0
-    ! send_shown_text "$origin" "$1.kept" || printf '%s\n' "$3" >> "$2"
+    if origin=$(read_origin) && send_shown_text "$origin" "$2"; then
+        printf '%s\n' "$1" >> "$CLAUDE_FOLDER/texts-told"
+    else
+        LOOK_HOLDS=yes
+    fi
 }
 
-# The last lines of the agent's transcript stand beside the payload for what no hook reports: those of its session already
-# do, and a native agent has a transcript of its own beside that one.
-keep_transcript_end() {
-    local transcript
-    [ -n "$HOOK_AGENT" ] || return 0
-    TRANSCRIPT_END=''
-    [ ! -f "$1.transcript" ] || mv "$1.transcript" "$1.session"
-    case "$HOOK_AGENT" in *[!A-Za-z0-9_-]*) return 0 ;; esac
-    transcript="${HOOK_TRANSCRIPT%.jsonl}/subagents/agent-$HOOK_AGENT.jsonl"
-    TRANSCRIPT_END=$(read_transcript "$transcript") || return 0
-    save_transcript "$1.transcript"
-}
-
-# Adds the end of what a command in the background printed, once for each command: add_output <received> <call> <file>
+# Adds the end of what a command in the background printed to the hook, under its call: add_output <call> <file>
 add_output() {
-    is_task_output "$3" || return 0
-    [ -f "$1.outputs" ] || printf '{}' > "$1.outputs"
-    tail -c "$OUTPUT_BYTES" "$3" 2> /dev/null | tr -d '\000' > "$1.output"
-    jq --arg call "$2" --rawfile text "$1.output" '. + {($call): $text}' "$1.outputs" > "$1.outputs.next" || return 0
-    mv "$1.outputs.next" "$1.outputs"
-    printf '%s\n' "$2" >> "$1.printing"
+    is_task_output "$2" || return 1
+    exec 5<<EOF
+$(tail -c "$OUTPUT_BYTES" "$2" 2> /dev/null | tr -d '\000' && printf '.')
+EOF
+    add_fact '{journal_background_outputs: ((.journal_background_outputs // {}) + {($call): $text[:-2]})}' \
+        --arg call "$1" --rawfile text /dev/fd/5
 }
 
 # Whether the file is one Claude keeps the output of its commands in, and holds something; a notice that names any other
@@ -131,16 +132,12 @@ is_task_output() {
 
 # Notes what reached the journal with this hook, so none of it goes again with the next one.
 keep_driver_facts() {
-    local config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-    note_ids "$1.sending" "$config/calls-sent"
-    note_ids "$1.printing" "$config/outputs-sent"
+    note_ids "$SENDING" "$CLAUDE_FOLDER/calls-sent"
+    note_ids "$PRINTING" "$CLAUDE_FOLDER/outputs-sent"
 }
 
-# Adds the ids of a file to those of another: note_ids <from> <to>
+# Adds ids, each on a line, to those of a file: note_ids <ids> <file>
 note_ids() {
-    local id
-    [ -f "$1" ] || return 0
-    while read -r id; do
-        printf '%s\n' "$id"
-    done < "$1" 2> /dev/null >> "$2" || :
+    [ -n "$1" ] || return 0
+    { printf '%s' "$1" >> "$2"; } 2> /dev/null || :
 }

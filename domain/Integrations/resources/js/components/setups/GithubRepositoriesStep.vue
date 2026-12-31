@@ -1,19 +1,30 @@
 <script setup lang="ts">
-import type { NextStepData, SetupStepLayoutData } from "@generated/types/core";
+import type { SetupStepLayoutData } from "@generated/types/core";
+import { useForm, usePage } from "@inertiajs/vue3";
 import { goToStep } from "@shared/nextStep";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import NoteBox from "@components/feedback/NoteBox.vue";
+import Spinner from "@components/feedback/Spinner.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import SearchField from "@components/form/SearchField.vue";
 import SetupStepBody from "@components/form/SetupStepBody.vue";
 import RepositoryList from "./RepositoryList.vue";
-import type { GithubRepositoriesSetupPage, RepositoryPickerData } from "@generated/types/integrations";
+import type {
+    GithubRepositoriesSetupPage,
+    RepositoryCheckData,
+    RepositoryPickData,
+    RepositoryPickerData,
+} from "@generated/types/integrations";
 import { useAskOnceListening } from "@shared/liveListening";
+import { useDialog } from "@shared/useDialog";
+import { useHostValues } from "@shared/useHostValues";
 import { usePageError } from "@shared/usePageError";
 import { useSearchReload } from "@shared/useSearchReload";
 
 /**
  * The repository picker, in the setup and in the add project dialog: the repositories the account reads, searched by
- * name; choosing one shows what it would clone.
+ * name. A press on one checks access to it and goes on, or says why it was refused.
  */
 
 // ----------[ Setup ]----------
@@ -21,8 +32,10 @@ import { useSearchReload } from "@shared/useSearchReload";
 const props = defineProps<{
     layout: SetupStepLayoutData;
     picker: RepositoryPickerData;
-    previewStep: NextStepData;
+    picking: RepositoryPickData;
+    check: RepositoryCheckData;
     listing?: GithubRepositoriesSetupPage["listing"];
+    asked?: string;
 }>();
 
 defineOptions({
@@ -32,16 +45,35 @@ defineOptions({
 // ----------[ State ]----------
 
 const query = ref("");
+const picked = ref("");
+const posting = useForm({ repository: "", next: "" });
 
 // ----------[ Composables ]----------
 
+const host = useHostValues();
+const page = usePage();
 const importError = usePageError("repository");
 const { search, isSearching } = useSearchReload("listing");
 useAskOnceListening(() => props.listing?.isPending === true, retry);
 
+// ----------[ Watchers ]----------
+
+watch(
+    () => (picked.value && props.check.repository === picked.value ? props.check.status : null),
+    (status) => {
+        if (status !== "passed") return;
+        if (props.check.nextStep.href) useDialog().close();
+
+        goToStep(props.check.nextStep);
+    },
+);
+
 // ----------[ Lifecycle ]----------
 
 onMounted(retry);
+onMounted(() => {
+    if (props.asked) pick(props.asked);
+});
 
 // ----------[ Methods ]----------
 
@@ -50,7 +82,28 @@ function retry(): void {
 }
 
 function pick(repository: string): void {
-    goToStep(props.previewStep, { repository });
+    picked.value = "";
+    posting.repository = repository;
+    posting.next = page.url;
+    posting.post(props.picking.href, {
+        only: ["errors"],
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => readCheck(repository),
+    });
+}
+
+function readCheck(repository: string): void {
+    host.reload({
+        only: ["check"],
+        preserveUrl: true,
+        preserveErrors: true,
+        onSuccess: () => (picked.value = repository),
+    });
+}
+
+function useToken(): void {
+    goToStep(props.picking.tokenStep);
 }
 </script>
 
@@ -70,6 +123,18 @@ function pick(repository: string): void {
         <RepositoryList :picker="picker" :listing="listing" :is-searching="isSearching" @retry="retry" @pick="pick" />
         <template v-if="listing?.note">
             <FieldNote tone="hint">{{ listing.note }}</FieldNote>
+        </template>
+        <template v-if="picked && check.status === 'checking'">
+            <p class="m-0 flex items-center gap-2 text-small text-text-3" data-checking-access>
+                <Spinner />
+                {{ picking.checkingLabel }}
+            </p>
+        </template>
+        <template v-if="picked && check.status === 'refused'">
+            <div class="flex flex-col items-start gap-3" data-access-refused>
+                <NoteBox tone="danger" role="alert">{{ check.failure }}</NoteBox>
+                <SecondaryButton @click="useToken">{{ picking.tokenLabel }}</SecondaryButton>
+            </div>
         </template>
     </SetupStepBody>
 </template>

@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Some;
 use Domain\Automation\AutomationDomain;
@@ -24,7 +23,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Runs the commands blocked tasks wait on, those looked at longest ago first; nothing while no task waits on one.
  */
-#[RunEvery(5)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final class RunTaskChecks implements BusMessage, ShouldQueue
 {

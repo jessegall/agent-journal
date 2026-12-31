@@ -44,6 +44,7 @@ final class PluginRefusalData extends JournalData
             'plugin.redirected' => [__('plugins.refusals.redirected'), $source],
             'plugin.not_https' => [__('plugins.refusals.not_https'), __('plugins.refusals.not_https_line')],
             'plugin.revision_moved' => [__('plugins.refusals.revision_moved'), $source],
+            'plugin.needs_update' => [__('plugins.refusals.needs_update'), new None()],
             'plugin.no_findings' => [__('plugins.refusals.no_findings'), new None()],
             'plugin.too_many_tasks' => [__('plugins.refusals.too_many_tasks'), new None()],
             'plugin.tasks_off' => [__('plugins.refusals.tasks_off'), new None()],

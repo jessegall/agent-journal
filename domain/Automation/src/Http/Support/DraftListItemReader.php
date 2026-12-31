@@ -23,7 +23,7 @@ use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -42,7 +42,7 @@ final readonly class DraftListItemReader
         private AutomationDraftReader $reader,
         private DraftGapFinder $gaps,
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private ActorNameReader $names,
     ) {}
 

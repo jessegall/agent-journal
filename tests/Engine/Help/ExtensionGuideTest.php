@@ -8,7 +8,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
-use Tests\Support\ExtensionGuide\GuideCheck;
+use Tests\Engine\Help\Guide\GuideCheck;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[WalkerTest]

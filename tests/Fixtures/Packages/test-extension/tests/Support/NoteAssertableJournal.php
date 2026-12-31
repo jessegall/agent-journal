@@ -22,7 +22,7 @@ final class NoteAssertableJournal extends AssertableJournal
      */
     public function assertNotesRead(array $titles): self
     {
-        Assert::assertSame($titles, Note::query()->orderBy('id')->pluck('title')->all());
+        Assert::assertSame($titles, Note::query()->oldestFirst()->pluck('title')->all());
 
         return $this->assertRaised(NoteCreated::class, times: count($titles));
     }

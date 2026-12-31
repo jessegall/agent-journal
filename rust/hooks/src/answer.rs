@@ -4,7 +4,7 @@
 //! before this one. In every other case the hook goes to PHP, which answers it as it always did.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use laravel::http::{IntoResponse, Json, Request, Response as HttpResponse};
@@ -20,7 +20,7 @@ use crate::hook::{Event, Hook, Program};
 use crate::reach::{Outside, Reach};
 use crate::reply::Reply;
 use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, answer_to_process, learned_shapes};
-use crate::tool::ToolType;
+use crate::tool::{ToolType, ToolUse};
 use crate::waiting::{MOST_ATTEMPTS, until_handled};
 use crate::whole_line::WholeLine;
 
@@ -35,6 +35,15 @@ const FILES_HEADER: &str = "journal-hook-files";
 
 /// The header in which the front door says when a hook came in (App\Http\Middleware\HookTimeRecorder).
 const DOOR_HEADER: &str = "journal-came-at";
+
+/// The tools of the journal that search or answer, which stay open without a card that holds.
+const ALWAYS_FREE: [&str; 4] = ["search", "messages_create", "message_reactions_add", "processes_await"];
+
+/// The tools of the journal that only read, which PHP holds against its own list
+/// (tests/Engine/Triggers/ReadingJournalToolsTest.php).
+static READING_TOOLS: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../resources/hooks/reading-tools.json")).unwrap_or_default()
+});
 
 /// How Claude calls an agent that may do everything.
 const UNRESTRICTED_MODE: &str = "bypassPermissions";
@@ -51,8 +60,11 @@ struct Run {
     id: String,
     actor_id: String,
     working_folder: Option<String>,
+    /// Whether this program answers the run by itself also while it has no card that holds.
+    is_guarded: bool,
     #[db(json)]
     card: Option<Value>,
+    is_stale: bool,
 }
 
 /// The card of an agent as PHP wrote it.
@@ -60,6 +72,7 @@ struct Run {
 struct Prepared {
     #[db(json)]
     card: Option<Value>,
+    is_stale: bool,
     is_behind: bool,
 }
 
@@ -126,6 +139,8 @@ type Ready = Result<Reply, LeftToPhp>;
 struct SavedHook<'hook, Call> {
     call: Call,
     text_keys: &'hook [String],
+    #[serde(skip_serializing_if = "<[String]>::is_empty")]
+    refusal_keys: &'hook [String],
     segments: Vec<SavedSegment<'hook>>,
     line: Option<&'hook WholeLine>,
     response: &'hook StoredResponse,
@@ -234,10 +249,12 @@ async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
         return Ok(Some(LineAnswer::default()));
     }
 
+    let is_unrestricted = hook.payload.get("permission_mode").and_then(Value::as_str) == Some(UNRESTRICTED_MODE);
     let running = Running {
-        takes_rewritten_lines: hook.program == Program::Claude,
+        // A rewritten line runs without a question, so only a program that asks none gets one.
+        takes_rewritten_lines: hook.program == Program::Claude && is_unrestricted,
         follows_in: hook.tool.folder.as_deref(),
-        is_unrestricted: hook.payload.get("permission_mode").and_then(Value::as_str) == Some(UNRESTRICTED_MODE),
+        is_unrestricted,
     };
 
     Ok(answer_to(command, learned_shapes().await?.as_ref(), running))
@@ -255,9 +272,10 @@ async fn whole_line_of(hook: &Hook) -> laravel::Result<Option<WholeLine>> {
 /// The open run the token belongs to, its newest when an earlier one had the same, with the card that holds now.
 async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
     let run = db::query!(
-        "SELECT run.id::text, run.actor_id::text, run.working_folder, prepared.card
+        "SELECT run.id::text, run.actor_id::text, run.working_folder, run.is_guarded, prepared.card,
+            COALESCE(prepared.is_stale, false) AS is_stale
         FROM driver_runs AS run
-        LEFT JOIN tool_cards AS prepared ON prepared.actor_id = run.actor_id AND NOT prepared.is_stale
+        LEFT JOIN tool_cards AS prepared ON prepared.actor_id = run.actor_id
         WHERE NOT run.is_ended AND (run.token_hash = {token_hash} OR run.reused_token_hash = {token_hash})
         ORDER BY run.created_at DESC, run.id DESC LIMIT 1"
     )
@@ -276,32 +294,42 @@ impl Sending<'_> {
         refusal: Refusal,
         output_owners: &mut HashMap<String, bool>,
     ) -> laravel::Result<Ready> {
-        let (prepared, may_change) = match refusal {
-            Refusal::Unsure => (run.card.take(), true),
+        let (prepared, is_stale, may_change, is_still_behind) = match refusal {
+            Refusal::Unsure => (run.card.take(), run.is_stale, true, false),
             Refusal::WhenHandled | Refusal::Final => {
                 let prepared = newest_card_of(run).await?;
+                let may_change = refusal == Refusal::WhenHandled && prepared.is_behind;
 
-                (prepared.card, refusal == Refusal::WhenHandled && prepared.is_behind)
+                let is_still_behind = refusal == Refusal::Final && prepared.is_behind;
+
+                (prepared.card, prepared.is_stale, may_change, is_still_behind)
             }
         };
-        let card = match prepared.as_ref().and_then(|prepared| card_in(prepared, run)) {
-            Some(card) => card,
+
+        if self.hook.is_of_native() {
+            return Ok(Err(LeftToPhp::OfNative));
+        }
+
+        let current = prepared.as_ref().filter(|_| !is_stale).and_then(|prepared| card_in(prepared, run));
+        // Without a card that holds, a tool that reads or answers is judged by what the old one says, and every other
+        // tool waits for the new card.
+        let is_standing_in = current.is_none() && self.hook.event == Event::ToolRequested;
+        let only_reads = self.running_line().is_some_and(|line| line.is_read_only);
+        let (card, is_held) = match current {
+            Some(card) => (card, false),
             // The end of a tool is never refused and brings no text, so it needs no rules.
-            None if self.hook.event == Event::ToolFinished => Card::default(),
-            None => return Ok(Err(LeftToPhp::NoCard)),
+            None if self.hook.event == Event::ToolFinished => (Card::default(), false),
+            None if !run.is_guarded => return Ok(Err(LeftToPhp::NoCard)),
+            None => stand_in(prepared.as_ref(), run, &self.hook.tool, only_reads),
         };
         self.hook.apply_journal_types(&card.journal_tool_types);
         let hook = &self.hook;
 
-        if hook.is_of_native() {
-            return Ok(Err(LeftToPhp::OfNative));
-        }
-
         let reach = card.reach_for(&hook.tool).filter(|_| hook.event == Event::ToolRequested);
-        let only_reads = self.running_line().is_some_and(|line| line.is_read_only);
         let outside = reach.and_then(|reach| reach.outside_of(&hook.tool, only_reads));
 
         if refusal == Refusal::Unsure
+            && !is_standing_in
             && self.key.is_some()
             && let (Some(prepared), Some(reach), Some(outside)) = (prepared.as_ref(), reach, outside.as_ref())
             && let Some(reply) = self.refuse_foreign_outputs(run, prepared, &card, reach, outside).await?
@@ -329,14 +357,40 @@ impl Sending<'_> {
             ..Response::default()
         });
 
-        // A tool the card lets through goes on at once: only a refusal may still change.
-        if hook.event == Event::ToolRequested && may_change && response.decision >= Decision::Deny {
+        if is_standing_in {
+            let response = match response.decision {
+                // A user stopped the turn, which no new card takes back.
+                Decision::Stop => Response { decision: Decision::Stop, reason: response.reason, ..making_ready() },
+                decision if is_held || decision >= Decision::Deny => making_ready(),
+                _ => Response::default(),
+            };
+
+            return self.deliver(run, &card, response).await;
+        }
+
+        // A tool the card lets through goes on at once, and so does one refused for what nothing can lift any more:
+        // only another refusal may still change.
+        let may_lift = response.decision >= Decision::Deny && !response.is_lasting;
+
+        if hook.event == Event::ToolRequested && may_change && may_lift {
             // One that is sent again got its answer before, and waits for nothing.
             let earlier = self.earlier_reply(run, hook, &card).await?;
 
             return Ok(earlier.unwrap_or(Err(LeftToPhp::Behind)));
         }
 
+        // The agent may have done what the refusal asks for, in a tool PHP has not handled yet.
+        let response = match card.catching_up().filter(|_| is_still_behind && may_lift) {
+            Some(catching_up) if response.decision == Decision::Deny => catching_up,
+            _ => response,
+        };
+
+        self.deliver(run, &card, response).await
+    }
+
+    /// Writes down the response with its hook and gives the reply; a hook sent again gets the reply it got before.
+    async fn deliver(&self, run: &Run, card: &Card, response: Response) -> laravel::Result<Ready> {
+        let hook = &self.hook;
         // The end of a tool brings no text, so it says nothing about what still stands on the card.
         let response = match hook.event {
             Event::ToolFinished => response,
@@ -347,7 +401,7 @@ impl Sending<'_> {
         if !self.is_new(run, &response, line, None).await? {
             take_back(&run.id, &response);
 
-            let earlier = self.earlier_reply(run, hook, &card).await?;
+            let earlier = self.earlier_reply(run, hook, card).await?;
 
             return Ok(earlier.unwrap_or(Err(LeftToPhp::ReusedKey)));
         }
@@ -461,7 +515,7 @@ impl Sending<'_> {
             decision: stored.decision,
             reason: stored.reason,
             lines: stored.context.into_iter().collect(),
-            text_keys: Vec::new(),
+            ..Response::default()
         };
         let reply = Reply::to(hook, &response, stored.shell_command.as_deref());
         let reply = if card.shows_lines { reply.shown_to_user(hook, &response) } else { reply };
@@ -547,6 +601,7 @@ impl Sending<'_> {
         SavedHook {
             call: self.hook.original_payload(),
             text_keys: &response.text_keys,
+            refusal_keys: &response.refusal_keys,
             segments,
             line: self.whole_line.as_ref(),
             response: stored,
@@ -573,13 +628,49 @@ async fn newest_card_of(run: &Run) -> laravel::Result<Prepared> {
     let actor_id = &run.actor_id;
     let prepared = db::query!(
         "SELECT
-            (SELECT card FROM tool_cards WHERE actor_id = {actor_id} AND NOT is_stale) AS card,
+            (SELECT card FROM tool_cards WHERE actor_id = {actor_id}) AS card,
+            COALESCE((SELECT is_stale FROM tool_cards WHERE actor_id = {actor_id}), false) AS is_stale,
             EXISTS (SELECT 1 FROM hook_events WHERE actor_id = {actor_id} AND attempts < {MOST_ATTEMPTS}) AS is_behind"
     )
     .select_one_as()
     .await?;
 
     prepared.ok_or_else(|| laravel::Error::msg("No hook state was returned for the run"))
+}
+
+/// The card that judges a tool while the run has none that holds: the old one without what its triggers refused, or one
+/// without rules; true when the tool waits for the new card unless that card stops the turn.
+fn stand_in(prepared: Option<&Value>, run: &Run, tool: &ToolUse, only_reads: bool) -> (Card, bool) {
+    let old = prepared.and_then(|prepared| Card::deserialize(prepared).ok());
+    // The card of another run opens nothing, and still holds back what it refused of a tool that goes on.
+    let is_own = old.as_ref().is_some_and(|card| card.run_id == run.id);
+    let is_free = is_free(is_own, run.working_folder.as_deref(), tool, only_reads);
+    let old = old.filter(|_| is_free || is_own);
+
+    (old.map_or_else(Card::default, Card::without_triggers), !is_free)
+}
+
+/// Whether the tool only reads or answers, so it goes on without a card that holds; a line has to be proven to only read.
+fn is_free(has_old_card: bool, folder: Option<&str>, tool: &ToolUse, only_reads: bool) -> bool {
+    let reads_inside = || folder.is_some_and(|folder| Reach::reads_inside(folder, tool));
+
+    match tool.journal_name() {
+        Some(name) => ALWAYS_FREE.contains(&name) || READING_TOOLS.contains(name),
+        // The old card says which folders are open; without one, a file is read only inside the folder of the run.
+        None => match tool.sort {
+            ToolType::Skill => true,
+            ToolType::Read => has_old_card || tool.is_tool_search || reads_inside(),
+            ToolType::Shell => only_reads && reads_inside(),
+            _ => false,
+        },
+    }
+}
+
+/// The refusal of a tool while the card of its agent is made.
+fn making_ready() -> Response {
+    let reason = "Try again in a moment: the Journal is still making ready what you may do.";
+
+    Response { decision: Decision::Deny, reason: Some(reason.to_owned()), is_lasting: true, ..Response::default() }
 }
 
 /// The card; none for one of another run, or one that cannot be read here.
@@ -638,6 +729,8 @@ pub fn signal_waiting(actor_id: &str) {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used)]
+
     use std::cell::Cell;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -650,8 +743,70 @@ mod tests {
     use crate::test_support::agent::{Agent, php_answers, rule};
 
     #[test]
+    fn only_what_reads_or_answers_is_free_without_a_card_that_holds() {
+        let free = |name: &str| {
+            let tool = json!({ "name": format!("mcp__journal__{name}"), "type": "journal" });
+
+            super::is_free(false, None, &serde_json::from_value(tool).unwrap(), false)
+        };
+        let open = ["overview_read", "documents_index", "plan_overview", "search", "messages_create"];
+        let held = ["tasks_delete", "tasks_create", "skills_create", "integration_actions_call", "journal_confirm"];
+
+        for name in open.into_iter().chain(["message_reactions_add", "processes_await"]) {
+            assert!(free(name), "{name}");
+        }
+
+        for name in held.into_iter().chain(["processes_start", "messages_create_many", "rebuild_index", "mark_read"]) {
+            assert!(!free(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_line_is_free_without_a_card_only_when_all_it_reads_is_known_to_lie_in_the_folder() {
+        let free = |command: &str| {
+            let input = json!({ "command": command });
+            let tool = json!({ "name": "Bash", "type": "shell", "folder": "/work/app", "input": input });
+            let tool = serde_json::from_value(tool).unwrap();
+
+            super::is_free(false, Some("/work/app"), &tool, true)
+        };
+
+        for command in ["ls", "cat src/a.go", "rg 'a.*b' src", "cd src && ls -la", "cat a | grep -n x"] {
+            assert!(free(command), "{command}");
+        }
+
+        for command in [
+            "cat ../other/a.go",
+            "cat /srv/secret",
+            "cat ~/.ssh/id_rsa",
+            "cat ~-/a",
+            "cat \"$SECRET\"",
+            "cat $(cat names)",
+            "cat < \"$FILE\"",
+            "cd && cat .ssh/id_rsa",
+            "cd - && cat a",
+            "cat ./..",
+            "ls .*",
+            "cat .?/a",
+            "cat {/srv/a,b}",
+            "grep -f/etc/passwd x",
+            "cat names | xargs cat",
+            "for f in *; do cat \"$f\"; done",
+        ] {
+            assert!(!free(command), "{command}");
+        }
+    }
+
+    #[test]
     fn the_card_of_another_run_judges_nothing() {
-        let run = super::Run { id: "run-2".to_owned(), actor_id: "agent".to_owned(), working_folder: None, card: None };
+        let run = super::Run {
+            id: "run-2".to_owned(),
+            actor_id: "agent".to_owned(),
+            working_folder: None,
+            is_guarded: true,
+            card: None,
+            is_stale: false,
+        };
 
         assert!(super::card_in(&json!({ "runId": "run-1", "frames": [] }), &run).is_none());
         assert!(super::card_in(&json!({ "runId": "run-2", "frames": [] }), &run).is_some());

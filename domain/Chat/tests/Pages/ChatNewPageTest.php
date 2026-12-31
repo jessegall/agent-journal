@@ -8,6 +8,14 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Events\AccountCreated;
+use App\Engine\Drivers\Accounts\Events\AccountDeleted;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
+use App\Engine\Drivers\Accounts\Events\AccountRenewed;
+use App\Engine\Drivers\Accounts\Events\AccountUpdated;
+use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
+use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
+use App\Http\Live\LiveGroup;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -20,10 +28,12 @@ use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsLiveEvents;
 
 #[TestSubject(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
+    use ReadsLiveEvents;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -60,13 +70,13 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.asksWhere', true)
-            ->where('form.elsewhere.label', __('chat.new_chat.elsewhere_label')));
+            ->where('form.elsewhere.label', __('core.support.elsewhere_card.elsewhere_label')));
 
         config(['journal.on_server' => true]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.asksWhere', true)
-            ->where('form.elsewhere.label', __('chat.new_chat.on_server_label')));
+            ->where('form.elsewhere.label', __('core.support.elsewhere_card.on_server_label')));
     }
 
     public function test_a_terminals_local_account_is_not_offered_for_a_chat_that_runs_on_the_server(): void
@@ -79,7 +89,51 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/New')
-            ->where('form.accounts', []));
+            ->where('accountOptions', []));
+    }
+
+    public function test_an_account_added_later_is_read_by_itself_after_the_change_of_the_list(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('accountOptions', [])
+            ->where('form.start.account', null));
+
+        $listened = $this->liveEventsOf('/chats/new', 'accountOptions');
+
+        $this->assertSame([LiveGroup::nameOf(AccountListEvent::class)], $listened);
+
+        $account = $this->codexAccount('Main');
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('accountOptions', fn (AssertableInertia $reload) => $reload
+                ->where('accountOptions.0.id', $account)
+                ->missing('form')));
+    }
+
+    public function test_the_list_changes_with_an_account_and_never_with_its_use(): void
+    {
+        $provider = new ClaudeAccountProvider();
+        $changes = [
+            new AccountCreated('one', $provider),
+            new AccountUpdated('one', $provider),
+            new AccountRenewed('one', $provider),
+            new AccountDeleted('one', $provider),
+        ];
+        $uses = [
+            new AccountUsageRecorded('one', $provider, 10),
+            new AccountUsageLimitsRecorded('one', $provider),
+        ];
+        $list = LiveGroup::nameOf(AccountListEvent::class);
+
+        foreach ($changes as $change) {
+            $this->assertContains($list, LiveGroup::namesOf($change));
+        }
+
+        foreach ($uses as $use) {
+            $this->assertNotContains($list, LiveGroup::namesOf($use));
+        }
     }
 
     public function test_without_projects_the_form_offers_no_project(): void

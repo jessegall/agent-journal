@@ -12,13 +12,14 @@ Do you want to make an extension? Start with the guide,
 | make a table, a record and an event | `database/migrations`, `src/Models/Note.php`, `src/Events/NoteCreated.php` |
 | change something with a command | `src/Commands/CreateTestNote` |
 | make a page with a list and a form | `src/Http/Pages/NotesIndexPage.php` |
+| show what an empty page looks like once it is used | `src/Examples/NotesExample.php`, `tests/NotesExampleTest.php` |
 | bring a tunnel of your own, with its sign-in | `src/Tunnels/Harbor.php` |
 | keep a task from being done until something of yours is there | `src/Tasks/NoteBeforeDone.php` |
 | refuse what an agent writes, and keep a list of the refusals | `src/Messages/NotesMessageGuard.php`, `src/Listeners/KeepRefusedMessage.php`, `src/Mcp/Tools/AddNoteTool.php` |
 | read along with an agent on a page and in a tool | `src/Http/Pages/NotesAgentPage.php`, `resources/js/pages/test-notes/Agent.vue`, `src/Mcp/Tools/ReadAgentTool.php` |
 | list what an agent asked that a user still has to answer | `src/Http/Pages/NotesAgentPage.php` |
 | decide the order of the menu, its groups and what leaves it | `src/Http/NotesNavigation.php` |
-| put rows of your own records in the menu, each with a number | `src/Http/NoteTitleRows.php` |
+| put rows of your own records in the menu, each with a number | `src/Http/NoteTitleSource.php` |
 | send a page value with the signals that refresh it | `src/Http/Resolvers/WaitingCountReader.php` |
 | do something after an event of the journal, and ask how far a plan is | `src/Listeners/CreateNoteOfPlan.php` |
 | say what stops for good before the extension is switched off | `src/Support/NotesSwitchOffNotice.php` |
@@ -38,5 +39,6 @@ Do you want to make an extension? Start with the guide,
 | change a word of the journal | `lang/en/chat.php` |
 | change a colour | `resources/css/journal.css` |
 | test a command, a page, a listener and a tool | `tests` |
+| play a recorded run again as a test | `tests/Stories/RecordedDayOfNotesTest.php` |
 
 The journal tests in `tests/Http/Packages` that what the extension adds shows where it should.

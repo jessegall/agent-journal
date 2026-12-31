@@ -62,6 +62,12 @@ final readonly class DashboardCommandRunner
      */
     private function printedBy(DashboardDescription $description, ProjectPlugin $choice): string
     {
+        $manifest = PluginManifest::of($choice->release->manifest);
+
+        if ($manifest->needsUpdate()) {
+            throw PluginRefused::needsUpdate($choice->release->version, route('plugins.show', $choice->plugin_id));
+        }
+
         $run = $choice->root->checkRuns()->newestOfProject($choice->project_id)->withResult()->option();
 
         $result = $this->container->resultOf(
@@ -69,6 +75,7 @@ final readonly class DashboardCommandRunner
             $description->command,
             $this->input->inputFor($choice, $run),
             $this->copyFor($description, $run),
+            image: $manifest->checkImage(),
         );
 
         if ($result->hasExitedWith(0)) {

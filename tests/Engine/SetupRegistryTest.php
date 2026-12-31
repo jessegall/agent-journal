@@ -21,10 +21,9 @@ final class SetupRegistryTest extends EngineTestCase
 {
     private const array ROUTES = [
         'setup.connect',
-        'setup.connect.folder',
-        'setup.connected',
+        'setup.connect.local',
         'setup.accounts',
-        'setup.ready',
+        'setup.finish',
     ];
 
     public function test_every_page_of_a_stage_has_the_number_of_that_stage(): void
@@ -33,7 +32,7 @@ final class SetupRegistryTest extends EngineTestCase
 
         $stages = array_map(fn (string $route): int|null => $this->positionOf($setups, $route)->map(static fn (SetupPosition $position): int => $position->stage)->getOrElse(null), self::ROUTES);
 
-        $this->assertSame([1, 2, 3, 4, null], $stages);
+        $this->assertSame([1, 1, 2, null], $stages);
     }
 
     public function test_the_ways_back_and_on_follow_the_list(): void
@@ -43,17 +42,17 @@ final class SetupRegistryTest extends EngineTestCase
         $last = $this->positionOf($setups, 'setup.accounts')->get();
 
         $this->assertTrue($first->backHref()->isEmpty());
-        $this->assertSame(route('setup.connected'), $last->backHref()->get());
-        $this->assertSame(route('setup.ready'), $last->nextHref());
+        $this->assertSame(route('setup.connect'), $last->backHref()->get());
+        $this->assertSame(route('setup.finish'), $last->nextHref());
     }
 
     public function test_a_stage_nobody_serves_is_left_out_of_the_count(): void
     {
         $setups = $this->registryOf(array_values(array_diff(self::ROUTES, ['setup.accounts'])));
-        $connected = $this->positionOf($setups, 'setup.connected')->get();
+        $connect = $this->positionOf($setups, 'setup.connect')->get();
 
-        $this->assertSame(3, $connected->setup->stageCount());
-        $this->assertSame(route('setup.ready'), $connected->nextHref());
+        $this->assertSame(1, $connect->setup->stageCount());
+        $this->assertSame(route('setup.finish'), $connect->nextHref());
     }
 
     public function test_the_setup_of_an_extension_follows_the_journals_own_and_can_be_skipped(): void

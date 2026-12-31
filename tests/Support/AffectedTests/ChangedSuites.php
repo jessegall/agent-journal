@@ -16,6 +16,7 @@ final readonly class ChangedSuites
     public const array WITHOUT_SUITE = [
         'tests/Architecture',
         'tests/Everything',
+        'tests/Extension',
         'tests/Fixtures',
         'tests/Recordings',
         'tests/Support',
@@ -44,9 +45,10 @@ final readonly class ChangedSuites
     ];
 
     /**
-     * The tests that run only when asked for by name, as they call all there is in the journal.
+     * The tests that run only when asked for by name: those that call all there is in the journal, and the walk over an
+     * extension, which only composer test:extension runs.
      */
-    private const string ON_DEMAND = 'tests/Everything/';
+    private const array ON_DEMAND = ['tests/Everything/', 'tests/Extension/'];
 
     /**
      * A file of a domain, with the folder of the domain and the path in it.
@@ -87,7 +89,7 @@ final readonly class ChangedSuites
 
         $outside = array_filter(
             array_unique([...$changedTests, ...$reached]),
-            static fn (string $file): bool => ! self::isIn($names, $file) && ! str_starts_with($file, self::ON_DEMAND),
+            static fn (string $file): bool => ! self::isIn($names, $file) && ! self::isAbout(self::ON_DEMAND, $file),
         );
 
         sort($outside);
@@ -130,6 +132,7 @@ final readonly class ChangedSuites
     /**
      * The suites that are about the file.
      *
+     * @param  string  $file
      * @return list<string>
      */
     private static function suitesOf(string $file): array

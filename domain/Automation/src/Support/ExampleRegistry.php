@@ -17,7 +17,7 @@ final readonly class ExampleRegistry
     public function __construct(
         private Journal $journal,
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
     ) {}
 
     /**

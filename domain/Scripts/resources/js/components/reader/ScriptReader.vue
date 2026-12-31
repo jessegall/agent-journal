@@ -3,6 +3,7 @@ import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, ref } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import CodeLines from "@components/code/CodeLines.vue";
 import Select from "@components/form/Select.vue";
 import CaptionBar from "@components/layout/CaptionBar.vue";
 import RecordActions from "@components/reader/RecordActions.vue";
@@ -83,7 +84,7 @@ const editor = useScriptEditor({
 });
 
 const copy = useUnsavedScript(() => props.script, start, editor);
-const { host, cursor, isEmpty } = editor;
+const { cursor, isEmpty, text: typedText } = editor;
 const { isSaving, isChanged, isKeptHere, offeredText, taken, takeOver } = copy;
 
 // ----------[ Computed ]----------
@@ -204,14 +205,20 @@ async function goToLine(line: number): Promise<void> {
                     </RecordActions>
                 </CaptionBar>
                 <div
-                    class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"
+                    class="relative flex min-h-0 flex-1 flex-col overflow-hidden"
                     :style="scheme?.variables"
                     :data-script-colors="schemeKey"
                 >
-                    <div
-                        ref="host"
-                        data-native-menu
-                        class="script-source min-h-0 flex-1 overflow-hidden font-mono text-small"
+                    <CodeLines
+                        class="script-source min-h-0 flex-1 overflow-hidden"
+                        is-whole
+                        is-editable
+                        :label="translate('scripts.frontend.reader.script')"
+                        :code="typedText"
+                        :extensions="editor.extensions"
+                        @ready="editor.start"
+                        @change="editor.follow"
+                        @place="editor.place"
                     />
                     <template v-if="isEmpty">
                         <EmptyScript @write-example="editor.insertAtStart(EXAMPLE)" />

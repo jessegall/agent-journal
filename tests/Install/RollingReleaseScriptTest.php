@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Yaml\Yaml;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDocker;
+use Tests\Support\ShellRun;
+
+/**
+ * What a rolling update can start a second copy of, held against the services of the journal.
+ */
+#[TestSubject('scripts/lib/rolling-release.sh')]
+final class RollingReleaseScriptTest extends EngineTestCase
+{
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function oldContainers(): iterable
+    {
+        $states = [
+            'an old one that says unhealthy' => ['running unhealthy'],
+            'an old one that has stopped' => ['exited none'],
+            'an old one that keeps restarting' => ['restarting unhealthy'],
+            'two left over from an update that broke off' => ['running healthy', 'running unhealthy'],
+        ];
+
+        foreach (['service', 'app', 'development'] as $road) {
+            foreach ($states as $name => $old) {
+                yield "{$road}: {$name}" => [$road, $old];
+            }
+        }
+    }
+
+    /**
+     * @param  list<string>  $old
+     */
+    #[DataProvider('oldContainers')]
+    public function test_an_update_waits_for_the_new_containers_alone(string $road, array $old): void
+    {
+        // The development road starts from the one app it noted when it began.
+        if ($road === 'development' && count($old) > 1) {
+            $old = ['running unhealthy'];
+        }
+
+        [$run, $containers] = $this->roll($road, $old, 'healthy');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertNotEmpty(preg_grep('/^new-/', array_keys($containers)));
+
+        if ($road === 'service') {
+            $this->assertEmpty(preg_grep('/^old-/', array_keys($containers)));
+        }
+    }
+
+    #[TestWith(['service'])]
+    #[TestWith(['app'])]
+    #[TestWith(['development'])]
+    public function test_a_new_container_that_does_not_get_healthy_stops_the_update_and_the_old_one_stays(
+        string $road,
+    ): void {
+        [$run, $containers] = $this->roll($road, ['running healthy'], 'unhealthy');
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertArrayHasKey('old-1', $containers);
+    }
+
+    public function test_every_service_rolls_or_is_listed_with_the_reason_it_cannot(): void
+    {
+        $docker = RecordedDocker::missing();
+
+        $run = $docker->run(base_path('tests/Fixtures/Development/print-rollout.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+        ]);
+
+        $docker->stop();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        [$rolled, $listed] = explode("\n-\n", trim($run->output));
+
+        $rolled = explode(' ', $rolled);
+        $reasons = [];
+
+        foreach (explode("\n", $listed) as $line) {
+            [$service, $reason] = explode(' ', $line, 2) + [1 => ''];
+
+            $reasons[$service] = $reason;
+        }
+
+        $this->assertNotContains('', $reasons);
+        $this->assertSame([], array_intersect($rolled, array_keys($reasons)));
+
+        $services = array_keys(Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS)['services']);
+
+        $this->assertSame([], array_values(array_diff($services, $rolled, array_keys($reasons))));
+    }
+
+    public function test_services_a_release_no_longer_has_stop_together_and_go(): void
+    {
+        $calls = $this->removeGoneServices("app\nimages\ncopies\nlong", "app\nlong\njobs");
+
+        $this->assertSame('compose ps -a -q images copies', $calls[0]);
+        $this->assertSame('stop first second', $calls[1]);
+        $this->assertContains('rm first', $calls);
+        $this->assertContains('rm second', $calls);
+    }
+
+    #[TestWith(["app\nlong", "app\nlong\njobs"], 'nothing is gone')]
+    #[TestWith(['', "app\nlong"], 'the services before are unknown')]
+    #[TestWith(["app\nlong", ''], 'the services now are unknown')]
+    public function test_no_service_goes_without_a_release_that_left_it_out(string $before, string $now): void
+    {
+        $this->assertSame([], $this->removeGoneServices($before, $now));
+    }
+
+    public function test_a_service_without_a_container_leaves_nothing_to_stop(): void
+    {
+        $calls = $this->removeGoneServices("app\nimages", 'app', hasContainers: false);
+
+        $this->assertSame(['compose ps -a -q images'], $calls);
+    }
+
+    /**
+     * Takes one road of an update against a service with these old containers and gives the containers it leaves.
+     *
+     * @param  list<string>  $old
+     * @return array{ShellRun, array<string, string>}
+     */
+    private function roll(string $road, array $old, string $health): array
+    {
+        $docker = RecordedDocker::missing();
+        $docker->addExecutable('docker', File::get(base_path('tests/Fixtures/Development/containers-docker.sh')));
+
+        File::ensureDirectoryExists("{$docker->home}/containers");
+
+        foreach ($old as $number => $state) {
+            File::put("{$docker->home}/containers/old-".($number + 1), "{$state}\n");
+        }
+
+        $run = $docker->run(base_path('tests/Fixtures/Development/roll-beside.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'ROAD' => $road,
+            'NEW_HEALTH' => $health,
+        ]);
+
+        $containers = [];
+
+        foreach (File::files("{$docker->home}/containers") as $file) {
+            $containers[$file->getFilename()] = trim($file->getContents());
+        }
+
+        $docker->stop();
+
+        return [$run, $containers];
+    }
+
+    /**
+     * What Docker is told for a release with these services, after one with those before.
+     *
+     * @param  string  $before
+     * @param  string  $now
+     * @param  bool  $hasContainers
+     * @return list<string>
+     */
+    private function removeGoneServices(string $before, string $now, bool $hasContainers = true): array
+    {
+        $run = Process::env([
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'JOURNAL_BEFORE' => $before,
+            'JOURNAL_NOW' => $now,
+            'NO_CONTAINERS' => $hasContainers ? 'no' : 'yes',
+        ])->run(['sh', base_path('tests/Fixtures/Development/remove-gone-services.sh')]);
+
+        $this->assertTrue($run->successful(), $run->errorOutput());
+
+        return array_values(array_filter(explode("\n", $run->errorOutput())));
+    }
+}

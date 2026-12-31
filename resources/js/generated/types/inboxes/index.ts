@@ -46,6 +46,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type InboxMemberResource = {
 readonly id: string,
@@ -103,6 +104,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly isArchived: boolean,
 readonly labelRevision: number,
+readonly namingUntil: undefined | null,
 readonly unreadCount: number | null,
 readonly awaitedReaders: AwaitedReaderResource[] | null,
 readonly members: InboxMemberResource[] | null,
@@ -168,6 +170,7 @@ readonly requestsAnswer: boolean,
 readonly isGrowing: boolean,
 readonly bulkId: string | null,
 readonly writtenForActorId: string | null,
+readonly isNarration: boolean,
 };
 export type MessageHeaderData = {
 readonly id: string,
@@ -177,7 +180,7 @@ readonly number: number,
 readonly createdAt: string,
 readonly version: number,
 };
-export type MessageListFilter = 'all' | 'replies';
+export type MessageListFilter = 'all' | 'replies' | 'narration';
 export type MessageOrigin = {
 readonly workSubjects: string[],
 readonly chain: ChainData | null,
@@ -188,6 +191,7 @@ readonly bulkId: string | null,
 readonly guarding: undefined,
 readonly writtenForActorId: string | null,
 readonly number: number | null,
+readonly isNarration: boolean,
 };
 export type MessageReactionData = {
 readonly reaction: Reaction,
@@ -232,6 +236,7 @@ readonly updatedAt: string,
 readonly version: number,
 readonly requestsAnswer: boolean,
 readonly isImportant: boolean,
+readonly isNarration: boolean,
 readonly repliesByOthersCount: number | null,
 readonly awaitedReaders: AwaitedReaderResource[] | null,
 readonly reactions: MessageReactionResource[] | null,

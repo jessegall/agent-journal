@@ -27,23 +27,41 @@ final class PluginTest extends EngineTestCase
         $now = now();
 
         DB::table('plugins')->insert([
-            'id' => $pluginId, 'actor_id' => $owner->actorId(), 'key' => 'code-commandments',
-            'source' => 'https://example.com/code-commandments.git',
-            'created_at' => $now, 'updated_at' => $now,
+            'id' => $pluginId,
+            'actor_id' => $owner->actorId(),
+            'key' => 'line-counter',
+            'source' => 'https://example.com/line-counter.git',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         DB::table('plugin_releases')->insert([
-            'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,
-            'protocol_version' => 1, 'digest' => 'sha256:abc', 'manifest' => '{}', 'capabilities' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+            'id' => $releaseId,
+            'plugin_id' => $pluginId,
+            'version' => '1.0.0',
+            'manifest_version' => 1,
+            'protocol_version' => 1,
+            'digest' => 'sha256:abc',
+            'manifest' => '{}',
+            'capabilities' => '[]',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         DB::table('project_plugins')->insert([
-            'id' => (string) Str::ulid(), 'plugin_id' => $pluginId, 'release_id' => $releaseId,
-            'project_id' => (string) Str::ulid(), 'checkout_id' => (string) Str::ulid(), 'state' => 'off',
-            'settings' => '{}', 'permissions' => '[]', 'eligible_paths' => '[]',
-            'previous_settings' => '{}', 'previous_permissions' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+            'id' => (string) Str::ulid(),
+            'plugin_id' => $pluginId,
+            'release_id' => $releaseId,
+            'project_id' => (string) Str::ulid(),
+            'checkout_id' => (string) Str::ulid(),
+            'state' => 'off',
+            'settings' => '{}',
+            'permissions' => '[]',
+            'eligible_paths' => '[]',
+            'previous_settings' => '{}',
+            'previous_permissions' => '[]',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         $plugin = Plugin::query()->findOrFail($pluginId);

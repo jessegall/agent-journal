@@ -114,7 +114,7 @@ final class BoxSetupRequest extends SetupStepRequest {}
 
 `box-labels.setup.printer`, the second stage, is a page and a request of the same make, with `printer` for `box`.
 
-- **The address begins with `/setup/`.** The rule for requests asks a page under `/box-labels` for one of that family.
+- **The address is yours to choose**, such as `/setup/box-labels/box`. The request of a step extends `SetupStepRequest`.
 - `ExtensionSetupStepPageLayout` stands in `App\Http\Layouts\Setups`. It draws the step inside the journal, with the
   count of steps, **Later**, **Back** and **Next** or **Done**. You give the heading and the line.
 - `RecordSetupStep` notes how far the user came. Leave it out, and the journal does not know the setup was begun.

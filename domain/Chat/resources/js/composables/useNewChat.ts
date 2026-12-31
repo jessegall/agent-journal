@@ -1,12 +1,24 @@
 import { useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, toRef, watch } from "vue";
 import { forgetStored, keepStored, keepStoredJson, readStored, readStoredJson } from "@shared/browserStorage";
 import { forgetFiles, keepFiles, readFiles } from "@shared/fileStorage";
+import { useOwnFiles } from "@shared/ownFiles";
 import { randomName } from "@shared/randomName";
-import type { ChatMachineData, NewChatFormData, NewChatProjectsData } from "@generated/types/chat";
+import type {
+    AgentAccountChoiceData,
+    ChatMachineData,
+    NewAgentChoiceData,
+    NewChatFormData,
+    NewChatProjectsData,
+} from "@generated/types/chat";
 
-/** What a new chat can start with: its form, with the projects and the machines to choose from. */
-export type NewChatForm = NewChatFormData & NewChatProjectsData & { readonly machines: ChatMachineData[] };
+/** What a new chat can start with: its form, with the accounts, projects and machines to choose from. */
+export type NewChatForm = NewChatFormData &
+    NewChatProjectsData & {
+        readonly accounts: AgentAccountChoiceData[];
+        readonly choices: NewAgentChoiceData[];
+        readonly machines: ChatMachineData[];
+    };
 import { ownKey } from "../ownKeys";
 import { under } from "./useDraft";
 
@@ -63,6 +75,7 @@ export function useNewChat(form: () => NewChatForm) {
         () => values.files,
         (files) => void keepFiles(ownKey(FILES_NAME), files),
     );
+    useOwnFiles(toRef(values, "files"));
     void takeKeptFiles();
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
     watch(() => form().accounts, takeAccount);
@@ -134,13 +147,15 @@ export function useNewChat(form: () => NewChatForm) {
         if (isAwaitingProject.value && added) chooseProject(added);
     }
 
-    /** The first account, or the one just signed in, is taken when none was chosen. */
+    /** The first account is taken when none was chosen or the chosen one is gone, with what the chosen options bring. */
     function takeAccount(): void {
         const first = form().accounts[0];
 
         if (!account.value && first) {
             wantedEffort.value = first.defaultEffort;
             chooseModel(first.id, first.models[0].key);
+
+            for (const [key, value] of Object.entries(values.choices)) takeWhatItBrings(key, value);
         }
     }
 

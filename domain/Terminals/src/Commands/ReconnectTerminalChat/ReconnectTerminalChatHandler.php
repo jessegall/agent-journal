@@ -46,7 +46,15 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
         TerminalRegistration $registration,
     ): string {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
-        $place = new AtApprovedTerminal($chat->id, $project, $command->tokenHash, $command->proof, $registration);
+
+        $place = new AtApprovedTerminal(
+            $chat->id,
+            $project,
+            $command->tokenHash,
+            $command->proof,
+            $registration,
+            $command->machineMark,
+        );
 
         return $this->agents->resume($place, $agent->id, $chat->inbox_id)->runId
             ->getOrThrow(new LogicException('The agent of a terminal has no run.'));

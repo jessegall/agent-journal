@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use Composer\InstalledVersions;
 use Illuminate\Support\Str;
+use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
@@ -21,14 +23,27 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
+use ReflectionClass;
+use Tests\Support\ScanCache\CodeDependentScan;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
+use Tests\Support\ScanCache\ScriptImports;
 
 /**
- * Reads one PHP file's syntax tree into the facts the affected-test selection follows.
+ * Reads one PHP file's syntax tree into the facts the affected-test selection follows. They are kept by the file's path
+ * and content and the version of this scan, so every checkout reads only what no other one has read.
+ *
+ * @implements FileScan<FileSummary>
  */
-final class CodeScan
+final readonly class CodeScan implements CodeDependentScan, FileScan
 {
+    /**
+     * The packages whose version decides what a file's facts are.
+     */
+    private const array PACKAGES = ['nikic/php-parser', 'laravel/framework', 'doctrine/inflector'];
+
     /**
      * The attribute that marks a PHPUnit test method.
      */
@@ -45,6 +60,11 @@ final class CodeScan
     private const array HANDLING_METHODS = ['handle', '__invoke'];
 
     /**
+     * The start of a test in a script; one that runs with several sets of data counts once.
+     */
+    private const string SCRIPT_TEST = '/^\h*(?:it|test)(?:\.\w+)*(?:<[^>\n]*>)?\(/m';
+
+    /**
      * The calls that name a route.
      */
     private const array ROUTE_CALLS = ['route', 'to_route', 'redirectToRoute', 'routeIs', 'assertRedirectToRoute'];
@@ -57,25 +77,77 @@ final class CodeScan
     /**
      * Finds nodes of a type in a syntax tree.
      */
-    private readonly NodeFinder $finder;
+    private NodeFinder $finder;
 
-    public function __construct()
+    /**
+     * @param  string  $packages  the versions of the packages the facts rest on
+     */
+    public function __construct(private string $packages)
     {
         $this->finder = new NodeFinder();
     }
 
     /**
-     * The facts of one PHP file, read from the tree the architecture walk and the refactor tools share, so an unchanged
-     * file is never parsed again; a file that does not parse has none.
+     * The scan with the packages this checkout has installed.
      */
-    public function of(string $path, string $source): FileSummary
+    public static function installed(): self
     {
-        try {
-            $statements = ParsedTreeCache::of($path, $source);
-        } catch (ParseFailed) {
-            return new FileSummary();
+        return new self(implode(',', array_map(InstalledVersions::getReference(...), self::PACKAGES)));
+    }
+
+    #[Override]
+    public function key(): string
+    {
+        return "affected-tests:{$this->packages}";
+    }
+
+    #[Override]
+    public function codeFiles(): array
+    {
+        $classes = [FileSummary::class, FrontendModules::class, ParsedTreeCache::class, ScriptImports::class];
+
+        return array_map(static fn (string $class): string => (string) new ReflectionClass($class)->getFileName(), $classes);
+    }
+
+    /**
+     * The one summary of the file; an empty one for a file that does not parse. Its tree is not kept: with the summary
+     * nothing reads it again, and the trees of the whole code would push those of the rules out of the store.
+     */
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        if (FrontendModules::isScript($file->path)) {
+            return [$this->scriptSummaryOf($file)];
         }
 
+        try {
+            return [$this->summaryOf(ParsedTreeCache::scratch($file->path, $file->code))];
+        } catch (ParseFailed) {
+            return [new FileSummary()];
+        }
+    }
+
+    /**
+     * What a file of the frontend imports and, for a file of tests, each test it holds.
+     */
+    private function scriptSummaryOf(ParsedFile $file): FileSummary
+    {
+        $count = FrontendModules::isTest($file->path) ? (int) preg_match_all(self::SCRIPT_TEST, $file->code) : 0;
+
+        return new FileSummary(
+            testMethods: array_map(static fn (int $number): string => "test {$number}", $count === 0 ? [] : range(1, $count)),
+            imports: ScriptImports::in($file->code),
+        );
+    }
+
+    /**
+     * What the syntax tree of a file says about it.
+     *
+     * @param  list<Node>  $statements
+     * @return FileSummary
+     */
+    private function summaryOf(array $statements): FileSummary
+    {
         $declares = [];
         $serves = [];
         $testMethods = [];

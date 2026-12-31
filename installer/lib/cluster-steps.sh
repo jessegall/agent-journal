@@ -163,6 +163,7 @@ keep_cluster_installation() {
         write_installed_commit "$(read_value "$install" commit)" &&
         install_cluster_updater "$folder" "$(read_value "$install" context)") ||
         keep_warning "$(print_text install.no_updater folder "$folder")"
+    (cd "$folder" && make_agent_images > /dev/null 2>&1) || fail "$(print_text install.cluster_agent_images_failed)"
     (cd "$folder" && build_agent_images > /dev/null 2>&1) || :
 }
 

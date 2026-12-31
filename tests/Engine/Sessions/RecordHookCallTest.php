@@ -91,7 +91,11 @@ final class RecordHookCallTest extends EngineTestCase
             $this->record($runId, $event);
         }
 
-        foreach (['UserPromptSubmit' => true, 'SubagentStart' => false, 'Stop' => true] as $event => $isExpected) {
+        foreach ([
+            'UserPromptSubmit' => true,
+            'SubagentStart' => false,
+            'Stop' => true,
+        ] as $event => $isExpected) {
             $this->assertRaised(
                 HookCalled::class,
                 static fn (HookCalled $called): bool => $called->event === $event
@@ -160,7 +164,10 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
 
-        foreach (['call-1' => [], 'call-2' => ['agent_id' => 'a63b']] as $toolCallId => $payload) {
+        foreach ([
+            'call-1' => [],
+            'call-2' => ['agent_id' => 'a63b'],
+        ] as $toolCallId => $payload) {
             $call = new HookCall(
                 'PreToolUse',
                 $payload,
@@ -197,7 +204,11 @@ final class RecordHookCallTest extends EngineTestCase
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
 
         $this->record($runId, 'PostToolUse', ['journal_context_percent' => 91]);
-        $this->record($runId, 'SessionStart', ['source' => 'compact', 'journal_context_percent' => 91]);
+
+        $this->record($runId, 'SessionStart', [
+            'source' => 'compact',
+            'journal_context_percent' => 91,
+        ]);
 
         $this->assertTrue($this->contextPercentOf($actorId)->isEmpty());
 
@@ -275,10 +286,17 @@ final class RecordHookCallTest extends EngineTestCase
         $limit = ObservedHookCall::KEPT_RESPONSE_CHARACTERS_LIMIT;
         $kept = [];
 
-        foreach (['long' => str_repeat('a', $limit * 3), 'short' => 'done'] as $toolCallId => $answer) {
+        foreach ([
+            'long' => str_repeat('a', $limit * 3),
+            'short' => 'done',
+        ] as $toolCallId => $answer) {
             $call = new HookCall(
                 'PostToolUse',
-                ['tool_use_id' => $toolCallId, 'tool_input' => ['file_path' => 'big.txt'], 'tool_response' => $answer],
+                [
+                    'tool_use_id' => $toolCallId,
+                    'tool_input' => ['file_path' => 'big.txt'],
+                    'tool_response' => $answer,
+                ],
                 ToolType::Read,
                 toolName: new Some('Read'),
                 shellCall: None::create(),
@@ -358,6 +376,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->record($runId, 'UserPromptSubmit');
         $this->dispatch(new AddRunSubjectCommand($runId, 'another chat'));
+
         $this->record($runId, 'Stop');
         $this->record($runId, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
 
@@ -410,8 +429,8 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertTrue($run->turn()->isUnfinished());
     }
 
-    #[TestWith(['resume', true])]
     #[TestWith(['clear', true])]
+    #[TestWith(['resume', true])]
     #[TestWith(['other', false])]
     public function test_a_run_goes_on_when_its_program_only_switches_to_another_session(string $reason, bool $goesOn): void
     {
@@ -425,6 +444,7 @@ final class RecordHookCallTest extends EngineTestCase
     public function test_a_call_recorded_late_belongs_to_the_turn_before_and_changes_nothing_of_the_run(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
+
         $record = fn (string $id, string $event, int $percent): DriverRunHookCallResource => $this->dispatch(
             new RecordHookCallCommand(
                 $runId,
@@ -434,6 +454,7 @@ final class RecordHookCallTest extends EngineTestCase
         );
 
         $prompt = $record('01JAAAAAAAAAAAAAAAAAAAAAA1', 'UserPromptSubmit', 10);
+
         $record('01JAAAAAAAAAAAAAAAAAAAAAA3', 'Stop', 30);
 
         $late = $record('01JAAAAAAAAAAAAAAAAAAAAAA2', 'PostToolUse', 20);
@@ -448,6 +469,7 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $id = '01JAAAAAAAAAAAAAAAAAAAAAA1';
+
         $call = new HookCall(
             'PreToolUse',
             [],
@@ -457,6 +479,7 @@ final class RecordHookCallTest extends EngineTestCase
         )->withHookId($id);
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
         $this->recordEvents();
 
         $again = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
@@ -478,9 +501,11 @@ final class RecordHookCallTest extends EngineTestCase
         $stopped = DriverRun::query()->findOrFail($runId);
 
         $this->assertFalse($stopped->turn()->isOpen());
+
         $this->assertTrue($this->domain(DriverRunStore::class)->exists(
             DriverRunFilters::byActors($stopped->actor_id)->forSubjects($stopped->subject)->open(),
         ));
+
         $this->assertRaised(DriverRunStopRequested::class);
 
         $this->record($runId, 'UserPromptSubmit');
@@ -512,6 +537,7 @@ final class RecordHookCallTest extends EngineTestCase
     public function test_a_child_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
     {
         $runId = $this->startRun(DriverRunType::Terminal, $driver);
+
         $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
         $data = CreateBackgroundProcessData::new('tests', 'npm test');
@@ -528,6 +554,7 @@ final class RecordHookCallTest extends EngineTestCase
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'passed')));
 
         $next = $this->record($runId, 'UserPromptSubmit');
+
         $this->record($runId, 'Stop');
         $this->record($runId, 'SessionEnd');
 

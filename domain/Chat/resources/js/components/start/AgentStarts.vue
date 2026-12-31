@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import StartFailure from "./StartFailure.vue";
 import StartList from "./StartList.vue";
@@ -88,11 +89,28 @@ function waitForSteps(): void {
                     </div>
                     <StartSteps :steps="only.steps" />
                 </div>
+                <template v-if="only.wait">
+                    <p
+                        class="mt-3 text-body text-pretty text-text-2"
+                        :data-waits-for="only.wait.reason"
+                        :data-wait-next="only.wait.next"
+                    >
+                        {{ only.wait.line }}
+                    </p>
+                </template>
             </template>
             <template v-else>
                 <StartList :starts="starts.starts" />
             </template>
         </div>
+        <template v-if="starts.place">
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-body text-text-2" data-start-place>
+                <span class="min-w-0 text-pretty">{{ starts.place.line }}</span>
+                <template v-if="starts.place.action">
+                    <PageActionButton :action="starts.place.action" />
+                </template>
+            </div>
+        </template>
         <template v-for="start in failures" :key="start.id">
             <template v-if="start.failure">
                 <StartFailure :failure="start.failure" :with-reason="only !== null" />

@@ -106,7 +106,7 @@ $root = dirname(__DIR__);
 $tool = RefactorToolRegistry::ALL[$words[0] ?? ''] ?? '';
 
 if (is_subclass_of($tool, NamesItsPackage::class)) {
-    $package = $tool::packageNamedIn([...array_slice($words, 1), ...$listed]);
+    $package = $tool::packageNamedIn([...array_slice($words, 1), ...$listed])->getOrElse('');
 }
 
 if ($package === '' && $folder === '') {

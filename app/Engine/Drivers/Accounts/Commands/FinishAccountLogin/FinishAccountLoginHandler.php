@@ -17,8 +17,8 @@ use Generator;
 final readonly class FinishAccountLoginHandler extends CommandHandler
 {
     /**
-     * Connects the account the login's folder holds, renews the login of the account already connected under the same
-     * name, or fails the login with the reason.
+     * Connects the account the login's folder holds, renews the login of the account signed in to again or already
+     * connected under the same name, or fails the login with the reason.
      *
      * @param  FinishAccountLoginCommand  $command
      * @param  AccountLogin  $login
@@ -27,7 +27,20 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
     public function handle(FinishAccountLoginCommand $command, AccountLogin $login): Generator
     {
         if (! $command->isLoginHeld) {
-            $login->fail(FailAccountLoginData::from(['failure' => $command->failure]));
+            $login->fail(FailAccountLoginData::from([
+                'failure' => $command->failure,
+                'failureType' => $command->failureType,
+            ]));
+
+            return $login;
+        }
+
+        foreach ($login->renewedAccount($command->accountName) as $account) {
+            yield new PublishAccountLogin($account->id, $command->loginId);
+
+            $account->renewLogin();
+
+            $login->markConnected();
 
             return $login;
         }

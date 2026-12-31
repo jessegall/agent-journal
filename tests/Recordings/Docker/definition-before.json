@@ -1,0 +1,6 @@
+[
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "config", "--hash", "hooks"], "output": "hooks before\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "config", "--hash", "tunnel"], "output": "tunnel before\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "config", "--hash", "artifact-viewer"], "output": "artifact-viewer before\n", "error": "", "exit": 0},
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "config", "--hash", "reverb"], "output": "reverb before\n", "error": "", "exit": 0}
+]

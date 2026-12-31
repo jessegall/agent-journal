@@ -58,6 +58,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  Option<string>  $question  what the driver itself asks its user with the tool, in the terminal
      * @param  bool  $followsTool  whether the call before it in the run was about a tool as well
      * @param  Option<int>  $contextPercent  how full the context of the agent is since the call, in whole percent, when known
+     * @param  bool  $isOnMachine  whether the driver runs on the machine of a user, not in a container of the journal
      */
     public function __construct(
         public string $runId,
@@ -93,6 +94,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public Option $question = new None(),
         public bool $followsTool = false,
         public Option $contextPercent = new None(),
+        public bool $isOnMachine = false,
     ) {}
 
     /**

@@ -54,7 +54,7 @@ function row(name: string, count: number | null, fields: Partial<NavigationRowDa
 
 /** The shelves with two boxes under the northern one. */
 function withBoxes(): void {
-    const boxes = [row("Lamps", 2, { mark: "queued", hint: "Waiting in a queue" }), row("Ropes", null)];
+    const boxes = [row("Lamps", 2, { mark: "queued", hint: "Queued" }), row("Ropes", null)];
 
     page.props.navigationRows = {
         "store.shelves": [row("North", null, { rows: boxes, mark: "running", hint: "Running" })],
@@ -264,7 +264,7 @@ describe("the pages of the sidebar", () => {
         await view.vm.$nextTick();
 
         expect(view.findAll('[aria-current="page"]').map((entry) => entry.text())).toEqual([
-            "Lamps2Waiting in a queue",
+            "Lamps2Queued",
         ]);
     });
 

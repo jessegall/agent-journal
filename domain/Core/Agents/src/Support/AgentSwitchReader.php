@@ -16,6 +16,7 @@ use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentStartLock;
+use Domain\Core\Agents\Contracts\AgentSetting;
 use Domain\Core\Agents\Contracts\AgentStartSetting;
 use Domain\Core\Agents\Data\AgentSwitchesData;
 use Override;
@@ -132,10 +133,16 @@ final readonly class AgentSwitchReader implements Contracts\AgentSwitchReader
      */
     private function apart(AgentContract $agent): array
     {
-        if (! $this->environment->isDevelopment()) {
-            return [];
+        $added = [];
+
+        foreach ($this->journal->extensions()->implementing(AgentSetting::class)->make() as $extension) {
+            $added = [...$added, ...$extension->settingOf($agent)];
         }
 
-        return [self::journalErrorsOf($agent)];
+        if (! $this->environment->isDevelopment()) {
+            return $added;
+        }
+
+        return [...$added, self::journalErrorsOf($agent)];
     }
 }

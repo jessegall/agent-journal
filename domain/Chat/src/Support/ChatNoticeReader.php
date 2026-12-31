@@ -41,15 +41,15 @@ final readonly class ChatNoticeReader
     /**
      * Those of the chats whose notice waits for the user.
      *
-     * @param  list<string>  $inboxIds
+     * @param  array<string, list<string>>  $members  the actors in each of the chats, by its id
      * @return list<string>
      */
-    public function waitingAmong(array $inboxIds): array
+    public function waitingAmong(array $members): array
     {
         $waitingIds = [];
 
         foreach ($this->sources() as $source) {
-            array_push($waitingIds, ...$source->waitingAmong($inboxIds));
+            array_push($waitingIds, ...$source->waitingAmong($members));
         }
 
         return $waitingIds;

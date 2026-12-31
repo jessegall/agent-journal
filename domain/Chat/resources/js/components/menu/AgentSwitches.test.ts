@@ -26,7 +26,7 @@ function setting(title: string, isOn: boolean, lockedBy: string | null = null) {
 function switchesWith(isOn: boolean, lockedBy: string | null = null, apart: ReturnType<typeof setting>[] = []) {
     const switches = {
         starting: setting("Subagents", isOn, lockedBy),
-        whileStarting: [setting("Answers their questions", true)],
+        whileStarting: [setting("Answer subagent questions", true)],
         isStarting: isOn,
         apart,
     };
@@ -51,9 +51,9 @@ it("holds the switch off and says why when a profile forbids it", () => {
 });
 
 it("shows a switch that stands apart also while subagents are off", () => {
-    const off = switchesWith(false, null, [setting("Journal errors", false)]);
+    const off = switchesWith(false, null, [setting("See journal errors", false)]);
     const region = off.get("[data-fold-region]");
 
-    expect(off.text()).toContain("Journal errors");
-    expect(region.text()).not.toContain("Journal errors");
+    expect(off.text()).toContain("See journal errors");
+    expect(region.text()).not.toContain("See journal errors");
 });

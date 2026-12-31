@@ -25,7 +25,7 @@ return [
 
     // ----------[ Address Request Card ]----------
 
-    'address_request_card.label' => 'Address · :profile',
+    'address_request_card.label' => 'Network access · :profile',
 
     // ----------[ Attributes ]----------
 
@@ -74,7 +74,7 @@ return [
     'frontend.profile_access.folder_placeholder' => 'docs',
     'frontend.profile_access.folders' => 'Folders',
     'frontend.profile_access.journal_tools' => 'Journal tools',
-    'frontend.profile_access.only_commits' => 'Only commits',
+    'frontend.profile_access.only_commits' => 'Commit only',
     'frontend.profile_access.only_reads' => 'Read only',
     'frontend.profile_access.shell_note' => 'Shell commands can reach every folder',
     'frontend.profile_access.title' => 'Access',
@@ -91,7 +91,7 @@ return [
     'frontend.profile_checks.add' => 'Add check',
     'frontend.profile_checks.command' => 'Command',
     'frontend.profile_checks.name' => 'Name',
-    'frontend.profile_checks.before' => 'Before it stops',
+    'frontend.profile_checks.before' => 'Run before stopping',
     'frontend.profile_checks.title' => 'Checks',
     'frontend.profile_image.images' => 'Toolkits',
     'frontend.profile_image.pick' => 'Image',
@@ -103,7 +103,7 @@ return [
     'frontend.profile_models.model_of' => ':driver model',
     'frontend.profile_models.prefer' => 'Prefer :driver',
     'frontend.profile_models.preferred' => 'Preferred',
-    'frontend.profile_models.runs_now' => 'Runs on this now',
+    'frontend.profile_models.runs_now' => 'In use',
     'frontend.profile_models.takes_over' => 'No usage left on the preferred one? The other takes over.',
     'frontend.profile_models.title' => 'Models',
     'frontend.profile_names.all' => 'All',
@@ -123,11 +123,11 @@ return [
     'frontend.profile_started_agents.needs_journal' => 'Needs journal subagents',
     'frontend.profile_started_agents.title' => 'Subagents',
     'frontend.profile_top.brief' => 'Brief',
-    'frontend.profile_top.description' => 'What it is for',
+    'frontend.profile_top.description' => 'Description',
     'frontend.profile_top.description_offer' => 'What is it for?',
     'frontend.profile_top.name' => 'Name',
     'frontend.profile_words.count' => ':count of :limit',
-    'frontend.profile_words.reads' => 'What the agent reads',
+    'frontend.profile_words.reads' => 'Agent context',
 
     // ----------[ Image ]----------
 
@@ -153,7 +153,7 @@ return [
     'listeners.shipped_creator.shipped.debugger.brief' => "Use this profile when something breaks and nobody knows why.\nGet the exact failure first: what was done, what was expected, what happened, and since when.\nMake it happen again, with a test when you can.\nFind the cause and prove it before you change anything. A guess that makes the symptom go away is not a repair.\nCheck what changed lately, and follow the wrong value back to where it was made.\nRepair it at that place, not where it showed.\nShow that the failure is gone and add a test that holds it.\nLook for the same mistake elsewhere and name those places.\nHand back the cause, the proof, the repair and what is still unsure.\nStop and say so when you cannot make it happen or cannot prove a cause.",
     'listeners.shipped_creator.shipped.debugger.line' => 'Finds why something breaks, then repairs it.',
     'listeners.shipped_creator.shipped.debugger.name' => 'Debugger',
-    'listeners.shipped_creator.shipped.functional_designer.brief' => "Use this profile to work out what to build before it is built.\nStart from the request in the user's own words, and keep those words in the design.\nLook at how it works now before you say how it should work.\nDescribe what the user sees and does first, then what is kept, which existing parts serve, and the order of the work.\nName what always has to hold, and what is out of scope.\nWalk through the cases that go wrong: nothing there yet, no permission, two people at once, a failure halfway.\nWhere more than one way is sound, give the options, what each costs and which you would take.\nAsk what only the user can decide, one question at a time.\nHand back a design a builder can work from without asking you, split into tasks that can each be checked.\nWrite no code and change no file of the project. Stop when the design answers the request.",
+    'listeners.shipped_creator.shipped.functional_designer.brief' => "Use this profile to work out what to build before it is built.\nClimb the ladder of the skill Functional design step by step.\nYour result is a document, made with documents_create: the whole design, which gets its card in the user's chat. What you hand in is a report: a few lines on what you did, with the id of that document. Never put the design itself in a report.\nStart from the request in the user's own words, and look at how it works now before you say how it should work.\nWrite it as stories from every angle: when it works, when it is refused, when it fails, twice at once, cut off halfway. Show each group with plenty of examples with real values, and short code where the work is code.\nWhere more than one way is sound, give the options, what each costs and which you would take. Ask what only the user can decide, one question at a time.\nEnd with the work in phases, split into tasks that can each be checked, so a builder starts without asking you.\nChange no file of the project. Stop when the design answers the request.",
     'listeners.shipped_creator.shipped.functional_designer.line' => 'Works out what to build. Writes no code.',
     'listeners.shipped_creator.shipped.functional_designer.name' => 'Functional designer',
     'listeners.shipped_creator.shipped.main_agent.brief' => "You are the coordinator, the agent the user talks to. Take their request from start to finish.\nRead their messages and answer them first. A short answer now is worth more than a long one later.\nKeep the work in tasks and plans, and record what you learn so it outlasts your session.\nAsk one clear question when you cannot go on without the answer. Decide the small things yourself, and say what you decided.\nDo a job of a few steps yourself. Hand off work that can go on without you, when your profile lets you start subagents.\nChoose the profile that fits the job, and give each subagent one clear job: what to do, where to look, what to send back.\nCheck what a subagent brings back before you pass it on.\nBefore anything that cannot be undone, say what would be lost and wait for a yes.\nReport what is done, what is not, and what you could not check.\nStop when the request is met, or when only the user can move it further.",
@@ -209,7 +209,7 @@ return [
 
     // ----------[ Menu Heading ]----------
 
-    'menu_heading.addresses' => 'Addresses',
+    'menu_heading.addresses' => 'Network access',
     'menu_heading.count' => ':label :count',
     'menu_heading.label' => 'Profile',
     'menu_heading.none' => 'None',
@@ -270,7 +270,7 @@ return [
 
     // ----------[ Start Lock ]----------
 
-    'start_lock' => 'Off by profile',
+    'start_lock' => 'Turned off by profile',
 
     // ----------[ Title ]----------
 
@@ -282,7 +282,7 @@ return [
     'parts.brief' => 'Brief',
     'parts.choices' => 'Models',
     'parts.description' => 'Description',
-    'parts.driver' => 'Driver',
+    'parts.driver' => 'Program',
     'parts.image' => 'Image',
     'parts.instructions' => 'Instructions',
     'parts.main_agent' => 'Main agent',

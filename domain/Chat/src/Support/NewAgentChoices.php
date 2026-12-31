@@ -42,6 +42,18 @@ final readonly class NewAgentChoices
     }
 
     /**
+     * The event groups after which what the choices offer is read again.
+     *
+     * @return list<class-string>
+     */
+    public function reloadSignals(): array
+    {
+        $signals = array_map(static fn (NewAgentChoice $choice): array => $choice->reloadSignals(), $this->all());
+
+        return array_values(array_unique(array_merge(...$signals)));
+    }
+
+    /**
      * The driver, model and effort the chosen options bring; none when none brings them.
      *
      * @param  array<string, string>  $chosen  the chosen option by the key of its choice

@@ -1,34 +1,59 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onScopeDispose, shallowRef, useTemplateRef, watch } from "vue";
+import type { Extension } from "@codemirror/state";
+import type { EditorView } from "@codemirror/view";
+import {
+    computed,
+    defineAsyncComponent,
+    nextTick,
+    onMounted,
+    onScopeDispose,
+    shallowRef,
+    useTemplateRef,
+    watch,
+} from "vue";
 import { coloredLines, languageOfFile, plainLines, type CodePiece } from "@shared/codeColors";
+import { withMarkedTurns } from "@shared/turningSigns";
+import type { ChosenCode, CodePlace } from "./codePlace";
 import type { LineLook } from "./lineLook";
 
 /**
- * Code to read, in the colours of the chosen theme: its lines, numbered when it starts at a line, each with the look
- * it is given. Its text is the code itself, so copying and quoting keep it; numbers and signs are drawn beside it.
+ * All code on a screen, in the colours of the chosen theme: its lines, numbered when it starts at a line, each with the
+ * look it is given. A whole file is numbered from 1, draws only the lines in view and can be typed in.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     code: string;
-    /** The name of the grammar that colours it, which the ending of the file name gives otherwise. */
     language?: string | null;
     fileName?: string;
     firstLine?: number | null;
-    /** How each line looks, by its number, or counted from 1 without numbers. */
     looks?: ReadonlyMap<number, LineLook>;
     focusLine?: number | null;
     isWrapped?: boolean;
+    isWhole?: boolean;
+    isEditable?: boolean;
+    label?: string;
+    extensions?: Extension;
 }>();
 
-/** A file longer than this stays plain, as colouring it would hold up the page. */
+defineSlots<{
+    chosen?: (props: ChosenCode) => unknown;
+}>();
+
+const emit = defineEmits<{
+    ready: [view: EditorView];
+    change: [text: string];
+    place: [place: CodePlace];
+}>();
+
+const WHOLE_FILE = defineAsyncComponent(() => import("./CodeFile.vue"));
 const LONGEST_COLOURED = 200_000;
 
 // ----------[ State ]----------
 
 const box = useTemplateRef<HTMLElement>("box");
-const pieces = shallowRef<CodePiece[][]>(plainLines(props.code));
+const pieces = shallowRef<CodePiece[][]>(props.isWhole ? [] : plainLines(props.code));
 let isGone = false;
 
 // ----------[ Computed ]----------
@@ -38,7 +63,7 @@ const start = computed(() => props.firstLine ?? 1);
 const lines = computed(() =>
     pieces.value.map((parts, index) => ({
         number: index + start.value,
-        parts,
+        parts: parts.map(({ text, classes }) => ({ text: withMarkedTurns(text), classes })),
         look: props.looks?.get(index + start.value),
         ends: index === pieces.value.length - 1 ? "" : "\n",
     })),
@@ -57,6 +82,8 @@ onScopeDispose(() => (isGone = true));
 // ----------[ Methods ]----------
 
 async function colour(): Promise<void> {
+    if (props.isWhole) return;
+
     const code = props.code;
     const language = props.language ?? languageOfFile(props.fileName ?? "");
     pieces.value = plainLines(code);
@@ -68,7 +95,6 @@ async function colour(): Promise<void> {
     if (!isGone && code === props.code) pieces.value = coloured;
 }
 
-/** Brings the line to focus on into the middle of the box. */
 async function showFocus(): Promise<void> {
     await nextTick();
 
@@ -80,15 +106,37 @@ async function showFocus(): Promise<void> {
 
 // ----------[ Exports ]----------
 
-defineExpose({ showFocus });
+defineExpose({
+    showFocus,
+});
 </script>
 
 <template>
-    <pre
-        ref="box"
-        class="code-lines"
-        :class="{ 'code-lines-wrapped': isWrapped }"
-    ><code><template v-for="line in lines" :key="line.number"><span
+    <template v-if="isWhole">
+        <component
+            :is="WHOLE_FILE"
+            :code="code"
+            :language="language"
+            :file-name="fileName"
+            :looks="looks"
+            :focus-line="focusLine"
+            :is-wrapped="isWrapped"
+            :is-editable="isEditable"
+            :label="label"
+            :extensions="extensions"
+            @ready="(view: EditorView) => emit('ready', view)"
+            @change="(text: string) => emit('change', text)"
+            @place="(place: CodePlace) => emit('place', place)"
+        >
+            <template #chosen="chosen"><slot name="chosen" v-bind="chosen" /></template>
+        </component>
+    </template>
+    <template v-else>
+        <pre
+            ref="box"
+            class="code-lines"
+            :class="{ 'code-lines-wrapped': isWrapped }"
+        ><code><template v-for="line in lines" :key="line.number"><span
        
        
         class="code-line"
@@ -102,4 +150,5 @@ defineExpose({ showFocus });
        
         :class="part.classes || undefined"
     >{{ part.text }}</span></template>{{ line.ends }}</span></template></code></pre>
+    </template>
 </template>

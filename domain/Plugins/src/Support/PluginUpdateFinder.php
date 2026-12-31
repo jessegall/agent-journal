@@ -7,6 +7,7 @@ namespace Domain\Plugins\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Plugins\Data\PluginListEntryData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginVersion;
 use Domain\Plugins\Enums\PluginSourceType;
@@ -16,7 +17,7 @@ use Domain\Plugins\Enums\PluginSourceType;
  */
 final readonly class PluginUpdateFinder
 {
-    public function __construct(private GitPackageFetcher $git, private ShippedPackages $shipped) {}
+    public function __construct(private GitPackageFetcher $git, private IncludedPlugins $included) {}
 
     /**
      * The version label, precedence and pinned source of the newest eligible release.
@@ -28,11 +29,8 @@ final readonly class PluginUpdateFinder
     public function latestOf(StagePluginReleaseData $source, bool $allowsPreReleases): Option
     {
         if ($source->source->is(PluginSourceType::Shipped)) {
-            $package = $this->shipped->packageOf($source->location);
-            $label = $package->manifest->version;
-
-            return self::eligible($label, $allowsPreReleases)
-                ->map(static fn (PluginVersion $version): array => [$label, $version, $source]);
+            return $this->included->entryOf($source->location)
+                ->flatMap(static fn (PluginListEntryData $entry): Option => self::offerOf($entry, $allowsPreReleases));
         }
 
         $latest = new None();
@@ -53,6 +51,21 @@ final readonly class PluginUpdateFinder
         }
 
         return $latest;
+    }
+
+    /**
+     * The release the included list names, if it is eligible for the plugin's current release.
+     *
+     * @param  PluginListEntryData  $entry
+     * @param  bool  $allowsPreReleases
+     * @return Option<array{string, PluginVersion, StagePluginReleaseData}>
+     */
+    private static function offerOf(PluginListEntryData $entry, bool $allowsPreReleases): Option
+    {
+        $source = StagePluginReleaseData::new(PluginSourceType::Shipped, $entry->key);
+
+        return self::eligible($entry->version, $allowsPreReleases)
+            ->map(static fn (PluginVersion $version): array => [$entry->version, $version, $source]);
     }
 
     /**

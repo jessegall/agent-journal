@@ -14,8 +14,8 @@ use Domain\Integrations\Resources\RepositoryImportResource;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Starts the import of the repository the preview showed, and goes on to the address the form names to show it
- * connecting.
+ * Starts the import of the repository chosen in the setup, whose access a worker checks, and goes on to the address
+ * the form names.
  */
 final readonly class CreateRepositoryImportSetupController
 {
@@ -38,11 +38,11 @@ final readonly class CreateRepositoryImportSetupController
     }
 
     /**
-     * Creates the import of the repository's chosen branch at the previewed commit with the account.
+     * Creates the import of the repository with the account.
      */
     private function createImport(string $accountId, ConfirmRepositoryRequest $request): RepositoryImportResource
     {
-        $data = CreateRepositoryImportData::new($request->repository(), $request->commit(), $request->branch());
+        $data = CreateRepositoryImportData::new($request->repository());
 
         $command = new CreateRepositoryImportCommand($accountId, $data);
 

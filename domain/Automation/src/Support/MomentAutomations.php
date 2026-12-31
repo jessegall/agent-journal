@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\CauseReader;
+use App\Engine\Records\RecordReference;
+use App\Engine\Triggers\Data\TriggerConditionData;
+use App\Engine\Triggers\TriggerConditionFactory;
+use Closure;
+use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
+use Domain\Automation\Data\EventTriggerData;
+use Domain\Automation\Data\OccurrenceData;
+use Domain\Automation\Models\Automation;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
+
+/**
+ * The automations that wait for something that happens to an agent of their chat.
+ */
+final readonly class MomentAutomations
+{
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+        private ActorOriginReader $origins,
+        private CauseReader $causes,
+        private TriggerConditionFactory $conditions,
+    ) {}
+
+    /**
+     * The runs to start for what happened to the agent: one for each automation in one of its chats whose condition is
+     * met. Nothing for someone of another journal.
+     *
+     * @param  string  $actorId
+     * @param  string  $key
+     * @param  string  $occurrenceKey  the same however often the occurrence is read
+     * @param  Closure(TriggerConditionData): bool  $isMet
+     * @return list<RunAutomationCommand>
+     */
+    public function commandsFor(string $actorId, string $key, string $occurrenceKey, Closure $isMet): array
+    {
+        if ($this->origins->originsOf([$actorId]) !== []) {
+            return [];
+        }
+
+        $actor = $this->actors->actorOf($actorId);
+
+        $places = array_values(array_map(
+            static fn (string $id): string => RecordReference::to(Inbox::class, $id)->toText(),
+            $this->inboxes->findMany(InboxFilters::forActor($actor))->pluck('id')->all(),
+        ));
+
+        if ($places === []) {
+            return [];
+        }
+
+        $chain = $this->causes->causeOf($actor);
+        $commands = [];
+
+        foreach (Automation::query()->waitingForMoment($places, $key)->lazyById(100) as $automation) {
+            $isMetByAutomation = $automation->trigger->event()
+                ->filter(fn (EventTriggerData $event): bool => $isMet($this->conditions->saved($event->row())))
+                ->isDefined();
+
+            if ($isMetByAutomation) {
+                $occurrence = OccurrenceData::ofMoment($occurrenceKey, $automation->version, $chain);
+
+                $commands[] = new RunAutomationCommand($automation->id, $occurrence);
+            }
+        }
+
+        return $commands;
+    }
+}

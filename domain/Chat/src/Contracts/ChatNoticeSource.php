@@ -25,10 +25,10 @@ interface ChatNoticeSource
     /**
      * Those of the chats whose notice waits until the user answers it.
      *
-     * @param  list<string>  $inboxIds
+     * @param  array<string, list<string>>  $members  the actors in each of the chats, by its id
      * @return list<string>
      */
-    public function waitingAmong(array $inboxIds): array;
+    public function waitingAmong(array $members): array;
 
     /**
      * The broadcasts after which the notice of one of the chats is another.

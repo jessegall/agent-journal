@@ -1,3 +1,4 @@
+import { isSearchAsked } from "./composables/useChatSearch";
 import { router, usePage } from "@inertiajs/vue3";
 import type {
     ChatLayoutData,
@@ -113,6 +114,7 @@ export default {
     "chat.new-chat": { execute: newChat },
     "chat.set-tab-pin": { execute: setChatTabPin },
     "chat.open-chat": { execute: (action: OpenChatMenuActionData) => openChat(action) },
+    "chat.search": { execute: () => (isSearchAsked.value = true) },
     "chat.reply": {
         execute: (action: ReplyToMessageMenuActionData, context: Execution) => controlsOf(context).reply(),
     },

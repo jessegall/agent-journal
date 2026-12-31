@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Support;
 
+use Domain\Artifacts\Still\PlayShell;
 use Domain\Artifacts\Still\ScreenShell;
 use Domain\Artifacts\Still\ScreenSource;
 use Domain\Artifacts\Still\ScreenWriter;
 use Domain\Artifacts\Support\ScreenBytesCheck;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -75,6 +76,46 @@ final class ScreenBytesCheckTest extends EngineTestCase
     }
 
     /**
+     * @return array<string, array{string}>
+     */
+    public static function spoiledPlayingScreens(): array
+    {
+        return [
+            'a link' => ['<link rel=preconnect href=//x>'],
+            'a script with an address' => ['<script src="//x"></script>'],
+            'a script that ends early' => ['<script>"<script>"</script>'],
+            'an unclosed script' => ['<script>a()'],
+            'an address on an element' => ['<p href="//x">a</p>'],
+            'a frame' => ['<iframe></iframe>'],
+            'a url in an attribute of style' => ['<p style="a:url(//x)">a</p>'],
+            'a second screen inside it' => ['<template data-journal-screen="b">'],
+            'the end of the head' => ['</head>'],
+        ];
+    }
+
+    #[DataProvider('spoiledPlayingScreens')]
+    public function test_a_playing_file_with_more_than_the_list_and_scripts_does_not_pass(string $body): void
+    {
+        $shell = $this->playShell();
+        $file = $shell->around('', $shell->screen('a', '', $body));
+
+        $this->assertFalse($this->check()->passesPlaying($file));
+    }
+
+    public function test_another_script_of_the_journal_or_words_outside_a_screen_do_not_pass(): void
+    {
+        $shell = $this->playShell();
+        $screen = $shell->screen('a', '', '<p onclick="a()">a</p><script>1<2</script>');
+        $file = $shell->around('p{margin:0}', $screen);
+
+        $this->assertTrue($this->check()->passesPlaying($file));
+        $this->assertFalse($this->check()->passesPlaying(str_replace('auxclick', 'auxclicx', $file)));
+        $this->assertFalse($this->check()->passesPlaying($shell->around('', $screen.'<p>a</p>')));
+        $this->assertFalse($this->check()->passesPlaying($shell->around('a{b:url(//x)}', $screen)));
+        $this->assertFalse($this->check()->passes($file));
+    }
+
+    /**
      * @return ScreenBytesCheck
      */
     private function check(): ScreenBytesCheck
@@ -82,6 +123,20 @@ final class ScreenBytesCheckTest extends EngineTestCase
         return app(ScreenBytesCheck::class);
     }
 
+    /**
+     * @return PlayShell
+     */
+    private function playShell(): PlayShell
+    {
+        return new PlayShell(
+            File::get(__DIR__.'/../../resources/still/play.html'),
+            File::get(__DIR__.'/../../resources/still/play.js'),
+        );
+    }
+
+    /**
+     * @return ScreenShell
+     */
     private function shell(): ScreenShell
     {
         return new ScreenShell(File::get(__DIR__.'/../../resources/still/shell.html'));

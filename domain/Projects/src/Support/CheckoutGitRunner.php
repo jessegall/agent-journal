@@ -17,12 +17,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
+use Domain\Projects\Data\MoveProjectBranchData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Dto\WorktreeRemains;
 use Domain\Projects\Dto\WorktreeState;
+use Domain\Projects\Enums\BranchMoveOutcome;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Scoped;
@@ -177,6 +179,22 @@ final readonly class CheckoutGitRunner
     public function newestOf(GitFolder $repository, string $actorId, Option $remote = new None()): CheckoutStart
     {
         return $this->forAgent($actorId)->refresh('newest', $repository, $actorId, $remote);
+    }
+
+    /**
+     * Moves the branch of the repository from the expected commit to a later one, with the files of a folder that
+     * stands on it.
+     */
+    public function moveBranch(GitFolder $repository, MoveProjectBranchData $move): BranchMoveOutcome
+    {
+        $environment = new EnvironmentVariableBag()
+            ->with('BRANCH', $move->branch)
+            ->with('FROM', $move->fromCommit)
+            ->with('TO', $move->toCommit);
+
+        $result = $this->run('move', $repository->writable(), [], $environment);
+
+        return BranchMoveOutcome::fromPrinted($result->output);
     }
 
     /**

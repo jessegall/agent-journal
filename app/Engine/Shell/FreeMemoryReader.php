@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Machine\Dto\MachineMemory;
 use App\Engine\Machine\MachineReader;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -75,6 +77,39 @@ final readonly class FreeMemoryReader
     public function hasCapacityFor(int $bytes): bool
     {
         return $this->serverShortageFor($bytes, $this->startingCommands())->isEmpty();
+    }
+
+    /**
+     * Whether the machine the journal runs on has the memory for one agent more. Up to the least number of agents that is
+     * to work at once its free swap counts too, so a small server works on more than one chat at a time.
+     *
+     * @param  int  $working  how many agents work now
+     * @param  int  $growing  how many of them started so recently that their memory is not taken yet
+     * @return bool
+     */
+    public function hasCapacityForAgent(int $working, int $growing = 0): bool
+    {
+        $bytes = ($growing + 1) * MachineShares::STARTING_AGENT_BYTES;
+
+        if ($working < MachineShares::AGENTS_MINIMUM) {
+            return $this->hasCapacityWithSwapFor($bytes);
+        }
+
+        return $this->hasCapacityFor($bytes);
+    }
+
+    /**
+     * Whether free memory and free swap together hold the bytes beside what running commands will still take; true where
+     * the memory of the machine is unknown.
+     */
+    private function hasCapacityWithSwapFor(int $bytes): bool
+    {
+        $neededBytes = $bytes + $this->startingCommands()->bytes();
+
+        return $this->machine->memory()
+            ->map(static fn (MachineMemory $memory): int => $memory->availableBytes + $memory->freeSwapBytes)
+            ->map(static fn (int $freeBytes): bool => $freeBytes >= $neededBytes)
+            ->getOrElse(true);
     }
 
     /**

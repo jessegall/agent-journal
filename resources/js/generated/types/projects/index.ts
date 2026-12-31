@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, NextStepData, Mount, VolumeInspectionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, NextStepData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, Mount, VolumeInspectionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -27,6 +27,7 @@ readonly isSeparateCopy: boolean,
 readonly includesHistory: boolean,
 };
 export type BackupDisk = 'other' | 'same' | 'unknown';
+export type BranchMoveOutcome = 'moved' | 'changed' | 'not-forward' | 'loose' | 'elsewhere' | 'unreachable' | 'failed';
 export type BreakOffStorageOperationData = {
 readonly error: string,
 };
@@ -42,6 +43,9 @@ readonly prepareCommand: string | null,
 };
 export type ChangeProjectDockerData = {
 readonly action: DockerAction,
+};
+export type ChangeProjectTestsData = {
+readonly runsOn: TestsRunOn,
 };
 export type CheckoutAssignment = {
 readonly assignmentInboxId: string,
@@ -80,10 +84,26 @@ readonly isChosen: boolean,
 export type CloneProjectRepositoryData = {
 readonly branch: string,
 };
+export type CodeProjectDialog = {
+createHref: string,
+emptyProjectName: string,
+createdStep: NextStepData,
+cloneLabel: string,
+cloneStep: NextStepData,
+layout: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
 export type ConnectProjectFolderData = {
 readonly folder: string,
 };
 export type ConnectProjectSetupPage = {
+createHref: string,
+emptyProjectName: string,
+createdStep: NextStepData,
+otherAddressNote: string,
 header: SetupHeaderData,
 layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
@@ -93,6 +113,10 @@ export type ContentsRecord = {
 readonly contents: StorageContentsData | null,
 readonly changed: string[],
 readonly at: number,
+};
+export type CopyFolderData = {
+readonly machine: string,
+readonly folder: string,
 };
 export type CopySetup = {
 readonly copyId: string,
@@ -198,6 +222,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type EarlierInstallPartData = {
 readonly key: string,
@@ -206,6 +231,11 @@ readonly day: string,
 readonly size: string | null,
 readonly rawName: string,
 readonly deletion: PageActionData,
+};
+export type FilesPlace = {
+readonly projectId: string,
+readonly agentActorId: string | null,
+readonly branch: string | null,
 };
 export type FolderAccessReading = {
 readonly givenIds: string[],
@@ -236,7 +266,6 @@ readonly faults: string[],
 readonly isFinished: boolean,
 readonly identity: string | null,
 };
-export type FolderLinkWay = 'picker' | 'command';
 export type FolderListingData = {
 readonly path: string,
 readonly folders: string[],
@@ -250,48 +279,6 @@ readonly noMatchText: string,
 readonly failure: string | null,
 };
 export type FolderMode = 'project-folder' | 'separate-copy' | 'worktree';
-export type FolderPickerData = {
-bridgeNote: string,
-pickerTitle: string,
-searchLabel: string,
-loadingText: string,
-emptyText: string,
-noChosenText: string,
-selectLabel: string,
-cancelLabel: string,
-tryAgainLabel: string,
-rootLabel: string,
-readonly isBridgeOn: boolean,
-readonly isBridgeOffered: boolean,
-readonly homeFolder: string,
-};
-export type FolderProjectDialog = {
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-folder: FolderPickerData,
-connectHref: string,
-commandHref: string,
-connectedStep: NextStepData,
-commandStep: NextStepData,
-layout: SetupStepLayoutData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
-export type FolderSetupPage = {
-folder: FolderPickerData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-connectHref: string,
-commandHref: string,
-connectedStep: NextStepData,
-commandStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
 export type FolderWorkCollection = {
 readonly works: FolderWorkData[],
 };
@@ -305,6 +292,13 @@ readonly exitCode: number | null,
 readonly input: string | null,
 readonly folderMissing: boolean,
 readonly isGitTamed: boolean,
+};
+export type FolderWorkReportData = {
+readonly id: string,
+readonly status: string,
+readonly exit_code?: number,
+readonly output?: string,
+readonly note?: string,
 };
 export type FolderWorkStatus = 'waiting' | 'running' | 'ended' | 'not_run' | 'unknown';
 export type GitFolder = {
@@ -339,19 +333,6 @@ export type LeftoverVolumeData = {
 readonly volume: VolumeInspectionData,
 readonly agreedFingerprint: string,
 };
-export type LinkCommandData = {
-steps: string[],
-continueLabel: string,
-commandLine: string,
-waitingLabel: string,
-expiresLabel: string,
-cancelHref: string,
-readonly command?: string,
-readonly expiresAt?: string,
-readonly notice?: LinkNoticeData,
-readonly bridgeNote?: string,
-readonly isLinked: boolean,
-};
 export type LinkNoticeData = {
 readonly title: string,
 readonly text: string,
@@ -363,6 +344,22 @@ readonly machine: string,
 readonly folder: string,
 readonly remote: string | null,
 };
+export type LinkedFolder = {
+readonly projectId: string,
+readonly linkKey: string,
+readonly path: string | null,
+readonly agentActorId: string | null,
+readonly branch: string | null,
+};
+export type LinkedFolderData = {
+readonly title: string,
+readonly name: string,
+readonly line: string,
+readonly chatName: string,
+readonly chatLine: string,
+readonly installers: ProgramInstallerData[],
+};
+export type LinkedFolderState = 'preparing' | 'not_connected';
 export type ListedFile = {
 readonly mode: string,
 readonly blob: string,
@@ -390,25 +387,14 @@ readonly command: string | null,
 readonly expiresAt: string | null,
 readonly renewal: PageActionData | null,
 readonly startedChatHref: string | null,
+readonly linked: LinkedFolderData | null,
 readonly component: PageComponentData,
 readonly isConnecting: boolean,
 };
-export type LocalProjectDialog = {
-linkCommand: LinkCommandData,
-nextStep: NextStepData,
-layout: SetupStepLayoutData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
-export type LocalProjectSetupPage = {
-linkCommand: LinkCommandData,
-nextStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+export type MoveProjectBranchData = {
+readonly branch: string,
+readonly fromCommit: string,
+readonly toCommit: string,
 };
 export type MoveProjectStorageData = {
 readonly location: string,
@@ -437,17 +423,6 @@ branchSearchLabel: string,
 readingBranchesLabel: string,
 creatingLabel: string,
 };
-export type NewProjectSetupPage = {
-repositoryChoices?: RepositoryChoicesData,
-remoteBranches?: RemoteBranchesData,
-form: NewProjectFormData,
-createHref: string,
-createdStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
 export type OpenProjectBundleData = {
 readonly sourceRunId: string,
 readonly readerRunId: string,
@@ -469,21 +444,21 @@ readonly isRemoteUnread: boolean,
 readonly hasGitSettings: boolean,
 readonly settingsId: string | null,
 };
+export type ProgramInstallerData = {
+readonly value: string,
+readonly label: string,
+readonly command: string,
+};
 export type ProjectActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type ProjectAddedDialog = {
-anotherLabel: string,
-anotherStep: NextStepData,
-nextStep: NextStepData,
-layout: SetupStepLayoutData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
+export type ProjectAnswer = {
+readonly folder: ProjectFolderData | null,
+readonly file: ProjectFileData | null,
+readonly refusal: ProjectReadRefusal | null,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -595,10 +570,7 @@ export type ProjectCopySettingsData = {
 readonly alsoSend: string[],
 readonly save: PageActionData,
 readonly link: PageActionData,
-readonly folders: {
-machine: string,
-folder: string,
-}[],
+readonly folders: CopyFolderData[],
 readonly linkLine: string | null,
 readonly prepareCommand: string | null,
 };
@@ -620,6 +592,20 @@ readonly storageId: string,
 readonly generation: string,
 };
 export type ProjectDockerStatus = 'off' | 'running' | 'stopped' | 'refused';
+export type ProjectEntryData = {
+readonly name: string,
+readonly type: ProjectEntryType,
+readonly isPrivate: boolean,
+};
+export type ProjectEntryType = 'folder' | 'file' | 'link';
+export type ProjectFileData = {
+readonly type: ProjectFileType,
+readonly version: string,
+readonly text: string | null,
+readonly media: string | null,
+readonly content: string | null,
+};
+export type ProjectFileType = 'text' | 'picture';
 export type ProjectFilesData = {
 readonly title: string,
 readonly action: PageActionData,
@@ -633,6 +619,10 @@ readonly actorId: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ProjectResource | null,
+};
+export type ProjectFolderData = {
+readonly entries: ProjectEntryData[],
+readonly isCut: boolean,
 };
 export type ProjectLeftoverResource = {
 readonly id: string,
@@ -664,6 +654,7 @@ readonly machine: string | null,
 readonly keepsFiles: boolean,
 readonly agentsKeyDigest: string | null,
 readonly agentsKeyIssuedAt: string | null,
+readonly programsMissingAt: string | null,
 readonly root: ProjectResource | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'linked';
@@ -687,6 +678,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type ProjectMomentData = {
 readonly time: string,
@@ -713,6 +705,7 @@ readonly files?: ProjectFilesData,
 readonly agents?: ProjectSectionData,
 readonly chats?: ProjectSectionData,
 readonly docker?: ProjectSectionData,
+readonly tests?: ProjectSectionData,
 readonly backups?: ProjectSectionData,
 readonly momentsTitle: string,
 readonly moments: ProjectMomentData[],
@@ -737,6 +730,12 @@ readonly space?: UsageData,
 readonly moves?: ProjectMovesData,
 readonly actions: PageActionData[],
 };
+export type ProjectQuestion = {
+readonly type: ProjectQuestionType,
+readonly path: string,
+};
+export type ProjectQuestionType = 'folder' | 'file';
+export type ProjectReadRefusal = 'malformed' | 'private' | 'link' | 'missing' | 'too_large' | 'binary' | 'unreadable' | 'preparing' | 'not_connected' | 'without_files' | 'copy_away' | 'copy_gone';
 export type ProjectResource = {
 readonly id: string,
 readonly actorId: string,
@@ -750,6 +749,7 @@ readonly remote: string | null,
 readonly shortName: string,
 readonly branch: string | null,
 readonly alsoSend: string[],
+readonly testsRunOn: TestsRunOn,
 readonly backups: ProjectBackupResource[] | null,
 readonly checkouts: ProjectCheckoutResource[] | null,
 readonly dockerStores: FolderDockerResource[] | null,
@@ -861,6 +861,7 @@ readonly purpose: StoragePurpose,
 readonly format: number,
 readonly activeCheckouts: ProjectCheckoutResource[],
 readonly fills: StorageOperationResource[],
+readonly repositoryPreparations: StorageOperationResource[],
 readonly root: ProjectResource | null,
 readonly runningFills: StorageOperationResource[],
 readonly runningOperations: StorageOperationResource[],
@@ -870,7 +871,7 @@ readonly unsharedCheckouts: ProjectCheckoutResource[],
 readonly volumePreparations: StorageOperationResource[],
 readonly awaitsAccess: boolean,
 };
-export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
+export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting' | 'failed';
 export type ProjectSwitchData = {
 readonly isOn: boolean,
 readonly word: string,
@@ -900,16 +901,6 @@ readonly leftPaths: string[],
 readonly root: ProjectResource | null,
 };
 export type ProjectTransferStatus = 'completed' | 'failed' | 'incomplete' | 'previewed' | 'previewing' | 'ready' | 'sending';
-export type ProjectsConnectedSetupPage = {
-anotherLabel: string,
-projectNames: string[],
-anotherStep: NextStepData,
-nextStep: NextStepData,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
 export type ProjectsIndexPage = {
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -937,13 +928,6 @@ dialogDraft: DialogDraftData | null,
 pendingAction: PageActionData | null,
 detail: ListDetailData | null,
 selectedKey: string | null,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
-};
-export type ReadySetupPage = {
-nextHref: string,
-header: SetupHeaderData,
-layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
@@ -1068,10 +1052,29 @@ readonly testedRestore: TestedRestoreData | null,
 readonly preparedCheckout: PreparedCheckoutData | null,
 };
 export type StorageType = 'folder' | 'volume';
+export type TerminalProjectDialog = {
+startSection: LocalChatStartData,
+layout: SetupStepLayoutData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type TerminalSetupPage = {
+startSection: LocalChatStartData,
+backHref: string,
+cancelHref: string,
+backLabel: string,
+header: SetupHeaderData,
+layout: SetupStepLayoutData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type TestedRestoreData = {
 readonly isRestoreTested: boolean,
 readonly restoreFault?: string,
 };
+export type TestsRunOn = 'your_machines' | 'beside_agent';
 export type TransferChangeData = {
 readonly path: string,
 readonly type: TransferChangeType,
@@ -1146,6 +1149,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type UnusedVolumeResource = {
 readonly id: string,
@@ -1240,6 +1244,9 @@ export const linkProjectFolderLimits = {
     "machine": 255,
     "folder": 1000,
     "remote": 1000
+}
+export const moveProjectBranchLimits = {
+    "branch": 255
 }
 export const preparedCheckoutLimits = {
     "branch": 250

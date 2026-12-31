@@ -110,7 +110,12 @@ final class ReadSkillsStateTest extends EngineTestCase
             'left' => $left,
         ]);
 
-        $this->assertStringContainsString($told('read_within', 5), $announced);
+        $within = strtr($told('read_within', 5), [
+            '<<items>>' => $skill->id,
+            '<<reasons>>' => '',
+        ]);
+
+        $this->assertStringContainsString($within, $announced);
         $this->assertStringNotContainsString($skill->id, $lines[2]);
         $this->assertStringContainsString($told('read_uses_left', 2), $lines[3]);
         $this->assertStringContainsString($told('read_uses_left', 0), $lines[5]);
@@ -197,15 +202,20 @@ final class ReadSkillsStateTest extends EngineTestCase
     public function test_deleting_a_skill_reaches_only_agents_still_waiting_to_read_it(): void
     {
         $this->actor();
+
         $waiting = $this->agent();
         $other = $this->agent();
-        $first = CreateSkillData::new('Messages', 'Read before answering.', '# Messages', isRequired: true);
-        $second = CreateSkillData::new('Tasks', 'Read before editing tasks.', '# Tasks', isRequired: true);
-        $skill = $this->dispatch(new CreateSkillCommand($first));
-        $this->dispatch(new CreateSkillCommand($second));
+        $firstData = CreateSkillData::new('Messages', 'Read before answering.', '# Messages', isRequired: true);
+        $secondData = CreateSkillData::new('Tasks', 'Read before editing tasks.', '# Tasks', isRequired: true);
+        $skill = $this->dispatch(new CreateSkillCommand($firstData));
+
+        $this->dispatch(new CreateSkillCommand($secondData));
+
         $this->beginSession($waiting);
         $this->beginSession($other);
+
         $this->asActor($other, fn () => $this->dispatch(new ReadSkillsCommand([$skill->id])));
+
         $recipients = $this->recordStateEventDelivery(SkillDeleted::class);
 
         $this->dispatch(new DeleteSkillCommand($skill->id));

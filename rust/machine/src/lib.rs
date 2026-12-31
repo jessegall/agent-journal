@@ -5,6 +5,7 @@
 mod allowed;
 mod clock;
 mod docker;
+mod files_mode;
 mod folder;
 mod http_calls;
 mod keeper;
@@ -20,15 +21,17 @@ mod transport;
 
 pub mod control;
 pub mod meeting;
+pub mod sense;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use allowed::{Allowed, amount_of};
 pub use clock::Clock;
 pub use docker::{DockerAt, watch_docker};
+pub use files_mode::{FolderFiles, QUIET};
 pub use folder::{Folder, Unsafe};
 pub use http_calls::HttpCalls;
-pub use keeper::{Enrolling, Keeper};
+pub use keeper::{Enrolling, Keeper, PAUSE_FILE};
 pub use key::MachineKey;
 pub use proof::prove;
 pub use records::{Highest, Journal, Ledger, Update};

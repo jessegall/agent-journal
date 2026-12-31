@@ -6,8 +6,11 @@ namespace Acme\TestLibrary\Shelves\Http\Pages;
 
 use Acme\TestLibrary\Shelves\Http\Requests\ShelvesIndexRequest;
 use Acme\TestLibrary\Shelves\Models\Shelf;
+use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
@@ -51,6 +54,15 @@ final class ShelvesIndexPage extends ListPageLayout
     protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(Icon::Lines, __('test_library_shelves.empty.title'), __('test_library_shelves.empty.text'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function topComponent(): Option
+    {
+        return Some::create(PageComponentData::ofPage(self::class, 'components/shelves/ShelfHeading'));
     }
 
     /**

@@ -12,7 +12,9 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use Domain\Terminals\Dto\AccountOption;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Enums\PermissionSkip;
 use Domain\Terminals\Enums\StartFolder;
@@ -35,6 +37,7 @@ final readonly class StartOptions
      * @param  AccountProvider  $provider  the chosen driver
      * @param  StartSelection  $given  what was chosen, as the screen sent it
      * @param  list<AccountContract>  $held  the accounts of the driver the journal holds
+     * @param  Settings  $settings  what the user set, such as how strong each model is
      * @param  Option<AccountContract>  $local  the owner's account of the driver on the machine
      */
     public function __construct(
@@ -42,6 +45,7 @@ final readonly class StartOptions
         public AccountProvider $provider,
         public StartSelection $given,
         private array $held,
+        private Settings $settings,
         private Option $local = new None(),
     ) {
         $this->chosen = $this->offeredSelection();
@@ -98,7 +102,8 @@ final readonly class StartOptions
     }
 
     /**
-     * The choices the screen sends back with a choice, with the digest of what they were made from.
+     * The choices the screen sends back with a choice, with the digest of what they were made from and the models to go
+     * on with when the chosen one does not answer.
      *
      * @return array<string, string>
      */
@@ -111,6 +116,10 @@ final readonly class StartOptions
 
         foreach ($this->provider->skipFlagWhen($this->skip()->is(PermissionSkip::On)) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
+        }
+
+        foreach ($this->chosen->model->flatMap($this->provider->models()->find(...)) as $model) {
+            $values['otherModels'] = implode(',', $this->provider->models()->keysBesides($model, $this->settings));
         }
 
         return $values;
@@ -243,14 +252,12 @@ final readonly class StartOptions
      * The owner's accounts for the driver, the one on the machine first, by their id; the machine's login when the owner
      * has none there yet, and only that one when the driver cannot sign in with an account the journal holds.
      *
-     * @return list<array{key: string, label: string}>
+     * @return list<AccountOption>
      */
     private function accounts(): array
     {
-        $machine = $this->local->map(self::accountOptionOf(...))->getOrElse([
-            'key' => StartSelection::MACHINE_LOGIN,
-            'label' => __('terminals.menus.start.machine_login'),
-        ]);
+        $fallback = new AccountOption(StartSelection::MACHINE_LOGIN, __('terminals.menus.start.machine_login'));
+        $machine = $this->local->map(self::accountOptionOf(...))->getOrElse($fallback);
 
         if (! $this->provider->terminalDriver()::signsInWithHeldAccounts()) {
             return [$machine];
@@ -289,14 +296,11 @@ final readonly class StartOptions
      * An account as a key and a name.
      *
      * @param  AccountContract  $account
-     * @return array{key: string, label: string}
+     * @return AccountOption
      */
-    private static function accountOptionOf(AccountContract $account): array
+    private static function accountOptionOf(AccountContract $account): AccountOption
     {
-        return [
-            'key' => $account->id,
-            'label' => $account->label,
-        ];
+        return new AccountOption($account->id, $account->label);
     }
 
     /**
@@ -343,12 +347,12 @@ final readonly class StartOptions
     /**
      * An account as an option: its id and its name.
      *
-     * @param  array{key: string, label: string}  $account
+     * @param  AccountOption  $account
      * @return TerminalMenuItemData
      */
-    private static function accountOption(array $account): TerminalMenuItemData
+    private static function accountOption(AccountOption $account): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($account['key'], $account['label']);
+        return TerminalMenuItemData::of($account->key, $account->label);
     }
 
     /**

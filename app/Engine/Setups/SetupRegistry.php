@@ -173,11 +173,9 @@ final readonly class SetupRegistry
             SetupStage::at('setup.codes'),
         ];
 
-        // The second stage makes the project, so it starts again from the first.
+        // The first stage gets the code, with every page of the way chosen; the second signs in.
         $welcomeStages = [
-            SetupStage::at('setup.connect'),
-            SetupStage::ofPages('setup.connect.*', startRoute: 'setup.connect'),
-            SetupStage::at('setup.connected'),
+            SetupStage::ofPages('setup.connect*', startRoute: 'setup.connect'),
             SetupStage::at('setup.accounts'),
         ];
 
@@ -193,7 +191,7 @@ final readonly class SetupRegistry
                 self::WELCOME,
                 __('core.engine.setups.registry.served.title.welcome_setup'),
                 $this->servedOf($welcomeStages),
-                'setup.ready',
+                'setup.finish',
                 isOptional: true,
             ),
         ];

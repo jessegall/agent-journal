@@ -28,6 +28,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Data\CopyLagData;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -61,6 +62,7 @@ use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Data\MoveBusyTurnData;
 use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -86,9 +88,11 @@ use Domain\Core\Agents\Events\AgentModelReported;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
+use Domain\Core\Agents\Events\AgentStopRequested;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentTakesTasksAgain;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Agents\Events\BusyTurnMoved;
 use Domain\Core\Agents\Events\NativeAgentSettingsTaken;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
@@ -143,6 +147,7 @@ use Override;
  * @property bool $answers_child_questions
  * @property ClearableOption<string> $reported_model
  * @property bool $hears_journal_errors
+ * @property bool $is_news_untaken
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -169,6 +174,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> largestCopyFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> lineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> mayFitAccount(\App\Engine\Drivers\Accounts\Models\Account $account)
@@ -257,6 +263,7 @@ final class Agent extends RootModel implements
         'starts_agents' => true,
         'answers_child_questions' => true,
         'hears_journal_errors' => false,
+        'is_news_untaken' => false,
     ];
 
     /**
@@ -299,6 +306,7 @@ final class Agent extends RootModel implements
             'starts_agents' => 'boolean',
             'answers_child_questions' => 'boolean',
             'hears_journal_errors' => 'boolean',
+            'is_news_untaken' => 'boolean',
         ];
     }
 
@@ -450,7 +458,15 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Changes what the agent may do, which only a user can; hearing of errors only while the journal is developed.
+     * Raises that someone asked the agent to stop.
+     */
+    public function noteStopRequested(): void
+    {
+        $this->raise(new AgentStopRequested($this->actor_id));
+    }
+
+    /**
+     * Changes what the agent may do, which only a user can; error notices only while the journal is developed.
      */
     public function switchAbilities(Actor $actor, AppEnvironment $environment, SwitchAgentAbilitiesData $data): void
     {
@@ -470,10 +486,11 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
-
         $this->raise(new AgentAbilitiesSwitched(
+            $this->id,
             $this->actor_id,
+            $this->number,
+            $this->name,
             $this->starts_agents,
             $this->answers_child_questions,
             $this->hears_journal_errors,
@@ -584,6 +601,21 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Says that a turn of the agent goes on with another model or account; what the agent is set to stays.
+     */
+    public function moveBusyTurn(MoveBusyTurnData $data): void
+    {
+        $this->raise(new BusyTurnMoved(
+            $this->id,
+            $this->actor_id,
+            $data->inboxId,
+            $data->busy,
+            $data->next,
+            $data->firstMessageId,
+        ));
+    }
+
+    /**
      * Keeps the Git branch the agent works on now, and raises it when it is another one.
      */
     public function moveToBranch(string $branch): void
@@ -597,6 +629,30 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $this->number, $branch));
+    }
+
+    /**
+     * Shows the agent as taking none of its news.
+     */
+    public function leaveNewsUntaken(): void
+    {
+        if (! $this->is_news_untaken) {
+            $this->is_news_untaken = true;
+
+            $this->save();
+        }
+    }
+
+    /**
+     * Shows the agent as taking its news.
+     */
+    public function takeNews(): void
+    {
+        if ($this->is_news_untaken) {
+            $this->is_news_untaken = false;
+
+            $this->save();
+        }
     }
 
     /**
@@ -1014,14 +1070,14 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * The model of its account's provider with the given name; its own model when none or an unknown name is given.
+     * The model of its account's provider that the report names; its own model when it names none or an unknown one.
      *
-     * @param  Option<string>  $name
+     * @param  NativeSubagentData  $report
      * @return DriverModel
      */
-    public function modelNamed(Option $name = new None()): DriverModel
+    public function modelFor(NativeSubagentData $report): DriverModel
     {
-        return $name->flatMap($this->account->provider->findModel(...))->getOrElse($this->model);
+        return $report->model->flatMap($this->account->provider->findModel(...))->getOrElse($this->model);
     }
 
     /**
@@ -1901,6 +1957,27 @@ final class Agent extends RootModel implements
                     select agents.parent_id from agents join family on agents.id = family.parent_id
                 )
                 select parent_id from family where parent_id is not null
+            ))
+            SQL, [$actorId]);
+    }
+
+    /**
+     * Limits the query to the actor and those above it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function lineOf(Builder $query, string $actorId): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id = any(array(
+                with recursive line (id, parent_id) as (
+                    select id, parent_id from agents where actor_id = ?
+                    union
+                    select agents.id, agents.parent_id from agents join line on agents.id = line.parent_id
+                )
+                select id from line
             ))
             SQL, [$actorId]);
     }

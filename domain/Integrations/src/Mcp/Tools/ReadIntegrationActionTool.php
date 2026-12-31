@@ -32,7 +32,7 @@ final class ReadIntegrationActionTool extends JournalTool
 
         return Response::json([
             'external' => true,
-            ...$offer->facts(),
+            ...$offer->facts()->toArray(),
             'input' => $offer->action->inputSchema(),
         ]);
     }

@@ -8,7 +8,7 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
-use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
+use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Cache\Repository;
@@ -55,13 +55,37 @@ final class GithubRepositoriesDialogTest extends EngineTestCase
             ->where('dialog.dialogTitle', __('projects.add_project_dialog.title'))
             ->where('dialog.step.path', 'components/setups/GithubRepositoriesStep')
             ->where('dialog.layout.line', str_ends_with(?, self::FAKE_LOGIN))
-            ->where('dialog.previewStep.dialog.key', DialogReferenceData::to(GithubRepositoryPreviewDialog::class)->key)
+            ->where('dialog.picking.href', route('setup.connect.github.repositories.store'))
+            ->where('dialog.check.status', 'none')
             ->missing('dialog.listing'));
 
         $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
             GithubRepositoriesDialog::class,
         ), fn (AssertableInertia $page) => $page
             ->where('dialog.listing.repositories.0.fullName', self::READABLE_REPOSITORY), only: 'listing');
+    }
+
+    public function test_a_repository_that_passed_its_access_check_goes_on_to_a_new_chat_about_its_project(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+
+        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+            ->post(route('setup.connect.github.repositories.store'), [
+                'repository' => self::READABLE_REPOSITORY,
+                'next' => '/integrations',
+            ]);
+
+        $import = RepositoryImport::query()->firstOrFail();
+
+        $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
+            GithubRepositoriesDialog::class,
+        ), fn (AssertableInertia $page) => $page
+            ->where('dialog.check.status', 'passed')
+            ->where('dialog.check.nextStep.href', route('projects.new_chat', $import->project_id->get())));
     }
 
     public function test_without_a_choice_it_shows_the_one_account_and_says_why_an_expired_token_lists_nothing(): void

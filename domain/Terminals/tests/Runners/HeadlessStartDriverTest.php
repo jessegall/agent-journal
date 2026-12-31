@@ -34,9 +34,13 @@ use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\BesideRun;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Jobs\EndLateStarts;
+use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -107,6 +111,33 @@ final class HeadlessStartDriverTest extends EngineTestCase
 
         $this->assertSame([RelayDriver::class, RelayDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
+        $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_child_the_terminal_never_gets_going_is_ended_and_its_parent_hears_it_once(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+        $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
+
+        $this->startsOf($parent);
+
+        $this->travel(3)->minutes();
+
+        $this->app->call([new FailEachLostStart(), 'handle']);
+
+        $this->assertSame(AgentStartStatus::Running, AgentStart::query()->forActor($child)->sole()->status);
+
+        $this->travel(2)->minutes();
+
+        $this->app->call([new EndLateStarts(), 'handle']);
+        $this->app->call([new EndLateStarts(), 'handle']);
+
+        $filters = MessageFilters::inInbox($receipt->inboxId)->writtenBy($child->asResource());
+
+        $this->assertTrue(DriverRun::query()->findOrFail($chat->driver_run_id)->is_ended);
+        $this->assertCount(1, $this->domain(InboxesApi::class)->findMessages($filters));
         $this->assertSame([], $this->startsOf($parent));
     }
 

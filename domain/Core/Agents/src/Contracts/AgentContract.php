@@ -156,6 +156,11 @@ interface AgentContract extends Actor, ApiRecord
     public bool $hearsJournalErrors { get; }
 
     /**
+     * Whether it is shown as taking none of its news.
+     */
+    public bool $isNewsUntaken { get; }
+
+    /**
      * Whether a page offers its model and effort to choose: not for a child agent of a driver, nor for a driver that
      * keeps its own settings.
      */

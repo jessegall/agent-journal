@@ -42,6 +42,8 @@ use Domain\Profiles\Data\ProfileOptionsData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Data\ProfileTopData;
+use Domain\Profiles\Dto\ProfileCopy;
+use Domain\Profiles\Dto\ProfileStart;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Profiles\Support\AddressRequestReader;
@@ -155,7 +157,7 @@ final readonly class ProfilePageReader
     public function readNew(string $createHref, Option $startsFrom = new None()): NewProfileData
     {
         $values = [
-            ...$this->startOfNew(),
+            ...get_object_vars($this->startOfNew()),
             'access' => ProfileAccessData::ofNewProfile(),
             'placeholders' => $this->placeholders(),
             'createHref' => $createHref,
@@ -166,7 +168,7 @@ final readonly class ProfilePageReader
 
         foreach ($startsFrom as $profileId) {
             $profile = Profile::query()->offered()->findOrFail($profileId);
-            $values = [...$values, ...$this->valuesOf($profile)];
+            $values = [...$values, ...get_object_vars($this->valuesOf($profile))];
         }
 
         return NewProfileData::from($values);
@@ -176,23 +178,23 @@ final readonly class ProfilePageReader
      * What a new profile takes over from the one it starts from.
      *
      * @param  Profile  $profile
-     * @return array<string, mixed>
+     * @return ProfileCopy
      */
-    private function valuesOf(Profile $profile): array
+    private function valuesOf(Profile $profile): ProfileCopy
     {
         $agent = $this->agentOf($profile);
         $choices = array_map(self::choiceOf(...), $agent->drivers);
 
-        return [
-            'agent' => $agent,
-            'model' => $profile->model,
-            'effort' => $profile->effort,
-            'access' => $profile->access,
-            'name' => $profile->name,
-            'description' => $profile->description->getOrElse(WrittenText::EMPTY_TEXT),
-            'brief' => $profile->brief,
-            'choices' => $choices,
-        ];
+        return new ProfileCopy(
+            $agent,
+            $profile->model,
+            $profile->effort,
+            $profile->access,
+            $profile->name,
+            $profile->description->getOrElse(WrittenText::EMPTY_TEXT),
+            $profile->brief,
+            $choices,
+        );
     }
 
     /**
@@ -210,23 +212,21 @@ final readonly class ProfilePageReader
     /**
      * What a new profile runs on: what the first driver starts with.
      *
-     * @return array<string, mixed>
+     * @return ProfileStart
      */
-    private function startOfNew(): array
+    private function startOfNew(): ProfileStart
     {
         $drivers = array_map(self::offeredDriverOf(...), $this->runsOn->providers());
 
         // Without a driver of the user the profile still has one to start on once an account is there.
         $first = $drivers[0] ?? self::offeredDriverOf($this->providers->named()[0]);
 
-        return [
-            'agent' => ProfileAgentData::from([
-                'driver' => $first->value,
-                'drivers' => $drivers,
-            ]),
-            'model' => $first->models[0]->value,
-            'effort' => $first->defaultEffort,
-        ];
+        $agent = ProfileAgentData::from([
+            'driver' => $first->value,
+            'drivers' => $drivers,
+        ]);
+
+        return new ProfileStart($agent, $first->models[0]->value, $first->defaultEffort);
     }
 
     /**

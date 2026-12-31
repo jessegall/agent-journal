@@ -6,6 +6,7 @@ namespace App\Http\Responses;
 
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use App\Http\Dialogs\OpenDialogReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,11 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * The flash key the frame shows as a toast.
      */
     private const string NOTICE = 'notice';
+
+    /**
+     * The flash key of the action that stands beside the notice.
+     */
+    private const string NOTICE_ACTION = 'noticeAction';
 
     /**
      * The flash key of the reference of the record a form goes on with.
@@ -126,6 +132,15 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
         $this->flashDialog($dialog);
 
         return $this->redirect->to($address);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function offer(PageActionData $action): void
+    {
+        $this->inertia->flash(self::NOTICE_ACTION, $action->toArray());
     }
 
     /**

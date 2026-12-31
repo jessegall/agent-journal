@@ -11,6 +11,8 @@ use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\IsolationLevel;
 use App\Engine\Domains\LimitedConnection;
 use App\Engine\Domains\SharedServices;
+use App\Engine\Recordings\Data\RecordedMessageData;
+use App\Engine\Recordings\Enums\RecordedType;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Closure;
@@ -159,6 +161,7 @@ final class CommandBusTest extends TestDomainTestCase
         Sleep::fake();
 
         $tries = 0;
+        $lines = $this->journal->recordChains();
 
         $this->outsideTestTransaction(function () use (&$tries): void {
             $box = $this->dispatch(new StockBoxCommand('Fiction'));
@@ -177,6 +180,13 @@ final class CommandBusTest extends TestDomainTestCase
         });
 
         $this->assertSame(2, $tries);
+
+        // A recording says so too, and holds no refusal.
+        $types = array_column($lines->added, 'type');
+        $again = array_find($lines->added, self::isDoneAgain(...));
+
+        $this->assertSame([LabelBoxCommand::class, 2], [$again->class, $again->values['tries']]);
+        $this->assertNotContains(RecordedType::Refusal, $types);
     }
 
     public function test_a_command_held_against_all_it_read_is_done_again_when_another_adds_a_row_beside_it(): void
@@ -323,6 +333,11 @@ final class CommandBusTest extends TestDomainTestCase
         });
 
         return $tries;
+    }
+
+    private static function isDoneAgain(RecordedMessageData $line): bool
+    {
+        return $line->type === RecordedType::DoneAgain;
     }
 
     /**

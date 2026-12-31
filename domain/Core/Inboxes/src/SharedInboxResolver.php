@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
@@ -38,25 +40,31 @@ final readonly class SharedInboxResolver
      *
      * @param  string|Actor  $recipient
      * @param  bool  $isAnswered  whether the writer reads a refusal as the answer of its call
+     * @param  Option<string>  $body  the words the inbox is asked for, which a refusal keeps
      * @return string
      */
-    public function inboxIdOf(string|Actor $recipient, bool $isAnswered = false): string
+    public function inboxIdOf(string|Actor $recipient, bool $isAnswered = false, Option $body = new None()): string
     {
         if (is_string($recipient)) {
-            return $this->inboxIdNamed($recipient, $isAnswered);
+            return $this->inboxIdNamed($recipient, $isAnswered, $body);
         }
 
         $sender = $this->current->actor();
 
-        $this->assertRecipient($sender, $recipient->actorId());
+        $this->assertRecipient($sender, $recipient->actorId(), $recipient->actorId());
 
-        return $this->inboxIdBetween($sender, $recipient, $isAnswered);
+        return $this->inboxIdBetween($sender, $recipient, $isAnswered, $body);
     }
 
     /**
      * The inbox of the address, which can name an inbox directly or the actor who gets the message.
+     *
+     * @param  string  $recipient
+     * @param  bool  $isAnswered
+     * @param  Option<string>  $body
+     * @return string
      */
-    private function inboxIdNamed(string $recipient, bool $isAnswered): string
+    private function inboxIdNamed(string $recipient, bool $isAnswered, Option $body = new None()): string
     {
         $reference = RecordReference::findInText($recipient);
 
@@ -77,18 +85,24 @@ final readonly class SharedInboxResolver
         $actor = $this->current->actor();
         $recipientId = $this->types->actorIdOf($recipient);
 
-        $this->assertRecipient($actor, $recipientId);
+        $this->assertRecipient($actor, $recipientId, $recipient);
 
         $other = $this->actors->actorOf($recipientId);
 
-        return $this->inboxIdBetween($actor, $other, $isAnswered);
+        return $this->inboxIdBetween($actor, $other, $isAnswered, $body);
     }
 
     /**
      * The id of the newest inbox the two actors have alone, made when they have none; for someone of another
      * journal the one shared with it, refused for who is not in it.
+     *
+     * @param  Actor  $actor
+     * @param  Actor  $other
+     * @param  bool  $isAnswered
+     * @param  Option<string>  $body
+     * @return string
      */
-    private function inboxIdBetween(Actor $actor, Actor $other, bool $isAnswered): string
+    private function inboxIdBetween(Actor $actor, Actor $other, bool $isAnswered, Option $body = new None()): string
     {
         foreach ($this->places->inboxIdOf($other) as $inboxId) {
             return $this->sharedWith($actor, $other, $inboxId);
@@ -96,17 +110,23 @@ final readonly class SharedInboxResolver
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->map(static fn (Inbox $shared): string => $shared->id)
-            ->getOrCall(fn (): string => $this->open($actor, $other, $isAnswered));
+            ->getOrCall(fn (): string => $this->open($actor, $other, $isAnswered, $body));
     }
 
     /**
      * The id of a new inbox of the two, unless a guard refuses it.
+     *
+     * @param  Actor  $actor
+     * @param  Actor  $other
+     * @param  bool  $isAnswered
+     * @param  Option<string>  $body
+     * @return string
      */
-    private function open(Actor $actor, Actor $other, bool $isAnswered): string
+    private function open(Actor $actor, Actor $other, bool $isAnswered, Option $body = new None()): string
     {
         $memberIds = [$actor->actorId(), $other->actorId()];
 
-        $this->gate->assertMayOpen($actor->actorId(), $memberIds, $isAnswered);
+        $this->gate->assertMayOpen($actor->actorId(), $memberIds, $isAnswered, $body);
 
         return $this->commands->dispatch(new OpenDirectInboxCommand($memberIds))->id;
     }
@@ -122,14 +142,28 @@ final readonly class SharedInboxResolver
     }
 
     /**
-     * Refuses sending to oneself or to an agent of another user.
+     * Refuses sending to oneself, or to an agent of another user the sender shares no inbox with.
      */
-    private function assertRecipient(Actor $sender, string $recipientId): void
+    private function assertRecipient(Actor $sender, string $recipientId, string $address): void
     {
         if ($recipientId === $sender->actorId()) {
             throw InboxRefused::messageToOneself();
         }
 
-        $this->workers->assertOpenTo($sender, $recipientId);
+        if (! $this->sharesInbox($sender, $recipientId) && ! $this->workers->isOpenTo($sender, $recipientId)) {
+            throw InboxRefused::recipientUnavailable($address);
+        }
+    }
+
+    /**
+     * Whether the two are in one inbox that is not archived, as an agent is with the one that started it.
+     */
+    private function sharesInbox(Actor $sender, string $recipientId): bool
+    {
+        return Inbox::query()
+            ->withMember($sender)
+            ->withAnyMember([$recipientId])
+            ->notArchived()
+            ->exists();
     }
 }

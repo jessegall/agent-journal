@@ -43,8 +43,7 @@ final readonly class CardEntryFactory implements MarkEntryFactory
      */
     private function entryWith(ChatMark $mark, RecordReference $record, RecordCardData $card): ChatCardEntryData
     {
-        return ChatCardEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return ChatCardEntryData::from($this->authors->headOf($mark), [
             'text' => $card->title,
             'card' => $card,
             'panelHref' => $this->records->addressOf($mark->inbox_id, $record),

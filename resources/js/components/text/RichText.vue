@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { nextTick, onMounted, useTemplateRef, watch } from "vue";
-import FlowDiagram from "@components/reading/FlowDiagram.vue";
-import { useDiagrams } from "./useDiagrams";
+import { useDrawings } from "./useDrawings";
 import { colorCode } from "@shared/codeColors";
 
 /**
  * A text the journal's safe Markdown renderer turned into HTML on the server, such as a report's or a revision's text.
- * Its code blocks are coloured by the language they name, in the colour scheme chosen for all code, and its diagrams are
- * drawn.
+ * Its code blocks are coloured by the language they name, in the colour scheme chosen for all code, and its charts and
+ * diagrams are drawn.
  */
 
 // ----------[ Setup ]----------
@@ -22,7 +21,7 @@ const text = useTemplateRef<HTMLElement>("text");
 
 // ----------[ Composables ]----------
 
-const diagrams = useDiagrams(
+const drawings = useDrawings(
     () => text.value,
     () => props.html,
 );
@@ -50,8 +49,8 @@ function colorBlocksAgain(): void {
 <template>
     <div class="relative">
         <div ref="text" class="rich-text [overflow-wrap:anywhere]" v-html="html" />
-        <template v-for="({ place, diagram }, index) in diagrams" :key="index">
-            <Teleport :to="place"><FlowDiagram :diagram="diagram" /></Teleport>
+        <template v-for="(drawing, index) in drawings" :key="index">
+            <Teleport :to="drawing.place"><component :is="drawing.is" v-bind="drawing.props" /></Teleport>
         </template>
     </div>
 </template>

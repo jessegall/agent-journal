@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Machine\MachineShares;
+use App\Engine\Sessions\Events\TurnsHeldBack;
+use App\Engine\Sessions\HeldTurns;
 use App\Engine\Sessions\TurnDispatcher;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\WaitingTurnLine;
@@ -24,11 +26,13 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LinesUpTurns;
 use Tests\Support\WritesMachineFiles;
 
 #[TestSubject(TurnDispatcher::class)]
 final class TurnDispatcherTest extends EngineTestCase
 {
+    use LinesUpTurns;
     use WritesMachineFiles;
 
     /**
@@ -308,6 +312,46 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 40);
     }
 
+    public function test_a_turn_that_only_waits_for_its_provider_leaves_its_place_to_the_next(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 1]);
+
+        $queue = $this->redisTurns();
+        $held = $this->app->make(HeldTurns::class);
+        $lock = $this->lockOfAnotherWorker();
+
+        $this->recordEvents();
+
+        $dispatcher = $this->dispatcher();
+
+        $queue->push(new ReplyToMessage(self::AGENT, 'inbox', 'first'));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        // Its worker took the turn, and the second one stands in line.
+        $queue->pop();
+        $lock->hasTaken(self::AGENT);
+        $queue->push(new ReplyToMessage('01JACTORBBBBBBBBBBBBBBBBBB', 'inbox', 'second'));
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+        $this->assertRaised(TurnsHeldBack::class);
+
+        $held->add(self::AGENT);
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 2);
+
+        // A turn whose worker is gone holds no place any more, and gives none away either.
+        $lock->release(self::AGENT);
+
+        $this->assertSame(0, $held->count());
+        $held->remove(self::AGENT);
+    }
+
     public function test_one_turn_runs_on_a_machine_without_free_memory(): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
@@ -319,6 +363,63 @@ final class TurnDispatcherTest extends EngineTestCase
         $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 1);
+    }
+
+    public function test_three_small_turns_run_at_once_on_a_server_of_four_gigabytes_with_memory_free(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 0, 'journal.on_server' => true]);
+
+        // Three agents need 768 megabytes in their first minute; with less free the third one waits.
+        $this->assertSame(3, $this->workersOnServerWith(0.8));
+        $this->assertSame(2, $this->workersOnServerWith(0.7));
+    }
+
+    public function test_three_agents_work_at_once_on_a_full_server_with_swap_and_one_on_a_server_without(): void
+    {
+        config(['journal.turns.most' => 0, 'journal.on_server' => true]);
+
+        $this->assertSame(3, $this->workersOnServerWith(0.125, freeSwapGigabytes: 2.8));
+        $this->assertSame(1, $this->workersOnServerWith(0.125));
+    }
+
+    public function test_a_fourth_agent_needs_free_memory_and_no_swap(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 5]);
+
+        $this->writeMachine(4, 0.125, freeSwap: 2.8);
+
+        $this->turns->pending = 5;
+
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 3);
+    }
+
+    /**
+     * How many workers start for five turns on a server of four gigabytes with this much memory and swap free.
+     */
+    private function workersOnServerWith(float $freeGigabytes, float $freeSwapGigabytes = 0): int
+    {
+        $this->writeMachine(4, $freeGigabytes, freeSwap: $freeSwapGigabytes);
+        $this->app->forgetScopedInstances();
+
+        $this->turns->pending = 5;
+
+        $started = 0;
+
+        Process::fake(function () use (&$started): mixed {
+            $started++;
+
+            return Process::describe()->runsFor(self::LONG_RUN);
+        });
+
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        return $started;
     }
 
     public function test_a_turn_waits_until_there_is_memory_beside_the_agents_that_just_started(): void
@@ -402,6 +503,117 @@ final class TurnDispatcherTest extends EngineTestCase
         $queue->clear(null);
     }
 
+    public function test_the_turns_a_person_waits_for_start_before_those_of_agents_in_the_order_they_came(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+
+        foreach (['agent-1', 'agent-2', 'agent-3'] as $name) {
+            $queue->push(self::turnOn($name));
+        }
+
+        $queue->push(self::turnOn('person-1')->startingFirstWhen(true));
+        $queue->later(5, self::turnOn('person-2')->startingFirstWhen(true));
+
+        $this->travel(6)->seconds();
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        $order = ['person-1', 'person-2', 'agent-1', 'agent-2', 'agent-3'];
+
+        $this->assertSame($order, self::messagesOn($queue));
+    }
+
+    public function test_an_agent_a_person_waits_for_gets_its_earlier_turn_first_too(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+        $waiting = $this->app->make(WaitingTurnLine::class);
+
+        $waiting->add(self::AGENT, self::turnOn('own-turn'));
+        $waiting->add(self::AGENT, self::turnOn('person')->startingFirstWhen(true));
+        $waiting->add(self::AGENT, self::turnOn('later-turn'));
+
+        $queue->push(self::turnOn('other-agent'));
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->assertSame(['own-turn', 'other-agent'], self::messagesOn($queue));
+
+        $queue->push(self::turnOn('other-agent'));
+        $waiting->moveFirst(self::AGENT);
+        $waiting->moveFirst(self::AGENT);
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->assertSame(['person', 'other-agent', 'later-turn'], self::messagesOn($queue));
+    }
+
+    public function test_a_turn_a_person_waits_for_whose_worker_was_lost_goes_back_in_front(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+        $dispatcher = $this->dispatcher();
+
+        $queue->push(self::turnOn('person')->startingFirstWhen(true));
+        $queue->pop();
+        $queue->push(self::turnOn('agent'));
+
+        $dispatcher->releaseClaimedTurns();
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        $this->assertSame(['person', 'agent'], self::messagesOn($queue));
+    }
+
+    public function test_turns_held_back_are_reported_again_every_five_seconds_while_they_wait(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 1]);
+
+        $this->recordEvents();
+        $this->turns->pending = 2;
+
+        $dispatcher = $this->dispatcher();
+
+        foreach (range(1, 21) as $ignored) {
+            $dispatcher->dispatch(self::ignoreOutput(...));
+        }
+
+        $this->assertRaisedTimes(TurnsHeldBack::class, 2);
+    }
+
+    /**
+     * A turn on the message, of an agent that does nothing.
+     */
+    private static function turnOn(string $messageId): ReplyToMessage
+    {
+        return new ReplyToMessage(self::AGENT, 'inbox', $messageId);
+    }
+
+    /**
+     * The messages of the turns in the order workers take them, after which the queue is empty.
+     *
+     * @param  RedisQueue  $queue
+     * @return list<string>
+     */
+    private static function messagesOn(RedisQueue $queue): array
+    {
+        $messageIds = [];
+
+        while (($job = $queue->pop()) !== null) {
+            $turn = unserialize($job->payload()['data']['command']);
+            $messageIds[] = $turn->messageId;
+
+            $job->delete();
+        }
+
+        return $messageIds;
+    }
+
     #[TestWith([3, 3], 'turns that end by themselves')]
     #[TestWith([1000, 80], 'turns that would hold up the new ones')]
     public function test_a_dispatcher_that_stops_waits_twenty_seconds_for_its_turns_at_most(int $runs, int $looks): void
@@ -438,30 +650,6 @@ final class TurnDispatcherTest extends EngineTestCase
         $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
 
         $queue->clear(null);
-    }
-
-    /**
-     * The turns queue on Redis, on a line of its own.
-     */
-    private function redisTurns(): RedisQueue
-    {
-        $line = 'turns-test-'.Str::lower((string) Str::ulid());
-
-        config([
-            'queue.connections.turns' => [
-                'driver' => 'redis',
-                'connection' => 'default',
-                'queue' => $line,
-                'retry_after' => 604800,
-                'block_for' => null,
-            ],
-        ]);
-
-        $queues = $this->app->make('queue');
-
-        $this->app->instance(Queue\Factory::class, $queues);
-
-        return $queues->connection('turns');
     }
 
     /**

@@ -286,6 +286,28 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('conversation.unarchive.label', __('chat.chat_actions.unarchive')));
     }
 
+    public function test_a_chat_without_a_free_place_says_who_works_now_and_where_an_owner_changes_the_number(): void
+    {
+        $user = $this->actor();
+        $worker = $this->agentStartingAt(StartStep::ReadPrompt, $user);
+        $agent = $this->agentStartingAt(StartStep::WaitForPlace, $user);
+        $chatId = $this->startOf($agent)->inbox_id;
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $worker->actorId(),
+            $this->startOf($worker)->inbox_id,
+            DriverRun::hashOf('a-token'),
+            StreamJsonDriver::class,
+        ));
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.starts.0.wait.reason', 'place')
+            ->where('agentStarts.starts.0.wait.next', 'starts_by_itself')
+            ->where('agentBar.startWait.reason', 'place')
+            ->has('agentStarts.place.line')
+            ->where('agentStarts.place.action.label', __('chat.places.change')));
+    }
+
     public function test_a_first_start_shows_its_steps_and_the_bar_what_it_is_at(): void
     {
         $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());

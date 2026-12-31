@@ -49,6 +49,7 @@ final class ToolsWithOutsidersTest extends EngineTestCase
             'messages_read',
             'overview_read',
             'skills_read',
+            'stops_read',
             'uploads_read',
         ], collect($tools)->sort()->values()->all());
     }

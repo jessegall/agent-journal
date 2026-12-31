@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Enums\TriggerType;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -29,7 +31,8 @@ final class DraftTriggerData extends JournalData
      * @param  Option<string>  $target
      * @param  Option<string>  $command
      * @param  int  $everyMinutes
-     * @param  string  $explanation
+     * @param  array<string, mixed>  $condition
+     * @param  Option<string>  $explanation
      */
     public function __construct(
         public readonly Option $type,
@@ -45,6 +48,8 @@ final class DraftTriggerData extends JournalData
         public readonly Option $target,
         public readonly Option $command,
         public readonly int $everyMinutes = 0,
-        public readonly string $explanation = '',
+        #[RawData('the values of the condition of its event, as the form edits them')]
+        public readonly array $condition = [],
+        public readonly Option $explanation = new None(),
     ) {}
 }

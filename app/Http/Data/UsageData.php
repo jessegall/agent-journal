@@ -49,7 +49,7 @@ final class UsageData extends JournalData
      */
     public static function fromUsageLimitData(UsageLimitData $limit): self
     {
-        $label = self::windowLabel($limit->windowMinutes);
+        $label = $limit->model->getOrCall(static fn (): string => self::windowLabel($limit->windowMinutes));
 
         if ($limit->isOver()) {
             return new self($label, 0);
@@ -59,7 +59,7 @@ final class UsageData extends JournalData
     }
 
     /**
-     * What a limit counts, in words, such as Usage 5 hours or Usage 7 days.
+     * The window of a limit in words, such as 5 hours or 7 days.
      */
     private static function windowLabel(int $minutes): string
     {

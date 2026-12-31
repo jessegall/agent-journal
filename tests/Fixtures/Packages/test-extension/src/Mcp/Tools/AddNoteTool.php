@@ -26,9 +26,7 @@ final class AddNoteTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'title' => $schema->string()->description(__('test_extension.tools.add.title'))->required(),
-        ];
+        return ['title' => $schema->string()->description(__('test_extension.tools.add.title'))->required()];
     }
 
     /**
@@ -46,6 +44,6 @@ final class AddNoteTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        return new CreateTestNoteCommand(CreateNoteData::new($request->string('title')->toString()));
+        return new CreateTestNoteCommand(CreateNoteData::from($request));
     }
 }

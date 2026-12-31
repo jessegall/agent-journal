@@ -14,11 +14,14 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(JoinPage::class)]
 final class JoinPageTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
+
     private User $owner;
 
     /**
@@ -77,10 +80,14 @@ final class JoinPageTest extends EngineTestCase
      */
     private function add(array $user): TestResponse
     {
-        return $this->from(route('users.index'))->post(route('users.store'), [
+        $this->openBrowser();
+
+        $question = $this->from(route('users.index'))->post(route('users.store'), [
             ...$user,
             AddUserRequest::NEXT_DIALOG => DialogReferenceData::to(UserAddedDialog::class)->key,
         ]);
+
+        return $this->confirmPassword($question);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -54,9 +55,11 @@ final class ScriptEvaluation implements ScriptRun
      * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
      */
     public function __construct(
+        #[KeyedByName('the name the script calls an object')]
         private readonly array $objects,
         public readonly ScriptNameResolver $names,
         public readonly ScriptDeliveryData $scriptDelivery,
+        #[KeyedByName('the name the script calls a store')]
         private readonly array $storeStarts,
         public readonly Option $recipient = new None(),
     ) {}

@@ -6,6 +6,7 @@ namespace Domain\TestExtension\Http\Pages;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Records\RecordReference;
+use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
@@ -91,6 +92,15 @@ final class NotesWaitingPage extends PageObject implements Screen
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function stepsAbove(): array
+    {
+        return [BreadcrumbData::to(__('test_extension.title'), route('test-notes.index'))];
+    }
+
+    /**
      * The card of the first record.
      *
      * @return list<RecordCardData>
@@ -133,6 +143,7 @@ final class NotesWaitingPage extends PageObject implements Screen
     /**
      * The card of the record, when the viewer may see it.
      *
+     * @param  RecordReference  $record
      * @return list<RecordCardData>
      */
     private function cardOf(RecordReference $record): array

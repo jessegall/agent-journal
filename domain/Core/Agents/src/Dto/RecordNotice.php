@@ -55,6 +55,15 @@ final class RecordNotice extends JournalDto implements AgentNotice
      * {@inheritDoc}
      */
     #[Override]
+    public function writerIds(): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function messageInboxId(): Option
     {
         return None::create();

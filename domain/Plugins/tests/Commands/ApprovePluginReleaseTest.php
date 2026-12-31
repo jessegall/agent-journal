@@ -37,6 +37,7 @@ final class ApprovePluginReleaseTest extends EngineTestCase
         $approved = Plugin::query()->findOrFail($pluginId)->releases()->firstOrFail();
 
         $this->assertNotNull($approved->approved_at);
+
         $this->assertThrows(
             fn () => $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $releaseId, self::DIGEST)),
             PluginRefused::class,
@@ -69,6 +70,7 @@ final class ApprovePluginReleaseTest extends EngineTestCase
     /**
      * A plugin with one staged release that is not approved yet.
      *
+     * @param  string  $ownerId
      * @return array{string, string}
      */
     #[WritesRecords('a release that was staged before, which takes a repository to fetch')]
@@ -79,13 +81,25 @@ final class ApprovePluginReleaseTest extends EngineTestCase
         $now = now();
 
         DB::table('plugins')->insert([
-            'id' => $pluginId, 'actor_id' => $ownerId, 'key' => 'code-commandments',
-            'source' => 'built-in', 'created_at' => $now, 'updated_at' => $now,
+            'id' => $pluginId,
+            'actor_id' => $ownerId,
+            'key' => 'line-counter',
+            'source' => 'built-in',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
+
         DB::table('plugin_releases')->insert([
-            'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,
-            'protocol_version' => 1, 'digest' => self::DIGEST, 'manifest' => '{}', 'capabilities' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+            'id' => $releaseId,
+            'plugin_id' => $pluginId,
+            'version' => '1.0.0',
+            'manifest_version' => 1,
+            'protocol_version' => 1,
+            'digest' => self::DIGEST,
+            'manifest' => '{}',
+            'capabilities' => '[]',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         return [$pluginId, $releaseId];

@@ -102,7 +102,7 @@ final readonly class StartAgentHandler extends CommandHandler
         $seen = $plan->detailsFor(ObservedInRun::class);
         $role = $report->name->getOrElse(Optional::create());
 
-        $model = $host->modelNamed($report->model);
+        $model = $host->modelFor($report);
 
         $data = CreateAgentData::new($plan->driver, $model->key(), $host->effort->key(), role: $role);
         $child = Agent::create($host->account, $data, $host->owner_actor_id);

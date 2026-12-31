@@ -7,6 +7,7 @@ use Domain\Autofill\AutofillDomain;
 use Domain\Automation\AutomationDomain;
 use Domain\Books\BooksDomain;
 use Domain\Chat\ChatDomain;
+use Domain\Code\CodeDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Delegation\DelegationDomain;
 use Domain\Documents\DocumentsDomain;
@@ -15,6 +16,7 @@ use Domain\Integrations\IntegrationsDomain;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Machines\MachinesDomain;
 use Domain\Memory\MemoryDomain;
+use Domain\Metrics\MetricsDomain;
 use Domain\Notes\NotesDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
@@ -110,6 +112,7 @@ return [
         TasksDomain::class,
         PlansDomain::class,
         NotesDomain::class,
+        MetricsDomain::class,
         TagsDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,
@@ -124,6 +127,7 @@ return [
         DocumentsDomain::class,
         ArtifactsDomain::class,
         BooksDomain::class,
+        CodeDomain::class,
         QuestionsDomain::class,
         MemoryDomain::class,
         ScriptsDomain::class,
@@ -180,6 +184,10 @@ return [
     'hooks' => [
         'address' => env('JOURNAL_HOOKS_ADDRESS', 'http://hooks:54711'),
         'workers' => (int) env('JOURNAL_HOOK_WORKERS', 0),
+
+        // Whether the program for hooks answers new runs by itself also while it has no card that holds. Turn it off
+        // while a copy of that program still runs that does not read the newest form of a card.
+        'guards_runs' => (bool) env('JOURNAL_GUARDED_RUNS', true),
     ],
 
     'docker' => [

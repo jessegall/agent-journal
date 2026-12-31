@@ -117,10 +117,10 @@ final readonly class MachineAddress
         $origin = "https://{$ip}:{$port}";
 
         if (! is_string($name) || ! preg_match('/\A[a-z0-9-]{1,63}\.local\z/i', $name)) {
-            return new MachineSite($origin, pin: new Some($pin), page: $this->pages->opened());
+            return new MachineSite($origin, pin: new Some($pin));
         }
 
-        return new MachineSite("https://{$name}:{$port}", new Some($origin), new Some($pin), $this->pages->opened());
+        return new MachineSite("https://{$name}:{$port}", new Some($origin), new Some($pin));
     }
 
     /**
@@ -151,7 +151,9 @@ final readonly class MachineAddress
      */
     private function starting(Option $cause = new None()): ServiceUnavailableHttpException
     {
-        return new ServiceUnavailableHttpException(0, __('machines.network_starting'), $cause->getOrElse(null));
+        $line = $this->network->isHeldByDocker() ? 'machines.network_needs_docker' : 'machines.network_starting';
+
+        return new ServiceUnavailableHttpException(0, __($line), $cause->getOrElse(null));
     }
 
     /**

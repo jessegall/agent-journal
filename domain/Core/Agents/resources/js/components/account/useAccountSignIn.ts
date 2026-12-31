@@ -24,7 +24,7 @@ export function useAccountSignIn(props: AccountSignInOptions) {
     const isCodeSent = ref(false);
     const isStarting = ref(false);
     const didNotStart = ref(false);
-    const loginForm = useForm({ provider: provider.value });
+    const loginForm = useForm({ provider: provider.value, accountId: props.dialog.accountId });
     const cancelForm = useForm({});
     let signInTab: Window | null = null;
 
@@ -43,7 +43,10 @@ export function useAccountSignIn(props: AccountSignInOptions) {
         if (props.dialog.isRenewal && found === undefined) start();
     });
 
-    onBeforeUnmount(cancelRunning);
+    onBeforeUnmount(() => {
+        // A sign-in to an account again stays, so its card can go on with it.
+        if (!props.dialog.isRenewal) cancelRunning();
+    });
 
     function startWithChoice(): void {
         if (!provider.value) return;

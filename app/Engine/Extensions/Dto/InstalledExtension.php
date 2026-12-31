@@ -79,6 +79,14 @@ final class InstalledExtension extends JournalDto
     }
 
     /**
+     * The same extension, left out of the journal for the reason.
+     */
+    public function leftOutFor(string $reason): self
+    {
+        return new self($this->package, $this->domains, $this->version, $this->commit, new Some($reason));
+    }
+
+    /**
      * Whether the domain is one of its own.
      */
     public function holds(string $domain): bool

@@ -22,7 +22,7 @@ const SLIDE = setupSlide.transitionTo(props.stage);
         <Transition appear :name="SLIDE">
             <div
                 class="relative mt-6 mb-[52px] w-[calc(100%-32px)]"
-                :class="layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]'"
+                :class="layout.isWide ? 'max-w-[648px]' : 'max-w-[520px]'"
                 data-setup-column
             >
                 <slot />

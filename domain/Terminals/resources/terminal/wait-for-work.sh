@@ -16,6 +16,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/left-ends.sh"
 . "$(dirname "$0")/lib/journal-updates.sh"
 . "$(dirname "$0")/lib/headless.sh"
+. "$(dirname "$0")/lib/machine-mark.sh"
 if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
     . "$JOURNAL_BUNDLE/lib/private-paths.sh"
     . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
@@ -40,13 +41,11 @@ PROCESS_POLL_SECONDS=10
 # The server releases an unchanged revision after 25 seconds. Allow time for the connection and the reply.
 WORK_WAIT_SECONDS=25
 WORK_TIMEOUT_SECONDS=27
-# The seconds without a key after which a terminal may start again.
-RESTART_QUIET_SECONDS=10
 # The journal can retry a line that did not start a turn after sixty seconds.
 WAKE_RETRY_SECONDS=61
 
 main() {
-    local driver="$1" folder="$2" driver_pid="${4:-$PPID}" root origin client_digest needs_restart=no
+    local driver="$1" folder="$2" driver_pid="${4:-$PPID}" root origin client_digest
     # An agent without a window has the waiter its launcher keeps. One a hook of its turn starts would wait for the end of
     # the turn that waits for that hook.
     [ "${JOURNAL_HEADLESS:-}" != yes ] || [ -n "${4:-}" ] || exit 0
@@ -58,20 +57,19 @@ main() {
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
     renew_display
-    ! has_old_start_files "$folder" "$driver" || needs_restart=yes
     ! command -v renew_settings > /dev/null || renew_settings "$folder" || :
-    rm -f "$folder/question-open" "$folder/question-ended"
-    wait_for_work "$origin" "$folder" "$root" "$driver_pid" "$client_digest" "$needs_restart" "$@"
+    rm -f "$folder/question-open" "$folder/question-ended" "$folder/files-repaired"
+    wait_for_work "$origin" "$folder" "$root" "$driver_pid" "$client_digest" "$@"
 }
 
 # Renews the connection, measures what the agent uses and takes the work that waits, until the driver ends:
-#   wait_for_work <origin> <chat folder> <project folder> <driver id> <client digest> <needs restart> <own arguments>
+#   wait_for_work <origin> <chat folder> <project folder> <driver id> <client digest> <own arguments>
 wait_for_work() {
-    local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5" needs_restart="$6"
+    local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5"
     local response="$2/wake.response" delay=2 signal= poll_fast=no times_reader=
     local last_sign=0 last_times=0 last_memory=0 last_poll=0 next_probe=0 wake_retry=0
     local now=0 status live times memory takes_wake interval revision has_slept=no updates wait before
-    shift 6
+    shift 5
     updates=$(print_updates_folder "$origin")
     while is_waiting_for "$driver_pid" "$folder"; do
         if [ "$has_slept" = yes ]; then now=$((now + 1)); else now=$(date +%s); fi
@@ -80,13 +78,13 @@ wait_for_work() {
         ! follow_question "$folder" || last_sign=0
         if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
             now=$(date +%s)
-            sign_connection "$origin" "$folder" "$client_digest" "$needs_restart"
+            sign_connection "$origin" "$folder" "$client_digest"
             last_sign=$now
             take_sign_reply "$origin" "$folder/sign.headers" "$client_digest"
-            ! restart_terminal "$folder/sign.headers" "$folder" "$driver_pid" || exit 0
         fi
 
-        if [ "$wake_retry" -eq 0 ] && { has_newer_files "$updates" || has_newer_files "${JOURNAL_BUNDLE%/*}"; }; then
+        if [ "$wake_retry" -eq 0 ] && { [ -f "$folder/files-repaired" ] || has_newer_files "$updates" ||
+            has_newer_files "${JOURNAL_BUNDLE%/*}"; }; then
             take_newer_files "$times_reader" "$origin" "$@"
         fi
 
@@ -144,16 +142,20 @@ wait_for_work() {
         fi
 
         last_poll=$now
+        [ "${JOURNAL_HEADLESS:-}" != yes ] || gather_usage "$folder"
         live=$(live_processes "$folder")
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
-            "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory" "$client_digest") || status=000
+            "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory" "$client_digest" \
+            "$folder/usage.sending") || status=000
         case "$status" in
-            200 | 204) ;;
+            200 | 204) rm -f -- "$folder/usage.sending" ;;
             401 | 403 | 404) mark_disconnected "$folder"; exit 0 ;;
             *) signal=; sleep "$delay"; delay=$(longer_delay "$delay"); continue ;;
         esac
 
         take_signal_offer "$response.headers"
+        take_waiting_starts "$response.headers"
+        take_leave "$response.headers" "$folder"
         poll_fast=no
         [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
         take_interrupt "$response.headers" "$folder"
@@ -223,16 +225,6 @@ asks_fast_polls() {
     [ "$HEADER" = yes ]
 }
 
-# Whether this terminal can start again, and a new start would change something its driver runs with:
-# has_old_start_files <chat folder> <driver>
-has_old_start_files() {
-    local started
-    can_start_again "$1" || return 1
-    started=$(cat "$1/started-with")
-    needs_new_settings "$started" "$JOURNAL_BUNDLE" "$2" "$1" ||
-        needs_new_start "$started" "$JOURNAL_BUNDLE" "$(print_start_files "$1")"
-}
-
 # Whether the folder of clients names another one than this as the newest: has_newer_files <folder of the clients>
 has_newer_files() {
     local newest=
@@ -240,13 +232,14 @@ has_newer_files() {
     [ -n "$newest" ] && [ "$1/$newest" != "$JOURNAL_BUNDLE" ]
 }
 
-# Goes on as the waiter of the newest client for this journal when that is another than this one's, so a terminal that
-# stays open works with the files of the journal after an update, without a restart:
+# Goes on as the waiter of the newest client for this journal when that is another than this one's, or when its own files
+# were repaired, so a terminal that stays open works with the files of the journal without a restart:
 #   take_newer_files <times reader> <origin> <driver> <chat folder> <project folder>
 take_newer_files() {
     local newest
     newest=$(print_newest_client "$2" "$JOURNAL_BUNDLE") || return 0
-    [ "$newest" != "$JOURNAL_BUNDLE" ] && [ -f "$newest/wait-for-work.sh" ] || return 0
+    [ "$newest" != "$JOURNAL_BUNDLE" ] || [ -f "$4/files-repaired" ] || return 0
+    [ -f "$newest/wait-for-work.sh" ] || return 0
     # An older waiter writes no line to the pipe, so an agent without a window would never wake.
     [ "${JOURNAL_HEADLESS:-}" != yes ] || grep -qs poke_headless "$newest/wait-for-work.sh" || return 0
     [ -z "$1" ] || kill "$1" 2> /dev/null
@@ -263,15 +256,16 @@ renew_display() {
     mv "$JOURNAL_DISPLAY_FOLDER/newer-client.next" "$JOURNAL_DISPLAY_FOLDER/newer-client"
 }
 
-# The programs that keep running beside the driver until it starts again: its channel, and the display of an older client.
-print_start_files() {
-    [ "$(cat "$1/delivery-method" 2> /dev/null)" != channel ] || printf '%s ' "${DRIVER_CHANNEL_FILES:-}"
-    ! is_behind_display || can_renew_display || printf '%s' "$DISPLAY_FILES"
-}
-
 # Whether the display can take newer lines while it runs: it then names its client, as one of an older client does not.
 can_renew_display() {
     is_behind_display && [ -s "$JOURNAL_DISPLAY_FOLDER/client" ]
+}
+
+# Fetches the files of the journal, and notes it in the chat folder when they are this waiter's own that had changed:
+# fetch_newer_files <origin> <digest> <chat folder>
+fetch_newer_files() {
+    fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$2" "$JOURNAL_BUNDLE" || return 0
+    [ "$2" != "${JOURNAL_BUNDLE##*/}" ] || : > "$3/files-repaired"
 }
 
 # Does what the answer to a sign asks: fetches the files the journal has now, beside this waiter, and has the display ask
@@ -281,8 +275,7 @@ take_sign_reply() {
     find_header "$2" '[Jj]ournal-[Cc]lient-[Dd]igest:'
     digest=$HEADER
     if [ -n "$3" ] && [ -n "$digest" ] && [ "$digest" != "$3" ] && updates_by_itself "$1"; then
-        fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$digest" "$JOURNAL_BUNDLE" \
-            > /dev/null 2>&1 &
+        fetch_newer_files "$1" "$digest" "${2%/*}" > /dev/null 2>&1 &
     fi
     take_update_question "$2"
 }
@@ -294,37 +287,22 @@ take_update_question() {
     if [ "$HEADER" = yes ] && asks_updates; then
         : > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
     fi
+    leave_menu_choice "$1"
 }
 
-# Ends the driver when the journal lets this terminal start again on the newer files; the journal command around it then
-# goes on in the same chat with the code of the answer. Fails while there is no such answer or somebody types:
-#   restart_terminal <headers> <chat folder> <driver id>
-restart_terminal() {
-    local answer
-    find_header "$1" '[Jj]ournal-[Rr]estart:'
-    answer=$HEADER
-    case "$answer" in '' | *[!0-9A-Za-z:]* | :* | *: | *:*:*) return 1 ;; *:*) ;; *) return 1 ;; esac
-    can_start_again "$2" && ! is_typed_in || return 1
-    (umask 077 && printf '%s\n' "$answer" > "$2/restart") || return 1
-    if is_behind_display; then
-        : > "$JOURNAL_DISPLAY_FOLDER/disconnected"
-    else
-        kill -TERM "$3" 2> /dev/null
-    fi
+# Leaves what the journal chose for the menu the driver waits on for the display to press, once there is a choice; it is
+# written whole before the display can see it: leave_menu_choice <headers>
+leave_menu_choice() {
+    find_header "$1" '[Jj]ournal-[Mm]enu-[Cc]hoice:'
+    case "$HEADER" in '' | *' wait') return 0 ;; esac
+    waits_on_menu || return 0
+    printf '%s\n' "$HEADER" > "$JOURNAL_DISPLAY_FOLDER/menu-choice.next"
+    mv -f "$JOURNAL_DISPLAY_FOLDER/menu-choice.next" "$JOURNAL_DISPLAY_FOLDER/menu-choice"
 }
 
-# Whether the journal command around the driver starts it again: the chat folder then names the client it started with.
-can_start_again() {
-    [ "${JOURNAL_HEADLESS:-}" != yes ] && [ -s "$1/started-with" ]
-}
-
-# Whether the user typed something lately, or left a text that was not sent.
-is_typed_in() {
-    local last
-    is_behind_display || return 1
-    [ ! -s "$JOURNAL_DISPLAY_FOLDER/unsent" ] || return 0
-    last=$(cat "$JOURNAL_DISPLAY_FOLDER/last-key" 2> /dev/null) || last=0
-    [ $(( $(date +%s) - ${last:-0} )) -lt "$RESTART_QUIET_SECONDS" ]
+# Whether the display around the driver waits for the journal to choose a line of a menu.
+waits_on_menu() {
+    is_behind_display && [ -s "$JOURNAL_DISPLAY_FOLDER/menu-waits" ]
 }
 
 # Whether the display around the driver can show the question about updates.
@@ -332,7 +310,7 @@ asks_updates() {
     is_behind_display && [ "${JOURNAL_DISPLAY_ASKS_UPDATES:-}" = yes ] && [ "${JOURNAL_HEADLESS:-}" != yes ]
 }
 
-# Whether the display shows that question and tells the journal when it does, as one of an older client does not.
+# Whether the display shows that question and notifies the journal when it does, as one of an older client does not.
 tells_update_question() {
     asks_updates && [ "${JOURNAL_DISPLAY_TELLS_QUESTION:-}" = yes ]
 }
@@ -374,6 +352,21 @@ take_signal_offer() {
     case "$key" in *[!0-9a-f]*) return 0 ;; esac
     case "$revision" in ''|*[!0-9]*) return 0 ;; esac
     signal=$HEADER
+}
+
+# Starts the agents of closed terminals that wait for this machine, when the answer says there are: <headers>
+take_waiting_starts() {
+    find_header "$1" '[Jj]ournal-[Ww]aiting-[Ss]tarts:'
+    [ "$HEADER" = yes ] && [ -z "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_BUNDLE/take-starts.sh" ] || return 0
+    sh "$JOURNAL_BUNDLE/take-starts.sh" > /dev/null 2>&1 < /dev/null &
+}
+
+# Has an agent without a window end after its turn, when a terminal asks for its chat: <headers> <chat folder>
+take_leave() {
+    find_header "$1" '[Jj]ournal-[Ll]eave:'
+    [ "$HEADER" = yes ] && [ "${JOURNAL_HEADLESS:-}" = yes ] && [ ! -e "$2/leaving" ] || return 0
+    : > "$2/leaving"
+    wake_headless
 }
 
 # The driver's wake file beside this script says how to reach it; a driver without one is not waited for.
@@ -597,9 +590,11 @@ post_with_token() {
         [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
+        ! command -v print_machine_mark_line > /dev/null || print_machine_mark_line "$1"
         ! types_settings || printf 'header = "Journal-Takes-Settings: yes"\n'
         ! tells_update_question || printf 'header = "Journal-Takes-Update-Question: yes"\n'
         [ -z "${9:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$9"
+        [ ! -s "${10:-}" ] || printf 'data-urlencode = "usage@%s"\n' "${10}"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
@@ -618,7 +613,7 @@ follow_question() {
 }
 
 # Renews the terminal chat's connection and says how this terminal takes newer files; the headers of the answer stay in
-# the chat folder: sign_connection <origin> <chat folder> <digest of its own files> <whether it needs a restart>
+# the chat folder: sign_connection <origin> <chat folder> <digest of its own files>
 sign_connection() {
     local updates=ask failure
     ! updates_by_itself "$1" || updates=always
@@ -627,11 +622,11 @@ sign_connection() {
     {
         printf 'header = "Journal-Updates: %s"\n' "$updates"
         [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
-        [ "$4" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
         ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
         ! tells_update_question || printf 'header = "Journal-Tells-Update-Question: yes"\n'
         [ ! -e "$2/question-ended" ] || printf 'header = "Journal-Question-Ended: yes"\n'
         [ -z "$3" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$3"
+        ! waits_on_menu || printf 'header = "Journal-Menu-Waits: %s"\n' "$(cat "$JOURNAL_DISPLAY_FOLDER/menu-waits")"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign" && rm -f "$2/question-ended"
 }

@@ -43,6 +43,24 @@ run_limited() {
     return "$status"
 }
 
+# Runs a command for at most the given seconds and lets what it prints through; fails when it did not end by itself or
+# failed: run_within <seconds> <command> [argument...]
+run_within() {
+    local seconds=$1 worker watcher status=0
+    shift
+    "$@" < /dev/null &
+    worker=$!
+    (
+        sleep "$seconds"
+        stop_at_once "$worker"
+    ) > /dev/null 2>&1 < /dev/null &
+    watcher=$!
+    wait "$worker" 2> /dev/null || status=$?
+    stop_at_once "$watcher"
+    wait "$watcher" 2> /dev/null || :
+    return "$status"
+}
+
 # Ends a process with every program it started.
 stop_at_once() {
     local child
@@ -123,7 +141,13 @@ list_pods_without_disk() {
 
 # Whether the journal of the folder runs in a Kubernetes cluster.
 runs_in_cluster() {
-    grep -qx 'JOURNAL_PLACE=cluster' "$1/.env" 2> /dev/null
+    local line
+    [ -r "$1/.env" ] || return 1
+    # Asked every round of the service on the machine, so the shell reads the file itself.
+    while IFS= read -r line || [ -n "$line" ]; do
+        [ "$line" != 'JOURNAL_PLACE=cluster' ] || return 0
+    done < "$1/.env"
+    return 1
 }
 
 # Points kubectl at the cluster of the journal in the folder, with k3s's own configuration in the private folder given when

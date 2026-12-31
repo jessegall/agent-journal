@@ -9,7 +9,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 #[Scoped]
-final class SettingExtensionVersionRequest extends SettingRequest
+class SettingExtensionVersionRequest extends SettingRequest
 {
     /**
      * The version of the address with its extension, read once; a missing page for one that is gone.

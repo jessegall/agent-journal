@@ -18,6 +18,7 @@ COMMON=${COMMON:-/projects/common/.git}
 . "$(dirname "$0")/lib/copy-state.sh"
 . "$(dirname "$0")/lib/extra-files.sh"
 . "$(dirname "$0")/lib/git-settings.sh"
+. "$(dirname "$0")/lib/move-branch.sh"
 . "$(dirname "$0")/lib/newest.sh"
 . "$(dirname "$0")/lib/plain-settings.sh"
 . "$(dirname "$0")/lib/worktree.sh"
@@ -48,6 +49,10 @@ main() {
             ;;
         size)
             echo "size $(print_copy_size "$SOURCE")"
+            return 0
+            ;;
+        move)
+            move_branch "$SOURCE" "$BRANCH" "$FROM" "$TO"
             return 0
             ;;
         newest)

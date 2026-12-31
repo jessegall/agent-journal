@@ -243,6 +243,7 @@ final readonly class HookEventLog
             $stored->response->asResponse(),
             $stored->textKeys,
             $stored->segments,
+            $stored->refusalKeys,
             self::waitIn($stored),
             $stored->line,
         );

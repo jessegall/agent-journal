@@ -12,6 +12,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\EveryById;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Triggers\Data\TriggerFormData;
+use App\Engine\Triggers\TriggerFormReader;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
@@ -36,7 +38,7 @@ use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\ServiceUseBag;
-use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\InsertedTextNames;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -56,7 +58,8 @@ final readonly class ChatAutomationReader
 {
     public function __construct(
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
+        private TriggerFormReader $forms,
         private CheckRunnerRegistry $runners,
         private ServiceRegistry $services,
         private CheckDisplay $checks,
@@ -117,7 +120,7 @@ final readonly class ChatAutomationReader
         return ChatAutomationChoicesData::from([
             'actions' => self::actionChoices($this->offeredDescriptions(), $this->actions->forms()),
             'speakers' => ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
-            'events' => self::eventChoices($this->triggers->labels(), $this->triggers->icons()),
+            'events' => $this->eventChoices(),
             'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
             'sources' => $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
             'checkTargets' => $this->runners->choices($viewer, $place),
@@ -207,21 +210,45 @@ final readonly class ChatAutomationReader
     }
 
     /**
+     * The form of each event of an agent, by its key.
+     *
+     * @return array<string, TriggerFormData>
+     */
+    private function formsByKey(): array
+    {
+        $offered = array_flip($this->triggers->agentKeys());
+        $forms = [];
+
+        foreach ($this->forms->all() as $form) {
+            if (array_key_exists($form->key, $offered)) {
+                $forms[$form->key] = $form;
+            }
+        }
+
+        return $forms;
+    }
+
+    /**
      * The events the form lets someone choose from.
      *
-     * @param  array<string, string>  $events  the label of each event by its key
-     * @param  array<string, Icon>  $icons  the icon of each event by its key
      * @return list<ChatAutomationEventData>
      */
-    private static function eventChoices(array $events, array $icons): array
+    private function eventChoices(): array
     {
+        $icons = $this->triggers->icons();
+        $groups = $this->triggers->groups();
+        $forms = $this->formsByKey();
         $choices = [];
 
-        foreach ($events as $key => $label) {
+        foreach ($this->triggers->labels() as $key => $label) {
             $choices[] = ChatAutomationEventData::from([
                 'value' => $key,
                 'label' => $label,
                 'icon' => $icons[$key],
+                'group' => $groups[$key],
+                'inputs' => Option::fromArraysValue($forms, $key)
+                    ->map(static fn (TriggerFormData $form): array => $form->inputs)
+                    ->getOrElse([]),
             ]);
         }
 

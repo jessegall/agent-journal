@@ -160,6 +160,22 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         return $proposal;
     }
 
+    /**
+     * The proposal of the id, refused when it is not the actor's to decide or has ended.
+     *
+     * @param  string  $id
+     * @param  Actor  $actor
+     * @return self
+     */
+    public static function decidable(string $id, Actor $actor): self
+    {
+        $proposal = self::query()->findOrFail($id);
+
+        $proposal->assertDecidableBy($actor);
+
+        return $proposal;
+    }
+
     // ----------[ Mutations ]----------
 
     /**

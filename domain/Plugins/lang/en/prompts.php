@@ -31,4 +31,12 @@ return [
     // ----------[ Review ]----------
 
     'review.message' => 'Review this check: plugin :plugin, run :run. Give the result with plugin_reviews_give (plugin :plugin, review :review).',
+
+    // ----------[ Before Plugin ]----------
+
+    'before_plugin' => 'before you use a tool of the :plugin plugin',
+
+    // ----------[ Before Plugin Tool ]----------
+
+    'before_plugin_tool' => 'before you use :tool of the :plugin plugin',
 ];

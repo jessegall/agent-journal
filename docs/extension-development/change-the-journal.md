@@ -212,7 +212,6 @@ sidebar, with the way to them:
 import { usePage } from "@inertiajs/vue3";
 import CountBadge from "@components/display/CountBadge.vue";
 import SidebarRow from "@components/shell/SidebarRow.vue";
-import { index } from "@generated/routes/box-labels";
 
 /**
  * The number of labels, with the way to their page.
@@ -226,14 +225,14 @@ defineProps<{
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ boxLabels: { label: string; count: number } }>();
+const page = usePage<{ boxLabels: { label: string; href: string; count: number } }>();
 </script>
 
 <template>
     <SidebarRow
         icon="lines"
         :label="page.props.boxLabels.label"
-        :href="index.url()"
+        :href="page.props.boxLabels.href"
         :is-mini="isMini"
         data-box-labels
     >

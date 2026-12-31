@@ -95,6 +95,11 @@
                         "type": "command",
                         "command": "journal-hook codex PermissionRequest",
                         "timeout": 600
+                    },
+                    {
+                        "type": "command",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "timeout": 5
                     }
                 ]
             }

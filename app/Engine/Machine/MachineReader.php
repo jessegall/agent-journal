@@ -57,7 +57,7 @@ final readonly class MachineReader
             return new None();
         }
 
-        return new Some(new MachineMemory($total, $available));
+        return new Some(new MachineMemory($total, $available, self::bytesNamed('SwapFree', $lines)));
     }
 
     /**

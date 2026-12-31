@@ -69,8 +69,7 @@ final readonly class BulkMessageEntryFactory implements MarkEntryFactory
         $readers = ChatAuthorData::ofName(trans_choice('chat.bulk_message.agents', count($receivers)));
         $source = RecordReference::to(Message::class, $first->id);
 
-        return BulkMessageEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return BulkMessageEntryData::from($this->authors->headOf($mark), [
             'text' => ChatReplyData::startOf($shownText, self::TEXT_LIMIT),
             'bulkId' => $mark->bulkId(),
             'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),

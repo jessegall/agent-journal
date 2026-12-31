@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import { defineComponent, nextTick, ref } from "vue";
+import { defineComponent, nextTick, ref, toRaw } from "vue";
 import { useNewChat, type NewChatForm } from "./useNewChat";
 
 const low = { key: "low", label: "Low" };
@@ -80,6 +80,22 @@ it("takes the model and effort an option brings on an account of its driver", ()
     expect(chat.values.effort).toBe("high");
 });
 
+it("takes an account that comes while the page is open, and keeps what was typed", async () => {
+    const { chat, form } = chatOn("", "", "");
+
+    form.value = { ...form.value, accounts: [] } as NewChatForm;
+    await nextTick();
+    chat.values.body = "The export crashes";
+    chat.chooseOption("profile", "reviewer");
+
+    form.value = { ...form.value, accounts: [codex, claude] } as unknown as NewChatForm;
+    await nextTick();
+    expect(chat.values.account).toBe("claude");
+    expect(chat.values.model).toBe("sonnet");
+    expect(chat.values.effort).toBe("high");
+    expect(chat.values.body).toBe("The export crashes");
+});
+
 it("chooses a project that comes after you began to add one, and no other", async () => {
     const { chat, form } = chatOn("claude", "sonnet", "low");
 
@@ -154,4 +170,14 @@ it("sends the same chat under one key until it is answered, and a changed one un
     expect(keys[0]).toHaveLength(32);
     expect(keys[1]).toBe(keys[0]);
     expect(new Set(keys).size).toBe(4);
+});
+
+it("holds the bytes of a chosen file itself", async () => {
+    const { chat } = chatOn("codex", "luna", "low");
+    const chosen = new File(["12345"], "shot.png");
+
+    chat.values.files = [chosen];
+
+    await vi.waitFor(() => expect(toRaw(chat.values.files[0])).not.toBe(chosen));
+    expect(await chat.values.files[0].text()).toBe("12345");
 });

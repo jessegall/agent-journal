@@ -88,7 +88,7 @@ final readonly class ChatTabReader
      */
     public function standingOf(string $inboxId, array $actorIds): ChatTabStandingData
     {
-        $isWaiting = $this->waiting->idsAmong([$inboxId]) !== [];
+        $isWaiting = $this->waiting->idsAmong([$inboxId => $actorIds]) !== [];
         $agents = $this->agentMarks->marksFor(new Collection([$inboxId => $actorIds]));
         $agent = Option::fromArraysValue($agents, $inboxId);
 
@@ -140,7 +140,12 @@ final readonly class ChatTabReader
     {
         $inboxIds = $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
         $ranks = array_flip($inboxIds);
-        $waitingInboxIds = $this->waiting->idsAmong($inboxIds);
+
+        $members = $inboxes->mapWithKeys(
+            static fn (InboxContract $inbox): array => [$inbox->id => $inbox->memberActorIds()],
+        );
+
+        $waitingInboxIds = $this->waiting->idsAmong($members->all());
         $agentMarks = $this->agentMarks->marksOf($inboxes);
         $preferences = ChatPreferences::ofChats($actor, $inboxIds);
         $tabs = [];

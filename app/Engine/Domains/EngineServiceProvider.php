@@ -46,6 +46,7 @@ use App\Engine\Extensions\Console\ExtensionRemovalPrinter;
 use App\Engine\Extensions\Console\ExtensionTablesInstaller;
 use App\Engine\Extensions\Console\ExtensionTablesKeeper;
 use App\Engine\Extensions\ExtensionList;
+use App\Engine\Extensions\Fit\ExtensionFit;
 use App\Engine\Extensions\Listeners\AnnounceEndedInstall;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Installers\Console\GivenFolderScriptPrinter;
@@ -62,9 +63,12 @@ use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Publishing\Listeners\SendEditedInstructions;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
+use App\Engine\Queue\Console\LinePrinter;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Queue\UniqueJobDispatcher;
 use App\Engine\Records\GoneRecordCleaner;
+use App\Engine\Recordings\Console\EventRecordingRunner;
+use App\Engine\Recordings\RecordingInstaller;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
@@ -76,6 +80,7 @@ use App\Engine\Sessions\Console\HookHourPrinter;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Setups\Listeners\CompleteWelcomeSetupInTerminal;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -88,6 +93,7 @@ use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\Listeners\RenewHookDatabaseUser;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
+use App\Engine\Sessions\TurnOrder;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Console\SignalListenerRunner;
@@ -136,6 +142,7 @@ use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
+use Illuminate\Queue\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
@@ -196,7 +203,12 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
-        DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
+        DriverRunStarted::class => [
+            RecordRunStartSign::class,
+            UpdateFilesAtStart::class,
+            CompareChange::class,
+            CompleteWelcomeSetupInTerminal::class,
+        ],
         DriverRunStopRequested::class => [StopProcessesOfStoppedAgent::class],
         ActorPresenceWentOffline::class => [StopProcessesOfStoppedAgent::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
@@ -300,6 +312,9 @@ final class EngineServiceProvider extends ServiceProvider
             ...$types,
             'command' => $types['process'],
         ]);
+
+        // After every other part, as it stands before the events they listen to.
+        $this->app->make(RecordingInstaller::class)->installRunning();
     }
 
     /**
@@ -345,6 +360,10 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private function bootEngine(Dispatcher $events): void
     {
+        Queue::createPayloadUsing(
+            static fn (string $connection, mixed $queue, array $payload): array => TurnOrder::markOf($payload),
+        );
+
         $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
 
         $this->loadMigrationsFrom($engineMigrations);
@@ -378,6 +397,7 @@ final class EngineServiceProvider extends ServiceProvider
                 HookEventListener::class,
                 BuildCacheChoiceWriter::class,
                 BuildValueRecorder::class,
+                EventRecordingRunner::class,
                 ExtensionCopyComparer::class,
                 ExtensionCopySnapshotter::class,
                 ExtensionDataKeeper::class,
@@ -389,6 +409,7 @@ final class EngineServiceProvider extends ServiceProvider
                 GithubKeyPrinter::class,
                 GivenFolderScriptPrinter::class,
                 HookHourPrinter::class,
+                LinePrinter::class,
                 MigrationHoldCheck::class,
                 ReloadedDomainsAnnouncer::class,
                 SignalListenerRunner::class,
@@ -572,7 +593,10 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $loader = $this->app->make(Filesystem::class)->getRequire(base_path('vendor/autoload.php'));
 
-        $this->app->make(ExtensionList::class)->register($loader, $this->app->make('config'));
+        $config = $this->app->make('config');
+
+        $this->app->make(ExtensionFit::class)->apply($loader, $config);
+        $this->app->make(ExtensionList::class)->register($loader, $config);
     }
 
     /**

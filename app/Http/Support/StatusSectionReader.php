@@ -63,6 +63,24 @@ final readonly class StatusSectionReader
     }
 
     /**
+     * The sections in their order, each with how often its key is among the given ones.
+     *
+     * @param  list<string>  $keys
+     * @return list<ListSectionData>
+     */
+    public function sectionsHolding(array $keys): array
+    {
+        $totals = array_count_values($keys);
+        $sections = [];
+
+        foreach ($this->groups() as $group) {
+            $sections[] = ListSectionData::ofGroup($group, $totals[$group->key] ?? 0);
+        }
+
+        return $sections;
+    }
+
+    /**
      * How many of the counted records stand in the section.
      *
      * @param  string  $key

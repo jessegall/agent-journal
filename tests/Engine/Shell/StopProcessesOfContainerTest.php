@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\FixProcessFiles\FixProcessFilesCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Jobs\StartProcess;
@@ -19,10 +20,13 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\StartsPlacedProcesses;
 
 #[TestSubject(StopProcessesOfContainer::class)]
 final class StopProcessesOfContainerTest extends AgentContainerTestCase
 {
+    use StartsPlacedProcesses;
+
     public function test_the_processes_of_a_container_that_was_stopped_are_stopped(): void
     {
         $actorId = $this->workingAgent();
@@ -83,5 +87,18 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($inContainer->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($onMachine->id)->status);
+    }
+
+    public function test_a_process_on_the_machine_of_a_place_goes_on_when_its_agents_container_stops(): void
+    {
+        $actorId = $this->workingAgent();
+        $this->withMadeUpPlace();
+        $placed = $this->startOn('Atlas');
+        $this->dispatch(new FixProcessFilesCommand($placed->id));
+        $this->markStarted(Process::query()->findOrFail($placed->id)->asResource());
+
+        $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($placed->id)->status);
     }
 }

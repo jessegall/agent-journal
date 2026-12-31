@@ -560,6 +560,15 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shortStopOf(HookCall $call, string $line): ScriptReply
+    {
+        return new ScriptReply(self::REFUSED_EXIT_CODE, stderr: new Some($line));
+    }
+
+    /**
      * What ends the turn, as the driver reads it.
      *
      * @param  HookCall  $call

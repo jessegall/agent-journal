@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import { computed } from "vue";
 import { agentStateWords } from "@components/display/agentState";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -41,7 +42,7 @@ const tone = computed(() => {
             <template v-if="chat.agent"><DriverMark :mark="chat.agent.mark" :size="12" /></template>
         </template>
         <span class="block truncate text-body font-medium text-text">
-            <HighlightedText :text="chat.label" :words="words" />
+            <NamingName :is-naming="chat.isNaming"><HighlightedText :text="chat.label" :words="words" /></NamingName>
         </span>
         <template v-if="chat.agent">
             <span class="block truncate text-small text-text-3" v-text="chat.agent.name" />

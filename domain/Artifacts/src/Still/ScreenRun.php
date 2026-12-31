@@ -47,35 +47,35 @@ final readonly class ScreenRun
 
             $files[] = $finished->html;
 
-            $result = $this->resultOf($finished);
+            $result = $this->resultOf($finished, $this->millisecondsSince($started));
         } catch (ScreenNotShown $refusal) {
-            $result = ['reason' => $refusal->reason->value];
+            $result = new ScreenNotShownResult($refusal->reason->value, $this->millisecondsSince($started));
         }
-
-        $result['tookMs'] = intdiv(hrtime(true) - $started, 1_000_000);
 
         return new ScreenPage($files, json_encode($result, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     /**
      * @param  FinishedScreen  $finished
-     * @return array<string, mixed>
+     * @param  int  $tookMs
+     * @return ScreenResult
      */
-    private function resultOf(FinishedScreen $finished): array
+    private function resultOf(FinishedScreen $finished, int $tookMs): ScreenResult
     {
-        $notes = array_map(
-            static fn (LeftOutNote $note): array => [
-                'reason' => $note->reason->value,
-                'names' => $note->names,
-            ],
+        return new ScreenResult(
+            strlen($finished->html),
+            hash('sha256', $finished->html),
             $finished->leftOut,
+            $finished->more,
+            $tookMs,
         );
+    }
 
-        return [
-            'length' => strlen($finished->html),
-            'digest' => hash('sha256', $finished->html),
-            'leftOut' => $notes,
-            'more' => $finished->more,
-        ];
+    /**
+     * The whole milliseconds since a moment of the high resolution clock.
+     */
+    private function millisecondsSince(int $started): int
+    {
+        return intdiv(hrtime(true) - $started, 1_000_000);
     }
 }

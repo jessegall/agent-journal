@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import PageBar from "@components/layout/PageBar.vue";
@@ -7,6 +8,7 @@ import PagesButton from "@components/layout/PagesButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Breadcrumbs from "@components/navigation/Breadcrumbs.vue";
 import PageTabs from "@components/tabs/PageTabs.vue";
+import { isOverlayFrame, tellAround } from "@shared/overlay";
 import { translate } from "@shared/translate";
 import type { ArtifactHeadData, ArtifactLineData } from "@generated/types/artifacts";
 
@@ -21,6 +23,8 @@ const props = defineProps<{
     line: ArtifactLineData;
     open: "screens" | "source" | "history" | "comments";
 }>();
+
+const IS_FRAMED = isOverlayFrame();
 
 // ----------[ Computed ]----------
 
@@ -46,14 +50,14 @@ const tabs = computed(() => {
         <Breadcrumbs :steps="line.steps" :title="line.here">
             <h1 class="m-0 truncate text-body font-medium" data-artifact-title>{{ line.here }}</h1>
         </Breadcrumbs>
-        <template v-if="head.contextMenu !== null">
+        <template v-if="head.contextMenu">
             <ItemMenuButton :mark="head.contextMenu.mark" :subject="head.title" />
         </template>
         <span class="flex-1" />
         <template v-if="tabs.length > 0">
             <PageTabs :tabs="tabs" :label="translate('artifacts.frontend.views')" />
         </template>
-        <template v-if="head.commentsHref !== null">
+        <template v-if="head.commentsHref">
             <IconButton
                 icon="speech"
                 size="lg"
@@ -73,5 +77,12 @@ const tabs = computed(() => {
         />
         <slot />
         <PageActionButton class="ml-1" :action="head.share" is-primary data-artifact-share />
+        <template v-if="IS_FRAMED">
+            <CloseButton
+                :label="translate('core.frontend.overlay.close')"
+                data-overlay-close
+                @click="tellAround({ overlay: 'close' })"
+            />
+        </template>
     </PageBar>
 </template>

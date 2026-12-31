@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -54,9 +55,9 @@ trait JudgesIdleReloads
     /**
      * Each page this test opens, once for each test its events are divided over.
      *
-     * @return iterable<string, array{string, int, bool}>
+     * @return Generator<string, array{string, int, bool}>
      */
-    public static function judgedPages(): iterable
+    public static function judgedPages(): Generator
     {
         foreach (self::addresses() as $address => [$opened]) {
             for ($test = 0; $test < (static::partCountOf($address)); $test++) {
@@ -89,10 +90,13 @@ trait JudgesIdleReloads
         $idle = $this->idleReloadsOf($page, $address, $recordIds, $here);
         $known = static::knownIdleOf($address);
 
+        $unknown = array_values(array_diff_key($idle, $known));
+        $listed = implode('; ', $unknown);
+
         $this->assertSame(
             [],
-            array_values(array_diff_key($idle, $known)),
-            'Name the events that change it, or say in MakesPageEvents what else makes this one happen.',
+            $unknown,
+            "Name the events that change it, or say in MakesPageEvents what else makes this one happen: {$listed}",
         );
 
         // What no page listens for at all is looked for once, in the first test of the page.

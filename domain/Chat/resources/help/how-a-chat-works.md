@@ -21,6 +21,21 @@ You choose where it works: in Docker, or in a terminal on your own machine. In a
 - **The chat shows what it does:** the files it changes, the processes it runs and the subagents it starts.
 - **The chat also shows what it writes to other agents.** A message to several agents appears as one card with the number of agents; press that line to see each of them.
 
+## Charts
+
+Numbers in a message can show as a chart. Agents draw them by themselves, and you can ask for one. It works in documents and hand-ins too.
+
+Point at a chart, tap it or use the arrow keys to read the numbers of one place. Press a name to hide it. **Table** shows the same numbers as text.
+
+To write one, start a code block named `chart` with the kind and a title: `lines`, `columns`, `bars` or `share`. Then write a table with one line for each place:
+
+```chart
+columns: More chats in June
+Month | Chats
+May | 41
+June | 58
+```
+
 ## Files
 
 Drop a file on the chat, or paste a picture in the message box. The agent can open it, and it can send you one as well. All shared files are listed under [Files](page:files.index), with the messages they appear in.

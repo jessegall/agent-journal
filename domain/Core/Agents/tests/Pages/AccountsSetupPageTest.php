@@ -33,7 +33,18 @@ final class AccountsSetupPageTest extends EngineTestCase
 
     private const string DEVICE_CODE = 'FAKE-CODE1';
 
-    public function test_the_step_offers_every_driver_and_lists_the_connected_accounts(): void
+    public function test_the_step_offers_every_driver(): void
+    {
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+
+        $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('setups/Accounts')
+            ->where('addAccount.providers.0.value', 'claude')
+            ->where('addAccount.providers.1.value', 'codex')
+            ->where('accountLogins', []));
+    }
+
+    public function test_a_user_who_has_an_account_is_not_asked_again(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
@@ -41,12 +52,7 @@ final class AccountsSetupPageTest extends EngineTestCase
 
         $this->asActor($user, fn (): string => $this->heldAccount(new ClaudeAccountProvider(), 'Work'));
 
-        $this->actingAs($user)->get('/setup/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('setups/Accounts')
-            ->where('addAccount.providers.0.value', 'claude')
-            ->where('addAccount.providers.1.value', 'codex')
-            ->where('accountLogins', [])
-            ->where('accounts.0.name', 'Work'));
+        $this->actingAs($user)->get('/setup/accounts')->assertRedirect(route('home'));
     }
 
     public function test_each_tab_follows_the_sign_in_its_address_names(): void

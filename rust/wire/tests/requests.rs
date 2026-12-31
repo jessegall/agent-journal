@@ -19,7 +19,11 @@ fn only_the_requests_of_the_connection_exist() {
     assert_eq!(Request::of("GET", "/enroll"), Ok(Request::Enroll));
     assert_eq!(Request::of("PUT", "/yes"), Ok(Request::Yes));
     assert_eq!(Request::of("PUT", "/program"), Ok(Request::Program));
-    assert_eq!(Request::of("GET", "/hello?connection=4"), Ok(Request::Hello { connection: 4 }));
+    assert_eq!(Request::of("GET", "/hello?connection=4"), Ok(Request::Hello { connection: 4, protocol: None }));
+    assert_eq!(
+        Request::of("GET", "/hello?connection=4&protocol=2"),
+        Ok(Request::Hello { connection: 4, protocol: Some(2) }),
+    );
     assert_eq!(Request::of("GET", "/events?from=12"), Ok(Request::Events { from: 12 }));
 
     let refused = [
@@ -32,6 +36,8 @@ fn only_the_requests_of_the_connection_exist() {
         ("POST", "/yes"),
         ("GET", "/enroll?code=a"),
         ("GET", "/hello"),
+        ("GET", "/hello?connection=4&protocol=1"),
+        ("GET", "/hello?protocol=2&connection=4"),
         ("GET", "/events?from=-1"),
         ("GET", "/events?from=1&to=2"),
     ];

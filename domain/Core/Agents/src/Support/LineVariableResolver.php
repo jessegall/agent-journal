@@ -11,6 +11,7 @@ use App\Engine\Shell\Lines\Dto\CommandSegment;
 use App\Engine\Shell\Lines\Dto\Redirect;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\ArgumentValueType;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Support\Str;
 
 /**
@@ -23,6 +24,16 @@ final class LineVariableResolver
      * The commands that give a variable a value in their arguments.
      */
     private const array DECLARATIONS = ['export', 'readonly', 'local', 'declare', 'typeset'];
+
+    /**
+     * The most bytes of values filled into one line, as in the program in Rust.
+     */
+    private const int FILLED_BYTES_LIMIT = 4 * 1024 * 1024;
+
+    /**
+     * How many bytes of values were filled in so far.
+     */
+    private int $filled = 0;
 
     /**
      * The value of each variable so far, by its name. The home folder and the current one are written the short way.
@@ -143,6 +154,14 @@ final class LineVariableResolver
         }
 
         $name = trim($value->span->slice($this->source), '${}');
+
+        foreach (Option::fromArraysValue($this->values, $name) as $filled) {
+            $this->filled += strlen($filled);
+
+            if ($this->filled > self::FILLED_BYTES_LIMIT) {
+                throw AgentRefused::lineTooLarge();
+            }
+        }
 
         return Option::fromArraysValue($this->values, $name)
             ->map(ArgumentValue::ofText($value->span, ?))

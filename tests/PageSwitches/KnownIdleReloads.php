@@ -56,7 +56,6 @@ trait KnownIdleReloads
             'results for TaskRecordEvent' => self::IDLE_ROWS,
         ],
         'plans/{plan}' => ['reader for TaskRecordEvent' => self::IDLE_RECORD],
-        'profiles' => ['results for AccountEvent' => self::IDLE_ROWS],
         'profiles/new' => ['newProfile for ToolkitImageEvent' => self::IDLE_RECORD],
         'profiles/{profile}' => ['profileAgent for ProfileEvent' => self::IDLE_RECORD],
         'projects/{project}' => [
@@ -68,7 +67,6 @@ trait KnownIdleReloads
             'sections for StorageLockEvent' => self::IDLE_SECTIONS,
             'sections for PluginRemovalEvent' => self::IDLE_SECTIONS,
         ],
-        'scripts/{script}/chat/{inbox}' => ['agentBar for AgentDeletionEvent' => self::IDLE_RECORD],
         'scripts/{script}/store' => ['store for ScriptEvent' => self::IDLE_RECORD],
         'settings/extensions' => ['extensions for DomainSwitchEvent' => self::IDLE_ROWS],
         'settings/extensions/{extension}' => [

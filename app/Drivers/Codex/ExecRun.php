@@ -87,8 +87,18 @@ final class ExecRun extends OneShotRun
     {
         $this->lastText = None::create();
 
-        foreach (self::linesOf($connection) as $text) {
+        $this->patience()->expectAnswer();
+
+        foreach ($this->linesOf($connection) as $text) {
             $event = ExecEvent::fromText($text);
+
+            $event->refusal()->forAll($this->patience()->refuse(...));
+
+            if ($event->isWork()) {
+                $this->patience()->work();
+            } elseif ($event->isAnswer()) {
+                $this->patience()->answer();
+            }
 
             if ($event->isThreadStarted()) {
                 $this->sessionId = $event->threadId();
@@ -103,6 +113,8 @@ final class ExecRun extends OneShotRun
 
                 $this->deliver(DriverOutputType::TurnCompleted, $this->lastText);
             }
+
+            $event->turnTrouble()->forAll($this->patience()->giveUp(...));
 
             if ($event->isTurnFailed()) {
                 $this->deliver(DriverOutputType::TurnFailed, $event->failureMessage());

@@ -27,6 +27,13 @@ interface AgentNotice
     public function text(): string;
 
     /**
+     * Who wrote the news; empty for the journal's own.
+     *
+     * @return list<string>
+     */
+    public function writerIds(): array;
+
+    /**
      * The inbox of the message the notice hands over, so the agent reads it once sent; none for other work.
      *
      * @return Option<string>

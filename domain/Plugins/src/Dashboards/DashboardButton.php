@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dashboards;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Options\Option;
 
 /**
@@ -19,6 +20,7 @@ final readonly class DashboardButton
     private function __construct(
         public string $label,
         public string $tool,
+        #[RawData('the fields of a button as the plugin wrote them')]
         public array $fields,
     ) {}
 

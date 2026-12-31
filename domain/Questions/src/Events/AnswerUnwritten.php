@@ -15,6 +15,12 @@ final readonly class AnswerUnwritten implements BusMessage
      * @param  string  $actorId  the agent it is for
      * @param  string  $source  what it is about; a newer one of it replaces one not read yet
      * @param  string  $line
+     * @param  string  $writerId  who answered
      */
-    public function __construct(public string $actorId, public string $source, public string $line) {}
+    public function __construct(
+        public string $actorId,
+        public string $source,
+        public string $line,
+        public string $writerId,
+    ) {}
 }

@@ -18,9 +18,12 @@ use Illuminate\Support\Str;
  */
 final readonly class SnapshotVolume
 {
-    private const string IMAGE = 'journal-plugin-kept';
+    /**
+     * The small image whose folder at /snapshots belongs to the agents' own user.
+     */
+    public const string IMAGE = 'journal-plugin-kept';
 
-    private const string DOCKERFILE = 'domain/Plugins/resources/kept/Dockerfile';
+    public const string DOCKERFILE = 'domain/Plugins/resources/kept/Dockerfile';
 
     private const int SECONDS_LIMIT = 300;
 

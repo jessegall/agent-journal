@@ -52,6 +52,7 @@ use Override;
  * @property Carbon|null $used_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $followed_branch
  * @property ClearableOption<string> $read_account_id
  * @property ClearableOption<string> $read_actor_id
  * @property-read Extension $extension
@@ -94,6 +95,7 @@ final class ExtensionVersion extends RootModel implements Prunable
      * @column made_for \App\Engine\Options\ClearableOption<string>
      * @column read_account_id \App\Engine\Options\ClearableOption<string>
      * @column read_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column followed_branch \App\Engine\Options\ClearableOption<string>
      * @column refusals list<array{type: string, about: string|null}>
      */
     #[Override]
@@ -104,6 +106,7 @@ final class ExtensionVersion extends RootModel implements Prunable
             'made_for' => ClearableOption::class,
             'read_account_id' => ClearableOption::class,
             'read_actor_id' => ClearableOption::class,
+            'followed_branch' => ClearableOption::class,
             'refusals' => 'array',
             'approved_at' => 'datetime',
             'used_at' => 'datetime',
@@ -239,6 +242,14 @@ final class ExtensionVersion extends RootModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Whose accounts read its repository again: who read it, else who installed it, else who added the extension.
+     */
+    public function readerActorId(Extension $extension): string
+    {
+        return $this->read_actor_id->getOrElse($this->approved_by_actor_id ?? $extension->added_by_actor_id);
+    }
 
     /**
      * Why the version does not fit; empty for one that does.

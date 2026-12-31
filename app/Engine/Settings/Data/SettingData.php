@@ -83,4 +83,12 @@ final class SettingData extends JournalData
             $declaration->currentChoices(),
         );
     }
+
+    /**
+     * The same setting with another line below its name.
+     */
+    public function withDescription(string $description): self
+    {
+        return clone($this, ['description' => $description]);
+    }
 }

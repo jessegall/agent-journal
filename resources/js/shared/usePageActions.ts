@@ -3,6 +3,8 @@ import { inject, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 import type { MenuPageActions } from "@shared/menuActions";
 import { rememberAsked } from "@shared/askedActions";
+import { isExampleOpen, isWayOut, showHint, wordsOf } from "@shared/examplePage";
+import { OWN_PAGE_HEADER } from "@shared/overlay";
 import { useDialog } from "@shared/useDialog";
 
 /** A part of the page that holds forms. */
@@ -73,15 +75,19 @@ export function usePageActions(draftProps: () => Record<string, unknown> = () =>
         if (chosen.action.href === null) return onDone();
 
         const keepsPage = chosen.action.method !== "get";
-        const forget = keepsPage ? rememberAsked(chosen.action).onFinish : undefined;
+        const remembered = keepsPage ? rememberAsked(chosen.action) : {};
 
         router.visit(chosen.action.href, {
             method: chosen.action.method,
             only: chosen.action.only,
+            ...(chosen.action.opensOwnPage ? { headers: { [OWN_PAGE_HEADER]: "1" } } : {}),
             preserveScroll: keepsPage,
             preserveState: keepsPage,
+            // Another visit must not cut off one that takes something off the page, such as a second close.
+            ...(chosen.action.removes?.length ? { async: true } : {}),
+            onSuccess: remembered.onSuccess,
             onFinish: (visit) => {
-                forget?.(visit);
+                remembered.onFinish?.(visit);
                 onDone();
             },
         });
@@ -89,10 +95,22 @@ export function usePageActions(draftProps: () => Record<string, unknown> = () =>
 
     /**
      * Runs the action with the form the scope has for it, or asks to confirm it first. Without a confirmation, onDone
-     * runs once the action has ended; a confirmed action is ended by its confirmation instead.
+     * runs once the action has ended; a confirmed action is ended by its confirmation instead. In an example it only says
+     * what the action would do, for a value of a setting with the name of that setting.
      */
-    function chooseWithForms(action: PageActionData, scope: ActionScope, onDone: () => void = () => undefined): void {
+    function chooseWithForms(
+        action: PageActionData,
+        scope: ActionScope,
+        onDone: () => void = () => undefined,
+        setting?: string,
+    ): void {
         const chosen = { action, form: scope.formOf(action), scope };
+
+        if (isExampleOpen() && !isWayOut(action)) {
+            showHint(wordsOf(action, chosen.form, setting));
+
+            return onDone();
+        }
 
         if (action.confirm === null) run(chosen, onDone);
         else pending.value = chosen;
@@ -171,7 +189,7 @@ export function linkOf(action: PageActionData): string | undefined {
 /** The actions of the page this part stands on, chosen in the scope around it. */
 export function useHostedActions(): {
     linkOf: typeof linkOf;
-    choose: (action: PageActionData, onDone?: () => void) => void;
+    choose: (action: PageActionData, onDone?: () => void, setting?: string) => void;
 } {
     const actions = inject(pageActionsKey, null);
     const scope = inject(actionScopeKey, NO_SCOPE);
@@ -180,7 +198,7 @@ export function useHostedActions(): {
 
     return {
         linkOf,
-        choose: (action, onDone) => actions.chooseWithForms(action, scope, onDone),
+        choose: (action, onDone, setting) => actions.chooseWithForms(action, scope, onDone, setting),
     };
 }
 

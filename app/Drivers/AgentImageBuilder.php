@@ -40,6 +40,18 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     private const string IMAGE_PREFIX = 'journal-agent-';
 
     /**
+     * The files of a build folder that only name versions of what the image installs, so they are no part of its
+     * contract with the journal.
+     */
+    private const array VERSION_FILES = [
+        'packages.lock',
+        'node.lock',
+        'gh.lock',
+        'npm/package.json',
+        'npm/package-lock.json',
+    ];
+
+    /**
      * How long, in seconds, the build folder of an image stays after its last use. It holds some 250 MB of downloads,
      * which are fetched again when it is built once more, and every change of an image makes another one.
      */
@@ -51,6 +63,9 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     private const array TERMINAL_FILES = [
         'lib/texts.sh',
         'lib/signed-request.sh',
+        'lib/hook-transcript.sh',
+        'lib/hook-branch.sh',
+        'lib/hook-answer.sh',
         'lib/journal-programs.sh',
         'texts.tsv',
         'lib/end-programs.sh',
@@ -129,6 +144,15 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
      * {@inheritDoc}
      */
     #[Override]
+    public function contractOf(AccountProvider $provider): string
+    {
+        return self::contractIn($this->filesFor($provider, $this->docker->imageMachine()->platform()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function prepare(AccountProvider $provider, ImageDefinition $definition): void
     {
         $platform = $this->docker->imageMachine()->platform();
@@ -182,14 +206,43 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
     }
 
     /**
-     * The image's files by name: the shared ones, the provider's own, the locks of the platform and the recipe that
-     * joins both on the locked base.
+     * The image's files by name, the recipe on the locked base and labelled with the image's contract.
      *
      * @param  AccountProvider  $provider
      * @param  string  $platform
      * @return array<string, string>
      */
     private function contentsFor(AccountProvider $provider, string $platform): array
+    {
+        $contents = $this->filesFor($provider, $platform);
+        $recipe = str_replace(self::BASE_MARKER, $this->locks->base($platform), $contents[self::RECIPE_FILE]);
+        $label = sprintf('LABEL %s="%s"', self::CONTRACT_LABEL, self::contractIn($contents));
+
+        $contents[self::RECIPE_FILE] = rtrim($recipe)."\n{$label}\n";
+
+        return $contents;
+    }
+
+    /**
+     * The contract of the files: the digest of all of them but those that only name versions.
+     *
+     * @param  array<string, string>  $files
+     * @return string
+     */
+    private static function contractIn(array $files): string
+    {
+        return self::digestOf(Arr::except($files, self::VERSION_FILES));
+    }
+
+    /**
+     * The image's files by name: the shared ones, the provider's own, the locks of the platform and the recipe that
+     * joins both, its base not filled in.
+     *
+     * @param  AccountProvider  $provider
+     * @param  string  $platform
+     * @return array<string, string>
+     */
+    private function filesFor(AccountProvider $provider, string $platform): array
     {
         $base = __DIR__.'/resources';
         $providerFolder = $provider->files()->resourceFolder();
@@ -208,9 +261,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
 
         $contents['staying.txt'] = $this->stayingProgramsOf($provider);
 
-        $dockerfile = $this->dockerfileFor($base, $providerFolder);
-
-        $contents[self::RECIPE_FILE] = str_replace(self::BASE_MARKER, $this->locks->base($platform), $dockerfile);
+        $contents[self::RECIPE_FILE] = $this->dockerfileFor($base, $providerFolder);
 
         return $contents;
     }

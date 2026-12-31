@@ -8,6 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatReplyData;
+use Domain\Chat\Dto\EntryHead;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 
@@ -53,16 +54,16 @@ final readonly class EntryAuthorList
      * What every entry made of a mark has: its id, position, time and writer.
      *
      * @param  ChatMark  $mark
-     * @return array{id: string, position: string, at: string, actorId: string, author: ChatAuthorData}
+     * @return EntryHead
      */
-    public function valuesOf(ChatMark $mark): array
+    public function headOf(ChatMark $mark): EntryHead
     {
-        return [
-            'id' => $mark->id,
-            'position' => ChronologicalPosition::of($mark)->toText(),
-            'at' => $mark->created_at->toIso8601String(),
-            'actorId' => $mark->actor_id,
-            'author' => $this->authorOf($mark->actor_id),
-        ];
+        return new EntryHead(
+            $mark->id,
+            ChronologicalPosition::of($mark)->toText(),
+            $mark->created_at->toIso8601String(),
+            $mark->actor_id,
+            $this->authorOf($mark->actor_id),
+        );
     }
 }

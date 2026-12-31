@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Contracts\WalkEffect;
+use App\Engine\States\Data\SharedRefusalData;
 use Override;
 
 /**
@@ -21,12 +22,14 @@ final readonly class StateResponse implements WalkEffect
      * @param  Option<string>  $reason
      * @param  Option<string>  $topic  what the refusal is about, such as memory, when only one of that topic is shown
      * @param  bool  $isAtStop  whether it keeps an agent working that wanted to stop
+     * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those that share it
      */
     private function __construct(
         public HookDecision $decision,
         public Option $reason = new None(),
         public Option $topic = new None(),
         public bool $isAtStop = false,
+        public Option $shared = new None(),
     ) {}
 
     /**
@@ -45,6 +48,16 @@ final readonly class StateResponse implements WalkEffect
         $refusedWith = Some::create($reason);
 
         return new self(HookDecision::Deny, $refusedWith);
+    }
+
+    /**
+     * An answer that denies with a refusal told as one with those that share it.
+     */
+    public static function denyTogether(SharedRefusalData $shared): self
+    {
+        $refusedWith = Some::create($shared->told());
+
+        return new self(HookDecision::Deny, $refusedWith, shared: Some::create($shared));
     }
 
     /**
@@ -85,9 +98,15 @@ final readonly class StateResponse implements WalkEffect
      */
     public function isCoveredBy(self $other): bool
     {
-        $isOfSameTopic = $this->topic->isDefined() && $this->topic->isSameAs($other->topic);
+        return $this->isOfSameTopic($other) || $this->isSameAs($other);
+    }
 
-        return $isOfSameTopic || $this->isSameAs($other);
+    /**
+     * Whether both answers are about the same topic.
+     */
+    private function isOfSameTopic(self $other): bool
+    {
+        return $this->topic->isDefined() && $this->topic->isSameAs($other->topic);
     }
 
     /**

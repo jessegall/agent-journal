@@ -35,6 +35,7 @@ final class TerminalAgentStartData extends JournalData
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
      * @param  Option<string>  $webFlag  the driver's own flag to go without its web tools; none when it opens web pages
      * @param  Option<string>  $extraFiles  the files a new copy takes from the folder, one on each line
+     * @param  Option<string>  $otherModels  the models to go on with when its own does not answer, split by commas
      */
     public function __construct(
         public readonly string $session,
@@ -51,6 +52,7 @@ final class TerminalAgentStartData extends JournalData
         public readonly Option $loginKey,
         public readonly Option $webFlag,
         public readonly Option $extraFiles = new None(),
+        public readonly Option $otherModels = new None(),
     ) {}
 
     /**

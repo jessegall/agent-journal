@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Spatie\LaravelData\Attributes\WithCast;
 
 /**
  * Refuses a written program and its first operands, with an optional required flag and fragment of the next operand.
@@ -20,6 +23,8 @@ final class RefusedCommandData extends JournalData
      * @param  Option<string>  $option  flag required anywhere before --
      * @param  Option<string>  $optionValue  required value of that flag
      * @param  Option<string>  $operandContains  text required in the next operand
+     * @param  Option<string>  $key  comes back once the agent was told
+     * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those of other rules
      */
     public function __construct(
         public readonly string $program,
@@ -28,5 +33,20 @@ final class RefusedCommandData extends JournalData
         public readonly Option $option = new None(),
         public readonly Option $optionValue = new None(),
         public readonly Option $operandContains = new None(),
+        public readonly Option $key = new None(),
+        #[WithCast(OptionCast::class, SharedRefusalData::class)]
+        public readonly Option $shared = new None(),
     ) {}
+
+    /**
+     * The same command, refused until the agent did what the shared refusal asks.
+     */
+    public function heldUntil(string $key, SharedRefusalData $shared): self
+    {
+        return clone ($this, [
+            'reason' => $shared->told(),
+            'key' => new Some($key),
+            'shared' => new Some($shared),
+        ]);
+    }
 }

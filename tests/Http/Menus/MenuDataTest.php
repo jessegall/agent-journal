@@ -52,6 +52,6 @@ final class MenuDataTest extends EngineTestCase
 
         $this->assertSame([], $actions->actions);
         $this->assertTrue($actions->delete->get()->isDangerous);
-        $this->assertSame($linkId, $actions->delete->get()->removes);
+        $this->assertSame([$linkId], $actions->delete->get()->removes);
     }
 }

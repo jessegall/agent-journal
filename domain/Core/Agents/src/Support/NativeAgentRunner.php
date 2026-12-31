@@ -49,6 +49,14 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
 
     /**
      * {@inheritDoc}
+     *
+     * The driver that started it runs it, so the journal holds no program of it.
+     */
+    #[Override]
+    public function endLateStart(string $actorId, string $reason): void {}
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function accepts(AgentPlace $place): bool

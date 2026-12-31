@@ -52,4 +52,13 @@ final class ScriptNotice extends JournalDto implements AgentNotice
     {
         return None::create();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writerIds(): array
+    {
+        return [];
+    }
 }

@@ -6,6 +6,7 @@ namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Dto\DraftedAutomation;
 use Domain\Automation\Models\AutomationDraft;
@@ -20,30 +21,39 @@ final readonly class DraftAssembler
     public function __construct(
         private ActorResolver $actors,
         private ActionRegistry $actions,
-        private TriggerRegistry $triggers,
+        private AutomationTriggers $triggers,
         private ReachAccess $access,
         private DraftGapFinder $gaps,
         private AutomationNamer $names,
         private ServiceRegistry $services,
+        private DraftAccess $draftAccess,
     ) {}
 
     /**
-     * The draft as an automation can take it over; refused while something is left or somebody may not do what it does.
+     * The draft as an automation can take it over; refused for another version than the draft has, for an agent that did
+     * not make it, while something is left or while somebody may not do what it does.
+     *
+     * @param  AutomationDraft  $draft
+     * @param  Actor  $presser
+     * @param  int  $version  the version the presser saw
+     * @return DraftedAutomation
      *
      * @throws ValidationException
      */
-    public function assemble(AutomationDraft $draft, Actor $presser): DraftedAutomation
+    public function assemble(AutomationDraft $draft, Actor $presser, int $version): DraftedAutomation
     {
+        $draft->assertVersion($version);
+
+        $this->draftAccess->assertMayStart($presser, $draft);
+
         $definition = $draft->definition();
 
         $place = $draft->homeReference();
 
-        $this->gaps->assertNone($definition, $place);
-
-        $data = CreateAutomationData::validateAndCreate($this->valuesOf($draft, $definition));
+        $data = $this->dataOf($definition, $place);
         $maker = $this->actors->actorOf($draft->actor_id);
         $editor = $draft->agent_actor_id->map($this->actors->actorOf(...))->getOrElse($presser);
-        $drafted = $this->actions->chosenBy($maker, $data->action, $place);
+        $action = $this->actions->chosenBy($maker, $data->action, $place);
 
         foreach (self::eachOnce($maker, $editor, $presser) as $actor) {
             $this->triggers->assertFits($data->trigger, $actor, $place);
@@ -53,7 +63,7 @@ final readonly class DraftAssembler
 
         return new DraftedAutomation(
             $data,
-            $drafted,
+            $action,
             $maker,
             $editor,
             $presser,
@@ -63,20 +73,32 @@ final readonly class DraftAssembler
     }
 
     /**
+     * What a new automation of the definition is made with in the place; refused while something is left.
+     *
+     * @throws ValidationException
+     */
+    public function dataOf(DraftDefinition $definition, RecordReference $place): CreateAutomationData
+    {
+        $this->gaps->assertNone($definition, $place);
+
+        return CreateAutomationData::validateAndCreate($this->valuesOf($definition, $place));
+    }
+
+    /**
      * The values a new automation is made with, with a name from what it does when nobody gave it one.
      *
-     * @param  AutomationDraft  $draft
      * @param  DraftDefinition  $definition
+     * @param  RecordReference  $place
      * @return array<string, mixed>
      */
-    private function valuesOf(AutomationDraft $draft, DraftDefinition $definition): array
+    private function valuesOf(DraftDefinition $definition, RecordReference $place): array
     {
         $key = $definition->actionKey()->get();
         $input = $definition->input(DraftGapFinder::inputNames($this->actions->available($key)));
 
         return [
             'title' => $this->names->nameOf($definition),
-            'place' => $draft->place,
+            'place' => $place->toText(),
             'trigger' => $definition->trigger(),
             'action' => [
                 'key' => $key,

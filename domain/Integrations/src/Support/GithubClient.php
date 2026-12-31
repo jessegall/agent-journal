@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Contracts\RepositoryListReader;
 use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Data\RepositoryBranchData;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Enums\RepositoryRights;
@@ -62,7 +62,6 @@ final readonly class GithubClient
     /**
      * What the full name of a branch starts with in Git.
      */
-    private const string BRANCH_PREFIX = 'refs/heads/';
 
     /**
      * A full commit hash, SHA-1 or SHA-256.
@@ -195,23 +194,6 @@ final readonly class GithubClient
     }
 
     /**
-     * Every branch of the repository with the commit at its tip, by name; refused when GitHub does not answer with a list
-     * of them.
-     *
-     * @param  string  $token
-     * @param  string  $repository
-     * @return list<RepositoryBranchData>
-     */
-    public function branchesOf(#[SensitiveParameter] string $token, string $repository): array
-    {
-        // GitHub answers this read with every branch at once, where its list of branches gives a hundred at a time.
-        $read = ServiceRequest::list("repos/{$repository}/git/matching-refs/heads/", []);
-        $listed = $this->gitDataAt($read, $token, RepositoryImportRefused::listingFailed())->getOrElse([]);
-
-        return array_values(array_map($this->branchOf(...), $listed));
-    }
-
-    /**
      * Creates an empty repository of the name for the token's user and gives its owner/name; refused when the user has
      * one of that name already, and when the token may not make one.
      */
@@ -251,30 +233,45 @@ final readonly class GithubClient
      * GitHub does not answer with a list of them, and when a limited token was given none.
      *
      * @param  string  $token
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @return list<ListedRepositoryData>
      */
     public function repositoriesOf(#[SensitiveParameter] string $token): array
     {
         $github = $this->github();
-        $listed = $this->listedRepositories($token);
-        $repositories = [];
+        $listed = [];
 
-        foreach ($listed as $repository) {
+        foreach ($this->listedRepositories($token) as $repository) {
             $this->assertListed($github, $repository);
 
-            $repositories[] = [
+            $listed[] = self::listedDataOf([
                 'full_name' => $repository['full_name'],
                 'private' => $repository['private'],
                 'updated_at' => $repository['updated_at'],
                 'can_push' => self::canPushTo($repository),
-            ];
+            ]);
         }
 
         if ($this->isLimited($token)) {
-            return $this->givenAmong($token, $repositories);
+            return $this->givenAmong($token, $listed);
         }
 
-        return $repositories;
+        return $listed;
+    }
+
+    /**
+     * A listed repository as the journal keeps it.
+     *
+     * @param  array{full_name: string, private: bool, updated_at: string, can_push: bool}  $repository
+     * @return ListedRepositoryData
+     */
+    private static function listedDataOf(array $repository): ListedRepositoryData
+    {
+        return ListedRepositoryData::from([
+            'fullName' => $repository['full_name'],
+            'isPrivate' => $repository['private'],
+            'updatedAt' => $repository['updated_at'],
+            'canPush' => $repository['can_push'],
+        ]);
     }
 
     /**
@@ -282,8 +279,8 @@ final readonly class GithubClient
      * collaborators it reads, as GitHub lets every such token read all that is public.
      *
      * @param  string  $token
-     * @param  list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>  $listed
-     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
+     * @param  list<ListedRepositoryData>  $listed
+     * @return list<ListedRepositoryData>
      */
     private function givenAmong(#[SensitiveParameter] string $token, array $listed): array
     {
@@ -291,20 +288,20 @@ final readonly class GithubClient
         $checkCount = 0;
 
         foreach ($listed as $repository) {
-            if ($repository['private']) {
+            if ($repository->isPrivate) {
                 $given[] = $repository;
 
                 continue;
             }
 
             // Only who may push reads the collaborators, so there is nothing to ask for the others.
-            if (! $repository['can_push'] || $checkCount === self::SELECTION_CHECK_LIMIT) {
+            if (! $repository->canPush || $checkCount === self::SELECTION_CHECK_LIMIT) {
                 continue;
             }
 
             $checkCount++;
 
-            if ($this->readsCollaborators($token, $repository['full_name'])) {
+            if ($this->readsCollaborators($token, $repository->fullName)) {
                 $given[] = $repository;
             }
         }
@@ -513,23 +510,6 @@ final readonly class GithubClient
             'repository' => $repository,
             'branch' => $branch,
             'commit' => $reference->map($this->commitOf(...)),
-        ]);
-    }
-
-    /**
-     * The branch a listed Git reference stands for; refused for anything else.
-     */
-    private function branchOf(mixed $reference): RepositoryBranchData
-    {
-        $name = data_get($reference, 'ref');
-
-        if (! is_string($name) || ! str_starts_with($name, self::BRANCH_PREFIX)) {
-            throw IntegrationAccountRefused::unusableResponse($this->github()->name);
-        }
-
-        return RepositoryBranchData::from([
-            'name' => substr($name, strlen(self::BRANCH_PREFIX)),
-            'commit' => $this->commitOf($reference),
         ]);
     }
 

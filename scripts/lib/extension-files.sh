@@ -17,7 +17,8 @@ receive_extension_files() {
     {
         {
             status=0
-            run_stoppable run_in_app php artisan journal:extension-files "$version" < /dev/null ||
+            run_stoppable run_in_app php artisan journal:extension-files "$version" \
+                ${JOURNAL_EXTENSION_CHANGE_ID:+"$JOURNAL_EXTENSION_CHANGE_ID"} < /dev/null ||
                 status=$?
             echo "$status" > "$folder/status"
         } 2>&1 1>&3 | head -c 4000 > "$folder/refusal"

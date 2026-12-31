@@ -8,6 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Some;
 use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -20,6 +21,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
@@ -67,6 +69,17 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         $this->sharedId = $this->openInbox('Tests', [$this->agent, $this->other])
             ->id;
+    }
+
+    public function test_narration_makes_no_mark(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $copy = new Some(MessageCopy::narration());
+        $shared = $this->sharedId;
+
+        $this->asActor($this->agent, static fn () => $inboxes->send($shared, 'I open the tests.', copy: $copy));
+
+        $this->assertDatabaseCount('chat_marks', 0);
     }
 
     public function test_a_message_and_its_answer_make_two_marks_in_both_chats(): void

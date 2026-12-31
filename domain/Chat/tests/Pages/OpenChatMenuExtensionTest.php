@@ -39,10 +39,10 @@ final class OpenChatMenuExtensionTest extends EngineTestCase
 
         $this->get("{$address}?menuTarget={$mark}&menuOpening=first")->assertInertia(
             fn (AssertableInertia $page) => $page->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
-                ->where('menuReply.menu.groups.0.key', 'open')
-                ->where('menuReply.menu.groups.0.items.0.label', __('chat.frontend.open_chat.undock'))
-                ->where('menuReply.menu.groups.0.items.0.action.chat', $chat->id)
-                ->where('menuReply.menu.groups.0.items.0.display', MenuItemDisplay::WideWindow->value)),
+                ->where('menuReply.menu.groups.1.key', 'open')
+                ->where('menuReply.menu.groups.1.items.0.label', __('chat.frontend.open_chat.undock'))
+                ->where('menuReply.menu.groups.1.items.0.action.chat', $chat->id)
+                ->where('menuReply.menu.groups.1.items.0.display', MenuItemDisplay::WideWindow->value)),
         );
     }
 

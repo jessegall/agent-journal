@@ -13,6 +13,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -39,6 +40,7 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\Events\MessageRepeated;
+use Domain\Core\Inboxes\Events\MessageTakenOver;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
@@ -78,6 +80,7 @@ use Override;
  * @property ClearableOption<string> $bulk_id
  * @property ClearableOption<string> $written_for_actor_id
  * @property bool $is_important
+ * @property bool $is_narration
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -96,19 +99,25 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> answeringAny(list<string> $messageIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingAnswer(\App\Engine\Actors\Contracts\Actor $writer)
  * @method static \App\Engine\Domains\ModelQuery<static> calledImportant()
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> closingMessageOf(string $column)
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> followingUp()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string|list<string> $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> meantFor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> narration()
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -127,6 +136,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutNarration()
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByColumn(string $column)
@@ -145,6 +155,10 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     use BelongsToOneActor;
     use HasChronologicalOrder;
     use MatchesNumber;
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'body';
+
     use MessageRelationApi;
 
     /**
@@ -159,6 +173,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         'version' => 1,
         'requests_answer' => false,
         'is_important' => false,
+        'is_narration' => false,
     ];
 
     /**
@@ -186,6 +201,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'bulk_id' => ClearableOption::class,
             'written_for_actor_id' => ClearableOption::class,
             'is_important' => 'boolean',
+            'is_narration' => 'boolean',
         ];
     }
 
@@ -223,6 +239,10 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $message->bulk_id = $origin->bulkId;
         $message->written_for_actor_id = $origin->writtenForActorId;
 
+        $isNarrationByAgent = $origin->isNarration && app(AgentMessageGate::class)->isAgent($actor->actorId());
+
+        $message->is_narration = $isNarrationByAgent && ! $message->is_important;
+
         foreach ($origin->number as $number) {
             $message->number = $number;
         }
@@ -256,6 +276,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             $message->body,
             self::isViewer($writerId),
             $repliesToMessageId,
+            $message->is_narration,
             $origin->bulkId,
         ));
 
@@ -309,7 +330,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      * @param  Option<Message>  $repliesTo
      * @return void
      */
-    public function takeOver(CreateMessageData $data, MessageOrigin $origin, Option $repliesTo): void
+    public function takeOver(CreateMessageData $data, MessageOrigin $origin, Option $repliesTo = new None()): void
     {
         if ($this->replies_to_message_id->isEmpty()) {
             $this->setRepliesToMessage($repliesTo);
@@ -338,7 +359,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             $memberActorIds = $this->root->memberActorIds();
             $isByViewer = self::isViewer($this->actor_id);
 
-            $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
+            $this->raise(new MessageTakenOver($this->inbox_id, $this->id, $this->actor_id, $memberActorIds, $isByViewer));
 
             foreach ($repliesTo as $answered) {
                 $answered->raiseBulkDelivery();
@@ -368,9 +389,20 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $this->send_revision = $revision;
 
+        // Narration that grew to call itself important is for whoever reads along.
+        $isNowImportant = $this->isImportantNarration();
+
+        if ($isNowImportant) {
+            $this->is_narration = false;
+        }
+
         $this->save();
 
         $memberActorIds = $this->root->memberActorIds();
+
+        if ($isNowImportant) {
+            $this->awaitReaders($memberActorIds);
+        }
 
         $isByViewer = self::isViewer($this->actor_id);
 
@@ -823,7 +855,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
      * @param  Option<self>  $repliesTo
      * @return bool
      */
-    public function mayStandFor(Option $repliesTo): bool
+    public function mayStandFor(Option $repliesTo = new None()): bool
     {
         return $this->replies_to_message_id->isEmpty()
             || $repliesTo->isEmpty()
@@ -831,6 +863,14 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the narration calls itself important.
+     */
+    private function isImportantNarration(): bool
+    {
+        return $this->is_narration && $this->is_important;
+    }
 
     /**
      * The words with each run of spaces and line ends as one space.
@@ -855,12 +895,16 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
     /**
      * Notes which of the actors still have to read the message: the members who were there when it was written, but for its
-     * writer.
+     * writer, and nobody for narration.
      *
      * @param  list<string>  $actorIds
      */
     private function awaitReaders(array $actorIds): void
     {
+        if ($this->is_narration) {
+            return;
+        }
+
         $awaited = $this->root->members
             ->whereIn('actor_id', array_diff($actorIds, [$this->actor_id]))
             ->filter($this->isWrittenSinceJoinedBy(...));
@@ -1054,6 +1098,30 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     }
 
     /**
+     * Limits the query to the messages that answer one of these.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function answeringAny(Builder $query, array $messageIds): void
+    {
+        $query->whereIn('replies_to_message_id', $messageIds);
+    }
+
+    /**
+     * Limits the query to the messages that asked for an answer and got no reply from anyone but the writer.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $writer
+     */
+    #[Scope]
+    protected function awaitingAnswer(Builder $query, Actor $writer): void
+    {
+        $query->where('requests_answer', true)->whereDoesntHave('replies', self::writtenByOthers(?, $writer));
+    }
+
+    /**
      * Limits the query to the message the actor's browser sent under the key.
      *
      * @param  Builder<self>  $query
@@ -1133,6 +1201,28 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected function calledImportant(Builder $query): void
     {
         $query->where('is_important', true);
+    }
+
+    /**
+     * Limits the messages to narration: what an agent wrote on the way, which is addressed to nobody.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function narration(Builder $query): void
+    {
+        $query->where('is_narration', true);
+    }
+
+    /**
+     * Limits the messages to those written to somebody, which leaves out narration.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutNarration(Builder $query): void
+    {
+        $query->where('is_narration', false);
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\RunDeliveries;
 use Carbon\CarbonImmutable;
@@ -193,36 +194,33 @@ final readonly class ShownTextWriter
         bool $isOfStoppedTurn,
         Option $asked = new None(),
     ): Option {
-        $isAmongUsers = $this->isAmongUsers($inboxId, $origin->actorId);
-
-        if ($this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn) === []) {
+        if ($this->messagesOf($origin, $isOfStoppedTurn) === []) {
             return new None();
         }
 
-        $steps = $this->write($inboxId, $origin, $isAmongUsers, $isOfStoppedTurn, $asked);
+        $steps = $this->write($inboxId, $origin, $isOfStoppedTurn, $asked);
 
         return new Some(new AtomicCommandBatch($this->writeThenMark($origin, $steps)));
     }
 
     /**
-     * The texts that go out now and stand in no message yet, each of which becomes a message of its own: where only users
-     * read, those that stay, and everywhere those with a reply command, which wait for nothing. A text that is too long
-     * waits for the end of the turn, and so does one with a command in a turn stopped halfway, as it may not be whole.
+     * The texts that go out now and stand in no message yet, each of which becomes a message of its own: those that stay,
+     * and those with a reply command, which wait for nothing. A text that is too long waits for the end of the turn, and
+     * so does one with a command in a turn stopped halfway, as it may not be whole.
      *
      * @param  RunOrigin  $origin
-     * @param  bool  $isAmongUsers
      * @param  bool  $isOfStoppedTurn
      * @return list<string>
      */
-    private function messagesOf(RunOrigin $origin, bool $isAmongUsers, bool $isOfStoppedTurn): array
+    private function messagesOf(RunOrigin $origin, bool $isOfStoppedTurn): array
     {
-        $staying = $this->stayingTexts($isAmongUsers, $origin);
+        $staying = $this->texts->stayingTextsOf($origin);
         $going = [];
 
         foreach ($this->texts->textsOf($origin) as $text) {
             $goes = $this->isGone($text, $isOfStoppedTurn, $staying);
 
-            $hasWords = ! $this->important->isAlone($text);
+            $hasWords = $this->hasWords($text);
 
             if ($goes && $hasWords && mb_strlen($text) <= CreateMessageData::BODY_LENGTH_LIMIT) {
                 $going[] = $text;
@@ -230,6 +228,17 @@ final readonly class ShownTextWriter
         }
 
         return $going;
+    }
+
+    /**
+     * Whether the text says something of its own, beyond a mark that it is important.
+     *
+     * @param  string  $text
+     * @return bool
+     */
+    private function hasWords(string $text): bool
+    {
+        return ! $this->important->isAlone($text) && ! TurnReply::saysNothingNew($text);
     }
 
     /**
@@ -274,7 +283,6 @@ final readonly class ShownTextWriter
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
-     * @param  bool  $isAmongUsers
      * @param  bool  $isOfStoppedTurn
      * @param  Option<array{actorId: string, since: string}>  $asked
      * @return Generator<int, WriteShownTextCommand, mixed, list<string>> the texts it wrote
@@ -282,11 +290,10 @@ final readonly class ShownTextWriter
     private function write(
         string $inboxId,
         RunOrigin $origin,
-        bool $isAmongUsers,
         bool $isOfStoppedTurn,
         Option $asked = new None(),
     ): Generator {
-        $texts = $this->messagesOf($origin, $isAmongUsers, $isOfStoppedTurn);
+        $texts = $this->messagesOf($origin, $isOfStoppedTurn);
         $opening = array_find_key($texts, $this->leavesWords(...));
         $agentId = $this->askerFor($opening, $inboxId, $asked);
 
@@ -304,7 +311,8 @@ final readonly class ShownTextWriter
                 $text,
                 $writtenAt,
                 new Some($key),
-                $writtenForActorId,
+                isNarration: ! $this->hasReplies($text),
+                writtenForActorId: $writtenForActorId,
             );
 
             if ($index === array_key_last($texts) && ! $this->hasReplies($text)) {
@@ -363,6 +371,7 @@ final readonly class ShownTextWriter
                 $text,
                 $writtenAt,
                 $stopped->key,
+                isNarration: true,
             );
         }
 
@@ -403,22 +412,6 @@ final readonly class ShownTextWriter
         $otherIds = array_values(array_diff($memberIds, [$actorId]));
 
         return Agent::query()->forActorIds($otherIds)->doesntExist();
-    }
-
-    /**
-     * The texts that stay among users.
-     *
-     * @param  bool  $isAmongUsers
-     * @param  RunOrigin  $origin
-     * @return list<string>
-     */
-    private function stayingTexts(bool $isAmongUsers, RunOrigin $origin): array
-    {
-        if (! $isAmongUsers) {
-            return [];
-        }
-
-        return $this->texts->stayingTextsOf($origin);
     }
 
     /**

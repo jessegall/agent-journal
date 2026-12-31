@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -30,9 +31,9 @@ final class WaitForDockerMenuTest extends EngineTestCase
     {
         $keys = $this->app->make(WaitForDockerMenu::class)->toMenuResponse()->sections[3];
         $expected = [MenuAction::quit()->selection()];
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

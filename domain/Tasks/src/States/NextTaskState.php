@@ -178,7 +178,9 @@ final class NextTaskState extends ActorState
             $from = $this->names->nameOf($task->actor_id);
             $line = TaskNews::Given->promptFor($from, $task->projectName(), $task->nameForAgents());
 
-            yield WakeLine::about(RecordReference::to(Task::class, $task->id), $line);
+            $writerId = new Some($task->actor_id);
+
+            yield WakeLine::about(RecordReference::to(Task::class, $task->id), $line, $writerId);
         }
     }
 
@@ -215,10 +217,27 @@ final class NextTaskState extends ActorState
         $names = $tasks->map(static fn (Task $named): string => $named->nameForAgents())->values()->all();
         $line = $event->news->promptFor($from, $tasks->firstOrFail()->projectName(), ...$names);
 
-        yield WakeLine::about(RecordReference::to(Task::class, $tasks->firstOrFail()->id), $line);
+        $first = RecordReference::to(Task::class, $tasks->firstOrFail()->id);
+
+        yield WakeLine::about($first, $line, self::writerOf($event));
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Who wrote the news; none for the journal's own.
+     *
+     * @param  TaskNewsReported  $event
+     * @return Option<string>
+     */
+    private static function writerOf(TaskNewsReported $event): Option
+    {
+        if ($event->news->isFromJournal()) {
+            return new None();
+        }
+
+        return new Some($event->causerId);
+    }
 
     /**
      * Whether another actor gave, returned or moved a task for the agent.

@@ -365,7 +365,7 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertLessThanOrEqual(5, $values->requests - $before);
     }
 
-    public function test_a_line_waits_for_the_end_of_the_turn_where_another_agent_would_read_it(): void
+    public function test_a_line_stands_as_narration_where_another_agent_would_read_it(): void
     {
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->agentActor());
@@ -374,7 +374,12 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->toolRequestOf($agent);
 
-        $this->assertSame([], $this->bodies());
+        $this->assertSame([self::LINE], $this->bodies());
+        $this->assertDatabaseHas('messages', [
+            'body' => self::LINE,
+            'is_narration' => true,
+        ]);
+        $this->assertDatabaseCount('awaited_readers', 0);
     }
 
     public function test_a_report_to_another_agent_takes_the_place_of_every_line_before_it(): void

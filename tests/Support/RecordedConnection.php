@@ -7,6 +7,8 @@ namespace Tests\Support;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Date;
 use Override;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Dto\RecordedLine;
@@ -18,6 +20,11 @@ use Tests\Support\Dto\RecordedLine;
 final class RecordedConnection implements DriverConnection
 {
     private const string FAKE_PREFIX = 'fake-';
+
+    /**
+     * What an output line starts with that stands for a silence of so many seconds of the driver.
+     */
+    public const string SILENCE = 'silence:';
 
     private const string ZERO_UUID = '/^00000000-0000-4000-8000-\d{12}$/';
 
@@ -82,9 +89,70 @@ final class RecordedConnection implements DriverConnection
     #[Override]
     public function readLine(): Option
     {
+        // Waited for without an end, a silence passes whole.
+        while ($this->secondsOfSilence() > 0) {
+            $this->passSilence(CarbonImmutable::now()->addSeconds($this->secondsOfSilence()));
+        }
+
         $line = array_shift($this->outputs);
 
         return Option::fromValue($line);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * A recorded silence moves the clock of the test, so nothing waits for real.
+     */
+    #[Override]
+    public function hasLineBefore(CarbonImmutable $moment): bool
+    {
+        if ($this->secondsOfSilence() === 0) {
+            return true;
+        }
+
+        $end = CarbonImmutable::now()->addSeconds($this->secondsOfSilence());
+
+        if ($end->isBefore($moment)) {
+            $this->passSilence($end);
+
+            return true;
+        }
+
+        // A moment that is over already never turns the clock back.
+        $this->passSilence($moment->max(CarbonImmutable::now()));
+
+        return false;
+    }
+
+    /**
+     * How many seconds the driver is silent before its next line.
+     */
+    private function secondsOfSilence(): int
+    {
+        $next = $this->outputs[0] ?? '';
+
+        return str_starts_with($next, self::SILENCE) ? (int) substr($next, strlen(self::SILENCE)) : 0;
+    }
+
+    /**
+     * Moves the clock to the moment and leaves what is left of the silence.
+     */
+    private function passSilence(CarbonImmutable $moment): void
+    {
+        $left = $this->secondsOfSilence() - (int) CarbonImmutable::now()->diffInSeconds($moment);
+
+        if ($this->secondsOfSilence() === 0) {
+            return;
+        }
+
+        Date::setTestNow($moment);
+
+        array_shift($this->outputs);
+
+        if ($left > 0) {
+            array_unshift($this->outputs, self::SILENCE.$left);
+        }
     }
 
     /**

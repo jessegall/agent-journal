@@ -27,8 +27,9 @@ final readonly class CreateDocumentHandler extends CommandHandler
     {
         $document = Document::create($actor, DocumentType::Document, $data);
 
-        yield new DockNewDocument($document->id);
+        // The line first: a record with a line that opens it gets no second entry when it docks.
         yield new MarkNewDocument($document->id, $this->run->origin());
+        yield new DockNewDocument($document->id);
 
         return $document;
     }

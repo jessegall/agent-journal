@@ -11,6 +11,7 @@ use Tests\Everything\Calls\ToolList;
 use Tests\PageSwitches\PageTestCase;
 use Tests\Support\Extensions\Unreached;
 use Tests\Support\Extensions\WalkedExtension;
+use Tests\Support\Extensions\WalkRun;
 
 /**
  * Everything the journal checks of an extension, part by part: all parts run, and the end names each fault once.
@@ -33,6 +34,20 @@ final class ExtensionAcceptance
         ],
         'Components and menus' => ['screens' => ['ExtensionOpeningTest']],
     ];
+
+    /**
+     * The journals a whole walk makes at most: a full one and an empty one.
+     */
+    private const int MOST_WORLDS = 2;
+
+    /**
+     * The most lines of a failure that the end shows.
+     */
+    private const int MOST_MESSAGE_LINES = 40;
+
+    private string $worlds = '';
+
+    private string $walkName = '';
 
     /**
      * Each fault, with the subjects it happened to.
@@ -60,6 +75,8 @@ final class ExtensionAcceptance
     public function run(): int
     {
         $unreached = tempnam(sys_get_temp_dir(), 'unreached');
+        $this->worlds = tempnam(sys_get_temp_dir(), 'worlds');
+        $this->walkName = bin2hex(random_bytes(8));
         $summary = [];
 
         $rules = array_map($this->check->step(...), ['Layout', 'PHP types', 'Architecture', 'Screen types']);
@@ -81,9 +98,17 @@ final class ExtensionAcceptance
         $summary['Components and menus'] = $screens === false ? false : ($summary['Components and menus'] ?? $screens);
         $summary['The extension\'s own tests'] = $this->check->step('PHP tests');
 
+        $made = count((array) file($this->worlds, FILE_IGNORE_NEW_LINES));
+
+        fwrite(STDOUT, "\nJournals made: {$made}\n");
+
+        // One full journal and one empty one for the whole walk: more means tests make their own again.
+        $summary['Journals made once'] = $made <= self::MOST_WORLDS;
+
         $this->report($summary, (array) file($unreached, FILE_IGNORE_NEW_LINES));
 
         unlink($unreached);
+        unlink($this->worlds);
 
         if (in_array(false, $summary, true)) {
             return 1;
@@ -119,17 +144,20 @@ final class ExtensionAcceptance
     private function walk(string $part, array $classes, string $unreached): bool
     {
         $log = tempnam(sys_get_temp_dir(), 'walk');
+        $events = tempnam(sys_get_temp_dir(), 'events');
         $files = array_map(static fn (string $class): string => "tests/Extension/{$class}.php", $classes);
         $configuration = $this->configurationOf($files);
 
         $process = new Process(
-            [PHP_BINARY, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log, "--configuration={$configuration}"],
+            [PHP_BINARY, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log, '--log-events-text', $events, "--configuration={$configuration}"],
             $this->root,
             [
                 ...$this->testEnvironment,
                 'APP_ENV' => 'testing',
                 WalkedExtension::PATH => $this->package->path,
                 Unreached::FILE => $unreached,
+                WalkRun::NAME => $this->walkName,
+                WalkRun::WORLDS_FILE => $this->worlds,
             ],
         );
 
@@ -140,8 +168,10 @@ final class ExtensionAcceptance
         });
 
         $this->gather($part, $log);
+        $this->gatherRisky($part, $events);
 
         unlink($log);
+        unlink($events);
         unlink($configuration);
 
         return $process->isSuccessful();
@@ -179,7 +209,19 @@ final class ExtensionAcceptance
     }
 
     /**
-     * The faults a failure lists, or else its first line.
+     * Keeps why a test was judged risky, which fails its part and stands in no log of failures.
+     */
+    private function gatherRisky(string $part, string $events): void
+    {
+        preg_match_all('/^Test Considered Risky \((.+)\)\n(.+)$/m', (string) file_get_contents($events), $found, PREG_SET_ORDER);
+
+        foreach ($found as [, $test, $reason]) {
+            $this->faults["{$part} · {$reason}"][] = $test;
+        }
+    }
+
+    /**
+     * The faults a failure lists, or else its message without the frames.
      *
      * @param  string  $failure
      * @return list<string>
@@ -192,9 +234,14 @@ final class ExtensionAcceptance
             return $listed[1];
         }
 
-        $lines = array_values(array_filter(array_map(trim(...), explode("\n", $failure))));
+        $lines = array_values(array_filter(
+            explode("\n", $failure),
+            static fn (string $line): bool => trim($line) !== '' && ! str_starts_with($line, '/'),
+        ));
 
-        return [$lines[1] ?? $lines[0] ?? 'failed'];
+        $message = array_slice($lines, 1, self::MOST_MESSAGE_LINES);
+
+        return [implode("\n", $message === [] ? [$lines[0] ?? 'failed'] : $message)];
     }
 
     /**

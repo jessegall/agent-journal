@@ -52,8 +52,7 @@ final readonly class MomentEntryFactory implements MarkEntryFactory
     {
         $subject = RecordReference::fromText($moment->about);
 
-        return ChatMomentEntryData::from([
-            ...$this->authors->valuesOf($mark),
+        return ChatMomentEntryData::from($this->authors->headOf($mark), [
             'text' => $moment->label,
             'moment' => $moment,
             'href' => $this->records->addressOf($mark->inbox_id, $subject),

@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use Domain\Artifacts\Enums\ReleaseState;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,6 +29,7 @@ final class ReleaseReviewData extends JournalData
      * @param  bool  $holdsSystem  whether the styles and fonts of a design system go with it
      * @param  string  $labelsHref  where the title and captions are saved
      * @param  list<ReleaseFileData>  $files
+     * @param  PageActionData  $discard  starts a review in place of this one
      */
     public function __construct(
         public readonly string $id,
@@ -42,5 +44,6 @@ final class ReleaseReviewData extends JournalData
         public readonly string $labelsHref,
         #[DataCollectionOf(ReleaseFileData::class)]
         public readonly array $files,
+        public readonly PageActionData $discard,
     ) {}
 }

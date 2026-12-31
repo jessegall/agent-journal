@@ -65,7 +65,8 @@ final class RunPluginCheckTest extends EngineTestCase
 
         $docker = new SeenDocker();
 
-        $docker->containerOutputs = [self::CAPTURED, (string) json_encode($report)];
+        // The two between them make the volumes the scan writes in its user's.
+        $docker->containerOutputs = [self::CAPTURED, '', '', (string) json_encode($report)];
 
         $this->app->instance(DockerService::class, $docker);
 

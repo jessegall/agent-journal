@@ -33,7 +33,7 @@ return [
 
     // ----------[ Left To Choice ]----------
 
-    'left_to_choice' => '{1} One open task starts only when you choose, see tasks_index. Is it of a plan your user did not approve? Then ask them first.|[2,*] :count open tasks start only when you choose, see tasks_index. Is one of a plan your user did not approve? Then ask them first.',
+    'left_to_choice' => '{1} One open task starts only when you choose: see tasks_index. Of a plan not approved? Ask your user first.|[2,*] :count open tasks start only when you choose: see tasks_index. Of a plan not approved? Ask your user first.',
 
     // ----------[ Log Before Edit ]----------
 
@@ -120,4 +120,12 @@ return [
     'refused.held_by_another' => 'You can read it. To work on it, ask :holder to give it to you with tasks_assign.',
     'refused.project_gone' => 'Find the id of a project with projects_index, or give none.',
     'refused.receiver_gone' => 'Find the id of an agent with agents_index.',
+
+    // ----------[ Task Given To You ]----------
+
+    'task_given_to_you' => 'you were given a task',
+
+    // ----------[ Your Task Completed ]----------
+
+    'your_task_completed' => 'your task was completed',
 ];

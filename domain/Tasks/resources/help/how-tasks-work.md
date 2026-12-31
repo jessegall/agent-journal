@@ -24,7 +24,7 @@ Ask for it in the chat, or create the task yourself and choose an assignee. An a
 
 A blocked task says why, and what it waits for: another task, your answer, a plan, a time or a command that passes. It opens by itself once that is true. Without anything to wait for, it needs you.
 
-An open task nobody gets says why, such as “No agent online” or “Starts by hand”. An agent that stops with a task started is asked once to go on; after that the task goes back.
+An open task nobody gets says why, such as “No agent online” or “Start manually”. An agent that stops with a task started is asked once to go on; after that the task goes back.
 
 ## Follow the work
 

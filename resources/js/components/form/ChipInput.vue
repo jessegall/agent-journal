@@ -6,7 +6,7 @@ import { translate } from "@shared/translate";
 
 /**
  * A field of small chips, each with a remove button, an Add input after them and the unit in a quiet addon at the end.
- * Enter or leaving the Add input adds what was typed, Backspace in an empty Add input removes the last chip, and Escape
+ * Enter or leaving the Add input adds what was typed, and a comma does where the field says so, Backspace in an empty Add input removes the last chip, and Escape
  * clears what was typed. It only notifies what was asked; the parent changes the items.
  */
 
@@ -18,6 +18,9 @@ const props = defineProps<{
     unit?: string;
     invalid?: boolean;
     disabled?: boolean;
+    isWide?: boolean;
+    isCode?: boolean;
+    addsOnComma?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -42,7 +45,7 @@ function add(): void {
 }
 
 function press(event: KeyboardEvent): void {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" || (props.addsOnComma && event.key === ",")) {
         event.preventDefault();
         add();
     }
@@ -64,8 +67,8 @@ function write(text: string): void {
 
 <template>
     <div
-        class="input flex min-h-7.5 w-65 items-stretch overflow-hidden px-0 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-focus aria-invalid:focus-within:outline-danger"
-        :class="{ 'opacity-45': disabled }"
+        class="input flex min-h-7.5 items-stretch overflow-hidden px-0 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-focus aria-invalid:focus-within:outline-danger"
+        :class="[isWide ? 'w-full' : 'w-65', { 'opacity-45': disabled }]"
         :aria-invalid="invalid || undefined"
         role="group"
         :aria-label="label"
@@ -75,6 +78,7 @@ function write(text: string): void {
             <template v-for="(item, position) in items" :key="`${position}-${item}`">
                 <span
                     class="inline-flex h-5 items-center gap-0.5 rounded-[5px] bg-chip pr-0.5 pl-1.75 text-small text-text tabular-nums"
+                    :class="{ 'font-mono': isCode }"
                     data-chip
                 >
                     {{ item }}

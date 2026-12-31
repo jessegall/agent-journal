@@ -12,16 +12,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class TerminalChatRefused extends DomainRefusal
 {
     /**
-     * The journal holds no login of the driver, and a container cannot use the one on the user's machine.
-     */
-    public static function accountMissing(string $driver): self
-    {
-        return new self('terminal_chat.account_missing', __('terminals.refused.account_missing', [
-            'driver' => $driver,
-        ]));
-    }
-
-    /**
      * No terminal has the chat open, so nothing can start in it.
      */
     public static function notConnected(): self
@@ -30,11 +20,11 @@ final class TerminalChatRefused extends DomainRefusal
     }
 
     /**
-     * A terminal still has the chat open.
+     * The agent cannot go on without a terminal from here, for the reason given.
      */
-    public static function stillOpen(): self
+    public static function cannotGoOn(string $reason): self
     {
-        return new self('terminal_chat.still_open', __('terminals.refused.still_open'));
+        return new self('terminal_chat.cannot_go_on', $reason);
     }
 
     /**

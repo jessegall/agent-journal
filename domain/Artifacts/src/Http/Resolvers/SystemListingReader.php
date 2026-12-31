@@ -6,6 +6,8 @@ namespace Domain\Artifacts\Http\Resolvers;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Artifacts\Data\SheetComponentData;
 use Domain\Artifacts\Http\Data\SystemCardData;
 use Domain\Artifacts\Http\Data\SystemGroupData;
 use Domain\Artifacts\Http\Data\SystemListingData;
@@ -34,22 +36,26 @@ final readonly class SystemListingReader
      * The components of the newest version for the group and words asked; an unknown group counts as all.
      *
      * @param  Artifact  $system
-     * @param  string  $group  the name of a group as it is shown, or empty for all
-     * @param  string  $search  words to find in names, or else in first sentences
+     * @param  Option<string>  $group  the name of a group as it is shown, all groups without one
+     * @param  Option<string>  $search  words to find in names, or else in first sentences
      * @return SystemListingData
      */
-    public function listingOf(Artifact $system, string $group, string $search): SystemListingData
-    {
+    public function listingOf(
+        Artifact $system,
+        Option $group = new None(),
+        Option $search = new None(),
+    ): SystemListingData {
         $sheet = $this->catalog->of($system, $system->version);
-        $components = $sheet['components'];
+        $components = $sheet->components;
         $screens = $this->cards->screensOf($system);
         $found = $this->found($components, $search);
         $groups = $this->grouped($components, $found);
-        $open = isset($groups[$group]) ? $group : '';
+        $open = $group->filter(static fn (string $name): bool => isset($groups[$name]));
+        $inOpen = $open->map(static fn (string $name): array => $groups[$name]);
 
         $sections = match (true) {
-            $search !== '' => $this->foundSections($system, $components, $screens, $open === '' ? $found : $groups[$open]),
-            $open !== '' => [$this->sectionOf($system, $components, $screens, $open, $groups[$open])],
+            $search->isDefined() => $this->foundSections($system, $components, $screens, $inOpen->getOrElse($found)),
+            $open->isDefined() => [$this->sectionOf($system, $components, $screens, $open->get(), $inOpen->get())],
             default => $this->largestSections($system, $components, $screens, $groups),
         };
 
@@ -66,24 +72,37 @@ final readonly class SystemListingReader
     /**
      * The names that hold the words, those that hold them in the name first.
      *
-     * @param  array<string, array{summary: list<string>}>  $components
-     * @param  string  $search
+     * @param  array<string, SheetComponentData>  $components
+     * @param  Option<string>  $search
      * @return list<string>
      */
-    private function found(array $components, string $search): array
+    private function found(array $components, Option $search = new None()): array
     {
         $names = array_map(strval(...), array_keys($components));
 
-        if ($search === '') {
-            return $names;
+        foreach ($search as $words) {
+            return $this->holding($components, $names, $words);
         }
 
+        return $names;
+    }
+
+    /**
+     * @param  array<string, SheetComponentData>  $components
+     * @param  list<string>  $names
+     * @param  string  $search
+     * @return list<string>
+     */
+    private function holding(array $components, array $names, string $search): array
+    {
         $byName = array_filter($names, static fn (string $name): bool => mb_stripos($name, $search) !== false);
 
         $bySummary = array_filter(
             $names,
             static fn (string $name): bool => ! in_array($name, $byName, true)
-                && mb_stripos($components[$name]['summary'][0] ?? '', $search) !== false,
+                && $components[$name]->summary->filter(
+                    static fn (string $summary): bool => mb_stripos($summary, $search) !== false,
+                )->isDefined(),
         );
 
         return [...array_values($byName), ...array_values($bySummary)];
@@ -92,7 +111,7 @@ final readonly class SystemListingReader
     /**
      * The names by the group each is shown under, the groups in the order of the alphabet with Other last.
      *
-     * @param  array<string, array{group: string}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  list<string>  $names
      * @return array<string, list<string>>
      */
@@ -101,7 +120,7 @@ final readonly class SystemListingReader
         $groups = [];
 
         foreach ($names as $name) {
-            $groups[$this->cards->groupName($components[$name]['group'])][] = $name;
+            $groups[$this->cards->groupName($components[$name]->group)][] = $name;
         }
 
         uksort($groups, $this->compareGroups(...));
@@ -125,22 +144,27 @@ final readonly class SystemListingReader
      * @param  array<string, list<string>>  $groups
      * @param  int  $total  how many the search found, all of them without one
      * @param  Artifact  $system
-     * @param  string  $open
-     * @param  string  $search
+     * @param  Option<string>  $open
+     * @param  Option<string>  $search
      * @return list<SystemGroupData>
      */
-    private function groupsOf(Artifact $system, array $groups, int $total, string $open, string $search): array
-    {
-        $listed = [
-            new SystemGroupData(__('artifacts.system.all'), $total, $this->hrefOf($system, '', $search), $open === ''),
-        ];
+    private function groupsOf(
+        Artifact $system,
+        array $groups,
+        int $total,
+        Option $open = new None(),
+        Option $search = new None(),
+    ): array {
+        $href = $this->hrefOf($system, search: $search);
+
+        $listed = [new SystemGroupData(__('artifacts.system.all'), $total, $href, $open->isEmpty())];
 
         foreach ($groups as $name => $members) {
             $listed[] = new SystemGroupData(
                 (string) $name,
                 count($members),
-                $this->hrefOf($system, (string) $name, $search),
-                $open === (string) $name,
+                $this->hrefOf($system, new Some((string) $name), $search),
+                $open->isSameAs(new Some((string) $name)),
             );
         }
 
@@ -149,20 +173,25 @@ final readonly class SystemListingReader
 
     /**
      * The address of the listing for a group and words.
+     *
+     * @param  Artifact  $system
+     * @param  Option<string>  $group
+     * @param  Option<string>  $search
+     * @return string
      */
-    private function hrefOf(Artifact $system, string $group, string $search): string
+    private function hrefOf(Artifact $system, Option $group = new None(), Option $search = new None()): string
     {
         $query = array_filter([
-            'group' => $group,
-            'search' => $search,
-        ], static fn (string $value): bool => $value !== '');
+            'group' => $group->getOrElse(null),
+            'search' => $search->getOrElse(null),
+        ]);
 
         return $this->urls->route('artifacts.components', [$system->id, ...$query], absolute: false);
     }
 
     /**
      * @param  Artifact  $system
-     * @param  array<string, array{group: string, summary: list<string>, hasPreview: bool}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  array<string, ArtifactScreen>  $screens
      * @param  list<string>  $names
      * @return list<SystemSectionData>
@@ -180,7 +209,7 @@ final readonly class SystemListingReader
      * Each group with its largest drawings, and the way to all of them when there are more.
      *
      * @param  Artifact  $system
-     * @param  array<string, array{group: string, summary: list<string>, hasPreview: bool}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  array<string, ArtifactScreen>  $screens
      * @param  array<string, list<string>>  $groups
      * @return list<SystemSectionData>
@@ -197,7 +226,7 @@ final readonly class SystemListingReader
 
             $moreHref = Option::when(
                 count($names) > self::PER_GROUP,
-                fn (): string => $this->hrefOf($system, (string) $group, ''),
+                fn (): string => $this->hrefOf($system, new Some((string) $group)),
             );
 
             $sections[] = new SystemSectionData(
@@ -213,7 +242,7 @@ final readonly class SystemListingReader
 
     /**
      * @param  Artifact  $system
-     * @param  array<string, array{group: string, summary: list<string>, hasPreview: bool}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  array<string, ArtifactScreen>  $screens
      * @param  string  $name
      * @param  list<string>  $names
@@ -233,7 +262,7 @@ final readonly class SystemListingReader
 
     /**
      * @param  Artifact  $system
-     * @param  array<string, array{group: string, summary: list<string>, hasPreview: bool}>  $components
+     * @param  array<string, SheetComponentData>  $components
      * @param  array<string, ArtifactScreen>  $screens
      * @param  list<string>  $names
      * @return list<SystemCardData>

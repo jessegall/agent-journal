@@ -28,7 +28,7 @@ final class WithdrawApprovalTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
 
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         $this->assertTrue(AheadApproval::query()->sole()->isWithdrawn());
     }
@@ -37,7 +37,7 @@ final class WithdrawApprovalTest extends EngineTestCase
     {
         $yes = $this->yesTo($this->record());
         $plans = $this->domain(PlansApi::class);
-        $take = static fn () => $plans->withdrawApproval($yes->approvalId);
+        $take = static fn () => $plans->withdrawApproval($yes['approvalId']);
 
         $this->current()->actAs($this->agent);
 
@@ -61,7 +61,7 @@ final class WithdrawApprovalTest extends EngineTestCase
         $this->assertSame(PlanStatus::Started, $plan->status);
 
         $this->signedIn($this->user);
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         $this->assertSame(PlanStatus::AwaitingApproval, $plan->refresh()->status);
         $this->assertTrue($plan->approved_by_actor_id->isEmpty());
@@ -89,7 +89,7 @@ final class WithdrawApprovalTest extends EngineTestCase
 
         $this->signedIn($this->user);
 
-        $this->domain(PlansApi::class)->withdrawApproval($yes->approvalId);
+        $this->domain(PlansApi::class)->withdrawApproval($yes['approvalId']);
 
         foreach ($plan->taskIds() as $taskId) {
             $this->dispatch(new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
@@ -105,7 +105,7 @@ final class WithdrawApprovalTest extends EngineTestCase
         $yes = $this->yesTo($this->record());
 
         $job = static function () use ($yes): void {
-            app(PlansApi::class)->withdrawApproval($yes->approvalId);
+            app(PlansApi::class)->withdrawApproval($yes['approvalId']);
         };
 
         $this->app['auth']->forgetGuards();

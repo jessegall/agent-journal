@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\ConfirmsPasswords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesUpdaterReports;
 
 #[TestSubject(RequestExtensionDataDeletionController::class)]
 final class RequestExtensionDataDeletionControllerTest extends EngineTestCase
 {
+    use ConfirmsPasswords;
     use SeedsExtensions;
     use WritesUpdaterReports;
 
@@ -50,7 +52,7 @@ final class RequestExtensionDataDeletionControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->deleteData($extension, 'wrong')->assertSessionHasErrors('password');
+        $this->deleteData($extension, 'wrong')->assertJsonValidationErrorFor('password');
 
         $this->assertFileDoesNotExist(config('journal.updates.folder').'/requests/extension-request');
     }
@@ -86,6 +88,8 @@ final class RequestExtensionDataDeletionControllerTest extends EngineTestCase
     {
         $address = route('settings.extensions.delete-data', ['extension' => $extension->id]);
 
-        return $this->post($address, ['password' => $password]);
+        $this->openBrowser();
+
+        return $this->confirmPassword($this->post($address), $password);
     }
 }

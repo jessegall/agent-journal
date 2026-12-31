@@ -37,6 +37,7 @@ use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunFolderFound;
@@ -100,6 +101,9 @@ use Override;
  * @property ClearableOption<string> $execution_host
  * @property bool $has_failed
  * @property ClearableOption<string> $reported_model
+ * @property bool $is_guarded
+ * @property ClearableOption<bool> $skips_permissions
+ * @property StoppedWork $stopped_work
  * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
  * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -180,7 +184,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected $attributes = [
         'is_ended' => false,
         'is_stop_requested' => false,
+        'stopped_work' => StoppedWork::Ended,
         'is_in_turn' => false,
+        'is_guarded' => false,
         'has_failed' => false,
         'times_cut_off' => 0,
         'is_to_go_on' => false,
@@ -212,6 +218,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
      * @column context_window \App\Engine\Options\ClearableOption<int>
+     * @column skips_permissions \App\Engine\Options\ClearableOption<bool>
      * @column reported_model \App\Engine\Options\ClearableOption<string>
      * @column added_subjects list<string>
      *
@@ -226,8 +233,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
+            'stopped_work' => StoppedWork::class,
             'is_in_turn' => 'boolean',
             'has_failed' => 'boolean',
+            'is_guarded' => 'boolean',
             'times_cut_off' => 'integer',
             'is_to_go_on' => 'boolean',
             'added_subjects' => 'array',
@@ -240,6 +249,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'native_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
             'context_window' => ClearableOption::class,
+            'skips_permissions' => ClearableOption::class,
             'reported_model' => ClearableOption::class,
             'execution_host' => ClearableOption::class,
         ];
@@ -298,16 +308,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
         $run->setActor($actor);
 
-        $run->work_scope_id = new Some($scope->id);
-        $run->host_run_id = new Some($host->id);
-        $run->native_key = new Some($nativeKey);
         $run->subject = $subject;
         $run->added_subjects = $host->added_subjects;
-        $run->token_hash = self::hashOf(Str::random(64));
         $run->driver = $host->driver;
         $run->type = DriverRunType::Observed;
         $run->is_in_turn = true;
         $run->working_folder = $host->working_folder;
+        $run->work_scope_id = new Some($scope->id);
+        $run->host_run_id = new Some($host->id);
+        $run->native_key = new Some($nativeKey);
+        $run->token_hash = self::hashOf(Str::random(64));
 
         $run->save();
 
@@ -537,9 +547,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * driver and its subject: its turn ends here, and its next prompt starts the next one. A stop of a turn that is
      * over is refused.
      *
+     * @param  StoppedWork  $work
      * @param  Option<string>  $turnId  the turn to stop; none for the one in hand
      */
-    public function requestStop(Option $turnId = new None()): void
+    public function requestStop(StoppedWork $work = StoppedWork::Ended, Option $turnId = new None()): void
     {
         $this->assertOpen();
         $this->assertWorksOn($turnId);
@@ -551,12 +562,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $endedTurnId = $this->current_turn_id->filter(static fn (): bool => $isTerminal);
 
         $this->is_stop_requested = true;
+        $this->stopped_work = $work;
         $this->is_in_turn = $this->is_in_turn && ! $isTerminal;
         $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
 
         $this->save();
 
-        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject, $stoppedTurnId));
+        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject, $work, $stoppedTurnId));
     }
 
     /**
@@ -849,14 +861,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function hasTaskAtWork(): bool
     {
         return $this->turn()->hasTaskAtWork();
-    }
-
-    /**
-     * Whether a task of its turn was lost with the driver.
-     */
-    public function hasTaskLostWithDriver(): bool
-    {
-        return $this->turn()->hasTaskLostWithDriver();
     }
 
     // ----------[ Getters ]----------
@@ -1449,6 +1453,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     {
         $this->context_percent = $this->contextPercentAfter($call);
         $this->context_window = $this->contextWindowAfter($call);
+
+        if ($call->namesPermissionMode()) {
+            $this->skips_permissions = $call->isUnrestricted();
+        }
 
         foreach ($call->runningModel() as $model) {
             $this->takeModel($model);

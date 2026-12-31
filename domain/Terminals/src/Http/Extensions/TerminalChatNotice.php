@@ -24,15 +24,16 @@ use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContinuationApproval;
+use Domain\Terminals\Support\HeadlessContinuation;
 use Domain\Terminals\Support\KnownTerminalChats;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
+use Illuminate\Support\Str;
 use Override;
 
 /**
- * Has a chat say that its terminal is closed, with the command that opens it again; that a terminal waits to go on with it,
- * with Allow; what its driver asks its user there; or how it takes the newer files of the journal: by itself, or once its user asks for that. A child agent
- * takes them by itself.
+ * Has a chat say that its terminal is closed, waits to go on with it or asks its user something, or why the terminal
+ * could not take the newer files of the journal, and ask its user whether it takes them by itself.
  */
 final readonly class TerminalChatNotice implements ChatNoticeSource
 {
@@ -43,6 +44,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private ContinuationApproval $approval,
         private MachineChatNotice $machines,
         private KnownTerminalChats $chats,
+        private HeadlessContinuation $headless,
     ) {}
 
     /**
@@ -89,7 +91,15 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         $filters = InboxSubject::runsOf($agentActorId, $inboxId);
 
         if (! $this->runs->exists($filters->open())) {
-            return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
+            return new Some($this->offlineNoticeOf($agentActorId, $inboxId));
+        }
+
+        foreach ($this->chatIn($inboxId, $agentActorId) as $chat) {
+            if ($chat->is_connected && $chat->runs_without_terminal) {
+                $text = $chat->needs_terminal ? 'needs_terminal' : 'without_terminal';
+
+                return new Some(self::noticeWith(__("terminals.chat_notice.{$text}"), $inboxId));
+            }
         }
 
         return $this->chatIn($inboxId, $agentActorId)
@@ -119,7 +129,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     private function filesNoticeOf(TerminalChat $chat): Option
     {
         return $this->terminals->stateOf($chat->driver_run_id)
-            ->filter(static fn (TerminalUpdateData $state): bool => $state->isBehind())
+            ->filter(static fn (TerminalUpdateData $state): bool => $state->needsUpdate)
             ->flatMap($this->updateNoticeOf($chat, ?));
     }
 
@@ -127,9 +137,9 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      * {@inheritDoc}
      */
     #[Override]
-    public function waitingAmong(array $inboxIds): array
+    public function waitingAmong(array $members): array
     {
-        return $this->chats->inInboxes($inboxIds)
+        return $this->chats->inInboxes(array_keys($members))
             ->filter(static fn (TerminalChat $chat): bool => $chat->isWaitingForUser())
             ->pluck('inbox_id')
             ->values()
@@ -185,21 +195,59 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     }
 
     /**
-     * That the terminal is closed, or why it did not come back when it started again.
+     * That the terminal is closed, with the command that opens it and the button that goes on without it.
      */
-    private function offlineTextOf(string $agentActorId, string $inboxId): string
+    private function offlineNoticeOf(string $agentActorId, string $inboxId): ChatNotice
     {
+        $notice = self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId);
+
         return $this->chatIn($inboxId, $agentActorId)
-            ->flatMap(fn (TerminalChat $chat): Option => $this->terminals->failedRestartOf($chat->driver_run_id))
-            ->map(static fn (UpdateFailure $failure): string => __('terminals.chat_notice.restart_failed', [
-                'reason' => $failure->label(),
-            ]))
-            ->getOrElse(__('terminals.chat_notice.offline'));
+            ->map(fn (TerminalChat $chat): ChatNotice => new ChatNotice(
+                $notice->text,
+                $notice->command,
+                action: $this->headless->actionFor($chat),
+                isBusy: $chat->is_start_asked,
+                blocker: $this->headless->blockerFor($chat),
+            ))
+            ->getOrElse($notice);
     }
 
     /**
-     * What the user can do about a terminal that works with older files, or why one that takes them by itself is late;
-     * none while it is taking them in good time.
+     * That the terminal is closed, why its agent could not go on without it, or that work waits for its machine.
+     */
+    private function offlineTextOf(string $agentActorId, string $inboxId): string
+    {
+        foreach ($this->chatIn($inboxId, $agentActorId) as $chat) {
+            if ($chat->is_start_asked) {
+                return __('terminals.chat_notice.starting');
+            }
+
+            foreach ($chat->start_failure as $reason) {
+                return __('terminals.chat_notice.start_failed', ['reason' => Str::remove(['“', '”'], $reason)]);
+            }
+
+            if ($chat->needs_terminal) {
+                return __('terminals.chat_notice.needs_terminal');
+            }
+
+            if ($chat->start_wanted_since->isDefined() && $chat->waitsForOneOpening()) {
+                return __('terminals.chat_notice.open_once');
+            }
+
+            if ($chat->start_wanted_since->isDefined()) {
+                return $chat->machine_name
+                    ->map(static fn (string $name): string => __('terminals.chat_notice.machine_away', [
+                        'machine' => $name,
+                    ]))
+                    ->getOrElse(__('terminals.chat_notice.waits_for_machine'));
+            }
+        }
+
+        return __('terminals.chat_notice.offline');
+    }
+
+    /**
+     * What the user can do about a terminal with older files, or why it could not take them; none while it takes them.
      *
      * @param  TerminalChat  $chat
      * @param  TerminalUpdateData  $state
@@ -224,7 +272,6 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->map(static fn (UpdateFailure $failure): string => __('terminals.chat_notice.update_failed', [
                 'reason' => $failure->label(),
             ]))
-            ->orElse($state->lateLine)
             ->map(static fn (string $text): ChatNotice => new ChatNotice($text));
     }
 

@@ -20,7 +20,8 @@ final readonly class CopiedTableReader
         SQL;
 
     private const string UNIQUES = <<<'SQL'
-        select t.relname as table_name, string_agg(a.attname, ',' order by k.position) as columns
+        select t.relname as table_name, string_agg(a.attname, ',' order by k.position) as columns,
+            i.indnullsnotdistinct as is_closed
         from pg_index i
         join pg_class t on t.oid = i.indrelid
         cross join lateral unnest(i.indkey) with ordinality as k(number, position)
@@ -42,6 +43,7 @@ final readonly class CopiedTableReader
         $types = [];
         $lengths = [];
         $uniques = [];
+        $closedUniques = [];
 
         foreach ($this->rowsOf(self::COLUMNS) as $column) {
             $types[$column->table_name][$column->column_name] = $column->data_type;
@@ -52,13 +54,24 @@ final readonly class CopiedTableReader
         }
 
         foreach ($this->rowsOf(self::UNIQUES) as $index) {
-            $uniques[$index->table_name][] = explode(',', $index->columns);
+            $names = explode(',', $index->columns);
+            $uniques[$index->table_name][] = $names;
+
+            if ($index->is_closed) {
+                $closedUniques[$index->table_name][] = $names;
+            }
         }
 
         $tables = [];
 
         foreach ($types as $name => $columns) {
-            $tables[$name] = new CopiedTable($name, $columns, $lengths[$name] ?? [], $uniques[$name] ?? []);
+            $tables[$name] = new CopiedTable(
+                $name,
+                $columns,
+                $lengths[$name] ?? [],
+                $uniques[$name] ?? [],
+                $closedUniques[$name] ?? [],
+            );
         }
 
         return $tables;

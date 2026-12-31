@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Contracts\ArtifactProjectSource;
+use Domain\Artifacts\Dto\ChosenSystem;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\SystemSource;
@@ -104,7 +105,7 @@ final readonly class DesignSystemsInForce
     /**
      * Each choice that holds, with the key of the project it is for; none for the one of the journal.
      *
-     * @return list<array{found: SystemInForce, project: Option<string>}>
+     * @return list<ChosenSystem>
      */
     public function chosen(): array
     {
@@ -127,14 +128,13 @@ final readonly class DesignSystemsInForce
             foreach ($held[$pair] as $found) {
                 $isApproved = $choice->hasApprovedRules();
 
-                $chosen[] = [
-                    'found' => new SystemInForce($found->system, $choice->version, $isApproved, $source),
-                    'project' => $project,
-                ];
+                $inForce = new SystemInForce($found->system, $choice->version, $isApproved, $source);
+
+                $chosen[] = new ChosenSystem($inForce, $project);
             }
         }
 
-        $versions = array_map(static fn (array $choice): int => $choice['found']->version, $chosen);
+        $versions = array_map(static fn (ChosenSystem $choice): int => $choice->found->version, $chosen);
 
         array_multisort($versions, SORT_DESC, $chosen);
 

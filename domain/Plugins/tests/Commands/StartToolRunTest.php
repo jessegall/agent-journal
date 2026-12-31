@@ -10,6 +10,7 @@ use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Tests\Support\ScansWithImage;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -18,6 +19,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(StartToolRunCommand::class)]
 final class StartToolRunTest extends EngineTestCase
 {
+    use ScansWithImage;
     use SeedsAccounts;
     use SeedsImportedReleases;
 
@@ -29,6 +31,9 @@ final class StartToolRunTest extends EngineTestCase
 
     private ProjectPluginResource $choice;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -38,7 +43,8 @@ final class StartToolRunTest extends EngineTestCase
 
         $this->useImportedReleases($owner->actorId());
 
-        $release = $this->approvedImport($owner, '2.0.0', ['project.read', 'checks.run', 'tools.run'], [
+        $release = $this->approvedImport($owner, '2.0.0', ['project.read', 'checks.run', 'checks.run-image', 'tools.run'], [
+            'checker' => self::SCANNER_CHECKER,
             'manifestVersion' => 2,
             'tools' => [
                 [
@@ -47,7 +53,7 @@ final class StartToolRunTest extends EngineTestCase
                     'description' => 'Checks the project.',
                     'input' => ['type' => 'object'],
                     'runs' => 'process',
-                    'command' => ['commandments', 'check', '{project}'],
+                    'command' => ['lines', 'scan', '{project}'],
                 ],
             ],
         ]);
@@ -56,6 +62,9 @@ final class StartToolRunTest extends EngineTestCase
         $this->agent = $this->agentActor();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {

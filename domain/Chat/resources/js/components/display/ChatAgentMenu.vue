@@ -28,7 +28,7 @@ defineProps<{
         />
     </template>
     <template v-else>
-        <Popover :label="menu.label" align="right" side="above" :width="300" sheet-on-phone>
+        <Popover :label="menu.label" align="right" side="above" :width="336" sheet-on-phone>
             <template #trigger="{ open, toggle, panelId }">
                 <ComposerButton
                     :label="menu.agent.name"
@@ -41,11 +41,7 @@ defineProps<{
                 </ComposerButton>
             </template>
             <div data-agent-menu>
-                <ChatAgentMenuHead
-                    :agent="menu.agent"
-                    :headings="menu.headings"
-                    :switches="menu.switches"
-                />
+                <ChatAgentMenuHead :agent="menu.agent" :headings="menu.headings" :switches="menu.switches" />
                 <template v-if="menu.agent.settingsNote">
                     <p class="m-0 px-3 py-2.5 text-small text-text-3" data-agent-settings-note>
                         {{ menu.agent.settingsNote }}

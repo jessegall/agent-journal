@@ -447,6 +447,22 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
+     * Claude shows a refusal whole, and a stop's context as one line of what the hook says.
+     */
+    #[Override]
+    public function shortStopOf(HookCall $call, string $line): ScriptReply
+    {
+        $output = [
+            'hookEventName' => $call->reportedEvent(),
+            'additionalContext' => $line,
+        ];
+
+        $printed = json_encode(['hookSpecificOutput' => $output], JSON_THROW_ON_ERROR);
+
+        return new ScriptReply(stdout: new Some($printed));
+    }
+
+    /**
      * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it requested, only
      * from the hook's own output.
      *

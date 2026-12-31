@@ -20,7 +20,12 @@ final class SensitiveTextMasker
      * The names whose values are never kept.
      */
     private const string NAME_PATTERN = '~pass(word|phrase|code)|secret|token|credential|authorization|cookie|'
-        .'(api|private|access|signing).?key|(one.?time|sign.?in|login|device|recovery).?code~i';
+        .'(api|private|access|signing|login).?key|machine.?mark|(one.?time|sign.?in|login|device|recovery).?code~i';
+
+    /**
+     * A long random word under the bare name `key`, unlike the short or dotted names of settings and menus.
+     */
+    private const string BARE_KEY_PATTERN = '~^[\w-]{32,}$~';
 
     /**
      * What a key, a token or a login in an address looks like, wherever it stands.
@@ -67,7 +72,9 @@ final class SensitiveTextMasker
             return $value;
         }
 
-        if (Str::isMatch(self::NAME_PATTERN, $name)) {
+        $isBareKey = $name === 'key' && Str::isMatch(self::BARE_KEY_PATTERN, $value);
+
+        if ($isBareKey || Str::isMatch(self::NAME_PATTERN, $name)) {
             return self::MASK;
         }
 

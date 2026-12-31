@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use Domain\Projects\Menus\AllowAgentsMenu;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -23,9 +24,9 @@ final class AllowAgentsMenuTest extends EngineTestCase
     {
         $keys = $this->app->make(AllowAgentsMenu::class)->toMenuResponse()->sections[4];
         $expected = [MenuAction::goOn()->selection(), MenuAction::cancel()->selection()];
-        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+        $actual = array_map(static fn ($key): MenuSelectionData => $key->onSelect, $keys->keys);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             $actual,
         );

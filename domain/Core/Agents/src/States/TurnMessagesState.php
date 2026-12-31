@@ -13,6 +13,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use App\Engine\Triggers\Events\WordsShown;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Generator;
 use Override;
@@ -38,7 +39,7 @@ final class TurnMessagesState extends NewMessagesState
             $reason = StateResponse::deny(self::textAfter(__('agents.prompts.message_at_a_stop'), $written));
 
             yield $reason;
-            yield new OnDelivery(fn (): Generator => $this->read($written->versions), Option::fromValue($reason));
+            yield new OnDelivery(fn (): Generator => $this->readAtStop($written->versions), Option::fromValue($reason));
         }
     }
 
@@ -58,12 +59,31 @@ final class TurnMessagesState extends NewMessagesState
      * go, so the next of them finds nothing left to give.
      *
      * @param  array<string, int>  $versions
-     * @return Generator<mixed, ReadShownMessagesCommand>
+     * @return Generator<mixed, ReadShownMessagesCommand|WordsShown>
      */
     #[Override]
     protected function handOver(array $versions): Generator
     {
         $this->numbers = array_diff_key($this->numbers, $versions);
+
+        foreach ($this->shown($versions) as $shown) {
+            yield $shown;
+        }
+
+        yield from $this->read($versions);
+    }
+
+    /**
+     * Records the messages a refused stop showed the agent as read, keeping them to give again after that stop.
+     *
+     * @param  array<string, int>  $versions
+     * @return Generator<mixed, ReadShownMessagesCommand|WordsShown>
+     */
+    private function readAtStop(array $versions): Generator
+    {
+        foreach ($this->shown($versions) as $shown) {
+            yield $shown;
+        }
 
         yield from $this->read($versions);
     }

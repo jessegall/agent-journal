@@ -1,6 +1,13 @@
-import { router, usePage } from "@inertiajs/vue3";
+import { http, router, usePage } from "@inertiajs/vue3";
 import { hrefToUrl, isUrlMethodPair, mergeDataIntoQueryString } from "@inertiajs/core";
-import type { GlobalEventDetails, GlobalEventNames, GlobalEventResult, VisitOptions } from "@inertiajs/core";
+import type {
+    GlobalEventDetails,
+    GlobalEventNames,
+    GlobalEventResult,
+    HttpRequestConfig,
+    HttpResponse,
+    VisitOptions,
+} from "@inertiajs/core";
 
 /**
  * One call of Inertia's router: where it goes, and with which options.
@@ -14,6 +21,12 @@ export interface RouterCall {
  * Hands a call on to the next middleware, and after the last one to Inertia.
  */
 export type NextVisit = (call: RouterCall) => void;
+
+/**
+ * Sends a request on to the next middleware, and after the last one to the journal. An answer of 400 or higher is thrown,
+ * as an HttpResponseError that holds it.
+ */
+export type NextSend = (request: HttpRequestConfig) => Promise<HttpResponse>;
 
 /**
  * What a middleware does at each event of Inertia's router it has something to do at: the event's details in, and false
@@ -30,6 +43,12 @@ export interface RouterMiddleware {
     /** Changes a call before Inertia sees it, or stops it by not handing it on. */
     visit?(call: RouterCall, next: NextVisit): void;
 
+    /**
+     * Stands around each request Inertia sends, of a visit, a reload, a form or useHttp. What it gives back is the answer
+     * its sender gets, so it can hold one back, send another request first, or throw.
+     */
+    send?(request: HttpRequestConfig, next: NextSend): Promise<HttpResponse>;
+
     /** Reacts to what happens to a visit. */
     handlers?(): RouterHandlers;
 }
@@ -38,7 +57,7 @@ export interface RouterMiddleware {
  * Puts the middleware on Inertia's router, in this order, and returns the way to take all of it off again.
  */
 export function useRouterMiddleware(middlewares: readonly RouterMiddleware[]): () => void {
-    const removals = [wrapVisit(middlewares), ...middlewares.flatMap(listenAll)];
+    const removals = [wrapVisit(middlewares), wrapClient(middlewares), ...middlewares.flatMap(listenAll)];
 
     return () => removals.forEach((remove) => remove());
 }
@@ -57,6 +76,24 @@ function wrapVisit(middlewares: readonly RouterMiddleware[]): () => void {
     router.visit = (href, options) => passAll({ href, options: (options ?? {}) as VisitOptions });
 
     return () => void (router.visit = inertiaVisit);
+}
+
+/**
+ * Has every request pass the middlewares that send, on its way to the client Inertia had.
+ */
+function wrapClient(middlewares: readonly RouterMiddleware[]): () => void {
+    if (middlewares.every((middleware) => middleware.send === undefined)) return () => undefined;
+
+    const client = http.getClient();
+
+    const passAll = middlewares.reduceRight<NextSend>(
+        (next, middleware) => (request) => (middleware.send ? middleware.send(request, next) : next(request)),
+        (request) => client.request(request),
+    );
+
+    http.setClient({ request: passAll });
+
+    return () => http.setClient(client);
 }
 
 function listenAll(middleware: RouterMiddleware): (() => void)[] {

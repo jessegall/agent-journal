@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\UsedMemoryData;
@@ -19,12 +20,14 @@ final readonly class ProcessMachine
      * @param  string  $actorId  the actor whose container or terminal it is
      * @param  string  $runId  the run it belongs to
      * @param  string  $processId
+     * @param  Option<string>  $machineId  of its place; none beside its agent
      */
     public function __construct(
         private ProcessLauncher $launcher,
         private string $actorId,
         private string $runId,
         private string $processId,
+        private Option $machineId = new None(),
     ) {}
 
     /**
@@ -42,7 +45,15 @@ final readonly class ProcessMachine
      */
     public function start(string $command, string $token, bool $isExternal): bool
     {
-        $start = new ProcessStartOptions($this->processId, $this->actorId, $this->runId, $command, $token, $isExternal);
+        $start = new ProcessStartOptions(
+            $this->processId,
+            $this->actorId,
+            $this->runId,
+            $command,
+            $token,
+            $isExternal,
+            $this->machineId,
+        );
 
         return $this->launcher->start($start);
     }

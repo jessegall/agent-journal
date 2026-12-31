@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ListSectionData } from "@generated/types/core";
 import type { PluginListItemData } from "@generated/types/plugins";
 import { listPageLayout } from "@shared/testing/listPage";
+import { listRow } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
 import { menuTargetOf } from "@shared/menuTarget";
@@ -52,24 +53,8 @@ const SEARCH = {
 /** One plugin of the list, in the section. */
 function plugin(label: string, section: string, step: PluginListItemData["step"] = null): PluginListItemData {
     return {
-        image: null,
-        key: label,
-        label,
-        line: "Included",
+        ...listRow({ key: label, label, line: "Included", href: `/plugins/${label}`, section }),
         icon: "plug",
-        iconStatus: null,
-        iconStatusLabel: null,
-        driverMark: null,
-        detail: null,
-        tag: null,
-        contextMenu: null,
-        actions: [],
-        href: `/plugins/${label}`,
-        isUnread: false,
-        lineType: null,
-        section,
-        ownerGroup: null,
-        sharedWith: null,
         version: "1.0.0",
         projects: "1 project",
         state: { label: "Passed", tone: "good" },

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Drivers\Accounts\Providers\ProviderSignIn;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
@@ -78,6 +80,7 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the name of the tool')]
     public function toolLabels(): array
     {
         return [
@@ -212,5 +215,16 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function longOutputWords(): Option
     {
         return new Some(__('core.drivers.codex.account.long_output'));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * It reads with its shell in a sandbox that only reads.
+     */
+    #[Override]
+    public function toolsRefusedWithoutTerminal(): array
+    {
+        return [ToolType::Write];
     }
 }

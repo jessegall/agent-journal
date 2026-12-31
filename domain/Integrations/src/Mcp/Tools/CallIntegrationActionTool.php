@@ -12,6 +12,7 @@ use App\Mcp\ToolRefusalReporter;
 use Domain\Integrations\Actions\ActionCaller;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Data\CallIntegrationActionData;
+use Domain\Integrations\Data\WaitingChangeData;
 use Domain\Integrations\Dto\ActionCallResult;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Resources\IntegrationChangeResource;
@@ -80,11 +81,11 @@ final class CallIntegrationActionTool extends JournalTool
      * What the agent reads of the result.
      *
      * @param  ActionCallResult  $result
-     * @return array<string, mixed>
+     * @return array<string, mixed>|WaitingChangeData
      *
      * @throws ActionRefused
      */
-    private function outputOf(ActionCallResult $result): array
+    private function outputOf(ActionCallResult $result): array|WaitingChangeData
     {
         foreach ($result->refusal as $refusal) {
             throw $refusal;
@@ -104,16 +105,16 @@ final class CallIntegrationActionTool extends JournalTool
      * Where the owner decides about the prepared change, and what the agent does while it waits.
      *
      * @param  IntegrationChangeResource  $change
-     * @return array<string, string>
+     * @return WaitingChangeData
      */
-    private function waitingFactsOf(IntegrationChangeResource $change): array
+    private function waitingFactsOf(IntegrationChangeResource $change): WaitingChangeData
     {
-        return [
+        return WaitingChangeData::from([
             'change' => $change->id,
             'state' => $change->status->value,
             'link' => $this->address->route('integrations.changes.show', ['change' => $change->id]),
             'note' => self::waitingPrompt(),
-        ];
+        ]);
     }
 
     /**

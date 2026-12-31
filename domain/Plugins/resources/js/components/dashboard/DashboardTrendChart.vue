@@ -2,7 +2,8 @@
 import { computed, ref } from "vue";
 import ChartTip from "@components/display/ChartTip.vue";
 import type { DashboardPointData } from "@generated/types/plugins";
-import { axisOf, positionsOf, scaleOf, topOf } from "../../composables/dashboardTrend";
+import { linePath, scaleOf, topOf } from "@shared/chartScale";
+import { axisOf, positionsOf } from "../../composables/dashboardTrend";
 import { dayText } from "../../composables/dashboardValues";
 import { numberText } from "../../composables/findingNumbers";
 
@@ -34,7 +35,7 @@ const drawn = computed(() =>
     props.points.map((point, index) => ({ x: positions.value[index], y: topOf(point.value, scale.value) })),
 );
 
-const line = computed(() => `M${drawn.value.map((point) => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join("L")}`);
+const line = computed(() => linePath(drawn.value));
 
 const marked = computed(() => {
     const index = pointed.value ?? props.points.length - 1;

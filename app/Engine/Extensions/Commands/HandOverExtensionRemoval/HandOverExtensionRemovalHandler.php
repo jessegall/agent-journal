@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Extensions\Dto\HandedOverRemoval;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\PendingExtensionChange;
-use App\Engine\Options\Option;
 
 #[Handles(HandOverExtensionRemovalCommand::class)]
 final readonly class HandOverExtensionRemovalHandler extends CommandHandler
@@ -22,14 +21,8 @@ final readonly class HandOverExtensionRemovalHandler extends CommandHandler
      */
     public function handle(HandOverExtensionRemovalCommand $command, Extension $extension): HandedOverRemoval
     {
-        $handed = $extension->handOverRemoval($command->now, $this->owners);
+        PendingExtensionChange::pickUp($command->changeId, $extension->id, $command->now);
 
-        $pending = PendingExtensionChange::query()->forTarget($extension->id)->first();
-
-        foreach (Option::fromValue($pending) as $change) {
-            $change->handedOver($command->now);
-        }
-
-        return $handed;
+        return $extension->handOverRemoval($command->now, $this->owners);
     }
 }

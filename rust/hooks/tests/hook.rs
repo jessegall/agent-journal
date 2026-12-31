@@ -58,7 +58,7 @@ fn a_hook_is_read_and_answered_as_in_php() {
                 decision: answered.decision,
                 reason: answered.reason,
                 lines: answered.lines,
-                text_keys: Vec::new(),
+                ..Response::default()
             };
             let reply = || Reply::to(&hook, &response, answered.shell_line.as_deref());
             let shown_reply = reply().shown_to_user(&hook, &response);

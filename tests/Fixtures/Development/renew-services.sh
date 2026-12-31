@@ -4,7 +4,10 @@ set -eu
 
 main() {
     cd "$HOME"
-    . "$JOURNAL_TEST_SOURCE/scripts/lib/development-release.sh"
+    for library in settings build image-inputs rolling-release development-release ready-images; do
+        . "$JOURNAL_TEST_SOURCE/scripts/lib/$library.sh"
+    done
+    . "$JOURNAL_TEST_SOURCE/resources/terminal/lib/texts.sh"
     renew_built_services "$1" "$2"
 }
 

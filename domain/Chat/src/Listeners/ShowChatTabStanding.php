@@ -6,12 +6,15 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\NewestDisplay;
+use App\Engine\Domains\PageMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\ChatTabStandingShown;
+use Domain\Chat\Data\ChatTabStandingData;
+use Domain\Chat\Dto\ChatMembers;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Agents\InboxSubject;
@@ -28,6 +31,7 @@ final readonly class ShowChatTabStanding implements NewestDisplay
         private ChatMemberCache $members,
         private ChatTabReader $tabs,
         private Dispatcher $events,
+        private PageMemory $page,
     ) {}
 
     /**
@@ -38,14 +42,18 @@ final readonly class ShowChatTabStanding implements NewestDisplay
         foreach (self::shownBy($event) as $inboxId) {
             $members = $this->membersFor($event, $inboxId);
 
-            if ($members['users'] === []) {
+            if ($members->users === []) {
                 return;
             }
 
-            $agentActorIds = array_values(array_diff($members['actors'], $members['users']));
-            $standing = $this->tabs->standingOf($inboxId, $agentActorIds);
+            $agentActorIds = array_values(array_diff($members->actors, $members->users));
 
-            $this->events->dispatch(new ChatTabStandingShown($members['users'], $inboxId, $standing));
+            // Its parts name the same agents, so they are read once for all of them.
+            $standing = $this->page->shared(
+                fn (): ChatTabStandingData => $this->tabs->standingOf($inboxId, $agentActorIds),
+            );
+
+            $this->events->dispatch(new ChatTabStandingShown($members->users, $inboxId, $standing));
         }
     }
 
@@ -67,9 +75,9 @@ final readonly class ShowChatTabStanding implements NewestDisplay
      *
      * @param  DriverRunStateEvent  $event
      * @param  string  $inboxId
-     * @return array{actors: list<string>, users: list<string>}
+     * @return ChatMembers
      */
-    private function membersFor(DriverRunStateEvent $event, string $inboxId): array
+    private function membersFor(DriverRunStateEvent $event, string $inboxId): ChatMembers
     {
         if ($event instanceof DriverRunEnded) {
             return $this->members->currentMembersOf($inboxId);

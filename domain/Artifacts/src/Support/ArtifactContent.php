@@ -6,11 +6,17 @@ namespace Domain\Artifacts\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Artifacts\Data\ArtifactContentData;
+use Domain\Artifacts\Data\ContentFileData;
+use Domain\Artifacts\Data\DrawnSystemData;
+use Domain\Artifacts\Data\FileTextData;
+use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Illuminate\Support\Collection;
+use Spatie\LaravelData\Optional;
 
 /**
  * Reads what a version of an artifact holds, with the text of its files marked as such.
@@ -31,40 +37,36 @@ final readonly class ArtifactContent
      * @param  int  $number  0 for an artifact without a version
      * @param  list<string>  $paths
      * @param  Option<int>  $newest  the newest version the reader may know of
-     * @return array<string, mixed>
+     * @return ArtifactContentData
      */
-    public function of(Artifact $artifact, int $number, array $paths, Option $newest = new None()): array
+    public function of(Artifact $artifact, int $number, array $paths, Option $newest = new None()): ArtifactContentData
     {
         $files = $this->filesAt($number, $artifact);
 
         $texts = $this->textsOf($files, $paths);
 
-        $listed = [
-            'id' => $artifact->id,
-            'number' => $artifact->number,
-            'type' => $artifact->type->value,
-            'title' => $artifact->title,
-            'version' => $number,
-            'newestVersion' => $newest->getOrElse($artifact->version),
-            'files' => $files->map(static fn (ArtifactFile $file, string $path): array => [
-                'path' => $path,
-                'bytes' => $file->size,
-            ])->values()->all(),
-        ];
+        $listed = $files->map(
+            static fn (ArtifactFile $file, string $path): ContentFileData => new ContentFileData($path, $file->size),
+        )->values()->all();
 
-        if (! $artifact->type->is(ArtifactType::System)) {
-            $listed['designSystem'] = $this->systemOf($artifact, $number);
-        }
+        $isSystem = $artifact->type->is(ArtifactType::System);
 
-        if ($texts === []) {
-            return $listed;
-        }
+        $designSystem = $isSystem ? Optional::create() : $this->systemOf($artifact, $number);
+        $note = $texts === [] ? Optional::create() : $this->textNotePrompt();
+        $textsOfFiles = $texts === [] ? Optional::create() : $texts;
 
-        return [
-            ...$listed,
-            'note' => $this->textNotePrompt(),
-            'textsOfFiles' => $texts,
-        ];
+        return new ArtifactContentData(
+            $artifact->id,
+            $artifact->number,
+            $artifact->type->value,
+            $artifact->title,
+            $number,
+            $newest->getOrElse($artifact->version),
+            $listed,
+            $designSystem,
+            $note,
+            $textsOfFiles,
+        );
     }
 
     /**
@@ -73,27 +75,20 @@ final readonly class ArtifactContent
      *
      * @param  Artifact  $artifact
      * @param  int  $number
-     * @return array{id: string, version: int, title?: string}|string
+     * @return DrawnSystemData|string
      */
-    private function systemOf(Artifact $artifact, int $number): array|string
+    private function systemOf(Artifact $artifact, int $number): DrawnSystemData|string
     {
         foreach ($artifact->versionNumbered($number) as $version) {
-            $systemId = $version->system_artifact_id;
+            $id = $version->system_artifact_id;
 
-            if ($systemId === null) {
+            if ($id === null) {
                 continue;
             }
 
-            $drawn = [
-                'id' => $systemId,
-                'version' => (int) $version->system_version,
-            ];
+            $title = $this->systems->named($id)->map(static fn (SystemInForce $found): string => $found->system->title);
 
-            foreach ($this->systems->named($systemId) as $found) {
-                $drawn['title'] = $found->system->title;
-            }
-
-            return $drawn;
+            return new DrawnSystemData($id, (int) $version->system_version, $title->getOrCall(Optional::create(...)));
         }
 
         return 'none';
@@ -102,7 +97,7 @@ final readonly class ArtifactContent
     /**
      * @param  Collection<string, ArtifactFile>  $files
      * @param  list<string>  $paths
-     * @return list<array<string, string>>
+     * @return list<FileTextData>
      */
     private function textsOf(Collection $files, array $paths): array
     {
@@ -117,17 +112,11 @@ final readonly class ArtifactContent
                 throw ArtifactRefused::readTooLarge(ArtifactLimits::CALL_BYTE_LIMIT);
             }
 
-            $text = $this->disk->read($file->digest);
+            $textOfFile = $this->disk->read($file->digest);
 
-            $texts[] = mb_check_encoding($text, 'UTF-8')
-                ? [
-                    'path' => $path,
-                    'textOfFile' => $text,
-                ]
-                : [
-                    'path' => $path,
-                    'notShown' => $this->noTextPrompt(),
-                ];
+            $texts[] = mb_check_encoding($textOfFile, 'UTF-8')
+                ? new FileTextData($path, textOfFile: $textOfFile)
+                : new FileTextData($path, notShown: $this->noTextPrompt());
         }
 
         return $texts;

@@ -21,7 +21,10 @@ final class ImageFetchFailed extends RuntimeException
      */
     public static function of(string $image, string $error, Option $cause = new None()): self
     {
-        $message = "Docker could not fetch the image {$image}: {$error}";
+        $message = __('core.engine.docker.fetch_failed', [
+            'image' => $image,
+            'error' => $error,
+        ]);
 
         return new self($message, previous: $cause->getOrElse(null));
     }

@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Http\Data\RecordActionsData;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -51,8 +52,14 @@ final readonly class RecordMenu implements LazyMenu
             return MenuData::forSubject(self::KEY, $subject, []);
         }
 
-        $actions = $record->recordActions();
+        return self::ofActions($subject, $record->recordActions());
+    }
 
+    /**
+     * The menu with the actions, for the subject.
+     */
+    public static function ofActions(string $subject, RecordActionsData $actions): MenuData
+    {
         return MenuData::forSubject(self::KEY, $subject, [
             MenuGroupData::ofActions(MenuGroupData::LEADING, $actions->primaryActions),
             MenuGroupData::ofActions(MenuGroupData::RELATED, $actions->actions),

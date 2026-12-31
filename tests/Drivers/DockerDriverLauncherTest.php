@@ -345,7 +345,9 @@ final class DockerDriverLauncherTest extends EngineTestCase
             accountId: None::create(),
         );
 
-        $this->assertSame([StartStep::StartDriver, StartStep::ReadPrompt], $launcher->stepsOf($scratchStart));
+        $steps = [StartStep::StartDriver, StartStep::ReadPrompt, StartStep::WaitForProvider];
+
+        $this->assertSame($steps, $launcher->stepsOf($scratchStart));
 
         $this->assertThrows(fn () => $launcher->start($siteStart), CommandsStillRunning::class);
         $this->assertCount(1, $docker->startedContainers);

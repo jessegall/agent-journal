@@ -63,13 +63,13 @@ final readonly class CheckoutSnapshot
             match ($fields[0]) {
                 'head' => $head = $fields[1] ?? 'none',
                 'reach' => $reach = RunReach::from($fields[1] ?? RunReach::Project->value),
-                'change' => $changes[] = ($fields[1] ?? '').' '.($fields[2] ?? ''),
-                'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
-                'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
-                'denied' => $denied[$fields[2] ?? ''] = $fields[1] ?? '',
-                'dirty' => $dirty[] = $fields[1] ?? '',
-                'config' => $config = new Some((string) base64_decode($fields[1] ?? '')),
-                'result' => $result = SnapshotResult::tryFrom($fields[1] ?? '') ?? SnapshotResult::Unavailable,
+                'change' => $changes[] = implode(' ', array_slice($fields, 1, 2)),
+                'lines' => isset($fields[3]) ? $lines[$fields[3]][] = [(int) $fields[1], (int) $fields[2]] : null,
+                'file' => isset($fields[3]) ? $files[$fields[3]] = $fields[1] : null,
+                'denied' => isset($fields[2]) ? $denied[$fields[2]] = $fields[1] : null,
+                'dirty' => isset($fields[1]) ? $dirty[] = $fields[1] : null,
+                'config' => isset($fields[1]) ? $config = new Some((string) base64_decode($fields[1])) : null,
+                'result' => $result = self::resultIn($fields),
                 default => null,
             };
         }
@@ -208,5 +208,18 @@ final readonly class CheckoutSnapshot
         }
 
         return ['lines' => $this->lines[$path]];
+    }
+
+    /**
+     * The result a line of the script names; unavailable for none or an unknown one.
+     *
+     * @param  list<string>  $fields
+     * @return SnapshotResult
+     */
+    private static function resultIn(array $fields): SnapshotResult
+    {
+        return Option::fromArraysValue($fields, 1)
+            ->flatMap(static fn (string $value): Option => Option::fromValue(SnapshotResult::tryFrom($value)))
+            ->getOrElse(SnapshotResult::Unavailable);
     }
 }

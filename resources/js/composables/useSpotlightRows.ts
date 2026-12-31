@@ -12,6 +12,7 @@ import type { CreationFormData, MenuItemData, SearchResultData, SpotlightItemDat
 /** One line the Spotlight draws, and what choosing it does. */
 export type SpotlightRow = {
     name: string;
+    isNaming?: boolean;
     place: string | null;
     icon: IconName | null;
     isDangerous: boolean;
@@ -131,6 +132,7 @@ export function useSpotlightRows(
     function recordRow(result: SearchResultData): SpotlightRow {
         return {
             name: result.title,
+            isNaming: result.isNaming,
             place: result.sort,
             icon: result.icon as IconName | null,
             isDangerous: false,

@@ -16,10 +16,14 @@ final class TurnFailed extends RuntimeException
 {
     /**
      * @param  RunOrigin  $origin  the run the turn worked in
+     * @param  bool  $hasWorked  whether the turn wrote something or used a tool before
      * @param  Option<string>  $words  why, as the driver said it; none when it said nothing
      */
-    public function __construct(public readonly RunOrigin $origin, public readonly Option $words = new None())
-    {
+    public function __construct(
+        public readonly RunOrigin $origin,
+        public readonly bool $hasWorked = false,
+        public readonly Option $words = new None(),
+    ) {
         parent::__construct("The driver ended the turn of run {$origin->runId} as failed.");
     }
 }

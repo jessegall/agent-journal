@@ -22,6 +22,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Optional;
 
 /**
  * Sends the connection service the whole state, and after it the signed yes of one machine. A journal without its keys
@@ -78,11 +79,14 @@ final class TellConnections implements BusMessage, ShouldQueue
     private function passYes(string $machineId, ConnectionService $service, OrderKey $key): void
     {
         foreach (Machine::query()->runningProcesses()->whereKey($machineId)->option() as $machine) {
+            $namesOwner = $machine->protocol->getOrElse(1) >= 2;
+
             $yes = YesData::from([
                 'machine' => $machine->id,
                 'meeting' => $machine->process_meeting_id->get(),
                 'key' => $machine->process_key_digest->get(),
                 'signedAt' => Carbon::parse($machine->process_allowed_at->get())->getTimestamp(),
+                'owner' => $namesOwner ? $machine->actor_id : Optional::create(),
             ]);
 
             $service->passYes($machine->id, $key->sign(SignedRequest::Yes, $yes));

@@ -6,6 +6,7 @@ namespace Domain\Plugins\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
@@ -54,7 +55,7 @@ final class PluginProjectPage extends PluginsPageLayout
     public LiveProp|ProjectPluginPageData $choice {
         get => DataResolver::liveReadInRecord(
             $this->readChoice(...),
-            [PluginEvent::class],
+            [PluginEvent::class, AccountListEvent::class],
             $this->request->place(),
         );
     }

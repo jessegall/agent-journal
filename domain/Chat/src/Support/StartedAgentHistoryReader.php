@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
@@ -26,6 +27,7 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
 use Domain\Core\Agents\WorkToolCalls;
+use Domain\Core\Inboxes\Contracts\AddressedLineEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -59,6 +61,7 @@ final readonly class StartedAgentHistoryReader
         private CurrentActor $current,
         private ChatEntryReader $entries,
         private InboxesApi $inboxes,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -127,7 +130,7 @@ final readonly class StartedAgentHistoryReader
         $ids = $this->agents->findWorkMessages($filters, $this->contents)->keys()->values()->all();
 
         if ($ids === []) {
-            return [];
+            return $this->narrationOf($agentId);
         }
 
         $records = ChatMark::query()->readableBy($this->current->actor(), $chat)->workMessages($ids)->get();
@@ -135,8 +138,107 @@ final readonly class StartedAgentHistoryReader
 
         $entries = new Collection($this->entries->listOf($chat, $page)->items);
         $written = $entries->whereInstanceOf(TalkEntryData::class);
+        $talk = [...array_values(TalkMessageData::collect($written->all())), ...$this->narrationOf($agentId)];
 
-        return array_values(TalkMessageData::collect($written->all()));
+        usort($talk, static fn (TalkMessageData $one, TalkMessageData $other): int => $one->at <=> $other->at);
+
+        return $talk;
+    }
+
+    /**
+     * What the child agent wrote on the way in the inboxes it shares with its parent, which stands in no chat.
+     *
+     * @param  string  $agentId
+     * @return list<TalkMessageData>
+     */
+    private function narrationOf(string $agentId): array
+    {
+        $talk = [];
+
+        foreach ($this->agents->findById($agentId) as $agent) {
+            foreach ($this->inboxesWithParentOf($agent) as $inbox) {
+                foreach ($this->entries->newestNarrationIn($inbox, self::MOST_MESSAGES) as $message) {
+                    $isByAssignee = $message->actorId === $agent->actorId;
+
+                    $talk[] = TalkMessageData::ofMessage($message, ! $isByAssignee, $isByAssignee);
+                }
+            }
+        }
+
+        return $talk;
+    }
+
+    /**
+     * Whether what the child agent and its parent wrote each other stands in a chat.
+     */
+    public function isTalkInChat(string $agentId): bool
+    {
+        $filters = WorkMessageFilters::withChild($agentId)->last(self::MOST_MESSAGES);
+        $ids = $this->agents->findWorkMessages($filters)->keys()->values()->all();
+
+        return $ids !== [] && ChatMark::query()->workMessages($ids)->exists();
+    }
+
+    /**
+     * The inboxes the agent shares with the agent that started it alone; none for one that nobody started.
+     *
+     * @param  AgentContract  $agent
+     * @return list<InboxContract>
+     */
+    public function inboxesWithParentOf(AgentContract $agent): array
+    {
+        foreach ($agent->parentId->flatMap($this->agents->findById(...)) as $parent) {
+            $child = $this->actors->actorOf($agent->actorId);
+            $other = $this->actors->actorOf($parent->actorId);
+            $filters = InboxFilters::onlyBetween($child, $other)->withMembers()->limit(self::INBOX_LIMIT);
+
+            return $this->inboxes->findMany($filters)->values()->all();
+        }
+
+        return [];
+    }
+
+    /**
+     * The newest messages in the inboxes the agent shares with its parent, the oldest first.
+     *
+     * @param  AgentContract  $agent
+     * @return list<TalkMessageData>
+     */
+    public function talkWithParentOf(AgentContract $agent): array
+    {
+        $talk = [];
+
+        foreach ($this->inboxesWithParentOf($agent) as $inbox) {
+            foreach ($this->entries->newestMessagesIn($inbox, self::MOST_MESSAGES) as $message) {
+                $isByAssignee = $message->actorId === $agent->actorId;
+
+                $talk[] = TalkMessageData::ofMessage($message, ! $isByAssignee, $isByAssignee);
+            }
+        }
+
+        usort($talk, static fn (TalkMessageData $one, TalkMessageData $other): int => $one->at <=> $other->at);
+
+        return $talk;
+    }
+
+    /**
+     * The broadcasts after which the talk with the parent is read again: the agent changes, or a message in an inbox
+     * the two share does.
+     *
+     * @param  AgentContract  $agent
+     * @return list<string>
+     */
+    public function talkEventsWithParentOf(AgentContract $agent): array
+    {
+        $inboxes = array_map(
+            static fn (InboxContract $inbox): RecordReference => RecordReference::to(Inbox::class, $inbox->id),
+            $this->inboxesWithParentOf($agent),
+        );
+
+        return [
+            DataResolver::broadcastNameAt(AgentEvent::class, RecordReference::toActor($agent->actorId)),
+            ...DataResolver::broadcastNamesAt([MessageEvent::class, MessageReactionEvent::class], $inboxes),
+        ];
     }
 
     /**
@@ -149,6 +251,32 @@ final readonly class StartedAgentHistoryReader
      */
     public function talkEventsOf(AgentContract $agent, array $chats): array
     {
+        return $this->talkSignalsOf($agent, $chats, MessageEvent::class);
+    }
+
+    /**
+     * The broadcasts after which an open talk tab reads again: as those of the talk, but not for new narration, whose
+     * line comes by itself.
+     *
+     * @param  AgentContract  $agent
+     * @param  list<RecordReference>  $chats
+     * @return list<string>
+     */
+    public function talkTabEventsOf(AgentContract $agent, array $chats): array
+    {
+        return $this->talkSignalsOf($agent, $chats, AddressedLineEvent::class);
+    }
+
+    /**
+     * The broadcasts of a talk whose messages have it read again with that group of events.
+     *
+     * @param  AgentContract  $agent
+     * @param  list<RecordReference>  $chats
+     * @param  class-string  $messages
+     * @return list<string>
+     */
+    private function talkSignalsOf(AgentContract $agent, array $chats, string $messages): array
+    {
         $filters = InboxFilters::forActor($agent)->limit(self::INBOX_LIMIT);
 
         $inboxes = array_map(
@@ -159,7 +287,7 @@ final readonly class StartedAgentHistoryReader
         return [
             ...DataResolver::broadcastNamesAt([ChatEvent::class], $chats),
             DataResolver::broadcastNameAt(AgentEvent::class, RecordReference::toActor($agent->actorId)),
-            ...DataResolver::broadcastNamesAt([MessageEvent::class, MessageReactionEvent::class], $inboxes),
+            ...DataResolver::broadcastNamesAt([$messages, MessageReactionEvent::class], $inboxes),
         ];
     }
 }

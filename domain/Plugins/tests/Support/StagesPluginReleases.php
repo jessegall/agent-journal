@@ -10,35 +10,78 @@ use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Filesystem\Filesystem;
+use Tests\Support\Storage\TestStorage;
 
 /**
- * Stages the package the journal ships as a release, in a test whose actor owns the journal, or prints it as a Git
- * container prints the files of a commit.
+ * Stages the line counter, a plugin made up for the tests, as a release in a test whose actor owns the journal, or prints
+ * it as a Git container prints the files of a commit.
  */
 trait StagesPluginReleases
 {
     /**
-     * The folder of the package the journal ships.
+     * The folder of the folders a plugin is imported from, and in it that of the line counter.
      */
-    private const string SHIPPED_FOLDER = 'domain/Plugins/resources/packages/code-commandments';
+    private const string IMPORTS_FOLDER = 'domain/Plugins/tests/Fixtures/imports';
+
+    private const string FIXTURE_FOLDER = self::IMPORTS_FOLDER.'/line-counter';
 
     /**
-     * The staged release of the shipped Code Commandments package.
+     * The staged release of the line counter.
      */
-    private function stageShipped(): PluginReleaseResource
+    private function stageLineCounter(): PluginReleaseResource
     {
-        $source = StagePluginReleaseData::new(PluginSourceType::Shipped, 'code-commandments');
+        $imports = config('plugins.imports_folder');
 
-        return $this->dispatch(new StagePluginReleaseCommand($source));
+        config(['plugins.imports_folder' => base_path(self::IMPORTS_FOLDER)]);
+
+        $data = StagePluginReleaseData::new(PluginSourceType::Folder, 'line-counter');
+        $release = $this->dispatch(new StagePluginReleaseCommand($data));
+
+        config(['plugins.imports_folder' => $imports]);
+
+        return $release;
     }
 
     /**
-     * The lines the Git container prints for the shipped package's manifest and files, before its result.
+     * The staged release of the line counter as it was made before plugins brought an image: it names its scanner only.
      */
-    private function printedShippedPackage(): string
+    private function stageWithoutImage(): PluginReleaseResource
+    {
+        $imports = config('plugins.imports_folder');
+        $folder = TestStorage::temporaryFile('imports', 'folder');
+        $disk = new Filesystem();
+
+        $disk->copyDirectory(base_path(self::FIXTURE_FOLDER), base_path("{$folder}/line-counter"));
+
+        $file = base_path("{$folder}/line-counter/".PluginPackage::MANIFEST);
+        $manifest = json_decode((string) $disk->get($file), true);
+
+        $manifest['checker'] = [
+            'key' => 'line-counter',
+            'files' => ['**'],
+        ];
+
+        $manifest['permissions'] = array_values(array_diff($manifest['permissions'], ['checks.run-image']));
+
+        $disk->put($file, (string) json_encode($manifest));
+
+        config(['plugins.imports_folder' => base_path($folder)]);
+
+        $data = StagePluginReleaseData::new(PluginSourceType::Folder, 'line-counter');
+        $release = $this->dispatch(new StagePluginReleaseCommand($data));
+
+        config(['plugins.imports_folder' => $imports]);
+
+        return $release;
+    }
+
+    /**
+     * The lines the Git container prints for the line counter's manifest and files, before its result.
+     */
+    private function printedLineCounter(): string
     {
         $disk = new Filesystem();
-        $folder = base_path(self::SHIPPED_FOLDER);
+        $folder = base_path(self::FIXTURE_FOLDER);
         $package = PluginPackage::of($folder, $disk);
         $printed = "commit\t0123456789abcdef0123456789abcdef01234567\n";
 

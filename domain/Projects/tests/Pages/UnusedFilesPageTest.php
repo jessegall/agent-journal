@@ -206,7 +206,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->agentsDocker();
 
-        $project = $this->projectIn('');
+        $project = $this->projectWithRemote();
 
         $volumes = [$this->volumeStorage($project), $this->volumeStorage($project)];
 

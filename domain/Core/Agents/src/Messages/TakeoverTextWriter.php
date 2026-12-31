@@ -50,39 +50,7 @@ final readonly class TakeoverTextWriter
             ->filter(fn (Agent $found): bool => $this->sessions->isBackFromAnother($actor, $found->driver))
             ->map($this->missedBy(?, $inboxId))
             ->filter(static fn (Collection $messages): bool => $messages->isNotEmpty())
-            ->map($this->textOf(?, __('agents.messages.takeover_text.opening')));
-    }
-
-    /**
-     * What the agent missed in the inbox, or else the newest messages there; none for an agent that wrote nothing there
-     * yet, as the first message reaches it by itself.
-     *
-     * @param  Actor  $actor
-     * @param  string  $inboxId
-     * @return Option<string>
-     */
-    public function lastWordsFor(Actor $actor, string $inboxId): Option
-    {
-        return $this->textFor($actor, $inboxId)->orElse($this->newestTextFor($actor, $inboxId));
-    }
-
-    /**
-     * The newest messages of the inbox; none when the agent wrote none of them.
-     *
-     * @param  Actor  $actor
-     * @param  string  $inboxId
-     * @return Option<string>
-     */
-    private function newestTextFor(Actor $actor, string $inboxId): Option
-    {
-        $newest = $this->inboxes->findMessages(MessageFilters::inInbox($inboxId)->seenBy($actor)->last(self::LIMIT));
-
-        $hasSpoken = $newest->contains(
-            static fn (MessageContract $message): bool => $message->actorId === $actor->actorId(),
-        );
-
-        return Option::when($hasSpoken, $newest)
-            ->map(fn (Collection $messages): string => $this->textOf($messages, __('agents.messages.last_words')));
+            ->map($this->textOf(...));
     }
 
     /**
@@ -94,7 +62,7 @@ final readonly class TakeoverTextWriter
      */
     private function missedBy(Agent $agent, string $inboxId): Collection
     {
-        $filters = MessageFilters::inInbox($inboxId)->seenBy($agent)->last(self::LIMIT);
+        $filters = MessageFilters::inInbox($inboxId)->seenBy($agent)->withoutNarration()->last(self::LIMIT);
         $missed = $this->sessions->lastTurnOn($agent, $agent->driver)->map($filters->since(...))->getOrElse($filters);
 
         return $this->inboxes->findMessages($missed);
@@ -105,10 +73,9 @@ final readonly class TakeoverTextWriter
      * fit are counted.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @param  string  $opening
      * @return string
      */
-    private function textOf(Collection $messages, string $opening): string
+    private function textOf(Collection $messages): string
     {
         $writers = $this->writers->writersOf($messages->pluck('actorId')->unique()->values()->all());
 
@@ -116,7 +83,7 @@ final readonly class TakeoverTextWriter
             static fn (MessageContract $message): string => $writers[$message->actorId]->lineOf($message->body),
         )->values()->all();
 
-        $texts = [$opening];
+        $texts = [__('agents.messages.takeover_text.opening')];
         $newest = self::newestOf($lines);
         $leftOut = count($lines) - count($newest);
 

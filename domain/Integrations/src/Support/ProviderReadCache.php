@@ -167,6 +167,6 @@ final class ProviderReadCache
     {
         $reference = $permit->referenceFor($permit->host());
 
-        return "provider-read:{$reference}:{$read->value}:{$subject}";
+        return "provider-read.2:{$reference}:{$read->value}:{$subject}";
     }
 }

@@ -406,6 +406,22 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
+    #[TestWith(['plan'])]
+    #[TestWith(['default'])]
+    #[TestWith(['acceptEdits'])]
+    public function test_a_line_the_user_may_refuse_is_left_as_requested(string $permissionMode): void
+    {
+        $payload = ['permission_mode' => $permissionMode];
+        $secret = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
+        $actorId = $this->claudeAgentId();
+
+        $plain = $this->shellRequestOf($actorId, 'toolu_6', 'npm start', $payload);
+        $withSecret = $this->shellRequestOf($actorId, 'toolu_8', $secret, $payload);
+
+        $this->assertTrue($plain->shellCommand->isEmpty());
+        $this->assertSame(HookDecision::Deny, $withSecret->decision);
+    }
+
     public function test_a_line_with_nothing_to_wrap_is_left_as_requested(): void
     {
         $actorId = $this->claudeAgentId();
@@ -440,7 +456,10 @@ final class ShellLineStateTest extends EngineTestCase
 
         $call = new HookCall(
             'PreToolUse',
-            ['cwd' => '/work/app'],
+            [
+                'cwd' => '/work/app',
+                'permission_mode' => 'bypassPermissions',
+            ],
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),
@@ -614,7 +633,11 @@ final class ShellLineStateTest extends EngineTestCase
     private function identifiedRequestOf(string $actorId, string $hookId, string $command): HookResponse
     {
         $shell = ShellCall::requested(self::REUSED_DRIVER_ID, $command);
-        $payload = ['tool_use_id' => self::REUSED_DRIVER_ID];
+
+        $payload = [
+            'tool_use_id' => self::REUSED_DRIVER_ID,
+            'permission_mode' => 'bypassPermissions',
+        ];
 
         $call = new HookCall(
             'PreToolUse',
@@ -659,7 +682,10 @@ final class ShellLineStateTest extends EngineTestCase
 
         $call = new HookCall(
             'PreToolUse',
-            $payload,
+            [
+                'permission_mode' => 'bypassPermissions',
+                ...$payload,
+            ],
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some($shell),

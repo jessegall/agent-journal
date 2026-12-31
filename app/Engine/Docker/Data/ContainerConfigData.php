@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\ContainerStart;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Spatie\LaravelData\Optional;
 use stdClass;
 
 /**
@@ -21,6 +22,7 @@ final class ContainerConfigData extends JournalData
      * @param  stdClass  $labels  an object, so no labels still go out as {}
      * @param  string  $workingFolder
      * @param  HostConfigData  $hostConfig
+     * @param  string|Optional  $user
      */
     public function __construct(
         #[MapOutputName('Image')]
@@ -35,6 +37,8 @@ final class ContainerConfigData extends JournalData
         public readonly string $workingFolder,
         #[MapOutputName('HostConfig')]
         public readonly HostConfigData $hostConfig,
+        #[MapOutputName('User')]
+        public readonly string|Optional $user = new Optional(),
     ) {}
 
     /**
@@ -52,6 +56,7 @@ final class ContainerConfigData extends JournalData
             $labels,
             $workingFolder,
             HostConfigData::fromStart($start),
+            $start->user->getOrCall(Optional::create(...)),
         );
     }
 }

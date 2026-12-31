@@ -670,9 +670,10 @@
         @apply ml-0.75 inline-block size-3 bg-text-3 align-[-1px];
     }
 
+    /* Code in a line has a ground of the text's own colour, so it shows on whatever it stands on. */
     .reading-text :where(:not(pre) > code),
     .reading-summary :where(code) {
-        @apply rounded-badge bg-chip px-1.5 py-0.75 font-mono text-[0.85em];
+        @apply rounded-badge bg-text/10 px-0.75 py-0.75 font-mono text-[0.85em];
     }
 
     .reading-text :where(.tableWrapper) {
@@ -941,32 +942,164 @@
         @apply bg-tone-warn;
     }
 
-    /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */
-    pre :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
-        color: var(--script-keyword, var(--color-tone-work));
+    /* A whole file, of which only the lines in view are drawn: the same surface, numbers and tints as other code. */
+    .code-file {
+        @apply relative font-mono text-[13px] leading-5;
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--scheme-code-text, var(--color-text));
     }
 
-    pre :where(.tok-string, .tok-string2, .tok-inserted) {
-        color: var(--script-string, var(--color-tone-good));
+    .code-file .cm-editor {
+        @apply h-full;
     }
 
-    pre :where(.tok-number, .tok-bool, .tok-atom, .tok-literal) {
-        color: var(--script-number, var(--color-tone-warn));
+    .code-file .cm-editor.cm-focused {
+        @apply outline-none;
     }
 
-    pre :where(.tok-propertyName, .tok-attributeName, .tok-typeName, .tok-className) {
-        color: var(--script-member, var(--color-tone-commit));
+    .code-file .cm-scroller {
+        font-family: inherit;
+        line-height: inherit;
     }
 
-    pre :where(.tok-meta, .tok-heading, .tok-labelName) {
-        color: var(--script-condition, var(--color-tone-started-agent));
+    .code-file .cm-content {
+        @apply py-2.5;
     }
 
-    pre :where(.tok-deleted) {
+    .code-file .cm-line {
+        @apply px-3;
+    }
+
+    .code-file .cm-gutters {
+        @apply min-w-11.5 border-r;
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--script-line-number, var(--color-text-3));
+        border-color: var(--scheme-code-line, var(--color-line));
+    }
+
+    .code-file .cm-lineNumbers .cm-gutterElement {
+        @apply pl-4;
+    }
+
+    .code-file :is(.cm-activeLine, .cm-activeLineGutter) {
+        background: var(--script-active-line, color-mix(in srgb, var(--color-text) 5%, transparent));
+    }
+
+    .code-file .cm-editor .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+        background: var(--scheme-code-sel, var(--color-sel));
+    }
+
+    .code-file .cm-cursor {
+        border-left-color: var(--scheme-code-text, var(--color-text));
+    }
+
+    .code-file :is(.cm-tooltip, .cm-panels) {
+        color: var(--scheme-code-text, var(--color-text));
+        background: var(--script-raised, var(--color-raised));
+        border: 1px solid var(--scheme-code-line, var(--color-border-2));
+    }
+
+    .code-file .cm-tooltip {
+        @apply rounded-lg shadow-pop;
+    }
+
+    .code-file .cm-tooltip-autocomplete ul {
+        @apply min-w-60 font-mono;
+    }
+
+    .code-file .cm-tooltip-autocomplete li {
+        @apply px-2 py-0.75;
+    }
+
+    .code-file .cm-tooltip-autocomplete li[aria-selected="true"] {
+        color: inherit;
+        background: var(--scheme-code-sel, var(--color-sel));
+    }
+
+    .code-file .cm-completionDetail {
+        @apply not-italic;
+        color: var(--scheme-code-quiet, var(--color-text-3));
+    }
+
+    .code-file .cm-completionInfo {
+        @apply w-56 px-3 py-2.5 font-sans;
+    }
+
+    .code-file .cm-line[data-tone="open"] {
+        background: color-mix(in srgb, var(--color-tone-warn) 20%, transparent);
+    }
+
+    .code-file .cm-line[data-tone="selected"] {
+        background: var(--scheme-code-sel, var(--color-sel));
+    }
+
+    .code-file .cm-line[data-tone="added"] {
+        background: color-mix(in srgb, var(--color-tone-good) 14%, transparent);
+    }
+
+    .code-file .cm-line[data-tone="removed"] {
+        background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    }
+
+    .code-file .cm-line[data-tone="quiet"] {
+        opacity: 0.6;
+    }
+
+    .code-file .code-number-open {
+        color: var(--color-tone-warn);
+    }
+
+    .code-file .code-number-added {
+        color: var(--color-tone-good);
+    }
+
+    .code-file .code-number-removed {
         color: var(--color-danger);
     }
 
-    pre :where(.tok-comment) {
+    .code-file .cm-line[data-line-dot] {
+        @apply relative;
+    }
+
+    .code-file .cm-line[data-line-dot]::before {
+        @apply absolute top-1.75 left-1 size-1.5 rounded-full border border-tone-warn;
+        content: "";
+    }
+
+    .code-file .cm-line[data-line-dot="full"]::before {
+        @apply bg-tone-warn;
+    }
+
+    /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */
+    :is(pre, .code-file) :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
+        color: var(--script-keyword, var(--color-tone-work));
+    }
+
+    :is(pre, .code-file) :where(.tok-string, .tok-string2, .tok-inserted) {
+        color: var(--script-string, var(--color-tone-good));
+    }
+
+    :is(pre, .code-file) :where(.tok-number, .tok-bool, .tok-atom, .tok-literal) {
+        color: var(--script-number, var(--color-tone-warn));
+    }
+
+    :is(pre, .code-file) :where(.tok-propertyName, .tok-attributeName, .tok-typeName, .tok-className) {
+        color: var(--script-member, var(--color-tone-commit));
+    }
+
+    :is(pre, .code-file) :where(.tok-meta, .tok-heading, .tok-labelName) {
+        color: var(--script-condition, var(--color-tone-started-agent));
+    }
+
+    .code-file :where(.tok-condition) {
+        color: var(--script-condition, var(--color-tone-started-agent));
+    }
+
+    :is(pre, .code-file) :where(.tok-deleted) {
+        color: var(--color-danger);
+    }
+
+    :is(pre, .code-file) :where(.tok-comment) {
         color: var(--script-comment, var(--color-text-4));
         font-style: italic;
     }
@@ -1070,7 +1203,7 @@
     }
 
     :where(.rich-text, .rich-inline) :where(code) {
-        @apply rounded-[3px] bg-code-bg px-0.75 font-mono text-small;
+        @apply rounded-[3px] bg-text/10 px-0.5 font-mono text-small;
     }
 
     /* A code block takes the background and text of the chosen colour scheme, else the theme's own. */

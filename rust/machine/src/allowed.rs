@@ -6,6 +6,9 @@ use wire::Limits;
 /// The bytes of a megabyte, a gigabyte and a terabyte, as memory is counted.
 const UNITS: [(&str, u64); 3] = [("MB", 1 << 20), ("GB", 1 << 30), ("TB", 1 << 40)];
 
+/// The most that run at once where somebody works.
+const PERSONAL_PLACES: u16 = 2;
+
 /// What the owner allowed. No request changes it.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -16,18 +19,40 @@ pub struct Allowed {
     pub memory_bytes: u64,
     /// The disk for all of them.
     pub disk_bytes: u64,
+    /// Whether somebody works at this machine, as answered at it.
+    #[serde(default = "yes")]
+    pub attended: bool,
+    /// Whether tests nobody named it for may come, as answered at it.
+    #[serde(default)]
+    pub by_itself: bool,
 }
 
 impl Default for Allowed {
     /// What is proposed at the first meeting.
     fn default() -> Self {
-        Self { places: 3, memory_bytes: 4 << 30, disk_bytes: 20 << 30 }
+        Self { places: 2, memory_bytes: 4 << 30, disk_bytes: 20 << 30, attended: true, by_itself: false }
     }
+}
+
+/// What a grant from before the question stands for: somebody works there.
+fn yes() -> bool {
+    true
 }
 
 impl Allowed {
     /// The file it is kept in.
     pub const FILE: &'static str = "allowed.json";
+
+    /// How many run at once now: at most 2 where somebody works, and none while it is paused or on battery there.
+    pub fn places_now(self, is_paused: bool, is_on_battery: bool) -> u16 {
+        if is_paused || (self.attended && is_on_battery) {
+            0
+        } else if self.attended {
+            self.places.min(PERSONAL_PLACES)
+        } else {
+            self.places
+        }
+    }
 
     /// The same as the journal is told of it.
     pub fn limits(self) -> Limits {

@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\NamedVolumeRemover;
 use Domain\Plugins\Support\PluginDataVolume;
-use Domain\Plugins\Support\WholeProjectChecker;
+use Domain\Plugins\Support\PluginMemoryVolume;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -36,7 +36,7 @@ final class DeleteCheckMemory implements BusMessage, ShouldQueue
     {
         $data = array_map(fn (string $key): MountSource => PluginDataVolume::of($this->projectId, $key), $this->pluginKeys);
 
-        foreach ([WholeProjectChecker::memoryOf($this->projectId), ...$data] as $source) {
+        foreach ([PluginMemoryVolume::of($this->projectId), ...$data] as $source) {
             $volumes->remove($source->name);
         }
     }

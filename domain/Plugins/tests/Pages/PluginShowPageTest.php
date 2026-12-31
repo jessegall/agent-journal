@@ -6,12 +6,16 @@ namespace Domain\Plugins\Tests\Pages;
 
 use App\Http\Live\LiveGroup;
 use App\Http\Menus\ContextMenuRegistry;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Enums\PluginUpdateStatus;
 use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Jobs\CheckPluginUpdate;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\InstallsGitPlugins;
+use Domain\Plugins\Tests\Support\ListsIncludedPlugins;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Queue;
@@ -23,6 +27,7 @@ use Tests\Support\Attributes\TestSubject;
 final class PluginShowPageTest extends PluginPageTestCase
 {
     use InstallsGitPlugins;
+    use ListsIncludedPlugins;
     use StagesPluginReleases;
 
     public function test_the_page_and_list_menu_offer_the_same_dangerous_action_for_a_folder_plugin(): void
@@ -150,9 +155,16 @@ final class PluginShowPageTest extends PluginPageTestCase
         $this->assertSame([], $disk->directories("{$this->importsRoot}/releases/staging"));
     }
 
-    public function test_a_built_in_plugin_checks_the_bundled_version_and_refuses_other_users(): void
+    public function test_a_built_in_plugin_checks_the_version_of_the_list_and_refuses_other_users(): void
     {
-        $release = $this->stageShipped();
+        $this->includes();
+
+        $this->gitPrints([], $this->packageOutput('1.0.0', 'line-counter'));
+
+        $release = $this->dispatch(
+            new StagePluginReleaseCommand(StagePluginReleaseData::new(PluginSourceType::Shipped, 'line-counter')),
+        );
+
         $plugin = Plugin::query()->findOrFail($release->pluginId);
 
         Queue::fake([CheckPluginUpdate::class]);
@@ -273,6 +285,7 @@ final class PluginShowPageTest extends PluginPageTestCase
     /**
      * The names a page can listen for to be told of a change of the plugin.
      *
+     * @param  string  $pluginId
      * @return list<string>
      */
     private function namesOfChangeOf(string $pluginId): array

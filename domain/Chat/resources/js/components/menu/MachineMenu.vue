@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import ComposerButton from "@components/button/ComposerButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -22,6 +23,7 @@ const props = defineProps<{
     account?: AgentAccountChoiceData;
     hasProject: boolean;
     disabled?: boolean;
+    connectHref?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -41,6 +43,12 @@ const options = computed(() =>
 );
 
 // ----------[ Methods ]----------
+
+function connect(): void {
+    isOpen.value = false;
+
+    if (props.connectHref) router.visit(props.connectHref);
+}
 
 function reasonOf(machine: ChatMachineData): string | null {
     if (machine.reason) return machine.reason;
@@ -88,6 +96,12 @@ function choose(machine: string): void {
                     <template v-if="reason ?? note" #trailing>
                         <span class="text-small text-text-3" v-text="reason ?? note" />
                     </template>
+                </MenuItem>
+            </template>
+            <template v-if="connectHref">
+                <MenuItem data-connect-machine @click="connect">
+                    <template #leading><MenuItemIcon icon="plus" /></template>
+                    {{ translate("chat.frontend.machine_menu.connect") }}
                 </MenuItem>
             </template>
         </MenuPanel>

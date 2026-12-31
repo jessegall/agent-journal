@@ -5,6 +5,7 @@ import { shell } from "@shared/testing/shellTesting";
 import { ref } from "vue";
 import type { MenuData, MenuItemData, PageActionData } from "@/generated/types/core";
 import { useMenuKeys } from "@/composables/useMenuKeys";
+import { pageAction } from "@shared/testing/made";
 import { hosted } from "@shared/testing/pageActionHost";
 import { dayTime } from "@shared/format";
 
@@ -19,25 +20,10 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: MenuDataGroups } = await import("./MenuDataGroups.vue");
 
-function pageAction(label: string, given: Partial<PageActionData> = {}): PageActionData {
-    return {
-        label,
-        icon: null,
-        href: `/documents/1/${label.toLowerCase()}`,
-        dialog: null,
-        options: [],
-        isDrafted: false,
-        optionsLabel: null,
-        only: [],
-        method: "post",
-        confirm: null,
-        isDownload: false,
-        isDangerous: false,
-        disabledReason: null,
-        adds: null,
-        key: label.toLowerCase(),
-        ...given,
-    };
+function documentAction(label: string, given: Partial<PageActionData> = {}): PageActionData {
+    const name = label.toLowerCase();
+
+    return pageAction({ label, href: `/documents/1/${name}`, key: name, ...given });
 }
 
 function item(label: string, given: Partial<MenuItemData> = {}, page: Partial<PageActionData> = {}): MenuItemData {
@@ -45,7 +31,7 @@ function item(label: string, given: Partial<MenuItemData> = {}, page: Partial<Pa
         key: label.toLowerCase(),
         label,
         icon: null,
-        action: { type: "page", page: pageAction(label, page) } as MenuItemData["action"],
+        action: { type: "page", page: documentAction(label, page) } as MenuItemData["action"],
         items: [],
         disabledReason: null,
         dangerous: false,

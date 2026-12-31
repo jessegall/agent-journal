@@ -19,6 +19,7 @@ set -eu
 . "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/lib/ports.sh"
+. "$(dirname "$0")/lib/docker-doors.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
 . "$(dirname "$0")/lib/script-digest.sh"
@@ -233,7 +234,8 @@ run_update() {
         follow_network_switches "$folder" "$reports"
         phase=$(read_phase "$folder")
         reported=$step
-        step=$(print_step_of_phase "$phase")
+        # update.sh takes its phase away as it ends: the last step stays, so a failed update names where it failed.
+        [ -z "$phase" ] || step=$(print_step_of_phase "$phase")
         target=$(tip_of_phase "$phase" "$target")
         # The download before the first phase counts as building, and a phase without a step keeps the step before it.
         if [ -n "$step" ] && [ "$step" != "$current" ]; then
@@ -279,7 +281,7 @@ run_extension_change() {
     # The request stays until update.sh has made the folder a recovery finds, so a cut before that runs it again.
     : > "$reports/last.log"
     log_sent=0
-    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" JOURNAL_EXTENSION_CHANGE_ID="$token" exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
@@ -349,10 +351,17 @@ read_change_step() {
 }
 
 # Whether a change of an extension was cut off and can be put right now: nothing holds the lock, Docker answers, or the
-# cluster, which was reached this round, and no earlier try to put it right failed.
+# cluster, which was reached this round, and no earlier try to put it right failed or the next one is due.
 is_change_cut_off() {
-    [ -d "$1/.update/work/change" ] && ! lock_is_held "$1/.update/lock" && [ ! -f "$1/.update/recovery-tried" ] &&
+    [ -d "$1/.update/work/change" ] && ! lock_is_held "$1/.update/lock" &&
+        { [ ! -f "$1/.update/recovery-tried" ] || is_release_due "$1"; } &&
         { runs_in_cluster "$1" || docker info > /dev/null 2>&1; }
+}
+
+# A journal that stayed closed after a change took over is opened again, at most once a minute.
+is_release_due() {
+    [ -f "$1/.update/work/change/unreleased" ] &&
+        [ $(($(date +%s) - $(print_number "$(cat "$1/.update/recovery-tried")"))) -ge 60 ]
 }
 
 # Has update.sh put a cut-off change back, or finish one that already took over, and reports which it was.
@@ -360,7 +369,7 @@ run_extension_recovery() {
     local folder=$1 reports=$2 installed=$3 newest=$4 change id result=failed step= lines
     change=$(read_status_value "$reports" change)
     id=$(read_status_value "$reports" id)
-    : > "$folder/.update/recovery-tried"
+    date +%s > "$folder/.update/recovery-tried"
     (cd "$folder" && JOURNAL_EXTENSION_CHANGE=recover exec sh ./update.sh) >> "$reports/last.log" 2>&1 || :
     [ -d "$folder/.update/work/change" ] || rm -f "$folder/.update/recovery-tried"
     if [ -f "$folder/.update/extension/reason" ] || [ -d "$folder/.update/work/change" ]; then

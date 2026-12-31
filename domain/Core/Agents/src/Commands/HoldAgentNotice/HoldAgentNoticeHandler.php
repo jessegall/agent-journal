@@ -22,6 +22,13 @@ final readonly class HoldAgentNoticeHandler extends CommandHandler
      */
     public function handle(HoldAgentNoticeCommand $command, HoldAgentNoticeData $data): Generator
     {
-        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text, inboxId: $data->inboxId, version: $data->version);
+        yield new AgentNoticeHeld(
+            $command->actorId,
+            $data->source,
+            $data->text,
+            inboxId: $data->inboxId,
+            version: $data->version,
+            writerId: $data->writerId,
+        );
     }
 }

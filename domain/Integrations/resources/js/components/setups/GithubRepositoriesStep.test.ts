@@ -6,9 +6,17 @@ import { defineComponent, h } from "vue";
 type Reload = { data: { words: string }; onCancelToken: (token: { cancel: () => void }) => void };
 
 const reloads: Reload[] = [];
+const posts: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {}, url: "/" }),
+    useForm: (values: Record<string, string>) => ({
+        ...values,
+        post: (href: string, options: { onSuccess: () => void }) => {
+            posts.push(href);
+            options.onSuccess();
+        },
+    }),
     router: { reload: (options: Reload) => reloads.push(options), visit: vi.fn() },
     Deferred: defineComponent({
         setup:
@@ -34,6 +42,11 @@ vi.mock("@shared/echo", () => ({
 
 const { default: GithubRepositoriesStep } = await import("./GithubRepositoriesStep.vue");
 
+const picking = {
+    picking: { href: "/pick", checkingLabel: "Checking", tokenLabel: "Use a token", tokenStep: {} },
+    check: { status: "none", repository: "", failure: "", nextStep: {} },
+} as unknown as Pick<InstanceType<typeof GithubRepositoriesStep>["$props"], "picking" | "check">;
+
 describe("GithubRepositoriesStep", () => {
     it("cancels the search a newer one replaces, so only the newest listing arrives", () => {
         const view = mount(GithubRepositoriesStep, {
@@ -47,7 +60,7 @@ describe("GithubRepositoriesStep", () => {
                     isFinished: false,
                 } as never,
                 picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
-                previewStep: { href: "/preview", dialog: null },
+                ...picking,
             },
         });
         const cancel = vi.fn();
@@ -68,7 +81,7 @@ describe("GithubRepositoriesStep", () => {
             props: {
                 layout: { title: "Repositories", line: "", options: [] } as never,
                 picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
-                previewStep: { href: "/preview", dialog: null },
+                ...picking,
                 listing: { repositories: [], isPending: true, failure: null, note: null },
             },
         });
@@ -79,5 +92,26 @@ describe("GithubRepositoriesStep", () => {
 
         expect(reloads).toHaveLength(before + 1);
         vi.useRealTimers();
+    });
+
+    it("checks the repository it was opened on, and says why it was refused", async () => {
+        reloads.length = 0;
+        const view = mount(GithubRepositoriesStep, {
+            props: {
+                layout: { title: "Repositories", line: "", options: [] } as never,
+                picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
+                ...picking,
+                asked: "acme/shop",
+            },
+        });
+
+        expect(posts).toEqual(["/pick"]);
+
+        (reloads.at(-1) as unknown as { onSuccess: () => void }).onSuccess();
+        await view.setProps({
+            check: { status: "refused", repository: "acme/shop", failure: "No access", nextStep: {} } as never,
+        });
+
+        expect(view.find("[data-access-refused]").text()).toContain("No access");
     });
 });

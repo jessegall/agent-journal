@@ -50,6 +50,50 @@ return [
     'filters.list.label.ended' => 'Done',
     'filters.list.label.started' => 'Started',
 
+    // ----------[ Example ]----------
+
+    'example.easter.brief' => 'What we bake for Easter, and from which day people can order it.',
+    'example.easter.title' => 'Bread for Easter',
+    'example.mill-street.brief' => 'A larger oven and room for a counter, without a day without bread.',
+    'example.mill-street.phase_1.goal' => 'We can bake at Mill Street.',
+    'example.mill-street.phase_1.task_1' => 'Place the oven',
+    'example.mill-street.phase_1.task_2' => 'Have the power checked',
+    'example.mill-street.phase_1.task_3' => 'Bake a first batch',
+    'example.mill-street.phase_1.title' => 'Get the new place ready',
+    'example.mill-street.phase_2.goal' => 'Customers find us at the new address.',
+    'example.mill-street.phase_2.task_1' => 'Tell our customers',
+    'example.mill-street.phase_2.task_2' => 'Move on a Sunday',
+    'example.mill-street.phase_2.task_3' => 'Change the address on the site',
+    'example.mill-street.phase_2.title' => 'Move',
+    'example.mill-street.title' => 'Move the bakery to Mill Street',
+    'example.web-shop.brief' => 'People order bread on their phone and pick it up. We start with one shop and what we bake every day.',
+    'example.web-shop.phase_1.goal' => 'Customers see today’s bread and what it costs.',
+    'example.web-shop.phase_1.task_1' => 'Put the opening hours on the site',
+    'example.web-shop.phase_1.task_2' => 'Show today’s bread',
+    'example.web-shop.phase_1.task_3' => 'Add a price to every bread',
+    'example.web-shop.phase_1.task_4' => 'Make the order page work on a phone',
+    'example.web-shop.phase_1.title' => 'Show what we bake',
+    'example.web-shop.phase_2.goal' => 'Somebody orders bread on a phone and pays for it.',
+    'example.web-shop.phase_2.task_1' => 'Take payments with a card',
+    'example.web-shop.phase_2.task_2' => 'Show which bread is sold out',
+    'example.web-shop.phase_2.task_3' => 'Let customers choose a pick-up time',
+    'example.web-shop.phase_2.title' => 'Take orders',
+    'example.web-shop.phase_3.goal' => 'We hand out fifty orders on one Saturday.',
+    'example.web-shop.phase_3.task_1' => 'Try one Saturday with regular customers',
+    'example.web-shop.phase_3.task_2' => 'Hang a sign in the shop',
+    'example.web-shop.phase_3.title' => 'Open the doors',
+    'example.web-shop.title' => 'Open the web shop',
+    'example.wedding-cakes.brief' => 'Couples ask for a cake by phone now. Let them ask on the site, with the date and the number of guests.',
+    'example.wedding-cakes.phase_1.goal' => 'Couples see six cakes and what they cost.',
+    'example.wedding-cakes.phase_1.task_1' => 'Take pictures of six cakes',
+    'example.wedding-cakes.phase_1.task_2' => 'Write a price for each size',
+    'example.wedding-cakes.phase_1.title' => 'Show the cakes',
+    'example.wedding-cakes.phase_2.goal' => 'A request arrives with a date and the number of guests.',
+    'example.wedding-cakes.phase_2.task_1' => 'Make the request form',
+    'example.wedding-cakes.phase_2.task_2' => 'Leave out the days that are full',
+    'example.wedding-cakes.phase_2.title' => 'Take the requests',
+    'example.wedding-cakes.title' => 'Take orders for wedding cakes',
+
     // ----------[ From Plan ]----------
 
     'from_plan.with_meta' => 'Plan :number',
@@ -155,7 +199,7 @@ return [
     'refused.approval_not_for_agent' => 'This agent may not work on the record the yes is about. Name an agent that may.',
     'refused.approval_of_another_record' => 'This yes is about another record. Ask the user to approve the plan.',
     'refused.approval_record_missing' => 'There is no such record to say yes to.',
-    'refused.approval_unknown' => 'There is no such yes.',
+    'refused.approval_unknown' => 'Approval not found.',
     'refused.approval_used' => 'This yes belongs to another plan, or to none yet. Ask the user to approve this plan.',
     'refused.approval_withdrawn' => 'This yes was taken back. Ask the user to approve the plan.',
     'refused.only_users_decide' => 'Only a signed-in user says yes, by their own action. Never an agent, a job or an automation.',
@@ -213,11 +257,15 @@ return [
 
     // ----------[ Yes ]----------
 
-    'yes.approved_ahead_by' => 'Approved ahead by :name',
-    'yes.taken_back' => 'Taken back',
-    'yes.with' => 'With',
+    'yes.approved_ahead_by' => 'Pre-approved by :name',
+    'yes.taken_back' => 'Withdrawn',
+    'yes.with' => 'Related to',
 
     // ----------[ Search ]----------
 
     'search.plan' => 'Plan',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.happenings.completed' => 'Plan completed',
 ];

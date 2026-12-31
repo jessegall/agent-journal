@@ -13,7 +13,7 @@ use Dom\Node;
 use Dom\Text;
 
 /**
- * Builds new elements of what the list lets stay, and leaves the document that was read as it was.
+ * Builds new elements of what the list and the mode let stay, and leaves the document that was read as it was.
  */
 final readonly class ScreenFilter
 {
@@ -63,7 +63,11 @@ final readonly class ScreenFilter
 
     private const string REFERENCE = '/^#[\p{L}\p{N}_][\p{L}\p{N}_.:-]*$/uD';
 
-    public function __construct(private StyleReader $styles, private LeftOut $leftOut) {}
+    public function __construct(
+        private StyleReader $styles,
+        private LeftOut $leftOut,
+        private ScreenMode $mode = ScreenMode::Still,
+    ) {}
 
     /**
      * The body with what may stay, and the stylesheets that stood in it in their order.
@@ -100,6 +104,12 @@ final readonly class ScreenFilter
                 continue;
             }
 
+            if ($this->isPlayedScript($node)) {
+                $this->addScript($parent, $node);
+
+                continue;
+            }
+
             foreach ($this->elementOf($node) as $element) {
                 if ($depth > self::DEPTH_LIMIT) {
                     throw new ScreenNotShown(NotShownReason::TooDeep);
@@ -112,6 +122,43 @@ final readonly class ScreenFilter
         }
 
         return [$root, $sheets];
+    }
+
+    /**
+     * Whether the element is a script of a screen that keeps them.
+     */
+    private function isPlayedScript(Element $node): bool
+    {
+        return $this->mode->keepsScripts() && $node->namespaceURI === self::HTML && $node->localName === 'script';
+    }
+
+    /**
+     * Keeps a classic script that stands in the screen itself, as it was written and without its attributes.
+     */
+    private function addScript(StillElement $parent, Element $node): void
+    {
+        $code = (string) $node->textContent;
+        $type = strtolower(trim((string) $node->getAttribute('type')));
+
+        if ($node->hasAttribute('src')) {
+            $this->leftOut->add(LeftOutReason::FromOutside, 'script');
+
+            return;
+        }
+
+        $isOtherType = strlen($type) > 0 && ! in_array($type, ScreenList::SCRIPT_TYPES, true);
+
+        if ($isOtherType || preg_match(ScreenList::SCRIPT_BREAKERS, $code) === 1) {
+            $this->leftOut->add(LeftOutReason::Script, 'script');
+
+            return;
+        }
+
+        $script = new StillElement('script');
+
+        $script->children = [$code];
+
+        $parent->children[] = $script;
     }
 
     /**
@@ -204,6 +251,14 @@ final readonly class ScreenFilter
             return;
         }
 
+        $runsScript = $attribute->namespaceURI === null && preg_match(ScreenList::EVENT_ATTRIBUTE, $name) === 1;
+
+        if ($runsScript && $this->mode->keepsScripts()) {
+            $element->attributes[$name] = $value;
+
+            return;
+        }
+
         if ($element->isSvg && $element->name === 'use' && $name === 'href') {
             $this->keepReference($element, $value);
 
@@ -281,7 +336,7 @@ final readonly class ScreenFilter
 
         $isField = in_array($element->name, ['input', 'textarea', 'select'], true);
 
-        if (! $isField) {
+        if (! $isField || ! $this->mode->holdsFields()) {
             return;
         }
 

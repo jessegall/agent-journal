@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Data;
 
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Data\CommandData;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\RunSchedule;
@@ -26,11 +27,10 @@ final class UpdateProjectPluginSettingsData extends CommandData
      * @param  list<string>  $leftOutPaths  the folders that are left out
      */
     public function __construct(
-        #[Present]
-        #[Max(50)]
+        #[Present, Max(50)]
+        #[KeyedByName('the key of each setting the release declares')]
         public readonly array $settings,
-        #[Present]
-        #[Max(50)]
+        #[Present, Max(50)]
         public readonly array $eligiblePaths,
         public readonly CheckRuns $checkRuns,
         #[Min(0)]

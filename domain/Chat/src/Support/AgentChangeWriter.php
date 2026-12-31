@@ -44,6 +44,41 @@ final readonly class AgentChangeWriter
     }
 
     /**
+     * That what a turn ran on is busy, and what it goes on with; none when the next account is gone.
+     *
+     * @param  UsedChoiceData  $busy
+     * @param  UsedChoiceData  $next
+     * @return Option<AgentChangeData>
+     */
+    public function busyTurnOf(UsedChoiceData $busy, UsedChoiceData $next): Option
+    {
+        $busyModels = app(AccountProviderRegistry::class)->of($busy->provider)->models();
+
+        return $this->accounts->findById($next->accountId)->map(
+            static fn (AccountContract $account): AgentChangeData => new AgentChangeData(
+                __('chat.agent_change.busy', [
+                    'model' => $busyModels->labelOf($busy->model),
+                    'next' => self::nextNameOf($account, $busy, $next),
+                ]),
+                AgentChangeState::Ready,
+                Option::when(self::isOnOtherProgram($busy, $next), $account->provider->mark(...)),
+            ),
+        );
+    }
+
+    /**
+     * What a turn goes on with: the model, or the account when the model stays the same.
+     */
+    private static function nextNameOf(AccountContract $account, UsedChoiceData $busy, UsedChoiceData $next): string
+    {
+        if ($busy->isOnSameModelAs($next)) {
+            return $account->label;
+        }
+
+        return $account->provider->models()->labelOf($next->model);
+    }
+
+    /**
      * What the program of the key is shown as.
      */
     private static function labelOf(string $provider): string

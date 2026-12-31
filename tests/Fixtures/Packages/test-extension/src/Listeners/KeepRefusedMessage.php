@@ -24,7 +24,13 @@ final readonly class KeepRefusedMessage
      */
     public function handle(AgentMessageRefused $refused): void
     {
-        $line = Str::limit(__('test_extension.note_of_refusal', ['reason' => $refused->reason]), self::SHOWN_CHARACTERS);
+        $words = __('test_extension.note_of_refusal', [
+            'reason' => $refused->reason,
+            'words' => $refused->body->getOrElse('-'),
+            'readers' => count($refused->memberIds),
+        ]);
+
+        $line = Str::limit($words, self::SHOWN_CHARACTERS);
 
         $this->commands->dispatch(new CreateTestNoteCommand(CreateNoteData::new($line)));
     }

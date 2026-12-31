@@ -7,6 +7,7 @@ namespace Domain\Questions\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -32,6 +33,7 @@ final class QuestionResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  bool  $takesSeveral
+     * @param  QuestionAnswerer  $answerer
      */
     public function __construct(
         public readonly string $id,
@@ -46,5 +48,6 @@ final class QuestionResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly bool $takesSeveral,
+        public readonly QuestionAnswerer $answerer,
     ) {}
 }

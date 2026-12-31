@@ -27,13 +27,14 @@ return [
     'agent_bar.offline' => 'Offline',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
-    'agent_bar.until_back' => 'For the agent to reconnect',
+    'agent_bar.until_back' => 'Until the agent reconnects',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
 
     // ----------[ Agent Change ]----------
 
     'agent_change.account' => 'Account',
+    'agent_change.busy' => ':model is busy · Continues with :next',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
     'agent_change.no_usage_left' => 'No usage left on :provider',
@@ -52,7 +53,7 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
-    'agent_compaction.largest' => ':size · the most for :model',
+    'agent_compaction.largest' => ':size · Maximum for :model',
     'agent_compaction.of_main_agent' => ':size · Main agent',
     'agent_compaction.title' => 'Compact at',
     'agent_compaction.title_next_start' => 'Compact at · Next start',
@@ -275,10 +276,9 @@ return [
     'frontend.agent_menu.add_account' => 'Add an account',
     'frontend.agent_menu.context_and_usage' => 'Context and usage',
     'frontend.agent_menu.effort' => 'Effort',
-    'frontend.agent_menu.find' => 'Find a model',
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
-    'frontend.agent_menu.none_found' => 'No matching models',
+    'frontend.agent_menu.permissions' => 'Permissions',
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
     'frontend.connection.agents_here' => 'Agents',
     'frontend.connection.away' => 'Offline',
@@ -365,7 +365,7 @@ return [
     'frontend.list.bulk_message.receivers' => 'Recipients',
     'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
     'frontend.list.file_edit.loading' => 'Loading',
-    'frontend.list.file_edit.no_lines' => 'Lines not kept',
+    'frontend.list.file_edit.no_lines' => 'Preview unavailable',
     'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
     'frontend.list.git_move.checkout' => '{1} Checkout · 1 file|[2,*] Checkout · :count files',
     'frontend.list.git_move.cherry_pick' => '{1} Cherry-pick · 1 file|[2,*] Cherry-pick · :count files',
@@ -405,6 +405,7 @@ return [
     'frontend.list.tile_view_switch.grid' => 'Grid',
     'frontend.list.tile_view_switch.list' => 'List',
     'frontend.list.tile_view_switch.view' => 'View',
+    'frontend.machine_menu.connect' => 'Connect a machine',
     'frontend.machine_menu.installs' => 'Installs :program',
     'frontend.machine_menu.label' => 'Machine',
     'frontend.machine_menu.needs_project' => 'Needs a project',
@@ -425,7 +426,6 @@ return [
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
     'frontend.new_chat.terminal' => 'Your terminal',
-    'frontend.new_chat.terminal_line' => 'Run one command in your project',
     'frontend.new_chat.where' => 'Where does it run?',
     'frontend.open_chat.dock' => 'Dock',
     'frontend.open_chat.full_page' => 'Open full page',
@@ -433,7 +433,7 @@ return [
     'frontend.open_chat.keys.close' => 'Esc',
     'frontend.open_chat.keys.open' => 'Enter',
     'frontend.open_chat.label' => 'Open chat',
-    'frontend.open_chat.minimise' => 'Minimise',
+    'frontend.open_chat.minimise' => 'Minimize',
     'frontend.open_chat.shortcut' => 'Ctrl J',
     'frontend.open_chat.undock' => 'Undock',
     'frontend.panel.settings.branch' => 'Branch',
@@ -475,6 +475,11 @@ return [
     'frontend.search.group' => ':searches searches · :results',
     'frontend.search.messages' => '{1} 1 message|[2,*] :count messages',
     'frontend.search.older' => ':count older',
+    'frontend.find.label' => 'Search in chat',
+    'frontend.find.none' => 'No results',
+    'frontend.find.count' => ':at of :total',
+    'frontend.find.older' => 'Older result',
+    'frontend.find.newer' => 'Newer result',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.users.accesses' => 'Agent access',
 
@@ -500,7 +505,7 @@ return [
     // ----------[ Mark ]----------
 
     'mark.compact' => 'Compacted',
-    'mark.detail_label' => 'Looked for',
+    'mark.detail_label' => 'Input',
     'mark.done' => 'Done',
     'mark.message_sent' => 'Sent a message',
     'mark.panic' => 'Rules off for 10 steps',
@@ -542,9 +547,9 @@ return [
     'mark_type.agent_change' => 'Agent changed',
     'mark_type.agent_messages' => 'Messages',
     'mark_type.bulk_message' => 'Message',
-    'mark_type.record' => 'Record',
+    'mark_type.record' => 'Item',
     'mark_type.refused' => 'Refused',
-    'mark_type.using' => 'Using',
+    'mark_type.using' => 'Tool use',
     'mark_type.work_message' => 'Message',
     'mark_type.working' => 'Working',
 
@@ -607,13 +612,6 @@ return [
     'navigation.label.chats' => 'Chats',
     'navigation.label.files' => 'Files',
     'navigation.words' => 'messages, conversations',
-
-    // ----------[ New Chat ]----------
-
-    'new_chat.elsewhere_label' => 'Docker or another machine',
-    'new_chat.elsewhere_line' => 'Write your first message here',
-    'new_chat.on_server_label' => 'This server or another machine',
-    'new_chat.on_server_line' => 'In Docker · Write your first message here',
 
     // ----------[ Owner Groups ]----------
 
@@ -690,6 +688,12 @@ return [
     'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
     'pin_refused.record_belongs_in_dock' => 'A pin opens a web address outside the journal. Put a record in the dock instead, with dock_items_create.',
 
+    // ----------[ Places ]----------
+
+    'places.at_work' => 'At work now: :names',
+    'places.change' => 'Change limit',
+    'places.others' => '{1} :count other agent|[2,*] :count other agents',
+
     // ----------[ Process Outcome ]----------
 
     'process_outcome.failed' => 'Failed',
@@ -712,7 +716,7 @@ return [
     'search_mark.help' => 'in the help',
     'search_mark.journal' => 'in the journal',
     'search_mark.record' => 'in :record',
-    'search_mark.record_unknown' => 'in a record',
+    'search_mark.record_unknown' => 'in an item',
     'search_mark.type' => 'in :type',
 
     // ----------[ Settings ]----------
@@ -801,9 +805,17 @@ return [
 
     'toolbar.menu_subject' => 'this chat',
 
+    // ----------[ Search ]----------
+
+    'search.menu_label' => 'Search in chat',
+
     // ----------[ Unnamed ]----------
 
-    'unnamed' => 'New chat',
+    'unnamed' => 'New Chat',
+
+    // ----------[ Untaken News ]----------
+
+    'untaken_news.notice' => 'Needs you · takes no news since :since · 1 waiting|Needs you · takes no news since :since · :count waiting',
 
     // ----------[ Users ]----------
 

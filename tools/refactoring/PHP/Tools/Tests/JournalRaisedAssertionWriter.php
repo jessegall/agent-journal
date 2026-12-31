@@ -52,7 +52,11 @@ final class JournalRaisedAssertionWriter extends RefactorTool
     private function rewrite(TreeFile $file): void
     {
         foreach ($file->findInstances(MethodCall::class, self::isHelperCall(...)) as $call) {
-            $name = $call->name instanceof Identifier ? $call->name->toString() : '';
+            /**
+             * @var Identifier $method
+             */
+            $method = $call->name;
+            $name = $method->toString();
 
             $call->var = new PropertyFetch(new Variable('this'), 'journal');
             $call->name = new Identifier('assertRaised');

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CodeLines from "@components/code/CodeLines.vue";
 import CardTerminal from "@components/terminal/CardTerminal.vue";
 import { translate } from "@shared/translate";
 import type { IntegrationChangeCardData } from "@generated/types/integrations";
@@ -21,10 +22,12 @@ const REQUEST_LABEL = translate("integrations.frontend.exports.card_body.request
 <template>
     <div data-change-card-body>
         <CardTerminal :content="card.decision.request.key" starts-at-top :label="REQUEST_LABEL">
-            <pre
-                class="px-3 pt-2 pb-2.5 font-[inherit] text-[11.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap text-term-out"
+            <CodeLines
+                class="bg-transparent! px-3 pt-2 pb-2.5 text-[11.5px] leading-[1.6]"
+                is-wrapped
+                :code="card.decision.request.code"
+                :language="card.decision.request.language"
                 data-change-request
-                v-text="card.decision.request.code"
             />
         </CardTerminal>
         <template v-if="card.decision.allow">

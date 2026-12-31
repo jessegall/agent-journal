@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\SettingDeclaration;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
@@ -78,6 +79,22 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
             'settingsLabel' => __('core.pages.settings.domain.settings_label'),
             'groups' => $groups->values()->all(),
         ]);
+    }
+
+    /**
+     * The event groups that change what the domain's settings can be given.
+     *
+     * @return list<class-string>
+     */
+    #[Override]
+    protected function sectionSignals(): array
+    {
+        $signals = array_map(
+            static fn (SettingDeclaration $setting): array => $setting->reloadSignals,
+            $this->request->domain()->settings(),
+        );
+
+        return array_values(array_unique(array_merge(...$signals)));
     }
 
     /**

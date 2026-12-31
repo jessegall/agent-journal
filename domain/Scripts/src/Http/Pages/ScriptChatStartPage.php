@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PageRequest;
@@ -17,7 +18,7 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\Http\Requests\ScriptChatStartRequest;
 use Domain\Scripts\Http\Resolvers\ScriptChatStartDataResolver;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,6 +38,6 @@ final class ScriptChatStartPage extends ScriptPanelPageLayout
     /**
      * What the tab shows and where its first message goes.
      */
-    #[DataResolver(ScriptChatStartDataResolver::class)]
-    public ClosureLazy|ChatStartData $start;
+    #[DataResolver(ScriptChatStartDataResolver::class, reloadSignals: [AccountListEvent::class])]
+    public LiveProp|ChatStartData $start;
 }

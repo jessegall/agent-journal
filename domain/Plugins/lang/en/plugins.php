@@ -64,7 +64,7 @@ return [
     'facts.digest_now' => 'Current fingerprint',
     'facts.files' => 'Files',
     'facts.languages' => 'Languages',
-    'facts.reach' => 'Checked',
+    'facts.reach' => 'Scope',
     'facts.release' => 'Release',
     'facts.revision' => 'Tag or branch',
     'facts.snapshot' => 'File fingerprint',
@@ -161,7 +161,7 @@ return [
     'frontend.findings.first_finding' => 'First finding',
     'frontend.findings.folder' => 'Folder',
     'frontend.findings.folders' => 'Folders',
-    'frontend.findings.give' => 'Assign to…',
+    'frontend.findings.give' => 'Assign',
     'frontend.findings.gone' => 'Fixed',
     'frontend.findings.gone_count' => ':count fixed',
     'frontend.findings.last_check' => 'Last check',
@@ -237,9 +237,9 @@ return [
     'frontend.plugin_folder_list.more' => ':count more',
     'frontend.plugin_folder_name.whole_project' => 'Whole project',
     'frontend.plugin_folders.automatic' => 'Automatic',
-    'frontend.plugin_folders.checked' => 'Checked',
+    'frontend.plugin_folders.checked' => 'Included',
     'frontend.plugin_folders.files' => '{1} :files file|[0,*] :files files',
-    'frontend.plugin_folders.left_out' => 'Left out',
+    'frontend.plugin_folders.left_out' => 'Excluded',
     'frontend.plugin_folders.none' => 'None',
     'frontend.plugin_folders.title' => 'Folders',
     'frontend.plugin_last_checks.none' => 'None',
@@ -285,6 +285,7 @@ return [
     'frontend.project.check_whole' => 'Whole project',
     'frontend.project.daily' => 'Daily',
     'frontend.project.more_checks' => 'More checks',
+    'frontend.project.needs_update' => 'Plugin needs an update',
     'frontend.project.never' => 'Never',
     'frontend.project.off' => 'Off',
     'frontend.project.on' => 'On',
@@ -299,7 +300,7 @@ return [
     'frontend.run_review.high' => 'High',
     'frontend.run_review.low' => 'Low',
     'frontend.run_review.medium' => 'Medium',
-    'frontend.run_review.none' => 'No remarks',
+    'frontend.run_review.none' => 'No comments',
     'frontend.run_review.open_chat' => 'Open chat',
     'frontend.run_review.review' => 'Review',
     'frontend.run_review.stop' => 'Stop',
@@ -448,7 +449,7 @@ return [
     'proposal.load' => 'Load',
     'proposal.new_address' => 'New address · Load it to see what it does',
     'proposal.other_address' => 'Not the address it was added from',
-    'proposal.refuse' => 'Refuse',
+    'proposal.refuse' => 'Deny',
     'proposal.refused.decided' => 'Already decided',
     'proposal.refused.in_use' => 'The project already uses version :version. Nothing was proposed.',
     'proposal.refused.not_loaded' => 'Load it first',
@@ -456,7 +457,7 @@ return [
     'proposal.review' => 'Review',
     'proposal.status.approved' => 'Approved',
     'proposal.status.failed' => 'Couldn’t load',
-    'proposal.status.refused' => 'Refused',
+    'proposal.status.refused' => 'Denied',
     'proposal.status.waiting' => 'Needs you',
 
     // ----------[ Proposal Card ]----------
@@ -476,8 +477,7 @@ return [
     'reasons.checker-failed' => 'Checker stopped',
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',
     'reasons.checker-timeout' => 'Time ran out',
-    'reasons.checker-unavailable' => 'Checker could not be built',
-    'reasons.checker-unknown' => 'Checker not in this journal',
+    'reasons.checker-unavailable' => 'Scanner could not start',
     'reasons.config-unreadable' => 'Project settings could not be read',
     'reasons.enqueue-failed' => 'Could not start',
     'reasons.file-missing' => 'File not in the copy',
@@ -488,6 +488,7 @@ return [
     'reasons.grant-changed' => 'Access changed',
     'reasons.image-unavailable' => 'Couldn\'t download the program',
     'reasons.language-unavailable' => 'The checker cannot read this language here',
+    'reasons.needs-update' => 'Plugin needs an update',
     'reasons.no-changes' => 'No changes',
     'reasons.no-files' => 'No files to check',
     'reasons.no-machine' => 'Waiting for your machine',
@@ -514,6 +515,7 @@ return [
     'refusals.invalid_list_line' => 'Not a list of plugins',
     'refusals.invalid_setting' => 'Invalid setting',
     'refusals.missing_file' => 'File missing',
+    'refusals.needs_update' => 'Needs an update',
     'refusals.no_findings' => 'No findings',
     'refusals.not_https' => 'Invalid address',
     'refusals.not_https_line' => 'Public https, no login',
@@ -561,6 +563,7 @@ return [
     'refused.named_files_limit' => 'Name at most :limit files.',
     'refused.newer_manifest' => 'This plugin needs a newer journal. Update the journal first.',
     'refused.no_findings' => 'No findings left to assign.',
+    'refused.needs_update' => 'This plugin needs an update before it can scan: :url',
     'refused.not_approved' => 'Release :version is not approved yet.',
     'refused.not_https' => 'Use a public https address without a login.',
     'refused.not_manager' => 'Only an owner of the journal, or of the project when allowed, updates its plugin.',
@@ -626,7 +629,7 @@ return [
     'rights.profiles' => 'Add profiles',
     'rights.profiles_line' => 'For agents that do its work',
     'rights.read' => 'Read files',
-    'rights.read_line' => 'Projects where it is on',
+    'rights.read_line' => 'In enabled projects',
     'rights.read_named' => 'Read files the agent names',
     'rights.read_named_line' => 'Its tools get only the files an agent names, from the copy a check made. Files with keys are refused.',
     'rights.share' => 'Share skills',
@@ -644,17 +647,17 @@ return [
     'runs.by_hand' => 'Manual',
     'runs.on_schedule' => 'On schedule',
 
-    // ----------[ Scan Stage ]----------
-
-    'scan_stage.judging' => 'Judging',
-    'scan_stage.reading' => 'Reading',
-    'scan_stage.reading_share' => 'Reading · :percentage%',
-
     // ----------[ Settings ]----------
 
     'settings.check_runs_kept.description' => 'The newest check runs of all plugins together. Older ones are deleted, but never the last one of a plugin in a project.',
     'settings.check_runs_kept.label' => 'Check runs kept',
     'settings.check_runs_kept.unit' => 'runs',
+
+    // ----------[ Scan Stage ]----------
+
+    'scan_stage.judging' => 'Reviewing',
+    'scan_stage.reading' => 'Reading',
+    'scan_stage.reading_share' => 'Reading · :percentage%',
 
     // ----------[ Sources ]----------
 
@@ -683,11 +686,11 @@ return [
     // ----------[ Update ]----------
 
     'update.checks' => 'Checks',
-    'update.checks_unknown' => 'Needs a newer journal for its checks',
-    'update.files' => 'Files it reads',
+    'update.checks_unknown' => 'Checks need a newer journal',
+    'update.files' => 'File access',
     'update.in_use' => 'In use',
     'update.more_access' => 'More permissions',
-    'update.more_files' => 'Reads more files',
+    'update.more_files' => 'More file access',
     'update.more_rights' => 'More permissions',
     'update.rights' => 'Permissions',
     'update.settings' => 'Settings',
@@ -709,4 +712,13 @@ return [
     'values.none' => 'None',
     'values.off' => 'Off',
     'values.on' => 'On',
+
+    // ----------[ Triggers ]----------
+
+    'triggers.about.plugin' => 'The id of the plugin, as plugins_index gives it.',
+    'triggers.about.tool' => 'The name of one tool of that plugin; leave out for every tool.',
+    'triggers.any_tool' => 'Any tool',
+    'triggers.before_plugin' => 'Before a plugin',
+    'triggers.fields.plugin' => 'Plugin',
+    'triggers.fields.tool' => 'Tool',
 ];

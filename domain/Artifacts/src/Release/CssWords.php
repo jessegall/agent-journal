@@ -147,7 +147,7 @@ final class CssWords
     public function holds(string $word): bool
     {
         $plain = strtolower($word);
-        $bare = preg_replace('/^-(?:webkit|moz|ms|o)-/', '', $plain);
+        $bare = preg_replace('/^-(?:webkit|moz|ms|o)-(.*)$/s', '$1', $plain);
 
         // The step of a selector such as `:nth-child(n-3)` ends in digits.
         $isStep = in_array(rtrim($plain, '0123456789'), ['n-', '-n-'], true);

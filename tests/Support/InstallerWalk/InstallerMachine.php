@@ -178,9 +178,11 @@ final class InstallerMachine implements TouredMachine
      */
     public function installFolders(): array
     {
-        $fresh = glob($this->docker->home.'/journal-*', GLOB_ONLYDIR) ?: [];
+        $named = glob($this->docker->home.'/journal-*', GLOB_ONLYDIR) ?: [];
+        // The folder of the screens stays, empty, for the next screen of its user: no journal is put there.
+        $fresh = preg_grep('~/journal-menu-\d+$~', $named, PREG_GREP_INVERT);
 
-        return [$this->defaultFolder(), ...$fresh];
+        return [$this->defaultFolder(), ...array_values($fresh)];
     }
 
     /**
@@ -549,6 +551,7 @@ final class InstallerMachine implements TouredMachine
             ...glob($this->docker->home.'/journal-screen.*') ?: [],
             ...glob($this->docker->home.'/journal-held.*') ?: [],
             ...glob($this->docker->home.'/journal-spin*') ?: [],
+            ...glob($this->docker->home.'/journal-menu*/*') ?: [],
             ...glob($this->docker->home.'/tmp.*') ?: [],
         ]);
     }

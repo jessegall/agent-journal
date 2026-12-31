@@ -18,6 +18,7 @@ path = "src/main.rs"
 
 [dependencies]
 base64 = "0.23"
+files = { path = "../files" }
 http = "1"
 journal-socket = { path = "../socket" }
 seal = { path = "../seal" }

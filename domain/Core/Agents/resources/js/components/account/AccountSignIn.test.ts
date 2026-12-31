@@ -22,6 +22,8 @@ const dialog = {
         },
     ],
     isRenewal: false,
+    accountId: null,
+    lastFailure: null,
     providerLabel: "Provider",
     continueLabel: "Continue",
     backLabel: "Back",
@@ -57,6 +59,8 @@ const waitingLogin = {
     challengeCode: "FAKE-CODE1",
     failure: null,
     waitsFor: null,
+    accountId: null,
+    failureType: null,
     createdAt: "2026-12-18T09:00:00Z",
     updatedAt: "2026-12-18T09:00:00Z",
 };

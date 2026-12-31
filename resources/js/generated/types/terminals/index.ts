@@ -4,6 +4,7 @@ import { MachineStatus, MachineRoomData } from '../machines';
 export type AgentLoginData = {
 readonly refusal: string,
 readonly token: string | null,
+readonly account: string | null,
 };
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
@@ -14,11 +15,13 @@ readonly project: undefined,
 readonly tokenHash: string,
 readonly proof: ContinuationProofData,
 readonly registration: TerminalRegistration,
+readonly machineMark: string | null,
 };
 export type AtPreviousHost = {
 readonly chatId: string,
 readonly lastRunId: string,
 readonly version: number,
+readonly tokenHash: string | null,
 };
 export type ClientCommitData = {
 readonly commit: string | null,
@@ -88,6 +91,8 @@ readonly tokenHash: string,
 readonly registration: TerminalRegistration,
 readonly executionHost: string | null,
 readonly linkedFolder: string | null,
+readonly machineMark: string | null,
+readonly machineName: string | null,
 };
 export type LineRoom = 'free' | 'full' | 'elsewhere';
 export type MachineAgentResource = {
@@ -215,6 +220,11 @@ export type MachineWorkerUpdateData = {
 readonly digest: string,
 readonly script: string | null,
 };
+export type MenuChoiceReply = {
+readonly line: number,
+};
+export type MenuHeader = 'Journal-Menu-Choice' | 'Journal-Menu-Waits' | 'Journal-Menu-Result';
+export type MenuResult = 'gone' | 'stays';
 export type MoveMachineAgentData = {
 readonly machine: string,
 readonly useSavedSnapshot: boolean,
@@ -222,11 +232,16 @@ readonly message: string | null,
 };
 export type OpenedLocalRun = {
 readonly run: undefined,
-readonly token: string,
+readonly token: string | null,
 };
 export type PermissionSkip = 'on' | 'off';
 export type RefuseTerminalChatContinuationData = {
 readonly continueCode: string,
+};
+export type ReportedTurn = {
+readonly mark: string,
+readonly accountId: string | null,
+readonly lines: string,
 };
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
@@ -267,6 +282,9 @@ readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,
 };
+export type SwitchWorkWithoutTerminalData = {
+readonly isOn: boolean,
+};
 export type TerminalAgentData = {
 readonly name: string,
 readonly model: string,
@@ -286,6 +304,7 @@ readonly previousRun: string,
 readonly loginKey: string | null,
 readonly webFlag: string | null,
 readonly extraFiles: string | null,
+readonly otherModels: string | null,
 };
 export type TerminalChatResource = {
 readonly id: string,
@@ -312,18 +331,39 @@ readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
 readonly copiesRemade: number,
+readonly worksWithoutTerminal: boolean,
+readonly runsWithoutTerminal: boolean,
+readonly hasOwnFlags: boolean,
 };
+export type TerminalMachineData = {
+readonly machineMark: string,
+readonly machineName: string | null,
+};
+export type TerminalMenuResource = {
+readonly id: string,
+readonly program: string,
+readonly name: string,
+readonly lines: string[],
+readonly hasWholeQuestion: boolean,
+readonly state: TerminalMenuState,
+readonly chosenLine: number | null,
+readonly askedAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type TerminalMenuState = 'asked' | 'chosen' | 'solved' | 'person';
 export type TerminalRegistration = {
 readonly digest: string,
 };
+export type TerminalStartFailureData = {
+readonly reason: string,
+};
 export type TerminalUpdateData = {
 readonly needsUpdate: boolean,
-readonly needsRestart: boolean,
 readonly canAsk: boolean,
 readonly answer: UpdateAnswer | null,
 readonly failure: UpdateFailure | null,
 readonly question: UpdateQuestion,
-readonly lateLine: string | null,
 };
 export type TransferChoice = {
 readonly change: TransferChangeData,
@@ -337,7 +377,7 @@ readonly choices: TransferChoice[],
 readonly unsupported: string[],
 };
 export type UpdateAnswer = 'always' | 'ask';
-export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten' | 'refused' | 'unstarted';
+export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten';
 export type UpdateQuestion = 'not_asked' | 'asked' | 'sent' | 'shown';
 export type WaiterAbilities = {
 readonly usesSignal: boolean,
@@ -346,7 +386,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Leave' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

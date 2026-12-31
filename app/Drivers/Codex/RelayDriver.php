@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers;
+use App\Drivers\JsonLine;
 use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Dto\UsageReporting;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -26,6 +31,12 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     }
 
     #[Override]
+    public static function usageReporting(): UsageReporting
+    {
+        return new UsageReporting();
+    }
+
+    #[Override]
     public function fileWatcher(): FileWatcher
     {
         return new CodexPatchWatcher();
@@ -35,5 +46,22 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     public static function sessionKey(): string
     {
         return AppServerDriver::key();
+    }
+
+    /**
+     * Codex names its limits in no line of the stream; the hooks of its runs carry them.
+     */
+    #[Override]
+    protected function limitsIn(JsonLine $line): array
+    {
+        return [];
+    }
+
+    #[Override]
+    protected function tokensIn(JsonLine $line): Option
+    {
+        $event = new ExecEvent($line);
+
+        return $event->isTurnCompleted() ? new Some($event->usedTokens()) : new None();
     }
 }

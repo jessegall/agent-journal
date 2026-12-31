@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 
 /**
  * The lines going to and coming from one started driver.
@@ -22,6 +23,11 @@ interface DriverConnection
      * @return Option<string>
      */
     public function readLine(): Option;
+
+    /**
+     * Whether the driver writes something or ends before the moment.
+     */
+    public function hasLineBefore(CarbonImmutable $moment): bool;
 
     /**
      * Ends what the driver reads, as a closed standard input, while its answer is still read.

@@ -9,13 +9,13 @@ use App\Authorization\Policy;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SetupGithubData;
-use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
+use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
 use Domain\Integrations\Http\Requests\SetupConnectGithubAccountRepositoryChooseRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Keeps the connected GitHub account of the repository chosen for a new project, and goes on to the choice of its branch.
+ * Keeps the connected GitHub account of the repository chosen for a new project, and goes on to check access to it.
  */
 #[Policy(IntegrationAccount::class, Authorize::Use)]
 final readonly class ChooseGithubRepositorySetupController
@@ -23,7 +23,7 @@ final readonly class ChooseGithubRepositorySetupController
     public function __construct(private PageActionResponder $responder) {}
 
     /**
-     * Keeps the account for the next steps and opens the preview of the repository.
+     * Keeps the account for the next steps and opens the repository picker on it.
      */
     public function __invoke(
         SetupConnectGithubAccountRepositoryChooseRequest $request,
@@ -34,7 +34,7 @@ final readonly class ChooseGithubRepositorySetupController
 
         SetupGithubData::from(['accountId' => $integration->id])->keepIn($request->session());
 
-        $dialog = DialogReferenceData::to(GithubRepositoryPreviewDialog::class);
+        $dialog = DialogReferenceData::to(GithubRepositoriesDialog::class);
 
         return $this->responder->backWithDialog($dialog, ['repository' => $request->repository()]);
     }

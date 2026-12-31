@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Data\MenuSelectionData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use Tests\Support\Attributes\TestSubject;
@@ -27,9 +28,9 @@ final class ExistingInstallMenuTest extends EngineTestCase
         $choices = $sections[3];
         $actual = array_column(array_map($this->describe(...), $sections), 'type');
 
-        $this->assertSame(['header', 'text', 'notice', 'list', 'keys'], $actual);
+        $this->assertEquals(['header', 'text', 'notice', 'list', 'keys'], $actual);
 
-        $this->assertSame($this->selectionsOf([
+        $this->assertEquals($this->selectionsOf([
             MenuAction::goBack(),
             MenuAction::goOn(),
         ]), array_map($this->itemSelection(...), $choices->items));
@@ -53,9 +54,9 @@ final class ExistingInstallMenuTest extends EngineTestCase
      * The terminal data of what choosing a row does.
      *
      * @param  object  $item
-     * @return array<string, mixed>
+     * @return MenuSelectionData
      */
-    private function itemSelection(object $item): array
+    private function itemSelection(object $item): MenuSelectionData
     {
         return $item->onSelect;
     }
@@ -64,7 +65,7 @@ final class ExistingInstallMenuTest extends EngineTestCase
      * The terminal data of the actions, as a row or key of the screen carries them.
      *
      * @param  list<MenuAction>  $actions
-     * @return list<array<string, mixed>>
+     * @return list<MenuSelectionData>
      */
     private function selectionsOf(array $actions): array
     {
@@ -75,9 +76,9 @@ final class ExistingInstallMenuTest extends EngineTestCase
      * The terminal data of one action.
      *
      * @param  MenuAction  $action
-     * @return array<string, mixed>
+     * @return MenuSelectionData
      */
-    private function selectionOf(MenuAction $action): array
+    private function selectionOf(MenuAction $action): MenuSelectionData
     {
         return $action->selection();
     }

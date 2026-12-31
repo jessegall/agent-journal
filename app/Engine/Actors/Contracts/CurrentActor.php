@@ -25,6 +25,13 @@ interface CurrentActor
     public function acting(): Option;
 
     /**
+     * The id of the actor acting now, without reading the actor; none while nobody acts.
+     *
+     * @return Option<string>
+     */
+    public function actingId(): Option;
+
+    /**
      * Acts as the actor given from now on, as a test or a sign-in does; refused for the journal itself.
      */
     public function actAs(Actor $actor): void;

@@ -26,6 +26,26 @@ return [
     'filters.list.label.removed' => 'Removed',
     'filters.list.label.required' => 'Required',
 
+    // ----------[ Frontend ]----------
+
+    'frontend.triggers.add' => 'Add trigger',
+    'frontend.triggers.already' => 'Already read at start',
+    'frontend.triggers.at_start' => 'At session start',
+    'frontend.triggers.built_in' => 'Built-in',
+    'frontend.triggers.change' => 'Change',
+    'frontend.triggers.elsewhere' => 'Changed elsewhere',
+    'frontend.triggers.example' => 'Example',
+    'frontend.triggers.heading' => 'Read this skill when…',
+    'frontend.triggers.only' => 'Only :name',
+    'frontend.triggers.original' => 'Original',
+    'frontend.triggers.reload' => 'Reload',
+    'frontend.triggers.restore' => 'Restore triggers',
+    'frontend.triggers.share' => 'Share',
+    'frontend.triggers.show_original' => 'Show original',
+    'frontend.triggers.removed' => 'Trigger removed',
+    'frontend.triggers.undo' => 'Undo',
+    'frontend.triggers.unavailable' => 'Unavailable',
+
     // ----------[ From Skill ]----------
 
     'from_skill.agents' => '{0} No agent has it yet|{1} :count agent has it|[2,*] :count agents have it',
@@ -40,6 +60,10 @@ return [
 
     'landing.way_line' => 'Teach agents a job',
 
+    // ----------[ Notices ]----------
+
+    'notices.because_word' => '“:word” in a message',
+
     // ----------[ Mark ]----------
 
     'mark.inspect' => 'Open',
@@ -52,6 +76,7 @@ return [
     'mcp.tools.create.description.creates_a_skill' => 'Creates a skill with the next skill number.',
     'mcp.tools.create.description.when_to_read' => 'When to read it, in one line.',
     'mcp.tools.create.name.description' => 'The skill\'s short name.',
+    'mcp.tools.create.triggers.description' => 'When you must read it. Each row is enough on its own, and holds for you.',
     'mcp.tools.delete.description' => 'Deletes a skill.',
     'mcp.tools.delete.skill.description' => 'The id of the skill.',
     'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
@@ -62,6 +87,7 @@ return [
     'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
     'mcp.tools.update.name.description' => 'The skill\'s short name.',
     'mcp.tools.update.skill.description' => 'The id of the skill.',
+    'mcp.tools.update.triggers.description' => 'The whole new list of when you must read it. An empty list removes yours.',
 
     // ----------[ Navigation ]----------
 
@@ -80,6 +106,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.folder_taken' => ':name would use the folder :folder, which :other already uses. Give it another name.',
+    'refused.triggers_changed' => 'Changed elsewhere',
 
     // ----------[ Requirement ]----------
 
@@ -113,6 +140,7 @@ return [
     // ----------[ Parts ]----------
 
     'parts.text' => 'Text',
+    'parts.triggers' => 'Triggers',
 
     // ----------[ Search ]----------
 

@@ -18,4 +18,8 @@ interface ChatMachineSource
      */
     public function offers(): array;
 
+    /**
+     * The page where the viewer connects a machine.
+     */
+    public function connectHref(): string;
 }

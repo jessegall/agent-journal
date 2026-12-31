@@ -33,7 +33,7 @@ trait ProposesPlugins
     /**
      * The address a plugin in Git comes from.
      */
-    protected const string REPOSITORY = 'https://git.example/plugins/code-commandments.git';
+    protected const string REPOSITORY = 'https://git.example/plugins/line-counter.git';
 
     protected Actor $agent;
 
@@ -56,6 +56,7 @@ trait ProposesPlugins
         $working->method('projectOf')->willReturnCallback(
             static fn (string $actorId): Option => Option::when($actorId === $agentId, $project->id),
         );
+
         $working->method('checkoutOf')->willReturnCallback(
             static fn (string $actorId): Option => Option::when($actorId === $agentId, $checkoutId),
         );
@@ -67,6 +68,7 @@ trait ProposesPlugins
      * What the agent gets when it proposes the plugin.
      *
      * @param  array<string, string>  $fields
+     * @return TestResponse
      */
     protected function propose(array $fields): TestResponse
     {
@@ -85,12 +87,16 @@ trait ProposesPlugins
      *
      * @param  string  $version
      * @param  list<string>  $permissions
+     * @return PluginProposal
      */
     protected function proposedImport(string $version, array $permissions = ['project.read']): PluginProposal
     {
         $this->importFolder($version, $permissions);
 
-        $this->propose(['source' => 'folder', 'location' => $version])->assertHasNoErrors();
+        $this->propose([
+            'source' => 'folder',
+            'location' => $version,
+        ])->assertHasNoErrors();
 
         return PluginProposal::query()->latest('id')->firstOrFail();
     }
@@ -100,7 +106,11 @@ trait ProposesPlugins
      */
     protected function proposedRepository(): PluginProposal
     {
-        $this->propose(['source' => 'git', 'location' => self::REPOSITORY, 'revision' => 'v1.0.0'])
+        $this->propose([
+            'source' => 'git',
+            'location' => self::REPOSITORY,
+            'revision' => 'v1.0.0',
+        ])
             ->assertHasNoErrors();
 
         return PluginProposal::query()->latest('id')->firstOrFail();

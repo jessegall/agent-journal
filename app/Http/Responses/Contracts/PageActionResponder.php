@@ -6,6 +6,7 @@ namespace App\Http\Responses\Contracts;
 
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -73,4 +74,9 @@ interface PageActionResponder
      * Goes to another page with the dialog open over it, for a browser that comes back from another site.
      */
     public function redirectWithDialog(string $address, DialogReferenceData $dialog): RedirectResponse;
+
+    /**
+     * Puts the action beside the notice the next page shows, such as one that takes back what the notice says.
+     */
+    public function offer(PageActionData $action): void;
 }

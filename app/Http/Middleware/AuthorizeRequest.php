@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Controllers\RenderPageController;
@@ -72,20 +73,21 @@ final readonly class AuthorizeRequest
             return $policy->model;
         }
 
-        return $this->recordOf($route, $entry, $policy->model);
+        return $this->recordOf($route, $entry, $policy);
     }
 
     /**
-     * The record of the class the route bound, or the one the form request of the page or controller names.
+     * The record of the class the route bound, or the one the form request of the page or controller names; that of
+     * another domain is found by its id.
      *
      * @param  Route  $route
      * @param  class-string  $entry
-     * @param  class-string<Model>  $model
+     * @param  Policy  $policy
      * @return Model
      */
-    private function recordOf(Route $route, string $entry, string $model): Model
+    private function recordOf(Route $route, string $entry, Policy $policy): Model
     {
-        foreach (new Collection($route->parameters())->whereInstanceOf($model) as $bound) {
+        foreach (new Collection($route->parameters())->whereInstanceOf($policy->model) as $bound) {
             return $bound;
         }
 
@@ -93,10 +95,15 @@ final readonly class AuthorizeRequest
 
         $this->app->scopedIf($form);
 
-        $record = $this->app->make($form)->record();
+        $named = $this->app->make($form);
+        $record = $named->record();
 
-        foreach (new Collection([$record])->whereInstanceOf($model) as $named) {
-            return $named;
+        if ($record instanceof ApiRecord) {
+            return $policy->recordWith($named->recordId())->getOrThrow(new NotFoundHttpException());
+        }
+
+        foreach (new Collection([$record])->whereInstanceOf($policy->model) as $own) {
+            return $own;
         }
 
         throw new NotFoundHttpException();

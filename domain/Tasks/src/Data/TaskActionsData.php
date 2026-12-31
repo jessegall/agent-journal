@@ -9,6 +9,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Dialogs\FormDialog;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Http\TaskStatusAction;
@@ -24,12 +25,20 @@ final class TaskActionsData extends RecordActionsData
      */
     public static function fromTask(Task $task): RecordActionsData
     {
-        return self::offered(TaskStatusAction::offeredFor($task->status), $task->id)
-            ->withAction(self::dialogOf(__('tasks.actions.give'), GiveTaskDialog::class, $task))
-            ->withAction(self::dialogOf(__('tasks.actions.move'), MoveTaskDialog::class, $task))
+        return self::ofStatus($task->status, $task->id);
+    }
+
+    /**
+     * The actions of the task with the id, in the status.
+     */
+    public static function ofStatus(TaskStatus $status, string $taskId): RecordActionsData
+    {
+        return self::offered(TaskStatusAction::offeredFor($status), $taskId)
+            ->withAction(self::dialogOf(__('tasks.actions.give'), GiveTaskDialog::class, $taskId))
+            ->withAction(self::dialogOf(__('tasks.actions.move'), MoveTaskDialog::class, $taskId))
             ->withDelete(
                 DeleteTaskCommand::class,
-                $task->id,
+                $taskId,
                 __('tasks.actions.delete_question'),
                 __('tasks.actions.deleted'),
             );
@@ -40,11 +49,11 @@ final class TaskActionsData extends RecordActionsData
      *
      * @param  string  $label
      * @param  class-string<FormDialog>  $dialog
-     * @param  Task  $task
+     * @param  string  $taskId
      * @return PageActionData
      */
-    private static function dialogOf(string $label, string $dialog, Task $task): PageActionData
+    private static function dialogOf(string $label, string $dialog, string $taskId): PageActionData
     {
-        return PageActionData::dialog($label, DialogReferenceData::forRecord($dialog, $task->id));
+        return PageActionData::dialog($label, DialogReferenceData::forRecord($dialog, $taskId));
     }
 }

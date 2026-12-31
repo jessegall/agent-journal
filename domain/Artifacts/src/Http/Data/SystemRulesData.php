@@ -21,7 +21,7 @@ final class SystemRulesData extends JournalData
      * @param  Option<string>  $notice
      * @param  Option<SystemActionData>  $action
      * @param  bool  $asks
-     * @param  string  $html
+     * @param  Option<string>  $html
      * @param  list<OutlineEntryData>  $outline
      * @param  Option<SystemChangesData>  $changes
      */
@@ -30,7 +30,7 @@ final class SystemRulesData extends JournalData
         public readonly Option $notice,
         public readonly Option $action,
         public readonly bool $asks,
-        public readonly string $html,
+        public readonly Option $html,
         #[DataCollectionOf(OutlineEntryData::class)]
         public readonly array $outline,
         public readonly Option $changes,

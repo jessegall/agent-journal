@@ -57,7 +57,7 @@ const rows = computed(() =>
             <p class="text-tone-warn">{{ notice }}</p>
         </template>
         <template v-if="machines.length === 0">
-            <p class="text-text-3">{{ translate("machines.frontend.empty") }}</p>
+            <p class="mt-3 text-text-3">{{ translate("machines.frontend.empty") }}</p>
         </template>
         <template v-else>
             <ul class="m-0 list-none p-0">

@@ -16,6 +16,21 @@ use App\Engine\Bus\Command;
 use App\Engine\Docker\DockerClient;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\NavigationOrder;
+use App\Engine\Triggers\BeforeCommand;
+use App\Engine\Triggers\BeforeFileWrite;
+use App\Engine\Triggers\BeforeJournalTool;
+use App\Engine\Triggers\BeforeMcpTool;
+use App\Engine\Triggers\MessageShown;
+use App\Engine\Triggers\Hooks\SessionStartedHook;
+use App\Engine\Triggers\Hooks\SessionResumedHook;
+use App\Engine\Triggers\Hooks\SessionEndedHook;
+use App\Engine\Triggers\Hooks\PromptSubmittedHook;
+use App\Engine\Triggers\Hooks\ToolRequestedHook;
+use App\Engine\Triggers\Hooks\ToolFinishedHook;
+use App\Engine\Triggers\Hooks\StopRequestedHook;
+use App\Engine\Triggers\Hooks\NativeStartedHook;
+use App\Engine\Triggers\Hooks\NativeStoppedHook;
+use App\Engine\Triggers\MessageWord;
 use App\Engine\DomainSwitches\Commands\AnnounceReloadedDomains\AnnounceReloadedDomainsCommand;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Commands\UpdateExtensionSwitch\UpdateExtensionSwitchCommand;
@@ -24,6 +39,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordProviderBusy\RecordProviderBusyCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
@@ -34,7 +50,11 @@ use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Extensions\Commands\DeleteExtensionData\DeleteExtensionDataCommand;
 use App\Engine\Extensions\Commands\DeleteKeptData\DeleteKeptDataCommand;
 use App\Engine\Extensions\Commands\EndExtensionLookup\EndExtensionLookupCommand;
+use App\Engine\Extensions\Commands\LookForNewVersion\LookForNewVersionCommand;
+use App\Engine\Extensions\Commands\NoteNewestVersion\NoteNewestVersionCommand;
+use App\Engine\Extensions\Commands\NoteUnreachableRepository\NoteUnreachableRepositoryCommand;
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
+use App\Engine\Extensions\Commands\FetchExtensionUpdate\FetchExtensionUpdateCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionFiles\HandOverExtensionFilesCommand;
 use App\Engine\Extensions\Commands\HandOverExtensionRemoval\HandOverExtensionRemovalCommand;
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
@@ -44,6 +64,7 @@ use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionComm
 use App\Engine\Extensions\Commands\StopExtensionInstall\StopExtensionInstallCommand;
 use App\Engine\Extensions\Commands\StopExtensionLookup\StopExtensionLookupCommand;
 use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
+use App\Engine\Extensions\Jobs\LookForDueVersion;
 use App\Engine\Extensions\Jobs\ResumeExtensionChange;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
@@ -65,6 +86,7 @@ use App\Engine\Health\Gauges\QueueGauge;
 use App\Engine\Health\Gauges\SecondJournalGauge;
 use App\Engine\Health\Gauges\ServiceMemoryGauge;
 use App\Engine\Health\Gauges\SetAsideHookGauge;
+use App\Engine\Health\Gauges\EarlierAgentImageGauge;
 use App\Engine\Health\Gauges\StoppedServiceGauge;
 use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
@@ -130,9 +152,11 @@ use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
+use App\Engine\Shell\Commands\EndUnstartedProcess\EndUnstartedProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
+use App\Engine\Shell\Commands\FixProcessFiles\FixProcessFilesCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
@@ -260,6 +284,7 @@ use App\Mcp\Tools\IndexProcessesTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadHelpTool;
+use App\Mcp\Tools\ReadStopTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ReadSystemLogTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
@@ -306,10 +331,26 @@ use Laravel\Mcp\Server\Tool;
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
         ResumeExtensionChange::class,
+        LookForDueVersion::class,
         RenewStaleCards::class,
         AgentImageBuilder::class,
         DisposableAgent::class,
         DockerClient::class,
+        MessageWord::class,
+        MessageShown::class,
+        BeforeJournalTool::class,
+        BeforeMcpTool::class,
+        BeforeCommand::class,
+        BeforeFileWrite::class,
+        SessionStartedHook::class,
+        SessionResumedHook::class,
+        SessionEndedHook::class,
+        PromptSubmittedHook::class,
+        ToolRequestedHook::class,
+        ToolFinishedHook::class,
+        StopRequestedHook::class,
+        NativeStartedHook::class,
+        NativeStoppedHook::class,
     ],
 )]
 final class CoreClassRegistry
@@ -338,6 +379,7 @@ final class CoreClassRegistry
         DatabaseSizeGauge::class,
         SecondJournalGauge::class,
         StoppedServiceGauge::class,
+        EarlierAgentImageGauge::class,
         ServiceMemoryGauge::class,
         PageGauge::class,
         AgentStepGauge::class,
@@ -359,6 +401,10 @@ final class CoreClassRegistry
     private const array COMMANDS = [
         FetchExtensionCommand::class,
         EndExtensionLookupCommand::class,
+        FetchExtensionUpdateCommand::class,
+        LookForNewVersionCommand::class,
+        NoteNewestVersionCommand::class,
+        NoteUnreachableRepositoryCommand::class,
         HandOverExtensionFilesCommand::class,
         KeepExtensionTablesCommand::class,
         InstallExtensionCommand::class,
@@ -398,6 +444,7 @@ final class CoreClassRegistry
         ShareAccountCommand::class,
         UpdateAccountCommand::class,
         RecordAccountUsageCommand::class,
+        RecordProviderBusyCommand::class,
         RecordUsageLimitsCommand::class,
         StartAccountLoginCommand::class,
         ShowAccountLoginChallengeCommand::class,
@@ -436,6 +483,8 @@ final class CoreClassRegistry
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
         FinishShellCallCommand::class,
+        FixProcessFilesCommand::class,
+        EndUnstartedProcessCommand::class,
         MoveProcessToBackgroundCommand::class,
         PruneProcessesCommand::class,
         CreateBackgroundProcessCommand::class,
@@ -495,6 +544,7 @@ final class CoreClassRegistry
         TransferRecordTool::class,
         SearchTool::class,
         ReadHelpTool::class,
+        ReadStopTool::class,
         IndexSystemLogTool::class,
         ReadSystemLogTool::class,
         IndexProcessesTool::class,

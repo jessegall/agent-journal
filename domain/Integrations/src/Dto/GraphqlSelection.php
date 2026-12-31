@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
@@ -31,6 +32,7 @@ final class GraphqlSelection extends JournalDto
     public function __construct(
         public readonly string $name,
         public readonly Option $onType,
+        #[RawData('the arguments of a query as the agent wrote them')]
         public readonly array $arguments,
         public readonly array $selections,
         public readonly int $position = 0,

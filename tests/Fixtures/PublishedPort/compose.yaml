@@ -1,0 +1,20 @@
+services:
+    web:
+        ports:
+            - "${APP_BIND:-127.0.0.1}:54700:54700"
+            - "80:80"
+    machine-connect:
+        ports:
+            - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:54719:54719"
+    queue:
+        ports:
+            - "192.168.1.20:54719:54719"
+    redis:
+        ports:
+            - "${MACHINE_CONNECT_IPV4:-127.0.0.1}:6379:6379"
+            - "127.0.0.1:6380:6379"
+    reverb:
+        ports:
+            - host_ip: 0.0.0.0
+              published: 8080
+              target: 80

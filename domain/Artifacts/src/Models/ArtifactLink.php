@@ -12,6 +12,8 @@ use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactLinkResource;
+use Domain\Artifacts\Support\ReleaseIntegrity;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -101,6 +103,7 @@ final class ArtifactLink extends RootModel
         ArtifactRelease $release,
         string $rules,
     ): void {
+        self::assertIntact($release);
         self::assertRoomFor($artifact->id);
         self::assertSecretUnused($issue);
         self::assertLeased($release, $rules);
@@ -178,6 +181,16 @@ final class ArtifactLink extends RootModel
 
         if ($isNew && self::query()->open()->count() >= self::LINK_LIMIT) {
             throw LinkRefused::tooMany();
+        }
+    }
+
+    /**
+     * Refuses a copy that no longer holds what was reviewed.
+     */
+    private static function assertIntact(ArtifactRelease $release): void
+    {
+        if (! Container::getInstance()->make(ReleaseIntegrity::class)->isIntact($release)) {
+            throw LinkRefused::reviewAgain();
         }
     }
 

@@ -6,6 +6,10 @@ namespace Domain\Artifacts\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Artifacts\Data\SystemPartData;
+use Domain\Artifacts\Data\SystemPartsData;
+use Domain\Artifacts\Data\SystemRuleData;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
@@ -20,27 +24,10 @@ use Illuminate\Support\Str;
 
 /**
  * What one version of a design system holds, worked out once and kept: its components, its values and its rules.
- *
- * @phpstan-type SystemPart array{
- *     name: string,
- *     group: string,
- *     summary: string,
- *     lead: string,
- *     classes: list<string>,
- *     allClasses: list<string>,
- *     files: list<string>,
- * }
- * @phpstan-type SystemEntries array{
- *     parts: list<SystemPart>,
- *     values: array<string, array<string, string>|string>,
- *     valuesNotGiven: int,
- *     rules: list<array{under: string, text: string}>,
- *     rulesText: list<string>,
- * }
  */
 final readonly class SystemPartIndex
 {
-    private const string CACHE_KEY = 'artifacts.system-parts.1.';
+    private const string CACHE_KEY = 'artifacts.system-parts.3.';
 
     private const int CLASS_LIMIT = 8;
 
@@ -65,49 +52,45 @@ final readonly class SystemPartIndex
      *
      * @param  Artifact  $system
      * @param  int  $version
-     * @return SystemEntries
+     * @return SystemPartsData
      */
-    public function of(Artifact $system, int $version): array
+    public function of(Artifact $system, int $version): SystemPartsData
     {
-        return $this->cache->rememberForever(
+        $parts = $this->cache->rememberForever(
             self::CACHE_KEY."{$system->id}@{$version}",
-            fn (): array => $this->read($system->versionNumbered($version)),
+            fn (): array => $this->read($system->versionNumbered($version))->toArray(),
         );
+
+        return SystemPartsData::from($parts);
     }
 
     /**
      * @param  Option<ArtifactVersion>  $found
-     * @return SystemEntries
+     * @return SystemPartsData
      */
-    private function read(Option $found = new None()): array
+    private function read(Option $found = new None()): SystemPartsData
     {
         $files = $found->map(static fn (ArtifactVersion $kept): Collection => $kept->files())
             ->getOrCall(static fn (): Collection => new Collection())
             ->all();
 
         $values = [];
-        $notGiven = 0;
+        $valuesNotGiven = 0;
 
         foreach ($this->tokensOf(Option::fromValue($files['tokens.json'] ?? null)) as $tokens) {
-            $values = $this->given($tokens->values(), $notGiven);
+            $values = $this->given($tokens->values(), $valuesNotGiven);
         }
 
-        $rules = $this->takenRules(Option::fromValue($files[SystemContent::RULES_FILE] ?? null));
+        $rulesText = $this->takenRules(Option::fromValue($files[SystemContent::RULES_FILE] ?? null));
 
-        return [
-            'parts' => $this->partsOf($files),
-            'values' => $values,
-            'valuesNotGiven' => $notGiven,
-            'rules' => $this->rulesIn($rules),
-            'rulesText' => $rules->map(static fn (string $text): array => [$text])->getOrElse([]),
-        ];
+        return new SystemPartsData($this->partsOf($files), $values, $valuesNotGiven, $this->rulesIn($rulesText), $rulesText);
     }
 
     /**
      * Each component with the classes of the stylesheet its preview uses; those most previews use are not its own.
      *
      * @param  array<string, ArtifactFile>  $files
-     * @return list<SystemPart>
+     * @return list<SystemPartData>
      */
     private function partsOf(array $files): array
     {
@@ -118,11 +101,15 @@ final readonly class SystemPartIndex
         $used = [];
 
         foreach ($names as $name) {
-            $preview = $files["components/{$name}/preview.html"] ?? null;
+            $preview = Option::fromValue($files["components/{$name}/preview.html"] ?? null);
 
-            $previews[$name] = $this->previewText($preview);
+            $previews[$name] = $preview->map(fn (ArtifactFile $file): string => $this->disk->read($file->digest));
 
-            $used[$name] = array_values(array_intersect($this->content->classesUsed($previews[$name]), $classes));
+            $used[$name] = $previews[$name]
+                ->map(fn (string $text): array => array_values(
+                    array_intersect($this->content->classesUsed($text), $classes),
+                ))
+                ->getOrElse([]);
         }
 
         $counts = array_count_values(array_merge(...array_values($used)));
@@ -135,7 +122,9 @@ final readonly class SystemPartIndex
                 static fn (string $class): bool => $counts[$class] <= $most,
             ));
 
-            $parts[] = $this->partOf($name, $files, $previews[$name], array_slice($own, 0, self::CLASS_LIMIT), $own);
+            $shown = array_slice($own, 0, self::CLASS_LIMIT);
+
+            $parts[] = $this->partOf($name, $files, $shown, $own, $previews[$name]);
         }
 
         return $parts;
@@ -144,40 +133,50 @@ final readonly class SystemPartIndex
     /**
      * @param  string  $name
      * @param  array<string, ArtifactFile>  $files
-     * @param  string  $preview
      * @param  list<string>  $classes
      * @param  list<string>  $allClasses
-     * @return SystemPart
+     * @param  Option<string>  $preview
+     * @return SystemPartData
      */
-    private function partOf(string $name, array $files, string $preview, array $classes, array $allClasses): array
-    {
-        $readme = $files["components/{$name}/README.md"] ?? null;
-        $lines = $this->readmeLines($readme);
-        $summary = array_find($lines, static fn (string $line): bool => ! str_starts_with($line, '#')) ?? '';
+    private function partOf(
+        string $name,
+        array $files,
+        array $classes,
+        array $allClasses,
+        Option $preview = new None(),
+    ): SystemPartData {
+        $readme = Option::fromValue($files["components/{$name}/README.md"] ?? null);
+
+        $lines = $readme->map(fn (ArtifactFile $file): array => $this->linesOf($this->disk->read($file->digest)))
+            ->getOrElse([]);
+
+        $summary = Option::fromValue(array_find($lines, static fn (string $line): bool => ! str_starts_with($line, '#')));
         $paths = ["components/{$name}/README.md", "components/{$name}/preview.html"];
 
-        return [
-            'name' => $name,
-            'group' => $this->groupOf($preview, $lines),
-            'summary' => Str::limit($summary, self::SUMMARY_WIDTH),
-            'lead' => implode(' ', array_slice($lines, 0, self::LEAD_LINES)),
-            'classes' => $classes,
-            'allClasses' => $allClasses,
-            'files' => array_values(array_filter($paths, static fn (string $path): bool => isset($files[$path]))),
-        ];
+        return new SystemPartData(
+            $name,
+            $this->groupOf($lines, $preview),
+            $summary->map(static fn (string $line): string => Str::limit($line, self::SUMMARY_WIDTH)),
+            implode(' ', array_slice($lines, 0, self::LEAD_LINES)),
+            $classes,
+            $allClasses,
+            array_values(array_filter($paths, static fn (string $path): bool => isset($files[$path]))),
+        );
     }
 
     /**
-     * The group the preview names, else the path such as "Components / Fields" the text names; empty for neither.
+     * The group the preview names, else the path such as "Components / Fields" the text names.
      *
-     * @param  string  $preview
      * @param  list<string>  $lines
-     * @return string
+     * @param  Option<string>  $preview
+     * @return Option<string>
      */
-    private function groupOf(string $preview, array $lines): string
+    private function groupOf(array $lines, Option $preview = new None()): Option
     {
-        if (preg_match(self::CARD_GROUP, $preview, $found) === 1) {
-            return $this->plain($found[1]);
+        foreach ($preview as $text) {
+            if (preg_match(self::CARD_GROUP, $text, $found) === 1) {
+                return Option::fromValue($this->plain($found[1]));
+            }
         }
 
         $path = array_find(
@@ -185,7 +184,7 @@ final readonly class SystemPartIndex
             static fn (string $line): bool => preg_match(self::PATH_GROUP, $line) === 1,
         );
 
-        return $path ?? '';
+        return Option::fromValue($path);
     }
 
     /**
@@ -200,7 +199,8 @@ final readonly class SystemPartIndex
 
         return array_values(array_filter(
             $lines,
-            static fn (string $line): bool => $line !== '' && ! str_starts_with($line, '<!--') && $line !== '---',
+            static fn (string $line): bool => Option::fromValue($line)->isDefined()
+                && ! str_starts_with($line, '<!--') && $line !== '---',
         ));
     }
 
@@ -210,9 +210,9 @@ final readonly class SystemPartIndex
     private function plain(string $line): string
     {
         $words = Str::replaceMatches('/\[([^\]]*)\]\([^)]*\)/', '$1', $line);
-        $unmarked = Str::replaceMatches('/[*`]|\p{C}/u', '', $words);
+        $unmarked = preg_split('/[*`]|\p{C}/u', $words) ?: [];
 
-        return trim($unmarked);
+        return trim(implode($unmarked));
     }
 
     /**
@@ -231,21 +231,18 @@ final readonly class SystemPartIndex
      * Each rule with the heading it stands under.
      *
      * @param  Option<string>  $text
-     * @return list<array{under: string, text: string}>
+     * @return list<SystemRuleData>
      */
     private function rulesIn(Option $text = new None()): array
     {
         $found = [];
-        $heading = '';
+        $heading = new None();
 
         foreach ($this->rules->lines($text) as $line) {
-            if ($line['type'] === 'heading') {
-                $heading = $line['text'];
+            if ($line->type === 'heading') {
+                $heading = new Some($line->text);
             } else {
-                $found[] = [
-                    'under' => $heading,
-                    'text' => $line['text'],
-                ];
+                $found[] = new SystemRuleData($heading, $line->text);
             }
         }
 
@@ -304,32 +301,5 @@ final readonly class SystemPartIndex
         }
 
         return $this->content->classesOf($this->disk->read($sheet->digest));
-    }
-
-    /**
-     * The text of the preview.
-     */
-    private function previewText(mixed $preview): string
-    {
-        if ($preview === null) {
-            return '';
-        }
-
-        return $this->disk->read($preview->digest);
-    }
-
-    /**
-     * The lines of the readme.
-     *
-     * @param  mixed  $readme
-     * @return list<string>
-     */
-    private function readmeLines(mixed $readme): array
-    {
-        if ($readme === null) {
-            return [];
-        }
-
-        return $this->linesOf($this->disk->read($readme->digest));
     }
 }

@@ -4,25 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Setups;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Contracts\SetupOption;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;
-use Domain\Projects\Http\Dialogs\ProjectAddedDialog;
 use Override;
 
 /**
  * The way to start a new project whose files the journal keeps, with its own Git repository.
  */
-#[Dialog(NewProjectDialog::class, ProjectAddedDialog::class)]
+#[Dialog(NewProjectDialog::class)]
 final readonly class NewProjectSetupOption extends SetupOption
 {
     public function __construct()
     {
-        parent::__construct(Icon::Add);
+        parent::__construct(Icon::Project);
+    }
+
+    /**
+     * The card in the setup, which makes the project at a press.
+     *
+     * @return Option<SetupOptionData>
+     */
+    #[Override]
+    public function option(): Option
+    {
+        $title = $this->title();
+        $line = $this->line();
+
+        return new Some(SetupOptionData::forChoice($this->choice(), Icon::Project, $title, $line));
     }
 
     /**
@@ -47,9 +62,9 @@ final readonly class NewProjectSetupOption extends SetupOption
      * {@inheritDoc}
      */
     #[Override]
-    protected function setupRoute(): string
+    protected function setupRoute(): Option
     {
-        return 'setup.connect.new';
+        return new None();
     }
 
     /**

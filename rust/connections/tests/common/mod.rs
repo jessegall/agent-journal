@@ -88,6 +88,8 @@ pub fn read(state: Value) -> State {
 /// PHP: it counts what it is asked, and passes each report on to the test.
 pub struct Php {
     pub asked: AtomicUsize,
+    /// How often PHP was asked from a task that does not carry the application, as the real client refuses.
+    pub outside: AtomicUsize,
     pub reports: mpsc::UnboundedSender<Value>,
     pub answer: Mutex<Result<Answered, Away>>,
     pub state: Mutex<Option<Value>>,
@@ -96,14 +98,33 @@ pub struct Php {
 #[derive(Clone)]
 pub struct StandIn(pub Arc<Php>);
 
-impl Journal for StandIn {
-    async fn state(&self) -> Result<State, Away> {
+tokio::task_local! {
+    /// Set in every task the journal itself starts.
+    static CARRIES_APPLICATION: ();
+}
+
+impl StandIn {
+    fn note_asked(&self) {
         self.0.asked.fetch_add(1, Ordering::SeqCst);
+
+        if CARRIES_APPLICATION.try_with(|()| ()).is_err() {
+            self.0.outside.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+}
+
+impl Journal for StandIn {
+    fn spawn(&self, task: impl Future<Output = ()> + Send + 'static) -> tokio::task::AbortHandle {
+        tokio::spawn(CARRIES_APPLICATION.scope((), task)).abort_handle()
+    }
+
+    async fn state(&self) -> Result<State, Away> {
+        self.note_asked();
         self.0.state.lock().unwrap().clone().map(read).ok_or(Away)
     }
 
     async fn report(&self, report: &Report, revision: u64) -> Result<Answered, Away> {
-        self.0.asked.fetch_add(1, Ordering::SeqCst);
+        self.note_asked();
         let mut told = serde_json::to_value(report).unwrap();
 
         told["revision"] = revision.into();
@@ -152,7 +173,7 @@ impl Link for Served {
                 json!({ "protocol": 1, "code": *self.machine.0.code.lock().unwrap(), "name": "laptop",
                     "places": 1, "memory_bytes": 1, "disk_bytes": 1 })
             }
-            Request::Hello { connection } => {
+            Request::Hello { connection, .. } => {
                 self.machine.0.number.store(connection.try_into().unwrap(), Ordering::SeqCst);
                 self.machine.0.asked.send("hello".to_owned()).unwrap();
                 json!({ "protocol": 1, "version": "1.0.0", "running_since": 1, "system": "linux-arm",
@@ -203,6 +224,7 @@ impl Trial {
         let (sender, reports) = mpsc::unbounded_channel();
         let php = Arc::new(Php {
             asked: AtomicUsize::new(0),
+            outside: AtomicUsize::new(0),
             reports: sender,
             answer: Mutex::new(Ok(Answered::Stored { revision: 1 })),
             state: Mutex::new(None),

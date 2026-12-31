@@ -10,7 +10,6 @@ use Domain\Plugins\Dto\RuleSkill;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 /**
  * Writes what an agent needs to repair findings: for each rule what it means, how it is repaired and the skill that
@@ -37,7 +36,7 @@ final readonly class FindingBriefWriter
     {
         $file = ' · '.basename($path);
 
-        return Str::limit($title, self::TITLE_LIMIT - mb_strlen($file), '').$file;
+        return rtrim(mb_strimwidth($title, 0, self::TITLE_LIMIT - mb_strlen($file))).$file;
     }
 
     /**

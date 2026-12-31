@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 
 /**
@@ -341,6 +342,28 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function isRenewal(bool $isRenewal): self
     {
         return $this->with('isRenewal', $isRenewal);
+    }
+
+    /**
+     * The builder with the account id set.
+     *
+     * @param  Option<string>|string  $accountId
+     * @return self
+     */
+    public function accountId(mixed $accountId): self
+    {
+        return $this->with('accountId', $accountId);
+    }
+
+    /**
+     * The builder with the last failure set.
+     *
+     * @param  Option<string>|string  $lastFailure
+     * @return self
+     */
+    public function lastFailure(mixed $lastFailure): self
+    {
+        return $this->with('lastFailure', $lastFailure);
     }
 
     /**

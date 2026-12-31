@@ -44,6 +44,14 @@ final class UserRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to make an owner of a user who has not joined yet.
+     */
+    public static function notJoined(): self
+    {
+        return new self('user.not_joined', __('core.engine.actors.refused.not_joined'));
+    }
+
+    /**
      * Refuses a password for a user who chose one before.
      */
     public static function hasJoined(): self

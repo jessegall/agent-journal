@@ -73,12 +73,24 @@ trait AsksCaddy
      */
     private function proxyTo(string $file, int $port, string $upstream): array
     {
-        $routes = $this->routesOf($file, $port);
+        return $this->proxiesTo($file, $port, $upstream)[0] ?? [];
+    }
+
+    /**
+     * Every handler that passes requests on to the address, in the order Caddy tries them.
+     *
+     * @param  string  $file
+     * @param  int  $port
+     * @param  string  $upstream
+     * @return list<array<string, mixed>>
+     */
+    private function proxiesTo(string $file, int $port, string $upstream): array
+    {
         $found = [];
 
-        $this->collectProxies($routes, $upstream, $found);
+        $this->collectProxies($this->routesOf($file, $port), $upstream, $found);
 
-        return $found[0] ?? [];
+        return $found;
     }
 
     /**

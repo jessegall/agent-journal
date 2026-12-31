@@ -139,19 +139,19 @@ final class ArtifactRelease extends RootModel
         $release->version = $version;
         $release->origin = $address->origin;
         $release->door = $address->door;
-        $release->title = ReleaseLabel::orElse($artifact->title, __('artifacts.release.title'));
         $release->type = $artifact->type;
         $release->writer_rules = $rules;
+        $release->private_rules = $privateRules;
+
+        $release->pending_artifact_id = $artifact->id;
+        $release->bytes = self::BYTE_LIMIT;
+        $release->title = ReleaseLabel::orElse($artifact->title, __('artifacts.release.title'));
         $release->reviewer_actor_id = $reviewer->actorId();
         $release->review_deadline = now()->addMinutes(self::REVIEW_MINUTES);
-        $release->private_rules = $privateRules;
 
         $release->holds_system = $artifact->versionNumbered($version)
             ->flatMap(static fn (ArtifactVersion $drawn): Option => $drawn->systemTie())
             ->isDefined();
-
-        $release->pending_artifact_id = $artifact->id;
-        $release->bytes = self::BYTE_LIMIT;
 
         $release->save();
 
@@ -245,6 +245,7 @@ final class ArtifactRelease extends RootModel
     public function end(Artifact $artifact): void
     {
         $this->delete();
+
         $this->announce($artifact);
     }
 
@@ -310,7 +311,7 @@ final class ArtifactRelease extends RootModel
      */
     public function isManifest(string $hash): bool
     {
-        return $this->manifest_hash->filter(static fn (string $own): bool => hash_equals($own, $hash))->isDefined();
+        return $this->manifest_hash->filter(hash_equals(?, $hash))->isDefined();
     }
 
     // ----------[ Getters ]----------

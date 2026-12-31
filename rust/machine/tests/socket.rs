@@ -37,7 +37,7 @@ async fn a_machine_with_the_outer_pin_enrolls_keeps_the_yes_and_reports_its_stop
     let service = Connections::new(hub.clone(), Reports(send));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
-    let service_task = tokio::spawn(connections::listen(listener, service));
+    let service_task = tokio::spawn(connections::listen(listener, service, std::sync::Arc::default()));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let front = listener.local_addr().unwrap();
     let proxy_task = tokio::spawn(proxy(listener, tls, address));

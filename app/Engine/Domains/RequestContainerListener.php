@@ -17,18 +17,20 @@ final readonly class RequestContainerListener
 {
     /**
      * @param  class-string  $listener
+     * @param  string  $method  the one that takes the event
      */
-    private function __construct(public string $listener) {}
+    private function __construct(public string $listener, private string $method) {}
 
     /**
      * What the dispatcher keeps for a listener class.
      *
      * @param  class-string  $listener
+     * @param  string  $method
      * @return array{self, string}
      */
-    public static function for(string $listener): array
+    public static function for(string $listener, string $method = 'handle'): array
     {
-        return [new self($listener), 'handle'];
+        return [new self($listener, $method), 'handle'];
     }
 
     /**
@@ -64,6 +66,6 @@ final readonly class RequestContainerListener
     {
         $listener = Container::getInstance()->make($this->listener);
 
-        $listener->handle($event);
+        $listener->{$this->method}($event);
     }
 }

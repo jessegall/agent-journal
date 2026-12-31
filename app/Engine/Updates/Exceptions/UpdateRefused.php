@@ -18,4 +18,12 @@ final class UpdateRefused extends DomainRefusal
     {
         return new self('update.already_running', __('core.engine.updates.update_refused.already_running'));
     }
+
+    /**
+     * The refusal to take over a change of an extension that was stopped or that another one replaced.
+     */
+    public static function changeStopped(): self
+    {
+        return new self('update.change_stopped', __('core.engine.updates.update_refused.change_stopped'));
+    }
 }

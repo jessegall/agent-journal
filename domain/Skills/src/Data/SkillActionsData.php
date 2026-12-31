@@ -61,6 +61,7 @@ final class SkillActionsData extends RecordActionsData
         return [
             Skill::TEXT_PART => __('skills.parts.text'),
             Skill::REQUIRED_PART => __('skills.editor.required'),
+            Skill::TRIGGERS_PART => __('skills.parts.triggers'),
         ];
     }
 

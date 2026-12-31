@@ -51,6 +51,29 @@ final class ToolConditionDataTest extends EngineTestCase
         $this->assertFalse(ToolConditionData::everyJournalTool()->holdsFor(self::callOf(ToolType::Write, 'Edit')));
     }
 
+    public function test_a_condition_can_ask_for_an_input_a_driver_tool_or_a_written_ending(): void
+    {
+        $sends = ToolConditionData::ofJournalTools(['integration_actions_call']);
+        $call = self::journalCallOf('integration_actions_call', ['action' => 'acct/2/read']);
+        $account = $sends->withInputBeginning('action', 'acct/');
+
+        $this->assertTrue($account->holdsFor($call));
+        $this->assertFalse($sends->withInputBeginning('action', 'acct2/')->holdsFor($call));
+        $this->assertTrue($sends->withInputAmong('action', ['acct/2/read'])->holdsFor($call));
+        $this->assertFalse($account->holdsFor(self::journalCallOf('integration_actions_call')));
+
+        $driver = ToolConditionData::ofDriverTools(['mcp__other__send']);
+
+        $this->assertTrue($driver->holdsFor(self::callOf(ToolType::Other, 'mcp__other__send')));
+        $this->assertFalse($driver->holdsFor(self::callOf(ToolType::Other, 'mcp__other__read')));
+
+        $vue = ToolConditionData::everyTool()->writingEndings(['.vue']);
+
+        $this->assertTrue($vue->holdsFor(self::changeOf('resources/Page.vue')));
+        $this->assertFalse($vue->holdsFor(self::changeOf('resources/Page.ts')));
+        $this->assertFalse($vue->holdsFor(self::callOf(ToolType::Read, 'Read')));
+    }
+
     public function test_a_condition_leaves_out_what_it_names(): void
     {
         $condition = ToolConditionData::everyTool()

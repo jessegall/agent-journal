@@ -14,6 +14,7 @@ use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\DockItemData;
+use Domain\Chat\Dto\DockContents;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Illuminate\Support\Arr;
@@ -42,15 +43,15 @@ final readonly class ChatDockDataResolver implements PageResolver
     public function resolve(): ChatDockData
     {
         $dock = $this->dockContents();
-        $overflowCount = count($dock['overflow']);
+        $overflowCount = count($dock->overflow);
 
         return ChatDockData::from([
             'chatKey' => $this->chat->recordId(),
-            'items' => $dock['shown'],
+            'items' => $dock->shown,
             'label' => __('chat.dock.label'),
             'overflowCount' => $overflowCount,
             'overflowLabel' => trans_choice('chat.dock.overflow_label', $overflowCount),
-            'closeFinished' => $this->closeFinishedOf($dock['openItems'], $dock['shown']),
+            'closeFinished' => $this->closeFinishedOf($dock->openItems, $dock->shown),
         ]);
     }
 
@@ -63,7 +64,7 @@ final readonly class ChatDockDataResolver implements PageResolver
     {
         $dock = $this->dockContents();
 
-        return $dock['overflow'];
+        return $dock->overflow;
     }
 
     /**
@@ -81,10 +82,8 @@ final readonly class ChatDockDataResolver implements PageResolver
 
     /**
      * Shares the view of the dock between its visible and optional cards in this response.
-     *
-     * @return array{openItems: list<DockItem>, shown: list<DockItemData>, overflow: list<DockItemData>}
      */
-    private function dockContents(): array
+    private function dockContents(): DockContents
     {
         $key = self::class.'.contents.'.$this->chat->recordId();
 
@@ -93,10 +92,8 @@ final readonly class ChatDockDataResolver implements PageResolver
 
     /**
      * Keeps the cards that wait for an answer and the most recently shown information cards in view.
-     *
-     * @return array{openItems: list<DockItem>, shown: list<DockItemData>, overflow: list<DockItemData>}
      */
-    private function readDock(): array
+    private function readDock(): DockContents
     {
         $cardedTypes = $this->recordCards->cardedTypes();
 
@@ -108,11 +105,7 @@ final readonly class ChatDockDataResolver implements PageResolver
         $itemsWithCard = $this->itemCards->itemsOf($openItems);
 
         if (count($itemsWithCard) <= DockItem::OPEN_CARD_LIMIT) {
-            return [
-                'openItems' => $openItems,
-                'shown' => $itemsWithCard,
-                'overflow' => [],
-            ];
+            return new DockContents($openItems, $itemsWithCard, []);
         }
 
         $recordsByKey = array_column($openItems, 'record', 'id');
@@ -140,11 +133,7 @@ final readonly class ChatDockDataResolver implements PageResolver
 
         ksort($shown);
 
-        return [
-            'openItems' => $openItems,
-            'shown' => array_values($shown),
-            'overflow' => array_values(array_diff_key($itemsWithCard, $shown)),
-        ];
+        return new DockContents($openItems, array_values($shown), array_values(array_diff_key($itemsWithCard, $shown)));
     }
 
     /**
@@ -187,11 +176,14 @@ final readonly class ChatDockDataResolver implements PageResolver
 
         $versions = Arr::only(array_column($items, 'version', 'id'), array_column($finished, 'key'));
 
+        $closed = array_filter($items, static fn (DockItem $item): bool => isset($versions[$item->id]));
+        $things = array_map(DockItemData::thingOf(...), array_values($closed));
+
         return Option::when($versions !== [], fn (): PageActionData => PageActionData::ofCommand(
             __('chat.dock.close_finished_label'),
             UndockChatItemsCommand::class,
             $this->chat->recordId(),
             ['versions' => $versions],
-        ));
+        )->removing(...$things));
     }
 }

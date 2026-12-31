@@ -115,7 +115,6 @@ use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
 use Domain\Plugins\Support\CheckWork;
-use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Plugins\Support\PluginHelpSource;
@@ -123,6 +122,7 @@ use Domain\Plugins\Support\PluginProfileSource;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\PluginToolGroupSource;
 use Domain\Plugins\Support\WaitingPluginSource;
+use Domain\Plugins\Triggers\BeforePlugin;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\ProjectsDomain;
@@ -219,7 +219,6 @@ use Override;
         UnusedSnapshotCleaner::class,
         WholeRunStarter::class,
         FolderSearchStarter::class,
-        CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
         JournalReviewChatStarter::class,
         EndEachFinishedReview::class,
@@ -231,6 +230,7 @@ use Override;
         PluginReleaseDisk::class,
         PluginProposalCard::class,
         PluginProfileSource::class,
+        BeforePlugin::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [

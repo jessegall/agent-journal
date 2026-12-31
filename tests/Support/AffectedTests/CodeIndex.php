@@ -51,41 +51,51 @@ final readonly class CodeIndex
      * The index of the files' facts.
      *
      * @param  array<string, FileSummary>  $facts
+     * @param  FrontendModules  $modules
      * @return self
      */
-    public static function of(array $facts): self
+    public static function of(array $facts, FrontendModules $modules): self
     {
         $users = [];
         $links = [];
         $tests = [];
         $declared = [];
+        $byClass = [];
 
         foreach ($facts as $path => $fact) {
-            foreach (self::namedBy($fact) as $name) {
+            foreach ([...self::namedBy($fact), ...$modules->namedBy($path, $fact->imports)] as $name) {
                 $users[$name][] = $path;
             }
 
-            foreach (self::declaredBy($fact) as $name) {
+            foreach (self::declaredBy($path, $fact) as $name) {
                 $declared[$name] = true;
+            }
+
+            foreach ($fact->declares as $class) {
+                $byClass[$class] = $fact;
             }
 
             foreach ($fact->links as $linked) {
                 foreach ($linked as $class) {
-                    $links[$class] = [...$links[$class] ?? [], ...array_diff($linked, [$class])];
+                    foreach (array_diff($linked, [$class]) as $other) {
+                        $links[$class][$other] = $other;
+                    }
                 }
             }
 
-            if (str_ends_with($path, 'Test.php') && $fact->testMethods !== []) {
+            $isTest = str_ends_with($path, 'Test.php') || FrontendModules::isTest($path);
+
+            if ($isTest && $fact->testMethods !== []) {
                 $tests[$path] = $fact;
             }
         }
 
-        $tests = array_filter($tests, fn (FileSummary $test): bool => ! self::isInLeftOutGroup($test, $facts));
+        $tests = array_filter($tests, fn (FileSummary $test): bool => ! self::isInLeftOutGroup($test, $byClass));
 
         return new self(
             $facts,
             array_map(fn (array $paths): array => array_values(array_unique($paths)), $users),
-            array_map(fn (array $linked): array => array_values(array_unique($linked)), $links),
+            array_map(array_values(...), $links),
             $tests,
             $declared,
         );
@@ -96,19 +106,11 @@ final readonly class CodeIndex
      * asked for.
      *
      * @param  FileSummary  $test
-     * @param  array<string, FileSummary>  $facts
+     * @param  array<string, FileSummary>  $byClass  the facts of the file that declares each class
      * @return bool
      */
-    private static function isInLeftOutGroup(FileSummary $test, array $facts): bool
+    private static function isInLeftOutGroup(FileSummary $test, array $byClass): bool
     {
-        $byClass = [];
-
-        foreach ($facts as $fact) {
-            foreach ($fact->declares as $class) {
-                $byClass[$class] = $fact;
-            }
-        }
-
         for ($depth = 0, $current = $test; $current !== null && $depth < 10; $depth++) {
             if (array_intersect($current->groups, self::LEFT_OUT_GROUPS) !== []) {
                 return true;
@@ -134,6 +136,25 @@ final readonly class CodeIndex
     }
 
     /**
+     * The names among these that each file uses, by the file.
+     *
+     * @param  list<string>  $names
+     * @return array<string, list<string>>
+     */
+    public function namesByUser(array $names): array
+    {
+        $byUser = [];
+
+        foreach ($names as $name) {
+            foreach ($this->users[$name] ?? [] as $user) {
+                $byUser[$user][] = $name;
+            }
+        }
+
+        return $byUser;
+    }
+
+    /**
      * The classes, routes and tables a change of the files reaches: what they declare and serve, and what a call names
      * with what they declare.
      *
@@ -147,7 +168,7 @@ final readonly class CodeIndex
         foreach ($paths as $path) {
             $fact = $this->facts[$path] ?? new FileSummary();
 
-            foreach (self::declaredBy($fact) as $declared) {
+            foreach (self::declaredBy($path, $fact) as $declared) {
                 array_push($reached, $declared, ...($this->links[$declared] ?? []));
             }
 
@@ -186,17 +207,32 @@ final readonly class CodeIndex
             fn (string $class): bool => array_any($removedNames, fn (string $name): bool => str_ends_with('\\'.$class, $name)),
         );
 
-        return array_values(array_unique([...$this->classesReachedThrough($existing), ...$removed]));
+        $unread = array_filter(
+            array_diff($changedFiles, $existing),
+            static fn (string $file): bool => ! str_ends_with($file, '.php'),
+        );
+
+        // A removed script, and a style or a picture, is reached by the files that import it.
+        $modules = array_merge([], ...array_map(FrontendModules::declaredBy(...), array_values($unread)));
+        $imported = array_filter($modules, fn (string $name): bool => isset($this->users[$name]));
+
+        return array_values(array_unique([...$this->classesReachedThrough($existing), ...$removed, ...$imported]));
     }
 
     /**
-     * What a file declares to the walk: its classes, the route names it defines and, for a migration, its tables.
+     * What a file declares to the walk: its classes, the route names it defines, for a migration its tables and for a file
+     * of the frontend the names it is imported by.
      *
+     * @param  string  $path
      * @param  FileSummary  $fact
      * @return list<string>
      */
-    private static function declaredBy(FileSummary $fact): array
+    private static function declaredBy(string $path, FileSummary $fact): array
     {
+        if (FrontendModules::isScript($path)) {
+            return FrontendModules::declaredBy($path);
+        }
+
         $isModel = $fact->tables !== [] && $fact->declares !== [];
 
         return [

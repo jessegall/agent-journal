@@ -13,6 +13,7 @@ use App\Engine\Extensions\Dto\CreateExtensionData;
 use App\Engine\Extensions\Dto\CreateExtensionVersionData;
 use App\Engine\Extensions\Dto\HandedOverRemoval;
 use App\Engine\Extensions\Events\ExtensionDataChanged;
+use App\Engine\Extensions\Events\ExtensionNewestVersionNoted;
 use App\Engine\Extensions\Events\ExtensionRemovalRequested;
 use App\Engine\Extensions\Events\ExtensionVersionAdded;
 use App\Engine\Extensions\Exceptions\ExtensionYesRefused;
@@ -20,9 +21,11 @@ use App\Engine\Extensions\ExtensionRemovalCheck;
 use App\Engine\Extensions\ExtensionTableName;
 use App\Engine\Extensions\Models\Concerns\Api\ExtensionRelationApi;
 use App\Engine\Extensions\Resources\ExtensionResource;
+use App\Engine\Git\Dto\RepositoryVersion;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Events\RecordTypesDeleted;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -31,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -52,9 +56,15 @@ use Override;
  * @property bool $removal_deletes_data
  * @property bool $removal_backs_up
  * @property string|null $installed_version_id
+ * @property ClearableOption<string> $newest_commit
+ * @property ClearableOption<string> $newest_version
+ * @property Carbon|null $newest_looked_at
+ * @property Carbon|null $newest_tried_at
+ * @property bool $newest_unreachable
  * @property-read Collection<int, ExtensionVersion> $versions
  * @property-read int|null $versions_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> dueForLook(list<string> $packages, \Carbon\CarbonImmutable $before)
  * @method static \App\Engine\Domains\ModelQuery<static> forPackage(string $package)
  * @method static \App\Engine\Domains\ModelQuery<static> forPackages(list<string> $packages)
  * @method static \App\Engine\Domains\ModelQuery<static> listed(list<string> $packages, list<string> $ids)
@@ -76,6 +86,8 @@ final class Extension extends RootModel
      *
      * @column facts \App\Engine\Extensions\Data\ExtensionFacts|null
      * @column title \App\Engine\Options\ClearableOption<string>
+     * @column newest_commit \App\Engine\Options\ClearableOption<string>
+     * @column newest_version \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -83,6 +95,10 @@ final class Extension extends RootModel
         return [
             'facts' => ExtensionFacts::class,
             'title' => ClearableOption::class,
+            'newest_commit' => ClearableOption::class,
+            'newest_version' => ClearableOption::class,
+            'newest_looked_at' => 'datetime',
+            'newest_tried_at' => 'datetime',
             'data_kept_at' => 'datetime',
             'removal_approved_at' => 'datetime',
             'removal_used_at' => 'datetime',
@@ -136,6 +152,12 @@ final class Extension extends RootModel
     {
         foreach ($version as $installed) {
             $this->installed_version_id = $installed->id;
+
+            // What the last look found may be older than what was installed now, so it is looked at anew.
+            $this->newest_commit->clear();
+            $this->newest_version->clear();
+
+            $this->newest_looked_at = null;
         }
 
         $this->facts = $facts;
@@ -145,6 +167,34 @@ final class Extension extends RootModel
         $this->save();
 
         return $this;
+    }
+
+    /**
+     * Keeps the newest version a look found.
+     */
+    public function noteNewestVersion(RepositoryVersion $newest, CarbonImmutable $now): void
+    {
+        $this->newest_commit = new Some($newest->commit);
+        $this->newest_version = new Some($newest->name);
+        $this->newest_looked_at = Carbon::instance($now);
+        $this->newest_tried_at = Carbon::instance($now);
+        $this->newest_unreachable = false;
+
+        $this->saveLook();
+    }
+
+    /**
+     * Notes a look the repository did not answer; only one a user pressed for says so.
+     */
+    public function noteUnreachable(bool $isPressed, CarbonImmutable $now): void
+    {
+        $this->newest_tried_at = Carbon::instance($now);
+
+        if ($isPressed) {
+            $this->newest_unreachable = true;
+        }
+
+        $this->saveLook();
     }
 
     /**
@@ -254,6 +304,38 @@ final class Extension extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The tag the last look found newest, or the commit when it found none; none before a look.
+     *
+     * @return Option<string>
+     */
+    public function newestRevision(): Option
+    {
+        $name = $this->newest_version->getOrElse('');
+
+        return $this->newest_commit->map(static fn (string $commit): string => Str::startsWith($commit, $name)
+            ? $commit
+            : $name);
+    }
+
+    /**
+     * Whether the last look found another commit than this one.
+     */
+    public function hasNewerThan(string $commit): bool
+    {
+        return $this->newest_commit->filter(static fn (string $newest): bool => $newest !== $commit)->isDefined();
+    }
+
+    /**
+     * The version installed last with success; none before the first install.
+     *
+     * @return Option<ExtensionVersion>
+     */
+    public function installedVersion(): Option
+    {
+        return Option::fromValue($this->versions()->whereKey($this->installed_version_id)->first());
+    }
+
+    /**
      * What the installed version declares; none while none is installed.
      *
      * @return Option<ExtensionFacts>
@@ -353,6 +435,18 @@ final class Extension extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Saves a look, and says so when what a page shows of it changed.
+     */
+    private function saveLook(): void
+    {
+        $this->save();
+
+        if ($this->wasChanged(['newest_commit', 'newest_unreachable'])) {
+            $this->raise(new ExtensionNewestVersionNoted($this->id));
+        }
+    }
+
+    /**
      * Keeps the yes to a removal; each yes is for one removal.
      */
     private function approveRemoval(Actor $actor, ExtensionRemovalData $removal): void
@@ -369,6 +463,25 @@ final class Extension extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The installed one that waited longest among those not successfully looked at since the moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $packages
+     * @param  CarbonImmutable  $before
+     */
+    #[Scope]
+    protected function dueForLook(Builder $query, array $packages, CarbonImmutable $before): void
+    {
+        $query->whereIn('package', $packages)
+            ->whereNotNull('installed_version_id')
+            ->where(static fn (Builder $due): Builder => $due
+                ->whereNull('newest_looked_at')
+                ->orWhere('newest_looked_at', '<', $before))
+            ->orderByRaw('newest_tried_at asc nulls first')
+            ->limit(1);
+    }
 
     /**
      * @param  Builder<self>  $query

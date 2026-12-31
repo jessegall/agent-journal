@@ -43,7 +43,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<PageActionData>  $action  what the viewer can do on the card's line, such as Stop
      * @param  bool  $isActionForWriters  whether only who may write in the chat can do that
-     * @param  bool|Optional  $standsInChat  whether it is a bar in a chat, which docks only off the screen
+     * @param  bool|Optional  $standsInChat  whether it is one bar in a chat, not a whole card
      * @param  Option<string>  $authorActorId
      * @param  PageLinkData|Optional  $author
      */

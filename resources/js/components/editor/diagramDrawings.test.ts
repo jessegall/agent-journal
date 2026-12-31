@@ -58,3 +58,10 @@ it("leaves the keys on the button of a diagram to that button", () => {
     expect(editor.getText()).toContain("Call -> Book");
     editor.destroy();
 });
+
+it("draws a chart in place of its lines", () => {
+    const editor = editorWith("chart", "lines: T\nA | B\n1 | 2\n2 | 3");
+
+    expect(editor.view.dom.querySelectorAll("[data-chart]")).toHaveLength(1);
+    editor.destroy();
+});

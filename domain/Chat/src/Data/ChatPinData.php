@@ -74,12 +74,14 @@ final class ChatPinData extends JournalData
      */
     private static function closeOf(ChatPin $pin): PageActionData
     {
-        return PageActionData::ofCommand(
+        $close = PageActionData::ofCommand(
             __('core.frontend.words.close'),
             DeleteChatPinCommand::class,
             $pin->id,
             ['inbox' => $pin->inbox_id],
         );
+
+        return $close->removing("pin:{$pin->id}:{$pin->pinned_at->getTimestamp()}");
     }
 
     /**

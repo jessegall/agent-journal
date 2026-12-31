@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -61,7 +62,9 @@ final class MachineScriptTest extends EngineTestCase
         $this->openMachine('services-reported', hasApp: false);
 
         $files = $this->app->make(Filesystem::class);
+
         $files->ensureDirectoryExists("{$this->docker->home}/.config/tunler");
+
         $files->copyDirectory(base_path('domain/JournalLinks/resources'), "{$this->docker->home}/domain/JournalLinks/resources");
         $files->copyDirectory(base_path('resources/sign-ins'), "{$this->docker->home}/resources/sign-ins");
 
@@ -79,6 +82,7 @@ final class MachineScriptTest extends EngineTestCase
     public function test_without_an_app_that_takes_an_amount_nothing_is_reported_and_a_request_does_nothing(): void
     {
         $this->openMachine('docker-resized', hasApp: false);
+
         $this->request(12288);
 
         $run = $this->round();
@@ -91,6 +95,7 @@ final class MachineScriptTest extends EngineTestCase
     public function test_a_request_restarts_docker_with_the_memory_and_starts_everything_that_ran(): void
     {
         $this->openMachine('docker-resized');
+
         $this->request(12288);
 
         $run = $this->round();
@@ -111,6 +116,7 @@ final class MachineScriptTest extends EngineTestCase
     public function test_a_restart_that_was_asked_for_keeps_the_memory_and_starts_docker_anew(): void
     {
         $this->openMachine('docker-resized');
+
         $this->app->make(Filesystem::class)->put("{$this->docker->home}/storage/installation/requests/docker-restart", 'yes'.PHP_EOL);
 
         $run = $this->round();
@@ -124,12 +130,15 @@ final class MachineScriptTest extends EngineTestCase
     public function test_docker_gets_its_old_memory_back_when_the_journal_does_not_answer(): void
     {
         $this->openMachine('docker-resized-journal-silent');
+
         $this->request(12288);
 
         $run = $this->round();
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $calls = ['set 12288', 'stop', 'open -a OrbStack', 'set 10240', 'stop', 'open -a OrbStack'];
+
         $this->assertSame($calls, $this->appCalls());
         $this->assertStringContainsString("state=failed\nfrom=10240\nto=12288\n", $this->updateFile('docker-resize'));
     }
@@ -160,12 +169,14 @@ final class MachineScriptTest extends EngineTestCase
         $this->openMachine('development-services-added', hasApp: false);
 
         $this->docker->addExecutable('git', "#!/bin/sh\nprintf 'services: {}\\n'\n");
+
         $files = $this->app->make(Filesystem::class);
         $home = $this->docker->home;
         $request = "$home/storage/installation/reports/development-services";
         $before = str_repeat('a', 40);
         $after = str_repeat('b', 40);
         $changed = "$before $after\n";
+
         $files->put($request, $changed);
         $files->put("$home/.installed-commit", "$before\n");
 
@@ -173,6 +184,7 @@ final class MachineScriptTest extends EngineTestCase
 
         $command = 'compose --project-directory . -f ./compose.yaml -f ./compose.override.yaml'
             .' up -d --no-deps --no-recreate --no-build copies';
+
         $this->assertNotContains($command, $this->docker->calls());
 
         $files->put($request, $changed);
@@ -188,17 +200,86 @@ final class MachineScriptTest extends EngineTestCase
         $this->openMachine('development-services-added', hasApp: false);
 
         $this->docker->addExecutable('git', "#!/bin/sh\nprintf 'services: {}\\n'\n");
+
         $files = $this->app->make(Filesystem::class);
         $home = $this->docker->home;
         $after = str_repeat('b', 40);
+
         $files->put("{$home}/storage/installation/reports/development-services", str_repeat('a', 40)." {$after}\n");
         $files->put("{$home}/.installed-commit", "{$after}\n");
 
         $this->assertTrue($this->round()->hasSucceeded());
 
         $compose = 'compose --project-directory . -f ./compose.yaml -f ./compose.override.yaml';
+
         $this->assertContains("{$compose} build web credentials hooks", $this->docker->calls());
         $this->assertContains("{$compose} up -d --no-deps --no-build web credentials hooks signals", $this->docker->calls());
+    }
+
+    public function test_the_rounds_of_an_idle_machine_start_few_programs_and_a_new_script_is_still_taken_up(): void
+    {
+        $this->openMachine('docker-resized');
+
+        $home = $this->docker->home;
+        $files = $this->app->make(Filesystem::class);
+
+        $sourced = [
+            'scripts',
+            'installer/lib',
+            'resources/terminal/lib',
+            'resources/terminal/texts.tsv',
+            'domain/Terminals/resources/terminal/lib/digest.sh',
+        ];
+
+        foreach ($sourced as $path) {
+            $files->ensureDirectoryExists(dirname("{$home}/{$path}"));
+
+            is_dir(base_path($path))
+                ? $files->copyDirectory(base_path($path), "{$home}/{$path}")
+                : $files->copy(base_path($path), "{$home}/{$path}");
+        }
+
+        $programs = ['cat', 'cksum', 'grep', 'head', 'mkdir', 'mv', 'rm', 'sed', 'sort', 'uname'];
+        $finder = new ExecutableFinder();
+
+        foreach ($programs as $program) {
+            $found = $finder->find($program);
+
+            $this->docker->addExecutable($program, "#!/bin/sh\necho {$program} >> {$home}/started\nexec {$found} \"\$@\"\n");
+        }
+
+        // Docker and its app that start nothing themselves, so only what the script starts is counted.
+        $this->docker->addExecutable('docker', "#!/bin/sh\necho docker >> {$home}/started\n");
+        $this->docker->addExecutable('orbctl', "#!/bin/sh\necho orbctl >> {$home}/started\necho 'memory_mib: 10240'\n");
+
+        // Stands in for the pause between two rounds: a new script comes in during the eighth, and the service is
+        // ended after some more.
+        $this->docker->addExecutable('sleep', <<<SH
+            #!/bin/sh
+            [ "\$1" = 10 ] || exit 0
+            echo round >> {$home}/started
+            read -r rounds < {$home}/rounds 2> /dev/null || rounds=0
+            rounds=\$((rounds + 1))
+            echo "\$rounds" > {$home}/rounds
+            if [ "\$rounds" -eq 8 ]; then
+                echo 'echo taken up > {$home}/taken-up' > {$home}/new.sh
+                /bin/mv {$home}/new.sh {$home}/scripts/machine.sh
+            fi
+            [ "\$rounds" -lt 20 ] || kill \$PPID
+
+            SH);
+
+        file_put_contents("{$home}/round.sh", "exec sh {$home}/scripts/machine.sh {$home} {$home}/storage/installation/reports\n");
+
+        $this->docker->run("{$home}/round.sh", ['JOURNAL_WAIT_SECONDS' => '1']);
+
+        $rounds = explode("round\n", (string) file_get_contents("{$home}/started"));
+        // The fifth and sixth round report nothing, as two of every three rounds do.
+        $quiet = array_filter(explode("\n", $rounds[4].$rounds[5]));
+
+        $this->assertLessThanOrEqual(8, count($quiet), implode(' ', $quiet));
+        $this->assertFileExists("{$home}/taken-up");
+        $this->assertLessThanOrEqual(11, (int) file_get_contents("{$home}/rounds"));
     }
 
     /**
@@ -209,8 +290,10 @@ final class MachineScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__)."/Recordings/Docker/{$recording}.json");
 
         $files = $this->app->make(Filesystem::class);
+
         $files->ensureDirectoryExists("{$this->docker->home}/storage/installation/requests");
         $files->ensureDirectoryExists("{$this->docker->home}/storage/installation/reports");
+
         $files->put("{$this->docker->home}/memory", '10240');
 
         if ($hasApp) {
@@ -226,6 +309,7 @@ final class MachineScriptTest extends EngineTestCase
                 SH);
 
             $this->docker->addExecutable('launchctl', "#!/bin/sh\nexit 1\n");
+
             $this->docker->addExecutable('open', <<<SH
                 #!/bin/sh
                 printf 'open %s\n' "\$*" >> {$this->docker->home}/app-calls
@@ -268,7 +352,11 @@ final class MachineScriptTest extends EngineTestCase
         $asked = "{$this->docker->home}/storage/installation/requests/{$name}";
         $taken = "{$this->docker->home}/.update/requests/{$name}";
 
-        return is_file($asked) || is_file($taken) ? $name : '';
+        if (is_file($asked) || is_file($taken)) {
+            return $name;
+        }
+
+        return '';
     }
 
     /**
@@ -278,7 +366,11 @@ final class MachineScriptTest extends EngineTestCase
     {
         $path = "{$this->docker->home}/storage/installation/reports/{$name}";
 
-        return is_file($path) ? (string) file_get_contents($path) : '';
+        if (is_file($path)) {
+            return (string) file_get_contents($path);
+        }
+
+        return '';
     }
 
     /**
@@ -293,6 +385,9 @@ final class MachineScriptTest extends EngineTestCase
         return explode(PHP_EOL, trim($calls));
     }
 
+    /**
+     * @return string
+     */
     private function scriptPath(): string
     {
         return base_path('scripts/machine.sh');

@@ -8,10 +8,14 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Options\Option;
+use App\Engine\Triggers\Data\BeforeJournalToolConditionData;
+use App\Engine\Triggers\Data\MessageWordConditionData;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\ShippedSkillData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
+use Domain\Skills\Support\SkillTriggerRows;
+use Domain\Skills\Support\ToolSkillReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
@@ -33,7 +37,13 @@ final readonly class ShippedSkillReader
      */
     private const string JOURNAL_FOLDER = 'skills';
 
-    public function __construct(private Journal $journal, private Filesystem $files) {}
+    public function __construct(
+        private Journal $journal,
+        private Filesystem $files,
+        private TriggerWordReader $words,
+        private ToolSkillReader $toolSkills,
+        private SkillTriggerRows $rows,
+    ) {}
 
     /**
      * Every shipped skill: the journal's own, then those of the domains in their order.
@@ -46,7 +56,9 @@ final readonly class ShippedSkillReader
 
         $skills = array_map($this->skillsIn(...), [resource_path(self::JOURNAL_FOLDER), ...$folders]);
 
-        return array_merge(...$skills);
+        $toolsByKey = $this->toolSkills->toolsByKey();
+
+        return array_map($this->withToolTriggers(?, $toolsByKey), array_merge(...$skills));
     }
 
     /**
@@ -58,6 +70,32 @@ final readonly class ShippedSkillReader
     public function of(Skill $skill): Option
     {
         return Option::fromValue(array_find($this->all(), self::isShippedAs(?, $skill)));
+    }
+
+    /**
+     * The skill with a condition for each tool that requires it.
+     *
+     * @param  ShippedSkillData  $skill
+     * @param  array<string, list<string>>  $toolsByKey
+     * @return ShippedSkillData
+     */
+    private function withToolTriggers(ShippedSkillData $skill, array $toolsByKey): ShippedSkillData
+    {
+        $tools = $toolsByKey[$skill->key] ?? [];
+
+        sort($tools);
+
+        $conditions = array_map(self::conditionOfTool(...), $tools);
+
+        return $skill->withTriggers(array_map($this->rows->shippedRowOf(...), $conditions));
+    }
+
+    /**
+     * The condition that holds the tool back until the skill is read.
+     */
+    private static function conditionOfTool(string $tool): BeforeJournalToolConditionData
+    {
+        return new BeforeJournalToolConditionData($tool);
     }
 
     /**
@@ -89,12 +127,27 @@ final readonly class ShippedSkillReader
         $text = $this->files->get($path);
         $facts = Yaml::parse(SkillFileSource::frontMatterIn($text));
 
-        return ShippedSkillData::new(basename(dirname($path)), CreateSkillData::new(
+        $skill = CreateSkillData::new(
             $facts['name'],
             $facts['description'],
             SkillFileSource::bodyIn($text),
-            $facts['required'],
-        ));
+            $facts['required'] ?? false,
+        );
+
+        $triggers = Option::fromValue($facts['triggerWords'] ?? null)->map($this->wordTriggersOf(...))->getOrElse([]);
+
+        return ShippedSkillData::new(basename(dirname($path)), $skill, $triggers);
+    }
+
+    /**
+     * The one row for the words the key of a language file holds.
+     *
+     * @param  string  $key
+     * @return list<array<string, mixed>>
+     */
+    private function wordTriggersOf(string $key): array
+    {
+        return [$this->rows->shippedRowOf(new MessageWordConditionData($this->words->read($key)))];
     }
 
     /**

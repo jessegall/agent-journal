@@ -44,6 +44,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class ChatAutomationPage implements AutomationHomePage
 {
     /**
+     * The component that draws one automation.
+     */
+    public const string READER = 'components/chat/AutomationReader';
+
+    /**
      * The most chats offered for a new automation.
      */
     private const int OFFERED_CHAT_LIMIT = 100;
@@ -134,7 +139,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     #[Override]
     public function readerComponent(): PageComponentData
     {
-        return PageComponentData::ofPage(self::class, 'components/chat/AutomationReader');
+        return PageComponentData::ofPage(self::class, self::READER);
     }
 
     /**

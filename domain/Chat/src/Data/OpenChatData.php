@@ -10,6 +10,7 @@ use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +27,7 @@ final class OpenChatData extends JournalData implements Contextual
      * @param  Option<string>  $newWords  how the newest of those starts; none while every message is read
      * @param  Option<ChatAgentMarkData>  $agent  none for a chat without one
      * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  bool|Optional  $isNaming  whether another name is being made for the chat
      */
     public function __construct(
         public readonly string $key,
@@ -34,6 +36,7 @@ final class OpenChatData extends JournalData implements Contextual
         public readonly Option $newWords,
         public readonly Option $agent,
         public readonly Option $contextMenu,
+        public readonly bool|Optional $isNaming = new Optional(),
     ) {}
 
     /**
@@ -48,6 +51,14 @@ final class OpenChatData extends JournalData implements Contextual
     {
         $contextMenu = Option::fromValue(MenuReferenceData::to(ChatMenu::class, $inbox->id));
 
-        return new self($inbox->id, $inbox->label, $inbox->unreadCount(), $newWords, $agent, $contextMenu);
+        return new self(
+            $inbox->id,
+            $inbox->label,
+            $inbox->unreadCount(),
+            $newWords,
+            $agent,
+            $contextMenu,
+            $inbox->isNaming(),
+        );
     }
 }

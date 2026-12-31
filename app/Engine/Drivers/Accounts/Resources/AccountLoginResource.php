@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Accounts\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Accounts\Enums\AccountLoginFailure;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginWait;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -27,6 +28,7 @@ final class AccountLoginResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $actorId
+     * @param  Option<string>  $accountId
      * @param  AccountProvider  $provider
      * @param  AccountLoginStatus  $status
      * @param  Option<string>  $challengeUrl
@@ -35,10 +37,12 @@ final class AccountLoginResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<AccountLoginWait>  $waitsFor
+     * @param  Option<AccountLoginFailure>  $failureType
      */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
+        public readonly Option $accountId,
         public readonly AccountProvider $provider,
         public readonly AccountLoginStatus $status,
         public readonly Option $challengeUrl,
@@ -47,5 +51,6 @@ final class AccountLoginResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $waitsFor,
+        public readonly Option $failureType,
     ) {}
 }

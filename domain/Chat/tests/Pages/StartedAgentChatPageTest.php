@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Options\Some;
 use Domain\Chat\Http\Pages\StartedAgentChatPage;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -11,6 +12,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -40,13 +42,20 @@ final class StartedAgentChatPageTest extends EngineTestCase
         $this->asActor($parent, fn () => $this->dispatch($assign));
         $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Which routes?'));
 
+        $this->travel(1)->seconds();
+
+        $copy = new Some(MessageCopy::narration());
+
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'I open them.', copy: $copy));
+
         $address = route('chats.subagents.chat', [$chatId, $child->id]);
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('childTab', 'chat')
-            ->has('childMessages', 2)
+            ->has('childMessages', 3)
             ->where('childMessages.1.text', 'Which routes?')
             ->where('childMessages.1.isByAssignee', true)
+            ->where('childMessages.2.text', 'I open them.')
             ->missing('childOverview'));
     }
 }

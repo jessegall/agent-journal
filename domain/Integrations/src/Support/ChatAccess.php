@@ -122,9 +122,7 @@ final readonly class ChatAccess
 
         try {
             if ($account->isOfGithub()) {
-                $chats = $change->inbox_id
-                    ->map($this->turns->chatsIn(...))
-                    ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
+                $chats = $this->turns->chatsOfWork($change->actor_id, $change->inbox_id);
 
                 $this->assertRepositoryOpen($change->actor_id, $chats, $account, $change->request);
             }

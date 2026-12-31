@@ -23,9 +23,12 @@ final class StartPluginCheckToolTest extends EngineTestCase
 
     public function test_an_owner_starts_a_check_and_an_agent_does_not(): void
     {
-        $this->checkerReports(self::passed());
+        $this->scannerPrints(self::passed());
 
-        $check = ['plugin' => $this->switchedOnPlugin(self::CAPTURED), 'project' => self::PROJECT];
+        $check = [
+            'plugin' => $this->switchedOnPlugin(self::CAPTURED),
+            'project' => self::PROJECT,
+        ];
 
         Queue::fake([RunPluginCheck::class]);
 
@@ -44,5 +47,19 @@ final class StartPluginCheckToolTest extends EngineTestCase
         $this->app->call($job->handle(...));
 
         $this->assertSame(CheckRunState::Passed, $run->refresh()->state);
+    }
+
+    public function test_a_release_without_an_image_is_answered_with_the_need_for_an_update_and_its_link(): void
+    {
+        $this->prepareProject(self::CAPTURED);
+
+        $pluginId = $this->switchOn($this->stageWithoutImage());
+
+        JournalServer::tool(StartPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'project' => self::PROJECT,
+        ])
+            ->assertHasErrors()
+            ->assertSee(route('plugins.show', $pluginId));
     }
 }

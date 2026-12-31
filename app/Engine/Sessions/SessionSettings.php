@@ -46,6 +46,25 @@ final readonly class SessionSettings
     ) {}
 
     /**
+     * The same settings on another driver, account, model and effort.
+     *
+     * @param  class-string<Driver>  $driver
+     * @param  string  $accountId
+     * @param  DriverModel  $model
+     * @param  DriverEffort  $effort
+     * @return self
+     */
+    public function on(string $driver, string $accountId, DriverModel $model, DriverEffort $effort): self
+    {
+        return clone ($this, [
+            'driver' => $driver,
+            'accountId' => $accountId,
+            'model' => $model,
+            'effort' => $effort,
+        ]);
+    }
+
+    /**
      * The same settings for a turn whose Git reaches these servers through the journal.
      *
      * @param  list<string>  $servers

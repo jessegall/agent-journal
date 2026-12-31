@@ -69,11 +69,11 @@ final class ReadingTextTest extends EngineTestCase
         $this->assertSame('sh', $text->blocks[1]->codes[1]->language->get());
     }
 
-    #[TestWith(['NOTE'])]
     #[TestWith(['TIP'])]
-    #[TestWith(['IMPORTANT'])]
+    #[TestWith(['NOTE'])]
     #[TestWith(['WARNING'])]
     #[TestWith(['CAUTION'])]
+    #[TestWith(['IMPORTANT'])]
     public function test_a_marked_quote_is_a_note_and_another_stays_a_quote(string $mark): void
     {
         $text = self::read(<<<MARKDOWN
@@ -131,6 +131,10 @@ final class ReadingTextTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/<a [^>]*target="_blank"[^>]*>the code/', $html);
     }
 
+    /**
+     * @param  string  $markdown
+     * @return ReadingText
+     */
     private static function read(string $markdown): ReadingText
     {
         return ReadingText::of($markdown, static fn (string $address): string => $address);
@@ -142,6 +146,6 @@ final class ReadingTextTest extends EngineTestCase
      */
     private static function labelsOf(ReadingBlockData $block): array
     {
-        return array_map(static fn (ReadingCodeData $code): string => $code->label, $block->codes);
+        return array_map(static fn (ReadingCodeData $code): string => $code->label->get(), $block->codes);
     }
 }

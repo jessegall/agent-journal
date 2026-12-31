@@ -15,7 +15,8 @@ import { waitsForViewer } from "./dockCards";
 /**
  * A card docked above the message box, collapsed until the viewer opens it, with its menu, Close and a pin while it is
  * kept there; someone who only reads along has neither. On a phone it closes from its menu. It folds once its record no
- * longer waits for the viewer, and one that starts folded is folded each time it is shown.
+ * longer waits for the viewer, and one that starts folded is folded each time it is shown. One that stands alone above
+ * the folded row is open until the viewer folds it.
  */
 
 // ----------[ Setup ]----------
@@ -23,13 +24,15 @@ import { waitsForViewer } from "./dockCards";
 const props = defineProps<{
     item: DockItemData;
     startsFolded?: boolean;
+    standsAlone?: boolean;
 }>();
 
 const emit = defineEmits<{
     opened: [];
+    folded: [];
 }>();
 
-const IS_OPEN = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
+const IS_KEPT_OPEN = props.startsFolded ? ref(false) : useDockCardOpen(() => props.item.key);
 
 // ----------[ Composables ]----------
 
@@ -42,6 +45,11 @@ const cardTarget = useMenuTarget(() => ({
 }));
 
 // ----------[ Computed ]----------
+
+const IS_OPEN = computed({
+    get: () => props.standsAlone || IS_KEPT_OPEN.value,
+    set: setOpen,
+});
 
 const isPinned = computed(() => props.item.isPinned !== isAsked(props.item.pin));
 
@@ -57,6 +65,12 @@ watch(
 watch(IS_OPEN, tellOpened);
 
 // ----------[ Methods ]----------
+
+function setOpen(isOpen: boolean): void {
+    IS_KEPT_OPEN.value = isOpen;
+
+    if (!isOpen && props.standsAlone) emit("folded");
+}
 
 function tellOpened(isOpened: boolean): void {
     if (isOpened) emit("opened");

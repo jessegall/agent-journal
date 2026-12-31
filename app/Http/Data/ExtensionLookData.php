@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,55 +15,42 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ExtensionLookData extends JournalData
 {
     /**
-     * @param  string  $backLabel
-     * @param  string  $backHref
-     * @param  list<ExtensionFactData>  $facts
-     * @param  Option<string>  $readAs  who the repository is read with, when it takes an account
-     * @param  Option<string>  $connectHref
-     * @param  string  $connectLabel
-     * @param  string  $fitsLabel
-     * @param  Option<string>  $fitsText  the word for one that fits
+     * @param  ExtensionFrameData  $frame
+     * @param  list<ExtensionPictureData>  $pictures  the screenshots its maker gave
+     * @param  string  $previousLabel
+     * @param  string  $nextLabel
+     * @param  string  $doesTitle
+     * @param  list<string>  $does  what each of its domains says it does
+     * @param  string  $changesTitle
+     * @param  list<string>  $changes  what it adds to the journal, counted
+     * @param  string  $missingTitle
      * @param  list<string>  $refusals  why it does not fit
-     * @param  string  $addsTitle
-     * @param  list<ExtensionAddsData>  $adds
-     * @param  string  $textsTitle
-     * @param  list<ExtensionTextData>  $texts
-     * @param  string  $menuTitle
-     * @param  list<ExtensionMenuPreviewData>  $menu
-     * @param  string  $newLabel
-     * @param  Option<string>  $menuNote
-     * @param  string  $noteTitle
-     * @param  string  $noteText
-     * @param  string  $cancelLabel
-     * @param  string  $installedLabel
+     * @param  string  $checkAgainLabel
+     * @param  string  $nothingInstalled
+     * @param  string  $fetchUrl  where the link is looked at again
+     * @param  string  $link
+     * @param  string  $warning
+     * @param  string  $openLabel
      * @param  string  $copyLabel
      */
     public function __construct(
-        public readonly string $backLabel,
-        public readonly string $backHref,
-        #[DataCollectionOf(ExtensionFactData::class)]
-        public readonly array $facts,
-        public readonly Option $readAs,
-        public readonly Option $connectHref,
-        public readonly string $connectLabel,
-        public readonly string $fitsLabel,
-        public readonly Option $fitsText,
+        public readonly ExtensionFrameData $frame,
+        #[DataCollectionOf(ExtensionPictureData::class)]
+        public readonly array $pictures,
+        public readonly string $previousLabel,
+        public readonly string $nextLabel,
+        public readonly string $doesTitle,
+        public readonly array $does,
+        public readonly string $changesTitle,
+        public readonly array $changes,
+        public readonly string $missingTitle,
         public readonly array $refusals,
-        public readonly string $addsTitle,
-        #[DataCollectionOf(ExtensionAddsData::class)]
-        public readonly array $adds,
-        public readonly string $textsTitle,
-        #[DataCollectionOf(ExtensionTextData::class)]
-        public readonly array $texts,
-        public readonly string $menuTitle,
-        #[DataCollectionOf(ExtensionMenuPreviewData::class)]
-        public readonly array $menu,
-        public readonly string $newLabel,
-        public readonly Option $menuNote,
-        public readonly string $noteTitle,
-        public readonly string $noteText,
-        public readonly string $cancelLabel,
-        public readonly string $installedLabel,
+        public readonly string $checkAgainLabel,
+        public readonly string $nothingInstalled,
+        public readonly string $fetchUrl,
+        public readonly string $link,
+        public readonly string $warning,
+        public readonly string $openLabel,
         public readonly string $copyLabel,
     ) {}
 }

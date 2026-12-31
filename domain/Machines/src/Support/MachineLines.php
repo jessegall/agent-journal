@@ -216,7 +216,7 @@ final readonly class MachineLines
             __('machines.own_machine'),
             ApproveMachineCommand::class,
             $offer->id,
-            ['data' => ['key' => $key]],
+            ['key' => $key],
         );
 
         return new Some(MachineRequestData::from([

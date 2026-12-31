@@ -118,6 +118,9 @@ trait JudgesValueParts
         $known = array_flip($this->knownValues());
         $new = array_diff_key($several, $known);
 
+        // A walk may open no value to judge, which is no fault and no risky test.
+        $this->addToAssertionCount(1);
+
         if ($new !== []) {
             $describe = static fn (ValueParts $parts, string $name): string => $parts->describe(
                 $name,

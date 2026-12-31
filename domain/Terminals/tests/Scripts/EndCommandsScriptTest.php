@@ -13,9 +13,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\RunsContainerCommands;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The check of every minute for what commands of terminal chats left running, with real programs on this machine and in
@@ -76,6 +78,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $leaving = "setsid {$this->commandLine} & docker exec app sh -c '{$this->commandLine} &'";
 
         $this->startSegment($endedId, $leaving)->wait();
+
         $running = $this->startSegment((string) Str::ulid(), "docker exec app {$this->commandLine}0");
 
         // A program with the mark of a command that is none of this chat's.
@@ -105,9 +108,11 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertTrue($command->running());
 
         $launcher->signal(SIGKILL);
+
         $launcher->wait();
 
         touch("{$this->folder}/chats/.commands-checked", time() - 120);
+
         $this->look();
 
         $this->assertFalse($command->running());
@@ -128,10 +133,48 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertCount(1, $this->runningCommands($this->commandLine));
 
         touch("{$this->folder}/chats/.commands-checked", time() - 120);
+
         $this->look();
+
         $this->assertSame([], $this->runningCommands($this->commandLine));
 
         $launcher->signal(SIGKILL);
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'It makes copies of a project with git and clears them for real.')]
+    public function test_the_round_that_clears_cleaned_up_agents_starts_few_programs_for_each(): void
+    {
+        $fixture = dirname(__DIR__).'/Support/count-command-sweep.sh';
+        $output = Process::path(base_path())->run(['sh', $fixture, 'cleaned'])->throw()->output();
+        [$round, $left] = explode("\n", trim($output));
+        $cleaned = json_decode($round, true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertLessThanOrEqual(130, $cleaned['total'], $round);
+
+        // No program only takes words apart, or gives a name or a count the shell can give.
+        foreach (['dirname', 'head', 'sed', 'tr', 'wc'] as $program) {
+            $this->assertLessThanOrEqual(1, $cleaned['programs'][$program] ?? 0, $round);
+        }
+
+        $this->assertSame('{"chatsLeft":0,"copiesLeft":0}', $left);
+    }
+
+    #[TestWith(['exit 3', '3'])]
+    #[TestWith(['exec sleep 100', '137'])]
+    public function test_a_call_to_docker_gives_what_it_gave_and_ends_when_docker_does_not_answer(
+        string $call,
+        string $status,
+    ): void {
+        $script = <<<'SH'
+            . resources/terminal/lib/container-programs.sh
+            DOCKER_SECONDS=1
+            run_within_limit /dev/null sh -c "$1"
+            printf '%s' "$?"
+            SH;
+
+        $result = Process::path(base_path())->timeout(8)->run(['sh', '-c', $script, 'sh', $call]);
+
+        $this->assertSame($status, $result->output());
     }
 
     public function test_the_sweep_of_482_chats_launches_at_most_twenty_programs_and_then_five(): void
@@ -139,6 +182,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $fixture = dirname(__DIR__).'/Support/count-command-sweep.sh';
         $output = Process::path(base_path())->run(['sh', $fixture])->throw()->output();
         $counts = explode("\n", trim($output));
+
         $this->assertCount(3, $counts);
 
         $first = json_decode($counts[0], true, flags: JSON_THROW_ON_ERROR);
@@ -158,20 +202,30 @@ final class EndCommandsScriptTest extends EngineTestCase
         $server = "{$this->folder}/server";
         $context = "{$this->folder}/context";
         $old = time() - 4 * 86_400;
+
         File::ensureDirectoryExists("{$this->folder}/chats");
 
         File::ensureDirectoryExists("{$server}/subagents-started/old");
+
         File::put("{$server}/subagents-started/old/confirmed", '');
+
         touch("{$server}/subagents-started/old", $old);
+
         File::ensureDirectoryExists("{$server}/subagents-started/new");
         File::put("{$server}/subagents-started/new/confirmed", '');
 
         File::ensureDirectoryExists($context);
         File::put("{$context}/old.json", '{}');
+
         touch("{$context}/old.json", $old);
+
         File::put("{$context}/new.json", '{}');
 
-        Process::env([...$this->environment, 'JOURNAL_SERVER_FOLDER' => $server, 'JOURNAL_CONTEXT_FOLDER' => $context])
+        Process::env([
+            ...$this->environment,
+            'JOURNAL_SERVER_FOLDER' => $server,
+            'JOURNAL_CONTEXT_FOLDER' => $context,
+        ])
             ->run(['sh', "{$this->folder}/bundle/end-commands.sh", '--check', "{$this->folder}/chats"])
             ->throw();
 
@@ -191,6 +245,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $line = "( journal-command-executor --detach {$leftId} sh -c '{$this->commandLine} & {$this->commandLine}' & )";
 
         Process::env($this->environment)->run($line);
+
         Process::start("exec {$this->commandLine}0");
 
         $this->awaitCommands($this->commandLine, 2);
@@ -224,6 +279,7 @@ final class EndCommandsScriptTest extends EngineTestCase
             SH);
 
         $command = $this->startSegment($id, "sh {$this->folder}/sheet.sh");
+
         $this->startSegment($unknownId, "{$this->commandLine}0");
 
         $this->awaitCommands($this->commandLine, 1);
@@ -249,6 +305,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $line = $this->markedLine("for one in 1 2; do ( while :; do {$this->commandLine}; done & ); done");
 
         Process::env($this->environment)->run($line->source)->throw();
+
         $this->awaitCommands($this->commandLine, 2);
 
         $this->answerWith($line->segments[0]->id);
@@ -273,9 +330,11 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertCount(1, $this->runningCommands($this->commandLine));
 
         $command->signal(SIGKILL);
+
         $command->wait();
 
         File::delete("{$this->folder}/chats/.commands-checked");
+
         $this->look();
 
         $this->assertSame([], $this->runningCommands($this->commandLine));
@@ -297,9 +356,13 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->environment['HOME'] = $this->folder;
 
         $this->answerWith();
+
         $this->look('http://journal.test');
 
-        Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+        Process::env([
+            ...$this->environment,
+            'JOURNAL_COMMANDS_FOLDER' => $commands,
+        ])
             ->path($copy)
             ->run(['journal-command-executor', (string) Str::ulid(), 'docker', 'run', '-d', 'app'])
             ->throw();
@@ -313,8 +376,10 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertStringContainsString('state=exited', $this->containers());
 
         File::deleteDirectory($copy);
+
         $this->answerWith($runId);
         $this->look('http://journal.test');
+
         $this->assertSame('', $this->containers());
 
         $this->assertStringContainsString("run={$runId}&stopped=app&removed=\n", $this->requests());
@@ -333,13 +398,16 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->startContainer($runId, 'x-web');
 
         $left = $this->startSegment((string) Str::ulid(), "docker exec x-web sh -c '(env -i {$this->commandLine} &)'");
+
         $left->wait();
+
         $this->awaitCommands($this->commandLine, 1);
 
         // The machine went down before the command could end, so nothing leads to what it left.
         File::cleanDirectory("{$this->folder}/chats/one/commands");
 
         $running = $this->startSegment((string) Str::ulid(), "docker exec x-web {$this->commandLine}0");
+
         $this->awaitCommands("{$this->commandLine}0", 1);
 
         $this->answerWith();
@@ -364,9 +432,14 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->startContainer($childRunId, 'two-db');
 
         $this->startSegment((string) Str::ulid(), "docker exec two-db {$this->commandLine}");
+
         $this->awaitCommands($this->commandLine, 1);
 
-        $this->answer(['idleTests' => [$userAgentRunId], 'idle' => [$childRunId]]);
+        $this->answer([
+            'idleTests' => [$userAgentRunId],
+            'idle' => [$childRunId],
+        ]);
+
         $this->look('http://journal.test');
 
         $this->assertSame(['one-web', 'two-db'], $this->runningContainers());
@@ -396,7 +469,10 @@ final class EndCommandsScriptTest extends EngineTestCase
             File::ensureDirectoryExists("{$copies}/{$copy}");
 
             foreach ($commandsOfCopy as $words) {
-                Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+                Process::env([
+                    ...$this->environment,
+                    'JOURNAL_COMMANDS_FOLDER' => $commands,
+                ])
                     ->path("{$copies}/{$copy}")
                     ->run(['journal-command-executor', (string) Str::ulid(), 'docker', ...$words])
                     ->throw();
@@ -440,16 +516,30 @@ final class EndCommandsScriptTest extends EngineTestCase
         $segmentId = (string) Str::ulid();
 
         File::ensureDirectoryExists("{$this->folder}/chats/{$chatId}");
+
         File::put("{$this->folder}/run-process.sh", "{$this->commandLine}0\n");
-        Process::start(['sh', "{$this->folder}/run-process.sh", 'x', "{$this->folder}/chats/{$chatId}", $processId, 'y']);
+
+        Process::start([
+            'sh',
+            "{$this->folder}/run-process.sh",
+            'x',
+            "{$this->folder}/chats/{$chatId}",
+            $processId,
+            'y',
+        ]);
+
         $this->startSegment($segmentId, $this->commandLine);
+
         $this->awaitCommands($this->commandLine, 1);
+
         File::put("{$this->folder}/chats/.journal-started", "1700000000\n");
 
         $this->answerWith();
+
         $this->look('http://journal.test');
 
         $reports = $this->restartReports();
+
         $this->assertCount(1, $reports);
         $this->assertStringStartsWith('restarted=1700000000&', $reports[0]);
         $this->assertStringContainsString($chatId, Str::between($reports[0], 'folders=', '&'));
@@ -461,6 +551,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertCount(1, $this->restartReports());
 
         File::put("{$this->folder}/chats/.journal-started", "1700000500\n");
+
         $this->answerWith();
         $this->look('http://journal.test');
         $this->assertCount(2, $this->restartReports());
@@ -471,8 +562,10 @@ final class EndCommandsScriptTest extends EngineTestCase
     public function test_a_report_the_journal_did_not_take_goes_again_at_the_next_look(): void
     {
         File::ensureDirectoryExists("{$this->folder}/chats");
+
         File::put("{$this->folder}/chats/.journal-started", "1700000000\n");
         File::put("{$this->folder}/machine/curl", "#!/bin/sh\ncat > /dev/null\nexit 7\n");
+
         File::chmod("{$this->folder}/machine/curl", 0755);
 
         $this->look('http://journal.test');
@@ -480,6 +573,7 @@ final class EndCommandsScriptTest extends EngineTestCase
 
         $this->answerWith();
         $this->look('http://journal.test');
+
         $this->assertCount(1, $this->restartReports());
         $this->assertSame("1700000000\n", File::get("{$this->folder}/chats/.restart-reported"));
     }
@@ -506,7 +600,10 @@ final class EndCommandsScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists($commands);
 
-        Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+        Process::env([
+            ...$this->environment,
+            'JOURNAL_COMMANDS_FOLDER' => $commands,
+        ])
             ->run(['journal-command-executor', (string) Str::ulid(), 'docker', 'run', '-d', $name])
             ->throw();
     }
@@ -582,6 +679,7 @@ final class EndCommandsScriptTest extends EngineTestCase
             SH);
 
         File::chmod("{$this->folder}/machine/curl", 0755);
+
         File::delete("{$this->folder}/chats/.commands-checked");
     }
 

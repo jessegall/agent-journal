@@ -40,11 +40,32 @@ final readonly class ShapeChange
             }
         }
 
-        foreach (array_keys(array_diff_key($this->before, $this->after)) as $key) {
-            $refusals[] = __('core.engine.extensions.trial.shape_change.refusals', ['key' => $key]);
+        // What goes, or changes its name, has to be its own by the same test as what comes.
+        foreach (array_diff_key($this->before, $this->after) as $key => $object) {
+            if (! $this->isAllowed($object)) {
+                $refusals[] = __('core.engine.extensions.trial.shape_change.refusals', ['key' => $key]);
+            }
         }
 
         return $refusals;
+    }
+
+    /**
+     * The names of its tables and sequences that were there before the change and are not after it.
+     *
+     * @return list<string>
+     */
+    public function gone(): array
+    {
+        $gone = [];
+
+        foreach (['table', 'sequence'] as $type) {
+            $before = $this->ownNames($type, $this->before);
+
+            array_push($gone, ...array_diff($before, $this->ownNames($type, $this->after)));
+        }
+
+        return $gone;
     }
 
     /**
@@ -54,7 +75,7 @@ final readonly class ShapeChange
      */
     public function tables(): array
     {
-        return $this->ownNames('table');
+        return $this->ownNames('table', $this->after);
     }
 
     /**
@@ -64,18 +85,19 @@ final readonly class ShapeChange
      */
     public function sequences(): array
     {
-        return $this->ownNames('sequence');
+        return $this->ownNames('sequence', $this->after);
     }
 
     /**
      * @param  string  $type
+     * @param  array<string, ShapeObject>  $objects
      * @return list<string>
      */
-    private function ownNames(string $type): array
+    private function ownNames(string $type, array $objects): array
     {
         $names = [];
 
-        foreach ($this->after as $object) {
+        foreach ($objects as $object) {
             if ($object->type === $type && $this->isOwnInPublic($object)) {
                 $names[] = $object->shortName();
             }

@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The add project dialog: where the project is, with a card for each way to connect one, over the page it was opened
+ * The add project dialog: where the project is, with a card for the user's own terminal and one for Docker, over the page it was opened
  * from.
  */
 #[TypeScript]
@@ -69,6 +69,6 @@ final class AddProjectDialog extends ChoiceDialog
     #[Override]
     protected function options(): array
     {
-        return $this->ways->dialogOptions();
+        return $this->ways->addProjectOptions();
     }
 }

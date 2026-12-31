@@ -81,6 +81,14 @@ final class DialogReferenceData extends JournalData
     }
 
     /**
+     * Whether both name the same dialog, whatever record each is about.
+     */
+    public function hasSameKey(self $other): bool
+    {
+        return $this->key === $other->key;
+    }
+
+    /**
      * The form for one subject, such as the record with the id, where a page has one for each.
      */
     public function for(string $subject): self

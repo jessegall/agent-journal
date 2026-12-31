@@ -12,6 +12,11 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
+use Domain\Artifacts\Data\FoundComponentData;
+use Domain\Artifacts\Data\SystemComponentListData;
+use Domain\Artifacts\Data\SystemFoundData;
+use Domain\Artifacts\Data\SystemPartData;
+use Domain\Artifacts\Data\SystemPartsData;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
@@ -31,9 +36,6 @@ use Override;
 
 /**
  * Finds the components, rules and values of a design system an agent may read, or lists every component.
- *
- * @phpstan-import-type SystemPart from SystemPartIndex
- * @phpstan-import-type SystemEntries from SystemPartIndex
  */
 #[WholeOutput]
 #[Name('design_systems_search')]
@@ -119,7 +121,7 @@ final class SearchDesignSystemsTool extends JournalTool
                     'version' => $version,
                 ],
                 'from' => $this->fromOutsidePrompt(),
-                ...($this->partsFor($words, $held)),
+                ...$this->partsFor($words, $held)->toArray(),
             ]);
         }
 
@@ -152,64 +154,68 @@ final class SearchDesignSystemsTool extends JournalTool
     /**
      * Every component in its group, one line each.
      *
-     * @param  list<SystemPart>  $parts
-     * @return array<string, mixed>
+     * @param  list<SystemPartData>  $parts
+     * @return SystemComponentListData
      */
-    private function everyPart(array $parts): array
+    private function everyPart(array $parts): SystemComponentListData
     {
         $groups = [];
 
         foreach ($parts as $part) {
-            $line = Str::limit($part['summary'], self::LINE_WIDTH);
-            $group = $part['group'] === '' ? $this->noGroupLabel() : $part['group'];
+            $group = $part->group->getOrCall($this->noGroupLabel(...));
 
-            $groups[$group][] = $line === '' ? $part['name'] : "{$part['name']}: {$line}";
+            $groups[$group][] = $this->listedLine($part);
         }
 
         ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
 
-        return [
-            'components' => count($parts),
-            'groups' => $groups,
-        ];
+        return new SystemComponentListData(count($parts), $groups);
+    }
+
+    /**
+     * The name of the component, with what it is when it says so.
+     *
+     * @param  SystemPartData  $part
+     * @return string
+     */
+    private function listedLine(SystemPartData $part): string
+    {
+        return $part->summary
+            ->map(static fn (string $summary): string => "{$part->name}: ".Str::limit($summary, self::LINE_WIDTH))
+            ->getOrElse($part->name);
     }
 
     /**
      * The best components, rules and values for the words, each list with how many more there are.
      *
-     * @param  SystemEntries  $held
+     * @param  SystemPartsData  $held
      * @param  string  $words
-     * @return array<string, mixed>
+     * @return SystemFoundData
      */
-    private function found(array $held, string $words): array
+    private function found(SystemPartsData $held, string $words): SystemFoundData
     {
-        $parts = $this->search->parts($held['parts'], $words);
-        $rules = $this->search->rules($held['rules'], $words);
-        $values = $this->search->values($held['values'], $words);
+        $parts = $this->search->parts($held->parts, $words);
+        $rules = $this->search->rules($held->rules, $words);
+        $values = $this->search->values($held->values, $words);
         $limit = SystemSearch::RESULT_LIMIT;
 
-        return [
-            'components' => array_map($this->shownPart(...), array_slice($parts, 0, $limit)),
-            'moreComponents' => max(0, count($parts) - $limit),
-            'rules' => array_slice($rules, 0, $limit),
-            'moreRules' => max(0, count($rules) - $limit),
-            'values' => array_column(array_slice($values, 0, $limit), 1, 0),
-            'moreValues' => max(0, count($values) - $limit),
-        ];
+        return new SystemFoundData(
+            array_map($this->shownPart(...), array_slice($parts, 0, $limit)),
+            max(0, count($parts) - $limit),
+            array_slice($rules, 0, $limit),
+            max(0, count($rules) - $limit),
+            array_column(array_slice($values, 0, $limit), 1, 0),
+            max(0, count($values) - $limit),
+        );
     }
 
     /**
-     * @param  SystemPart  $part
-     * @return array<string, mixed>
+     * @param  SystemPartData  $part
+     * @return FoundComponentData
      */
-    private function shownPart(array $part): array
+    private function shownPart(SystemPartData $part): FoundComponentData
     {
-        return [
-            'name' => $part['name'],
-            'use' => $part['summary'],
-            'classes' => $part['classes'],
-            'files' => $part['files'],
-        ];
+        return new FoundComponentData($part->name, $part->summary, $part->classes, $part->files);
     }
 
     /**
@@ -245,26 +251,24 @@ final class SearchDesignSystemsTool extends JournalTool
      */
     private function systemIdOf(string $named, Option $project = new None()): Option
     {
-        if ($named === '') {
-            return $this->systems->forProject($project)->map(static fn (SystemInForce $found): string => $found->system->id);
-        }
-
-        return new Some($named);
+        return Option::fromValue($named)->orElse(
+            $this->systems->forProject($project)->map(static fn (SystemInForce $found): string => $found->system->id),
+        );
     }
 
     /**
      * The parts that match the words.
      *
      * @param  string  $words
-     * @param  SystemEntries  $held
-     * @return array<string, mixed>
+     * @param  SystemPartsData  $held
+     * @return SystemComponentListData|SystemFoundData
      */
-    private function partsFor(string $words, array $held): array
+    private function partsFor(string $words, SystemPartsData $held): SystemComponentListData|SystemFoundData
     {
-        if ($words === '') {
-            return $this->everyPart($held['parts']);
+        foreach (Option::fromValue($words) as $sought) {
+            return $this->found($held, $sought);
         }
 
-        return $this->found($held, $words);
+        return $this->everyPart($held->parts);
     }
 }

@@ -33,6 +33,11 @@ final readonly class OutsidePathReader
     private const string RUN_FILE = '~/\.journal/[^/]+/chats/(?<run>[0-9a-z]{26})/(?<folder>[^/]+)(?:/|$)~';
 
     /**
+     * A path in the skills folder the journal gives a session on the user's machine, by the id of its first run.
+     */
+    private const string SKILL_FILE = '~/\.journal/[^/]+/session-folders/(?<run>[0-9a-z]{26})/skills(?<inside>/.*|)$~';
+
+    /**
      * A full path in a text, or one from the home folder, without the number of a line or the end of a sentence after it;
      * the path of a web address is none.
      */
@@ -53,7 +58,9 @@ final readonly class OutsidePathReader
      */
     public function isReadableBy(string $actorId, string $path, FolderReach $reach): bool
     {
-        return $this->isOutputOf($actorId, $path) || $this->isNamedTo($actorId, $path, $reach);
+        return $this->isOutputOf($actorId, $path)
+            || $this->isOwnSkill($actorId, $path)
+            || $this->isNamedTo($actorId, $path, $reach);
     }
 
     /**
@@ -66,6 +73,19 @@ final readonly class OutsidePathReader
         }
 
         return in_array($found['folder'], $this->providers->openRunFolders(), true)
+            && $this->runs->exists(DriverRunFilters::byActors($actorId)->only($found['run']));
+    }
+
+    /**
+     * Whether the path lies in the skills the journal gave a session of the agent, and nothing below them is private.
+     */
+    private function isOwnSkill(string $actorId, string $path): bool
+    {
+        if (preg_match(self::SKILL_FILE, $path, $found) !== 1) {
+            return false;
+        }
+
+        return ! $this->private->matches(ltrim($found['inside'], '/'))
             && $this->runs->exists(DriverRunFilters::byActors($actorId)->only($found['run']));
     }
 

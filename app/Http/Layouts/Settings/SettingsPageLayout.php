@@ -27,6 +27,7 @@ use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Support\BundledExtensionReader;
 use App\Http\Support\DomainSettingsAddress;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -67,8 +68,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * The open section: its title, its line and its settings.
      */
     #[Computed]
-    public ClosureLazy|SettingGroupData $section {
-        get => Lazy::closure($this->openSection(...));
+    public LiveProp|SettingGroupData $section {
+        get => DataResolver::liveReadOf($this->openSection(...), $this->sectionSignals());
     }
 
     /**
@@ -207,6 +208,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * The open section: its key, its title, its line and its settings.
      */
     abstract protected function openSection(): SettingGroupData;
+
+    /**
+     * The event groups after which the open section is read again; none while only a change of a setting changes it.
+     *
+     * @return list<class-string>
+     */
+    protected function sectionSignals(): array
+    {
+        return [];
+    }
 
     /**
      * The address of the open section, whose link the sidebar marks.

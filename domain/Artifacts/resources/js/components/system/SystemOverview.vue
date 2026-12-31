@@ -148,7 +148,7 @@ const shape = computed(() => props.overview.shape);
                             <i
                                 :title="corner.name"
                                 class="size-11 border border-border-3 bg-chip"
-                                :style="{ borderRadius: corner.value }"
+                                :style="{ borderRadius: corner.value ?? undefined }"
                             />
                         </template>
                     </div>
@@ -157,7 +157,7 @@ const shape = computed(() => props.overview.shape);
                             <i
                                 :title="shadow.name"
                                 class="h-10 w-18 rounded-field border border-border-2 bg-raised"
-                                :style="{ boxShadow: shadow.value }"
+                                :style="{ boxShadow: shadow.value ?? undefined }"
                             />
                         </template>
                     </div>

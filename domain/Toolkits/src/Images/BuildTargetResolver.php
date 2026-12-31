@@ -16,6 +16,7 @@ use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Arr;
 
 /**
  * The target a driver's toolkit builds are for: observed from Docker outside any transaction and kept, and a
@@ -24,6 +25,12 @@ use Illuminate\Contracts\Cache\Repository;
 final readonly class BuildTargetResolver
 {
     private const string POLICY = 'checks/1';
+
+    /**
+     * The most observations kept for a driver, as an update observes its new image while the release before still
+     * reads its own.
+     */
+    private const int KEPT_LIMIT = 3;
 
     public function __construct(
         private DriverImageResolver $images,
@@ -53,7 +60,11 @@ final readonly class BuildTargetResolver
             'policy' => self::POLICY,
         ]);
 
-        $this->cache->forever(self::cacheKeyOf($providerKey), $target->toArray());
+        $others = Arr::except($this->keptTargets($providerKey), $image->digest);
+        $kept = [...$others, $image->digest => $target->toArray()];
+        $latest = array_slice($kept, -self::KEPT_LIMIT, preserve_keys: true);
+
+        $this->cache->forever(self::cacheKeyOf($providerKey), $latest);
 
         return new TargetObservation($this->catalogue->digest(), $target);
     }
@@ -71,8 +82,10 @@ final readonly class BuildTargetResolver
             ->existingProviderImage($provider)
             ->map(static fn (SourceImage $image): string => $image->digest);
 
-        return $this->keptTarget($provider->key())
-            ->filter(static fn (BuildTargetData $target): bool => $digest->select($target->providerImage)->isDefined());
+        $kept = $this->keptTargets($provider->key());
+
+        return $digest->flatMap(static fn (string $found): Option => Option::fromValue($kept[$found] ?? null))
+            ->map(BuildTargetData::from(?));
     }
 
     /**
@@ -104,8 +117,18 @@ final readonly class BuildTargetResolver
      */
     private function keptTarget(string $providerKey): Option
     {
-        return Option::fromValue($this->cache->get(self::cacheKeyOf($providerKey)))
+        return Option::fromValue(array_last($this->keptTargets($providerKey)))
             ->map(BuildTargetData::from(?));
+    }
+
+    /**
+     * The targets kept of the driver's observations, the latest last.
+     *
+     * @return array<string, array<string, string>> each target by the digest of its provider image
+     */
+    private function keptTargets(string $providerKey): array
+    {
+        return $this->cache->get(self::cacheKeyOf($providerKey), []);
     }
 
     /**
@@ -113,6 +136,6 @@ final readonly class BuildTargetResolver
      */
     private static function cacheKeyOf(string $providerKey): string
     {
-        return "toolkits.target.{$providerKey}";
+        return "toolkits.targets.{$providerKey}";
     }
 }

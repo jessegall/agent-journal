@@ -94,10 +94,10 @@ final readonly class ProposalStanding
      */
     public function isFromElsewhere(): bool
     {
-        $origin = $this->proposal->source()->origin();
+        $source = $this->proposal->source();
 
         return $this->release
-            ->filter(static fn (PluginRelease $release): bool => $release->root->source !== $origin)
+            ->filter(static fn (PluginRelease $release): bool => ! $source->isAt($release->root->source))
             ->isDefined();
     }
 
@@ -168,7 +168,7 @@ final readonly class ProposalStanding
      * @param  Option<ProjectContract>  $project
      * @return Option<ProjectPlugin>
      */
-    private static function choiceIn(PluginRelease $release, Option $project): Option
+    private static function choiceIn(PluginRelease $release, Option $project = new None()): Option
     {
         return $project->map(self::choiceFor($release, ?));
     }

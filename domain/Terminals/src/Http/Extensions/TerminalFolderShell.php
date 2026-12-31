@@ -35,14 +35,14 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
     /**
      * {@inheritDoc}
      *
-     * One terminal runs it: that of the chat a user started that signed last.
+     * One terminal runs it: that of the chat a user started in the folder itself that signed last.
      */
     #[Override]
     public function run(string $projectId, LinkedFolderScript $script): bool
     {
-        $chats = TerminalChat::query()->forProject($projectId)->withTerminalWindow()->connected()->signedAfter(now());
+        $chats = TerminalChat::query()->forProject($projectId)->inLinkedFolder()->withTerminalWindow()->connected();
 
-        return $this->runIn($chats, $script);
+        return $this->runIn($chats->signedAfter(now()), $script);
     }
 
     /**

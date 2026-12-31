@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Projects;
 
+use App\Engine\Options\Option;
+
 /**
  * Writes paths the way they are compared, so another spelling of the same file is told as that file; the program in Rust
  * does the same.
@@ -39,14 +41,15 @@ final class ComparablePath
                 continue;
             }
 
-            if ($step !== '' && $step !== '.') {
+            if (Option::fromValue($step)->isDefined() && $step !== '.') {
                 $steps[] = $step;
             }
         }
 
-        $root = str_starts_with($path, '/') ? '/' : '';
+        $joined = implode('/', $steps);
+        $resolved = str_starts_with($path, '/') ? "/{$joined}" : $joined;
 
-        return self::folded($root.implode('/', $steps));
+        return self::folded($resolved);
     }
 
     /**

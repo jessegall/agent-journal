@@ -1,14 +1,22 @@
-import { PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { TriggerConditionData, PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, TriggerFormData, ToolRuleData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, TriggerChipData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
 readonly body: string,
 readonly isRequired: boolean,
+readonly triggers: Record<string, any>[],
+};
+export type SavedTrigger = {
+readonly condition: TriggerConditionData,
+readonly onlyFor: string | null,
+readonly isBuiltIn: boolean,
+readonly row: Record<string, any>,
 };
 export type ShippedSkillData = {
 readonly key: string,
 readonly skill: CreateSkillData,
+readonly triggers: Record<string, any>[],
 };
 export type SkillActionsData = {
 readonly actions: PageActionData[],
@@ -33,6 +41,9 @@ hasTopBar: boolean,
 };
 export type SkillDetailsPage = {
 details: EditorDetailData[],
+triggers: SkillTriggersData,
+triggerForms?: TriggerFormData[],
+triggerPlurals?: TriggerPluralData[],
 originals?: ShippedPartData[],
 text: EditorTextData,
 textFields: EditorFieldsData,
@@ -59,6 +70,15 @@ wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type SkillEventMatch = {
+readonly skillId: string,
+readonly shippedKey: string | null,
+readonly moment: string,
+};
+export type SkillGuard = {
+readonly skillId: string,
+readonly rules: ToolRuleData[],
 };
 export type SkillHistoryPage = {
 versions: EditorVersionData[],
@@ -95,9 +115,11 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type SkillMarkData = {
 readonly html: string,
+readonly reason: string | null,
 };
 export type SkillPanelPageLayout = {
 originals?: ShippedPartData[],
@@ -169,6 +191,8 @@ readonly offeredDigests: Record<string | number, any>,
 readonly changedParts: Record<string | number, any>,
 readonly replacedParts: Record<string | number, any>,
 readonly removedAt: string | null,
+readonly triggers: Record<string, any>[],
+readonly triggerVersion: number,
 readonly revisions: SkillRevisionResource[] | null,
 readonly shippedDigest: string | null,
 };
@@ -213,6 +237,31 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type SkillTriggerRowData = {
+readonly key: string,
+readonly label: string,
+readonly icon: Icon,
+readonly chips: TriggerChipData[],
+readonly row: Record<string, unknown>,
+readonly isBuiltIn: boolean,
+readonly isAvailable: boolean,
+readonly onlyFor: string | null,
+};
+export type SkillTriggersData = {
+readonly rows: SkillTriggerRowData[],
+readonly original: SkillTriggerRowData[],
+readonly version: number,
+readonly isAtStart: boolean,
+readonly saveHref: string | null,
+readonly restoreHref: string | null,
+readonly undoHref: string | null,
+};
+export type SkillWordMatch = {
+readonly skillId: string,
+readonly name: string,
+readonly shippedKey: string | null,
+readonly word: string | null,
+};
 export type SkillsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -239,12 +288,18 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type TriggerPluralData = {
+readonly word: string,
+readonly forms: string[],
+};
 export type UpdateSkillData = {
 readonly name?: string,
 readonly description?: string,
 readonly body?: string,
 readonly isRequired?: boolean,
 readonly textVersion?: number,
+readonly triggers?: Record<string, any>[],
+readonly triggerVersion?: number,
 };
 export const createSkillLimits = {
     "name": 120,

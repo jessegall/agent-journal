@@ -20,7 +20,7 @@ final class ExtensionRemovalPrinter extends Command
     /**
      * {@inheritDoc}
      */
-    protected $signature = 'journal:extension-removal {extension}';
+    protected $signature = 'journal:extension-removal {extension} {change}';
 
     /**
      * Names the command with its text.
@@ -38,8 +38,12 @@ final class ExtensionRemovalPrinter extends Command
     {
         $extensionId = (string) $this->argument('extension');
 
+        $changeId = (string) $this->argument('change');
+
         try {
-            $handed = $commands->dispatch(new HandOverExtensionRemovalCommand($extensionId, CarbonImmutable::now()));
+            $handed = $commands->dispatch(
+                new HandOverExtensionRemovalCommand($extensionId, $changeId, CarbonImmutable::now()),
+            );
         } catch (DomainRefusal $refused) {
             $this->error($refused->getMessage());
 

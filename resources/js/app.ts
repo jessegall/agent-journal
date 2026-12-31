@@ -5,16 +5,23 @@ import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
 import { ActionResponseMiddleware } from "@/framework/actionResponses";
 import { ChildPageMiddleware } from "@/framework/childPage";
+import { ExampleHoldMiddleware } from "@/framework/exampleHold";
 import { FailedPressMiddleware } from "@/framework/failedPresses";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenCardMiddleware } from "@/framework/openCard";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
+import { startOverlayFrame } from "@/framework/overlayFrame";
+import { OverlayMiddleware } from "@/framework/overlayVisits";
+import { isOverlayFrame } from "@shared/overlay";
+import { PasswordQuestionMiddleware } from "@/framework/passwordQuestions";
 import { PageReadsMiddleware } from "@/framework/pageReads";
 import { TabValuesMiddleware } from "@/framework/tabValues";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic, ownVisitOptions } from "@shared/automaticRequests";
+import { watchExamples } from "@shared/examplePage";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
+import { passwordPrompt } from "@shared/passwordPrompt";
 import { nameTimeZone } from "@shared/viewerTimeZone";
 import { PrivateStorageMiddleware } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
@@ -38,6 +45,7 @@ const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.en
 import.meta.hot?.dispose(browserErrors.stop);
 
 markLiveReloadsAutomatic();
+watchExamples();
 liveReloads.start();
 pressedControlRegistry.watchPresses();
 historyClaimRegistry.watchHistory();
@@ -54,8 +62,14 @@ const childPages = new ChildPageMiddleware(isLive, () => pageReads.takeUnread())
 
 tabValues.watchHistory();
 
+if (isOverlayFrame()) startOverlayFrame();
+
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
+    // First, so nothing an example would change reaches the others.
+    new ExampleHoldMiddleware(),
+    // Before the others get a visit, as one into the frame over the page is none of this page.
+    new OverlayMiddleware(),
     liveReloads,
     new PrivateStorageMiddleware(),
     tabValues,
@@ -68,6 +82,7 @@ useRouterMiddleware([
     new MaintenanceWaitMiddleware(),
     new PagelessAnswerMiddleware(),
     new FailedPressMiddleware(),
+    new PasswordQuestionMiddleware(passwordPrompt),
     versionReloader,
     pressedControlRegistry,
     ...developmentMiddleware,

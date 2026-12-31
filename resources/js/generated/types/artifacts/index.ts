@@ -36,6 +36,18 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ArtifactContentData = {
+readonly id: string,
+readonly number: number,
+readonly type: string,
+readonly title: string,
+readonly version: number,
+readonly newestVersion: number,
+readonly files: ContentFileData[],
+readonly designSystem?: DrawnSystemData | string,
+readonly note?: string,
+readonly textsOfFiles?: FileTextData[],
+};
 export type ArtifactFileRemovalResource = {
 readonly id: string,
 readonly digest: string,
@@ -146,6 +158,7 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly isNaming?: boolean,
 };
 export type ArtifactPageLayout = {
 heading: string,
@@ -154,6 +167,30 @@ titleExtensions: ReaderTitleExtensionData[],
 line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ArtifactPlayTicketResource = {
+readonly id: string,
+readonly playingId: string,
+readonly digest: string,
+readonly type: PlayTicketType,
+readonly journalOrigin: string,
+readonly doorOrigin: string,
+readonly expiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ArtifactPlayingResource = {
+readonly id: string,
+readonly versionId: string,
+readonly claimId: string | null,
+readonly state: ScreenState,
+readonly rules: string | null,
+readonly fileDigest: string | null,
+readonly fileSize: number | null,
+readonly reason: string | null,
+readonly claimedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ArtifactPreviewData = {
 readonly title: string,
@@ -224,14 +261,14 @@ readonly address: string | null,
 readonly link: ArtifactLinkStateData | null,
 readonly generation: number,
 readonly version: number,
-readonly prepareHref: string,
+readonly prepare: PageActionData,
 readonly issueHref: string,
 readonly endHref: string,
 readonly copy: ReleaseReviewData | null,
 readonly limitResetsAt: string | null,
 readonly isEndedByUpdate: boolean,
 readonly isOff: boolean,
-readonly turnOnHref: string | null,
+readonly turnOn: PageActionData | null,
 readonly offReason: string | null,
 readonly tunnelAllowance: string | null,
 };
@@ -265,6 +302,7 @@ readonly timesGivenBack: number,
 };
 export type ArtifactScreensPageLayout = {
 sheet: ArtifactSheetData,
+play: PlayData | null,
 systemHead: SystemHeadData | null,
 system: SystemOverviewData | null,
 heading: string,
@@ -301,6 +339,7 @@ readonly rows: ScreenRowData[],
 };
 export type ArtifactShowPage = {
 sheet: ArtifactSheetData,
+play: PlayData | null,
 systemHead: SystemHeadData | null,
 system: SystemOverviewData | null,
 heading: string,
@@ -353,6 +392,7 @@ readonly caution: string | null,
 export type ArtifactType = 'design' | 'report' | 'system';
 export type ArtifactVersionPage = {
 sheet: ArtifactSheetData,
+play: PlayData | null,
 systemHead: SystemHeadData | null,
 system: SystemOverviewData | null,
 heading: string,
@@ -399,6 +439,10 @@ hasTopBar: boolean,
 export type ChooseSystemData = {
 readonly system: string | null,
 };
+export type ContentFileData = {
+readonly path: string,
+readonly bytes: number,
+};
 export type CreateArtifactData = {
 readonly type: ArtifactType,
 readonly title: string,
@@ -414,6 +458,22 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type DrawingPart = 'drawing' | 'pane';
+export type DrawnSystemData = {
+readonly id: string,
+readonly version: number,
+readonly title?: string,
+};
+export type FileTextData = {
+readonly path: string,
+readonly textOfFile?: string,
+readonly notShown?: string,
+};
+export type FoundComponentData = {
+readonly name: string,
+readonly use: string | null,
+readonly classes: string[],
+readonly files: string[],
+};
 export type KeptVersionsData = {
 readonly count: number,
 };
@@ -439,6 +499,15 @@ readonly basedOn: number,
 readonly change: string,
 };
 export type NotShownReason = 'not_utf8' | 'control_character' | 'too_deep' | 'file_too_large' | 'page_too_large' | 'too_much_drawn' | 'draws_itself' | 'too_many_pieces' | 'reads_differently';
+export type PlayAskData = {
+readonly ticket: string | null,
+readonly line: string | null,
+};
+export type PlayData = {
+readonly askHref: string,
+readonly doorAddress: string,
+};
+export type PlayTicketType = 'page' | 'frame';
 export type PublishArtifactData = {
 readonly basedOn: number,
 readonly files: SentFileData[],
@@ -471,6 +540,7 @@ readonly manifest: string | null,
 readonly holdsSystem: boolean,
 readonly labelsHref: string,
 readonly files: ReleaseFileData[],
+readonly discard: PageActionData,
 };
 export type ReleaseState = 'preparing' | 'ready' | 'failed';
 export type ReleaseWordData = {
@@ -523,6 +593,21 @@ readonly text: string | null,
 readonly edits: TextEditData[] | null,
 readonly upload: string | null,
 };
+export type SheetColourData = {
+readonly name: string,
+readonly usage: string | null,
+readonly values: Record<string, string>,
+};
+export type SheetComponentData = {
+readonly group: string | null,
+readonly summary: string | null,
+readonly hasPreview: boolean,
+readonly digest: string,
+};
+export type SheetShadowData = {
+readonly name: string,
+readonly values: Record<string, string>,
+};
 export type ShownScreenData = {
 readonly title: string,
 readonly frame: ScreenFrameData | null,
@@ -540,6 +625,18 @@ readonly label: string,
 readonly href: string,
 readonly version: number,
 readonly note: string | null,
+};
+export type SystemAnswerData = {
+readonly id: string,
+readonly title: string,
+readonly version: number,
+readonly countsBecause: string,
+readonly from?: string,
+readonly values?: Record<string, Record<string, string> | string>,
+readonly valuesNotGiven?: number,
+readonly components?: string[],
+readonly rulesNote?: string,
+readonly rules: string,
 };
 export type SystemCardData = {
 readonly name: string,
@@ -571,7 +668,7 @@ export type SystemColourData = {
 readonly name: string,
 readonly look: string,
 readonly usage: string | null,
-readonly values: string[],
+readonly values: (string | null)[],
 };
 export type SystemColourGroupData = {
 readonly name: string,
@@ -587,6 +684,10 @@ readonly total: number,
 readonly siblings: SystemSiblingData[],
 readonly frames: SystemThemeFrameData[],
 readonly sections: SystemTextData[],
+};
+export type SystemComponentListData = {
+readonly components: number,
+readonly groups: Record<string, string[]>,
 };
 export type SystemComponentPage = {
 detail: SystemComponentData,
@@ -608,9 +709,14 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type SystemDigestData = {
+readonly values: Record<string, Record<string, string> | string>,
+readonly valuesNotGiven: number,
+readonly components: string[],
+};
 export type SystemFactData = {
 readonly label: string,
-readonly value: string,
+readonly value: string | null,
 readonly isGood: boolean,
 };
 export type SystemFontData = {
@@ -618,6 +724,14 @@ readonly name: string,
 readonly family: string,
 readonly stack: string,
 readonly hasFile: boolean,
+};
+export type SystemFoundData = {
+readonly components: FoundComponentData[],
+readonly moreComponents: number,
+readonly rules: string[],
+readonly moreRules: number,
+readonly values: Record<string, any>,
+readonly moreValues: number,
 };
 export type SystemGroupData = {
 readonly name: string,
@@ -634,8 +748,8 @@ readonly themes: SystemThemeData[],
 readonly total: number,
 readonly groups: SystemGroupData[],
 readonly sections: SystemSectionData[],
-readonly group: string,
-readonly search: string,
+readonly group: string | null,
+readonly search: string | null,
 };
 export type SystemLookData = {
 readonly id: string,
@@ -646,7 +760,7 @@ readonly strip: string[],
 };
 export type SystemMeasureData = {
 readonly name: string,
-readonly value: string,
+readonly value: string | null,
 };
 export type SystemOptionData = {
 readonly value: string,
@@ -663,12 +777,32 @@ readonly shape: SystemShapeData | null,
 readonly uses: SystemFactData[],
 readonly contents: SystemFactData[],
 };
+export type SystemPartData = {
+readonly name: string,
+readonly group: string | null,
+readonly summary: string | null,
+readonly lead: string,
+readonly classes: string[],
+readonly allClasses: string[],
+readonly files: string[],
+};
+export type SystemPartsData = {
+readonly parts: SystemPartData[],
+readonly values: Record<string, Record<string, string> | string>,
+readonly valuesNotGiven: number,
+readonly rules: SystemRuleData[],
+readonly rulesText: string | null,
+};
+export type SystemRuleData = {
+readonly under: string | null,
+readonly text: string,
+};
 export type SystemRulesData = {
 readonly state: string | null,
 readonly notice: string | null,
 readonly action: SystemActionData | null,
 readonly asks: boolean,
-readonly html: string,
+readonly html: string | null,
 readonly outline: OutlineEntryData[],
 readonly changes: SystemChangesData | null,
 };
@@ -693,6 +827,24 @@ readonly corners: SystemMeasureData[],
 readonly spaces: SystemMeasureData[],
 readonly shadows: SystemMeasureData[],
 readonly sizes: SystemMeasureData[],
+};
+export type SystemSheetData = {
+readonly themes: string[],
+readonly colours: SheetColourData[],
+readonly families: Record<string, string>,
+readonly hasFontFile: boolean,
+readonly styles: SystemStepData[],
+readonly radius: SystemMeasureData[],
+readonly spacing: SystemMeasureData[],
+readonly shadows: SheetShadowData[],
+readonly sizes: SystemMeasureData[],
+readonly components: Record<string, SheetComponentData>,
+readonly tagline: string | null,
+readonly rules: string | null,
+readonly rulesHtml: string | null,
+readonly outline: OutlineEntryData[],
+readonly rulesLines: number,
+readonly rulesTaken: boolean,
 };
 export type SystemSiblingData = {
 readonly name: string,

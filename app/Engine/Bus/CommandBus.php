@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\ChangesOwnRows;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Contracts\CompletingCommand;
+use App\Engine\Bus\Contracts\MessageRecorder;
 use App\Engine\Bus\Contracts\OutlivesRefusal;
 use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Contracts\StagesData;
@@ -89,6 +90,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  DisplayDelivery  $displays
      * @param  BusOutbox  $outbox
      * @param  MessagesBeingSent  $sending
+     * @param  MessageRecorder  $recorder
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */
@@ -104,6 +106,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly DisplayDelivery $displays,
         private readonly BusOutbox $outbox,
         private readonly MessagesBeingSent $sending,
+        private readonly MessageRecorder $recorder,
         private readonly array $middleware,
     ) {
         $this->running = new None();
@@ -163,6 +166,14 @@ final class CommandBus implements Contracts\CommandBus
      * Runs the command in a transaction of its own, sends what it collected, and gives what its handler gave back.
      */
     private function run(Command $command): mixed
+    {
+        return $this->recorder->during($command, fn (): mixed => $this->runWithData($command));
+    }
+
+    /**
+     * Runs the command with the data it staged, and drops what nobody took of that.
+     */
+    private function runWithData(Command $command): mixed
     {
         $outer = $this->staged;
 
@@ -334,7 +345,7 @@ final class CommandBus implements Contracts\CommandBus
             return retry(
                 self::ATTEMPT_LIMIT,
                 $this->database->transactionAgainst($level, $this->attempt($command, $staged, ...), ...),
-                self::pauseAfter(...),
+                $this->prepareNext(...),
                 $this->isDoneAgain(...),
             );
         } catch (Throwable $failure) {
@@ -348,6 +359,16 @@ final class CommandBus implements Contracts\CommandBus
 
             $this->sendOutliving($outliving);
         }
+    }
+
+    /**
+     * Notes that the command is done again, and gives for how many milliseconds it rests before that.
+     */
+    private function prepareNext(int $attempt): int
+    {
+        $this->recorder->doneAgain();
+
+        return self::pauseAfter($attempt);
     }
 
     /**
@@ -544,6 +565,14 @@ final class CommandBus implements Contracts\CommandBus
      */
     private function runNow(Command $command): mixed
     {
+        return $this->recorder->duringPart($command, fn (): mixed => $this->runInTransactionOfAnother($command));
+    }
+
+    /**
+     * Runs the command with what it staged in the transaction that is open.
+     */
+    private function runInTransactionOfAnother(Command $command): mixed
+    {
         $staged = $this->stage($command);
 
         if ($command instanceof CompletingCommand) {
@@ -580,16 +609,29 @@ final class CommandBus implements Contracts\CommandBus
     {
         match (true) {
             $message instanceof Command => $this->run($message),
-            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
-            $message instanceof Contracts\Job => $this->runAsJob($message),
+            $message instanceof ShouldQueue, $message instanceof Contracts\Job => $this->sendJob($message),
             default => $this->events->dispatch($message),
         };
     }
 
     /**
+     * Queues the job, or runs it at once when it is none for the queue.
+     */
+    private function sendJob(BusMessage $job): void
+    {
+        $this->recorder->during($job, function () use ($job): void {
+            if ($job instanceof ShouldQueue) {
+                $this->jobs->dispatch($job);
+            } else {
+                $this->runAsJob($job);
+            }
+        });
+    }
+
+    /**
      * Runs a job that is not queued, counted among the jobs that run.
      */
-    private function runAsJob(Contracts\Job $job): void
+    private function runAsJob(BusMessage $job): void
     {
         $running = $this->container->make(RunningJobs::class);
 

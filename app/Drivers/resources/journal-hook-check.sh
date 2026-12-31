@@ -5,26 +5,22 @@
 set -eu
 
 main() {
-    local folder code=0 printed
+    local folder code=0 printed sample='{"hook_event_name":"PreToolUse","tool_name":"Bash"}'
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal-check.XXXXXX")
     write_answering_curl "$folder/curl"
     printf 'http://journal.invalid\n' > "$folder/origin"
-    printed=$(printf '{"hook_event_name":"PreToolUse","tool_name":"Bash"}' |
+    printed=$(printf '%s' "$sample" |
         PATH="$folder:$PATH" JOURNAL_ORIGIN_FILE="$folder/origin" journal-hook claude PreToolUse) || code=$?
     rm -rf -- "$folder"
     [ "$code $printed" = '2 ran' ] || refuse "The hook relay does not run here: it ended with $code."
 }
 
-# A refusal with output, which the relay reads and plays back with jq.
+# A refusal with output, in an order the relay reads with jq and plays back.
 write_answering_curl() {
     cat > "$1" <<'SH'
 #!/bin/sh
 cat > /dev/null
-while [ "$#" -gt 0 ]; do
-    [ "$1" != --output ] || printf '{"exitCode":2,"stdout":"ran"}' > "$2"
-    shift
-done
-printf 200
+printf '{"exitCode":2,"stdout":"ran"}\n200'
 SH
     chmod 0755 "$1"
 }

@@ -7,6 +7,8 @@ x-journal-environment: &journal-environment
     LOG_STACK: daily,stderr,journal
     APP_MAINTENANCE_DRIVER: cache
     APP_MAINTENANCE_STORE: redis
+    # The program for hooks answers the tools of new runs by itself, also while their rules are being made.
+    JOURNAL_GUARDED_RUNS: ${JOURNAL_GUARDED_RUNS:-true}
 
 x-worker-environment: &worker-environment
     <<: *journal-environment
@@ -171,9 +173,12 @@ services:
             start_interval: 10s
         ports:
             - "${APP_BIND:-127.0.0.1}:${APP_PORT:-54700}:54700"
+            # The door of Play. Without JOURNAL_PLAY_PORT it gets any free port and the journal offers no Play there.
+            - "127.0.0.1:${JOURNAL_PLAY_PORT:-0}:54710"
         # The domain the journal serves itself, or an unused port inside the container (.docker/web/Caddyfile).
         environment:
             JOURNAL_SITE: ${JOURNAL_DOMAIN:-:54709}
+            JOURNAL_PLAY_SITE: ${JOURNAL_PLAY_DOMAIN:-:54718}
             JOURNAL_ARTIFACT_HTTPS_PROXY: ${JOURNAL_ARTIFACT_HTTPS_PROXY:-192.0.2.1}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
             JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
@@ -203,6 +208,8 @@ services:
             context: .
             dockerfile: .docker/hooks/Dockerfile
             target: artifact-viewer
+            args:
+                BUILD_JOBS: ${JOURNAL_BUILD_JOBS:-}
         restart: unless-stopped
         cpus: 1
         mem_limit: 512m
@@ -474,6 +481,8 @@ services:
         labels:
             journal.role: Job worker
         restart: unless-stopped
+        # An update stops a worker only once it ends its job, and a short job may take 90 seconds.
+        stop_grace_period: 90s
         env_file:
             - path: .env
               required: false
@@ -626,6 +635,9 @@ services:
             target: tunnel
         labels:
             journal.role: Tunnel
+        # It serves no page, so the check of the image it comes from says nothing about it.
+        healthcheck:
+            disable: true
         restart: unless-stopped
         cpus: 1
         cpu_shares: *gives-way
@@ -652,20 +664,22 @@ services:
         memswap_limit: *memory-php-worker
         labels:
             journal.role: Image worker
-        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "images"]
         deploy:
             replicas: 2
         stop_grace_period: 1890s
-        # A worker in a build writes no heartbeat, so being there is what counts.
         healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            test: ["CMD-SHELL", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]
             interval: 60s
             timeout: 5s
             retries: 3
             start_period: 60s
             start_interval: 10s
 
-    # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
+    # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them. Like the
+    # images, copies, checks and sign-ins, it runs one small program without Laravel, .docker/app/watch-line.php, which
+    # starts a worker when there is a job. The worker ends by itself after some quiet minutes. The files an open editor asks
+    # for are a line of their own here, with workers of their own, so a long job never holds them up.
     long:
         <<: *queue
         # It fetches the program for machines, which the service of the connections checks and keeps.
@@ -677,7 +691,7 @@ services:
         memswap_limit: ${JOURNAL_LONG_MEMORY:-1g}
         labels:
             journal.role: Long jobs
-        command: ["php", "artisan", "queue:work", "long", "--queue=long,screens", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
@@ -707,13 +721,6 @@ services:
             - machine-data:/srv/journal/machine-data:ro
             - connections-keys:/run/connections:ro
         stop_grace_period: 1890s
-        healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 30s
-            timeout: 5s
-            retries: 3
-            start_period: 60s
-            start_interval: 10s
 
     # Makes the copies of projects for agents, three at a time, so agents that start together do not wait in one line.
     copies:
@@ -727,12 +734,12 @@ services:
         memswap_limit: *memory-php-worker
         labels:
             journal.role: Copy worker
-        command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "copies"]
         deploy:
             replicas: 3
         stop_grace_period: 1890s
         healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            test: ["CMD-SHELL", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]
             interval: 180s
             timeout: 5s
             retries: 3
@@ -751,12 +758,12 @@ services:
         memswap_limit: *memory-php-worker
         labels:
             journal.role: Check worker
-        command: ["php", "artisan", "queue:work", "checks", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "checks"]
         deploy:
             replicas: 2
         stop_grace_period: 1890s
         healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+            test: ["CMD-SHELL", "find /tmp/journal-worker/heartbeat -mmin -2 | grep -q ."]
             interval: 60s
             timeout: 5s
             retries: 3
@@ -775,15 +782,8 @@ services:
         memswap_limit: *memory-php-worker
         labels:
             journal.role: Sign-in worker
-        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "signins"]
         stop_grace_period: 1890s
-        healthcheck:
-            test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
-            interval: 30s
-            timeout: 5s
-            retries: 3
-            start_period: 60s
-            start_interval: 10s
 
     # Where GitHub credentials are kept: only it gets the credentials key (.credentials.env) and the sealed
     # credentials' volume. The app and the workers reach it on its Unix socket, and get a token only to use it at once; they

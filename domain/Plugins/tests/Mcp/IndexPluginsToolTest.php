@@ -19,6 +19,6 @@ final class IndexPluginsToolTest extends EngineTestCase
     {
         $this->switchedOnPlugin(self::CAPTURED);
 
-        JournalServer::tool(IndexPluginsTool::class, [])->assertSee('code-commandments');
+        JournalServer::tool(IndexPluginsTool::class, [])->assertSee('line-counter');
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use App\Engine\Extensions\Fit\FitFile;
+use App\Engine\Options\Some;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -29,6 +32,7 @@ final class WriteExtensionTypesScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$this->root}/extensions");
         File::ensureDirectoryExists("{$this->root}/shims");
+
         File::put("{$this->root}/shims/php", "#!/bin/sh\nprintf '%s %s\\n' \"\$JOURNAL_WITHOUT_DATABASE\" \"\$*\" >> {$this->root}/calls\n");
         File::chmod("{$this->root}/shims/php", 0755);
     }
@@ -67,9 +71,41 @@ final class WriteExtensionTypesScriptTest extends EngineTestCase
 
         $this->write();
 
-        $this->assertFileDoesNotExist("{$this->root}/calls");
+        $this->assertStringNotContainsString('wayfinder', File::get("{$this->root}/calls"));
     }
 
+    public function test_only_the_screens_of_an_extension_that_does_not_fit_leave_the_sources(): void
+    {
+        File::ensureDirectoryExists("{$this->root}/vendor/acme/box-labels/resources/js");
+        File::ensureDirectoryExists("{$this->root}/vendor/acme/shelves/resources/js");
+
+        $this->keepTrials();
+
+        $this->write();
+
+        $this->assertDirectoryDoesNotExist("{$this->root}/vendor/acme/box-labels/resources");
+        $this->assertDirectoryExists("{$this->root}/vendor/acme/shelves/resources");
+    }
+
+    /**
+     * Keeps the trial of one extension that does not fit and one that does, as the journal itself writes them.
+     */
+    private function keepTrials(): void
+    {
+        $project = base_path();
+        $this->app->setBasePath($this->root);
+
+        $trials = new FitFile(new Filesystem());
+
+        $trials->keep('acme/box-labels', 'one', fault: new Some('App\\Gone::method'));
+        $trials->keep('acme/shelves', 'one');
+
+        $this->app->setBasePath($project);
+    }
+
+    /**
+     * @return void
+     */
     private function write(): void
     {
         $result = Process::path($this->root)

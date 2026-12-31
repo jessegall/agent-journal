@@ -32,8 +32,8 @@ final readonly class ShellLineRewriter
 
     /**
      * The rewrite of the call's line and what is kept of it; nothing for an agent whose driver runs no rewritten line.
-     * The line of a native child gets no secret filled in, and stays as it was requested when its driver may refuse it,
-     * since a rewritten line always runs.
+     * A line stays as it was requested when its driver may refuse it, since a rewritten line always runs, and that of a
+     * native child gets no secret filled in.
      *
      * @param  string  $actorId
      * @param  HookCall  $call
@@ -44,13 +44,12 @@ final readonly class ShellLineRewriter
     public function rewrite(string $actorId, HookCall $call, ShellCall $shell, ShellLine $line): Generator
     {
         $isOfNative = $call->isNativeTool();
-        $mayBeRefused = $isOfNative && ! $call->isUnrestricted();
 
-        if ($mayBeRefused || ! $this->isUsedFor($actorId)) {
+        if (! $call->isUnrestricted() || ! $this->isUsedFor($actorId)) {
             return;
         }
 
-        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfNative, marksLine: $call->isUnrestricted());
+        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfNative, marksLine: true);
 
         if (! $wrapped->isWrapped()) {
             return;
@@ -59,6 +58,7 @@ final readonly class ShellLineRewriter
         yield new ShellLineRewrite($wrapped->source);
 
         $folder = $call->workingFolder();
+
         $segments = array_map(
             static fn (WrappedSegmentData $segment): WrappedSegmentData => $segment->withoutFolders($folder),
             $wrapped->segments,

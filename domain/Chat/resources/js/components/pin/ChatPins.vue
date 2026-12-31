@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { vAutoAnimate } from "@formkit/auto-animate/vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
-import { askedAdditions, isAsked } from "@shared/askedActions";
+import { askedAdditions, isTakenOff } from "@shared/askedActions";
+import { LIST_MOTION } from "@shared/listMotion";
 import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
 import ChatPin from "./ChatPin.vue";
@@ -53,7 +55,7 @@ const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
-const openPins = computed(() => props.pins.filter((pin) => !isAsked(pin.close)));
+const openPins = computed(() => props.pins.filter((pin) => !isTakenOff(pin.close)));
 const pendingPins = computed(() => askedAdditions(`pins:${props.chatKey}`));
 const shownPins = computed(() => openPins.value.slice(0, capacityFor(openPins.value.length)));
 const hiddenPins = computed(() => openPins.value.slice(shownPins.value.length));
@@ -156,9 +158,10 @@ function settleAfterClose(position: number): void {
 </script>
 
 <template>
-    <div ref="band" class="flex-none">
+    <div ref="band" v-auto-animate="LIST_MOTION" class="flex-none">
         <template v-if="openPins.length > 0 || pendingPins.length > 0">
             <section
+                v-auto-animate="LIST_MOTION"
                 class="flex h-7 border-b border-line bg-bg-2 text-small text-text pointer-coarse:h-9"
                 :class="{ 'pointer-events-none': isResting }"
                 :aria-label="translate('chat.frontend.pins.label')"

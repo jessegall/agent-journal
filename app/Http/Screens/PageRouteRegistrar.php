@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Screens;
 
+use App\Authorization\Policy;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\OpenChildCardController;
 use App\Http\Controllers\RenderPageController;
+use App\Http\Controllers\ShowExampleController;
+use App\Http\Examples\Attributes\ExampleOf;
+use App\Http\Examples\Contracts\PageExample;
+use App\Http\Examples\ExampleAddress;
+use App\Http\Examples\Exceptions\ExampleUnfit;
 use App\Http\Pages\PageObject;
 use App\Http\Support\SensitiveRoute;
 use Illuminate\Routing\Router;
@@ -58,6 +65,31 @@ final readonly class PageRouteRegistrar
     }
 
     /**
+     * Adds the address of the example of each page that has one, behind the sign-in and the middleware of the page.
+     *
+     * @param  ClassSelection<PageExample>  $examples
+     * @return void
+     */
+    public function registerExamples(ClassSelection $examples): void
+    {
+        foreach ($examples->all() as $example) {
+            $page = $example->attribute(ExampleOf::class)->page;
+            $route = $this->reader->routeOf($page);
+
+            if (str_contains($route->path, '{') || Reflector::of($page)->hasAttribute(Policy::class)) {
+                throw ExampleUnfit::ofPage($example->name, $page);
+            }
+
+            $this->router
+                ->get(ExampleAddress::pathOf($route->path), ShowExampleController::class)
+                ->defaults(ShowExampleController::EXAMPLE, $example->name)
+                ->defaults(ShowExampleController::PAGE, $page)
+                ->middleware(['web', 'auth', ...$route->middleware])
+                ->name(ExampleAddress::nameOf($route->path));
+        }
+    }
+
+    /**
      * Adds the route that renders the page.
      *
      * @param  class-string  $page
@@ -72,6 +104,7 @@ final readonly class PageRouteRegistrar
             ->get($route->path, RenderPageController::class)
             ->defaults(RenderPageController::PAGE, $page)
             ->middleware([...$sharedMiddleware, ...$route->middleware])
+            ->where($route->patterns)
             ->name($route->name);
 
         if ($route->isSensitive) {

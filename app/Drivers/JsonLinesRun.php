@@ -61,7 +61,7 @@ abstract class JsonLinesRun implements RunningDriver
      */
     final protected function readJson(): Option
     {
-        $line = $this->connection->readLine();
+        $line = $this->events->patience()->nextLine($this->connection);
 
         if ($line->isEmpty()) {
             $this->hasEnded = true;

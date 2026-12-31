@@ -27,7 +27,6 @@ use Domain\Terminals\Dto\FromSnapshot;
 use Domain\Terminals\Exceptions\MachineStartRefused;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\MachineStartCheck;
 use Generator;
 
 /**
@@ -40,7 +39,6 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
         private AgentsApi $agents,
         private CurrentActor $current,
         private MachinesApi $machines,
-        private MachineStartCheck $check,
         private DriverRunStore $runs,
         private ProjectsApi $projects,
     ) {}
@@ -74,9 +72,7 @@ final readonly class AdvanceMachineMoveHandler extends CommandHandler
         $found = $this->machines->findFirst($destinationFilters);
         $destination = $found->getOrThrow(MachineStartRefused::unknown());
 
-        $this->check->assertMayStart($destination, $terminalChat->owner_id);
-
-        $machineAgent->acceptMove();
+        $machineAgent->acceptMove($destination, $terminalChat);
 
         $sourceFilters = MachineFilters::all()->only($machineAgent->machine_id)->online();
         $online = $this->machines->exists($sourceFilters);

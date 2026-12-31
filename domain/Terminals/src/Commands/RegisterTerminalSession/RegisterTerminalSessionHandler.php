@@ -67,6 +67,8 @@ final readonly class RegisterTerminalSessionHandler extends CommandHandler
             $registration,
             $command->executionHost,
             $command->linkedFolder,
+            $command->machineMark,
+            $command->machineName,
         );
 
         $conversation = $this->chats->createChat(

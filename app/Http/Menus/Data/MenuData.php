@@ -363,7 +363,7 @@ final class MenuData extends JournalData implements ActionOffer
     private static function opensDialog(PageActionData $action, CreationFormData $form): bool
     {
         return $action->dialog
-            ->filter(static fn (DialogReferenceData $dialog): bool => $dialog->key === $form->dialog->key)
+            ->filter($form->dialog->hasSameKey(...))
             ->isDefined();
     }
 }

@@ -71,7 +71,7 @@ final class HelpLinkReaderTest extends EngineTestCase
             foreach (self::codesOf($articles->textOf($page)->blocks) as $code) {
                 $count++;
 
-                if (trim($code->code) === '' || trim($code->label) === '') {
+                if (trim($code->code) === '' || $code->label->isEmpty()) {
                     $empty[] = $page->id();
                 }
             }

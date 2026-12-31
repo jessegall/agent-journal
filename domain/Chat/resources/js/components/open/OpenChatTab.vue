@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
@@ -43,11 +44,9 @@ const isWorking = computed(() => !hasNews.value && agent.value?.status === "work
         >
             <template v-if="agent"><DriverMark :mark="agent.mark" :size="12" :state="agent.status" /></template>
             <span class="min-w-0 flex-1">
-                <span
-                    class="block truncate"
-                    :class="hasNews ? 'font-semibold text-text' : 'font-medium text-text-2'"
-                    v-text="chat?.label"
-                />
+                <span class="block truncate" :class="hasNews ? 'font-semibold text-text' : 'font-medium text-text-2'">
+                    <NamingName :is-naming="Boolean(chat?.isNaming)" :name="chat?.label" />
+                </span>
                 <template v-if="hasNews && chat?.newWords">
                     <span class="block truncate text-text-2" data-new-words v-text="chat.newWords" />
                 </template>

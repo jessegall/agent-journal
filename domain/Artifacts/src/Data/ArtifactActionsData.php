@@ -28,11 +28,12 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final class ArtifactActionsData extends RecordActionsData
 {
     /**
-     * Renaming it, saving its source, and deleting it last, each as far as whoever acts may do it.
+     * Opening its page, renaming it, saving its source, and deleting it last, each as far as whoever acts may do it.
      */
     public static function fromArtifact(Artifact $artifact): RecordActionsData
     {
-        $actions = self::of([]);
+        $page = PageActionData::ownPage(__('artifacts.actions.open_page'), route('artifacts.show', $artifact->id));
+        $actions = self::of([])->withAction($page->withIcon(Icon::OpenOutside));
 
         if (self::allows(Authorize::Update, $artifact)) {
             $form = self::renameFormOf($artifact);

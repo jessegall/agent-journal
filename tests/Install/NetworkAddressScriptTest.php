@@ -14,6 +14,8 @@ use Tests\Support\RecordedDocker;
 #[TestSubject('scripts/lib/network-address.sh')]
 final class NetworkAddressScriptTest extends EngineTestCase
 {
+    use RunsOrbStack;
+
     private const string OPEN = 'compose up -d --no-deps --force-recreate network-door';
 
     private const string LOOK = 'compose ps --status running -q network-door';
@@ -177,6 +179,25 @@ final class NetworkAddressScriptTest extends EngineTestCase
         $this->assertSame('journal', $this->address());
         $this->assertSame($calls, $this->docker->calls());
         $this->assertFileDoesNotExist($this->kept.'/announcer');
+    }
+
+    public function test_open_pages_close_on_an_older_orbstack_and_open_after_the_update(): void
+    {
+        $this->switchTo('on');
+        $this->round();
+        $this->runOrbStack($this->docker, '2.2.5');
+        $this->round();
+        $this->round();
+
+        $this->assertSame('docker', $this->address());
+        $this->assertFileDoesNotExist($this->kept.'/announcer');
+
+        $this->runOrbStack($this->docker, '2.3.0');
+        $this->round();
+
+        $doors = array_filter($this->docker->calls(), str_starts_with(?, 'compose'));
+        $this->assertSame([self::OPEN, self::CLOSE, self::OPEN], array_values($doors));
+        $this->assertSame('https://journal.local', $this->address());
     }
 
     public function test_ports_in_use_are_reported_in_place_of_an_address(): void

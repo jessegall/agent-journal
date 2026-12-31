@@ -14,6 +14,8 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Closure;
+use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
@@ -96,6 +98,7 @@ final readonly class AgentStatuses implements ResultFormat
             $start->isDefined(),
             $start->flatMap(AgentStartsReader::lineOf(...)),
             $this->starts->hasFailed($actorId, $inboxId),
+            $start->flatMap(static fn (AgentStartResource $running): Option => StartProgressData::waitAmong($running->steps)),
         );
     }
 }

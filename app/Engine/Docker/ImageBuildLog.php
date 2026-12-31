@@ -19,7 +19,6 @@ final readonly class ImageBuildLog
     public function __construct(
         private Repository $cache,
         private Filesystem $files,
-        private SharedBuildFiles $shared,
     ) {}
 
     /**
@@ -62,10 +61,12 @@ final readonly class ImageBuildLog
         foreach ($this->files->allFiles($image->contextFolder(), hidden: true) as $file) {
             $parts[] = $file->getRelativePathname();
             $parts[] = $this->files->hash($file->getPathname(), 'sha256');
-            $parts[] = (string) $this->files->chmod($file->getPathname());
+            $parts[] = sprintf('%04o', PackedFileMode::of((int) octdec((string) $this->files->chmod($file->getPathname()))));
         }
 
-        foreach ($this->shared->of($image) as $name => $path) {
+        $dockerfile = $this->files->get($image->dockerfile());
+
+        foreach (SharedBuildFiles::namedIn($dockerfile) as $name => $path) {
             $parts[] = $name;
             $parts[] = $this->files->hash($path, 'sha256');
         }

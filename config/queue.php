@@ -133,6 +133,17 @@ return [
             'after_commit' => true,
         ],
 
+        // The folders and files an open editor asks for, on two workers of their own: a machine that answers slowly holds up
+        // neither a message nor somebody else's editor.
+        'files' => [
+            'driver' => env('FILES_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'files',
+            'retry_after' => 180,
+            'block_for' => 3,
+            'after_commit' => true,
+        ],
+
         'deferred' => ['driver' => 'deferred'],
 
         'background' => ['driver' => 'background'],

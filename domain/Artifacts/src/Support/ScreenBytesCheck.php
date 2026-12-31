@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use Domain\Artifacts\Still\PlayShell;
 use Domain\Artifacts\Still\ScreenList;
+use Domain\Artifacts\Still\ScreenMode;
 use Domain\Artifacts\Still\ScreenShell;
 use Illuminate\Filesystem\Filesystem;
 
@@ -20,6 +22,16 @@ final readonly class ScreenBytesCheck
     private const string ATTRIBUTE = '/ ([A-Za-z0-9_:-]+)="([^"<]*)"/';
 
     private const string SHELL = __DIR__.'/../../resources/still/shell.html';
+
+    private const string PLAY_SHELL = __DIR__.'/../../resources/still/play.html';
+
+    private const string PLAY_SCRIPT = __DIR__.'/../../resources/still/play.js';
+
+    private const string SCREEN = '/\G<template data-journal-screen="[^"<]+"><style>((?:(?!<\/style>).)*+)<\/style>/s';
+
+    private const string SCRIPT = '/\G<script>((?:(?!<\/script>).)*+)<\/script>/s';
+
+    private const string END_OF_SCREEN = '</template>';
 
     /**
      * A string of CSS, in which nothing loads.
@@ -58,7 +70,57 @@ final readonly class ScreenBytesCheck
             return false;
         }
 
-        return $this->isStyle($found[1]) && $this->isBody($found[2]);
+        return $this->isStyle($found[1]) && $this->readTags($found[2], 0, ScreenMode::Still) === strlen($found[2]);
+    }
+
+    /**
+     * Whether a playing file holds the fixed lines, the script of the journal as it is, and screens of only the tags and
+     * attributes of the list, with their scripts.
+     */
+    public function passesPlaying(string $file): bool
+    {
+        if (preg_match('//u', $file) !== 1) {
+            return false;
+        }
+
+        $shell = new PlayShell($this->files->get(self::PLAY_SHELL), $this->files->get(self::PLAY_SCRIPT));
+        $marked = $shell->around("\x03", "\x02");
+
+        $pattern = strtr(preg_quote($marked, '/'), [
+            "\x03" => '((?:(?!<\/style>).)*+)',
+            "\x02" => '(.*)',
+        ]);
+
+        if (preg_match('/\A'.$pattern.'\z/s', $file, $found) !== 1) {
+            return false;
+        }
+
+        return $this->isStyle($found[1]) && $this->areScreens($found[2]);
+    }
+
+    /**
+     * @param  string  $screens
+     * @return bool
+     */
+    private function areScreens(string $screens): bool
+    {
+        $at = 0;
+
+        while ($at < strlen($screens)) {
+            if (preg_match(self::SCREEN, $screens, $found, 0, $at) !== 1 || ! $this->isStyle($found[1])) {
+                return false;
+            }
+
+            $at = $this->readTags($screens, $at + strlen($found[0]), ScreenMode::Playing);
+
+            if (substr($screens, $at, strlen(self::END_OF_SCREEN)) !== self::END_OF_SCREEN) {
+                return false;
+            }
+
+            $at += strlen(self::END_OF_SCREEN);
+        }
+
+        return true;
     }
 
     /**
@@ -72,47 +134,60 @@ final readonly class ScreenBytesCheck
     }
 
     /**
-     * Whether the body holds only listed elements and attributes.
+     * Where the text and the tags of the list end that start at the place: the first `<` that begins anything else, or the
+     * end of the text.
      */
-    private function isBody(string $body): bool
+    private function readTags(string $body, int $at, ScreenMode $mode): int
     {
         $names = [...ScreenList::HTML_ELEMENTS, ...ScreenList::SVG_ELEMENTS];
         $length = strlen($body);
-        $at = 0;
 
         while ($at < $length) {
             $at += strcspn($body, '<', $at);
 
             if ($at >= $length) {
-                return true;
+                break;
             }
 
-            if (preg_match(self::CLOSING, $body, $found, 0, $at) === 1) {
+            if ($mode->keepsScripts() && preg_match(self::SCRIPT, $body, $found, 0, $at) === 1) {
+                if (preg_match(ScreenList::SCRIPT_BREAKERS, $found[1]) === 1) {
+                    break;
+                }
+            } elseif (preg_match(self::CLOSING, $body, $found, 0, $at) === 1) {
                 if (! in_array($found[1], $names, true)) {
-                    return false;
+                    break;
                 }
             } elseif (preg_match(self::OPENING, $body, $found, 0, $at) === 1) {
-                if (! in_array($found[1], $names, true) || ! $this->hasListed($found[1], $found[2])) {
-                    return false;
+                if (! in_array($found[1], $names, true) || ! $this->hasListed($found[1], $found[2], $mode)) {
+                    break;
                 }
             } else {
-                return false;
+                break;
             }
 
             $at += strlen($found[0]);
         }
 
-        return true;
+        return $at;
     }
 
     /**
      * Whether each attribute of the element is listed.
+     *
+     * @param  string  $element
+     * @param  string  $attributes
+     * @param  ScreenMode  $mode
+     * @return bool
      */
-    private function hasListed(string $element, string $attributes): bool
+    private function hasListed(string $element, string $attributes, ScreenMode $mode): bool
     {
         preg_match_all(self::ATTRIBUTE, $attributes, $found, PREG_SET_ORDER);
 
         foreach ($found as [, $name, $value]) {
+            if ($mode->keepsScripts() && preg_match(ScreenList::EVENT_ATTRIBUTE, $name) === 1) {
+                continue;
+            }
+
             if (! $this->isListed($element, $name, htmlspecialchars_decode($value, ENT_QUOTES | ENT_HTML5))) {
                 return false;
             }

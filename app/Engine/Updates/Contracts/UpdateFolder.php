@@ -123,6 +123,11 @@ interface UpdateFolder
     public function containers(): array;
 
     /**
+     * Whether an install wrote lately that it still builds the service, which it writes until the build ends.
+     */
+    public function isBuilding(string $service): bool;
+
+    /**
      * Every service that stopped on its own lately as the updater last reported it; none when all run.
      *
      * @return list<StoppedService>

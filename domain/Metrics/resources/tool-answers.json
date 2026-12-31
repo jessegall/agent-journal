@@ -1,0 +1,186 @@
+{
+    "answers": {
+        "metrics_delete": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "metrics_read": {
+            "type": "object",
+            "properties": {
+                "metric": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "point": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "value": {
+                                "type": "integer"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "by": {
+                                "type": "string"
+                            },
+                            "labels": {
+                                "type": "object",
+                                "properties": {
+                                    "update": {
+                                        "type": "integer"
+                                    },
+                                    "variant": {
+                                        "type": "string"
+                                    },
+                                    "row": {
+                                        "type": "integer"
+                                    }
+                                }
+                            },
+                            "atIsEntryTime": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "point",
+                            "value",
+                            "at",
+                            "version",
+                            "by"
+                        ]
+                    }
+                },
+                "more": {
+                    "type": "boolean"
+                },
+                "chart": {
+                    "type": "string"
+                },
+                "unit": {
+                    "type": "string"
+                },
+                "sum": {
+                    "type": "integer"
+                },
+                "mean": {
+                    "type": "number"
+                },
+                "last": {
+                    "type": "object",
+                    "properties": {
+                        "point": {
+                            "type": "string",
+                            "examples": [
+                                "01J…"
+                            ]
+                        },
+                        "value": {
+                            "type": "integer"
+                        },
+                        "at": {
+                            "type": "string"
+                        },
+                        "version": {
+                            "type": "integer"
+                        },
+                        "by": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "point",
+                        "value",
+                        "at",
+                        "version",
+                        "by"
+                    ]
+                },
+                "next": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "metric",
+                "name",
+                "count"
+            ]
+        },
+        "metrics_store": {
+            "type": "object",
+            "properties": {
+                "metric": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "saved": {
+                    "type": "integer"
+                },
+                "alreadySaved": {
+                    "type": "integer"
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "point": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "value": {
+                                "type": "integer"
+                            },
+                            "at": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "integer"
+                            },
+                            "note": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "point",
+                            "value",
+                            "at",
+                            "version"
+                        ]
+                    }
+                },
+                "unit": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "metric",
+                "name",
+                "saved",
+                "alreadySaved",
+                "points"
+            ]
+        }
+    }
+}

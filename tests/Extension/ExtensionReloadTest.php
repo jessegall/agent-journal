@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Extension;
 
 use Generator;
+use Illuminate\Support\Facades\DB;
 use Override;
+use Tests\Everything\Calls\Caller;
+use Tests\Everything\Calls\ToolList;
 use Tests\PageSwitches\JudgesIdleReloads;
 use Tests\PageSwitches\MakesPageEvents;
 use Tests\PageSwitches\PageEvent;
@@ -28,6 +31,13 @@ final class ExtensionReloadTest extends PageTestCase
      * How many tests the events of a page are divided over.
      */
     private const int TESTS_OF_A_PAGE = 4;
+
+    /**
+     * Each command with what it was run with and the events it raised then, found once for a process.
+     *
+     * @var list<array{class-string, string, list<string>}>
+     */
+    private static array $runs = [];
 
     /**
      * {@inheritDoc}
@@ -57,20 +67,88 @@ final class ExtensionReloadTest extends PageTestCase
     }
 
     /**
-     * Runs each command of the extension: an event of the journal cannot be aimed at a record of the extension.
+     * Runs each command of the extension that raises the event: an event of the journal cannot be aimed at a record of
+     * the extension. On a page about an agent the tools of the extension are called too, as that agent.
      *
      * @param  PageEvent  $event
      * @return Generator<int, string>
      */
     private function happeningsOf(PageEvent $event): Generator
     {
-        foreach ($this->commandsToRun() as $command) {
+        foreach ($this->runsRaising($event->name) as [$command, $ending]) {
+            if ($this->runCommand($command, 0, $ending)) {
+                yield class_basename($command).$ending;
+            }
+        }
+
+        foreach ($event->idOf('agent') as $agentId) {
+            yield from $this->callsByTheAgent($agentId);
+        }
+    }
+
+    /**
+     * Calls each tool of the extension as the agent of the page, when that is the agent that calls.
+     *
+     * @param  string  $agentId
+     * @return Generator<int, string>
+     */
+    private function callsByTheAgent(string $agentId): Generator
+    {
+        if ($agentId !== $this->recordIds[self::CALLER]) {
+            return;
+        }
+
+        foreach (ToolList::all() as [$name]) {
             foreach (['', '?'] as $ending) {
-                if ($this->runCommand($command, 0, $ending)) {
-                    yield class_basename($command).$ending;
+                if (ToolList::callerOf($name) === Caller::Agent && $this->callToolAsAgent($name, $ending)) {
+                    yield $name.$ending;
                 }
             }
         }
+    }
+
+    /**
+     * The commands that raise the event, each with what it was run with.
+     *
+     * @param  string  $name
+     * @return list<array{class-string, string, list<string>}>
+     */
+    private function runsRaising(string $name): array
+    {
+        if (self::$runs === []) {
+            self::$runs = $this->tryEveryCommand();
+        }
+
+        return array_values(array_filter(self::$runs, static fn (array $run): bool => in_array($name, $run[2], true)));
+    }
+
+    /**
+     * Runs each command once and takes it back, keeping the events it raised.
+     *
+     * @return list<array{class-string, string, list<string>}>
+     */
+    private function tryEveryCommand(): array
+    {
+        $raisedBefore = $this->raisedNames;
+        $runs = [];
+
+        foreach ($this->commandsToRun() as $command) {
+            foreach (['', '?'] as $ending) {
+                $this->raisedNames = [];
+
+                DB::statement('SAVEPOINT tried');
+
+                if ($this->runCommand($command, 0, $ending)) {
+                    $runs[] = [$command, $ending, $this->raisedNames];
+                }
+
+                DB::statement('ROLLBACK TO SAVEPOINT tried');
+            }
+        }
+
+        $this->raisedNames = $raisedBefore;
+
+        return $runs;
     }
 
     /**

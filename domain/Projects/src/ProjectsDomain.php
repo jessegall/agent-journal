@@ -31,6 +31,7 @@ use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCo
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
+use Domain\Projects\Commands\ChangeProjectTests\ChangeProjectTestsCommand;
 use Domain\Projects\Commands\ChooseProjectCheckout\ChooseProjectCheckoutCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
@@ -58,6 +59,8 @@ use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
+use Domain\Projects\Commands\MoveProjectBranch\MoveProjectBranchCommand;
 use Domain\Projects\Commands\NoteProjectDockerUse\NoteProjectDockerUseCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\PublishProjectBundle\PublishProjectBundleCommand;
@@ -74,6 +77,7 @@ use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutComman
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\RetryProjectImport\RetryProjectImportCommand;
+use Domain\Projects\Commands\RetryProjectRepository\RetryProjectRepositoryCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\StartFolderWork\StartFolderWorkCommand;
@@ -100,17 +104,13 @@ use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
-use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
-use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
-use Domain\Projects\Http\Pages\Setups\NewProjectSetupPage;
-use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
-use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
+use Domain\Projects\Http\Pages\Setups\TerminalSetupPage;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectChatsPart;
 use Domain\Projects\Http\ProjectCheckoutCard;
-use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\Setups\NewProjectSetupOption;
+use Domain\Projects\Http\Setups\TerminalSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Installers\GivenProjectFolderInstaller;
 use Domain\Projects\Installers\ProjectFolderInstaller;
@@ -187,6 +187,7 @@ use Override;
         StartAgentCheckoutCommand::class,
         RefuseProjectDockerCommand::class,
         ChangeProjectDockerCommand::class,
+        ChangeProjectTestsCommand::class,
         GrantProjectDockerCommand::class,
         ReleaseProjectDockerCommand::class,
         CreateProjectCommand::class,
@@ -195,8 +196,10 @@ use Override;
         CleanProjectLeftoverCommand::class,
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
+        NoteMissingProgramsCommand::class,
         ChangeProjectCopyCommand::class,
         OpenProjectBundleCommand::class,
+        MoveProjectBranchCommand::class,
         ReceiveBundlePartCommand::class,
         FinishBundleUploadCommand::class,
         PublishProjectBundleCommand::class,
@@ -231,6 +234,7 @@ use Override;
         EndProjectCheckoutCommand::class,
         ImportProjectCommand::class,
         RetryProjectImportCommand::class,
+        RetryProjectRepositoryCommand::class,
         CreateStorageLockCommand::class,
         DeleteStorageLocksCommand::class,
         NoteProjectDockerUseCommand::class,
@@ -263,11 +267,7 @@ use Override;
     states: [ProjectsRootState::class],
     pages: [
         ConnectProjectSetupPage::class,
-        FolderSetupPage::class,
-        NewProjectSetupPage::class,
-        LocalProjectSetupPage::class,
-        ProjectsConnectedSetupPage::class,
-        ReadySetupPage::class,
+        TerminalSetupPage::class,
         ProjectsIndexPage::class,
         UnusedFilesPage::class,
         DeletedProjectsPage::class,
@@ -286,7 +286,7 @@ use Override;
         StoredProjectChoiceSource::class,
         AgentProjectSetting::class,
         NewProjectSetupOption::class,
-        FolderSetupOption::class,
+        TerminalSetupOption::class,
         ProjectInstructionSource::class,
         ProjectNamePlaceholder::class,
         ProjectFolderPlaceholder::class,

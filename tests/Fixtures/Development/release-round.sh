@@ -5,7 +5,8 @@ set -eu
 main() {
     local library
     cd "$HOME"
-    for library in settings random artifact-viewer dumps cluster-journal rolling-release update-status development-release; do
+    for library in settings random artifact-viewer dumps cluster-journal rolling-release update-status development-release \
+        build image-inputs ready-images; do
         . "$JOURNAL_TEST_SOURCE/scripts/lib/$library.sh"
     done
     . "$JOURNAL_TEST_SOURCE/resources/terminal/lib/texts.sh"

@@ -9,6 +9,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Attributes\RawData;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -736,6 +737,7 @@ final class Profile extends RootModel implements
      * {@inheritDoc}
      */
     #[Override]
+    #[KeyedByName('the name of each shipped part')]
     public function shippedPartValues(): array
     {
         return [

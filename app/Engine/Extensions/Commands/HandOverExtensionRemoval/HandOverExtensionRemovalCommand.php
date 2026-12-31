@@ -22,6 +22,7 @@ final readonly class HandOverExtensionRemovalCommand extends Command
     public function __construct(
         #[Target(Extension::class)]
         public string $extensionId,
+        public string $changeId,
         public CarbonImmutable $now,
     ) {}
 }

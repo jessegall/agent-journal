@@ -179,7 +179,7 @@ final readonly class RecordFinder
         $tables = [...$type->map(static fn (string $class): string => new $class()->getTable())];
         $parts = Str::singular($firstTable).'_'.Str::plural(Str::snake($name));
 
-        if ($firstTable !== '' && $this->connection->getSchemaBuilder()->hasColumn($parts, 'id')) {
+        if ($firstTable !== '' && new SchemaReader($this->connection)->hasColumns($parts, ['id'])) {
             $tables[] = $parts;
         }
 
@@ -225,11 +225,11 @@ final readonly class RecordFinder
      */
     private function joinsOf(string $table, string $other): array
     {
-        $schema = $this->connection->getSchemaBuilder();
+        $schema = new SchemaReader($this->connection);
         $firstColumn = Str::singular($table).'_id';
         $joins = [];
 
-        foreach ($schema->getForeignKeys($other) as $key) {
+        foreach ($schema->foreignKeys($other) as $key) {
             if ($key['foreign_table'] === $table) {
                 $joins[] = [$other, $key['columns'][0], 'id'];
             }
@@ -312,7 +312,7 @@ final readonly class RecordFinder
     {
         $table = new $class()->getTable();
 
-        foreach ($this->connection->getSchemaBuilder()->getForeignKeys($table) as $key) {
+        foreach (new SchemaReader($this->connection)->foreignKeys($table) as $key) {
             $child = $this->connection->table($table)->where($key['columns'][0], $parentId)->value('id');
 
             if ($child !== null) {
@@ -353,7 +353,7 @@ final readonly class RecordFinder
      */
     private function idIn(string $table): Option
     {
-        foreach ($this->connection->getSchemaBuilder()->getForeignKeys($table) as $key) {
+        foreach (new SchemaReader($this->connection)->foreignKeys($table) as $key) {
             $ofCentral = $this->connection->table($table)->whereIn(
                 $key['columns'][0],
                 array_values($this->recordIds),
@@ -418,10 +418,10 @@ final readonly class RecordFinder
     private function idOfPart(string $name): Option
     {
         $ending = '_'.Str::plural(Str::snake($name));
-        $tables = array_column($this->connection->getSchemaBuilder()->getTables('public'), 'name');
+        $tables = new SchemaReader($this->connection)->tables();
 
         foreach (array_filter($tables, static fn (string $table): bool => str_ends_with($table, $ending)) as $table) {
-            if ($this->connection->getSchemaBuilder()->hasColumns($table, ['id', 'created_at'])) {
+            if (new SchemaReader($this->connection)->hasColumns($table, ['id', 'created_at'])) {
                 return $this->idIn($table);
             }
         }
@@ -516,7 +516,7 @@ final readonly class RecordFinder
      */
     private function oneOf(string $table): Option
     {
-        $order = $this->connection->getSchemaBuilder()->hasColumn($table, 'created_at') ? 'created_at' : 'id';
+        $order = new SchemaReader($this->connection)->hasColumns($table, ['created_at']) ? 'created_at' : 'id';
 
         return Option::fromValue($this->connection->table($table)->orderByDesc($order)->value('id'))
             ->flatMap(fn (string $newest): Option => $this->inTurn($table, $newest));
@@ -541,7 +541,7 @@ final readonly class RecordFinder
 
         $others = $this->connection->table($table)->where('id', '!=', $firstId);
 
-        if ($this->connection->getSchemaBuilder()->hasColumn($table, 'status')) {
+        if (new SchemaReader($this->connection)->hasColumns($table, ['status'])) {
             $others->selectRaw('min(id) as id')->groupBy('status')->orderBy('status');
         } else {
             $others->select('id')->orderByDesc('created_at')->limit(self::TURNS_BY_STATE);
@@ -561,7 +561,7 @@ final readonly class RecordFinder
      */
     private function ofAgent(string $table): Option
     {
-        $hasOwner = $this->connection->getSchemaBuilder()->hasColumn($table, 'actor_id');
+        $hasOwner = new SchemaReader($this->connection)->hasColumns($table, ['actor_id']);
 
         foreach ($this->agentActorId()->filter(static fn (): bool => $hasOwner) as $actorId) {
             $id = $this->connection->table($table)

@@ -54,13 +54,21 @@ final class ReadPluginCheckToolTest extends EngineTestCase
         Queue::fake();
 
         $this->actor();
+
         $this->owner = $this->journalOwner();
         $this->agent = $this->agentActor();
+
         $this->useImportedReleases($this->owner->actorId());
+
         $this->release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], [
-            'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
+            'checks' => [[
+                'id' => 'style',
+                'paths' => ['src/**/*.php'],
+            ]],
         ]);
+
         $choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+
         $this->choice = $this->choiceWithSettings($this->owner, $choice, [], CheckRuns::AfterEdits);
 
         $this->workIn(self::PROJECT, $this->choice->checkoutId);
@@ -80,35 +88,48 @@ final class ReadPluginCheckToolTest extends EngineTestCase
     public function test_the_owner_reads_a_failed_check_and_a_missing_check_is_refused(): void
     {
         $this->edit('src/Task.php');
+
         $run = $this->scheduledRuns($this->release->pluginId)->sole();
 
         $this->seedAsCommand(static fn (): bool => $run->failQueued('checker-failed'));
 
         $this->asActor($this->owner, static function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasNoErrors()
                 ->assertSee('checker-failed');
 
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => 'missing'])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => 'missing',
+            ])
                 ->assertHasErrors();
         });
 
         $this->asActor($this->agentActor(), static function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasErrors();
         });
     }
 
     public function test_an_ended_check_names_the_copy_it_read_and_what_it_found(): void
     {
-        $this->checkerReports(self::reportWithFinding(CheckRunState::Findings));
+        $this->scannerPrints(self::reportWithFinding(CheckRunState::Findings));
 
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
         $this->app->call([Queue::pushed(RunPluginCheck::class)->last(), 'handle']);
 
-        JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
+        JournalServer::tool(ReadPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'run' => $run->id,
+        ])
             ->assertHasNoErrors()
             ->assertSee('line-width');
     }
@@ -122,7 +143,10 @@ final class ReadPluginCheckToolTest extends EngineTestCase
         $this->assertSame(CheckoutScope::Shared, $run->checkout_scope);
 
         $this->asActor($this->owner, function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasNoErrors()
                 ->assertSee(__('plugins.checkout.shared'));
         });
@@ -138,7 +162,10 @@ final class ReadPluginCheckToolTest extends EngineTestCase
         $this->assertTrue($run->checkout_id->isSameAs($this->choice->checkoutId));
 
         $this->asActor($this->agent, function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasNoErrors()
                 ->assertSee(__('plugins.checkout.own', ['checkout' => $this->choice->checkoutId->get()]));
         });
@@ -162,8 +189,17 @@ final class ReadPluginCheckToolTest extends EngineTestCase
 
         $this->assertSame(100, $first['total']);
         $this->assertCount(50, $first['items']);
-        $this->assertSame(['folder' => 'src/Models', 'count' => 70], $first['byFolder'][0]);
-        $this->assertSame([['rule' => 'line-width', 'count' => 100]], $first['byRule']);
+
+        $this->assertSame([
+            'folder' => 'src/Models',
+            'count' => 70,
+        ], $first['byFolder'][0]);
+
+        $this->assertSame([[
+            'rule' => 'line-width',
+            'count' => 100,
+        ]], $first['byRule']);
+
         $this->assertStringContainsString('2', $first['more']);
         $this->assertCount(50, $last['items']);
         $this->assertNull($last['more']);
@@ -186,7 +222,11 @@ final class ReadPluginCheckToolTest extends EngineTestCase
         $this->assertSame(30, $this->answerTo($run, ['paths' => ['./src/Http/']])['listed']);
         $this->assertSame(1, $this->answerTo($run, ['paths' => ['src/Http/File1.php']])['listed']);
         $this->assertSame(0, $this->answerTo($run, ['rule' => 'other'])['listed']);
-        $this->assertSame(0, $this->answerTo($run, ['mine' => true, 'paths' => ['src/Http']])['listed']);
+
+        $this->assertSame(0, $this->answerTo($run, [
+            'mine' => true,
+            'paths' => ['src/Http'],
+        ])['listed']);
     }
 
     public function test_an_agent_that_changed_nothing_finds_none_of_the_findings_its_own(): void
@@ -213,15 +253,26 @@ final class ReadPluginCheckToolTest extends EngineTestCase
         $this->assertFalse($this->afterTool()->context->isDefined());
 
         $this->asActor($this->agent, function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasErrors();
         });
+
         $this->asActor($this->agentActor(), function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasErrors();
         });
+
         $this->asActor($this->owner, function () use ($run): void {
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $run->plugin_id,
+                'run' => $run->id,
+            ])
                 ->assertHasNoErrors();
         });
     }
@@ -235,7 +286,11 @@ final class ReadPluginCheckToolTest extends EngineTestCase
      */
     private function answerTo(PluginCheckRun $run, array $asked = []): array
     {
-        $request = new Request(['plugin' => $run->plugin_id, 'run' => $run->id, ...$asked]);
+        $request = new Request([
+            'plugin' => $run->plugin_id,
+            'run' => $run->id,
+            ...$asked,
+        ]);
 
         return $this->asActor($this->agent, function () use ($request): array {
             $response = $this->app->make(ReadPluginCheckTool::class)->handle($request);

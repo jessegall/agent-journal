@@ -45,6 +45,9 @@ const others = computed(() => props.open.marks.filter((mark) => !mark.isListed))
                 <span class="text-tone-warn">{{ translate("plugins.frontend.findings.new") }}</span>
             </template>
         </p>
+        <template v-if="open.text">
+            <p class="m-0 mt-3 break-words whitespace-pre-wrap text-text" data-finding-sentence>{{ open.text }}</p>
+        </template>
         <template v-if="open.rule.meaning">
             <h3 class="mt-4.5 mb-1 text-small font-normal text-text-3">
                 {{ translate("plugins.frontend.findings.meaning") }}

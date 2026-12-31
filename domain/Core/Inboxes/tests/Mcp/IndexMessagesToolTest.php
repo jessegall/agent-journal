@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Laravel\Mcp\Request;
@@ -46,6 +48,29 @@ final class IndexMessagesToolTest extends EngineTestCase
             'filter' => 'replies',
         ])
             ->assertSee('"total":0');
+    }
+
+    public function test_narration_is_left_out_unless_it_is_asked_for(): void
+    {
+        $viewer = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->inboxWith($viewer, $agent);
+        $inboxes = $this->domain(InboxesApi::class);
+        $copy = new Some(MessageCopy::narration());
+
+        $this->asActor($agent, static fn () => $inboxes->send($inbox->id, 'On my way', copy: $copy));
+        $this->asActor($agent, static fn () => $inboxes->send($inbox->id, 'The report'));
+
+        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])
+            ->assertSee(['"total":1', 'The report'])
+            ->assertDontSee('On my way');
+
+        JournalServer::tool(IndexMessagesTool::class, [
+            'inbox' => $inbox->id,
+            'filter' => 'narration',
+        ])
+            ->assertSee(['"total":1', 'On my way'])
+            ->assertDontSee('The report');
     }
 
     public function test_the_unread_messages_go_on_into_the_read_ones_from_page_to_page(): void

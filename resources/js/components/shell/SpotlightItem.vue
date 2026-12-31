@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NamingName from "@components/text/NamingName.vue";
 import { computed } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import { namePartsOf } from "@shared/spotlightMatches";
@@ -12,6 +13,7 @@ import { namePartsOf } from "@shared/spotlightMatches";
 const props = defineProps<{
     id: string;
     name: string;
+    isNaming?: boolean;
     typed: string;
     place?: string | null;
     icon?: IconName | null;
@@ -46,9 +48,11 @@ const parts = computed(() => namePartsOf(props.name, props.typed));
             <template v-if="icon"><Icon :name="icon" :size="16" /></template>
         </span>
         <span class="min-w-0 flex-1 truncate">
-            <template v-for="(part, index) in parts" :key="index">
-                <span :class="{ 'font-semibold': part.isFound }">{{ part.text }}</span>
-            </template>
+            <NamingName :is-naming="Boolean(isNaming)">
+                <template v-for="(part, index) in parts" :key="index">
+                    <span :class="{ 'font-semibold': part.isFound }">{{ part.text }}</span>
+                </template>
+            </NamingName>
         </span>
         <template v-if="place">
             <span class="max-w-1/2 flex-none truncate text-small text-text-3">{{ place }}</span>

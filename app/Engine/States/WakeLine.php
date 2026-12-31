@@ -22,20 +22,27 @@ final readonly class WakeLine implements AgentLine
      * @param  string  $text
      * @param  Option<string>  $inboxId  the chat of the message the line holds
      * @param  Option<int>  $version  the version of that message
+     * @param  Option<string>  $writerId  who wrote what the line holds; none for the journal's own words
      */
     public function __construct(
         public string $source,
         public string $text,
         public Option $inboxId = new None(),
         public Option $version = new None(),
+        public Option $writerId = new None(),
     ) {}
 
     /**
      * The line about a record, which a newer line about that record replaces.
+     *
+     * @param  RecordReference  $record
+     * @param  string  $text
+     * @param  Option<string>  $writerId  who wrote what the line holds; none for the journal's own words
+     * @return self
      */
-    public static function about(RecordReference $record, string $text): self
+    public static function about(RecordReference $record, string $text, Option $writerId = new None()): self
     {
-        return new self($record->toText(), $text);
+        return new self($record->toText(), $text, writerId: $writerId);
     }
 
     /**

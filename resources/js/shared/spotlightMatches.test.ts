@@ -28,6 +28,19 @@ describe("spotlightMatches", () => {
         expect(labels(spotlightMatches([...lines, line("Done", "page")], "do"))).toEqual(["Done", "Tasks"]);
     });
 
+    it("puts an action found by its name above settings found only by their description", () => {
+        const setting = line("Offline after", "setting", ["the agent of a terminal stops"]);
+
+        expect(labels(spotlightMatches([setting, line("Stop agent", "action")], "stop agent"))).toEqual([
+            "Stop agent",
+            "Offline after",
+        ]);
+        expect(labels(spotlightMatches([setting, line("Stop agent", "action")], "stop"))).toEqual([
+            "Stop agent",
+            "Offline after",
+        ]);
+    });
+
     it("keeps the first four of each type", () => {
         const many = ["a1", "a2", "a3", "a4", "a5"].map((label) => line(label, "page"));
         const shown = firstOfEachType([...many, line("a6", "action")], (entry) => entry.type);

@@ -38,6 +38,8 @@ final readonly class StopProcessesOfContainer
      */
     private function endsWithContainer(Process $process): bool
     {
-        return $process->worksInAgentContainer() && $this->starts->isHandedOver($process);
+        return ! $process->isPlaced()
+            && $process->worksInAgentContainer()
+            && $this->starts->isHandedOver($process);
     }
 }

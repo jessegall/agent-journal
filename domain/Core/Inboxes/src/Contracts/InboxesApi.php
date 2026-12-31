@@ -26,6 +26,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
 
 /**
  * What the inboxes offer other domains. Reading what a message says, as an actor, opens it for that actor; reading its
@@ -74,6 +75,11 @@ interface InboxesApi extends ResourceApi
      * @param  Option<int>  $expectedRevision  none for a label a user gives
      */
     public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void;
+
+    /**
+     * Records that another name is being made for the inbox, until the time at which that is given up.
+     */
+    public function awaitName(string $inboxId, Carbon $until): void;
 
     /**
      * Shows the inbox among the acting member's open inboxes, as the one it opened last.

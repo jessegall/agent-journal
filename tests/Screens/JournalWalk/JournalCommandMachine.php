@@ -488,16 +488,20 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
-     * The temporary files and folders in the machine's temporary folder.
+     * The temporary files and folders in the machine's temporary folder, and what stands in the folder of the screens,
+     * which itself stays for the next screen of its user.
      *
      * @return list<string>
      */
     private function temporaryEntries(): array
     {
-        return array_map(basename(...), [
+        $entries = array_map(basename(...), [
             ...glob($this->world->home.'/tmp.*') ?: [],
             ...glob($this->world->home.'/journal-*') ?: [],
+            ...glob($this->world->home.'/journal-menu-*/*') ?: [],
         ]);
+
+        return array_values(preg_grep('/^journal-menu-\d+$/', $entries, PREG_GREP_INVERT));
     }
 
     /**
