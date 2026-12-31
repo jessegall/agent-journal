@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
-use App\Engine\Drivers\Exceptions\ProviderBusy;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -67,7 +66,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 final readonly class InboxTurnRunner
 {
     /**
-     * How soon a turn goes on after its provider stopped answering in the middle of it, in seconds.
+     * How soon a turn goes on after it broke off in the middle, in seconds.
      */
     private const int RESUME_SECONDS = 5;
 
@@ -286,10 +285,8 @@ final readonly class InboxTurnRunner
 
             $this->starts->finish($actorId, $inboxId);
 
-            // Its provider did not answer any more, which passes within seconds: no need to wait for the next round.
-            if ($broken->getPrevious() instanceof ProviderBusy) {
-                $this->jobs->dispatch(new ResumeCutOffTurn($broken->origin->runId)->delay(self::RESUME_SECONDS));
-            }
+            // A busy provider answers again within seconds, and a program that was killed starts again as soon.
+            $this->jobs->dispatch(new ResumeCutOffTurn($broken->origin->runId)->delay(self::RESUME_SECONDS));
 
             return;
         } catch (TurnFailed $failed) {

@@ -63,6 +63,7 @@ final class CodexAppServerStandIn extends ProgramStandIn
             ProviderCase::OverloadedOnce => $this->replyAfterRefusal(),
             ProviderCase::Overloaded => $this->refuse(),
             ProviderCase::OverloadedAfterWork => $this->refuseAfterTool(),
+            ProviderCase::GoneAfterWork => $this->useTool(),
         };
     }
 
@@ -100,11 +101,16 @@ final class CodexAppServerStandIn extends ProgramStandIn
 
     private function refuseAfterTool(): void
     {
+        $this->useTool();
+
+        $this->refuse();
+    }
+
+    private function useTool(): void
+    {
         $tool = ['type' => 'commandExecution', 'id' => 'command', 'status' => 'completed'];
 
         $this->put(self::notice('item/started', ['item' => $tool]), self::notice('item/completed', ['item' => $tool]));
-
-        $this->refuse();
     }
 
     /**

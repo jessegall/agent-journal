@@ -30,6 +30,7 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\StandIns\CodexAppServerStandIn;
@@ -168,9 +169,11 @@ final class PatientTurnRunnerTest extends EngineTestCase
         $this->assertSame(['apple'], $this->bodiesWrittenBy($this->inboxId, $this->agent->actorId()));
     }
 
-    public function test_a_turn_that_did_something_is_never_made_anew_but_goes_on_within_seconds(): void
+    #[TestWith([ProviderCase::OverloadedAfterWork])]
+    #[TestWith([ProviderCase::GoneAfterWork])]
+    public function test_a_turn_that_did_something_is_never_made_anew_but_goes_on_within_seconds(ProviderCase $case): void
     {
-        $this->runTurnWith([self::SOL => ProviderCase::OverloadedAfterWork]);
+        $this->runTurnWith([self::SOL => $case]);
 
         $this->assertSame([self::SOL], $this->tried);
         $this->assertTrue(DriverRun::query()->sole()->is_to_go_on);

@@ -55,6 +55,7 @@ final class ClaudeStreamJsonStandIn extends ProgramStandIn
             ProviderCase::OverloadedOnce => $this->replyAfterRefusal(),
             ProviderCase::Overloaded => $this->refuse(),
             ProviderCase::OverloadedAfterWork => $this->refuseAfterTool(),
+            ProviderCase::GoneAfterWork => $this->useTool(),
         };
     }
 
@@ -89,14 +90,19 @@ final class ClaudeStreamJsonStandIn extends ProgramStandIn
 
     private function refuseAfterTool(): void
     {
+        $this->useTool();
+
+        $this->refuse();
+    }
+
+    private function useTool(): void
+    {
         $result = ['type' => 'tool_result', 'tool_use_id' => 'tool', 'content' => 'done'];
 
         $this->put(
             self::message(['type' => 'tool_use', 'id' => 'tool', 'name' => 'Bash', 'input' => ['command' => 'ls']]),
             ['type' => 'user', 'message' => ['role' => 'user', 'content' => [$result]]],
         );
-
-        $this->refuse();
     }
 
     /**

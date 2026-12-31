@@ -21,4 +21,7 @@ enum ProviderCase: string
 
     // Refused after the agent used a tool.
     case OverloadedAfterWork = 'overloaded-after-work';
+
+    // Its program is killed after the agent used a tool.
+    case GoneAfterWork = 'gone-after-work';
 }
