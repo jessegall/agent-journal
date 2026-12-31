@@ -37,6 +37,14 @@ final class ChatNotice extends JournalDto
     ) {}
 
     /**
+     * Whether the user can solve it from here: with a command, a button or a choice.
+     */
+    public function canBeSolved(): bool
+    {
+        return $this->command->isDefined() || $this->action->isDefined() || $this->choice->isDefined();
+    }
+
+    /**
      * The notice as a line alone, for who has nothing to choose.
      */
     public function withoutChoice(): self

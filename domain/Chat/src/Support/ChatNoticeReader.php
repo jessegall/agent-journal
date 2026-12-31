@@ -21,7 +21,8 @@ final readonly class ChatNoticeReader
     public function __construct(private Journal $journal) {}
 
     /**
-     * The first notice of the chat with the agent; none when there is nothing to do.
+     * What the chat with the agent says: the first notice the user can act on, else the first one that only tells; none
+     * when there is nothing to do.
      *
      * @param  string  $inboxId
      * @param  string  $agentActorId
@@ -29,13 +30,19 @@ final readonly class ChatNoticeReader
      */
     public function noticeOf(string $inboxId, string $agentActorId): Option
     {
+        $told = new None();
+
         foreach ($this->sources() as $source) {
             foreach ($source->noticeOf($inboxId, $agentActorId) as $notice) {
-                return new Some($notice);
+                if ($notice->canBeSolved()) {
+                    return new Some($notice);
+                }
+
+                $told = $told->orElse(new Some($notice));
             }
         }
 
-        return new None();
+        return $told;
     }
 
     /**
