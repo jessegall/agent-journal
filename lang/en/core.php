@@ -1689,7 +1689,6 @@ return [
     'pages.settings.update_bar.part.program' => 'Program :number of :count',
     'pages.settings.update_bar.part.stage' => ':name, :number of :count',
     'pages.settings.update_bar.reload_label' => 'Reload to see the update',
-    'pages.settings.update_bar.silent_label' => 'No updates for a minute',
     'pages.settings.update_bar.step_label' => 'Step :number of :count, :step',
     'pages.settings.update_bar.unknown_commit' => 'the newest version',
     'pages.settings.version.driver_failed' => ':version · :newer failed',

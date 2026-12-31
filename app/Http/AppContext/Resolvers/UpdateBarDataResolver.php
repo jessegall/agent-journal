@@ -58,8 +58,6 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $number = $isWorking ? $stepNumber : 0;
         $stepLabel = Option::when($isWorking, $workingStepLabel);
         $startedAt = $status->stepped->orElse($status->started)->map(self::isoTimeOf(...));
-        $heartbeatAt = $isWorking ? $status->heartbeat->map(self::isoTimeOf(...)) : new None();
-        $silentLabel = __('core.pages.settings.update_bar.silent_label');
         $logAction = Option::when($barStatus->is(UpdateBarStatus::Failed), UpdateLogDialog::openAction(...));
 
         return UpdateBarData::builder()
@@ -74,8 +72,6 @@ final readonly class UpdateBarDataResolver implements PageResolver
             ->action(new None())
             ->reloadLabel(__('core.pages.settings.update_bar.reload_label'))
             ->closeLabel(__('core.pages.settings.update_bar.close_label'))
-            ->heartbeatAt($heartbeatAt)
-            ->silentLabel($silentLabel)
             ->build();
     }
 
