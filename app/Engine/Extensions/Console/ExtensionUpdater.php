@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Extensions\Models\Extension;
-use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Extensions\ServerExtensionUpdate;
 use Illuminate\Console\Command;
 use Override;
@@ -48,7 +48,7 @@ final class ExtensionUpdater extends Command
         }
 
         try {
-            return $this->update($update, $extension, $owner->get());
+            return $this->update($update, $extension->asResource(), $owner->get());
         } catch (DomainRefusal $refusal) {
             $this->error($refusal->getMessage());
 
@@ -57,38 +57,31 @@ final class ExtensionUpdater extends Command
     }
 
     /**
-     * Installs the newest version when there is one, and says which runs.
+     * Installs the newest version when there is one, and prints which runs.
      */
-    private function update(ServerExtensionUpdate $update, Extension $extension, Actor $owner): int
+    private function update(ServerExtensionUpdate $update, ExtensionResource $extension, Actor $owner): int
     {
         $this->line(__('core.engine.extensions.console.extension_updater.checking'));
 
-        if (! $update->hasNewer($extension)) {
+        if (! $update->hasNewer($extension->id)) {
             $this->info(__('core.engine.extensions.console.extension_updater.up_to_date'));
 
             return self::SUCCESS;
         }
 
-        $version = $update->fetch($extension, $owner);
+        $version = $update->fetch($extension->id, $owner);
+        $words = ['version' => $version->version];
 
-        $this->showRefusals($version);
+        foreach ($update->refusalsOf($version->id) as $refusal) {
+            $this->warn($refusal);
+        }
 
-        $this->line(__('core.engine.extensions.console.extension_updater.installing', ['version' => $version->version]));
+        $this->line(__('core.engine.extensions.console.extension_updater.installing', $words));
 
-        $update->install($version, $owner);
+        $update->install($extension->package, $version, $owner);
 
-        $this->info(__('core.engine.extensions.console.extension_updater.updated', ['version' => $version->version]));
+        $this->info(__('core.engine.extensions.console.extension_updater.updated', $words));
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Names each thing that keeps the version from running here.
-     */
-    private function showRefusals(ExtensionVersion $version): void
-    {
-        foreach ($version->refusalList() as $refusal) {
-            $this->warn($refusal->words());
-        }
     }
 }

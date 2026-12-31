@@ -11,14 +11,15 @@ use App\Engine\Extensions\Commands\FetchExtensionUpdate\FetchExtensionUpdateComm
 use App\Engine\Extensions\Commands\InstallExtension\InstallExtensionCommand;
 use App\Engine\Extensions\Commands\LookForNewVersion\LookForNewVersionCommand;
 use App\Engine\Extensions\Dto\ExtensionFetchNote;
+use App\Engine\Extensions\Dto\ExtensionRefusal;
 use App\Engine\Extensions\Enums\ExtensionFetchState;
 use App\Engine\Extensions\Exceptions\ExtensionInstallRefused;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
+use App\Engine\Extensions\Resources\ExtensionVersionResource;
 use App\Engine\Git\Exceptions\RepositoryRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ExtensionRun;
 use App\Engine\Updates\Enums\ExtensionFailure;
@@ -52,17 +53,17 @@ final readonly class ServerExtensionUpdate
     /**
      * Has the repository of the extension asked for its newest version, and gives whether that is newer.
      */
-    public function hasNewer(Extension $extension): bool
+    public function hasNewer(string $extensionId): bool
     {
         $this->support->assertSupported();
 
         $since = CarbonImmutable::now()->startOfSecond();
 
-        $this->commands->dispatch(new LookForNewVersionCommand($extension->id));
+        $this->commands->dispatch(new LookForNewVersionCommand($extensionId));
 
-        $looked = fn (): Option => new Some($extension->refresh())->filter(self::wasLookedAt(?, $since));
+        $looked = fn (): Option => Extension::findById($extensionId)->filter(self::wasLookedAt(?, $since));
 
-        $this->firstOf($looked, self::SECONDS_FOR_REPOSITORY)
+        $extension = $this->firstOf($looked, self::SECONDS_FOR_REPOSITORY)
             ->filterNot(static fn (Extension $found): bool => $found->newest_unreachable)
             ->getOrThrow(RepositoryRefused::unreachable());
 
@@ -72,12 +73,12 @@ final readonly class ServerExtensionUpdate
     }
 
     /**
-     * Reads the files of the newest version and gives that version; refuses one this journal cannot use.
+     * Reads the files of the newest version and gives that version.
      */
-    public function fetch(Extension $extension, Actor $owner): ExtensionVersion
+    public function fetch(string $extensionId, Actor $owner): ExtensionVersionResource
     {
         $asked = (string) Str::ulid();
-        $update = new FetchExtensionUpdateCommand($extension->id, $asked);
+        $update = new FetchExtensionUpdateCommand($extensionId, $asked);
 
         $this->actor->actingAs($owner->actorId(), fn (): mixed => $this->commands->dispatch($update));
 
@@ -85,13 +86,26 @@ final readonly class ServerExtensionUpdate
             ->flatMap(static fn (ExtensionFetchNote $note): Option => $note->versionId)
             ->getOrThrow(RepositoryRefused::unreachable());
 
-        return ExtensionVersion::query()->findOrFail($versionId);
+        return ExtensionVersion::query()->findOrFail($versionId)->asResource();
+    }
+
+    /**
+     * What keeps the version from running in this journal, a line each; none when it is compatible.
+     *
+     * @param  string  $versionId
+     * @return list<string>
+     */
+    public function refusalsOf(string $versionId): array
+    {
+        $refusals = ExtensionVersion::query()->findOrFail($versionId)->refusalList();
+
+        return array_map(static fn (ExtensionRefusal $refusal): string => $refusal->words(), $refusals);
     }
 
     /**
      * Has the version installed as the button of its page does, and waits until it runs; refuses with what went wrong.
      */
-    public function install(ExtensionVersion $version, Actor $owner): void
+    public function install(string $package, ExtensionVersionResource $version, Actor $owner): void
     {
         $since = CarbonImmutable::now()->startOfSecond();
         $install = new InstallExtensionCommand($version->id);
@@ -99,12 +113,12 @@ final readonly class ServerExtensionUpdate
         $this->actor->actingAs($owner->actorId(), fn (): mixed => $this->commands->dispatch($install));
 
         $this->log->info('An extension is updated from the command line of the server.', [
-            'extension' => $version->extension->package,
+            'extension' => $package,
             'version' => $version->version,
             'commit' => $version->commit,
         ]);
 
-        $failure = $this->firstOf(fn (): Option => $this->endedInstall($version, $since), self::SECONDS_FOR_INSTALL)
+        $failure = $this->firstOf(fn (): Option => $this->endedInstall($version->id, $since), self::SECONDS_FOR_INSTALL)
             ->filter(static fn (ExtensionRun $run): bool => $run->hasFailed());
 
         foreach ($failure as $run) {
@@ -161,19 +175,19 @@ final readonly class ServerExtensionUpdate
     /**
      * The install of the version once it ended since that time; none while it still runs.
      *
-     * @param  ExtensionVersion  $version
+     * @param  string  $versionId
      * @param  CarbonImmutable  $since
      * @return Option<ExtensionRun>
      */
-    private function endedInstall(ExtensionVersion $version, CarbonImmutable $since): Option
+    private function endedInstall(string $versionId, CarbonImmutable $since): Option
     {
         return $this->folder->extensionRun()
-            ->filter(static fn (ExtensionRun $run): bool => $run->id === Str::lower($version->id))
+            ->filter(static fn (ExtensionRun $run): bool => $run->id === Str::lower($versionId))
             ->filter(static fn (ExtensionRun $run): bool => $run->finished->filter($since->lte(...))->isDefined());
     }
 
     /**
-     * What went wrong, with what the page or the check said when it said anything.
+     * What went wrong, with the words of the page or the check when there are any.
      */
     private static function reasonOf(ExtensionRun $run): string
     {
