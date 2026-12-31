@@ -367,7 +367,7 @@ readonly username: string,
 readonly password: string,
 readonly masterPassword: string | null,
 };
-export type TunnelFault = 'not-reached' | 'in-use' | 'name-taken' | 'too-many' | 'too-old' | 'did-not-start' | 'key-lost';
+export type TunnelFault = 'not-reached' | 'in-use' | 'name-taken' | 'too-many' | 'too-old' | 'did-not-start' | 'key-lost' | 'key-unavailable' | 'ended';
 export type TunnelIntegrationData = {
 readonly service: TunnelServiceData,
 readonly isOn: boolean,
