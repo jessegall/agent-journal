@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Events;
 
 /**
- * A tool ran on the copy a machine sent of an agent's files, and printed its answer.
+ * A call that waited for the copy of an agent's files is over: the text is what the tool printed, or why it did not run.
  */
-final readonly class CopiedToolRan
+final readonly class CopiedToolRan implements PluginToolEvent
 {
     public function __construct(public string $processId, public string $callerActorId, public string $text) {}
 }
