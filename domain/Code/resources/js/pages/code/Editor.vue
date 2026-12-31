@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import type { CodePlace } from "@components/code/codePlace";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -69,6 +69,12 @@ const otherFolder = computed(() => props.place.folders.find(({ isShown }) => !is
 watch(folders, askOpened, { immediate: true });
 watch(current, readCurrent, { immediate: true });
 
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    if (current.value !== null) showCodeOnPhone();
+});
+
 // ----------[ Methods ]----------
 
 function isVisible(path: string): boolean {
@@ -101,7 +107,11 @@ function toggle(path: string): void {
 
 function openFromTree(path: string): void {
     open(path);
+    showCodeOnPhone();
+}
 
+/** Takes the files away from the code on a screen that shows only one of the two. */
+function showCodeOnPhone(): void {
     if (window.matchMedia(PHONE_WIDTH).matches && isPanelShown(layout.value, FILES)) {
         layout.value = withPanelPressed(layout.value, FILES);
     }
