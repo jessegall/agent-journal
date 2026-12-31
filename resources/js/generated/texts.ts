@@ -80,7 +80,7 @@ export const texts = {
     "artifacts.frontend.review.once": "Copy it now · It is not shown again",
     "artifacts.frontend.review.opened": "Opened :opened of :total",
     "artifacts.frontend.review.paused": "Paused",
-    "artifacts.frontend.review.preparing": "Preparing",
+    "artifacts.frontend.review.preparing": "Preparing :drawn of :total",
     "artifacts.frontend.review.quarter": "90 days",
     "artifacts.frontend.review.replace": "Replace and copy",
     "artifacts.frontend.review.replace_link": "Replace",

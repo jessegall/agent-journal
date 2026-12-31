@@ -319,6 +319,9 @@ readonly setUpHref: string | null,
 readonly newest: number,
 readonly review: ArtifactReviewData | null,
 readonly followed: string[],
+readonly drawn: number,
+readonly total: number,
+readonly goesOut: string | null,
 };
 export type ArtifactSharePage = {
 review: ArtifactReviewData,
