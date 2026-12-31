@@ -52,6 +52,16 @@ final class ImageInspection extends JournalDto
     }
 
     /**
+     * The words the image starts its command with; none for an image without an entrypoint.
+     *
+     * @return Option<list<string>>
+     */
+    public function entrypoint(): Option
+    {
+        return Option::fromValue($this->config['Entrypoint'] ?? null);
+    }
+
+    /**
      * The platform the image runs on, such as linux/arm64.
      */
     public function platform(): string

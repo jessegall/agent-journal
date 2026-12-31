@@ -20,6 +20,7 @@ use Domain\Plugins\Dto\PluginToolCaller;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 
 /**
@@ -36,6 +37,14 @@ final readonly class PluginToolContainer
     private const string DOCKERFILE = 'domain/Plugins/resources/tool/Dockerfile';
 
     private const string TOOLS_FOLDER = 'tools/';
+
+    /**
+     * The files that make the script which writes the input in an image a plugin brings, in their order.
+     */
+    private const array INPUT_SCRIPT = [
+        'domain/Plugins/resources/tool/lib/pieces.sh',
+        'domain/Plugins/resources/tool/input.sh',
+    ];
 
     /**
      * Where the container puts the fields the agent gave.
@@ -97,6 +106,7 @@ final readonly class PluginToolContainer
         private PluginReleaseDisk $disk,
         private DockerService $docker,
         private PluginContainerPreparer $preparer,
+        private Filesystem $filesystem,
     ) {}
 
     /**
@@ -125,14 +135,18 @@ final readonly class PluginToolContainer
         $environment = new EnvironmentVariableBag()
             ->with('FILES', self::packed((object) $this->filesOf($release)));
 
-        foreach (self::piecesOf((object) $input) as $number => $piece) {
+        $writesInput = $image->isDefined() && str_contains(implode(' ', $command), PluginToolDescription::INPUT);
+
+        foreach (self::inputPiecesOf((object) $input, $writesInput) as $number => $piece) {
             $environment = $environment->with("INPUT_{$number}", $piece);
         }
 
         if ($namedFiles !== []) {
             $environment = $environment->with('JOURNAL_PROJECT_NAMES', (string) json_encode($projectNames));
 
-            foreach (self::piecesOf((object) array_map(base64_encode(...), $namedFiles)) as $number => $piece) {
+            $named = PackedFiles::of((object) array_map(base64_encode(...), $namedFiles), JSON_THROW_ON_ERROR);
+
+            foreach (self::piecesOf($named) as $number => $piece) {
                 $environment = $environment->with("NAMED_{$number}", $piece);
             }
         }
@@ -177,6 +191,11 @@ final readonly class PluginToolContainer
             $start = ContainerStart::shortLived($own->image, $environment, $mounts);
         }
 
+        if ($writesInput) {
+            $start = $this->writingInput($start);
+            $line = $this->behindEntrypointOf($start->image, $line);
+        }
+
         $limited = $start->withCommand($line)
             ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
             ->withLogOf(self::LOG_MEGABYTES);
@@ -189,6 +208,38 @@ final readonly class PluginToolContainer
         }
 
         return $this->containers->run($container);
+    }
+
+    /**
+     * The same start, with our script before the command in place of the image's entrypoint.
+     */
+    private function writingInput(ContainerStart $start): ContainerStart
+    {
+        $files = array_map(
+            fn (string $file): string => $this->filesystem->get(base_path($file)),
+            self::INPUT_SCRIPT,
+        );
+
+        // The last word is the name the script runs under; the command follows as its arguments.
+        return $start->withEntrypoint(['sh', '-c', implode("\n", $files), 'sh']);
+    }
+
+    /**
+     * The command with the words the image itself starts with in front of it.
+     *
+     * @param  string  $image
+     * @param  non-empty-list<string>  $command
+     * @return non-empty-list<string>
+     */
+    private function behindEntrypointOf(string $image, array $command): array
+    {
+        foreach ($this->docker->inspectImage($image) as $inspection) {
+            foreach ($inspection->entrypoint() as $words) {
+                return [...$words, ...$command];
+            }
+        }
+
+        return $command;
     }
 
     /**
@@ -270,7 +321,7 @@ final readonly class PluginToolContainer
      */
     private static function packed(object $values): string
     {
-        $pieces = self::piecesOf($values);
+        $pieces = self::piecesOf(PackedFiles::of($values, JSON_THROW_ON_ERROR));
 
         if (count($pieces) > 1) {
             throw PluginRefused::toolTooLarge();
@@ -280,15 +331,31 @@ final readonly class PluginToolContainer
     }
 
     /**
-     * The values as pieces of text that each fit in an environment variable; refused when there are too many.
+     * The input in pieces: plain JSON for a script that cannot unpack, packed for ours.
      *
-     * @param  object  $values
+     * @param  object  $input
+     * @param  bool  $isPlain
      * @return list<string>
      */
-    private static function piecesOf(object $values): array
+    private static function inputPiecesOf(object $input, bool $isPlain): array
     {
-        $packed = PackedFiles::of($values, JSON_THROW_ON_ERROR);
-        $pieces = str_split($packed, PackedFiles::BYTES_LIMIT);
+        // JSON without the unescaped flags is ASCII only, so a piece never ends inside a character.
+        $text = $isPlain
+            ? json_encode($input, JSON_THROW_ON_ERROR)
+            : PackedFiles::of($input, JSON_THROW_ON_ERROR);
+
+        return self::piecesOf($text);
+    }
+
+    /**
+     * The text in pieces that each fit in an environment variable; refused when there are too many.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    private static function piecesOf(string $text): array
+    {
+        $pieces = str_split($text, PackedFiles::BYTES_LIMIT);
 
         if (count($pieces) > self::INPUT_PIECES_LIMIT) {
             throw PluginRefused::toolTooLarge();

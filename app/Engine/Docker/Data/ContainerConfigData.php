@@ -23,6 +23,7 @@ final class ContainerConfigData extends JournalData
      * @param  string  $workingFolder
      * @param  HostConfigData  $hostConfig
      * @param  string|Optional  $user
+     * @param  list<string>|Optional  $entrypoint
      */
     public function __construct(
         #[MapOutputName('Image')]
@@ -39,6 +40,8 @@ final class ContainerConfigData extends JournalData
         public readonly HostConfigData $hostConfig,
         #[MapOutputName('User')]
         public readonly string|Optional $user = new Optional(),
+        #[MapOutputName('Entrypoint')]
+        public readonly array|Optional $entrypoint = new Optional(),
     ) {}
 
     /**
@@ -57,6 +60,7 @@ final class ContainerConfigData extends JournalData
             $workingFolder,
             HostConfigData::fromStart($start),
             $start->user->getOrCall(Optional::create(...)),
+            $start->entrypoint->getOrCall(Optional::create(...)),
         );
     }
 }

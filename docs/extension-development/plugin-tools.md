@@ -81,6 +81,9 @@ tools" and the list of tools before they approve the plugin.
 is told so, and gets the answer when the tool ran. `{report}` is there once your
 [scanner wrote it](plugin-checkers.md#what-a-scanner-can-name).
 
+With a `checker`, your tools and your dashboard run in its image, without the files below `tools/`. For `{input}` that
+image needs `sh`; `{files}` does not work there, and such a manifest is refused.
+
 The command also has `JOURNAL_AGENT`, `JOURNAL_PROJECT` and `JOURNAL_AGENTS_AT_WORK` in its environment.
 
 ### Files the agent names

@@ -37,6 +37,7 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
         $this->assertSame(['sh', 'tools/dashboard.sh', '/tmp/input.json'], $this->started[0]->command);
         $this->assertSame([], $this->started[0]->mounts);
         $this->assertSame(self::SCANNER, $this->started[0]->image);
+        $this->assertSame('sh', $this->started[0]->entrypoint->get()[0]);
     }
 
     public function test_a_release_that_brings_no_image_needs_an_update_and_runs_no_command(): void

@@ -36,7 +36,10 @@ The user sees "Show a dashboard" before they approve the plugin.
 ## What the command gets
 
 The command runs in a container without network, with the plugin's files below `tools/`, for at most 25 seconds. `{input}`
-becomes the path of a JSON file:
+becomes the path of a JSON file. A plugin with a `checker` runs this command in its own image, which has no files below
+`tools/` and needs `sh` for `{input}`.
+
+The file holds:
 
 ```json
 {

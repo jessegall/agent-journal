@@ -321,6 +321,7 @@ final class PluginToolExtensionTest extends EngineTestCase
 
         $this->assertSame('done', (string) $this->responseOf($tool, ['text' => 'two'])->content());
         $this->assertSame($image, $started[0]->start->image);
+        $this->assertSame('sh', $started[0]->start->entrypoint->get()[0]);
         $this->assertTrue($started[0]->dockerfile->isEmpty());
     }
 

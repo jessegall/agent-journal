@@ -541,6 +541,7 @@ return [
     'refused.digest_changed' => 'Release :version changed since you reviewed it. Review it again.',
     'refused.duplicate_file' => 'The package names :path twice.',
     'refused.files_not_requested' => 'No check needs these files.',
+    'refused.files_need_our_image' => 'The tool :id reads files with {files}, which a plugin with its own image cannot do.',
     'refused.files_too_large' => 'The files are too large for a check.',
     'refused.files_unknown_key' => 'This key is not known.',
     'refused.folder_refused' => 'There is no folder :name in the imports folder.',

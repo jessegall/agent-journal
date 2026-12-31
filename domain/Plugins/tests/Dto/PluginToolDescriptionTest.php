@@ -215,6 +215,17 @@ final class PluginToolDescriptionTest extends EngineTestCase
                 ]],
                 self::READS_NAMED,
             ],
+            'files in a plugin that brings its own image' => [
+                [self::EXPLAIN],
+                [
+                    ...self::READS_NAMED,
+                    'permissions' => ['tools.run', 'project.read-named', 'checks.run-image'],
+                    'checker' => [
+                        'image' => 'ghcr.io/someone/recipes@sha256:'.str_repeat('a', 64),
+                        'command' => ['recipes', 'check', '{project}'],
+                    ],
+                ],
+            ],
             'files in a check' => [
                 [[
                     ...self::EXPLAIN,

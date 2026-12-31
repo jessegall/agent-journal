@@ -74,6 +74,16 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertArrayNotHasKey('User', ContainerConfigData::fromStart($start)->toArray());
     }
 
+    public function test_an_entrypoint_is_sent_only_when_the_start_names_one(): void
+    {
+        $start = new ContainerStart(image: 'checker', name: 'checker-1', command: ['list']);
+
+        $named = ContainerConfigData::fromStart($start->withEntrypoint(['sh', '-c']))->toArray();
+
+        $this->assertSame(['sh', '-c'], $named['Entrypoint']);
+        $this->assertArrayNotHasKey('Entrypoint', ContainerConfigData::fromStart($start)->toArray());
+    }
+
     public function test_a_program_with_a_long_answer_gets_a_larger_bounded_log(): void
     {
         $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);

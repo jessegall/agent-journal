@@ -522,6 +522,10 @@ final readonly class PluginManifest
         $names = array_column($this->tools, 'name');
 
         foreach ($this->tools as $position => $tool) {
+            if ($tool->filesField->isDefined() && $this->checkImage()->isDefined()) {
+                throw PluginRefused::filesNeedOurImage($tool->id);
+            }
+
             $isFirst = array_search($tool->name, $names, true) === $position;
 
             if (! $this->allowsTools() || ! $this->isRunnable($tool) || ! $isFirst) {

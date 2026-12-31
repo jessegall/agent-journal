@@ -112,6 +112,7 @@ trait SeedsDashboards
 
         $docker = $this->createStub(DockerService::class);
         $docker->method('inspectVolume')->willReturn(new None());
+        $docker->method('inspectImage')->willReturn(new None());
 
         $this->app->instance(DockerService::class, $docker);
     }

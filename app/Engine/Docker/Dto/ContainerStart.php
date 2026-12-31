@@ -67,6 +67,7 @@ final class ContainerStart extends JournalDto
      * @param  int  $logMegabytesLimit  the most a bounded log keeps, of which the newest stays
      * @param  array<string, int>  $scratchFolders  the most megabytes of each folder kept in memory, by its path
      * @param  Option<string>  $user  who the command runs as, or the image's own user when none is given
+     * @param  Option<non-empty-list<string>>  $entrypoint  what the command is given to, or the image's own when none
      */
     public function __construct(
         public readonly string $image,
@@ -88,6 +89,7 @@ final class ContainerStart extends JournalDto
         public readonly int $logMegabytesLimit = 1,
         public readonly array $scratchFolders = [],
         public readonly Option $user = new None(),
+        public readonly Option $entrypoint = new None(),
     ) {}
 
     /**
@@ -152,6 +154,17 @@ final class ContainerStart extends JournalDto
     public function withCommand(array $command): self
     {
         return clone ($this, ['command' => $command]);
+    }
+
+    /**
+     * The same start with its command given to these words in place of the image's entrypoint.
+     *
+     * @param  non-empty-list<string>  $entrypoint
+     * @return self
+     */
+    public function withEntrypoint(array $entrypoint): self
+    {
+        return clone ($this, ['entrypoint' => new Some($entrypoint)]);
     }
 
     /**

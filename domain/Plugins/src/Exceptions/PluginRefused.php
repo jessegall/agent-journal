@@ -297,6 +297,16 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * For a tool that reads named files in a plugin that brings its own image, which gets no such files.
+     */
+    public static function filesNeedOurImage(string $id): self
+    {
+        $message = __('plugins.refused.files_need_our_image', ['id' => $id]);
+
+        return self::about($id, 'plugin.files_need_our_image', $message);
+    }
+
+    /**
      * For a dashboard the manifest declares in a way the journal does not know, or may not declare.
      */
     public static function invalidDashboard(): self
