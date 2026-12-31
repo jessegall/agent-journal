@@ -53,6 +53,21 @@ because a class, a method or a constant it uses is gone, or it leaves out a meth
 Its page says **Doesn't fit this version** and names what is missing. Its data stays, and it is on again by itself once
 a version of it fits. The update goes on. Installing a version that does not fit is refused.
 
+## Update from the command line
+
+An owner updates an extension under **Settings, Extensions**, with their password. An administrator of the server can do the
+same in the folder of the journal:
+
+```sh
+docker compose exec app php artisan extensions:update acme/box-labels
+```
+
+In a cluster it is `kubectl -n agent-journal exec journal-0 -c app -- php artisan extensions:update acme/box-labels`.
+
+It takes the newest version from where the installed one came from, and tests it as the button does: when a page fails with
+it, the version you have stays. It never installs an extension that is not there yet. The journal opens again with the new
+version, which can close your window. Run the command again to see that it is **Up to date**.
+
 ## Uninstall
 
 An owner chooses **Uninstall** in the menu of the extension, and answers one question:
