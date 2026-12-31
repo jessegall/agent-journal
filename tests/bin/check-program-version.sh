@@ -8,6 +8,7 @@ program_tree() {
 }
 
 check_libraries() {
+    local line entry version
     # Cargo.lock puts each package name and version on successive lines.
     while IFS= read -r line; do
         case "$line" in
