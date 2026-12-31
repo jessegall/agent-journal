@@ -82,13 +82,13 @@ final readonly class AgentAccountAccess
 
     /**
      * Whether the account is the login, on their own machine, of a user the actor works for as an agent on that
-     * machine.
+     * machine, whatever account that agent runs on itself.
      */
     private function isLoginBeside(Account $account, string $actorId): bool
     {
         foreach ($account->actor_id as $userId) {
             return Agent::query()->forActorId($actorId)->option()
-                ->filter(static fn (Agent $agent): bool => $agent->isLocal())
+                ->filter(static fn (Agent $agent): bool => ! $agent->worksInAgentContainer())
                 ->map(fn (Agent $agent): bool => in_array($userId, $this->userIdsOf($agent), true))
                 ->getOrElse(false);
         }

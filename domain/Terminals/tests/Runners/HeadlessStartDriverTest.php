@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\RelayDriver;
@@ -466,6 +467,28 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $receipt = $this->dispatchedBy($parent);
 
         $this->assertSame($accountId, Agent::query()->findOrFail($receipt->agentId)->account_id);
+    }
+
+    #[WritesRecords('an agent in a terminal that works on an account of the journal, not on the login beside it')]
+    public function test_a_parent_on_an_account_of_the_journal_starts_a_child_on_the_login_beside_it(): void
+    {
+        $parent = $this->startedParent();
+        $loginId = (string) Str::ulid();
+
+        $heldId = $this->asActor(
+            $parent->owner_id,
+            fn (): string => $this->heldAccount(new ClaudeAccountProvider(), 'Work'),
+        );
+
+        $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
+            new CreateLocalAccountCommand($loginId, CreateLocalAccountData::new(new CodexAccountProvider())),
+        ));
+
+        Agent::query()->forActorId($parent->agent_actor_id)->update(['account_id' => $heldId]);
+
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->assertSame($loginId, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
     public function test_the_terminal_is_told_as_of_any_command_and_takes_the_child_once(): void
