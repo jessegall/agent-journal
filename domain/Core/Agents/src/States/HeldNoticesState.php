@@ -502,11 +502,13 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Whether the source of a notice names a message.
+     * Whether the source of a notice names a message; news such as errors of the journal names no record at all.
      */
     private static function isAboutMessage(string $source): bool
     {
-        return RecordReference::fromText($source)->isOf(Message::class);
+        return RecordReference::findInText($source)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Message::class))
+            ->isDefined();
     }
 
     /**

@@ -142,6 +142,20 @@ final class HeldNoticesStateTest extends EngineTestCase
         );
     }
 
+    public function test_news_that_names_no_record_wakes_the_agent_too(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('journal-errors', '2 new errors.')),
+        );
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.news_waiting')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
+    }
+
     public function test_an_agent_that_was_stopped_wakes_for_a_message_and_for_no_other_news(): void
     {
         $actorId = $this->agentActor()->actorId();
