@@ -16,7 +16,9 @@ final readonly class WantedStarts
 {
     private const string KEY = 'terminals.starts-wanted.';
 
-    private const string FOLDER = '/requests/starts-wanted';
+    private const string REQUESTS = '/requests';
+
+    private const string FOLDER = self::REQUESTS.'/starts-wanted';
 
     private const string LEAVING = 'terminals.leaving.';
 
@@ -36,9 +38,12 @@ final readonly class WantedStarts
 
         $this->cache->forever(self::KEY.$machineDigest, $first);
 
-        $this->files->ensureDirectoryExists($this->installation.self::FOLDER);
+        // Only the web server may write there; elsewhere the note in the cache reaches the open terminals of the machine.
+        if ($this->files->isWritable($this->installation.self::REQUESTS)) {
+            $this->files->ensureDirectoryExists($this->installation.self::FOLDER);
 
-        $this->files->put($this->fileOf($machineDigest), (string) $first);
+            $this->files->put($this->fileOf($machineDigest), (string) $first);
+        }
     }
 
     /**
