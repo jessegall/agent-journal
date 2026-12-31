@@ -18,13 +18,18 @@ use App\Http\Dialogs\Contracts\ShareSectionSource;
 use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Events\ArtifactReviewEvent;
+use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
 use Domain\Artifacts\Http\Data\ArtifactReviewData;
 use Domain\Artifacts\Http\Data\ReleaseReviewData;
 use Domain\Artifacts\Http\Data\ArtifactShareData;
 use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Policies\ArtifactPolicy;
+use Domain\Artifacts\Support\ArtifactLimits;
+use Domain\Artifacts\Support\StillRules;
 use Override;
 
 /**
@@ -37,6 +42,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         private CurrentActor $viewer,
         private ArtifactPolicy $policy,
         private ReviewReader $reviews,
+        private StillRules $rules,
     ) {}
 
     /**
@@ -87,9 +93,36 @@ final readonly class ArtifactShareSection implements ShareSectionSource
             return $content;
         }
 
-        $followed = DataResolver::broadcastNamesAt([ArtifactReviewEvent::class], [RecordReference::of($artifact)]);
+        $groups = [ArtifactReviewEvent::class, ArtifactScreenEvent::class];
+        $followed = DataResolver::broadcastNamesAt($groups, [RecordReference::of($artifact)]);
+        $shared = $content->withSharing($this->reviews->reviewOf($artifact, $artifact->version), $followed);
 
-        return $content->withSharing($this->reviews->reviewOf($artifact, $artifact->version), $followed);
+        foreach ($artifact->versionNumbered($artifact->version) as $version) {
+            return $this->withScreensOf($version, $shared);
+        }
+
+        return $shared;
+    }
+
+    /**
+     * The content with how many screens of the version are drawn, and what goes out of it.
+     */
+    private function withScreensOf(ArtifactVersion $version, ArtifactShareData $content): ArtifactShareData
+    {
+        $screens = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
+        $rules = $this->rules->number();
+
+        $drawn = $screens->reject(static fn (ArtifactScreen $screen): bool => $screen->isWaiting()
+            || $screen->isStale($rules));
+
+        $files = $version->files()->count();
+
+        $goesOut = __('artifacts.share.goes_out', [
+            'screens' => trans_choice('artifacts.share.screens', $screens->count()),
+            'files' => trans_choice('artifacts.share.files', $files),
+        ]);
+
+        return $content->withScreens($drawn->count(), $screens->count(), $goesOut);
     }
 
     /**

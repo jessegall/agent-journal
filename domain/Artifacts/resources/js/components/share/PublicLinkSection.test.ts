@@ -74,6 +74,9 @@ function content(values: Record<string, unknown> = {}) {
         newest: 3,
         review: review(),
         followed: [".artifacts.review"],
+        drawn: 24,
+        total: 60,
+        goesOut: "What goes out · 60 screens, 12 files",
         ...values,
     };
 }
@@ -146,6 +149,13 @@ describe("The public link of an artifact in Share", () => {
         expect(section.find("[data-share-provider]").exists()).toBe(true);
         expect(section.find("[data-link-create]").exists()).toBe(false);
         expect(mounted().find("[data-share-provider]").exists()).toBe(false);
+    });
+
+    it("says how much goes out, and how far the screens are while it prepares", () => {
+        const section = mounted({ review: review({ copy: copy("preparing") }) });
+
+        expect(section.find("[data-share-goes-out]").text()).toContain("60 screens, 12 files");
+        expect(section.find("[data-process-progress-bar]").attributes("style")).toContain("40%");
     });
 
     it("asks for a version first", () => {

@@ -27,6 +27,9 @@ final class ArtifactShareData extends JournalData
      * @param  int  $newest  the number of the newest version; 0 without one
      * @param  Option<ArtifactReviewData>  $review  where sharing of that version stands; none without one
      * @param  list<string>  $followed  the events after which the dialog reads it again
+     * @param  int  $drawn  how many screens of that version are drawn and ready to go out
+     * @param  int  $total  how many screens that version has
+     * @param  Option<string>  $goesOut  how much a link to that version sends out; none without one
      */
     public function __construct(
         public readonly Option $address,
@@ -38,6 +41,9 @@ final class ArtifactShareData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, ArtifactReviewData::class)]
         public readonly Option $review = new None(),
         public readonly array $followed = [],
+        public readonly int $drawn = 0,
+        public readonly int $total = 0,
+        public readonly Option $goesOut = new None(),
     ) {}
 
     /**
@@ -60,6 +66,23 @@ final class ArtifactShareData extends JournalData
         return clone ($this, [
             'review' => new Some($review),
             'followed' => $followed,
+        ]);
+    }
+
+    /**
+     * The same with how far the screens of the version are and what goes out of it.
+     *
+     * @param  int  $drawn
+     * @param  int  $total
+     * @param  string  $goesOut
+     * @return self
+     */
+    public function withScreens(int $drawn, int $total, string $goesOut): self
+    {
+        return clone ($this, [
+            'drawn' => $drawn,
+            'total' => $total,
+            'goesOut' => new Some($goesOut),
         ]);
     }
 }

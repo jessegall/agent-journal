@@ -3,6 +3,9 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
+import StepButtons from "@components/layout/StepButtons.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { ArtifactShareData, ReleaseReviewData } from "@generated/types/artifacts";
 import { rememberShare } from "@shared/shareReturn";
@@ -61,6 +64,18 @@ const isPreparing = computed(
 );
 
 const problem = computed(() => Object.values(form.errors)[0]);
+
+const progress = computed(() => ({
+    step: 1,
+    percentage: props.content.total ? Math.floor((props.content.drawn / props.content.total) * 100) : 0,
+}));
+
+const press = computed(() => {
+    if (!props.content.address) return props.content.setUpHref ? "setUp" : "none";
+    if (review.value?.isOff) return review.value.turnOn?.href ? "turnOn" : "none";
+
+    return review.value && !isPreparing.value ? "create" : "none";
+});
 
 const makeLabel = computed(() => {
     if (own.value?.state === "failed") return translate("artifacts.frontend.review.retry");
@@ -193,11 +208,6 @@ function setUp(): void {
             <template v-for="tunnel in content.tunnels" :key="tunnel.key">
                 <ShareTunnel :tunnel="tunnel" />
             </template>
-            <template v-if="content.setUpHref">
-                <SecondaryButton class="self-start" data-set-up-tunnel @click="setUp">
-                    {{ translate("artifacts.frontend.share.set_up") }}
-                </SecondaryButton>
-            </template>
             <template v-if="content.restriction">
                 <p class="m-0 text-field text-text-2" data-setup-restricted>{{ content.restriction }}</p>
             </template>
@@ -206,16 +216,6 @@ function setUp(): void {
             <p class="m-0 text-field text-text-2" data-links-off>
                 {{ review.offReason ?? translate("artifacts.frontend.review.off") }}
             </p>
-            <template v-if="review.turnOn?.href">
-                <PrimaryButton
-                    class="self-start"
-                    :pending="form.processing"
-                    data-links-turn-on
-                    @click="send(review.turnOn.href)"
-                >
-                    {{ translate("artifacts.frontend.review.turn_on") }}
-                </PrimaryButton>
-            </template>
         </template>
         <template v-else-if="review">
             <div class="flex flex-wrap items-center gap-2.5" data-link-lifetime>
@@ -230,17 +230,21 @@ function setUp(): void {
                 <p class="m-0 text-field text-danger" role="alert" data-release-fault>{{ own.fault }}</p>
             </template>
             <template v-if="isPreparing">
-                <p class="m-0 text-field text-text-2" role="status" data-release-preparing>
-                    {{ translate("artifacts.frontend.review.preparing") }}
+                <p class="m-0" role="status" data-release-preparing>
+                    <ProcessProgressBar
+                        :progress="progress"
+                        :note="
+                            translate('artifacts.frontend.review.preparing', {
+                                drawn: content.drawn,
+                                total: content.total,
+                            })
+                        "
+                        is-whole
+                    />
                 </p>
             </template>
-            <template v-else>
-                <PrimaryButton class="self-start" :pending="status === 'sending'" data-link-create @click="make">
-                    {{ makeLabel }}
-                </PrimaryButton>
-            </template>
             <details class="text-small text-text-3" data-share-goes-out>
-                <summary class="cursor-pointer">{{ translate("artifacts.frontend.review.words") }}</summary>
+                <summary class="cursor-pointer">{{ content.goesOut }}</summary>
                 <ul class="m-0 mt-1.5 flex list-disc flex-col gap-0.5 pl-5">
                     <li>{{ translate("artifacts.frontend.review.saved_copies") }}</li>
                     <li>{{ translate("artifacts.frontend.review.hidden") }}</li>
@@ -262,5 +266,28 @@ function setUp(): void {
         <template v-if="status === 'refused'">
             <p class="m-0 text-field text-danger" role="alert" data-link-refused>{{ refusal }}</p>
         </template>
+        <StepButtons>
+            <SwitchCase :value="press">
+                <template #setUp>
+                    <PrimaryButton data-set-up-tunnel @click="setUp">
+                        {{ translate("artifacts.frontend.share.set_up") }}
+                    </PrimaryButton>
+                </template>
+                <template #turnOn>
+                    <PrimaryButton
+                        :pending="form.processing"
+                        data-links-turn-on
+                        @click="send(review?.turnOn?.href ?? '')"
+                    >
+                        {{ translate("artifacts.frontend.review.turn_on") }}
+                    </PrimaryButton>
+                </template>
+                <template #create>
+                    <PrimaryButton :pending="status === 'sending'" data-link-create @click="make">
+                        {{ makeLabel }}
+                    </PrimaryButton>
+                </template>
+            </SwitchCase>
+        </StepButtons>
     </section>
 </template>

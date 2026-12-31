@@ -105,7 +105,7 @@ return [
     'frontend.review.replace_link' => 'Replace',
     'frontend.review.retry' => 'Try again',
     'frontend.review.save' => 'Save',
-    'frontend.review.preparing' => 'Preparing',
+    'frontend.review.preparing' => 'Preparing :drawn of :total',
     'frontend.review.quarter' => '90 days',
     'frontend.review.saved_copies' => 'Anyone you send the link to can save it and pass it on',
     'frontend.review.start' => 'Review before sharing',
@@ -317,7 +317,10 @@ return [
 
     // ----------[ Share ]----------
 
+    'share.files' => ':count file|:count files',
+    'share.goes_out' => 'What goes out · :screens, :files',
     'share.holds_chat_file' => 'Contains a file from a chat',
+    'share.screens' => ':count screen|:count screens',
 
     // ----------[ Link ]----------
 

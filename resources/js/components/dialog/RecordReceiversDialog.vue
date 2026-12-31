@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
@@ -9,6 +9,7 @@ import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
+import { provideStepFooter } from "@shared/stepFooter";
 import { translate } from "@shared/translate";
 import { date } from "@shared/format";
 import { useDialog } from "@shared/useDialog";
@@ -35,6 +36,7 @@ const words = ref("");
 const way = ref<"agents" | "section" | null>(null);
 const chosen = ref<string[]>([]);
 const staysShared = ref(true);
+const footer = useTemplateRef<HTMLElement>("footer");
 let cancelSearch: (() => void) | null = null;
 
 // ----------[ Composables ]----------
@@ -45,8 +47,6 @@ const { isSaving, save } = useSavedInTurn();
 // ----------[ Computed ]----------
 
 const section = computed(() => props.content?.section);
-const shownWay = computed(() => (section.value ? way.value : "agents"));
-
 const shownWay = computed(() => (section.value ? way.value : "agents"));
 
 const groups = computed(() => {
@@ -67,6 +67,13 @@ watch(
         if (isUnderWay && way.value === null) way.value = "section";
     },
     { immediate: true },
+);
+
+// ----------[ Lifecycle ]----------
+
+provideStepFooter(
+    footer,
+    computed(() => shownWay.value ?? "ways"),
 );
 
 // ----------[ Methods ]----------
@@ -183,6 +190,7 @@ function send(): void {
             <GhostButton data-share-back @click="way = null">{{ BACK }}</GhostButton>
         </template>
         <template #actions>
+            <div ref="footer" class="flex min-h-8 items-center gap-2" data-step-footer></div>
             <template v-if="content?.clearLabel && shownWay === 'agents'">
                 <GhostButton :disabled="chosen.length === 0" data-stop-sharing @click="share([])">
                     {{ content.clearLabel }}
