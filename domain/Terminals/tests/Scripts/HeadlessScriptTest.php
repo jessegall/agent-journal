@@ -363,6 +363,19 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_the_end_of_a_session_is_sent_after_a_turn_that_passed_or_was_stopped_and_not_one_that_failed(): void
+    {
+        $turns = $this->turnsOfChild(['SESSION_ENDS' => 'yes', 'AFTER' => 'failure']);
+        $ends = array_values(preg_grep('/^codex SessionEnd: /', $turns));
+
+        $this->assertSame([
+            'codex SessionEnd: end of first line',
+            'codex SessionEnd: end of second line',
+            'codex SessionEnd: end of a long turn',
+        ], $ends);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_waits_until_the_journal_answers(): void
     {
         $turns = $this->turnsOfChild(['ANSWERS_AT' => '3']);

@@ -70,7 +70,8 @@ start_apart() (
     export JOURNAL_PARENT_PID
     unset JOURNAL_SEGMENT JOURNAL_COMMANDS_FOLDER
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW JOURNAL_MACHINE_RUN JOURNAL_LAUNCHER_PID
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW JOURNAL_MACHINE_RUN JOURNAL_LAUNCHER_PID \
+        JOURNAL_SESSION_END_FILE
     forget_driver_sessions
     shorten_subagents_log
     # A Mac has no setsid; its shell makes the process group itself.
@@ -258,6 +259,9 @@ run_headless() {
                     return_machine_branch "$JOURNAL_MACHINE_RUN" || :
                     return_machine_snapshot "$JOURNAL_MACHINE_RUN" || :
                 fi
+                # A turn that failed ends the run with its reason, and one with a line waiting goes on.
+                [ -n "$failure" ] || [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ] ||
+                    send_session_end "$driver" "$config"
             else
                 failure=$(read_login_refusal)
             fi
@@ -275,6 +279,13 @@ run_headless() {
     [ -z "$waiter" ] || kill "$waiter" 2> /dev/null
     rm -f -- "$config/disconnected" "$wake" "$JOURNAL_DISPLAY_FOLDER/input"
     HEADLESS_FAILURE=$failure
+}
+
+# Sends the end of the session that the last turn kept, when it kept one: send_session_end <driver> <chat folder>
+send_session_end() {
+    [ -s "$2/session-end" ] || return 0
+    sh "$JOURNAL_BUNDLE/journal-hook.sh" "$1" SessionEnd < "$2/session-end" > /dev/null 2>&1 7>&- || :
+    rm -f -- "$2/session-end"
 }
 
 # Whether a process of the chat runs or waits its turn, or an agent it started still works: is_waited_on <chat folder>
@@ -396,6 +407,9 @@ open_turn_input() {
 # stop. A driver that takes messages gets them on its input, one turn each; another gets one prompt.
 run_headless_turn() {
     local config=$1 turn status born
+    local JOURNAL_SESSION_END_FILE="$config/session-end"
+    export JOURNAL_SESSION_END_FILE
+    rm -f -- "$JOURNAL_SESSION_END_FILE"
     rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt" "$config/turn-stopped" "$config/turn-kept" "$config/turn-from"
     # A Mac has no setsid; its shell makes the group itself, which one on Linux does only in a terminal.
     command -v setsid > /dev/null 2>&1 || set -m

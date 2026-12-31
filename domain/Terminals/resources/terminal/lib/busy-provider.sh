@@ -8,9 +8,9 @@ REFUSED_SECONDS=10
 BUSY_SECONDS=30
 
 # Runs the turn until the provider answered it, and leaves the session it ended in in HEADLESS_SESSION. Fails when the
-# driver failed on something else: run_patient_turn <chat folder> <model> <effort> <session> [the driver's flags...]
+# driver failed on something else, or when no model answered in two rounds: run_patient_turn <chat folder> <model> <effort> <session> [the driver's flags...]
 run_patient_turn() {
-    local config=$1 model=$2 effort=$3 own=$2 others=${START_OTHER_MODELS:-} since now
+    local config=$1 model=$2 effort=$3 own=$2 others=${START_OTHER_MODELS:-} since now told= rounds=0
     HEADLESS_SESSION=$4
     shift 4
     since=$(date +%s)
@@ -30,15 +30,22 @@ run_patient_turn() {
             # What it did stands in its session, so it goes on there and nothing is done twice.
             HEADLESS_SESSION=$(read_turn_session "$config" "$HEADLESS_SESSION")
             print_text launcher.turn_goes_on > "$config/prompt"
-            since=$now
+            since=$now rounds=0
+            tell_busy_turn "$model" "$model"
             pause_turn "$config" 2 || return 0
         elif [ "$model" = "$own" ] && [ "$((now - since))" -lt "$BUSY_SECONDS" ]; then
+            # Said once, as each try in these seconds would repeat the line.
+            [ -n "$told" ] || tell_busy_turn "$model" "$model"
+            told=yes
             pause_turn "$config" 2 || return 0
         elif [ -n "$others" ]; then
             tell_busy_turn "$model" "${others%%,*}"
             model=${others%%,*}
             case $others in *,*) others=${others#*,} ;; *) others= ;; esac
         else
+            rounds=$((rounds + 1))
+            [ "$rounds" -lt 2 ] || return 1
+            tell_busy_turn "$model" "$model"
             pause_turn "$config" "$BUSY_SECONDS" || return 0
             model=$own
             others=${START_OTHER_MODELS:-}

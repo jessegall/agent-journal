@@ -25,7 +25,9 @@ final class BusyProviderScriptTest extends EngineTestCase
     public static function busyTurns(): iterable
     {
         $first = 'first in a new session < the work';
-        $told = 'the chat is told';
+        $told = 'the chat is told: model=first next=second';
+        $stays = 'the chat is told: model=first next=first';
+        $secondStays = 'the chat is told: model=second next=second';
         $second = 'second in a new session < the work';
 
         foreach (['claude', 'codex'] as $driver) {
@@ -36,9 +38,35 @@ final class BusyProviderScriptTest extends EngineTestCase
                 $first,
                 'first in thread-1 < launcher.turn_goes_on',
                 'answered',
+                $stays,
             ]];
 
-            yield "{$driver} without any model" => [$driver, 'none', [$first, $second, $first, 'answered', $told]];
+            yield "{$driver} without any model for a while" => [$driver, 'none', [
+                $first,
+                $second,
+                $first,
+                'answered',
+                $told,
+                $secondStays,
+            ]];
+
+            yield "{$driver} without any model" => [$driver, 'never', [
+                $first,
+                $second,
+                $first,
+                $second,
+                $driver === 'claude' ? 'Overloaded' : 'The server is overloaded.',
+                $told,
+                $secondStays,
+                $told,
+            ]];
+
+            yield "{$driver} whose model is free at the next try" => [$driver, 'again', [
+                $first,
+                $first,
+                'answered',
+                $stays,
+            ]];
             yield "{$driver} that fails on something else" => [$driver, 'other', [$first, 'Not signed in.']];
         }
     }

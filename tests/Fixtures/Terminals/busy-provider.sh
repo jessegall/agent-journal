@@ -2,7 +2,8 @@
 # Runs one turn of an agent without a window past a provider that has no room, with a mock of the driver, and writes
 # each call of the driver with its session and its prompt: busy-provider.sh <folder> <root of the repository> <driver> <case>
 # "waits" has the first model refuse and then say nothing, "ends" has it give up by itself, "worked" has it do so after
-# a tool, "none" has no model answer in the first round, and "other" has the turn fail on something else.
+# a tool, "none" has no model answer in the first round, "never" none at all, "again" has the same model answer the
+# second time, and "other" has the turn fail on something else.
 set -u
 
 folder=$1
@@ -14,8 +15,9 @@ JOURNAL_BUNDLE="$folder/bundle"
 JOURNAL_SERVER_FOLDER="$folder/server"
 JOURNAL_PROJECT_ROOT="$folder/project"
 JOURNAL_DISPLAY_FOLDER="$folder/display"
+JOURNAL_CHAT_FOLDER="$folder/chat"
 CALLS="$folder/calls"
-export HOME JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_DISPLAY_FOLDER CASE CALLS
+export HOME JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_DISPLAY_FOLDER JOURNAL_CHAT_FOLDER CASE CALLS
 mkdir -p "$JOURNAL_BUNDLE" "$folder/chat" "$JOURNAL_PROJECT_ROOT" "$JOURNAL_DISPLAY_FOLDER"
 : > "$CALLS"
 
@@ -41,8 +43,32 @@ case $driver in
 esac
 export REFUSED WORKED ANSWERED ENDED FAILED
 
-# The mock Claude reads the line that gives it its prompt, as its input stays open for more.
+# The journal ends the run of a chat once it gets the hook of the end of its session; the waiter is then refused and
+# says so in the chat folder.
+mkdir -p "$folder/tools"
+cat > "$folder/tools/curl" <<'MOCK'
+#!/bin/sh
+cat < /dev/null
+case "$*" in
+    */hooks/claude | */hooks/codex)
+        : > "$JOURNAL_CHAT_FOLDER/disconnected"
+        printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
+        ;;
+esac
+printf '200'
+MOCK
+chmod +x "$folder/tools/curl"
+PATH="$folder/tools:$PATH"
+export PATH
+
+# The mock Claude reads the line that gives it its prompt, as its input stays open for more. Like the real program, it
+# sends the end of its session however it ends, also when it is stopped.
 cat > "$folder/program" <<'MOCK'
+end_session() {
+    printf '{"session_id":"thread-1","hook_event_name":"SessionEnd","reason":"other"}' |
+        sh "$JOURNAL_BUNDLE/journal-hook.sh" "$DRIVER" SessionEnd > /dev/null 2>&1
+}
+trap 'end_session; exit 143' TERM
 case $DRIVER in
     claude) prompt=$(head -n 1 | jq -r '.message.content') ;;
     *) prompt=$(cat) ;;
@@ -54,12 +80,14 @@ case $CASE/$1/$number in
         printf '{"type":"thread.started","thread_id":"thread-1"}\n'
         [ "$CASE" != worked ] || printf '%s\n' "$WORKED"
         printf '%s\n' "$REFUSED"
-        exec sleep 60
+        sleep 60 &
+        wait "$!"
         ;;
-    ends/first/*) printf '%s\n%s\n' "$REFUSED" "$ENDED" && exit 1 ;;
-    other/*) printf '%s\n' "$FAILED" && exit 1 ;;
+    ends/first/* | never/* | again/first/1) printf '%s\n%s\n' "$REFUSED" "$ENDED" && end_session && exit 1 ;;
+    other/*) printf '%s\n' "$FAILED" && end_session && exit 1 ;;
 esac
 printf '%s\n' "$ANSWERED"
+end_session
 MOCK
 
 # shellcheck disable=SC1090
@@ -73,14 +101,16 @@ MOCK
 DRIVER=$driver
 export DRIVER
 JOURNAL_TOKEN=token
+export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE
 JOURNAL_ORIGIN_FILE="$folder/origin"
 printf 'http://journal\n' > "$JOURNAL_ORIGIN_FILE"
-send_signed() { [ "$6 $8" = 'model=first next=second' ] && : > "$folder/told"; }
+send_signed() { printf 'the chat is told: %s %s\n' "$6" "$8" >> "$folder/told"; }
 print_text() { printf '%s' "$1"; }
 run_turn() { run_in_new_group sh "$folder/program" "$2" "$4"; }
 # The launcher waits seconds; here a moment, and the first model has no second try.
 sleep() { /bin/sleep 0.2; }
 BUSY_SECONDS=0
+[ "$CASE" != again ] || BUSY_SECONDS=30
 START_OTHER_MODELS=second
 
 mkfifo "$JOURNAL_DISPLAY_FOLDER/wake"
@@ -90,5 +120,5 @@ run_patient_turn "$folder/chat" first low '' && ending=answered || ending=$(read
 cat "$CALLS"
 printf '%s\n' "$ending"
 wait
-[ ! -e "$folder/told" ] || echo 'the chat is told'
+[ ! -e "$folder/told" ] || cat "$folder/told"
 [ -z "$FOLLOW_READER$FOLLOW_PICKER" ] && echo 'nothing follows it any more'

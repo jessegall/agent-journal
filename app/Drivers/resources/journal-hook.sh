@@ -109,6 +109,11 @@ main() {
         cat > /dev/null
         exit 0
     fi
+    # A launcher that may run the turn again keeps the end of the session and sends it itself, as it ends the run.
+    if [ "$hook_type" = SessionEnd ] && [ -n "${JOURNAL_SESSION_END_FILE:-}" ]; then
+        cat > "$JOURNAL_SESSION_END_FILE"
+        exit 0
+    fi
     case "$hook_type" in
         PreCompact | PostCompact)
             send_compaction "$protocol" "$hook_type"

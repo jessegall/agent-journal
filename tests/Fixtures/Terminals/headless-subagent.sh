@@ -20,6 +20,11 @@ cp "$root/domain/Terminals/resources/terminal/lib/session-folder.sh" "$JOURNAL_B
 cp "$root/resources/terminal/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/resources/terminal-drivers/codex/lib/sign-ins/codex.sh" "$JOURNAL_BUNDLE/lib/sign-ins/"
 
+# The end of a session that a turn kept is logged where the turns are.
+cat > "$JOURNAL_BUNDLE/journal-hook.sh" <<'MOCK'
+printf '%s %s: %s\n' "$1" "$2" "$(cat)" >> "$JOURNAL_SERVER_FOLDER/chats/run2/turns"
+MOCK
+
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 give() {
     while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || [ "$(grep -c . "$2/done")" != "$3" ]; do sleep 0.1; done
@@ -68,6 +73,7 @@ fi
 prompt=$(cat)
 settings=$(sed -e '/^\[/,$d' -e '/^$/d' -e '/^#/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
 printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"
+[ -z "${SESSION_ENDS:-}" ] || printf 'end of %s\n' "$prompt" > "$JOURNAL_SESSION_END_FILE"
 [ -z "${SHOW_PLACE:-}" ] || printf 'place=%s\n' "$(nice)" >> "$CODEX_HOME/turns"
 printf '{"type":"thread.started","thread_id":"thread-1"}\n'
 case "$prompt" in

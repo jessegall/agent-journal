@@ -35,6 +35,7 @@ return [
 
     'agent_change.account' => 'Account',
     'agent_change.busy' => ':model overloaded · Switched to :next',
+    'agent_change.busy_again' => ':model overloaded · Trying again',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
     'agent_change.no_usage_left' => ':provider usage limit reached',

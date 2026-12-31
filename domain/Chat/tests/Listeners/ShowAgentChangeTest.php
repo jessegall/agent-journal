@@ -97,6 +97,18 @@ final class ShowAgentChangeTest extends EngineTestCase
         $this->assertNull($this->shownChange());
     }
 
+    public function test_a_try_on_the_same_model_says_that_it_tries_again(): void
+    {
+        $busy = new UsedChoiceData($this->accountId, 'codex', 'gpt-6.2-sol', 'low');
+
+        $this->dispatch(new MoveBusyTurnCommand($this->agent->id, new MoveBusyTurnData($this->chatId, $busy, $busy)));
+
+        $mark = json_encode(ChatMark::query()->sole()->toArray());
+
+        $this->assertStringContainsString('Trying again', $mark);
+        $this->assertStringNotContainsString('Switched to', $mark);
+    }
+
     #[DataProvider('choices')]
     public function test_a_choice_stands_in_the_chat_until_the_agent_runs_on_it(
         string $model,
