@@ -27,6 +27,14 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses the work of an agent whose account was deleted.
+     */
+    public static function deleted(): self
+    {
+        return new self('account.deleted', __('core.engine.drivers.accounts.refused.deleted'));
+    }
+
+    /**
      * Refuses an account whose folder holds no login of the provider.
      */
     public static function loginMissing(string $accountId, string $provider): self

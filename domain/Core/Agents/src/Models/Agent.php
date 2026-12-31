@@ -572,10 +572,12 @@ final class Agent extends RootModel implements
         $this->used_choice = new Some($choice);
 
         if ($this->isNative()) {
-            $models = $this->account->provider->models();
+            foreach ($this->presentAccount() as $account) {
+                $models = $account->provider->models();
 
-            $this->model = $models->modelOf($choice->model);
-            $this->effort = $models->effortOf($choice->effort);
+                $this->model = $models->modelOf($choice->model);
+                $this->effort = $models->effortOf($choice->effort);
+            }
 
             if ($this->isDirty(['model', 'effort'])) {
                 $this->raise(new NativeAgentSettingsTaken($this->id, $this->actor_id, $this->number, $this->name));
@@ -938,12 +940,23 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * The account the agent runs on; none while its account was deleted and no other took its place.
+     *
+     * @return Option<Account>
+     */
+    public function presentAccount(): Option
+    {
+        return Option::fromValue($this->account);
+    }
+
+    /**
      * Whether the agent works on its owner's own machine: with the login there, or on a driver that runs there with an
      * account the journal holds.
      */
     public function isLocal(): bool
     {
-        return $this->account->isLocal() || Reflector::matchesType($this->driver, RelayDriver::class);
+        return $this->presentAccount()->filter(static fn (Account $account): bool => $account->isLocal())->isDefined()
+            || Reflector::matchesType($this->driver, RelayDriver::class);
     }
 
     /**
@@ -1077,7 +1090,12 @@ final class Agent extends RootModel implements
      */
     public function modelFor(NativeSubagentData $report): DriverModel
     {
-        return $report->model->flatMap($this->account->provider->findModel(...))->getOrElse($this->model);
+        $account = $this->presentAccount();
+
+        return $report->model
+            ->flatMap(static fn (string $model): Option => $account
+                ->flatMap(static fn (Account $held): Option => $held->provider->findModel($model)))
+            ->getOrElse($this->model);
     }
 
     /**

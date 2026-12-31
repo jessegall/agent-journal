@@ -12,8 +12,8 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Models\Agent;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Which accounts agents run on: a user starts them on the accounts they may use, and an agent on its own account or one
@@ -101,7 +101,7 @@ final readonly class AgentAccountAccess
      */
     public function assertMayGoOn(Agent $agent): void
     {
-        $account = $agent->account;
+        $account = $agent->presentAccount()->getOrThrow(AccountRefused::deleted());
 
         if ($account->is_for_everyone) {
             return;

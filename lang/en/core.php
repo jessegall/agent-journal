@@ -214,6 +214,7 @@ return [
     'engine.drivers.accounts.jobs.watch_login.timed_out' => 'The sign-in took too long.',
     'engine.drivers.accounts.local_label' => ':provider on your machine',
     'engine.drivers.accounts.next_default_label.label' => ':label account',
+    'engine.drivers.accounts.refused.deleted' => 'The account of this agent was deleted. Choose another account.',
     'engine.drivers.accounts.refused.delivery_method_not_offered' => 'Not available here. Choose one from the list.',
     'engine.drivers.accounts.refused.login_ended' => 'This sign-in expired. Start again.',
     'engine.drivers.accounts.refused.login_missing' => 'Account :account_id has no :provider sign-in. Sign in again.',

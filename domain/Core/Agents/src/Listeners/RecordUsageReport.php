@@ -32,10 +32,12 @@ final readonly class RecordUsageReport
     {
         foreach ($event->usageReport->filter($this->isNew($event->actorId, ?)) as $report) {
             foreach (Agent::query()->forActorIds([$event->actorId])->option() as $agent) {
-                $isRecent = $agent->account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES));
+                foreach ($agent->presentAccount() as $account) {
+                    $isRecent = $account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES));
 
-                if (! $isRecent || $agent->account->learnsFrom($report)) {
-                    $this->commands->dispatch(new RecordUsageLimitsCommand($agent->account_id, $report));
+                    if (! $isRecent || $account->learnsFrom($report)) {
+                        $this->commands->dispatch(new RecordUsageLimitsCommand($account->id, $report));
+                    }
                 }
             }
         }

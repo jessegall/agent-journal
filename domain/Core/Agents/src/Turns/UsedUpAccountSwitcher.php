@@ -8,12 +8,13 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\AccountChooser;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Contracts\AgentChoiceSource;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 
@@ -41,7 +42,7 @@ final readonly class UsedUpAccountSwitcher
     public function switchWhenUsedUp(string $agentId): void
     {
         $agent = Agent::query()->findOrFail($agentId);
-        $account = $agent->account;
+        $account = $agent->presentAccount()->getOrThrow(AccountRefused::deleted());
 
         if ($agent->is_choice_by_hand || $this->chooser->hasUsageLeft($account->asResource())) {
             return;
