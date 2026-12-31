@@ -176,6 +176,17 @@ final class TerminalAgentStartDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the start commit set.
+     *
+     * @param  Option<string>|string  $startCommit
+     * @return self
+     */
+    public function startCommit(mixed $startCommit): self
+    {
+        return $this->with('startCommit', $startCommit);
+    }
+
+    /**
      * The TerminalAgentStartData of the values set; refused while a required value is missing.
      *
      * @return TerminalAgentStartData

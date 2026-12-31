@@ -150,6 +150,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> runningWithoutTerminal()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOn(string $machineDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> wantingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> wantingStartOn(string $machineDigest)

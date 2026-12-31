@@ -438,6 +438,7 @@ readonly count: number,
 export type BesideRun = {
 readonly origin: undefined,
 readonly isInCopy: boolean,
+readonly commit: string | null,
 };
 export type BulkMessageOutcome = {
 readonly sent: SentMessage[],
