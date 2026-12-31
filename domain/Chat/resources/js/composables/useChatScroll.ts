@@ -111,7 +111,9 @@ export function useChatScroll(options: ChatScrollOptions) {
 
         message.scrollIntoView({ block: isTallerThanList ? "start" : "center" });
         standAt(messageLog.value?.scrollTop ?? 0);
-        message.focus({ preventScroll: true });
+
+        // The search keeps the focus: whoever types goes on typing, and Enter goes to the next one.
+        if (!document.activeElement?.closest("[data-chat-search]")) message.focus({ preventScroll: true });
 
         return true;
     }
