@@ -508,7 +508,7 @@ return [
     'pages.setups.terminal.no_program_title' => 'No program installed',
     'pages.setups.terminal.on_machine_line' => 'On :machine',
     'pages.setups.terminal.press_enter_title' => 'Press Enter in your terminal',
-    'pages.setups.terminal.title' => 'Your terminal',
+    'pages.setups.terminal.title' => 'Your machine',
     'pages.unused_files.check' => 'Check now',
     'pages.unused_files.checking' => 'Checking storage…',
     'pages.unused_files.delete_all' => 'Delete unused files',
@@ -688,7 +688,7 @@ return [
     // ----------[ Setups ]----------
 
     'setups.terminal_option.option.line' => 'Paste one command in your project\'s folder',
-    'setups.terminal_option.option.title' => 'Your terminal',
+    'setups.terminal_option.option.title' => 'Your machine',
     'setups.new_option.new_chat_label' => 'New project',
     'setups.new_option.option.line' => 'Start with an empty folder',
     'setups.new_option.option.title' => 'Empty project',

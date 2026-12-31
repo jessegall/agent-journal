@@ -425,7 +425,7 @@ return [
     'frontend.new_chat.repository' => 'Let agents use :name',
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
-    'frontend.new_chat.terminal' => 'Your terminal',
+    'frontend.new_chat.terminal' => 'Your machine',
     'frontend.new_chat.where' => 'Where does it run?',
     'frontend.open_chat.dock' => 'Dock',
     'frontend.open_chat.full_page' => 'Open full page',

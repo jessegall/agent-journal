@@ -1103,7 +1103,7 @@ return [
     'frontend.users.submit' => 'Invite',
     'frontend.users.waiting' => '{1} :joined can sign in · 1 pending|[2,*] :joined can sign in · :count pending',
     'frontend.users.you' => 'You',
-    'frontend.where.terminal' => 'Your terminal',
+    'frontend.where.terminal' => 'Your machine',
     'frontend.where.terminal_line' => 'Run one command in your project',
     'frontend.words.back' => 'Back',
     'frontend.words.cancel' => 'Cancel',
