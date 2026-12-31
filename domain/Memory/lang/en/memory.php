@@ -74,7 +74,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a memory of your own with the next memory number. A fact that every agent of the project needs is a note: notes_create.',
-    'mcp.tools.create.permanent.description' => 'Whether it never fades and is never weighed. True when the user asked you to remember it, only you need it and it will always hold. Never for what stops being true some day, such as after a release or a date.',
+    'mcp.tools.create.permanent.description' => 'Whether it never fades and is never weighed. True when the user asked you to remember it, only you need it and it holds for as long as you can see ahead. Never for what you know will pass, such as with a release or a deadline.',
     'mcp.tools.create.text.description' => 'What to keep, in one or two plain sentences.',
     'mcp.tools.create.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.delete.description' => 'Deletes a memory.',

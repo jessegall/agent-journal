@@ -23,8 +23,8 @@ already decided. Stop at the first yes.
 2. **Is it a fact that others who work on the project need too**, such as the address of a server, a name or a place? It is
    a note: `notes_create`, and then `records_share` with `project`, so every agent of the project finds it. No memory
    beside it: your overview names the notes of your project.
-3. **Will it stop being true some day**, such as after a release, a task or a date? Give it the weight 9, and weigh it 9
-   again until it has passed.
+3. **Do you know now that it will pass**, such as with a release, a task or a deadline? Give it the weight 9, and weigh it
+   9 again until it has passed.
 4. **Otherwise it is yours for good**: a permanent memory, `memories_create` with `permanent`.
 
 A standing wish of the user ("no more", "always", "from now on") is always a memory, also when you follow it right away.
@@ -55,19 +55,21 @@ or removed when it is no longer true. `memories_update` corrects one that is mos
 
 ## Permanent memories
 
-A permanent memory never fades and is never weighed. It is only for what you must always remember. More than three you
-chose yourself is a sign that they are not.
+A permanent memory never fades and is never weighed. It is only for what holds for as long as you can see ahead. Things may
+change one day: then you change it. More than three you chose yourself is a sign that they are not.
 
-**Will it stop being true some day?** Then it is never permanent, also when the user asked you to remember it: give it a
-weight. **Will it always hold, and did the user ask you to remember it for yourself?** Then it is permanent, and you skip
-the questions. For what you decide to keep yourself, make it permanent only when the answer to every question is yes.
+1. **Do you know now that it will pass?** Then it is not permanent, also when the user asked you to remember it: give it a
+   weight.
+2. **Did the user ask you to remember it, and is it only for you?** Then it is permanent. So is what comes back, such as a
+   birthday or a meeting every Monday.
+3. **Did you decide yourself to keep it?** Then it is permanent only when the answer to every question is yes:
 
-1. Must you know it in every piece of work you will ever do here, not only in this task?
-2. Are you certain, or as good as certain, that it will not change?
-3. Did the user say it, or did you see it proven? Never something you suppose.
-4. Would forgetting it do real harm, such as lost data or a promise to the user that is broken?
+   - Must you know it in every piece of work you will ever do here, not only in this task?
+   - Does it hold for as long as you can see ahead?
+   - Did the user say it, or did you see it proven? Never something you suppose.
+   - Would forgetting it do real harm, such as lost data or a promise to the user that is broken?
 
-Write in it only what always holds. A task, a number of today or a step of this week goes in a memory with a weight.
+Write in it only what stays true. A task, a number of today or a step of this week goes in a memory with a weight.
 
 | Permanent | Not permanent: give it a weight |
 |---|---|
@@ -78,8 +80,7 @@ Write in it only what always holds. A task, a number of today or a step of this 
 | "Always show the user a page before it goes online (user message 310)." | "Remember: no texts in French until the new website is out (user message 311)." |
 
 - **Promote** a memory that proved to stay true with `memories_update` and the status `permanent`.
-- **At once** when the user asked you to remember it and it always holds, or when every answer is yes from the start:
-  `memories_create` with `permanent`.
+- **At once** when one of the three says so from the start: `memories_create` with `permanent`.
 - **Not true any more?** Change it, or see Go through them. The status `active` lets it fade again.
 
 ## Go through them
@@ -90,7 +91,7 @@ each compaction to go through them, and names how many you hold. For each, ask:
 1. Is it still true?
 2. Does a guideline, a skill or an instruction say it by now?
 3. Does another memory say the same?
-4. Will it stop being true some day?
+4. Do you know now that it will pass?
 
 No longer true, or said elsewhere: change it with `memories_update`, merge it into the other one, or delete it with
 `memories_delete`. True for now only: give it the status `active` and a weight. Delete one the user asked you to remember
