@@ -39,6 +39,10 @@ final readonly class EndTerminalChatController
             $request->usageReport(),
         );
 
+        if ($isEnded && $request->hasNoRoom()) {
+            $this->runs->tellOfNoRoom($token, $failure);
+        }
+
         foreach ($this->changes->undoFor($token, $failure) as $code) {
             return new Response(status: Response::HTTP_NO_CONTENT, headers: [
                 WaiterHeader::ChangeAccount->value => $code,

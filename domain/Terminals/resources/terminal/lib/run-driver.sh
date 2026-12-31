@@ -350,7 +350,7 @@ end_chat_run() {
     if [ -n "${2:-}" ]; then
         send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --retry 999999 --retry-delay 2 --retry-connrefused \
             --data-urlencode "failure=$2" --data-urlencode "stoppedProcesses=$stopped" \
-            ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
+            ${HEADLESS_NO_ROOM:+--data-urlencode "noRoom=1"} ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
             "$origin/terminal/sessions/end"
         return
     fi

@@ -54,9 +54,11 @@ final readonly class AgentChangeWriter
     {
         $busyModels = app(AccountProviderRegistry::class)->of($busy->provider)->models();
 
+        $words = $busy->isSameAs($next) ? 'chat.agent_change.busy_again' : 'chat.agent_change.busy';
+
         return $this->accounts->findById($next->accountId)->map(
             static fn (AccountContract $account): AgentChangeData => new AgentChangeData(
-                __($busy->isSameAs($next) ? 'chat.agent_change.busy_again' : 'chat.agent_change.busy', [
+                __($words, [
                     'model' => $busyModels->labelOf($busy->model),
                     'next' => self::nextNameOf($account, $busy, $next),
                 ]),

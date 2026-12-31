@@ -39,6 +39,10 @@ return [
 
     'given_up' => ':name dropped out and did not come back after the last try. Nobody took over: :work. Give it to somebody, or start :name again.',
 
+    // ----------[ Without Room ]----------
+
+    'without_room' => ':name stopped, its provider has no room: :reason. It is started again at :time UTC. Wait for it.',
+
     // ----------[ Go On With Message ]----------
 
     'go_on_with_message' => 'Answer :message.',

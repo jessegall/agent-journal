@@ -47,6 +47,7 @@ use App\Engine\States\StartWithHook;
 use App\Engine\States\WakeLine;
 use App\Engine\Triggers\Events\WordsShown;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Commands\ConfirmAccount\ConfirmAccountCommand;
@@ -83,6 +84,7 @@ use Domain\Core\Agents\Events\AgentGivenUp;
 use Domain\Core\Agents\Events\AgentGoesOnAfterStop;
 use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\Events\AgentStoppedWithAnother;
+use Domain\Core\Agents\Events\AgentWaitsForRoom;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
@@ -711,6 +713,31 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         ]);
 
         yield new WakeLine("given-up:{$event->actorId}", $text);
+    }
+
+    /**
+     * Notifies the agent above one whose provider has no room when it is started again.
+     *
+     * @param  AgentWaitsForRoom  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('toldActorIds')]
+    public function onAgentWaitsForRoom(AgentWaitsForRoom $event): Generator
+    {
+        if (! in_array($this->actorId, $event->toldActorIds, true)) {
+            return;
+        }
+
+        $names = $this->names->namesOf([$event->actorId]);
+        $time = CarbonImmutable::parse($event->dueAt)->utc()->format('H:i:s');
+
+        $text = __('agents.prompts.without_room', [
+            'name' => $names[$event->actorId] ?? $event->actorId,
+            'reason' => Str::limit($event->reason, 80),
+            'time' => $time,
+        ]);
+
+        yield new WakeLine("without-room:{$event->actorId}:{$event->dueAt}", $text);
     }
 
     /**

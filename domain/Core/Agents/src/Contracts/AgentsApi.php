@@ -259,6 +259,11 @@ interface AgentsApi extends ResourceApi
     public function reportFailedStart(string $actorId, string $inboxId, string $reason): void;
 
     /**
+     * Notifies the agent above that the provider of the agent has no room, and when the next try is.
+     */
+    public function tellOfAgentWithoutRoom(string $actorId, string $reason): void;
+
+    /**
      * Shows in the inbox that the start of the agent is at this step now; its time to begin runs once no step is a wait.
      */
     public function recordStartStep(string $actorId, string $inboxId, StartStep $step): void;

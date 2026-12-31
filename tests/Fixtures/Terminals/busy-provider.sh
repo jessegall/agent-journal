@@ -119,6 +119,7 @@ printf 'the work' > "$folder/chat/prompt"
 run_patient_turn "$folder/chat" first low '' && ending=answered || ending=$(read_turn_failure "$folder/chat")
 cat "$CALLS"
 printf '%s\n' "$ending"
+[ -z "$HEADLESS_NO_ROOM" ] || echo 'the journal is told there is no room'
 wait
 [ ! -e "$folder/told" ] || cat "$folder/told"
 [ -z "$FOLLOW_READER$FOLLOW_PICKER" ] && echo 'nothing follows it any more'

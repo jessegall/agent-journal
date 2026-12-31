@@ -87,6 +87,18 @@ final readonly class TerminalRunEnder
     }
 
     /**
+     * Notifies the agent above one that dropped out as its provider has no room when the next try is.
+     */
+    public function tellOfNoRoom(string $token, string $failure): void
+    {
+        foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
+            foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+                $this->agents->tellOfAgentWithoutRoom($chat->agent_actor_id, $failure);
+            }
+        }
+    }
+
+    /**
      * Says why the agent of the run could not go on, and ends the run unless it ended already.
      */
     public function endRun(DriverRunContract $run, string $failure): void

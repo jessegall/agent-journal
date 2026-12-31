@@ -11,7 +11,7 @@ BUSY_SECONDS=30
 # driver failed on something else, or when no model answered in two rounds: run_patient_turn <chat folder> <model> <effort> <session> [the driver's flags...]
 run_patient_turn() {
     local config=$1 model=$2 effort=$3 own=$2 others=${START_OTHER_MODELS:-} since now told= rounds=0
-    HEADLESS_SESSION=$4
+    HEADLESS_SESSION=$4 HEADLESS_NO_ROOM=
     shift 4
     since=$(date +%s)
     while :; do
@@ -34,7 +34,7 @@ run_patient_turn() {
             tell_busy_turn "$model" "$model"
             pause_turn "$config" 2 || return 0
         elif [ "$model" = "$own" ] && [ "$((now - since))" -lt "$BUSY_SECONDS" ]; then
-            # Said once, as each try in these seconds would repeat the line.
+            # One line in the chat for all tries in these seconds.
             [ -n "$told" ] || tell_busy_turn "$model" "$model"
             told=yes
             pause_turn "$config" 2 || return 0
@@ -44,7 +44,11 @@ run_patient_turn() {
             case $others in *,*) others=${others#*,} ;; *) others= ;; esac
         else
             rounds=$((rounds + 1))
-            [ "$rounds" -lt 2 ] || return 1
+            if [ "$rounds" -ge 2 ]; then
+                # The journal then says when it starts the agent again.
+                HEADLESS_NO_ROOM=yes
+                return 1
+            fi
             tell_busy_turn "$model" "$model"
             pause_turn "$config" "$BUSY_SECONDS" || return 0
             model=$own

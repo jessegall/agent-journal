@@ -27,6 +27,14 @@ final class TerminalEndRequest extends TerminalRequest
     }
 
     /**
+     * Whether the agent stopped as its provider has no room; an older launcher never says so.
+     */
+    public function hasNoRoom(): bool
+    {
+        return $this->boolean('noRoom');
+    }
+
+    /**
      * What the last turns of a run without a terminal report of its account; empty when the request holds none.
      */
     public function usageReport(): string

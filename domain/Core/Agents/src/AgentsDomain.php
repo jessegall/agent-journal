@@ -41,6 +41,7 @@ use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\NoteCameBack\NoteCameBackCommand;
 use Domain\Core\Agents\Commands\NoteDropOut\NoteDropOutCommand;
 use Domain\Core\Agents\Commands\RestartDroppedAgent\RestartDroppedAgentCommand;
+use Domain\Core\Agents\Commands\TellOfAgentWithoutRoom\TellOfAgentWithoutRoomCommand;
 use Domain\Core\Agents\Commands\TellOfGivenUpAgent\TellOfGivenUpAgentCommand;
 use Domain\Core\Agents\Commands\TryRestartAgain\TryRestartAgainCommand;
 use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
@@ -283,6 +284,7 @@ use Override;
         RestartDroppedAgentCommand::class,
         TryRestartAgainCommand::class,
         TellOfGivenUpAgentCommand::class,
+        TellOfAgentWithoutRoomCommand::class,
     ],
     tools: [
         IndexAgentsTool::class,

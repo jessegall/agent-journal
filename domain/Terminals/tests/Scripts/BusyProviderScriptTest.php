@@ -56,6 +56,7 @@ final class BusyProviderScriptTest extends EngineTestCase
                 $first,
                 $second,
                 $driver === 'claude' ? 'Overloaded' : 'The server is overloaded.',
+                'the journal is told there is no room',
                 $told,
                 $secondStays,
                 $told,

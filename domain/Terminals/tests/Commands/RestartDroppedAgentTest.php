@@ -14,6 +14,9 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\StateTypeRegistry;
+use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Commands\RestartDroppedAgent\RestartDroppedAgentCommand;
 use Domain\Core\Agents\Jobs\RestartDroppedAgent;
 use Domain\Core\Agents\Models\AgentRestart;
@@ -75,6 +78,32 @@ final class RestartDroppedAgentTest extends EngineTestCase
 
         $this->assertSame(1, $restart->tries);
         $this->assertTrue($restart->due_at->isDefined());
+    }
+
+    public function test_a_child_without_room_is_started_again_and_the_agent_above_hears_when(): void
+    {
+        $parent = $this->startedParent();
+        $start = $this->startedChild($parent);
+        $failure = 'Selected model is at capacity.';
+
+        $this->withToken($start->token)
+            ->post('/terminal/sessions/end', ['failure' => $failure, 'noRoom' => '1'])
+            ->assertNoContent();
+
+        $restart = AgentRestart::query()->sole();
+        $notices = ActorFrame::query()
+            ->where('actor_id', $parent->agent_actor_id)
+            ->where('type', StateTypeRegistry::nameOfClass(HeldNoticesState::class))
+            ->option()
+            ->map(static fn (ActorFrame $frame): array => array_keys($frame->data['heldNotices'] ?? []))
+            ->getOrElse([]);
+
+        $this->assertContains("without-room:{$this->childActorId}:{$restart->due_at->get()}", $notices);
+
+        $this->travel(11)->seconds();
+        $this->restart();
+
+        $this->assertCount(1, $this->startsOf($parent));
     }
 
     public function test_a_child_whose_program_fails_before_its_first_turn_did_not_drop_out(): void

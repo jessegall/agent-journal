@@ -23,6 +23,7 @@ use Domain\Core\Agents\Commands\HandOverRecordToAgent\HandOverRecordToAgentComma
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\ShareRecordWithAgent\ShareRecordWithAgentCommand;
 use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
+use Domain\Core\Agents\Commands\TellOfAgentWithoutRoom\TellOfAgentWithoutRoomCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeWaitingDelivery\ResumeWaitingDeliveryCommand;
@@ -377,6 +378,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $observation = StartObservation::failed($failure, []);
 
         $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tellOfAgentWithoutRoom(string $actorId, string $reason): void
+    {
+        $this->commands->dispatch(new TellOfAgentWithoutRoomCommand($actorId, $reason));
     }
 
     /**
