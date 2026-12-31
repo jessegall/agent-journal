@@ -30,7 +30,6 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -41,6 +40,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -167,6 +167,31 @@ final class DispatchForTest extends EngineTestCase
         $this->assertSame([$commit, $checkout->storage_id], [$copy->start_commit->get(), $copy->source_id]);
     }
 
+    public function test_a_commit_the_copy_of_a_parent_in_a_container_lacks_is_refused(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        [$parent] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
+        $runId = $this->mountedRunOf($parent, 'codex');
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $docker->exitCode = 4;
+        $profile = $this->readerProfile();
+        $job = new DispatchWork($parent->actorId, $profile->id, 'lost', commit: new Some(str_repeat('c', 40)));
+
+        $this->assertThrows(
+            fn () => $this->current()->withoutActor(fn () => $this->app->make(Dispatcher::class)->dispatchSync($job)),
+            ProjectRefused::class,
+            __('projects.refused.commit_not_found', ['commit' => 'ccccccc', 'project' => $project->name]),
+        );
+
+        $this->assertDatabaseCount('agent_assignments', 0);
+        $this->assertDatabaseCount('project_checkouts', 1);
+    }
+
     #[WritesRecords('Simulates a concurrent dispatch committing its assignment after the second dispatch has read.')]
     public function test_a_racing_dispatch_cannot_commit_a_second_assignment(): void
     {
@@ -273,22 +298,24 @@ final class DispatchForTest extends EngineTestCase
         $this->assertSame($commit, $copy->start_commit->get());
     }
 
-    public function test_a_commit_the_named_project_lacks_fails_the_copy_and_names_the_commit(): void
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_commit_the_named_project_lacks_is_refused_before_an_agent_is_made(bool $writes): void
     {
         [$parent, $project] = $this->restingParentAndProject();
+        $profile = $writes ? $this->writerProfile() : $this->readerProfile();
         $commit = str_repeat('c', 40);
 
-        $receipt = $this->dispatchInto($parent, $this->writerProfile(), 'lost', $project->id, new Some($commit));
-        $copy = $project->getCheckout($receipt->checkout->get()->id);
-
         $this->app->make(DockerService::class)->exitCode = 4;
-        $this->app->call(new PrepareProjectCheckout($project->id, $copy->operation_id)->handle(...));
 
-        $reason = __('projects.refused.commit_not_found', ['commit' => 'ccccccc', 'project' => $project->name]);
+        $this->assertThrows(
+            fn () => $this->dispatchInto($parent, $profile, 'lost', $project->id, new Some($commit)),
+            ProjectRefused::class,
+            __('projects.refused.commit_not_found', ['commit' => 'ccccccc', 'project' => $project->name]),
+        );
 
-        $failed = Project::query()->findOrFail($project->id)->getCheckout($copy->id);
-
-        $this->assertSame($reason, $failed->failureReason()->get());
+        $this->assertDatabaseCount('agent_assignments', 0);
+        $this->assertDatabaseCount('project_checkouts', 0);
     }
 
     public function test_a_project_of_another_user_is_not_found(): void

@@ -108,7 +108,7 @@ final readonly class CheckoutGitRunner
     /**
      * What a job has done to make a folder ready, which it can do again.
      */
-    private const array REPEATED_MODES = ['read', 'newest', 'forward', 'copy', 'worktree', 'settings'];
+    private const array REPEATED_MODES = ['read', 'holds', 'newest', 'forward', 'copy', 'worktree', 'settings'];
 
     private const int MOST_TRIES = 3;
 
@@ -165,6 +165,25 @@ final readonly class CheckoutGitRunner
         $result = $this->run($folder->readMode, $folder, [], $environment, self::READ_SECONDS_LIMIT);
 
         return self::reportOf($result);
+    }
+
+    /**
+     * Whether the repository of the folder has the commit.
+     */
+    public function hasCommit(GitFolder $folder, string $commit): bool
+    {
+        $environment = new EnvironmentVariableBag()->with('COMMIT', $commit);
+        $result = $this->run('holds', $folder, [], $environment, self::READ_SECONDS_LIMIT);
+
+        if ($result->hasExitedWith(self::EXIT_NO_COMMIT)) {
+            return false;
+        }
+
+        if ($result->hasExitedWith(0)) {
+            return true;
+        }
+
+        throw ProjectRefused::checkoutNotPrepared();
     }
 
     /**

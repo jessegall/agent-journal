@@ -590,7 +590,7 @@ return [
     'refused.changes_unread' => 'Couldn’t load changes. Try again.',
     'refused.checkout_not_failed' => 'This folder is already ready.',
     'refused.checkout_not_prepared' => 'Couldn’t set up this folder. Try again in a moment.',
-    'refused.commit_not_found' => 'Commit :commit not found in :project.',
+    'refused.commit_not_found' => 'Commit :commit not found in :project. Leave out commit, or push it first.',
     'refused.copy_differs' => 'Couldn’t copy all files. The project still uses its current folder. Trying again later.',
     'refused.copy_failed' => 'Couldn’t copy the files. The project still uses its current folder. Trying again later.',
     'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',

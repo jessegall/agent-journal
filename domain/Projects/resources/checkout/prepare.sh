@@ -55,6 +55,10 @@ main() {
             move_branch "$SOURCE" "$BRANCH" "$FROM" "$TO"
             return 0
             ;;
+        holds)
+            git -C "$SOURCE" cat-file -e "$COMMIT^{commit}" 2> /dev/null || exit 4
+            return 0
+            ;;
         newest)
             require_commit "$SOURCE"
             print_newest

@@ -133,6 +133,17 @@ final class CheckoutGitRunnerTest extends EngineTestCase
         $this->assertSame([], $this->commitsIn($folder));
     }
 
+    public function test_a_repository_has_the_commits_it_holds_and_no_other(): void
+    {
+        $folder = $this->containers->folderOf('atlas-volume');
+        $head = $this->git()->newestOf(GitFolder::keptIn('atlas-volume'), self::AGENT)->commit->get();
+        $kept = GitFolder::keptIn('atlas-volume');
+
+        $this->assertTrue($this->git()->hasCommit($kept, substr($head, 0, 7)));
+        $this->assertFalse($this->git()->hasCommit($kept, str_repeat('c', 40)));
+        $this->assertSame([$head], $this->commitsIn($folder));
+    }
+
     private function git(): CheckoutGitRunner
     {
         return $this->app->make(CheckoutGitRunner::class);
