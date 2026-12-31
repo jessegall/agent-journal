@@ -168,22 +168,26 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * Whether the repository of the folder has the commit.
+     * Refuses a commit the repository of the folder lacks.
+     *
+     * @param  GitFolder  $folder
+     * @param  string  $commit
+     * @param  string  $project  the name of the project the refusal is about
+     *
+     * @throws ProjectRefused when the commit is not there or the repository could not be read
      */
-    public function hasCommit(GitFolder $folder, string $commit): bool
+    public function requireCommit(GitFolder $folder, string $commit, string $project): void
     {
         $environment = new EnvironmentVariableBag()->with('COMMIT', $commit);
         $result = $this->run('holds', $folder, [], $environment, self::READ_SECONDS_LIMIT);
 
         if ($result->hasExitedWith(self::EXIT_NO_COMMIT)) {
-            return false;
+            throw ProjectRefused::commitNotFound($commit, $project);
         }
 
-        if ($result->hasExitedWith(0)) {
-            return true;
+        if (! $result->hasExitedWith(0)) {
+            throw ProjectRefused::checkoutNotPrepared();
         }
-
-        throw ProjectRefused::checkoutNotPrepared();
     }
 
     /**

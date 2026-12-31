@@ -139,8 +139,13 @@ final class CheckoutGitRunnerTest extends EngineTestCase
         $head = $this->git()->newestOf(GitFolder::keptIn('atlas-volume'), self::AGENT)->commit->get();
         $kept = GitFolder::keptIn('atlas-volume');
 
-        $this->assertTrue($this->git()->hasCommit($kept, substr($head, 0, 7)));
-        $this->assertFalse($this->git()->hasCommit($kept, str_repeat('c', 40)));
+        $this->git()->requireCommit($kept, substr($head, 0, 7), 'atlas');
+
+        $this->assertThrows(
+            fn () => $this->git()->requireCommit($kept, str_repeat('c', 40), 'atlas'),
+            ProjectRefused::class,
+            __('projects.refused.commit_not_found', ['commit' => 'ccccccc', 'project' => 'atlas']),
+        );
         $this->assertSame([$head], $this->commitsIn($folder));
     }
 

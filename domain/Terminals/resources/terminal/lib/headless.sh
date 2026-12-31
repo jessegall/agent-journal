@@ -871,8 +871,7 @@ print_subagent_copy() {
         "$COPIES" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
-# The copy on the branch of its earlier work, or on a new one from the named commit, or else from the branch its parent or
-# the project folder is on.
+# The copy on its earlier branch, or a new one from the named commit, or else from its parent's or the folder's branch.
 # Another agent may be making its own now, so a missing one is only forgotten after a while, unless with --force.
 #   make_subagent_copy <branch> <folder> <branch its parent works on> [--force]
 make_subagent_copy() {

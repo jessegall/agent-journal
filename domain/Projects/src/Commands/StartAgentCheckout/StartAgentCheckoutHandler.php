@@ -23,7 +23,6 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Dto\CheckoutAssignment;
 use Domain\Projects\Dto\CheckoutLocation;
-use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -102,7 +101,11 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         }
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
-        $this->assertHasCommit($parentFolder, $owner->project, $commit);
+
+        foreach ($commit as $named) {
+            $this->git->requireCommit($parentFolder, $named, $owner->project->name);
+        }
+
         $parentState = $this->git->read($parentFolder);
 
         // A repository the journal keeps gets its first commit when the copy is made.
@@ -243,22 +246,6 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     }
 
     /**
-     * Refuses a named commit the repository of the folder lacks; nothing to check without one.
-     *
-     * @param  GitFolder  $folder
-     * @param  Project  $project
-     * @param  Option<string>  $commit
-     */
-    private function assertHasCommit(GitFolder $folder, Project $project, Option $commit = new None()): void
-    {
-        foreach ($commit as $named) {
-            if (! $this->git->hasCommit($folder, $named)) {
-                throw ProjectRefused::commitNotFound($named, $project->name);
-            }
-        }
-    }
-
-    /**
      * The child agent's own copy of the project's folder, from the commit or else its newest one; refused, with where
      * to change it, while agents cannot reach the folder.
      *
@@ -276,8 +263,10 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     ): ProjectCheckout {
         $source = $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
 
-        if ($commit->isDefined()) {
-            $this->assertHasCommit($this->folderSources->gitFolderOf($source->asResource()), $project, $commit);
+        foreach ($commit as $named) {
+            $folder = $this->folderSources->gitFolderOf($source->asResource());
+
+            $this->git->requireCommit($folder, $named, $project->name);
         }
 
         return $project->startCheckoutFor(
