@@ -115,6 +115,7 @@ use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
 use App\Engine\States\Listeners\MarkCardsStaleAfterUpdate;
+use App\Engine\States\Listeners\PrepareStartedRunCard;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StackMemory;
 use App\Engine\States\StateEventListener;
@@ -217,6 +218,7 @@ final class EngineServiceProvider extends ServiceProvider
         HookCalled::class => [RecordShellCall::class],
         DriverRunStarted::class => [
             RecordRunStartSign::class,
+            PrepareStartedRunCard::class,
             UpdateFilesAtStart::class,
             CompareChange::class,
             CompleteWelcomeSetupInTerminal::class,

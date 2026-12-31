@@ -17,6 +17,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateTypeRegistry;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
+use Domain\Integrations\Events\IntegrationAccountRenewed;
+use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\Integrations\Triggers\BeforeIntegration;
@@ -111,6 +113,14 @@ final class BeforeIntegrationTest extends EngineTestCase
         $this->get(route('skills.details', $skillId))->assertInertia(
             static fn (AssertableInertia $page) => $page->where('triggers.rows.0.isAvailable', false),
         );
+    }
+
+    public function test_a_renewed_sign_in_leaves_the_cards_as_they_are(): void
+    {
+        $types = $this->app->make(StateTypeRegistry::class);
+
+        $this->assertFalse($types->makesCardsStale(IntegrationAccountRenewed::class));
+        $this->assertTrue($types->makesCardsStale(IntegrationAccountUpdated::class));
     }
 
     public function test_a_user_chooses_only_an_account_they_may_see(): void

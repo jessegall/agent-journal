@@ -70,6 +70,7 @@ use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Events\IntegrationIconNoted;
 use Domain\Integrations\Events\IntegrationKeyEndNoted;
+use Domain\Integrations\Events\IntegrationSignInRestored;
 use Domain\Integrations\Events\UpdateUseChosen;
 use Domain\Integrations\Events\UpdateUseRequested;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -493,6 +494,8 @@ final class IntegrationAccount extends RootModel implements
     {
         $this->assertHoldsSignIn($data->previousReference);
 
+        $wasRefused = $this->sign_in_refused_at->isDefined();
+
         $this->secret_reference = $data->reference;
 
         $this->sign_in_refused_at->clear();
@@ -502,6 +505,11 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+
+        // A renewal changes nothing an agent may do, unless the account can be used again by it.
+        if ($wasRefused) {
+            $this->raise(new IntegrationSignInRestored($this->id, $this->number, $this->actor_id));
+        }
     }
 
     /**

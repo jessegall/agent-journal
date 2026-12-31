@@ -23,7 +23,6 @@ use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Data\BeforeIntegrationConditionData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
-use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Models\DescribedService;
 use Override;
@@ -31,7 +30,7 @@ use Override;
 /**
  * An action of a connected account is about to be called.
  */
-#[StaleAfter(IntegrationAccountUpdated::class, IntegrationAccountRenewed::class, IntegrationAccountDeleted::class)]
+#[StaleAfter(IntegrationAccountUpdated::class, IntegrationAccountDeleted::class)]
 #[TriggeredOn(
     BeforeIntegrationConditionData::KEY,
     HookType::ToolRequested,

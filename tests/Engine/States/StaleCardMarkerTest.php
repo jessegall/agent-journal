@@ -58,7 +58,7 @@ final class StaleCardMarkerTest extends EngineTestCase
         $agent = $this->agentActor();
         $run = $this->workInRun($agent, 'chat');
 
-        ToolCard::create($agent, new ToolCardData('earlier', []));
+        $this->replaceCard($agent, new ToolCardData('earlier', []));
         ToolCard::markStale();
 
         $this->app->call([new RenewStaleCards(), 'handle']);
