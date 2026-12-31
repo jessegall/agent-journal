@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -74,9 +75,7 @@ final class ContainerInspectionTest extends EngineTestCase
             'sleep',
         ])->withDigestLabel();
 
-        $labels = $wanted->labels;
-
-        $running = static fn (string $image): ContainerInspection => ContainerInspection::from([
+        $running = static fn (string $image, array $ofImage = []): ContainerInspection => ContainerInspection::from([
             'Id' => 'c1',
             'Image' => $image,
             'State' => [
@@ -89,13 +88,18 @@ final class ContainerInspectionTest extends EngineTestCase
                 'Image' => 'sha256:wanted',
                 'Cmd' => ['sleep'],
                 'WorkingDir' => '',
-                'Labels' => $labels,
+                'Labels' => [...$wanted->labels, ...$ofImage],
             ],
             'Mounts' => [],
         ]);
 
         $this->assertTrue($running('sha256:wanted')->matchesImageAndStart($wanted));
         $this->assertFalse($running('sha256:other')->matchesImageAndStart($wanted));
+
+        // Docker reports the labels of the image as those of the container.
+        $ofImage = [ProviderImageDescriber::CONTRACT_LABEL => 'c1', 'journal.later' => 'yes'];
+
+        $this->assertTrue($running('sha256:wanted', $ofImage)->matchesImageAndStart($wanted));
     }
 
     public function test_the_purpose_of_a_container_does_not_count_so_one_made_without_it_stays(): void

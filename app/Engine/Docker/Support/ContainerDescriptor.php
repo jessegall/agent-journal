@@ -77,6 +77,16 @@ final readonly class ContainerDescriptor
     }
 
     /**
+     * The same description with only the labels the start names, as Docker also reports those of the image.
+     */
+    public function withLabelsOf(ContainerStart $start): self
+    {
+        $named = array_intersect_key($this->labels, $start->labels);
+
+        return clone ($this, ['labels' => $named]);
+    }
+
+    /**
      * Whether the digest a container carries describes it: a start that named no working folder left Docker to
      * choose one, so the folder Docker reports then counts as none.
      */

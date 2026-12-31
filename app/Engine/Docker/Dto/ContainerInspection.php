@@ -119,16 +119,18 @@ final class ContainerInspection extends JournalDto
      */
     public function matchesImageAndStart(ContainerStart $wanted): bool
     {
-        return $this->imageDigest->isSameAs(new Some($wanted->image)) && $this->matchesStart($wanted->digest());
+        return $this->imageDigest->isSameAs(new Some($wanted->image)) && $this->matchesStart($wanted);
     }
 
     /**
-     * Whether the container is still what the digest describes.
+     * Whether the container is still what the start describes; labels it only has from its image do not count.
      */
-    public function matchesStart(string $digest): bool
+    public function matchesStart(ContainerStart $wanted): bool
     {
+        $digest = $wanted->digest();
+
         return $this->hasLabel(ContainerDescriptor::LABEL, $digest)
-            && ContainerDescriptor::ofInspection($this)->isDescribedBy($digest);
+            && ContainerDescriptor::ofInspection($this)->withLabelsOf($wanted)->isDescribedBy($digest);
     }
 
     /**
