@@ -6,21 +6,22 @@ use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\PolledRoute;
 use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
-use Domain\Terminals\Http\Controllers\RecordBusyTurnController;
-use Domain\Terminals\Http\Controllers\RecordRemadeCopyController;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ListWaitingStartsController;
+use Domain\Terminals\Http\Controllers\NoteOwnFlagsController;
 use Domain\Terminals\Http\Controllers\OpenMachineSnapshotController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
+use Domain\Terminals\Http\Controllers\RecordBusyTurnController;
+use Domain\Terminals\Http\Controllers\RecordRemadeCopyController;
 use Domain\Terminals\Http\Controllers\ReportMachineController;
+use Domain\Terminals\Http\Controllers\ReportMissingProgramsController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
-use Domain\Terminals\Http\Controllers\NoteOwnFlagsController;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Http\Controllers\ShowFilesProgramController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
@@ -30,13 +31,12 @@ use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
-use Domain\Terminals\Http\Controllers\ReportMissingProgramsController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
-use Domain\Terminals\Http\Controllers\TakeWaitingStartController;
 use Domain\Terminals\Http\Controllers\TakeWaitingAgentsController;
+use Domain\Terminals\Http\Controllers\TakeWaitingStartController;
 use Domain\Terminals\Http\Controllers\WithdrawTerminalChatContinuationController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\StopWorkOfEndedRunMiddleware;
@@ -56,7 +56,7 @@ Route::post('/machines/next', ReportMachineController::class)
 
 // A terminal fetches the program that reads a linked folder by an address the journal signed for a few minutes.
 Route::get('/terminal/files-program/{system}', ShowFilesProgramController::class)
-    ->withoutMiddleware(['auth', ...MachineRoute::BROWSER_MIDDLEWARE])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->middleware('throttle:30,1,terminal-files-program')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('terminals.files_program');
