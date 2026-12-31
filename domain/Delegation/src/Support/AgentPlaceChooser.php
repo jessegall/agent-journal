@@ -37,8 +37,8 @@ final readonly class AgentPlaceChooser
     }
 
     /**
-     * Beside the run when a terminal there offers that, or else the journal's containers. One with an image, a project
-     * or a commit of its own only runs in a container; refused beside a terminal that is away.
+     * Beside the run when a terminal there offers that, or else the journal's containers. One with an image or a project
+     * of its own only runs in a container; refused beside a terminal that is away.
      *
      * @param  DispatchAgentData  $data
      * @param  RunOrigin  $place
@@ -52,16 +52,16 @@ final readonly class AgentPlaceChooser
         WorkspaceMode $mode,
         Option $host = new None(),
     ): AgentPlace {
-        $namesFiles = $data->projectChoice()->isDefined() || $data->commitChoice()->isDefined();
+        $namesProject = $data->projectChoice()->isDefined();
 
-        if ($namesFiles || $data->imageChoice()->isDefined() || $data->startsIn === DispatchPlace::Docker) {
+        if ($namesProject || $data->imageChoice()->isDefined() || $data->startsIn === DispatchPlace::Docker) {
             return new OnServer();
         }
 
         $hosts = $this->journal->extensions()->implementing(HostStartDriver::class)->make();
 
         if (array_any($hosts, static fn (HostStartDriver $driver): bool => $driver->offersHost($place))) {
-            return new BesideRun($place, $mode->is(WorkspaceMode::Worktree));
+            return new BesideRun($place, $mode->is(WorkspaceMode::Worktree), $data->commitChoice());
         }
 
         $isAtTerminal = $host

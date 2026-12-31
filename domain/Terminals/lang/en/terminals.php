@@ -368,6 +368,7 @@ return [
     'terminal_texts.launcher.chat_unnamed' => 'journal: add the chat id shown on its page: journal chat <id>',
     'terminal_texts.launcher.chats_failed' => 'Couldn’t load the chats',
     'terminal_texts.launcher.chats_title' => 'Chats',
+    'terminal_texts.launcher.commit_missing' => 'Commit :commit not found in this folder. Leave out commit, or push it first.',
     'terminal_texts.launcher.continuation_refused' => 'This terminal can’t continue this chat.',
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
     'terminal_texts.launcher.copy_folder_taken' => 'The folder of the separate copy is not empty.',

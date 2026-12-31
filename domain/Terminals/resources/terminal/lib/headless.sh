@@ -103,6 +103,8 @@ start_subagent() {
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$START_DRIVER_LABEL")"
     branch=$START_BRANCH
+    has_start_commit ||
+        refuse_subagent "$values" "$(print_text launcher.commit_missing commit "$START_START_COMMIT")"
     if folder=$(prepare_subagent_folder "$branch" "$START_START_BRANCH" 2>&1); then
         JOURNAL_PROJECT_ROOT=$folder
     else
@@ -788,6 +790,12 @@ read_turn_failure() {
     printf '%s' "${reason:-$(print_text launcher.turn_failed)}" | cut -c1-1000
 }
 
+# Whether the folder of the project has the commit the new copy is to start at; also when none was named.
+has_start_commit() {
+    [ -z "${START_START_COMMIT:-}" ] ||
+        git -C "$JOURNAL_PROJECT_ROOT" cat-file -e "$START_START_COMMIT^{commit}" 2> /dev/null
+}
+
 # The folder the child works in: its parent's when it has no branch, or a copy of the project of its own, which stays
 # as it is between two runs. Only the check of every minute takes it away, once the child is dismissed or deleted.
 #   prepare_subagent_folder <branch> <branch its parent works on>
@@ -863,7 +871,8 @@ print_subagent_copy() {
         "$COPIES" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
-# The copy on the branch of its earlier work, or on a new one from the branch its parent or the project folder is on.
+# The copy on the branch of its earlier work, or on a new one from the named commit, or else from the branch its parent or
+# the project folder is on.
 # Another agent may be making its own now, so a missing one is only forgotten after a while, unless with --force.
 #   make_subagent_copy <branch> <folder> <branch its parent works on> [--force]
 make_subagent_copy() {
@@ -875,7 +884,7 @@ make_subagent_copy() {
         { [ -n "$start" ] && git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$start"; } ||
             start=$(git -C "$JOURNAL_PROJECT_ROOT" symbolic-ref --quiet --short HEAD) || start=
         [ -z "$start" ] || git -C "$JOURNAL_PROJECT_ROOT" config "branch.$1.journalBase" "$start"
-        add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "${start:-HEAD}" -b "$1" || return 1
+        add_project_copy "$JOURNAL_PROJECT_ROOT" "$2" "${START_START_COMMIT:-${start:-HEAD}}" -b "$1" || return 1
     fi
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2" || return 1
     add_extra_files "$2"

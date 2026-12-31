@@ -84,6 +84,7 @@ final readonly class LocalAgentLauncher
      * @param  AccountProvider  $provider
      * @param  ProjectContract  $project
      * @param  Option<string>  $previousRunId  the run whose session it goes on with
+     * @param  Option<string>  $startCommit  where its new copy starts
      * @return void
      */
     public function launch(
@@ -92,8 +93,10 @@ final readonly class LocalAgentLauncher
         AccountProvider $provider,
         ProjectContract $project,
         Option $previousRunId = new None(),
+        Option $startCommit = new None(),
     ): void {
         $values = $this->startData($chat->asResource(), $start, $provider, $previousRunId)
+            ->withStartCommit($startCommit)
             ->withExtraFiles($project->alsoSend);
 
         foreach ($chat->parent_actor_id as $parentActorId) {

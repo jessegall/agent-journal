@@ -23,6 +23,7 @@ final class HeadlessStart extends JournalDto
      * @param  string  $role
      * @param  bool  $isWriter  whether it changes files, on a branch of its own
      * @param  Option<string>  $executionHost
+     * @param  Option<string>  $commit  where the copy of a writer starts; none for the branch of its host
      */
     public function __construct(
         public readonly TerminalChatResource $host,
@@ -31,6 +32,7 @@ final class HeadlessStart extends JournalDto
         public readonly string $role,
         public readonly bool $isWriter,
         public readonly Option $executionHost = new None(),
+        public readonly Option $commit = new None(),
     ) {}
 
     /**

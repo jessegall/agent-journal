@@ -156,6 +156,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             $data->role->getOrElse($data->label),
             $place->isInCopy,
             $this->runs->findOrFailById($host->driver_run_id)->executionHost,
+            $place->commit,
         );
 
         return new PreparedAgentStart($provider->relayDriver(), $accountId, new Some($details));
@@ -197,7 +198,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $chat = $this->createChat($start, $subject, $opened->run);
 
-        $this->launcher->launch($chat, $opened, $start->provider, $start->project);
+        $this->launcher->launch($chat, $opened, $start->provider, $start->project, startCommit: $start->commit);
 
         return $opened->run->id;
     }

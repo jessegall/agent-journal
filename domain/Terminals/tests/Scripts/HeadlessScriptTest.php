@@ -116,6 +116,24 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertStringContainsString('git: permission denied', $result->errorOutput());
     }
 
+    public function test_a_commit_the_folder_lacks_is_refused_before_a_copy_is_made(): void
+    {
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            load_start_values() { START_DRIVER=sh; START_BRANCH=work; START_START_COMMIT=cccccccc; }
+            prepare_subagent_folder() { printf 'a copy was made'; }
+            print_text() { printf '%s %s' "$1" "$3"; }
+            start_value() { printf 'token'; }
+            end_chat_run() { printf 'reported: %s\n' "$2"; }
+            JOURNAL_SERVER_FOLDER="$2" JOURNAL_PROJECT_ROOT="$1"
+            start_subagent unused
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), sys_get_temp_dir()]);
+
+        $this->assertSame("reported: launcher.commit_missing cccccccc\n", $result->output());
+    }
+
     public function test_a_child_follows_the_command_around_the_driver_that_may_start_again(): void
     {
         $folder = sys_get_temp_dir().'/headless-follows-'.Str::random(8);
@@ -896,6 +914,7 @@ final class HeadlessScriptTest extends EngineTestCase
                 'library kept',
                 'from main and lamps',
                 'starts at its parent',
+                'starts at the named commit',
                 'again on journal/ada-1',
                 'one that is being made stays known',
                 'made again',

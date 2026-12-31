@@ -86,6 +86,22 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
     use SeedsToolkitImages;
     use SignsInOnMachines;
 
+    public function test_a_child_on_the_users_machine_that_names_a_commit_starts_its_copy_there(): void
+    {
+        $parent = $this->startedParent();
+        $commit = str_repeat('c', 40);
+        $profile = $this->criticProfile(['read', 'write']);
+        $data = DispatchAgentData::new('Ada', 'Judge the plan.', commit: $commit);
+
+        $receipt = $this->dispatchedFrom($parent, $profile->id, $data);
+
+        [$start] = $this->startsOf($parent);
+
+        $this->assertSame([$commit, true], [$start->startCommit->getOrElse(''), $start->branch->isDefined()]);
+        $this->assertTrue($receipt->checkout->isEmpty());
+        $this->assertDatabaseCount('project_checkouts', 0);
+    }
+
     public function test_a_child_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
     {
         $parent = $this->startedParent();

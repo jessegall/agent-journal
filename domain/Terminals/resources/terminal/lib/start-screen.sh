@@ -209,7 +209,7 @@ load_start_values() {
     START_DRIVER='' START_DRIVER_LABEL='' START_LOGIN_KEY='' START_BRANCH='' START_START_BRANCH='' START_TOKEN=''
     START_SESSION='' START_DELIVERY_METHOD='' START_COMPACT_WINDOW='' START_RESUME='' START_PREVIOUS_RUN=''
     START_MODEL='' START_EFFORT='' START_SKIP_FLAG='' START_WEB_FLAG='' START_FOLDER='' START_EXTRA_FILES=''
-    START_OTHER_MODELS=''
+    START_OTHER_MODELS='' START_START_COMMIT=''
     eval "$(printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | test("^[A-Za-z]+$"))
         | "START_\(.key | gsub("(?<c>[A-Z])"; "_\(.c)") | ascii_upcase)=\(.value // "" | tostring | @sh)"')"
     START_LOADED=$1

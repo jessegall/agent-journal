@@ -36,6 +36,7 @@ final class TerminalAgentStartData extends JournalData
      * @param  Option<string>  $webFlag  the driver's own flag to go without its web tools; none when it opens web pages
      * @param  Option<string>  $extraFiles  the files a new copy takes from the folder, one on each line
      * @param  Option<string>  $otherModels  the models to go on with when its own does not answer, split by commas
+     * @param  Option<string>  $startCommit  the commit a new copy starts at, in place of the branch
      */
     public function __construct(
         public readonly string $session,
@@ -53,6 +54,7 @@ final class TerminalAgentStartData extends JournalData
         public readonly Option $webFlag,
         public readonly Option $extraFiles = new None(),
         public readonly Option $otherModels = new None(),
+        public readonly Option $startCommit = new None(),
     ) {}
 
     /**
@@ -68,6 +70,17 @@ final class TerminalAgentStartData extends JournalData
         }
 
         return clone ($this, ['extraFiles' => new Some(implode("\n", $paths))]);
+    }
+
+    /**
+     * The same start with the commit its new copy starts at; none starts at the branch.
+     *
+     * @param  Option<string>  $commit
+     * @return self
+     */
+    public function withStartCommit(Option $commit): self
+    {
+        return clone ($this, ['startCommit' => $commit]);
     }
 
     /**

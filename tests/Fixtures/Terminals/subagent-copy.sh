@@ -54,6 +54,10 @@ other=$(prepare_subagent_folder journal/bob-2 lamps) || exit 1
 printf 'from %s and %s\n' "$(git -C "$copy" config branch.journal/ada-1.journalBase)" \
     "$(git -C "$other" config branch.journal/bob-2.journalBase)"
 [ "$(git -C "$other" rev-parse HEAD)" = "$(git -C "$project" rev-parse lamps)" ] && echo 'starts at its parent'
+START_START_COMMIT=$(git -C "$project" rev-parse --short lamps)
+pinned=$(prepare_subagent_folder journal/fay-6 main) || exit 1
+[ "$(git -C "$pinned" rev-parse HEAD)" = "$(git -C "$project" rev-parse lamps)" ] && echo 'starts at the named commit'
+START_START_COMMIT=
 git -C "$project" worktree remove "$copy"
 cd "$(prepare_subagent_folder "$branch")" && printf 'again on %s\n' "$(git branch --show-current)"
 # One whose folder is not there yet, as another agent makes it at this moment, stays known; its own agent makes it again.
