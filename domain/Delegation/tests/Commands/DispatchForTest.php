@@ -32,6 +32,7 @@ use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\TestExtension\Jobs\DispatchWork;
@@ -139,6 +140,31 @@ final class DispatchForTest extends EngineTestCase
         $this->assertSame($head, $copy->start_commit->get());
         $this->assertSame($checkout->storage_id, $copy->source_id);
         $this->assertNotSame($checkout->storage_id, $copy->storage_id);
+    }
+
+    public function test_an_extension_names_a_commit_of_the_copy_of_a_parent_in_a_container(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        [$parent, $checkout] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
+        $runId = $this->mountedRunOf($parent, 'codex');
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+        $this->printCommit($docker, str_repeat('b', 40));
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $commit = str_repeat('c', 40);
+        $profile = $this->readerProfile();
+        $job = new DispatchWork($parent->actorId, $profile->id, 'own-commit', commit: new Some($commit));
+
+        $this->current()->withoutActor(fn () => $this->app->make(Dispatcher::class)->dispatchSync($job));
+
+        $copy = ProjectCheckout::query()->whereKeyNot($checkout->id)->latest('id')->firstOrFail();
+
+        $this->assertSame([$commit, $checkout->storage_id], [$copy->start_commit->get(), $copy->source_id]);
     }
 
     #[WritesRecords('Simulates a concurrent dispatch committing its assignment after the second dispatch has read.')]
