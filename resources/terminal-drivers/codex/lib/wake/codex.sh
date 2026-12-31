@@ -1,5 +1,16 @@
 # How the waiter reaches Codex: it has no channel, and takes a queued line as a turn of its own.
 
+# The lines of a turn without a window that begin and end a turn.
+TURN_LINES='^\{"type":"turn\.(started|completed|failed)"'
+
+# Keeps in TURN_STATE whether the turn works or is over: judge_turn_state <line of the stream>
+judge_turn_state() {
+    case $1 in
+        *'turn.started"') TURN_STATE=works ;;
+        *) TURN_STATE=over ;;
+    esac
+}
+
 is_channel_open() {
     return 1
 }

@@ -96,6 +96,11 @@ enum WaiterHeader: string
     case Leave = 'Journal-Leave';
 
     /**
+     * What the next turn of a program without a window runs on, as <model> <effort> <other models, split by commas>.
+     */
+    case TurnChoice = 'Journal-Turn-Choice';
+
+    /**
      * When the journal started, in seconds, so the machine reports once after each start what still runs on it.
      */
     case StartedAt = 'Journal-Started-At';

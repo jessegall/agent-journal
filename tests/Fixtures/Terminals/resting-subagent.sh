@@ -1,8 +1,9 @@
 #!/bin/sh
-# Lets a subagent rest in run_headless: resting-subagent.sh <folder> <root of the repository> <counts|works|lives>
+# Lets a subagent rest in run_headless: resting-subagent.sh <folder> <root of the repository> <counts|works|lives|stays>
 # "counts" writes how many programs it started while at rest, for REST_SECONDS seconds, beside a waiter that says
 # nothing, and "works" how many during a turn, which it then stops. "lives" runs it beside the waiter of the bundle: the
-# journal gets a message, and then the parent ends.
+# journal gets a message, and then the parent ends. "stays" does the same, with a first turn that prints what FIRST_TURN
+# holds and whose program then stays, as one with a command in the background does.
 set -u
 
 folder=$1
@@ -22,11 +23,19 @@ print_text() { printf '%s' "$1"; }
 . "$root/domain/Terminals/resources/terminal/lib/busy-provider.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 is_journal_reachable() { return 0; }
-pull_context_window() { :; }
+pull_turn_settings() { :; }
 if [ "$3" = works ]; then
     run_turn() { run_in_new_group tail -f /dev/null; }
     # The turn is followed as that of a driver is, which starts one more program.
     PROVIDER_LINES='^refused'
+elif [ "$3" = stays ]; then
+    . "$root/domain/Terminals/resources/terminal/lib/running-chats.sh"
+    run_turn() {
+        printf '%s\n' "$(cat)" >> "$1/turns"
+        [ "$(grep -c . "$1/turns")" -eq 1 ] || return 0
+        printf '%s\n' "$FIRST_TURN"
+        run_in_new_group tail -f /dev/null
+    }
 else
     run_headless_turn() { cat "$1/prompt" >> "$1/turns"; }
 fi
@@ -74,6 +83,30 @@ stop_turn() {
     [ ! -e "$config/turn-stopped" ] || echo stopped
 }
 
+# Has the journal bring a message once the first turn is over, and says whether the program of that turn is gone.
+stay_after_a_turn() {
+    mkdir -p "$config/display"
+    printf 'The first line.' > "$config/display/wake-line"
+    { run_headless "$(basename "$folder"/bundle/lib/wake/*.sh .sh)" "$config" model low; printf 'failure=%s\n' "$HEADLESS_FAILURE"; } &
+    agent=$!
+    await test -s "$config/turn.jsonl"
+    read -r first _ < "$config/turn-group"
+    await grep -qs terminal-work "$folder/report.jsonl"
+    kill -0 "$first" && echo stays
+    printf 2 > "$folder/revision"
+    await has_turns 2
+    printf 1 > "$folder/revision"
+    cat "$config/turns"
+    kill -0 "$first" 2> /dev/null || echo gone
+    : > "$config/disconnected"
+    printf '\n' 1<> "$config/display/wake"
+    wait "$agent"
+}
+
+has_turns() {
+    [ "$(grep -c . "$config/turns")" -ge "$1" ]
+}
+
 start_with_a_turn() {
     mkdir -p "$config/display"
     : > "$JOURNAL_ORIGIN_FILE"
@@ -103,4 +136,5 @@ case "$3" in
     counts) count_programs 1 ;;
     works) start_with_a_turn && count_programs 3 ;;
     lives) live_beside_the_waiter ;;
+    stays) stay_after_a_turn ;;
 esac

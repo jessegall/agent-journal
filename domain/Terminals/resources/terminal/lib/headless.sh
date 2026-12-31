@@ -1,6 +1,9 @@
 # The seconds an agent that started for waiting work stays for more: longer than the journal takes to offer a line again.
 IDLE_SECONDS=${JOURNAL_IDLE_SECONDS:-90}
 
+# The seconds the program of a turn that is over gets to close by itself while a line waits.
+TURN_END_SECONDS=${JOURNAL_TURN_END_SECONDS:-8}
+
 # Runs the driver of a child agent on the user's machine without a window: one turn for each line the waiter hands
 # over, as it hands a line to a terminal's display, all on one session.
 
@@ -227,7 +230,9 @@ run_headless() {
         elif [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
             await_journal "$config"
-            pull_context_window
+            pull_turn_settings "$config"
+            model=${TURN_MODEL:-$model}
+            effort=${TURN_EFFORT:-$effort}
             if pull_turn_login; then
                 keep_turn_account "$config"
                 run_patient_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
@@ -313,15 +318,29 @@ pull_turn_login() {
     [ -z "$SUBAGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
 }
 
-# Keeps in JOURNAL_CONTEXT_WINDOW after how many tokens this turn compacts its context: the size of its parent, which the
-# user may have changed since the last turn; blank when the driver chooses. The driver is started with it and its hooks name
-# it to the journal. Without an answer the last one stays.
-pull_context_window() {
-    local window
-    window=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused --request POST \
+# Asks the journal what this turn runs on, which the user may have changed since the last one: the model and the effort in
+# TURN_MODEL and TURN_EFFORT with the models to go on with in START_OTHER_MODELS, and in JOURNAL_CONTEXT_WINDOW after how
+# many tokens it compacts, the size of its parent; blank when the driver chooses. The driver is started with that size and
+# its hooks name it to the journal. Without an answer the last ones stay: pull_turn_settings <chat folder>
+pull_turn_settings() {
+    local window line end
+    window=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
+        --dump-header "$1/turn-settings" --request POST \
         "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/context-window") || return 0
     JOURNAL_CONTEXT_WINDOW=$window
     export JOURNAL_CONTEXT_WINDOW
+    [ -f "$1/turn-settings" ] || return 0
+    end=$(printf '\r')
+    while IFS= read -r line; do
+        case $line in
+            [Jj]ournal-[Tt]urn-[Cc]hoice:*)
+                line=${line%"$end"}
+                read -r _ TURN_MODEL TURN_EFFORT START_OTHER_MODELS << CHOICE
+$line
+CHOICE
+                ;;
+        esac
+    done < "$1/turn-settings"
 }
 
 # One value of the login of this turn, or nothing: print_login_value <token|refusal>
@@ -382,7 +401,9 @@ keep_turn_account() {
 # the lines; here only its newest limit line and its end line are picked: keep_turn_usage <chat folder> <mark>
 keep_turn_usage() {
     [ -f "$1/turn.jsonl" ] || return 0
-    grep -E '^\{"type":"(rate_limit_event|result|turn\.completed)"' "$1/turn.jsonl" | {
+    # Claude may name the type of its end line anywhere in it.
+    grep -E '^\{"(type":"(rate_limit_event|result|turn\.completed)"|([^t]|t[^y])[a-z_]*":.*"type":"result")' \
+        "$1/turn.jsonl" | {
         local line limit='' end=''
         while IFS= read -r line; do
             case $line in
@@ -455,6 +476,36 @@ stop_headless_turn() {
     else
         kill -s TERM -- "-$1" 2> /dev/null
     fi
+}
+
+# Ends the program of a turn that is over, with what it left running, so the agent can take the line that waits. That is
+# no failure of the agent: end_open_turn <chat folder>
+end_open_turn() {
+    local turn
+    is_turn_left_open "$1" && read -r turn _ < "$1/turn-group" || return 0
+    printf '' > "$1/turn-stopped"
+    stop_headless_turn "$turn"
+}
+
+# Whether the program of a turn that is over stays, as Claude does while a command it moved to the background runs.
+# Until it ends, the launcher starts no turn. One that left nothing running only closes, which gets TURN_END_SECONDS. The
+# wake file of the driver reads the lines: is_turn_left_open <chat folder>
+is_turn_left_open() {
+    local line turn since='' over='' TURN_STATE='' TURN_LEFT=no
+    is_turn_alive "$1" && read -r turn < "$1/turn-group" || return 1
+    while IFS= read -r line; do
+        [ -z "$line" ] || judge_turn_state "$line"
+    done << LINES
+$(grep -oE "$TURN_LINES" "$1/turn.jsonl" 2> /dev/null)
+LINES
+    [ "$TURN_STATE" = over ] || return 1
+    [ "$TURN_LEFT" != yes ] || return 0
+    { read -r since over < "$1/turn-over"; } 2> /dev/null || :
+    if [ "$over" != "$turn" ]; then
+        printf '%s %s\n' "$(date +%s)" "$turn" > "$1/turn-over"
+        return 1
+    fi
+    [ $(($(date +%s) - since)) -ge "$TURN_END_SECONDS" ]
 }
 
 # Ends the turn that runs with all it started, for a launcher that is stopped itself: its driver stands in a process group

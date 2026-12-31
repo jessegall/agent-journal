@@ -2,6 +2,22 @@
 
 . "$JOURNAL_BUNDLE/lib/claude-settings.sh"
 
+# What the lines of a turn without a window hold that says it works or is over, and what it left running. A child of the
+# driver itself names its parent, as it goes on after the turn. The line of the end may name its type anywhere.
+TURN_LINES='^\{"type":"system","subtype":"(init|background_tasks_changed","tasks":\[\{?)|"parent_tool_use_id":null'
+TURN_LINES="$TURN_LINES"'|^\{"(type":"result"|([^t]|t[^y])[a-z_]*":.*"type":"result")'
+
+# Keeps in TURN_STATE whether the turn works or is over, and in TURN_LEFT whether something it started still runs:
+# judge_turn_state <what TURN_LINES found>
+judge_turn_state() {
+    case $1 in
+        *'"tasks":[{') TURN_LEFT=yes ;;
+        *'"tasks":[') TURN_LEFT=no ;;
+        *init | *null) TURN_STATE=works ;;
+        *) TURN_STATE=over ;;
+    esac
+}
+
 # Claude takes changed settings while it runs: renew_settings <chat folder>
 renew_settings() {
     renew_claude_settings "$1"

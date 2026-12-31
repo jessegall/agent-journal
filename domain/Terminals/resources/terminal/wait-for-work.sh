@@ -16,6 +16,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/left-ends.sh"
 . "$(dirname "$0")/lib/journal-updates.sh"
 . "$(dirname "$0")/lib/headless.sh"
+. "$(dirname "$0")/lib/running-chats.sh"
 . "$(dirname "$0")/lib/machine-mark.sh"
 if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
     . "$JOURNAL_BUNDLE/lib/private-paths.sh"
@@ -182,10 +183,13 @@ is_waiting_for() {
     [ "${JOURNAL_HEADLESS:-}" != yes ] || is_subagent_wanted "$2"
 }
 
-# Writes a line to the pipe an agent without a window reads while it rests, when a line or a move waits for it.
+# Writes a line to the pipe an agent without a window reads while it rests, when a line or a move waits for it, and ends
+# what a turn that is over left running.
 poke_headless() {
     [ "${JOURNAL_HEADLESS:-}" = yes ] || return 0
-    ! has_line_to_type && ! is_snapshot_pending || wake_headless
+    has_line_to_type || is_snapshot_pending || return 0
+    end_open_turn "${JOURNAL_DISPLAY_FOLDER%/*}"
+    wake_headless
 }
 
 # Writes a line to the pipe an agent without a window reads, while it rests and during its turn.

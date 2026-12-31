@@ -46,7 +46,10 @@ is_turn_alive() {
     { read -r group born < "$1/turn-group"; } 2> /dev/null || return 1
     case "$group" in '' | *[!0-9]*) return 1 ;; esac
     kill -0 "-$group" 2> /dev/null || return 1
-    now=$(print_born "$group")
+    # Read as the file is, as a Mac ends the time with spaces.
+    read -r now << BORN
+$(print_born "$group")
+BORN
     [ -z "$born" ] || [ -z "$now" ] || [ "$born" = "$now" ]
 }
 

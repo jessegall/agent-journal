@@ -16,6 +16,7 @@ use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
@@ -92,6 +93,19 @@ final class ShowContextWindowControllerTest extends EngineTestCase
         $this->assertSame('200000', $this->sizeOf($token));
     }
 
+    public function test_the_next_turn_runs_on_the_model_and_the_effort_chosen_by_now(): void
+    {
+        $parent = $this->startedParent();
+
+        [$agentId, $token] = $this->childOf($parent, new ClaudeAccountProvider(), 'haiku');
+
+        $this->assertStringStartsWith('haiku ', $this->choiceOf($token));
+
+        $this->dispatch(new UpdateAgentCommand($agentId, UpdateAgentData::new(model: 'sonnet', effort: 'high')));
+
+        $this->assertStringStartsWith('sonnet high ', $this->choiceOf($token));
+    }
+
     /**
      * The id of a new child agent of the parent, and the token of its run.
      *
@@ -123,5 +137,15 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     private function sizeOf(string $token): string
     {
         return (string) $this->withToken($token)->post(route('terminals.context_window'))->assertOk()->getContent();
+    }
+
+    /**
+     * The model, the effort and the other models the launcher of the child agent gets at the start of a turn.
+     */
+    private function choiceOf(string $token): string
+    {
+        $response = $this->withToken($token)->post(route('terminals.context_window'))->assertOk();
+
+        return (string) $response->headers->get(WaiterHeader::TurnChoice->value);
     }
 }

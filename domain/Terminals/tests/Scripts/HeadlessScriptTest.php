@@ -9,6 +9,7 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -44,6 +45,34 @@ final class HeadlessScriptTest extends EngineTestCase
      * The most programs a start may run from the values it was given to its driver.
      */
     private const int MOST_PROGRAMS = 10;
+
+    /**
+     * What Claude prints as a turn starts, as one is over, and as one is over while its shell still runs a command.
+     */
+    private const string CLAUDE_STARTED = '{"type":"system","subtype":"init","cwd":"/project"}';
+
+    private const string CLAUDE_END = '{"duration_api_ms":6190,"stop_reason":"end_turn","type":"result","num_turns":3}';
+
+    private const string CLAUDE_OVER = '{"type":"system","subtype":"background_tasks_changed","tasks":[]}'."\n"
+        .self::CLAUDE_END;
+
+    private const string CLAUDE_COMMAND_LEFT = '{"type":"system","subtype":"background_tasks_changed",'
+        .'"tasks":[{"task_id":"b1"}]}'."\n".self::CLAUDE_END;
+
+    /**
+     * What Codex prints as a turn starts and as one is over.
+     */
+    private const string CODEX_STARTED = '{"type":"turn.started"}';
+
+    private const string CODEX_OVER = '{"type":"turn.completed","usage":{}}';
+
+    /**
+     * What each driver prints as a turn is over while its program stays.
+     */
+    private const array STAYING_TURNS = [
+        'claude' => self::CLAUDE_COMMAND_LEFT,
+        'codex' => self::CODEX_OVER,
+    ];
 
     /**
      * A journal command that can start child agents: it writes what a child agent was given to the file RESULT names.
@@ -112,7 +141,7 @@ final class HeadlessScriptTest extends EngineTestCase
         File::ensureDirectoryExists($folder);
 
         $limit = '{"type":"rate_limit_event","rate_limit_info":{}}';
-        $end = '{"type":"result","usage":{}}';
+        $end = '{"stop_reason":"end_turn","usage":{},"type":"result"}';
 
         File::put("{$folder}/turn.jsonl", "{$limit}\n{\"type\":\"assistant\"}\n{$end}\n");
 
@@ -228,6 +257,17 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_the_next_turn_runs_on_the_model_and_the_effort_the_user_chose_meanwhile(): void
+    {
+        $turns = $this->turnsOfChild(['NEXT_CHOICE' => 'gpt-6.1-terra high gpt-6-luna']);
+
+        $this->assertStringContainsString('--model gpt-6-luna ', $turns[0]);
+        $this->assertStringContainsString('model_reasoning_effort = "low"', $turns[0]);
+        $this->assertStringContainsString('--model gpt-6.1-terra ', $turns[1]);
+        $this->assertStringContainsString('model_reasoning_effort = "high"', $turns[1]);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_leaves_out_only_the_project_server_that_runs_inside_a_running_service(): void
     {
         $turns = $this->turnsOfChild(['PROJECT_SERVERS' => 'yes']);
@@ -320,8 +360,90 @@ final class HeadlessScriptTest extends EngineTestCase
         ));
     }
 
+    #[DataProvider('drivers')]
+    #[TimeLimit(30, 'the waiter beside the child asks the journal once a second here, as it does for real')]
+    public function test_a_message_starts_a_turn_while_the_program_of_the_turn_before_stays(string $driver): void
+    {
+        $this->assertArrayHasKey($driver, self::STAYING_TURNS, "Add what {$driver} prints as a turn is over.");
+
+        $lines = $this->childThatGetsAMessage($driver, 'stays', self::STAYING_TURNS[$driver]);
+
+        $this->assertSame(['stays', 'The first line.', 'A message waits.', 'gone', 'failure='], $lines);
+    }
+
+    /**
+     * Every driver that runs without a window on the user's machine.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function drivers(): array
+    {
+        $names = array_map(basename(...), glob(dirname(__DIR__, 4).'/resources/terminal-drivers/*', GLOB_ONLYDIR));
+
+        return array_combine($names, array_map(static fn (string $name): array => [$name], $names));
+    }
+
+    /**
+     * @param  list<string>  $lines
+     */
+    #[TestWith(['claude', [self::CLAUDE_STARTED, self::CLAUDE_COMMAND_LEFT], 'left open'])]
+    #[TestWith(['claude', [self::CLAUDE_COMMAND_LEFT, self::CLAUDE_STARTED], 'works or closes'])]
+    #[TestWith(['claude', [self::CLAUDE_STARTED, self::CLAUDE_OVER], 'works or closes, then left open'])]
+    #[TestWith(['claude', [self::CLAUDE_COMMAND_LEFT, '{"type":"user","parent_tool_use_id":null}'], 'works or closes'])]
+    #[TestWith(['claude', [self::CLAUDE_COMMAND_LEFT, '{"type":"user","parent_tool_use_id":"t1"}'], 'left open'])]
+    #[TestWith(['codex', [self::CODEX_STARTED, self::CODEX_OVER], 'works or closes, then left open'])]
+    #[TestWith(['codex', [self::CODEX_OVER, self::CODEX_STARTED], 'works or closes'])]
+    public function test_only_a_turn_that_is_over_is_left_open(string $driver, array $lines, string $expected): void
+    {
+        $folder = sys_get_temp_dir().'/headless-open-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/turn.jsonl", implode("\n", $lines)."\n");
+
+        $bundle = dirname($this->waiterIn($folder, $driver));
+
+        $script = <<<'SH'
+            JOURNAL_BUNDLE="$1"
+            . "$JOURNAL_BUNDLE/lib/headless.sh"
+            . "$JOURNAL_BUNDLE/lib/running-chats.sh"
+            . "$JOURNAL_BUNDLE/lib/wake/$3.sh"
+            tell() { is_turn_left_open "$1" && echo 'left open' || echo 'works or closes'; }
+            command -v setsid > /dev/null || set -m
+            run_in_new_group tail -f /dev/null > /dev/null 2>&1 &
+            until kill -0 "-$!" 2> /dev/null; do sleep 0.05; done
+            printf '%s %s\n' "$!" "$(print_born "$!")" > "$2/turn-group"
+            first=$(tell "$2")
+            TURN_END_SECONDS=0
+            second=$(tell "$2")
+            [ "$first" = "$second" ] && printf '%s' "$first" || printf '%s, then %s' "$first" "$second"
+            kill "$!"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', $bundle, $folder, $driver]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame($expected, $result->output(), $result->errorOutput());
+    }
+
     #[TimeLimit(30, 'the waiter beside the child asks the journal once a second here, as it does for real')]
     public function test_a_resting_child_takes_a_message_and_ends_with_its_parent(): void
+    {
+        $lines = $this->childThatGetsAMessage('codex', 'lives');
+
+        $this->assertSame(['turn: A message waits.', 'ended'], $lines);
+    }
+
+    /**
+     * What the script of a child writes that rests beside its waiter and a journal that has a message for it.
+     *
+     * @param  string  $driver
+     * @param  string  $mode
+     * @param  string  $firstTurn  what the driver prints in the turn before the message
+     * @return list<string>
+     */
+    private function childThatGetsAMessage(string $driver, string $mode, string $firstTurn = ''): array
     {
         $folder = sys_get_temp_dir().'/resting-'.Str::random(8);
 
@@ -336,13 +458,13 @@ final class HeadlessScriptTest extends EngineTestCase
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
-        $this->waiterIn($folder, 'codex');
+        $this->waiterIn($folder, $driver);
 
-        $lines = $this->restingChild($folder, 'lives');
+        $lines = $this->restingChild($folder, $mode, $firstTurn);
 
         $journal->stop();
 
-        $this->assertSame(['turn: A message waits.', 'ended'], $lines);
+        return $lines;
     }
 
     /**
@@ -350,11 +472,15 @@ final class HeadlessScriptTest extends EngineTestCase
      *
      * @param  string  $folder
      * @param  string  $mode
+     * @param  string  $firstTurn  what the driver prints in its first turn
      * @return list<string>
      */
-    private function restingChild(string $folder, string $mode): array
+    private function restingChild(string $folder, string $mode, string $firstTurn = ''): array
     {
-        $result = Process::timeout(25)->run([
+        $result = Process::timeout(25)->env([
+            'FIRST_TURN' => $firstTurn,
+            'JOURNAL_TURN_END_SECONDS' => '1',
+        ])->run([
             'sh',
             base_path('tests/Fixtures/Terminals/resting-subagent.sh'),
             $folder,

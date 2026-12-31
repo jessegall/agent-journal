@@ -85,7 +85,12 @@ JOURNAL_ORIGIN_FILE="$folder/origin"
 JOURNAL_TOKEN=token-of-the-run
 export JOURNAL_ORIGIN_FILE JOURNAL_TOKEN
 : > "$JOURNAL_ORIGIN_FILE"
-send_signed() { printf '%s' "${CONTEXT_WINDOW:-}"; }
+send_signed() {
+    # From the second turn on, the user chose what NEXT_CHOICE names.
+    [ -z "${NEXT_CHOICE:-}" ] || [ ! -s "$config/done" ] ||
+        printf 'HTTP/1.1 200 OK\r\nJournal-Turn-Choice: %s\r\n\r\n' "$NEXT_CHOICE" > "$config/turn-settings"
+    printf '%s' "${CONTEXT_WINDOW:-}"
+}
 # The journal answers at the look ANSWERS_AT names, or at once; each look before the first turn is counted.
 is_journal_reachable() {
     [ -s "$config/turns" ] || echo look >> "$config/looks"
