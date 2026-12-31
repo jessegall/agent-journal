@@ -1,6 +1,3 @@
-# The seconds an agent that started for waiting work stays for more: longer than the journal takes to offer a line again.
-IDLE_SECONDS=${JOURNAL_IDLE_SECONDS:-90}
-
 # The seconds the program of a turn that is over gets to close by itself, or to be given it, while a line waits.
 TURN_END_SECONDS=${JOURNAL_TURN_END_SECONDS:-8}
 
@@ -23,6 +20,8 @@ start_waiting_subagents() {
     local driver values session started
     # The journal command around a terminal's driver stays when that starts again, so what runs below follows it.
     driver=${JOURNAL_LAUNCHER_PID:-}
+    # An agent started from here ends its run after each turn, which closes its work.
+    unset JOURNAL_KEEPS_RUN
     [ -n "$driver" ] || driver=$(print_parent_of "$(print_parent_of "$PPID")")
     started="$JOURNAL_SERVER_FOLDER/subagents-started"
     mkdir -p "$started"
@@ -212,7 +211,7 @@ refuse_subagent() {
 # The turns of the child until the journal ends its run, a turn fails, or its parent's driver is gone and nothing is left:
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
-    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure='' idle_until='' idle=''
+    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure=''
     shift 4
     # A driver that takes a message while it runs says in its wake file how its stream shows that a turn is over.
     ! takes_messages || . "$JOURNAL_BUNDLE/lib/wake/$driver.sh"
@@ -233,12 +232,6 @@ run_headless() {
     fi
     while [ -z "$failure" ] && is_subagent_wanted "$config" && [ ! -e "$config/leaving" ] &&
         ! is_left_idle "$config"; do
-        # One that started for waiting work alone ends once no more work came for a while.
-        if [ -n "${JOURNAL_ENDS_WHEN_IDLE:-}" ] && [ -z "$idle_until" ]; then
-            idle_until=$(($(date +%s) + IDLE_SECONDS))
-            { sleep "$IDLE_SECONDS"; printf '\n' >&7; } > /dev/null 2>&1 &
-            idle=$!
-        fi
         snapshot_before_move
         if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -f "$JOURNAL_MACHINE_RUN/snapshot-requested" ]; then
             read -r _ <&7 || :
@@ -259,24 +252,20 @@ run_headless() {
                     return_machine_branch "$JOURNAL_MACHINE_RUN" || :
                     return_machine_snapshot "$JOURNAL_MACHINE_RUN" || :
                 fi
-                # A turn that failed ends the run with its reason, and one with a line waiting goes on.
-                [ -n "$failure" ] || [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ] ||
+                # A turn that failed ends the run with its reason, and one with a line waiting goes on. So does a user's
+                # chat, which stays reachable until it is left.
+                [ -n "$failure" ] || [ -n "${JOURNAL_KEEPS_RUN:-}" ] || [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ] ||
                     send_session_end "$driver" "$config"
             else
                 failure=$(read_login_refusal)
             fi
             AGENT_LOGIN=
-            [ -z "$idle" ] || kill "$idle" 2> /dev/null
-            idle_until=
-        elif [ -n "$idle_until" ] && [ "$(date +%s)" -ge "$idle_until" ]; then
-            is_waited_on "$config" || break
-            idle_until=
         else
             read -r _ <&7 || :
         fi
     done
-    [ -z "$idle" ] || kill "$idle" 2> /dev/null
     [ -z "$waiter" ] || kill "$waiter" 2> /dev/null
+    [ -n "$failure" ] || send_session_end "$driver" "$config"
     rm -f -- "$config/disconnected" "$wake" "$JOURNAL_DISPLAY_FOLDER/input"
     HEADLESS_FAILURE=$failure
 }

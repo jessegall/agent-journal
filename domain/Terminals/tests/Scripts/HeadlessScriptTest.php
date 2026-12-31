@@ -376,6 +376,15 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_chat_that_keeps_its_run_sends_the_end_of_a_session_only_as_its_launcher_leaves(): void
+    {
+        $turns = $this->turnsOfChild(['SESSION_ENDS' => 'yes', 'JOURNAL_KEEPS_RUN' => 'yes']);
+        $ends = array_values(preg_grep('/^codex SessionEnd: /', $turns));
+
+        $this->assertSame(['codex SessionEnd: end of a long turn'], $ends);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_waits_until_the_journal_answers(): void
     {
         $turns = $this->turnsOfChild(['ANSWERS_AT' => '3']);

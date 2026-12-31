@@ -28,6 +28,9 @@ MOCK
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 give() {
     while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || [ "$(grep -c . "$2/done")" != "$3" ]; do sleep 0.1; done
+    # A line that waits holds back the end of the session, so it comes after the end of the turn before.
+    while [ -n "${SESSION_ENDS:-}" ] && [ -z "${JOURNAL_KEEPS_RUN:-}" ] &&
+        [ "$(grep -c SessionEnd "$2/turns" 2> /dev/null)" -lt "${4:-$3}" ]; do sleep 0.1; done
     printf '%s' "$1" > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
     printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
@@ -41,7 +44,7 @@ while [ ! -e "$2/long" ]; do sleep 0.1; done
 : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
 printf '\n' 1<> "$JOURNAL_DISPLAY_FOLDER/wake"
 while [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ]; do sleep 0.1; done
-[ "${AFTER:-}" != failure ] || { give 'broken' "$2" 2; sleep 20; }
+[ "${AFTER:-}" != failure ] || { give 'broken' "$2" 2 3; sleep 20; }
 : > "$2/disconnected"
 MOCK
 
