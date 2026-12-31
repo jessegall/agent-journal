@@ -1364,6 +1364,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps the chats whose agent goes on without its terminal.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function runningWithoutTerminal(Builder $query): void
+    {
+        $query->where('runs_without_terminal', true);
+    }
+
+    /**
      * Limits the chats to the one of the inbox.
      *
      * @param  Builder<self>  $query

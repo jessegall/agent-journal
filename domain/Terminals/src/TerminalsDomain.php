@@ -82,6 +82,7 @@ use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWaitingStartsNews;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\Extensions\TypedChoice;
+use Domain\Terminals\Http\Menus\CopyTerminalCommandChatMenuExtension;
 use Domain\Terminals\Http\Menus\MoveMachineChatMenuExtension;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Jobs\ResumeMachineMoves;
@@ -226,6 +227,7 @@ use Override;
         EndQuietTerminalRun::class,
         ResumeMachineMoves::class,
         MoveMachineChatMenuExtension::class,
+        CopyTerminalCommandChatMenuExtension::class,
         TerminalChatMachines::class,
         TerminalMachineWork::class,
         TerminalWorkerFiles::class,

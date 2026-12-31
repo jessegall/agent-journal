@@ -21,7 +21,9 @@ use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCom
 use Domain\Terminals\Commands\ContinueTerminalChatHeadless\ContinueTerminalChatHeadlessCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
+use Domain\Terminals\Commands\NoteTerminalNeeded\NoteTerminalNeededCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
@@ -37,6 +39,7 @@ use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\AsksInTerminals;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Domain\Terminals\Tests\Concerns\GoesOnWithoutTerminals;
 use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Domain\Terminals\Tests\Concerns\WaitsForOwner;
 use Inertia\Testing\AssertableInertia;
@@ -48,6 +51,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
 {
     use AsksInTerminals;
     use DispatchesLocalAgents;
+    use GoesOnWithoutTerminals;
     use SeedsInbox;
     use SignsTerminals;
     use WaitsForOwner;
@@ -72,6 +76,56 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $this->assertSame(__('terminals.chat_notice.offline'), $notice->text);
         $this->assertStringContainsString($terminal->inbox_id, $notice->command->get());
+    }
+
+    public function test_an_agent_at_work_without_a_terminal_has_no_line(): void
+    {
+        $chat = $this->chatGoneOnWithoutTerminal();
+
+        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+    }
+
+    public function test_an_agent_without_a_terminal_has_no_line_between_two_turns(): void
+    {
+        $chat = $this->chatGoneOnWithoutTerminal();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+
+        $this->assertTrue($this->noticeOf($chat->fresh())->isEmpty());
+    }
+
+    public function test_an_agent_without_a_terminal_that_needs_one_says_so(): void
+    {
+        $chat = $this->chatGoneOnWithoutTerminal();
+
+        $this->dispatch(new NoteTerminalNeededCommand($chat->id));
+
+        $this->assertSame(__('terminals.chat_notice.needs_terminal'), $this->noticeOf($chat->fresh())->get()->text);
+    }
+
+    public function test_an_agent_that_could_not_start_without_a_terminal_says_why(): void
+    {
+        $chat = $this->chatGoneOnWithoutTerminal();
+
+        $this->dispatch(new RecordStartFailureCommand($chat->id, 'no'));
+
+        $this->assertSame(
+            __('terminals.chat_notice.start_failed', ['reason' => 'no']),
+            $this->noticeOf($chat->fresh())->get()->text,
+        );
+    }
+
+    public function test_work_for_an_agent_without_a_terminal_whose_machine_is_away_says_so(): void
+    {
+        $chat = $this->chatGoneOnWithoutTerminal();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new EndDriverRunCommand($chat->driver_run_id));
+        $this->travel(2)->minutes();
+        $this->dispatch(new WantTerminalStartCommand($chat->id));
+
+        $this->assertSame(__('terminals.chat_notice.waits_for_machine'), $this->noticeOf($chat->fresh())->get()->text);
     }
 
     public function test_a_terminal_that_waits_is_allowed_in_the_line_and_the_command_comes_back_once_it_is_denied(): void

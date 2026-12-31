@@ -11,26 +11,26 @@ return [
     'chat_notice.coming' => 'Terminal allowed · Connecting',
     'chat_notice.command' => 'journal chat :chat',
     'chat_notice.continue_headless' => 'Continue headless',
+    'chat_notice.copy_command' => 'Copy terminal command',
     'chat_notice.headless_machine_offline' => 'Machine offline',
     'chat_notice.headless_own_flags' => 'Needs its terminal',
     'chat_notice.headless_signed_out' => 'Signed out',
     'chat_notice.headless_unknown_machine' => 'Open once in a terminal',
-    'chat_notice.starting' => 'Starting without terminal · Or run in the project folder:',
+    'chat_notice.starting' => 'Starting headless · Or run in the project folder:',
     'chat_notice.needs_terminal' => 'Needs its terminal for this · Open terminal:',
     'chat_notice.newer_files' => 'Terminal update available',
     'chat_notice.machine_away' => 'Offline · :machine · Or run in the project folder:',
     'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
-    'chat_notice.open_once' => 'Offline · Open once to work without terminal:',
+    'chat_notice.open_once' => 'Offline · Open once in a terminal to run headless:',
     'chat_notice.older_files' => 'Terminal is out of date · Close it and run in the project folder:',
     'chat_notice.question' => 'Needs you · :question',
     'chat_notice.update' => 'Update',
-    'chat_notice.update_failed' => 'Terminal update failed · :reason · Retrying',
+    'chat_notice.update_failed' => 'Terminal update failed · :reason · Trying again',
     'chat_notice.updates_command' => 'journal updates',
     'chat_notice.updates_off' => 'Terminal update available · Updates are off in Settings',
-    'chat_notice.start_failed' => 'Offline · Couldn’t start, reported: “:reason” · Run in the project folder:',
+    'chat_notice.start_failed' => 'Offline · Couldn’t start: :reason · Run in the project folder:',
     'chat_notice.waiting' => 'Terminal needs approval · :machine',
-    'chat_notice.waits_for_machine' => 'Offline · Waits for its machine · Or run in the project folder:',
-    'chat_notice.without_terminal' => 'Without terminal · Run in the project folder to take over:',
+    'chat_notice.waits_for_machine' => 'Offline · Waiting for its machine · Or run in the project folder:',
 
     // ----------[ Containers ]----------
 
@@ -424,6 +424,6 @@ return [
 
     // ----------[ Old Folder Service ]----------
 
-    'old_folder_service.text' => 'Allow it again to work without terminal',
+    'old_folder_service.text' => 'Allow it again to run headless',
     'old_folder_service.title' => 'Folder service is out of date',
 ];

@@ -26,6 +26,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContinuationApproval;
 use Domain\Terminals\Support\HeadlessContinuation;
 use Domain\Terminals\Support\KnownTerminalChats;
+use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Support\Str;
@@ -45,6 +46,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private MachineChatNotice $machines,
         private KnownTerminalChats $chats,
         private HeadlessContinuation $headless,
+        private MachinePresence $presence,
     ) {}
 
     /**
@@ -89,17 +91,24 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     private function terminalNoticeOf(string $agentActorId, string $inboxId): Option
     {
         $filters = InboxSubject::runsOf($agentActorId, $inboxId);
-
-        if (! $this->runs->exists($filters->open())) {
-            return new Some($this->offlineNoticeOf($agentActorId, $inboxId));
-        }
+        $isOpen = $this->runs->exists($filters->open());
 
         foreach ($this->chatIn($inboxId, $agentActorId) as $chat) {
-            if ($chat->is_connected && $chat->runs_without_terminal) {
-                $text = $chat->needs_terminal ? 'needs_terminal' : 'without_terminal';
-
-                return new Some(self::noticeWith(__("terminals.chat_notice.{$text}"), $inboxId));
+            if (! $chat->runs_without_terminal) {
+                continue;
             }
+
+            if (! $this->waitsForSomeone($chat)) {
+                return new None();
+            }
+
+            if ($isOpen) {
+                return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
+            }
+        }
+
+        if (! $isOpen) {
+            return new Some($this->offlineNoticeOf($agentActorId, $inboxId));
         }
 
         return $this->chatIn($inboxId, $agentActorId)
@@ -107,6 +116,20 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->flatMap(fn (TerminalChat $chat): Option => $chat->open_question
                 ->map(self::openQuestionNoticeOf(...))
                 ->orElse($this->filesNoticeOf($chat)));
+    }
+
+    /**
+     * Whether an agent without a terminal waits for someone: it needs a terminal, its start failed, or its machine is
+     * away while work waits.
+     */
+    private function waitsForSomeone(TerminalChat $chat): bool
+    {
+        if ($chat->needs_terminal || $chat->start_failure->isDefined()) {
+            return true;
+        }
+
+        return $chat->start_wanted_since->isDefined()
+            && $chat->machine_mark->filter($this->presence->isHere(...))->isEmpty();
     }
 
     /**
