@@ -185,6 +185,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ableToWork()
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> busyOrAmong(list<string> $waitingActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
  * @method static \App\Engine\Domains\ModelQuery<static> droppedOut()
@@ -227,7 +228,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $onlineActorIds, list<string> $containerDriverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> withAncestors(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> withBusyness()
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withCopyLag()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
@@ -1204,17 +1204,6 @@ final class Agent extends RootModel implements
         $this->assertReadWithStanding();
 
         return (bool) $this->getAttribute('has_assignment');
-    }
-
-    /**
-     * Whether it is at work, for an agent read with its busyness.
-     */
-    public function isBusy(): bool
-    {
-        return array_any(
-            ['is_in_turn', 'is_running_natively', 'is_unreported', 'is_asking'],
-            fn (string $fact): bool => (bool) $this->getAttribute($fact),
-        );
     }
 
     // ----------[ Getters ]----------
@@ -2453,20 +2442,21 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Gives each agent with its id and whether a turn of it runs, its driver's run of it goes on, work it was given has
-     * no report, or it asked there for an answer.
+     * Limits the query to the agents at work: in a turn, running natively, owing a report, asking for an answer, or one
+     * of those named.
      *
      * @param  Builder<self>  $query
+     * @param  list<string>  $waitingActorIds
      */
     #[Scope]
-    protected function withBusyness(Builder $query): void
+    protected function busyOrAmong(Builder $query, array $waitingActorIds): void
     {
-        $query->select('agents.id', 'agents.actor_id')->withExists([
-            'openRuns as is_in_turn' => self::inTurn(...),
-            'nativeOccurrence as is_running_natively' => self::stillRunning(...),
-            'assignment as is_unreported' => self::unreported(...),
-            'assignment as is_asking' => self::asking(...),
-        ]);
+        $query->where(static fn (Builder $agents): Builder => $agents
+            ->whereHas('openRuns', self::inTurn(...))
+            ->orWhereHas('nativeOccurrence', self::stillRunning(...))
+            ->orWhereHas('assignment', self::unreported(...))
+            ->orWhereHas('assignment', self::asking(...))
+            ->orWhereIn('actor_id', $waitingActorIds));
     }
 
     /**
