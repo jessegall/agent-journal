@@ -85,6 +85,8 @@ final class TunnelsPageTest extends EngineTestCase
 
     public function test_the_line_is_shown_with_its_question_and_holds_nothing_of_the_computer(): void
     {
+        $this->freezeSecond();
+
         $this->writeReport('sign-ins', "tunler\t1\tada\ta.example\ntunler\t2\tsmith\tb.example\n");
         $this->writeReport('reported', time()."\n");
 
@@ -95,6 +97,7 @@ final class TunnelsPageTest extends EngineTestCase
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.services.0.machineLine.command', 'curl -fsSL "'.route('journal-tunnels.line', $code).'" | sh')
             ->where('tunnels.services.0.machineLine.question', 'Use Tunler as smith for this journal? [y/N]')
+            ->where('tunnels.services.0.machineLine.expiresAt', now()->addMinutes(10)->toIso8601String())
             ->has('tunnels.services.0.machineLine.cancel')
             ->where('tunnels.services.1.machineLine', null)
             ->etc());

@@ -67,7 +67,7 @@ final readonly class MachineSignInReader
         return MachineLineData::from([
             'command' => JournalTunnel::scriptCommand($address),
             'question' => $this->questionFor($service, $waiting),
-            'expiresAt' => $waiting->code_expires_at,
+            'expiresAt' => $waiting->code_expires_at->toIso8601String(),
             'cancel' => PageActionData::post(__('journal-links.machine.cancel'), $cancel),
         ]);
     }
