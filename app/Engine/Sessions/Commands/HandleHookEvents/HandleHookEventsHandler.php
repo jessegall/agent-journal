@@ -13,6 +13,7 @@ use App\Engine\Drivers\ToolUseReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
@@ -69,7 +70,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
         // All of them came from one run.
         $run = DriverRun::findById($events[0]->runId);
-        $hooks = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->isHook()));
+        $recorded = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->report->isEmpty()));
 
         if ($run->isEmpty()) {
             $this->log->warning('Hooks of a run that is gone are let go of.', [
@@ -78,9 +79,9 @@ final readonly class HandleHookEventsHandler extends CommandHandler
             ]);
         }
 
-        if ($hooks !== []) {
+        if ($recorded !== []) {
             foreach ($run as $found) {
-                $this->listen($found, $hooks);
+                $this->listen($found, $recorded);
             }
         }
 
@@ -97,7 +98,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     }
 
     /**
-     * Enters the run as a request of it does, gives its hooks to the states, and records them.
+     * Enters the run as a request of it does, gives its hooks to the states, and records them with the refusals.
      *
      * @param  DriverRun  $run
      * @param  non-empty-list<HookEvent>  $events
@@ -106,15 +107,18 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     {
         $this->currentRun->enter($run->asResource());
 
-        $observed = array_map($this->observedIn($run, ?), $events);
+        $observed = array_map($this->entryIn($run, ?), $events);
+        $record = new RecordHookCallsCommand($run->id, $observed);
 
-        foreach ($observed as $hook) {
-            $this->keepSegments($run->actor_id, $hook->call);
+        foreach ($record->calls() as $call) {
+            $this->keepSegments($run->actor_id, $call);
         }
 
-        $this->commands->dispatch(new ListenHooksCommand($run->actor_id, array_column($observed, 'call')));
+        if ($record->calls() !== []) {
+            $this->commands->dispatch(new ListenHooksCommand($run->actor_id, $record->calls()));
+        }
 
-        $this->commands->dispatch(new RecordHookCallsCommand($run->id, $observed));
+        $this->commands->dispatch($record);
     }
 
     /**
@@ -172,6 +176,14 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         foreach ($call->shellCall->flatMap(static fn (ShellCall $shell): Option => $shell->toolCallId) as $toolCallId) {
             $this->segments->register($actorId, $toolCallId, $segments);
         }
+    }
+
+    /**
+     * What is recorded for the event: the refusal it holds, or else its hook.
+     */
+    private function entryIn(DriverRun $run, HookEvent $event): ObservedHookCall|ToolRefusalData
+    {
+        return $event->refusal->getOrCall(fn (): ObservedHookCall => $this->observedIn($run, $event));
     }
 
     /**

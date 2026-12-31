@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Commands\RecordHookCalls;
 
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\HookCallRecordHandler;
 use App\Engine\Sessions\Models\DriverRun;
 
@@ -18,12 +19,19 @@ final readonly class RecordHookCallsHandler extends HookCallRecordHandler
     {
         $recordedIds = $run->recordedCallIds($command->callIds());
 
-        foreach ($command->observedBeside($recordedIds) as $observed) {
-            $this->recordNew($run, $observed->call, $observed->response);
+        // In their order: a refusal is written before the stop that would give its call other words.
+        foreach ($command->observedBeside($recordedIds) as $entry) {
+            if ($entry instanceof ToolRefusalData) {
+                $run->recordToolRefusal($entry);
+
+                continue;
+            }
+
+            $this->recordNew($run, $entry->call, $entry->response);
         }
 
         $this->noteLooks($run, $command->calls());
 
-        return count($command->observed);
+        return count($command->observedCalls());
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\HookEventData;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\Dto\WorkerShare;
@@ -19,6 +20,7 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
+use Illuminate\Support\Str;
 use stdClass;
 
 /**
@@ -49,6 +51,22 @@ final readonly class HookEventLog
     private const int KEPT_DAYS = 7;
 
     public function __construct(private ConnectionInterface $database, private StringEncrypter $encrypter) {}
+
+    /**
+     * Keeps a tool's refusal behind the hooks that wait, so it is written once the request of its call is.
+     */
+    public function addToolRefusal(string $runId, string $actorId, ToolRefusalData $refusal): void
+    {
+        $payload = json_encode(['refusal' => $refusal->toArray()], JSON_THROW_ON_ERROR);
+
+        $this->database->table(self::TABLE)->insert([
+            'hook_id' => Str::lower((string) Str::ulid()),
+            'run_id' => $runId,
+            'actor_id' => $actorId,
+            'payload' => $this->encrypter->encryptString($payload),
+            'created_at' => CarbonImmutable::now(),
+        ]);
+    }
 
     /**
      * The hooks of the first run of the actor that waits, the first that came on top. One that failed before comes alone,
@@ -232,6 +250,12 @@ final readonly class HookEventLog
             $runs = RecordShellSegmentRunsData::validateAndCreate($report);
 
             return HookEvent::ofLineReport($record->hook_id, $record->run_id, $runs);
+        }
+
+        foreach (Option::given($values['refusal'] ?? null) as $refused) {
+            $refusal = ToolRefusalData::validateAndCreate($refused);
+
+            return HookEvent::ofToolRefusal($record->hook_id, $record->run_id, $refusal);
         }
 
         $stored = HookEventData::from($values);

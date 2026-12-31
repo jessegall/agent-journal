@@ -9,12 +9,14 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 
 /**
- * A hook that got its response and still has to be handled, or the report of a shell line that ran since.
+ * A hook that got its response and still has to be handled, or what came behind it: the report of a shell line that
+ * ran, or a journal tool's refusal of a call whose hook was not recorded yet.
  */
 final readonly class HookEvent
 {
@@ -29,6 +31,7 @@ final readonly class HookEvent
      * @param  Option<HookWait>  $wait  how long the agent waited for the response; none when that was counted already
      * @param  Option<ShellLine>  $line  its shell line as the program that answered it read it; none for a tool without one
      * @param  Option<RecordShellSegmentRunsData>  $report  how the parts of a shell line ran; none for a hook
+     * @param  Option<ToolRefusalData>  $refusal  why a tool refused a call; none for a hook
      */
     public function __construct(
         public string $hookId,
@@ -42,6 +45,7 @@ final readonly class HookEvent
         public Option $wait = new None(),
         public Option $line = new None(),
         public Option $report = new None(),
+        public Option $refusal = new None(),
     ) {}
 
     /**
@@ -53,10 +57,18 @@ final readonly class HookEvent
     }
 
     /**
-     * Whether it is a hook, and not the report of a shell line.
+     * A tool's refusal, which waits behind the hook of the call it refused.
+     */
+    public static function ofToolRefusal(string $hookId, string $runId, ToolRefusalData $refusal): self
+    {
+        return new self($hookId, $runId, [], HookResponse::neutral(), refusal: new Some($refusal));
+    }
+
+    /**
+     * Whether it is a hook, and not something that waits behind one.
      */
     public function isHook(): bool
     {
-        return $this->report->isEmpty();
+        return $this->report->isEmpty() && $this->refusal->isEmpty();
     }
 }

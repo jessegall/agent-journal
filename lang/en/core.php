@@ -1364,6 +1364,7 @@ return [
     'mcp.tools.update_setting.description.gives_a_setting' => 'Gives a setting a value.',
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
+    'mcp.unavailable_tool' => 'The tool :tool isn’t available.',
     'mcp.unknown_arguments' => 'This tool does not take :names. Leave it out and call again: the schema of the tool names everything it takes.',
     'mcp.unknown_arguments_for' => ':tool takes :required, not :names.',
 

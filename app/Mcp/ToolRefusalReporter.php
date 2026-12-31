@@ -49,12 +49,28 @@ final class ToolRefusalReporter
      */
     public function report(Tool $tool, string $reason): void
     {
-        $this->isRaised = true;
-
         $keptReason = SensitiveTool::isOn($tool::class) ? __('core.mcp.command_tool.refused') : $reason;
 
+        $this->raise($tool->name(), $keptReason);
+    }
+
+    /**
+     * Raises the refusal of a call of a tool the server does not have.
+     */
+    public function reportMissing(string $toolName, string $reason): void
+    {
+        $this->raise($toolName, $reason);
+    }
+
+    /**
+     * Raises the refusal for the run the call came from.
+     */
+    private function raise(string $toolName, string $reason): void
+    {
+        $this->isRaised = true;
+
         foreach ($this->run->origin() as $origin) {
-            $this->events->dispatch(new ToolRefused($tool->name(), $origin, $keptReason, $this->meta));
+            $this->events->dispatch(new ToolRefused($toolName, $origin, $reason, $this->meta));
         }
     }
 

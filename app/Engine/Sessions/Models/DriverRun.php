@@ -607,6 +607,20 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether the driver named the call of the refusal and the run holds no request of it yet.
+     */
+    public function lacksRequestOf(ToolRefusalData $data): bool
+    {
+        foreach ($this->toolCallIdOf($data->callMeta) as $callId) {
+            $requests = $this->hookCalls()->toolRequestsNewestFirst()->forJournalTool($data->toolName);
+
+            return ! $requests->withDriverCallIds([$callId])->exists();
+        }
+
+        return false;
+    }
+
+    /**
      * Writes the journal tool's refusal on the request of its call, or on the newest of that tool without one when the
      * driver named no call; nothing when the run holds no such request.
      */

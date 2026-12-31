@@ -66,6 +66,33 @@ final class CallJournalToolTest extends EngineTestCase
         $this->assertMissingBecause('prompts.missing_tool.off');
     }
 
+    public function test_a_tool_the_server_does_not_have_says_so_and_is_raised_for_the_run(): void
+    {
+        $agent = $this->actor();
+        $inbox = $this->openInbox('Garden', $agent);
+
+        $this->workInRun($agent, $inbox->id);
+
+        $this->recordEvents();
+
+        $line = __('core.mcp.unavailable_tool', ['tool' => 'shelves_paint']);
+
+        $this->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/call',
+            'params' => [
+                'name' => 'shelves_paint',
+                'arguments' => [],
+            ],
+        ])->assertJsonPath('error.message', $line);
+
+        $this->assertRaised(
+            ToolRefused::class,
+            static fn (ToolRefused $refused): bool => $refused->toolName === 'shelves_paint' && $refused->reason === $line,
+        );
+    }
+
     public function test_an_argument_the_schema_does_not_name_is_refused_by_its_name_and_nothing_changes(): void
     {
         $this->actor();

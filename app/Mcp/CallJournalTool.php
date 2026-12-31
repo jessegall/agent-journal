@@ -65,11 +65,25 @@ final class CallJournalTool extends CallTool
             return $this->responseOf($tool, $request, $context);
         }
 
-        foreach ($this->missing->reasonFor((string) $request->get('name')) as $reason) {
-            return JsonRpcResponse::error($request->id, -32602, $reason);
+        foreach (Option::fromValue($request->get('name'))->filter(is_string(...)) as $name) {
+            return $this->missingResponseOf($request, $name);
         }
 
         return parent::handle($request, $context);
+    }
+
+    /**
+     * The error for a tool the server does not have, also raised for the run that called it.
+     */
+    private function missingResponseOf(JsonRpcRequest $request, string $name): JsonRpcResponse
+    {
+        $reason = $this->missing->reasonFor($name)->getOrElse(__('core.mcp.unavailable_tool', ['tool' => $name]));
+
+        $this->refusals->begin((array) $request->get('_meta', []));
+
+        $this->refusals->reportMissing($name, $reason);
+
+        return JsonRpcResponse::error($request->id, -32602, $reason);
     }
 
     /**
