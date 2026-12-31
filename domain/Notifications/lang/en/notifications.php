@@ -58,7 +58,7 @@ return [
     'extension.failed_title' => 'Couldn’t install :name',
     'extension.installed' => 'Details in Settings → Extensions.',
     'extension.installed_title' => ':name is installed',
-    'extension.left_out' => ':package doesn’t fit this version. Missing: :missing.',
+    'extension.left_out' => ':package isn’t compatible with this version. Missing: :missing.',
     'extension.left_out_title' => 'An extension is off',
 
     // ----------[ Filters ]----------

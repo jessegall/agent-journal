@@ -315,7 +315,7 @@ return [
     'frontend.update.approve' => 'Approve and update',
     'frontend.update.clear' => 'Clear setting',
     'frontend.update.compare' => 'Compare',
-    'frontend.update.misfit' => ':setting doesn\'t work with :version',
+    'frontend.update.misfit' => ':setting isn’t compatible with :version',
     'frontend.update.projects' => 'Projects',
     'frontend.update.restore' => 'Restore :version',
     'frontend.update.stays_possible' => 'Available after the update',
