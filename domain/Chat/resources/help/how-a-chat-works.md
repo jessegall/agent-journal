@@ -23,7 +23,7 @@ You choose where it works: in Docker, or in a terminal on your own machine. In a
 
 ## Charts
 
-Numbers in a message can show as a chart. Agents draw them by themselves, and you can ask for one. It works in documents and hand-ins too.
+Numbers in a message can show as a chart. Agents draw them by themselves, and you can ask for one. It works in documents and reports too.
 
 Point at a chart, tap it or use the arrow keys to read the numbers of one place. Press a name to hide it. **Table** shows the same numbers as text.
 

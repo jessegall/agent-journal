@@ -6,6 +6,8 @@ namespace App\Engine\Updates\Console;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
+use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\OutdatedJobRetrier;
 use Illuminate\Console\Command;
 use Override;
 
@@ -30,11 +32,16 @@ final class UpdateChangeNotifier extends Command
     }
 
     /**
-     * Passes the change on and gives success.
+     * Passes the change on and gives success. Once the update ended every worker is of one version, so the jobs an older
+     * one could not read are queued again.
      */
-    public function handle(CommandBus $commands): int
+    public function handle(CommandBus $commands, UpdateFolder $folder, OutdatedJobRetrier $jobs): int
     {
         $commands->dispatch(new NotifyUpdateChangeCommand());
+
+        if (! $folder->status()->isRunning) {
+            $jobs->retry();
+        }
 
         return self::SUCCESS;
     }

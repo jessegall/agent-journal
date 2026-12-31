@@ -13,7 +13,7 @@ return [
 
     // ----------[ Copy Anew ]----------
 
-    'copy_anew' => 'Your copy was cleaned up after your hand-in; you now work in a new one. Loose files and what Git ignores, such as in storage, are gone, also those you remember.',
+    'copy_anew' => 'Your copy was cleaned up after your report; you now work in a new one. Loose files and what Git ignores, such as in storage, are gone, also those you remember.',
 
     // ----------[ Copy Behind ]----------
 
@@ -286,7 +286,7 @@ return [
 
     // ----------[ Started Agent Copy Anew ]----------
 
-    'started_agent_copy_anew' => 'The copy of :name was cleaned up after its hand-in; it works in a new one and knows so. Its loose files, and what Git ignores, are gone. Does a copy have to stay? Set isKept with agents_update.',
+    'started_agent_copy_anew' => 'The copy of :name was cleaned up after its report; it works in a new one and knows so. Its loose files, and what Git ignores, are gone. Does a copy have to stay? Set isKept with agents_update.',
 
     // ----------[ Started Agent Copy Behind ]----------
 
@@ -306,7 +306,7 @@ return [
 
     // ----------[ Started Agent Stopped Unreported ]----------
 
-    'started_agent_stopped_unreported' => ':name stopped without a hand-in in inbox :inbox. Read its chat, then ask for the hand-in or take the work over.',
+    'started_agent_stopped_unreported' => ':name stopped without a report in inbox :inbox. Read its chat, then ask for the report or take the work over.',
 
     // ----------[ Started Agent Words ]----------
 

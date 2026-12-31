@@ -101,7 +101,7 @@ final class WorkWords extends JournalDto
     }
 
     /**
-     * Whether the words can end the work, as a hand-in and an end do.
+     * Whether the words can end the work, as a report and an end do.
      */
     public function mayEnd(): bool
     {

@@ -680,13 +680,13 @@ exports[`draws a box the same: report 1`] = `
       "d=M6 3.5 10.5 8 6 12.5",
     ],
     [
-      "aria-label=Hand-in from Wren",
+      "aria-label=Report from Wren",
       "class=w-full max-w-120 rounded-[10px] bg-bg-2 px-3 pt-[9px] pb-2 text-text-2",
       "data-talk-box=",
       "data-type=report",
     ],
   ],
-  "text": "WrentoJJuniper04:41Hand-inWords of 4 5 files changedOpen",
+  "text": "WrentoJJuniper04:41ReportWords of 4 5 files changedOpen",
 }
 `;
 

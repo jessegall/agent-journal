@@ -7,7 +7,7 @@ required: false
 A functional design says what the product does and how the work is divided. Do the thinking here, so that a builder on a
 cheaper model starts without asking you. It holds for any product and any language.
 
-**The design is a document:** `documents_create`, whole, with the parts below in this order. Your hand-in is a report of a
+**The design is a document:** `documents_create`, whole, with the parts below in this order. What you hand in is a report of a
 few lines that names the document. The user reads the design; the agent that asked for it reads the report.
 
 ## The ladder: climb it step by step

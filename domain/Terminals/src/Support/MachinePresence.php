@@ -36,15 +36,15 @@ final readonly class MachinePresence
      */
     public function note(string $machineDigest): void
     {
-        $isFresh = Option::fromValue($this->cache->get(self::KEY.$machineDigest))
-            ->filter(static fn (int $at): bool => now()->getTimestamp() - $at < self::NOTE_EVERY_SECONDS)
-            ->isDefined();
+        $now = now()->getTimestamp();
+        // Redis gives a number back as text.
+        $notedAt = (int) $this->cache->get(self::KEY.$machineDigest, 0);
 
-        if ($isFresh) {
+        if ($now - $notedAt < self::NOTE_EVERY_SECONDS) {
             return;
         }
 
-        $this->cache->put(self::KEY.$machineDigest, now()->getTimestamp(), self::HERE_SECONDS);
+        $this->cache->put(self::KEY.$machineDigest, $now, self::HERE_SECONDS);
     }
 
     /**

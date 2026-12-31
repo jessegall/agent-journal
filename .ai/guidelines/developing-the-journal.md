@@ -597,7 +597,7 @@ understand it at once.
 | Assignee, Unassigned, Assign | who has it, holder, anyone, give to |
 | Needs you; Needs answer for a question | waiting for you, waiting for a user |
 | Done, Mark done | completed, finished, ended |
-| Hand-in, Hand-ins; Report only for an artifact | report, for what an agent hands in to another agent |
+| Report, Reports, for what an agent hands in to another agent | hand-in |
 | Version; Release only for a plugin | revision |
 | Chat; Session only for one of a driver | conversation, inbox |
 | Processes | commands, background command |

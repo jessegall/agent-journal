@@ -3,7 +3,7 @@ position: 400
 ---
 # How documents work
 
-Keep the designs and hand-ins you and your agents write, so you can come back to them.
+Keep the designs and reports you and your agents write, so you can come back to them.
 
 ## Versions
 
