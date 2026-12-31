@@ -54,7 +54,8 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 | Change an agent, its state or where it runs | 9. Agents |
 | Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
 | Let an action ask for the password first | 10a. An action that asks for the password |
-| Change a setting, menu or text | 12. Screens · 13. Words |
+| Change a setting or menu | 12. Screens · 13a. Words on a screen |
+| Write or change any word: for a user, an agent or in a skill | 13. Words · 13a. Words on a screen |
 | Build or change a piece drawn on a screen: code, a path, output, a bar, a status, a count or a button, or write Vue | 12a. Screen pieces · 17. Code style |
 | Fix a finding, apply a repeated change or run a command | 14. Rules and tools · 15. Commands |
 | Write or change PHP | 17. Code style |
@@ -564,9 +565,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 
 1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. How a domain works goes to every agent in one of two ways. A few lines are a section in the skill “The journal”: put them in the owner’s `resources/instructions`. A large subject, such as tasks or messages, is a skill of its own in `resources/skills/<name>/SKILL.md`, with `required: true` when each agent has to read it at every start. Never put either in the overview. Keep each domain’s text about its own tools. Use `InstructionFilter` to limit who reads them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/skills/processes/SKILL.md`.
 2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next, as “Write to an agent” below says.
-3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” (“Needs answer” for a question) or “Running · 5 min”. Use verbs for actions and nouns for labels. A label is
-   never half a sentence such as “It adds” or “Its data”: say “Changes” or “Data”. A button has no three dots; only
-   work that goes on has them, as in “Loading…”. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
+3. **Will a user see it?** Follow section 13a. It goes in `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files.
 4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.
 
 **Write to an agent.** Every text an agent gets follows this: the overview, a notice, a refusal, a prompt, a skill, an
@@ -587,7 +586,78 @@ understand it at once.
 | You can no longer see your task? Read it again with `messages_read`: 01J…. | Its words are in 01J…. Unless you have them in front of you, as you do not after a compaction, read them before you go on. |
 | One open task has no assignee. | Nobody has one open task. |
 
-**One name for each thing on a screen.** Use the first word everywhere, also in the help, and none of those after it.
+In a design, give the purpose and what always holds. Describe the user’s view before the code, then storage, existing pieces, work order and stories. Keep the plan and tasks in step. Each task describes the current state, change, tests and a result the user can check.
+
+## 13a. Words on a screen
+
+This holds for every word a user sees: a label, a button, a status, a description, an empty list, a notice, an error, a menu, the help and the terminal.
+
+**Write what a good web dashboard writes.** A person who uses GitHub, Linear, Stripe or VS Code all day reads our screen without stopping at one word. Plain English on a screen means: the words everybody already knows from those screens. It does **not** mean a simpler word of your own in place of the usual one. “Compatible with your journal” is plain. “Fits your Journal” is homemade.
+
+**Choice for each text.** The first yes counts.
+
+1. **Does the screen show it already?** A spinner, a bar, an icon, a colour or its place may say enough. Then write nothing. A bar that moves needs no line that nothing is wrong.
+2. **Has the thing a name in the journal?** Use that name: the table below, then the language files.
+3. **Is there a usual term for it on the screens named above?** Use exactly that one, also when it is longer or sounds technical: Compatible, Permissions, Authentication, Dependencies, Deprecated, Environment variables, Archive.
+4. **None of these?** Take the shortest ordinary words. A new **name** for a thing is the owner’s to decide: ask before you build it.
+
+Then take it through these three, each time:
+
+1. **Take out the words in between:** the, a, an, it, its, your, yourself, there is. A button, label, status, step or heading has none of them: “Applying update”, not “Applying the update”.
+2. **Do two words do the work of the sentence?** Then they stand there alone: “No active agents”, not “No agent is at work right now.” Only a description and an error may be a sentence, and then one.
+3. **Read it as if it stood on GitHub’s settings page.** Would anybody stop at it, or smile? Take the usual term after all.
+
+**Changing a text, or adding one?** Go over every other text of that screen with the same eye, and change the same word on every other page too. Make a list of old and new words, and have whoever gave you the work read it before it goes in. Read alone, without the screen around it, a homemade word shows at once.
+
+| Text | How it looks | Right |
+|---|---|---|
+| Button | a verb, with its object when needed; three words at most; no dots | Save · Install · Add machine |
+| Status | one or two words | Running · Queued · Failed · Not compatible |
+| Status with a detail | the detail behind a dot in the middle | Running · 5 min |
+| Label, heading, column | a noun, never half a sentence | Permissions · Members |
+| Description | none, or one short sentence that helps to choose | Agents can open these addresses. |
+| Empty list | “No … yet”, and the button that adds one | No machines yet |
+| Work that goes on | the verb with three dots, or the verb and its object | Loading… · Applying update |
+| Placeholder of a field | what belongs in it, as a noun | Goal, background, links |
+| Choice | the answer itself, never a sentence about it | Other · Select all that apply |
+| Error | what failed, then what to do | Couldn’t save. Try again. |
+| Confirmation | the action with the name of the record, then what is lost | Delete “Notes”? This can’t be undone. |
+
+Capitals: only the first word and names. No exclamation marks, no “please”, no “successfully”.
+
+**Never on a screen**
+
+- A phrase of your own, a comparison or a word with feeling.
+- What nobody asked: that the work goes on, that nothing is wrong, how it is done behind the screen.
+- The names of internals, such as a worktree, a hook, a waiter or an id.
+- A sentence where two words do, or a word in between that could go.
+- A button that talks to the person or about them, such as “Fill it in yourself” or “Yes, it is done”. It names what happens.
+
+| Write | Not |
+|---|---|
+| Compatible with your journal | Fits your Journal |
+| Off · Not compatible | Off: doesn’t fit |
+| Pin | Keep it here |
+| Reports | Hand-ins |
+| nothing: the bar already moves | No updates for a minute |
+| Applying update · Checking code | Applying the update · Checking the code |
+| Enter manually | Fill it in yourself |
+| Edit | Change · Change your ticket |
+| Mark done | Yes, it is done |
+| Save for later | Go on later |
+| Other | Something else |
+| Select all that apply | More than one is fine |
+| Select project | Choose |
+| 3 more agents | There are 3 more agents at work. |
+| All caught up | Nothing needs you |
+| No tickets in progress | Nobody is working on a ticket right now. |
+| Unanswered · Optional | Left open · You can also leave it to whoever works on it |
+| Ready for approval | Everything is checked: is it done? |
+| Decline | Not now |
+| Reason | Why not? |
+| Updated | Last changed at |
+
+**One name for each thing.** Use the first word everywhere, also in the help, and none of those after it. The owner decided these: nobody changes one, or adds a synonym, without asking.
 
 | Name | Not |
 |---|---|
@@ -620,8 +690,6 @@ understand it at once.
 | Command, for what a user pastes in a terminal | line, shell line |
 | Processor | CPU |
 | Deleted, no longer available | gone |
-
-In a design, give the purpose and what always holds. Describe the user’s view before the code, then storage, existing pieces, work order and stories. Keep the plan and tasks in step. Each task describes the current state, change, tests and a result the user can check.
 
 ## 14. Fix a finding or change code repeatedly
 
