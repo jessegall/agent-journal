@@ -47,9 +47,10 @@ final readonly class EntryRecordReader
         $cards = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
         $cardsByInbox = $this->cardAuthors->inInboxes($cards, [$inbox]);
 
+        $shownCards = $this->panels->openingBeside($inbox->id, $cardsByInbox[$inbox->id]);
         $withheld = $this->withheldOf($records, $cards);
 
-        return new EntryRecordList($cardsByInbox[$inbox->id], $madeRecords, $this->panels, $withheld);
+        return new EntryRecordList($shownCards, $madeRecords, $this->panels, $withheld);
     }
 
     /**

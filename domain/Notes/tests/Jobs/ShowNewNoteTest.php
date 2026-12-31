@@ -39,12 +39,14 @@ final class ShowNewNoteTest extends EngineTestCase
             fn () => $this->note($project->id, text: "203.0.113.7. Sign in as `deploy`.\n\nOnly for tests."),
         );
 
+        $panelAddress = route('chats.notes.show', [$chatId, $note->id], absolute: false);
+
         $this->get(route('chats.show', $chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('entries.items', 1)
             ->where('entries.items.0.card.label', __('notes.card.label', ['number' => $note->number]))
             ->where('entries.items.0.card.title', 'Test server')
             ->where('entries.items.0.card.badge.label', 'Webshop')
             ->where('entries.items.0.card.start', '203.0.113.7. Sign in as deploy. Only for tests.')
-            ->where('entries.items.0.card.href', route('notes.show', $note->id)));
+            ->where('entries.items.0.card.href', $panelAddress));
     }
 }

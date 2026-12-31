@@ -18,8 +18,8 @@ use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Illuminate\Support\Arr;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Arr;
 
 /**
  * Reads the cards of docked items, each record's card read with the others of its type; an item without a card is left
@@ -52,9 +52,10 @@ final readonly class DockItemCardReader
         $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);
         $cardsByInbox = $this->cardAuthors->inInboxes($cards, $chats);
+        $shownCards = Arr::map($cardsByInbox, $this->openingBeside(...));
         $writable = $this->policy->writableAmong(array_values($inboxIds));
 
-        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cardsByInbox, $writable));
+        return self::withPositions($chatItems, self::shownItemsOf($chatItems, $chats, $shownCards, $writable));
     }
 
     /**
@@ -105,6 +106,18 @@ final readonly class DockItemCardReader
     }
 
     /**
+     * The cards of a chat, each opening in its panel where its domain gives the record a tab there.
+     *
+     * @param  array<string, RecordCardData>  $cards
+     * @param  string  $inboxId
+     * @return array<string, RecordCardData>
+     */
+    private function openingBeside(array $cards, string $inboxId): array
+    {
+        return $this->panels->openingBeside($inboxId, $cards);
+    }
+
+    /**
      * The docked items whose record shows a card, in their order: each card's menu is the dock card's, which holds the
      * record's, and the card opens in the chat's panel where its domain gives the record a tab there.
      *
@@ -114,7 +127,7 @@ final readonly class DockItemCardReader
      * @param  list<string>  $writable  the chats the viewer may write in
      * @return list<DockItemData>
      */
-    private function shownItemsOf(array $items, array $chats, array $cards, array $writable): array
+    private static function shownItemsOf(array $items, array $chats, array $cards, array $writable): array
     {
         $shown = [];
 
@@ -123,15 +136,14 @@ final readonly class DockItemCardReader
                 ->flatMap(Option::fromArraysValue(?, $item->record));
 
             foreach ($matchingCard as $card) {
-                $framedCard = $card->withoutContextMenu();
-
-                $panelCard = $this->panels->addressOf($item->inbox_id, self::referenceOf($item))
-                    ->map($framedCard->withHref(...))
-                    ->getOrElse($framedCard);
-
                 $mayWrite = in_array($item->inbox_id, $writable, true);
 
-                $shown[] = DockItemData::ofItem($item, $chats[$item->inbox_id], $panelCard, $mayWrite);
+                $shown[] = DockItemData::ofItem(
+                    $item,
+                    $chats[$item->inbox_id],
+                    $card->withoutContextMenu(),
+                    $mayWrite,
+                );
             }
         }
 

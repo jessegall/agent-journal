@@ -15,6 +15,7 @@ use App\Http\Screens\Attributes\SharedTab;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Data\RecordAddressData;
+use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
@@ -120,6 +121,27 @@ final readonly class RecordPanelRegistry
         return $this->records->findClassOf($record->type)
             ->flatMap(Option::fromArraysValue($this->recordRoutes, ?))
             ->map(route(?, $parameters, absolute: false));
+    }
+
+    /**
+     * The cards as a chat shows them, in its text and docked alike: each opens its record in the panel of the chat, or on
+     * its own page where no domain gives the record a tab.
+     *
+     * @param  string  $inboxId
+     * @param  array<string, RecordCardData>  $cards  by the reference of their record
+     * @return array<string, RecordCardData>
+     */
+    public function openingBeside(string $inboxId, array $cards): array
+    {
+        $opening = [];
+
+        foreach ($cards as $reference => $card) {
+            $opening[$reference] = $this->addressOf($inboxId, RecordReference::fromText($reference))
+                ->map($card->withHref(...))
+                ->getOrElse($card);
+        }
+
+        return $opening;
     }
 
     /**
