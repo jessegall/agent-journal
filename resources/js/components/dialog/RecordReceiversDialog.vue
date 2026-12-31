@@ -4,11 +4,13 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import ReceiverChoiceGroup from "@components/dialog/ReceiverChoiceGroup.vue";
+import DialogWay from "@components/dialog/DialogWay.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
+import { date } from "@shared/format";
 import { useDialog } from "@shared/useDialog";
 import { useSavedInTurn } from "@shared/useSavedInTurn";
 
@@ -24,11 +26,13 @@ const props = defineProps<{
 }>();
 
 const CANCEL = translate("core.frontend.words.cancel");
+const BACK = translate("core.frontend.words.back");
 const SEARCH_DELAY_MILLISECONDS = 250;
 
 // ----------[ State ]----------
 
 const words = ref("");
+const way = ref<"agents" | "section" | null>(null);
 const chosen = ref<string[]>([]);
 const staysShared = ref(true);
 let cancelSearch: (() => void) | null = null;
@@ -42,6 +46,8 @@ const { isSaving, save } = useSavedInTurn();
 
 const section = computed(() => props.content?.section);
 
+const shownWay = computed(() => (section.value ? way.value : "agents"));
+
 const groups = computed(() => {
     const wanted = props.content?.searchesServer ? "" : words.value.trim().toLowerCase();
 
@@ -53,6 +59,14 @@ const groups = computed(() => {
 // ----------[ Watchers ]----------
 
 watch(() => props.content, takeChosen, { immediate: true });
+
+watch(
+    () => section.value?.isUnderWay,
+    (isUnderWay) => {
+        if (isUnderWay && way.value === null) way.value = "section";
+    },
+    { immediate: true },
+);
 
 // ----------[ Methods ]----------
 
@@ -100,7 +114,7 @@ function send(): void {
 </script>
 
 <template>
-    <OpenedDialog size="sm" :title="content?.title">
+    <OpenedDialog size="md" fills-phone :title="content?.title">
         <template v-if="content">
             <div class="flex h-full flex-col" data-record-receivers>
                 <template v-if="content.line">
@@ -109,10 +123,32 @@ function send(): void {
                 <template v-if="content.note">
                     <p class="m-0 px-4 pt-2 text-small text-text-2" data-receivers-note>{{ content.note }}</p>
                 </template>
-                <template v-if="section">
+                <template v-if="section && shownWay === null">
+                    <div class="grid gap-3 p-4" data-share-ways>
+                        <DialogWay
+                            icon="agents"
+                            :label="translate('core.frontend.share.agents')"
+                            :line="translate('core.frontend.share.agents_line')"
+                            data-share-agents
+                            @click="way = 'agents'"
+                        />
+                        <DialogWay
+                            :icon="section.icon"
+                            :label="section.label"
+                            :line="
+                                section.activeUntil
+                                    ? translate('core.frontend.share.active', { date: date(section.activeUntil) })
+                                    : section.line
+                            "
+                            data-share-section
+                            @click="way = 'section'"
+                        />
+                    </div>
+                </template>
+                <template v-if="section && shownWay === 'section'">
                     <PageComponent :named="section.component" :content="section.content" />
                 </template>
-                <div class="px-3 pt-3 pb-2">
+                <div v-if="shownWay === 'agents'" class="px-3 pt-3 pb-2">
                     <SearchField
                         v-model="words"
                         inset
@@ -121,7 +157,7 @@ function send(): void {
                         @search="search"
                     />
                 </div>
-                <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+                <div v-if="shownWay === 'agents'" class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
                     <template v-for="group in groups" :key="group.title">
                         <ReceiverChoiceGroup
                             :group="group"
@@ -142,8 +178,11 @@ function send(): void {
                 </template>
             </div>
         </template>
+        <template v-if="section && shownWay !== null" #secondary>
+            <GhostButton data-share-back @click="way = null">{{ BACK }}</GhostButton>
+        </template>
         <template #actions>
-            <template v-if="content?.clearLabel">
+            <template v-if="content?.clearLabel && shownWay === 'agents'">
                 <GhostButton :disabled="chosen.length === 0" data-stop-sharing @click="share([])">
                     {{ content.clearLabel }}
                 </GhostButton>

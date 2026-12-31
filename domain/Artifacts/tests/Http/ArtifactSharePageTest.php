@@ -132,21 +132,6 @@ final class ArtifactSharePageTest extends EngineTestCase
             ->where('review.limitResetsAt', null));
     }
 
-    public function test_it_says_how_much_a_link_is_read_through_a_tunnel_alone(): void
-    {
-        $route = route('artifacts.share', [$this->artifactId, 1]);
-
-        $this->lease();
-
-        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('review.tunnelAllowance', null));
-
-        $this->lease(door: LinkDoor::Tunnel);
-
-        $this->get($route)->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('review.tunnelAllowance', '187 MB'));
-    }
-
     public function test_it_says_that_an_update_ended_the_link(): void
     {
         $this->sharedLink($this->artifactId);

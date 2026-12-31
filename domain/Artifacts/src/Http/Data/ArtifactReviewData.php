@@ -31,7 +31,6 @@ final class ArtifactReviewData extends JournalData
      * @param  bool  $isOff  whether links are not turned on yet
      * @param  Option<PageActionData>  $turnOn  turns them on; none once on, or when this viewer cannot
      * @param  Option<string>  $offReason  why they cannot be turned on from here
-     * @param  Option<string>  $tunnelAllowance  how much one link is read in 30 days, when a tunnel gives the address
      */
     public function __construct(
         public readonly Option $address,
@@ -48,6 +47,5 @@ final class ArtifactReviewData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $turnOn,
         public readonly Option $offReason,
-        public readonly Option $tunnelAllowance,
     ) {}
 }

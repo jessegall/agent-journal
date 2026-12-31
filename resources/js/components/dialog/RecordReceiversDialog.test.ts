@@ -174,3 +174,30 @@ it("hands over to the one chosen, still shared with who had it unless that is ta
 
     expect(posts.at(-1)?.values).toEqual({ receiver: "actor:2", staysShared: false });
 });
+
+it("asks first which way to share when there is a second one, and goes back from either", async () => {
+    await open(
+        content({
+            section: {
+                component: { path: "components/dialog/Missing" },
+                content: {},
+                label: "Public link",
+                line: "Anyone with the link",
+                icon: "link",
+                activeUntil: null,
+                isUnderWay: false,
+            },
+        } as never),
+    );
+
+    expect(shownReceivers()).toEqual([]);
+
+    await press("[data-share-agents]");
+
+    expect(shownReceivers().length).toBe(3);
+
+    await press("[data-share-back]");
+
+    expect(shownReceivers()).toEqual([]);
+    expect(find("[data-share-section]").textContent).toContain("Anyone with the link");
+});

@@ -15,4 +15,5 @@ enum LinkLifetime: int
     case Day = 1;
     case Week = 7;
     case Month = 30;
+    case Quarter = 90;
 }

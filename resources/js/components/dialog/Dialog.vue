@@ -26,6 +26,7 @@ withDefaults(
         returnFocus?: HTMLElement;
         suspended?: boolean;
         appears?: boolean;
+        fillsPhone?: boolean;
     }>(),
     {
         size: "md",
@@ -36,6 +37,7 @@ withDefaults(
         returnFocus: undefined,
         suspended: false,
         appears: true,
+        fillsPhone: false,
     },
 );
 
@@ -68,14 +70,24 @@ provideDialogStepHeadings();
         @close="emit('close')"
     >
         <Scrim @close="emit('close')" />
-        <DialogPanel :size="size" :label="title" :header="header || !!$slots.header" class="mx-4">
+        <DialogPanel
+            :size="size"
+            :label="title"
+            :header="header || !!$slots.header"
+            class="mx-4"
+            :class="{
+                'max-[759px]:!m-0 max-[759px]:!h-full max-[759px]:!max-h-full max-[759px]:!rounded-none': fillsPhone,
+            }"
+        >
             <template v-if="header || $slots.header" #header>
                 <DialogHeader :title="title" @close="emit('close')">
                     <template v-if="$slots.header" #default><slot name="header" /></template>
                 </DialogHeader>
             </template>
             <template v-if="$slots.description" #description><slot name="description" /></template>
-            <DialogBody :height="bodyHeight"><slot /></DialogBody>
+            <DialogBody :height="bodyHeight" :class="{ 'max-[759px]:!h-auto max-[759px]:!flex-1': fillsPhone }">
+                <slot />
+            </DialogBody>
             <template v-if="$slots.footer">
                 <DialogFooter>
                     <template v-if="$slots.secondary" #secondary><slot name="secondary" /></template>

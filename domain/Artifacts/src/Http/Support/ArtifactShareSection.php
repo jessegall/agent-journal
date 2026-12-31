@@ -11,9 +11,18 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\ShareSectionData;
 use App\Http\Dialogs\Contracts\ShareSectionSource;
 use Domain\Artifacts\Contracts\ArtifactLinkAddress;
+use Domain\Artifacts\Enums\ReleaseState;
+use Domain\Artifacts\Events\ArtifactReviewEvent;
+use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
+use Domain\Artifacts\Http\Data\ArtifactReviewData;
+use Domain\Artifacts\Http\Data\ReleaseReviewData;
+use Domain\Artifacts\Http\Data\ArtifactShareData;
+use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Policies\ArtifactPolicy;
 use Override;
@@ -27,6 +36,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         private Journal $journal,
         private CurrentActor $viewer,
         private ArtifactPolicy $policy,
+        private ReviewReader $reviews,
     ) {}
 
     /**
@@ -38,13 +48,48 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         foreach ($this->linkableArtifactOf($record) as $artifact) {
             foreach ($this->addresses() as $address) {
                 $component = PageComponentData::ofPage(self::class, 'components/share/PublicLinkSection');
-                $content = $address->read()->ofArtifactAt($artifact->version);
+                $content = $this->contentFor($artifact, $address->read()->ofArtifactAt($artifact->version));
 
-                return new Some(new ShareSectionData($component, $content));
+                return new Some($this->sectionOf($component, $content));
             }
         }
 
         return new None();
+    }
+
+    /**
+     * The choice of the public link, saying until when its link opens and whether one is being made.
+     */
+    private function sectionOf(PageComponentData $component, ArtifactShareData $content): ShareSectionData
+    {
+        $link = $content->review->flatMap(static fn (ArtifactReviewData $review): Option => $review->link);
+        $copy = $content->review->flatMap(static fn (ArtifactReviewData $review): Option => $review->copy);
+
+        return new ShareSectionData(
+            $component,
+            $content,
+            __('artifacts.frontend.share.public_link'),
+            __('artifacts.frontend.share.public_link_line'),
+            Icon::Link,
+            $link->filter(static fn (ArtifactLinkStateData $open): bool => ! $open->isPaused)
+                ->map(static fn (ArtifactLinkStateData $open): string => $open->endsAt),
+            $copy->filter(static fn (ReleaseReviewData $release): bool => $release->isMine
+                && $release->state->is(ReleaseState::Preparing))->isDefined(),
+        );
+    }
+
+    /**
+     * The content with where sharing of the newest version stands, when there is one.
+     */
+    private function contentFor(Artifact $artifact, ArtifactShareData $content): ArtifactShareData
+    {
+        if ($artifact->version === 0) {
+            return $content;
+        }
+
+        $followed = DataResolver::broadcastNamesAt([ArtifactReviewEvent::class], [RecordReference::of($artifact)]);
+
+        return $content->withSharing($this->reviews->reviewOf($artifact, $artifact->version), $followed);
     }
 
     /**
