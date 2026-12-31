@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Tunnels;
 
 use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Enums\TunnelFault;
@@ -15,6 +16,7 @@ use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Illuminate\Process\FakeProcessDescription;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -182,25 +184,30 @@ final class TunnelKeeperTest extends EngineTestCase
         Process::assertRanTimes(static fn (): bool => true, 2);
     }
 
-    public function test_a_program_that_ended_starts_again_after_a_minute(): void
+    public function test_a_program_that_ended_starts_again_at_once_and_then_after_a_growing_pause(): void
     {
+        Log::spy();
         $keeper = $this->keeperOf(Process::describe()->output(self::UP));
-
         $tunnel = $this->chosenTunnel('tunler');
 
         $keeper->run();
         $keeper->run();
-        $keeper->run();
 
         $this->assertSame(TunnelStatus::Stopped, $tunnel->refresh()->state);
+        $this->assertSame(TunnelFault::Ended, $tunnel->fault->get());
+        Log::shouldHaveReceived('warning');
 
-        Process::assertRanTimes(static fn (): bool => true, 1);
-
-        $this->travel(61)->seconds();
-
+        $keeper->run();
+        $keeper->run();
         $keeper->run();
 
         Process::assertRanTimes(static fn (): bool => true, 2);
+
+        $this->travel(6)->seconds();
+
+        $keeper->run();
+
+        Process::assertRanTimes(static fn (): bool => true, 3);
     }
 
     public function test_replacing_the_background_worker_reopens_the_same_named_tunnel(): void
@@ -226,20 +233,45 @@ final class TunnelKeeperTest extends EngineTestCase
         $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
     }
 
-    public function test_try_again_does_not_wait_for_that_minute(): void
+    public function test_try_again_does_not_wait_for_the_pause(): void
     {
         $keeper = $this->keeperOf(Process::describe()->output(self::UP));
 
         $this->chosenTunnel('tunler');
 
+        $this->tries($keeper, 1);
+
         $keeper->run();
         $keeper->run();
+
+        $this->travel(1)->seconds();
 
         $this->dispatch(new ChooseTunnelCommand('tunler'));
 
         $keeper->run();
 
-        Process::assertRanTimes(static fn (): bool => true, 2);
+        Process::assertRanTimes(static fn (): bool => true, 3);
+    }
+
+    public function test_a_key_store_that_does_not_answer_is_tried_again_and_then_named(): void
+    {
+        $tunnel = $this->chosenTunnel('tunler');
+
+        $this->mock(SecretStorage::class)
+            ->shouldReceive('open')
+            ->times(5)
+            ->andThrow(SecretServiceUnreachable::failedWith('open', 500));
+
+        $keeper = $this->keeperOf(Process::describe());
+
+        foreach (range(1, 5) as $try) {
+            $keeper->run();
+
+            $this->travel(31)->seconds();
+        }
+
+        $this->assertSame(TunnelStatus::Stopped, $tunnel->refresh()->state);
+        $this->assertSame(TunnelFault::KeyUnavailable, $tunnel->fault->get());
     }
 
     public function test_a_key_that_is_gone_from_the_storage_needs_another(): void
@@ -295,10 +327,79 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper = $this->keeperOf(Process::describe());
         $tunnel = $this->chosenTunnel('tunler');
 
+        $this->tries($keeper, 4);
+
+        $this->assertSame(TunnelStatus::Starting, $tunnel->refresh()->state);
+        $this->assertTrue($tunnel->fault->isEmpty());
+
+        $this->tries($keeper, 1);
+
+        $this->assertSame(TunnelStatus::Stopped, $tunnel->refresh()->state);
+        $this->assertSame(TunnelFault::DidNotStart, $tunnel->fault->get());
+
+        Process::assertRanTimes(static fn (): bool => true, 5);
+    }
+
+    public function test_a_name_that_is_still_held_is_tried_again_after_a_growing_pause(): void
+    {
+        $held = 'domain already has an active tunnel (409 Conflict); reconnecting in 1s';
+        Process::fake(['*' => Process::sequence()
+            ->push(Process::describe()->errorOutput($held))
+            ->push(Process::describe()->errorOutput($held))
+            ->push(Process::describe()->output(self::UP)->runsFor(20))]);
+        $keeper = $this->app->make(TunnelKeeper::class);
+        $tunnel = $this->chosenTunnel('tunler');
+
+        foreach (range(1, 5) as $round) {
+            $keeper->run();
+        }
+
+        Process::assertRanTimes(static fn (): bool => true, 2);
+        $this->assertSame(TunnelStatus::Starting, $tunnel->refresh()->state);
+
+        $this->travel(6)->seconds();
+
         $keeper->run();
         $keeper->run();
 
-        $this->assertSame(TunnelFault::DidNotStart, $tunnel->refresh()->fault->get());
+        $this->assertSame(TunnelStatus::Open, $tunnel->refresh()->state);
+    }
+
+    public function test_a_sign_in_after_a_refused_one_opens_with_the_first_start(): void
+    {
+        $refusal = 'rejected by server: invalid or missing key (401 Unauthorized)';
+        Process::fake(['*' => Process::sequence()
+            ->push(Process::describe()->errorOutput($refusal))
+            ->push(Process::describe()->output(self::UP)->runsFor(20))]);
+        $keeper = $this->app->make(TunnelKeeper::class);
+        $tunnel = $this->chosenTunnel('tunler');
+
+        $keeper->run();
+        $keeper->run();
+
+        $this->assertSame(TunnelStatus::Refused, $tunnel->refresh()->state);
+
+        $this->chosenTunnel('tunler', 'another-key');
+
+        $keeper->run();
+        $keeper->run();
+
+        $this->assertSame(TunnelStatus::Open, $tunnel->refresh()->state);
+
+        Process::assertRanTimes(static fn (): bool => true, 2);
+    }
+
+    /**
+     * Has the keeper start a program that ends and see it end, that many times, each after its pause.
+     */
+    private function tries(TunnelKeeper $keeper, int $times): void
+    {
+        foreach (range(1, $times) as $try) {
+            $keeper->run();
+            $keeper->run();
+
+            $this->travel($try === 1 ? 3 : 31)->seconds();
+        }
     }
 
     /**

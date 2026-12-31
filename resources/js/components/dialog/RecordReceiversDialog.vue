@@ -47,6 +47,8 @@ const { isSaving, save } = useSavedInTurn();
 const section = computed(() => props.content?.section);
 const shownWay = computed(() => (section.value ? way.value : "agents"));
 
+const shownWay = computed(() => (section.value ? way.value : "agents"));
+
 const groups = computed(() => {
     const wanted = props.content?.searchesServer ? "" : words.value.trim().toLowerCase();
 

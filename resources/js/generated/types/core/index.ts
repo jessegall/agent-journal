@@ -4368,6 +4368,11 @@ readonly definition: string,
 export type ShareSectionData = {
 readonly component: PageComponentData,
 readonly content: JournalData,
+readonly label: string,
+readonly line: string,
+readonly icon: Icon,
+readonly activeUntil: string | null,
+readonly isUnderWay: boolean,
 };
 export type SharedFiles = {
 readonly key: string,

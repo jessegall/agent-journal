@@ -270,7 +270,6 @@ readonly isEndedByUpdate: boolean,
 readonly isOff: boolean,
 readonly turnOn: PageActionData | null,
 readonly offReason: string | null,
-readonly tunnelAllowance: string | null,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -318,6 +317,8 @@ readonly tunnels: ArtifactTunnelData[],
 readonly restriction: string | null,
 readonly setUpHref: string | null,
 readonly newest: number,
+readonly review: ArtifactReviewData | null,
+readonly followed: string[],
 };
 export type ArtifactSharePage = {
 review: ArtifactReviewData,
@@ -493,7 +494,7 @@ readonly lifetime: LinkLifetime,
 readonly generation: number,
 readonly operationId: string,
 };
-export type LinkLifetime = 1 | 7 | 30;
+export type LinkLifetime = 1 | 7 | 30 | 90;
 export type NextVersionData = {
 readonly basedOn: number,
 readonly change: string,

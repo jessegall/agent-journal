@@ -49,6 +49,14 @@ final class TunnelReading extends JournalDto
     }
 
     /**
+     * Whether the program had the address open before it ended.
+     */
+    public function hasOpened(): bool
+    {
+        return $this->fault->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::Ended))->isDefined();
+    }
+
+    /**
      * Whether the tunnel is past its start.
      */
     public function hasStarted(): bool

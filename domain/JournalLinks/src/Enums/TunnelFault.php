@@ -49,6 +49,31 @@ enum TunnelFault: string
     case KeyLost = 'key-lost';
 
     /**
+     * The place that keeps the key did not answer.
+     */
+    case KeyUnavailable = 'key-unavailable';
+
+    /**
+     * The program closed an open tunnel without saying why.
+     */
+    case Ended = 'ended';
+
+    /**
+     * Whether another try by itself can get past it.
+     */
+    public function isPassing(): bool
+    {
+        return $this->isOneOf(
+            self::NotReached,
+            self::InUse,
+            self::TooMany,
+            self::DidNotStart,
+            self::KeyUnavailable,
+            self::Ended,
+        );
+    }
+
+    /**
      * What the user reads, with the name of the service.
      */
     public function label(string $service): string
