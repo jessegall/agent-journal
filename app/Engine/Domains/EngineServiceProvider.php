@@ -45,6 +45,7 @@ use App\Engine\Extensions\Console\ExtensionFilesPrinter;
 use App\Engine\Extensions\Console\ExtensionRemovalPrinter;
 use App\Engine\Extensions\Console\ExtensionTablesInstaller;
 use App\Engine\Extensions\Console\ExtensionTablesKeeper;
+use App\Engine\Extensions\Console\ExtensionUpdater;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Fit\ExtensionFit;
 use App\Engine\Extensions\Listeners\AnnounceEndedInstall;
@@ -66,9 +67,9 @@ use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\Console\LinePrinter;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Queue\UniqueJobDispatcher;
-use App\Engine\Records\GoneRecordCleaner;
 use App\Engine\Recordings\Console\EventRecordingRunner;
 use App\Engine\Recordings\RecordingInstaller;
+use App\Engine\Records\GoneRecordCleaner;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
@@ -80,7 +81,6 @@ use App\Engine\Sessions\Console\HookHourPrinter;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
-use App\Engine\Setups\Listeners\CompleteWelcomeSetupInTerminal;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
@@ -96,6 +96,7 @@ use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Sessions\TurnOrder;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Setups\Listeners\CompleteWelcomeSetupInTerminal;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\JournalWorkEnded;
 use App\Engine\Shell\Listeners\EndJournalProcess;
@@ -406,6 +407,7 @@ final class EngineServiceProvider extends ServiceProvider
                 ExtensionRemovalPrinter::class,
                 ExtensionTablesInstaller::class,
                 ExtensionTablesKeeper::class,
+                ExtensionUpdater::class,
                 GithubKeyPrinter::class,
                 GivenFolderScriptPrinter::class,
                 HookHourPrinter::class,

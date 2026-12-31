@@ -12,7 +12,8 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Extensions\Models\ExtensionVersion;
 
 /**
- * Has one version of an extension installed. Only the route that asks for the password sends it.
+ * Has one version of an extension installed. Only the route that asks for the password sends it, and the command an
+ * administrator runs on the server.
  *
  * @extends Command<null>
  */

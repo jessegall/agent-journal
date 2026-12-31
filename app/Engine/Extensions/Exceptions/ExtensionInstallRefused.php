@@ -44,4 +44,12 @@ final class ExtensionInstallRefused extends DomainRefusal
     {
         return new self('extension.nothing_newer', __('core.engine.extensions.install_refused.nothing_newer'));
     }
+
+    /**
+     * The install ended without the extension, for this reason.
+     */
+    public static function failed(string $reason): self
+    {
+        return new self('extension.install_failed', $reason);
+    }
 }
