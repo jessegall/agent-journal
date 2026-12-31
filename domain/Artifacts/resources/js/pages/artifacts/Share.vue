@@ -107,11 +107,6 @@ async function tryAgain(): Promise<void> {
                     </p>
                 </template>
                 <LinkStatus :key="review.endHref" :review="review" />
-                <template v-if="review.tunnelAllowance">
-                    <p class="m-0 text-small text-text-3" data-link-tunnel-allowance>
-                        {{ translate("artifacts.frontend.review.tunnel_allowance", { size: review.tunnelAllowance }) }}
-                    </p>
-                </template>
                 <template v-if="link">
                     <NewLink :link="link" />
                 </template>

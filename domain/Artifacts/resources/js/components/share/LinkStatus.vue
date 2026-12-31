@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import DangerOutlineButton from "@components/button/DangerOutlineButton.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ArtifactReviewData } from "@generated/types/artifacts";
@@ -17,6 +17,10 @@ const props = defineProps<{
     review: ArtifactReviewData;
 }>();
 
+const emit = defineEmits<{
+    changed: [];
+}>();
+
 // ----------[ Composables ]----------
 
 const { status, end } = useEndLink(
@@ -31,6 +35,12 @@ const absence = computed(() => {
     if (status.value === "ended") return "ended";
 
     return props.review.isEndedByUpdate ? "update" : "none";
+});
+
+// ----------[ Watchers ]----------
+
+watch(status, (current) => {
+    if (current === "ended" || current === "changed") emit("changed");
 });
 </script>
 

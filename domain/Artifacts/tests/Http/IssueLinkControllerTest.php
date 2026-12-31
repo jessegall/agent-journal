@@ -8,6 +8,7 @@ use App\Models\User;
 use Domain\Artifacts\Http\Controllers\IssueLinkController;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -57,5 +58,29 @@ final class IssueLinkControllerTest extends EngineTestCase
         $response->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame($digest, $this->linkOf($this->artifactId)->secret_digest->get());
         $this->assertStringNotContainsString($digest, json_encode(session()->all(), JSON_THROW_ON_ERROR));
+    }
+
+    public function test_it_takes_90_days_and_refuses_any_other_number_of_days(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+        $asked = [
+            'releaseId' => $release->id,
+            'manifestHash' => $release->manifest_hash->get(),
+            'secretDigest' => hash('sha256', 'the secret'),
+            'generation' => 0,
+            'operationId' => '0b8f7b0e-6a1c-4b39-9c11-1c7f6f0e2a10',
+        ];
+        $route = route('artifacts.links.issue', $this->artifactId);
+
+        $this->post($route, [...$asked, 'lifetime' => 90], ['Sec-Fetch-Site' => 'same-origin'])
+            ->assertSessionHasNoErrors();
+
+        $link = $this->linkOf($this->artifactId);
+        $this->assertSame(90, (int) round($link->issued_at->diffInDays($link->expires_at)));
+
+        $this->expectException(ValidationException::class);
+        $this->post($route, [...$asked, 'lifetime' => 60], ['Sec-Fetch-Site' => 'same-origin']);
     }
 }

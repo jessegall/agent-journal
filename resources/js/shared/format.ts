@@ -34,6 +34,13 @@ export function dateTimeWithOffset(at: string): string {
 }
 
 /**
+ * A moment's day and month in the viewer's zone, such as 14 Jan.
+ */
+export function date(at: string): string {
+    return new Date(at).toLocaleDateString(SCREEN_LANGUAGE, { day: "numeric", month: "short" });
+}
+
+/**
  * A moment's time of day in the viewer's zone, such as 09:05 or 15:19.
  */
 export function clockTime(at: string): string {

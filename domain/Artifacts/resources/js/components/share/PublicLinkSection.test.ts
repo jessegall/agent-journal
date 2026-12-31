@@ -3,76 +3,158 @@ import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
+const post = vi.fn();
 const visit = vi.fn();
-const close = vi.fn();
 const reload = vi.fn();
-const page = { url: "/documents", props: {} as Record<string, unknown> };
+const create = vi.fn(async () => "https://journal.example/view#secret");
+const listened: string[] = [];
 
-vi.mock("@inertiajs/vue3", () => ({ router: { visit }, usePage: () => page }));
+vi.mock("@inertiajs/vue3", () => ({
+    router: { post, visit, on: () => () => undefined },
+    usePage: () => ({ props: {} }),
+}));
 vi.mock("@shared/useDialog", () => ({
-    useDialog: () => ({ opened: shallowRef({ reference: { recordId: "artifact:7" } }), close, reload }),
+    useDialog: () => ({ opened: shallowRef({ reference: { recordId: "artifact:7" } }), close: vi.fn(), reload }),
+}));
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: (event: string) => listened.push(event) }));
+vi.mock("../../composables/useIssueLink", () => ({
+    useIssueLink: () => ({
+        status: shallowRef("idle"),
+        refusal: shallowRef(""),
+        link: shallowRef(null),
+        create,
+        retry: vi.fn(),
+        forgetAfter: vi.fn(),
+    }),
 }));
 
 const { default: PublicLinkSection } = await import("./PublicLinkSection.vue");
 
 enableAutoUnmount(afterEach);
 
+function review(values: Record<string, unknown> = {}) {
+    return {
+        address: "https://journal.example",
+        link: null,
+        generation: 0,
+        version: 3,
+        prepare: { href: "/artifacts/7/releases?version=3" },
+        issueHref: "/artifacts/7/links",
+        endHref: "/artifacts/7/links/end",
+        copy: null,
+        limitResetsAt: null,
+        isEndedByUpdate: false,
+        isOff: false,
+        turnOn: null,
+        offReason: null,
+        ...values,
+    };
+}
+
+function copy(state: string) {
+    return {
+        id: "release-1",
+        version: 3,
+        origin: "https://journal.example",
+        isMine: true,
+        state,
+        fault: state === "failed" ? "Not enough storage" : null,
+        manifest: state === "ready" ? "manifest-1" : null,
+        discard: { href: "/artifacts/7/releases?version=3&replaces=release-1" },
+    };
+}
+
 function content(values: Record<string, unknown> = {}) {
-    return { address: "https://journal.example", tunnels: [], restriction: null, setUpHref: null, newest: 3, ...values };
+    return {
+        address: "https://journal.example",
+        tunnels: [],
+        restriction: null,
+        setUpHref: null,
+        newest: 3,
+        review: review(),
+        followed: [".artifacts.review"],
+        ...values,
+    };
 }
 
 function mounted(values: Record<string, unknown> = {}) {
     return mount(PublicLinkSection, { props: { content: content(values) } as never });
 }
 
-describe("The part of Share about anyone with the link", () => {
+describe("The public link of an artifact in Share", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        page.url = "/documents";
-        page.props = {};
+        listened.length = 0;
     });
 
-    it("leads to the review of the version on screen, or else of the newest when it opened", async () => {
-        page.url = "/artifacts/7/versions/2";
-        page.props = { line: { version: 2 } };
-        await mounted().find("[data-share-create]").trigger("click");
+    it("prepares the copy and makes the link of it in one press", async () => {
+        const section = mounted();
 
-        page.url = "/artifacts";
-        page.props = {};
-        const fromList = mounted();
-        await fromList.setProps({ content: content({ newest: 4 }) } as never);
-        await fromList.find("[data-share-create]").trigger("click");
+        await section.find("[data-link-create]").trigger("click");
 
-        expect(visit.mock.calls.map(([address]) => address)).toEqual([
-            "/artifacts/7/versions/2/share",
-            "/artifacts/7/versions/3/share",
-        ]);
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/releases?version=3");
+        expect(section.find("[data-release-preparing]").exists()).toBe(true);
+        expect(create).not.toHaveBeenCalled();
+
+        await section.setProps({ content: content({ review: review({ copy: copy("ready") }) }) } as never);
+
+        expect(create).toHaveBeenCalledWith(
+            expect.objectContaining({ releaseId: "release-1", manifestHash: "manifest-1", lifetime: 7 }),
+        );
     });
 
-    it("goes on to the review once an address opens", async () => {
-        const section = mounted({ address: null });
+    it("makes the link of a copy that is ready at once", async () => {
+        await mounted({ review: review({ copy: copy("ready") }) })
+            .find("[data-link-create]")
+            .trigger("click");
 
-        await section.setProps({ content: content() } as never);
+        expect(post).not.toHaveBeenCalled();
+        expect(create).toHaveBeenCalledOnce();
+    });
 
-        expect(close).toHaveBeenCalled();
-        expect(visit).toHaveBeenCalledWith("/artifacts/7/versions/3/share");
+    it("says why the copy failed and starts it again", async () => {
+        const section = mounted({ review: review({ copy: copy("failed") }) });
+
+        expect(section.find("[data-release-fault]").text()).toBe("Not enough storage");
+
+        await section.find("[data-link-create]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/releases?version=3&replaces=release-1");
+    });
+
+    it("shows a copy that another opening of the dialog started", () => {
+        const section = mounted({ review: review({ copy: copy("preparing") }) });
+
+        expect(section.find("[data-release-preparing]").exists()).toBe(true);
+        expect(section.find("[data-link-create]").exists()).toBe(false);
+    });
+
+    it("turns links on before anything is made", async () => {
+        const section = mounted({ review: review({ isOff: true, turnOn: { href: "/artifacts/7/links/turn-on" } }) });
+
+        expect(section.find("[data-link-create]").exists()).toBe(false);
+
+        await section.find("[data-links-turn-on]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/links/turn-on");
     });
 
     it("says what a tunnel service can read before one is set up", () => {
-        const section = mounted({ address: null, setUpHref: "/settings/tunnels" });
+        const section = mounted({ address: null, setUpHref: "/settings/tunnels", review: review({ address: null }) });
 
         expect(section.find("[data-share-provider]").exists()).toBe(true);
+        expect(section.find("[data-link-create]").exists()).toBe(false);
         expect(mounted().find("[data-share-provider]").exists()).toBe(false);
     });
 
     it("asks for a version first", () => {
-        const section = mounted({ newest: 0 });
+        const section = mounted({ newest: 0, review: null });
 
-        expect(section.find("[data-share-create]").exists()).toBe(false);
+        expect(section.find("[data-link-create]").exists()).toBe(false);
         expect(section.find("[data-share-publish-first]").exists()).toBe(true);
     });
 
-    it("reads itself again on return and on reconnect, until it is gone", () => {
+    it("reads itself again at its events, on return and on reconnect, until it is gone", () => {
         const section = mounted();
 
         window.dispatchEvent(new Event("focus"));
@@ -80,6 +162,7 @@ describe("The part of Share about anyone with the link", () => {
         section.unmount();
         window.dispatchEvent(new Event("focus"));
 
+        expect(listened).toEqual([".artifacts.review"]);
         expect(reload.mock.calls.length).toBe(2);
         expect(reload).toHaveBeenCalledWith({ only: ["section"] });
     });

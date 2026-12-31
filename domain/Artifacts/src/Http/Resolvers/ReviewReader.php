@@ -31,7 +31,6 @@ use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactReleaseScreen;
 use Domain\Artifacts\Support\ReleaseDisk;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Carbon;
@@ -55,8 +54,6 @@ final readonly class ReviewReader
         private OwnerCheck $owner,
         private UpdateFolder $folder,
         private ActorNameReader $names,
-        #[Config('artifacts.tunnel_period_bytes')]
-        private int $tunnelPeriodBytes,
     ) {}
 
     /**
@@ -89,20 +86,7 @@ final readonly class ReviewReader
             'isOff' => $isOff,
             'turnOn' => $this->turnOnAction($artifact, $isOff && $offReason->isEmpty()),
             'offReason' => $offReason,
-            'tunnelAllowance' => $this->tunnelAllowance(),
         ]);
-    }
-
-    /**
-     * How much one link is read through the tunnel that runs, when a tunnel gives the address.
-     *
-     * @return Option<string>
-     */
-    private function tunnelAllowance(): Option
-    {
-        return ArtifactLinkLease::runningAddress()
-            ->filter(static fn (LinkAddress $running): bool => $running->door->is(LinkDoor::Tunnel))
-            ->map(fn (): string => intdiv($this->tunnelPeriodBytes, 4_000_000).' MB');
     }
 
     /**
